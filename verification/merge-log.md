@@ -74,3 +74,31 @@ name is valid; its base architecture is not.
 - Linux CI: GitHub Ubuntu job passes.
 - Oracle: still red under Python 3.14.8, same routing case. See
   `verification/m0.md`.
+
+## Merge train — 2026-12-05, active lanes
+
+Integrator: Buffy. Each PR below had repo gates, macOS rust, and Ubuntu
+rust checks green before merge. Merges use merge commits into `main`.
+
+Merged, in order:
+
+| PR | Lane | Change | Merge commit |
+|---:|---|---|---|
+| #64 | Codex | C0.2 delta coalescing metadata (`hermes-agent/src/event.rs`) | `ee848a8` |
+| #77 | OpenCode-2 | O25 Streamable HTTP transport (tasks 51–60) | `1590828` |
+| #76 | OpenCode-1 | O1A terminal lifecycle | `0f83bb0` |
+| #78 | OpenCode-1 | O1B filesystem edges | `48a87b6` |
+| #80 | OpenCode-1 | O1C search and todo edges | `e6f3f6d` |
+| #83 | OpenCode-1 | O1D guards hardening | `77ea6e6` |
+| #79 | OpenCode-2 | O28 permission matrix doc and consistency evidence | `3b9f041` |
+| #81 | Hermes | H7 freeze ACP method surface (contract only) | `84427d8` |
+| #82 | Hermes | H9 compatibility notes + release checklist | `faf2f29` |
+
+Blocked, not merged:
+
+| PR | Lane | Reason |
+|---:|---|---|
+| #69, #71, #72, #73, #75 | Codex | All touch `hermes-agent/src/event.rs` and conflict with merged #64. Owner must rebase; Buffy never rebases another lane's branch. |
+| #66 | Rowan | Lane cut/inactive; CLI paths frozen. Left open, not merged. |
+| #74 | Lapis | Lane cut/inactive; provider paths frozen. Left open, not merged. |
+| #70 | Buffy | Integrator's own roster branch; Buffy does not merge its own PR. |
