@@ -74,9 +74,20 @@ enforcement is wired in `enabled.rs::dispatch_enabled`: invalid args are
 `accepts_valid_nested_call`, `rejects_missing_required`,
 `rejects_wrong_types_and_enum`, `rejects_additional_where_forbidden`,
 `rejects_malformed_schema`, and the byte-stability test
-`schema_serialization_is_byte_stable` (PR #92). PR #46 ("O22: strict
-pre-execution schema validation (tasks 21-30)", merged) and PR #91 (dispatch
-arg validation, merged). Verify: `cargo test -p hermes-tools`.
+`schema_serialization_is_byte_stable` (PR #92). Task 29 (per-M1-tool schema
+snapshots) is on the `agent/opencode-2/o32-m1-schema-snapshots` branch:
+`crates/hermes-tools/tests/m1_schema_snapshots.rs`, 6 tests (counted with
+`grep -c '#\[test\]'` in this worktree at `f85f6d4`):
+`terminal_schema_snapshot`, `read_schema_snapshot`, `write_schema_snapshot`,
+`edit_schema_snapshot`, `search_schema_snapshot`, `todo_schema_snapshot`.
+Each asserts the tool's `arg_schema()` equals a literal derived field by
+field from that `arg_schema()` source at `f85f6d4` ("wire M1 local tool
+modules into hermes-tools lib"), the commit that declared the six M1 tool
+modules in `crates/hermes-tools/src/lib.rs` and made them compilable. The
+tests were not executed locally (execution disabled); CI runs them. PR #46
+("O22: strict pre-execution schema validation (tasks 21-30)", merged) and
+PR #91 (dispatch arg validation, merged). Verify: `cargo test -p
+hermes-tools`.
 
 **O23 — toolsets (tasks 31-40).** `crates/hermes-toolsets/src/`:
 `toolsets.rs` (composition and resolution over the live `hermes-tools`
@@ -234,12 +245,16 @@ Recorded as gaps. Nothing here is implemented as partial or fake work.
   `examples/mcp_http_fixture.rs`, `tests/mcp_http.rs`). Live
   provider/gateway evidence would need real servers and is recorded as a
   gap here, not faked with a double claiming to be live.
-- **O22-29 (schema snapshot tests for every M1 tool) is not in this tree.**
-  The `validate.rs` module doc records the blocker: the snapshots wait on
-  OpenCode-1's tool modules. The strict validator has its own unit tests,
-  but there is no per-M1-tool schema snapshot test in
-  `crates/hermes-tools` (verified by grep for snapshot-style tests over
-  `crates/hermes-tools/tests`).
+- **O22-29 (schema snapshot tests for every M1 tool) is now on this
+  branch** (`agent/opencode-2/o32-m1-schema-snapshots`).
+  `crates/hermes-tools/tests/m1_schema_snapshots.rs` pins the six M1 tool
+  schemas (`terminal`, `read`, `write`, `edit`, `search`, `todo`) against
+  literals derived field by field from each `arg_schema()` source at
+  `f85f6d4`, the wiring commit that declared the modules in `lib.rs` and
+  cleared the earlier blocker (OpenCode-1 tool modules unmerged). The
+  snapshot tests were not executed locally (execution is disabled in this
+  session); CI runs them on the PR. The strict validator's own unit tests
+  in `validate.rs` are unchanged.
 - **Task 99 (re-run workspace fmt and clippy) has no local run in this
   session.** Execution is disabled; the commands run in CI on the PR. No
   local pass is claimed.

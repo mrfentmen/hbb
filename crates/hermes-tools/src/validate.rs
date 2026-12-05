@@ -6,8 +6,8 @@
 //! Supported: object schemas with stable property order, required
 //! fields, string/integer/number/boolean/array/object/null types,
 //! nested objects and arrays, enum values, and additionalProperties.
-//! Snapshot tests for every M1 tool wait on OpenCode-1's tool modules
-//! (still unmerged) and are recorded as blocked, not faked.
+//! The six M1 tool modules are wired in `lib.rs`; their schema snapshot
+//! tests live in `tests/m1_schema_snapshots.rs`.
 
 use serde_json::Value;
 
@@ -161,8 +161,9 @@ mod tests {
     #[test]
     fn schema_serialization_is_byte_stable() {
         // O22-21: the bytes validation reads must be stable across runs —
-        // serde_json maps are key-sorted, so two serializations of the same
-        // schema are byte-identical (no HashMap order leaks into validation).
+        // serde_json maps keep insertion order (preserve_order), so two
+        // serializations of the same schema are byte-identical
+        // (no HashMap order leaks into validation).
         let first = serde_json::to_vec(&schema()).expect("serialize");
         let second = serde_json::to_vec(&schema()).expect("serialize");
         assert_eq!(first, second);
