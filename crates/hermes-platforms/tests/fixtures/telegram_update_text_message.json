@@ -1,0 +1,1 @@
+{"update_id": 1, "message": {"message_id": 101, "from": {"id": 42, "is_bot": false, "first_name": "Tester"}, "date": 1700000000, "chat": {"id": 42, "type": "private", "first_name": "Tester"}, "text": "ping"}}

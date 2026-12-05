@@ -54,3 +54,4 @@ pub use adapter::{
 };
 pub mod adapter;
 pub mod platforms;
+pub mod telegram;
