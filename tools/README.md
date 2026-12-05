@@ -1,28 +1,34 @@
 # Repo tooling
 
-All repository gates are Rust:
+All repository tooling is Rust in `crates/xtask`:
 
 ```bash
 cargo run -q -p xtask -- docs
 cargo run -q -p xtask -- scan-secrets
 cargo run -q -p xtask -- scan-no-mock
+cargo run -q -p xtask -- inventory .upstream-pin/a6d60ed --out tools/inventory.json
+cargo run -q -p xtask -- ledger
 ```
 
-There are no Python or shell gate scripts. The former `check_docs.py`,
-`scan_secrets.sh`, and `scan_no_mock.sh` were replaced by `crates/xtask`.
+No Python or shell file is tracked. The former `inventory.py`,
+`conversion_ledger.py`, `run_oracle.py`, `redact.py`, `scan_fixtures.sh`,
+capture scripts, and MCP fixtures were replaced by `xtask` commands and the
+Rust `mcp_fixture` test binary.
 
-## Python is oracle-only
+## Oracle boundary
 
-Python remains only where it must run the pinned upstream Python tree:
+The upstream Hermes Agent tree is Python; it is the reference under test, not
+hbb code. `xtask oracle capture` executes that pinned tree through
+`HBB_ORACLE_PYTHON` (default `python3`) with inline capture code, then writes
+the same raw fixtures as before. The runner, redaction, leak scan, inventory,
+and ledger are native Rust.
 
-- `verification/oracle/capture_*.py` imports upstream Python modules to record
-  prompt, provider, and tool fixtures.
-- `verification/oracle/run_oracle.py`, `redact.py`, and `scan_fixtures.sh`
-  drive and sanitize that oracle run.
-- `tools/inventory.py` and `tools/conversion_ledger.py` regenerate the parity
-  inventory and ledger from an upstream checkout.
+```bash
+HBB_ORACLE_PYTHON=~/.hermes/cache/scratch/hbb-oracle-venv/bin/python \
+  cargo run -q -p xtask -- oracle all
+cargo run -q -p xtask -- redact
+cargo run -q -p xtask -- oracle-scan
+```
 
-None of this is linked into `hbb`, imported by a crate, or required to build or
-run the binary. The product and every CI gate are Rust. Rewriting the oracle
-capture in Rust would either drop upstream coverage or require embedding
-CPython; that trade is not taken.
+Delete the upstream pin and the product still builds and runs. No oracle code
+is linked into `hbb`, imported by a crate, or required by CI.
