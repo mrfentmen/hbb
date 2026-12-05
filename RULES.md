@@ -3,6 +3,30 @@
 These rules are mandatory for every change and every agent. They follow the
 FBB project conventions, adapted for a full Rust Hermes Agent reimplementation.
 
+## No mock code
+
+**Production code must be real.** A mock, stub, placeholder, or fixture-backed
+success path is a defect, not progress.
+
+Forbidden in production code:
+
+- fake success or hard-coded output that does not come from the real path;
+- placeholder modules, empty handlers, `todo!()`, or `unimplemented!()`;
+- a “wire this later” branch that returns a plausible value;
+- selecting a test fixture, fake provider, or temp directory by default;
+- a command that reports success without doing the work;
+- a tool that pretends to execute or returns canned data.
+
+Allowed only in tests:
+
+- local HTTP doubles, temp directories, recorded fixtures, and fake clocks;
+- test doubles must live under `#[cfg(test)]` or `tests/` and must be
+  unreachable from production code.
+
+If a dependency or contract is missing, leave the task blocked and name the
+blocker. Do not stub another lane's API. A PR with mock code is rejected and
+must be fixed before merge. This applies to verification scripts too.
+
 ## 1. Scope
 
 - Reimplement Hermes Agent in Rust: the agent loop, config, state, providers,
@@ -15,9 +39,8 @@ FBB project conventions, adapted for a full Rust Hermes Agent reimplementation.
 - The CLI is the first frontend. The TUI is a later frontend over the same
   runtime. Do not build the TUI before the CLI slice works.
 - Do not add features, options, dependencies, or abstractions nobody asked for.
-- No mock code: no fake success, hard-coded output, placeholder module,
-  `todo!()`, `unimplemented!()`, or production path that reads a test fixture.
-  Tests may use local test doubles and recorded fixtures only.
+- No mock code. See “No mock code” above. Tests may use local test doubles and
+  recorded fixtures only.
 - Take the smallest complete change that works and finish its callers, tests,
   fixtures, and docs.
 
