@@ -311,11 +311,7 @@ fn file_slot(
     ) {
         // The warning surface for a skip: the slot record below, plus this
         // log line. Path and reason only; content is never logged.
-        log::warn!(
-            "prompt: skipped {} ({:?})",
-            path.display(),
-            loaded.status
-        );
+        log::warn!("prompt: skipped {} ({:?})", path.display(), loaded.status);
     }
     let included_chars = loaded.text.chars().count();
     if loaded.status == SlotStatus::Loaded {
@@ -689,7 +685,10 @@ mod tests {
         let partial = build_system_prompt(&input(&home, &proj));
 
         let kinds = |p: &SystemPrompt| {
-            p.slots.iter().map(|s| s.kind).collect::<Vec<PromptSlotKind>>()
+            p.slots
+                .iter()
+                .map(|s| s.kind)
+                .collect::<Vec<PromptSlotKind>>()
         };
         assert_eq!(kinds(&full), kinds(&partial));
         assert_eq!(
