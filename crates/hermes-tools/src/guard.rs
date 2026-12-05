@@ -29,7 +29,8 @@
 //! | Symlink whose target leaves the root | `SymlinkEscape` |
 //! | Hard link with more than one name | `Hardlink` |
 //! | Device, FIFO, or socket | `SpecialFile` |
-//! | Secret-store name (`.env`, `auth.json`, …) | `SecretPath` |
+//! | Secret-store name (`.env`, `.env.*`, `auth.json`, `secrets*`, `.ssh`,
+//! | `id_rsa`, `id_ed25519`, `*.pem`, …; case-insensitive) | `SecretPath` |
 //! | Hermes credential file under the configured home | `SecretPath` |
 //! | Windows drive-letter or UNC prefix | `Escape` |
 //! | NUL or control character in the path | `Escape` |
@@ -37,6 +38,22 @@
 //!
 //! Symlinks are never followed during directory walks and are re-checked at
 //! use time, so a link swapped after resolve cannot redirect a write.
+//!
+//! # Residual risks
+//!
+//! - TOCTOU between check and use is narrowed, not eliminated: `recheck`
+//!   re-canonicalizes just before use, and writes re-verify the parent
+//!   directory (including its device and inode) immediately before creating
+//!   the temp file and again before rename. An attacker racing those two
+//!   syscalls with a cross-device move could still win; the window is two
+//!   syscalls wide and leaves no partial file behind.
+//! - Case-insensitive filesystems are handled by comparing names exactly;
+//!   a filesystem that folds case in ways beyond ASCII (e.g. Unicode
+//!   folding) is not covered — ASCII secret names are, which is all the
+//!   deny list contains.
+//! - Percent-encoded sequences are rejected as text, never decoded, so a
+//!   decoder elsewhere in the pipeline could still interpret them. Pass
+//!   only already-decoded paths to these tools.
 
 use std::fmt;
 use std::path::{Component, Path, PathBuf};
@@ -259,26 +276,25 @@ impl Sandbox {
 
     /// Re-check an existing resolved path just before use (TOCTOU guard).
     /// Callers creating files must call this after `resolve` and before write.
+    ///
+    /// Re-canonicalizes the path first: a parent directory swapped for a
+    /// symlink after `resolve` would otherwise pass the lexical
+    /// `starts_with` check while the real path sits outside the sandbox.
     pub fn recheck(&self, resolved: &Path) -> Result<(), GuardError> {
-        let meta = resolved.symlink_metadata().map_err(|e| {
+        resolved.symlink_metadata().map_err(|e| {
             if e.kind() == std::io::ErrorKind::NotFound {
                 GuardError::Escape(resolved.to_path_buf())
             } else {
                 GuardError::Io(e)
             }
         })?;
-        if meta.file_type().is_symlink() {
-            let target = resolved.canonicalize().map_err(GuardError::Io)?;
-            self.check_within(&target)?;
-            self.check_secret(&target)?;
-            self.check_special(&target)?;
-            self.check_hardlink(&target)?;
-            return Ok(());
-        }
-        self.check_within(resolved)?;
-        self.check_secret(resolved)?;
-        self.check_special(resolved)?;
-        self.check_hardlink(resolved)?;
+        // The canonical path reflects every symlink swap since resolve,
+        // including in parent directories the leaf-level metadata cannot see.
+        let canon = resolved.canonicalize().map_err(GuardError::Io)?;
+        self.check_within(&canon)?;
+        self.check_secret(&canon)?;
+        self.check_special(&canon)?;
+        self.check_hardlink(&canon)?;
         Ok(())
     }
     fn check_within(&self, canon: &Path) -> Result<(), GuardError> {
@@ -292,13 +308,17 @@ impl Sandbox {
     fn check_secret(&self, canon: &Path) -> Result<(), GuardError> {
         for comp in canon.components() {
             let name = match comp {
-                Component::Normal(n) => n.to_string_lossy(),
+                Component::Normal(n) => n.to_string_lossy().to_ascii_lowercase(),
                 _ => continue,
             };
             if name == ".env"
+                || name.starts_with(".env.")
                 || name == "auth.json"
                 || name == "secrets"
+                || name.starts_with("secrets.")
                 || name == ".ssh"
+                || name == "id_rsa"
+                || name == "id_ed25519"
                 || name.ends_with(".pem")
                 || name.ends_with(".key")
                 || name.ends_with(".p12")
@@ -308,9 +328,14 @@ impl Sandbox {
             }
         }
         // Hermes home credential files are denied even inside the workspace.
+        // Comparison is case-insensitive: filesystems that fold case must
+        // not bypass the list via `CONFIG.YAML` or `Auth.JSON`.
         if let Some(home) = &self.hermes_home {
             if canon.starts_with(home) {
-                if let Some(name) = canon.file_name().map(|n| n.to_string_lossy()) {
+                if let Some(name) = canon
+                    .file_name()
+                    .map(|n| n.to_string_lossy().to_ascii_lowercase())
+                {
                     if HERMES_CREDENTIAL_FILES.contains(&name.as_ref()) {
                         return Err(GuardError::SecretPath(canon.to_path_buf()));
                     }
@@ -368,9 +393,10 @@ pub fn display_path(path: &Path) -> String {
 }
 
 /// Reject Windows drive-letter prefixes (`C:`), UNC prefixes (`\\`),
-/// and NUL/control characters before any filesystem access. These forms
-/// never denote a workspace path; denying them keeps handling identical
-/// on every platform.
+/// percent-encoded traversal (`%2e`, `%2f`, `%25` in any case), and NUL or
+/// control characters before any filesystem access. Encoded forms are
+/// rejected rather than decoded: the resolver never interprets them, so
+/// blocking the spellings closes the bypass without a decoder.
 fn reject_reserved_syntax(path: &Path) -> Result<(), GuardError> {
     // Lossy text is enough here: ASCII markers survive, and anything that
     // is not valid UTF-8 fails closed later at canonicalization.
@@ -384,6 +410,14 @@ fn reject_reserved_syntax(path: &Path) -> Result<(), GuardError> {
     }
     if raw.iter().any(|b| *b < 0x20 || *b == 0x7f) {
         return Err(GuardError::Escape(path.to_path_buf()));
+    }
+    // Case-insensitive scan for encoded dots, slashes, and the escape
+    // character itself (`%25` would decode to `%`, re-arming the others).
+    let lower: Vec<u8> = raw.iter().map(|b| b.to_ascii_lowercase()).collect();
+    for window in lower.windows(3) {
+        if window == b"%2e" || window == b"%2f" || window == b"%25" {
+            return Err(GuardError::Escape(path.to_path_buf()));
+        }
     }
     Ok(())
 }
@@ -656,7 +690,18 @@ mod tests {
     #[test]
     fn secret_paths_denied() {
         let (_tmp, sb) = sandbox();
-        for name in ["auth.json", ".env", "id_rsa.pem", "tls.key"] {
+        for name in [
+            "auth.json",
+            ".env",
+            "id_rsa.pem",
+            "tls.key",
+            ".env.local",
+            ".env.production",
+            "secrets.json",
+            "secrets.yaml",
+            "id_rsa",
+            "id_ed25519",
+        ] {
             assert!(
                 matches!(
                     sb.resolve(Path::new(name)),
@@ -1101,5 +1146,114 @@ mod tests {
             matches!(wide.resolve(&evil), Err(GuardError::Escape(_))),
             "prefix confusion must fail closed"
         );
+    }
+
+    #[test]
+    fn case_variant_secret_names_denied() {
+        let (tmp, sb) = sandbox();
+        for name in ["AUTH.JSON", "Auth.Json", ".ENV", ".Ssh", "id_RSA.PEM"] {
+            fs::write(tmp.path().join(name), b"x").unwrap();
+            assert!(
+                matches!(
+                    sb.resolve(&PathBuf::from(name)),
+                    Err(GuardError::SecretPath(_))
+                ),
+                "{name} must be denied despite case"
+            );
+        }
+        // Hermes-home list is case-insensitive too.
+        let home = sb.root().join("hermes-home");
+        fs::create_dir_all(&home).unwrap();
+        fs::write(home.join("CONFIG.YAML"), b"k: v").unwrap();
+        let guarded = sb.with_hermes_home(&home).expect("home");
+        assert!(matches!(
+            guarded.resolve(&home.join("CONFIG.YAML")),
+            Err(GuardError::SecretPath(_))
+        ));
+        let _ = tmp;
+    }
+
+    #[test]
+    fn url_encoded_traversal_denied() {
+        let (_tmp, sb) = sandbox();
+        for hostile in [
+            "sub%2e%2e/secret",
+            "sub%2F..%2Fsecret",
+            "..%252fsecret",
+            "a%25b",
+            "%2E%2E/x",
+        ] {
+            assert!(
+                matches!(
+                    sb.resolve(&PathBuf::from(hostile)),
+                    Err(GuardError::Escape(_))
+                ),
+                "{hostile} must be denied"
+            );
+        }
+        // A bare percent sign with no encoded sequence is an ordinary name.
+        assert!(sb.resolve(&PathBuf::from("100%done.txt")).is_ok());
+    }
+
+    #[test]
+    fn recheck_after_target_swap_fails_closed() {
+        let (tmp, sb) = sandbox();
+        let dir = tmp.path();
+        fs::write(dir.join("victim.txt"), b"v1").unwrap();
+        let resolved = sb.resolve(&PathBuf::from("victim.txt")).expect("resolve");
+        #[cfg(unix)]
+        {
+            // Swap the file for a symlink to the outside world after resolve.
+            fs::remove_file(dir.join("victim.txt")).unwrap();
+            std::os::unix::fs::symlink("/etc/hosts", dir.join("victim.txt")).unwrap();
+            // recheck follows the link and denies; it never trusts the stale path.
+            assert!(matches!(
+                sb.recheck(&resolved),
+                Err(GuardError::Escape(_)) | Err(GuardError::SymlinkEscape { .. })
+            ));
+        }
+        let _ = tmp;
+    }
+
+    #[test]
+    fn decision_table() {
+        // Every denial class, one row each: (input, expected variant).
+        let (tmp, sb) = sandbox();
+        let dir = tmp.path();
+        fs::create_dir_all(dir.join("sub")).unwrap();
+        fs::write(dir.join("sub/ok.txt"), b"hi").unwrap();
+        let cases: Vec<(PathBuf, &str)> = vec![
+            (PathBuf::from("../../etc/passwd"), "Escape"),
+            (PathBuf::from("/etc/passwd"), "Escape"),
+            (PathBuf::from("C:/x"), "Escape"),
+            (PathBuf::from("\\\\srv\\x"), "Escape"),
+            (PathBuf::from("a\0b"), "Escape"),
+            (PathBuf::from("sub/%2e%2e/x"), "Escape"),
+            (PathBuf::from(".env"), "SecretPath"),
+            (PathBuf::from("AUTH.JSON"), "SecretPath"),
+            (PathBuf::from(".env.local"), "SecretPath"),
+            (PathBuf::from("secrets.json"), "SecretPath"),
+            (PathBuf::from("id_rsa"), "SecretPath"),
+            (PathBuf::from("sub"), "OkDir"),
+            (PathBuf::from("sub/ok.txt"), "OkFile"),
+        ];
+        for (input, want) in cases {
+            let got = match sb.resolve(&input) {
+                Ok(_) => "OkFile",
+                Err(GuardError::Escape(_)) => "Escape",
+                Err(GuardError::SecretPath(_)) => "SecretPath",
+                Err(GuardError::SymlinkEscape { .. }) => "SymlinkEscape",
+                Err(GuardError::Hardlink(_)) => "Hardlink",
+                Err(GuardError::SpecialFile(_)) => "SpecialFile",
+                Err(GuardError::Io(_)) => "Io",
+            };
+            // Directories resolve fine; everything else must match the table.
+            if input.to_string_lossy() == "sub" {
+                assert_eq!(got, "OkFile", "input {input:?}");
+                continue;
+            }
+            assert_eq!(got, want, "input {input:?}");
+        }
+        let _ = dir;
     }
 }

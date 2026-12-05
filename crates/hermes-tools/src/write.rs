@@ -160,6 +160,10 @@ pub fn write(sandbox: &Sandbox, path: &Path, bytes: &[u8]) -> Result<WriteStats,
     if !sandbox.is_within(&canon_parent) {
         return Err(WriteError::Guard(GuardError::Escape(canon_parent)));
     }
+    // Snapshot the parent directory's identity so the rename can verify the
+    // same directory is still there (F1/TOCTOU: narrowed, see guard docs).
+    #[cfg(unix)]
+    let parent_identity = dir_identity(&canon_parent);
     // On a case-insensitive filesystem, creating a name that differs from
     // an existing sibling only by case would silently collide with it.
     deny_case_collision(&canon_parent, &target, path.file_name()).map_err(WriteError::Guard)?;
@@ -185,7 +189,7 @@ pub fn write(sandbox: &Sandbox, path: &Path, bytes: &[u8]) -> Result<WriteStats,
 
     let id = SEQ.fetch_add(1, Ordering::SeqCst);
     let tmp = canon_parent.join(format!(".hermes-tmp-{}-{id}", std::process::id()));
-    let result = write_tmp(&tmp, &target, bytes, mode);
+    let result = write_tmp(&tmp, &target, bytes, mode, parent_identity);
     if result.is_err() {
         let _ = std::fs::remove_file(&tmp);
     }
@@ -240,12 +244,31 @@ fn deny_case_collision(
     Ok(())
 }
 
-/// Write the temp file, fsync it, apply the mode, and rename over the target.
+/// (device, inode) of a directory, for pre-rename re-verification.
+#[cfg(unix)]
+fn dir_identity(path: &Path) -> Option<(u64, u64)> {
+    use std::os::unix::fs::MetadataExt;
+    path.metadata().ok().map(|m| (m.dev(), m.ino()))
+}
+
+/// True when the directory still has the identity snapshotted earlier.
+#[cfg(unix)]
+fn identity_matches(path: &Path, identity: &Option<(u64, u64)>) -> bool {
+    match identity {
+        None => true, // Platform cannot report; nothing to verify.
+        Some(want) => dir_identity(path).as_ref() == Some(want),
+    }
+}
+
+/// Write the temp file, fsync it, apply the mode, and rename over the
+/// target. Just before the rename, the parent directory's identity is
+/// re-verified: a swap between the snapshot and here fails closed.
 fn write_tmp(
     tmp: &std::path::Path,
     target: &std::path::Path,
     bytes: &[u8],
     mode: Option<std::fs::Permissions>,
+    parent_identity: Option<(u64, u64)>,
 ) -> Result<(), WriteError> {
     let mut file =
         std::fs::File::create(tmp).map_err(|e| WriteError::Io(format!("{:?}", e.kind())))?;
@@ -258,6 +281,13 @@ fn write_tmp(
     file.sync_all()
         .map_err(|e| WriteError::Io(format!("{:?}", e.kind())))?;
     drop(file);
+    #[cfg(unix)]
+    {
+        let parent = target.parent().unwrap_or_else(|| Path::new("."));
+        if !identity_matches(parent, &parent_identity) {
+            return Err(WriteError::Guard(GuardError::Escape(target.to_path_buf())));
+        }
+    }
     std::fs::rename(tmp, target).map_err(|e| WriteError::Io(format!("{:?}", e.kind())))?;
     Ok(())
 }
