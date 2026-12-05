@@ -1,4 +1,4 @@
-# Codex — 200 tasks
+# Codex — 250 tasks
 
 Owner: Codex. Branch prefix: `agent/codex/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -278,10 +278,75 @@ No provider transport, prompt builder, tool implementation, or CLI code.
 - [ ] 196. Verify no loop file imports tool or CLI code.
 - [ ] 197. Verify no loop test uses a live provider.
 - [ ] 198. Add a changelog entry for the loop edge cases.
-- [ ] 199. Add a static review matrix for all 200 tasks.
+- [ ] 199. Add a static review matrix for all 250 tasks.
 - [ ] 200. Add a package acceptance matrix for the loop.
 
 Acceptance per task: its code or documented evidence is complete; no cross-lane
 stub. Executable checks are deferred to CI/Buffy because agent execution is
 disabled. Package acceptance: one prompt with one tool call completes end to end
 against the existing provider and tool contracts.
+
+## C20 — Turn budget accounting (201–210)
+
+- [ ] 201. Cap input tokens per turn with a typed budget error.
+- [ ] 202. Cap output tokens per turn with a typed budget error.
+- [ ] 203. Emit a budget event when a turn crosses 80% of cap.
+- [ ] 204. Test budget reset between turns in one session.
+- [ ] 205. Test budget carryover rules for resumed sessions.
+- [ ] 206. Document which budget fields are advisory versus enforced.
+- [ ] 207. Reject a negative or zero budget with a typed error.
+- [ ] 208. Snapshot the budget decision table.
+- [ ] 209. Verify budget code never reads provider credentials.
+- [ ] 210. Add a no-mock audit for the budget paths.
+
+## C21 — Dispatch routing edges (211–220)
+
+- [ ] 211. Route unknown tool names to a typed not-found error.
+- [ ] 212. Route alias collisions to a deterministic winner with evidence.
+- [ ] 213. Test dispatch with an empty registry.
+- [ ] 214. Test dispatch timeout with a typed error.
+- [ ] 215. Test concurrent dispatch to two tools in one turn.
+- [ ] 216. Document dispatch ordering guarantees.
+- [ ] 217. Reject dispatch recursion beyond a fixed depth.
+- [ ] 218. Snapshot the dispatch routing table.
+- [ ] 219. Verify dispatch errors never leak tool arguments.
+- [ ] 220. Add a secret scan for dispatch fixtures.
+
+## C22 — Approval policy edges (221–230)
+
+- [ ] 221. Test auto-approval for read-only tools.
+- [ ] 222. Test prompt-required approval for write tools.
+- [ ] 223. Test denial propagation to the turn outcome.
+- [ ] 224. Test approval timeout with a fail-closed outcome.
+- [ ] 225. Document the approval matrix per capability.
+- [ ] 226. Test that redacted fields never reach the approval prompt.
+- [ ] 227. Snapshot the approval decision table.
+- [ ] 228. Verify approval state resets between turns.
+- [ ] 229. Reject an unknown approval choice with a typed error.
+- [ ] 230. Add a no-mock audit for the approval paths.
+
+## C23 — Loop cancellation and interrupt (231–240)
+
+- [ ] 231. Test user interrupt mid-stream with a typed outcome.
+- [ ] 232. Test cancel before the first event with no partial state.
+- [ ] 233. Test double-cancel with an idempotent outcome.
+- [ ] 234. Document which loop state survives an interrupt.
+- [ ] 235. Test interrupt during tool execution with cleanup.
+- [ ] 236. Verify no event is emitted after cancellation.
+- [ ] 237. Snapshot the cancellation state machine.
+- [ ] 238. Verify cancellation never leaks redacted content.
+- [ ] 239. Add a secret scan for cancellation fixtures.
+- [ ] 240. Document cancellation limits and residual risks.
+
+## C24 — Second rollup (241–250)
+
+- [ ] 241. Add a C20–C23 evidence rollup.
+- [ ] 242. Reconcile the C0–C19 rollups with C20–C23.
+- [ ] 243. List every deferred executable check with its owner.
+- [ ] 244. Add a no-mock audit for all loop, turn, and dispatch code.
+- [ ] 245. Add a secret scan for all loop fixtures and snapshots.
+- [ ] 246. Verify no loop file imports provider, tool, or CLI code.
+- [ ] 247. Verify no loop test uses a live provider.
+- [ ] 248. Add a changelog entry for the C20–C23 edges.
+- [ ] 249. Add a static review matrix for all 250 tasks.
+- [ ] 250. Add a package acceptance matrix for the loop.

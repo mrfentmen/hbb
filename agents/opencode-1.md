@@ -1,4 +1,4 @@
-# OpenCode-1 — 250 tasks
+# OpenCode-1 — 300 tasks
 
 Owner: OpenCode-1. Branch prefix: `agent/opencode-1/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -342,9 +342,74 @@ OpenCode-2 owns `lib.rs`, `registry.rs`, `schema.rs`, `mcp.rs`, `web.rs`,
 - [ ] 246. Verify no local-tool file imports registry or MCP code.
 - [ ] 247. Verify no local-tool test uses a live service.
 - [ ] 248. Add a changelog entry for the local-tool edges.
-- [ ] 249. Add a static review matrix for all 250 tasks.
+- [ ] 249. Add a static review matrix for all 300 tasks.
 - [ ] 250. Add a package acceptance matrix for local tools.
 
 Acceptance per task: its code and test are complete. Executable checks are
 deferred to CI/Buffy because agent execution is disabled. Package acceptance: no
 shell string, no path escape, no unbounded output, and every denial is tested.
+
+## O1P — Terminal multiplex edges (251–260)
+
+- [ ] 251. Test two concurrent sessions with isolated output.
+- [ ] 252. Test session resize with a redraw cap.
+- [ ] 253. Test rapid output bursts with backpressure and a typed error.
+- [ ] 254. Reject control sequences that rewrite earlier lines.
+- [ ] 255. Test terminal cleanup on session kill.
+- [ ] 256. Snapshot the multiplex state table.
+- [ ] 257. Verify multiplex code never imports registry or MCP code.
+- [ ] 258. Add a no-mock audit for multiplex code.
+- [ ] 259. Add a secret scan for multiplex fixtures.
+- [ ] 260. Document multiplex limits and residual risks.
+
+## O1Q — Read/write consistency edges (261–270)
+
+- [ ] 261. Test read-after-write visibility in one session.
+- [ ] 262. Test concurrent writes to one file with a typed conflict.
+- [ ] 263. Test read of a file deleted mid-read.
+- [ ] 264. Test write with disk-full with a typed error.
+- [ ] 265. Test large-file read with streaming caps.
+- [ ] 266. Reject reads outside the session root after symlink chase.
+- [ ] 267. Snapshot the consistency decision table.
+- [ ] 268. Verify no read/write file imports registry or MCP code.
+- [ ] 269. Add a no-mock audit for read/write code.
+- [ ] 270. Add a secret scan for read/write fixtures.
+
+## O1R — Edit conflict edges (271–280)
+
+- [ ] 271. Test two edits to overlapping ranges with a typed conflict.
+- [ ] 272. Test edit against a file changed on disk since read.
+- [ ] 273. Test empty edit with a no-op outcome.
+- [ ] 274. Test edit that only changes line endings.
+- [ ] 275. Test edit with invalid UTF-8 with a typed error.
+- [ ] 276. Snapshot the edit conflict table.
+- [ ] 277. Verify no edit file imports registry or MCP code.
+- [ ] 278. Add a no-mock audit for edit code.
+- [ ] 279. Add a secret scan for edit fixtures.
+- [ ] 280. Document edit limits and residual risks.
+
+## O1S — Search and todo scale edges (281–290)
+
+- [ ] 281. Test search over 10k files with a time cap.
+- [ ] 282. Test search with binary files skipped and counted.
+- [ ] 283. Test todo list with 1k items with a cap.
+- [ ] 284. Test todo reorder with stable ids.
+- [ ] 285. Snapshot search ranking rules with fixtures.
+- [ ] 286. Verify no search/todo file imports registry or MCP code.
+- [ ] 287. Verify no search test touches the network.
+- [ ] 288. Add a no-mock audit for search/todo code.
+- [ ] 289. Add a secret scan for search/todo fixtures.
+- [ ] 290. Document search/todo limits and residual risks.
+
+## O1T — Second rollup (291–300)
+
+- [ ] 291. Add an O1P–O1S evidence rollup.
+- [ ] 292. Reconcile the O1A–O1O rollups with O1P–O1S.
+- [ ] 293. List every deferred executable check with its owner.
+- [ ] 294. Add a no-mock audit for all local-tool code.
+- [ ] 295. Add a secret scan for all local-tool fixtures.
+- [ ] 296. Verify no local-tool file imports registry or MCP code.
+- [ ] 297. Verify no local-tool test uses a live service.
+- [ ] 298. Add a changelog entry for the O1P–O1S edges.
+- [ ] 299. Add a static review matrix for all 300 tasks.
+- [ ] 300. Add a package acceptance matrix for local tools.

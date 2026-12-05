@@ -1,4 +1,4 @@
-# OpenCode-2 — 250 tasks
+# OpenCode-2 — 300 tasks
 
 Owner: OpenCode-2. Branch prefix: `agent/opencode-2/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -341,10 +341,75 @@ server, no hidden enablement.
 - [ ] 246. Verify no later-tool schema claims a live backend.
 - [ ] 247. Verify no registry test uses a live server.
 - [ ] 248. Add a changelog entry for the registry edges.
-- [ ] 249. Add a static review matrix for all 250 tasks.
+- [ ] 249. Add a static review matrix for all 300 tasks.
 - [ ] 250. Add a package acceptance matrix for registry and MCP.
 
 Acceptance per task: its code and evidence are complete. Executable checks are
 deferred to CI/Buffy because agent execution is disabled. Package acceptance:
 the tool contract, registry, toolsets, and MCP tests pass; no fake server or
 hidden tool.
+
+## O2P — Registry versioning (251–260)
+
+- [ ] 251. Test registry load with two schema versions side by side.
+- [ ] 252. Reject a registry entry with an unknown schema version.
+- [ ] 253. Test registry migration with a before/after snapshot.
+- [ ] 254. Test duplicate tool names across versions with a typed error.
+- [ ] 255. Snapshot the version compatibility matrix.
+- [ ] 256. Verify no registry file imports local-tool internals.
+- [ ] 257. Verify no registry test uses a live server.
+- [ ] 258. Add a no-mock audit for registry versioning code.
+- [ ] 259. Add a secret scan for registry fixtures.
+- [ ] 260. Document versioning limits and residual risks.
+
+## O2Q — Toolset composition (261–270)
+
+- [ ] 261. Test toolset union with overlapping tools.
+- [ ] 262. Test toolset subtraction with a typed error on missing.
+- [ ] 263. Test empty toolset with a typed error.
+- [ ] 264. Test toolset with 1k tools with a cap.
+- [ ] 265. Snapshot the composition rules with fixtures.
+- [ ] 266. Verify no toolset file imports local-tool internals.
+- [ ] 267. Verify no toolset test uses a live service.
+- [ ] 268. Add a no-mock audit for toolset code.
+- [ ] 269. Add a secret scan for toolset fixtures.
+- [ ] 270. Document composition limits and residual risks.
+
+## O2R — MCP auth edges (271–280)
+
+- [ ] 271. Test MCP server with expired credentials and a typed error.
+- [ ] 272. Test MCP server that rotates credentials mid-session.
+- [ ] 273. Redact all auth headers from stored MCP evidence.
+- [ ] 274. Reject an MCP server that skips auth with a typed error.
+- [ ] 275. Test auth retry with a fixed cap and backoff.
+- [ ] 276. Snapshot the MCP auth decision table.
+- [ ] 277. Verify no MCP file imports local-tool internals.
+- [ ] 278. Add a no-mock audit for MCP auth code.
+- [ ] 279. Add a secret scan for MCP auth fixtures.
+- [ ] 280. Document MCP auth limits and residual risks.
+
+## O2S — Schema evolution (281–290)
+
+- [ ] 281. Test additive schema change with old clients pinned.
+- [ ] 282. Reject a breaking schema change with a typed error.
+- [ ] 283. Snapshot schema diffs between versions.
+- [ ] 284. Test unknown-field tolerance with strict-mode opt-in.
+- [ ] 285. Document the schema compatibility policy.
+- [ ] 286. Verify no schema file imports local-tool internals.
+- [ ] 287. Verify no schema test uses a live server.
+- [ ] 288. Add a no-mock audit for schema code.
+- [ ] 289. Add a secret scan for schema fixtures.
+- [ ] 290. Publish the schema evolution matrix.
+
+## O2T — Second rollup (291–300)
+
+- [ ] 291. Add an O2P–O2S evidence rollup.
+- [ ] 292. Reconcile the O2A–O2O rollups with O2P–O2S.
+- [ ] 293. List every deferred executable check with its owner.
+- [ ] 294. Add a no-mock audit for registry, schema, and MCP code.
+- [ ] 295. Add a secret scan for all registry fixtures.
+- [ ] 296. Verify no later-tool schema claims a live backend.
+- [ ] 297. Verify no registry test uses a live server.
+- [ ] 298. Add a changelog entry for the O2P–O2S edges.
+- [ ] 299. Add a static review matrix for all 300 tasks.
+- [ ] 300. Add a package acceptance matrix for registry and MCP.

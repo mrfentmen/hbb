@@ -1,8 +1,8 @@
 # Agent assignments — Option B
 
 Status: authoritative for path ownership. Granular work orders live in
-[`TASK-INDEX.md`](TASK-INDEX.md): 1150 active tasks — Buffy 50, Codex 200,
-Hermes 150, and 250 each for OpenCode-1, OpenCode-2, and Vibe. The expanded
+[`TASK-INDEX.md`](TASK-INDEX.md): 1410 active tasks — Buffy 60, Codex 250,
+Hermes 200, and 300 each for OpenCode-1, OpenCode-2, and Vibe. The expanded
 lanes are independent: no task waits on another active lane's unmerged branch.
 Lyra, Rowan, and Lapis are cut; their 120 tasks are archived and excluded from
 the active 100% target.
@@ -73,7 +73,7 @@ merges.
 ### Buffy — base, contracts, integration
 
 Branch: `agent/buffy/b0-base-retarget`
-Tasks: `buffy.md` 1–50 (B0–B8).
+Tasks: `buffy.md` 1–60 (B0–B9).
 
 - Import the parity base at a pinned commit; keep MIT notices.
 - Pin upstream `a6d60ed` and regenerate the ledger.
@@ -107,7 +107,7 @@ reactivates the lane.
 ### Codex — agent loop
 
 Branch: `agent/codex/c1-loop`
-Tasks: `codex.md` 1–200 (C0–C19).
+Tasks: `codex.md` 1–250 (C0–C24).
 
 - Turn lifecycle: accept prompt, build context, call provider, stream, tool
   calls, finalize, persist.
@@ -125,7 +125,7 @@ interrupt test passes; approval-denied turn stops safely.
 ### OpenCode-1 — local tools
 
 Branch: `agent/opencode-1/o10-terminal`
-Tasks: `opencode-1.md` 1–250 (O10–O19, O1A–O1O).
+Tasks: `opencode-1.md` 1–300 (O10–O19, O1A–O1T).
 
 - Terminal argv, cwd, environment allowlist, timeout, output cap.
 - Read/write/edit, search, todo.
@@ -137,7 +137,7 @@ Acceptance: local tool tests pass; no shell string, path escape, or unbounded ou
 ### OpenCode-2 — registry, toolsets, MCP
 
 Branch: `agent/opencode-2/o20-registry`
-Tasks: `opencode-2.md` 1–250 (O20–O29, O2A–O2O).
+Tasks: `opencode-2.md` 1–300 (O20–O29, O2A–O2T).
 
 - Tool trait, schema validation, and registry.
 - Toolsets and per-session enable/disable.
@@ -149,7 +149,7 @@ Acceptance: registry, toolset, and MCP tests pass; no fake server or hidden tool
 ### Hermes — oracle and verification
 
 Branch: `agent/hermes/h1-oracle`
-Tasks: `hermes.md` 1–150 (H0–H14).
+Tasks: `hermes.md` 1–200 (H0–H19).
 
 - Extract upstream tests and fixtures for the week-one modules.
 - Run the Python oracle and record exact commands and versions.
@@ -165,7 +165,7 @@ cannot be oracle-tested.
 ### Vibe — batch and platforms
 
 Branch: `agent/vibe/v1-batch`
-Tasks: `vibe.md` 1–250 (V0–V9, V10–V24).
+Tasks: `vibe.md` 1–300 (V0–V9, V10–V29).
 
 - Week one: idle unless `hermes-batch` is needed for fixture generation.
 - Next: batch/trajectory helpers, then messaging platform adapters.

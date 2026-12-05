@@ -1,4 +1,4 @@
-# Buffy — 50 tasks
+# Buffy — 60 tasks
 
 Owner: Buffy. Branch prefix: `agent/buffy/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -112,3 +112,19 @@ Branch: `agent/buffy/b4-m0-m1`
 
 Acceptance: M0 evidence is reproducible from a clean clone; M1 lanes are
 unblocked. B5–B8 are docs/policy tasks; executable checks are CI-only.
+
+## B9 — Merge-train hardening (51–60)
+
+- [ ] 51. Merge every green+CLEAN active-lane PR within one session.
+- [ ] 52. Record each merge in `verification/merge-log.md` the same session.
+- [ ] 53. Keep `CHANGELOG.md` merge-train entries in merge order.
+- [ ] 54. Never merge a conflicting, failing, or held lane; record the reason.
+- [ ] 55. Never merge your own PR; flag it for the maintainer.
+- [ ] 56. Reconcile lane checkboxes against merged PRs after every wave.
+- [ ] 57. Publish the completion percentage with checkbox counts and date.
+- [ ] 58. Assign the next 50-task block to any lane that drops below 25 open tasks.
+- [ ] 59. Keep lane task blocks independent: no cross-lane dependencies.
+- [ ] 60. Add a static review matrix for all 60 Buffy tasks.
+
+Acceptance: the merge queue is empty or every open PR has a named reason;
+counts reconcile across TASK-INDEX, lane files, and the changelog.

@@ -1,4 +1,4 @@
-# Vibe — 250 tasks
+# Vibe — 300 tasks
 
 Owner: Vibe. Branch prefix: `agent/vibe/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -338,10 +338,75 @@ do not wait for the gateway server. No fake platform adapter, no fake send.
 - [ ] 246. Verify no adapter claims support without a real caller.
 - [ ] 247. Verify no platform test uses live credentials.
 - [ ] 248. Add a changelog entry for the batch and platform edges.
-- [ ] 249. Add a static review matrix for all 250 tasks.
+- [ ] 249. Add a static review matrix for all 300 tasks.
 - [ ] 250. Add a package acceptance matrix for batch and platforms.
 
 Acceptance per task: its code and evidence are complete. Executable checks are
 deferred to CI/Buffy because agent execution is disabled. Package acceptance: a
 batch resumes with redacted trajectories; one live platform is proven and every
 other adapter is explicitly blocked, not passed.
+
+## V25 — Batch scheduling edges (251–260)
+
+- [ ] 251. Test batch priority ordering with fixtures.
+- [ ] 252. Test batch starvation guard with a fairness cap.
+- [ ] 253. Test batch pause/resume with redacted trajectories.
+- [ ] 254. Test batch cancel with partial results preserved.
+- [ ] 255. Test duplicate batch submission with idempotent outcome.
+- [ ] 256. Snapshot the scheduling policy per queue.
+- [ ] 257. Verify no scheduler test uses live credentials.
+- [ ] 258. Add a no-mock audit for scheduler code.
+- [ ] 259. Add a secret scan for scheduler fixtures.
+- [ ] 260. Document scheduling limits and residual risks.
+
+## V26 — Second adapter batch (261–270)
+
+- [ ] 261. Prove a second live platform caller end to end.
+- [ ] 262. Mark every other adapter explicitly blocked, not passed.
+- [ ] 263. Test second-adapter auth rotation mid-session.
+- [ ] 264. Test second-adapter rate limits with backoff.
+- [ ] 265. Snapshot the two-adapter capability matrix.
+- [ ] 266. Verify no adapter claims support without a real caller.
+- [ ] 267. Verify no platform test uses live credentials.
+- [ ] 268. Add a no-mock audit for adapter code.
+- [ ] 269. Add a secret scan for adapter fixtures.
+- [ ] 270. Document adapter limits and residual risks.
+
+## V27 — Durability and recovery (271–280)
+
+- [ ] 271. Test batch resume after process kill with fixtures.
+- [ ] 272. Test trajectory replay with redaction intact.
+- [ ] 273. Test checkpoint corruption with a typed error.
+- [ ] 274. Test recovery with a newer binary version.
+- [ ] 275. Snapshot the recovery procedure with commands.
+- [ ] 276. Verify no recovery path skips redaction.
+- [ ] 277. Verify no durability test uses live credentials.
+- [ ] 278. Add a no-mock audit for durability code.
+- [ ] 279. Add a secret scan for durability fixtures.
+- [ ] 280. Document durability limits and residual risks.
+
+## V28 — Cost and limits (281–290)
+
+- [ ] 281. Test per-batch cost cap with a typed error.
+- [ ] 282. Test per-platform spend tracking with fixtures.
+- [ ] 283. Test cost-alert threshold with a recorded event.
+- [ ] 284. Test oversized batch rejection before execution.
+- [ ] 285. Snapshot the cost policy per platform.
+- [ ] 286. Verify cost code never logs credentials.
+- [ ] 287. Verify no cost test uses live credentials.
+- [ ] 288. Add a no-mock audit for cost code.
+- [ ] 289. Add a secret scan for cost fixtures.
+- [ ] 290. Publish the cost and limits matrix.
+
+## V29 — Second rollup (291–300)
+
+- [ ] 291. Add a V25–V28 evidence rollup.
+- [ ] 292. Reconcile the V0–V24 rollups with V25–V28.
+- [ ] 293. List every deferred executable check with its owner.
+- [ ] 294. Add a no-mock audit for batch and platform code.
+- [ ] 295. Add a secret scan for all batch and platform fixtures.
+- [ ] 296. Verify no adapter claims support without a real caller.
+- [ ] 297. Verify no platform test uses live credentials.
+- [ ] 298. Add a changelog entry for the V25–V28 edges.
+- [ ] 299. Add a static review matrix for all 300 tasks.
+- [ ] 300. Add a package acceptance matrix for batch and platforms.

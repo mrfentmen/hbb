@@ -7,6 +7,16 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — 2026-12-05 third task expansion, all active lanes
+
+- Added 50 independent tasks to Codex (201–250, C20–C24: budget, dispatch,
+  approval, cancellation edges), Hermes (151–200, H15–H19: gateway/cron/ACP
+  runtime probes, ledger hardening), OpenCode-1 (251–300, O1P–O1T),
+  OpenCode-2 (251–300, O2P–O2T), and Vibe (251–300, V25–V29), plus Buffy
+  B9 (51–60, merge-train hardening). Active backlog: 1410 tasks.
+- No new task waits on another active lane; all target contracts already on
+  `main`. Execution stays disabled: static work only, CI verifies.
+
 ### Added — 2026-12-05 harness gap-analysis survey
 
 - Added `research/harness-gap-analysis.md`: 28-capability survey of Claude
