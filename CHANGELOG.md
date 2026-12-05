@@ -7,6 +7,12 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — 2026-12-05 Sub-agent delegation
+
+- Start prompts and rules now limit sub-agents to the OpenCode-1, OpenCode-2,
+  Hermes, Codex, and Vibe lanes. Every sub-agent gets its own branch and a
+  non-overlapping task-ID range; the lane owner reviews and opens the PR.
+
 ### Decided — 2026-12-05 Python plugin compatibility
 
 - Python `register(ctx)` plugins are a documented gap through M4. The only

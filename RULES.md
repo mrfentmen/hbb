@@ -237,6 +237,20 @@ cargo test
 - Push only after the verification gate passes.
 - Keep `Cargo.lock` committed for the binary.
 
+### Sub-agents
+
+Sub-agents are allowed only for the OpenCode-1, OpenCode-2, Hermes, Codex, and
+Vibe lanes. No sub-agents outside those lanes.
+
+- A sub-agent is an agent: its own `agent/<lane>/<slug>` branch, an explicit
+  task-ID range from that lane's task file, and no overlap with another agent's
+  files or task IDs.
+- The lane owner stays accountable: review the sub-agent's diff, confirm the
+  verification gate, and open or update the pull request.
+- A sub-agent never merges, never pushes `main`, and never edits `agents/`,
+  `RULES.md`, or another lane's paths.
+- A blocked sub-agent reports the blocker. It does not stub another lane.
+
 ## 11. Release
 
 - A release is a tagged commit with a matching `CHANGELOG.md` entry.
