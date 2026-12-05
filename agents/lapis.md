@@ -120,12 +120,12 @@ Acceptance: the loop receives a complete, ordered context; no orphan tool result
 
 Branch: `agent/lapis/la8-budget`
 
-- [ ] 49. Implement a real token counter for the selected model.
-- [ ] 50. Enforce the context budget before the provider call.
-- [ ] 51. Implement deterministic truncation from the oldest eligible messages.
-- [ ] 52. Report what was truncated and why.
-- [ ] 53. Research the upstream compression contract; do not fake it.
-- [ ] 54. Add a compression feature flag that is off until the real port lands.
+- [x] 49. Implement a real token counter for the selected model.
+- [x] 50. Enforce the context budget before the provider call.
+- [x] 51. Implement deterministic truncation from the oldest eligible messages.
+- [x] 52. Report what was truncated and why.
+- [x] 53. Research the upstream compression contract; do not fake it.
+- [x] 54. Add a compression feature flag that is off until the real port lands.
 
 Acceptance: no over-budget request; truncation is visible and reproducible.
 
