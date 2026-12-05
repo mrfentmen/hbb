@@ -12,11 +12,15 @@
 //! /garbage    200 with invalid JSON (malformed test)
 //! /bad-sse    SSE stream with no data frames (malformed SSE test)
 //! /whoami     echoes the received Mcp-Session-Id header value
+//! /flaky      503 for the first two hits, then behaves like /mcp (retry test)
+//! /broken     always 503 (retry-cap test)
+//! /drop-sse   truncated SSE frame then close, then behaves like /events
 //! initialize  always 200 and mints Mcp-Session-Id: s-N
 
 use std::collections::{HashMap, HashSet};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpListener;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -82,6 +86,8 @@ fn handle(
     stream: &mut std::net::TcpStream,
     sessions: &Arc<Mutex<HashSet<String>>>,
     counter: &Arc<Mutex<u64>>,
+    flaky_hits: &AtomicUsize,
+    drop_hits: &AtomicUsize,
 ) {
     let mut reader = BufReader::new(stream.try_clone().expect("clone"));
     let mut request_line = String::new();
@@ -115,6 +121,20 @@ fn handle(
     let session = headers.get("mcp-session-id").cloned().unwrap_or_default();
 
     let valid = sessions.lock().expect("lock").contains(&session);
+    // /flaky and /drop-sse fail their first hits, then behave like the
+    // plain /mcp and /events routes so a later call reconnects.
+    let path = match path.as_str() {
+        "/flaky" if flaky_hits.fetch_add(1, Ordering::SeqCst) >= 2 => "/mcp".to_string(),
+        "/drop-sse" if drop_hits.fetch_add(1, Ordering::SeqCst) >= 1 => "/events".to_string(),
+        other => other.to_string(),
+    };
+    if path == "/drop-sse" {
+        // Torn frame: headers promise more than is sent, then the
+        // connection dies mid-frame (task 187).
+        let head = "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nContent-Length: 64\r\nConnection: close\r\n\r\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"resu";
+        let _ = stream.write_all(head.as_bytes());
+        return;
+    }
     let mut answer = |status: &str, hdrs: Vec<(&str, String)>, text: String| {
         respond(stream, status, &hdrs, text.as_bytes())
     };
@@ -148,7 +168,11 @@ fn handle(
             vec![("Content-Type", "text/event-stream".to_string())],
             ": comment only\n\n: another comment\n\n".to_string(),
         ),
+        "/flaky" => answer("503 Service Unavailable", vec![], String::new()),
+        "/broken" => answer("503 Service Unavailable", vec![], String::new()),
         "/whoami" => {
+            let req: Value = serde_json::from_str(&body).unwrap_or(Value::Null);
+            let rid = id_of(&req);
             let sid = if session.is_empty() || !valid {
                 let mut c = counter.lock().expect("lock");
                 *c += 1;
@@ -165,7 +189,7 @@ fn handle(
                     ("Content-Type", "application/json".to_string()),
                     ("Mcp-Session-Id", sid.clone()),
                 ],
-                rpc_ok("1", &format!("{{\"content\":[{{\"type\":\"text\",\"text\":\"session:{sid}\"}}],\"session\":\"{sid}\"}}")),
+                rpc_ok(&rid, &format!("{{\"content\":[{{\"type\":\"text\",\"text\":\"session:{sid}\"}}],\"session\":\"{sid}\"}}")),
             );
         }
         "/mcp" | "/events" => {
@@ -252,9 +276,14 @@ fn main() {
     let listener = TcpListener::bind(("127.0.0.1", port)).expect("bind");
     let sessions = Arc::new(Mutex::new(HashSet::new()));
     let counter = Arc::new(Mutex::new(0u64));
+    let flaky_hits = Arc::new(AtomicUsize::new(0));
+    let drop_hits = Arc::new(AtomicUsize::new(0));
     for stream in listener.incoming().flatten() {
         let (sessions, counter) = (Arc::clone(&sessions), Arc::clone(&counter));
+        let (flaky_hits, drop_hits) = (Arc::clone(&flaky_hits), Arc::clone(&drop_hits));
         let mut stream = stream;
-        std::thread::spawn(move || handle(&mut stream, &sessions, &counter));
+        std::thread::spawn(move || {
+            handle(&mut stream, &sessions, &counter, &flaky_hits, &drop_hits);
+        });
     }
 }
