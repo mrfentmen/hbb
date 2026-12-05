@@ -17,7 +17,7 @@ partial work is presented as done, and no blocked task is counted as passed
 | 6 | Live evidence runs (one-shot, permission flows, sessions, latency, fixtures, real ACP session) | 31–38, 79, 80, 88, 89 | No one-shot/permission server flow in `crates/hermes-gateway`; no session write path; no latency targets to measure | Hermes server work + Hermes H7/H8 latency targets; see `verification/live-rerun-checklist.md` for the post-implementation flow |
 | 7 | No performance measurements | 86–90, 86 | No server runtime to measure; agent execution disabled (RULES §0.1) | Hermes lane + Hermes perf targets |
 | 8 | `verification/live-evidence` / `verification/latency` absent | 31–38 | No runtime to produce them | Hermes H3 lane work |
-| 9 | PRs #97/#98/#100 blocked | 97, 98, 100 | Agent execution disabled (RULES §0.1) | Hermes lane / Hermes release-verification crate |
+| 9 | Tasks #97/#98/#100 blocked | 97, 98, 100 | Agent execution disabled (RULES §0.1) | Hermes lane / Hermes release-verification crate |
 | 10 | H1/H2 fixture TODOs (no `input_schema`/`tool_results` in H1; H2 json/latency fixture TODOs) | H1 fixture, H2 fixture gaps | Same | Hermes lane |
 
 ## Gaps in detail
@@ -47,7 +47,7 @@ partial work is presented as done, and no blocked task is counted as passed
 8. **No H1/H2 fixture TODOs.** H1 fixture lacks `input_schema` and
    `tool_results`; H2 json/latency fixture TODOs are open; Hermes lane to
    resolve with its next fixture work.
-9. **PRs #97/#98/#100.** Clean-clone reproduction, fixture scan, and
+9. **Tasks #97/#98/#100.** Clean-clone reproduction, fixture scan, and
    fmt/clippy/test re-run blocked on agent execution (RULES §0.1); no gate
    is recorded as run.
 10. **H4 contract evidence.** Tasks 41–50 blocked on the server/server-work
