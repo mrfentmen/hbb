@@ -1,20 +1,20 @@
 {
  "generated_from": "/Users/test/Desktop/hermes but better/.upstream-pin/a6d60ed",
- "generated_at": "2026-12-05T08:31:23",
+ "generated_at": "2026-12-05T09:26:16",
  "summary": {
   "modules": 18093,
   "total_lines": 4158815,
   "production_modules": 6383,
   "production_lines": 1791438,
   "status_counts": {
-   "done": 66,
+   "done": 67,
    "partial": 105,
-   "missing": 17922
+   "missing": 17921
   },
   "prod_status_counts": {
-   "done": 66,
+   "done": 67,
    "partial": 105,
-   "missing": 6212
+   "missing": 6211
   },
   "packages": {
    "tests.tui_gateway": {
@@ -632,7 +632,8 @@
     "lines": 728,
     "modules": 1,
     "status": {
-     "missing": 1
+     "missing": 0,
+     "done": 1
     }
    },
    "tests.install": {
@@ -10812,7 +10813,7 @@
     "hermes_constants",
     "hermes_yaml"
    ],
-   "port_status": "missing",
+   "port_status": "done",
    "is_test": false
   },
   "hermes_cli.nous_subscription": {

@@ -6,8 +6,11 @@
 //! dependencies) and is consumed by `hermes-tools`, `hermes-cli`, and
 //! `hermes-agent`.
 //!
-//! Port status: **complete** @ 5d59366 (re-cert 2026-09-22). PARITY notes in
-//! each module (PORT SEAMS). Key documented divergences (PLAN.md §5):
+//! Port status: atomic/JSON/YAML/proxy/truthy/urls carried from 5d59366;
+//! `utils.files` re-certified @ a6d60ed on 2026-12-05. The remaining
+//! `utils/*` rows (env, text, git, path_safety, spill_safety, url_safety)
+//! are tracked in `CONVERSION-LEDGER.md`. PARITY notes in each module
+//! (PORT SEAMS). Key documented divergences (PLAN.md §5):
 //! - YAML emission uses this crate's IndentDuzzer-shaped renderer, not
 //!   PyYAML/ruamel; value schema, 2-space sequences (#31999) and
 //!   atomicity match, byte-formatting differs.
@@ -22,6 +25,7 @@
 //! - The oracle's caplog sink maps to the `log` facade.
 
 pub mod atomic;
+pub mod files;
 pub mod json;
 pub mod proxy;
 pub mod truthy;
@@ -36,6 +40,11 @@ pub use atomic::{
     restore_file_owner, rewrite_in_place, set_owner_seams_for_test, set_replace_hook_for_test,
     set_replace_retry_delays_for_test, warn_if_credential_file_broadly_readable,
     REPLACE_RETRY_ATTEMPTS,
+};
+pub use files::{
+    content_digest, file_cache_version, load_yaml_file_readonly, mkstemp_beside, mtime_is_racy,
+    publish_new_file, racy_content_digest, rmtree_readonly, unlink_files_older_than, FileVersion,
+    RACY_MTIME_WINDOW_NS,
 };
 pub use json::{read_json_or_empty, safe_json_loads, safe_json_loads_typed};
 pub use proxy::{normalize_proxy_env_vars, normalize_proxy_url, PROXY_ENV_KEYS};

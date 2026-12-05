@@ -7,6 +7,17 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — 2026-12-05 merge train and utils.files
+
+- Merged O26 skills (#58), O27 web/browser tools (#61), O24 stdio
+  process-group shutdown (#62), and the previously unopened O24
+  output/permission branch (#63) onto `main`.
+- Ported the remaining `utils.files` surface to `hermes-utils::files`: BLAKE2b
+  cache digests, racy-mtime keys, exclusive publish, age-based sweeps,
+  read-only tree removal, and the cached YAML reader. Atomic writers are
+  reused, not duplicated.
+- Ledger: **67 of 18,093 rows done** (0.37% strict; 1.05% production).
+
 ### Changed — 2026-12-05 remaining Python/shell tooling ported to Rust
 
 - Ported inventory, ledger, oracle runner, fixture redaction, leak scan, and
