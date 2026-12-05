@@ -698,6 +698,7 @@ dependencies = [
  "hermes-jev",
  "hermes-logging",
  "hermes-providers",
+ "hermes-tools",
  "hermes-utils",
  "hkdf",
  "libc",
