@@ -10,8 +10,9 @@
 //! - `old` must occur exactly once. Zero occurrences give [`EditError::Missing`];
 //!   more than one give [`EditError::Ambiguous`] with the count. The file
 //!   is untouched in both cases.
-//! - An empty `old` is rejected; a replacement that changes nothing still
-//!   counts as the single occurrence and rewrites the file.
+//! - An empty `old` is rejected; `old == new` is a no-op success that leaves
+//!   the file untouched (checked after match counting, so missing or
+//!   ambiguous matches still error).
 //! - Bytes are preserved except for the one replaced span: no trailing
 //!   newline is added or removed, and the file mode is preserved by the
 //!   atomic write underneath.
@@ -28,7 +29,7 @@ use crate::guard::{display_path, ApprovalMeta, GuardError, Risk, Sandbox};
 pub struct EditStats {
     /// Canonical path edited.
     pub path: PathBuf,
-    /// Always 1: exactly one replacement happened.
+    /// 1 when bytes changed, 0 when `old == new` (no-op, disk untouched).
     pub replacements: u32,
 }
 
@@ -190,6 +191,13 @@ pub fn replace(
     }
     if count > 1 {
         return Err(EditError::Ambiguous { count });
+    }
+    if old == new {
+        // No-op: the single occurrence already holds the wanted bytes.
+        return Ok(EditStats {
+            path: resolved,
+            replacements: 0,
+        });
     }
     let updated = current.replacen(old, new, 1);
     crate::write::write(sandbox, &resolved, updated.as_bytes()).map_err(EditError::Write)?;
@@ -361,6 +369,129 @@ mod tests {
         ));
         #[cfg(unix)]
         assert_eq!(fs::read(dir.join("orig.txt")).unwrap(), b"v1");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn identical_old_new_is_noop() {
+        // Task 273: an edit that changes nothing succeeds without touching disk.
+        let (dir, sb) = sandbox();
+        fs::write(dir.join("e.txt"), b"alpha").unwrap();
+        let before = fs::metadata(dir.join("e.txt")).unwrap();
+        let stats = replace(&sb, Path::new("e.txt"), "alpha", "alpha", None).unwrap();
+        assert_eq!(stats.replacements, 0);
+        assert_eq!(fs::read(dir.join("e.txt")).unwrap(), b"alpha");
+        // No rewrite: length and mtime are unchanged.
+        let after = fs::metadata(dir.join("e.txt")).unwrap();
+        assert_eq!(after.len(), before.len());
+        assert_eq!(after.modified().unwrap(), before.modified().unwrap());
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn noop_still_rejects_missing_and_ambiguous() {
+        // Match counting runs before the no-op short-circuit (fail closed).
+        let (dir, sb) = sandbox();
+        fs::write(dir.join("e.txt"), b"a a").unwrap();
+        assert!(matches!(
+            replace(&sb, Path::new("e.txt"), "zzz", "zzz", None),
+            Err(EditError::Missing)
+        ));
+        assert!(matches!(
+            replace(&sb, Path::new("e.txt"), "a", "a", None),
+            Err(EditError::Ambiguous { count: 2 })
+        ));
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn line_ending_only_edit() {
+        // Task 274: an edit touching only line endings works byte-exactly.
+        let (dir, sb) = sandbox();
+        fs::write(dir.join("e.txt"), b"one\ntwo\n").unwrap();
+        let stats = replace(&sb, Path::new("e.txt"), "one\ntwo", "one\r\ntwo", None).unwrap();
+        assert_eq!(stats.replacements, 1);
+        assert_eq!(fs::read(dir.join("e.txt")).unwrap(), b"one\r\ntwo\n");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn invalid_utf8_without_nul_refused() {
+        // Task 275: non-UTF-8 bytes are refused even with no NUL byte.
+        let (dir, sb) = sandbox();
+        fs::write(dir.join("e.txt"), [0x66u8, 0xff, 0x66]).unwrap();
+        assert!(matches!(
+            replace(&sb, Path::new("e.txt"), "f", "g", None),
+            Err(EditError::Binary(_))
+        ));
+        assert_eq!(fs::read(dir.join("e.txt")).unwrap(), [0x66, 0xff, 0x66]);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn stale_expected_conflicts_after_external_edit() {
+        // Tasks 271/272: a second edit based on a stale read (overlapping the
+        // first edit's span) gets Conflict, not a silent overwrite.
+        let (dir, sb) = sandbox();
+        fs::write(dir.join("e.txt"), b"v1 content").unwrap();
+        let stale = fs::read(dir.join("e.txt")).unwrap();
+        replace(&sb, Path::new("e.txt"), "v1", "v2", Some(&stale)).unwrap();
+        assert!(matches!(
+            replace(&sb, Path::new("e.txt"), "v1 content", "v3", Some(&stale)),
+            Err(EditError::Conflict)
+        ));
+        assert_eq!(fs::read(dir.join("e.txt")).unwrap(), b"v2 content");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn error_table() {
+        // Task 276: every failure class, one row each.
+        let (dir, sb) = sandbox();
+        fs::write(dir.join("ok.txt"), b"alpha").unwrap();
+        fs::write(dir.join("amb.txt"), b"x x").unwrap();
+        fs::write(dir.join("bin.dat"), [0u8, 1]).unwrap();
+        fs::create_dir_all(dir.join("sub")).unwrap();
+        let stale = b"other".to_vec();
+        type Row<'a> = (
+            &'a str,
+            &'a str,
+            &'a str,
+            &'a str,
+            Option<&'a [u8]>,
+            &'a str,
+        );
+        let cases: Vec<Row> = vec![
+            ("missing old", "ok.txt", "zzz", "Z", None, "Missing"),
+            ("ambiguous old", "amb.txt", "x", "y", None, "Ambiguous"),
+            ("empty old", "ok.txt", "", "y", None, "EmptyPattern"),
+            (
+                "stale expected",
+                "ok.txt",
+                "alpha",
+                "beta",
+                Some(&stale),
+                "Conflict",
+            ),
+            ("binary", "bin.dat", "x", "y", None, "Binary"),
+            ("not found", "ghost.txt", "x", "y", None, "NotFound"),
+            ("directory", "sub", "x", "y", None, "IsDirectory"),
+            ("escape", "../../etc/hosts", "x", "y", None, "Guard"),
+        ];
+        for (label, path, old, new, expected, want) in cases {
+            let got = match replace(&sb, Path::new(path), old, new, expected) {
+                Err(EditError::Missing) => "Missing",
+                Err(EditError::Ambiguous { .. }) => "Ambiguous",
+                Err(EditError::EmptyPattern) => "EmptyPattern",
+                Err(EditError::Conflict) => "Conflict",
+                Err(EditError::Binary(_)) => "Binary",
+                Err(EditError::NotFound(_)) => "NotFound",
+                Err(EditError::IsDirectory(_)) => "IsDirectory",
+                Err(EditError::Guard(_)) => "Guard",
+                other => panic!("{label}: unexpected outcome {other:?}"),
+            };
+            assert_eq!(got, want, "row {label}");
+        }
         fs::remove_dir_all(&dir).ok();
     }
 }
