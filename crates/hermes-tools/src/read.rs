@@ -204,6 +204,24 @@ impl crate::registry::ToolHandler for ReadTool {
 
 /// Read `request` through `sandbox`.
 pub fn read(sandbox: &Sandbox, request: &ReadRequest) -> Result<ReadResult, ReadError> {
+    read_impl(sandbox, request, true)
+}
+
+/// Read like [`read`], but decode invalid UTF-8 lossily instead of
+/// returning a binary summary. NUL bytes still refuse the file: binary
+/// content is never rendered. Used by content search so one bad line does
+/// not drop the whole file.
+pub fn read_lossy(sandbox: &Sandbox, request: &ReadRequest) -> Result<ReadResult, ReadError> {
+    read_impl(sandbox, request, false)
+}
+
+/// Shared read path. `strict` selects exact UTF-8 decoding; otherwise the
+/// content is decoded lossily.
+fn read_impl(
+    sandbox: &Sandbox,
+    request: &ReadRequest,
+    strict: bool,
+) -> Result<ReadResult, ReadError> {
     if request.start_line == 0 {
         return Err(ReadError::Range {
             start: 0,
@@ -244,15 +262,19 @@ pub fn read(sandbox: &Sandbox, request: &ReadRequest) -> Result<ReadResult, Read
     let cap = request.max_bytes as usize;
     let bytes = read_capped(&path, cap).map_err(|e| ReadError::Io(format!("{e:?}")))?;
     let truncated = total_bytes > request.max_bytes;
-    sniff_binary(&path, &bytes, total_bytes)?;
+    sniff_nul(&path, &bytes, total_bytes)?;
 
-    let text = String::from_utf8(bytes).map_err(|_| {
-        ReadError::Binary(BinarySummary {
-            path: path.clone(),
-            size: total_bytes,
-            reason: "non-UTF-8 text",
-        })
-    })?;
+    let text: String = if strict {
+        String::from_utf8(bytes).map_err(|_| {
+            ReadError::Binary(BinarySummary {
+                path: path.clone(),
+                size: total_bytes,
+                reason: "non-UTF-8 text",
+            })
+        })?
+    } else {
+        String::from_utf8_lossy(&bytes).into_owned()
+    };
     let all: Vec<&str> = text.lines().collect();
     let total_lines = all.len() as u64;
     if request.start_line > total_lines && total_lines > 0 {
@@ -323,8 +345,9 @@ fn read_capped(path: &std::path::Path, cap: usize) -> std::io::Result<Vec<u8>> {
     Ok(buf)
 }
 
-/// Reject binary content before decoding.
-fn sniff_binary(path: &std::path::Path, bytes: &[u8], total_bytes: u64) -> Result<(), ReadError> {
+/// Reject binary content before decoding: any NUL byte in the sniffed head
+/// means binary, never rendered.
+fn sniff_nul(path: &std::path::Path, bytes: &[u8], total_bytes: u64) -> Result<(), ReadError> {
     let head = &bytes[..bytes.len().min(SNIFF_LEN)];
     if head.contains(&0) {
         return Err(ReadError::Binary(BinarySummary {

@@ -4,8 +4,13 @@
 //! the file atomically (via [`crate::write`]), so a reloaded store sees the
 //! same stable ids in insertion order.
 //!
-//! The file format is plain JSON written and read by this module only
-//! (no serde dependency): `{"next_id":N,"todos":[{...}]}`.
+//! ## Store format version 1
+//!
+//! Plain JSON written and read by this module only (no serde dependency):
+//! `{"next_id":N,"todos":[{"id":I,"text":"…","done":B},…]}`.
+//! Unknown fields are rejected; a file that does not parse is reported as
+//! corrupt rather than repaired. Version 1 has no migration path yet: a
+//! future version must bump the shape and document the upgrade here.
 
 use std::fmt;
 use std::path::{Path, PathBuf};
@@ -27,6 +32,10 @@ pub struct Todo {
 /// approval summary readable.
 pub const MAX_TODOS: usize = 500;
 
+/// Maximum bytes for one todo's text. Bounds session files; longer text
+/// is rejected instead of truncated so nothing is silently lost.
+pub const MAX_TEXT_LEN: usize = 10_000;
+
 /// Typed todo failures.
 #[derive(Debug)]
 pub enum TodoError {
@@ -38,6 +47,8 @@ pub enum TodoError {
     UnknownId(u64),
     /// Store already holds [`MAX_TODOS`] items.
     Limit { max: usize },
+    /// Task text exceeds [`MAX_TEXT_LEN`] bytes.
+    TextTooLong { max: usize },
     /// Existing file is not a valid store.
     Corrupt(String),
     /// Underlying write failure.
@@ -51,6 +62,9 @@ impl fmt::Display for TodoError {
             TodoError::EmptyText => write!(f, "todo: empty text"),
             TodoError::UnknownId(id) => write!(f, "todo: unknown id {id}"),
             TodoError::Limit { max } => write!(f, "todo: store full ({max} items)"),
+            TodoError::TextTooLong { max } => {
+                write!(f, "todo: text too long ({max} bytes max)")
+            }
             TodoError::Corrupt(e) => write!(f, "todo: store corrupt: {e}"),
             TodoError::Write(e) => write!(f, "todo: {e}"),
         }
@@ -126,6 +140,9 @@ impl Store {
         if text.is_empty() {
             return Err(TodoError::EmptyText);
         }
+        if text.len() > MAX_TEXT_LEN {
+            return Err(TodoError::TextTooLong { max: MAX_TEXT_LEN });
+        }
         if self.todos.len() >= MAX_TODOS {
             return Err(TodoError::Limit { max: MAX_TODOS });
         }
@@ -145,6 +162,9 @@ impl Store {
         let text = text.trim();
         if text.is_empty() {
             return Err(TodoError::EmptyText);
+        }
+        if text.len() > MAX_TEXT_LEN {
+            return Err(TodoError::TextTooLong { max: MAX_TEXT_LEN });
         }
         let item = self.find_mut(id)?;
         item.text = text.to_owned();
@@ -708,5 +728,54 @@ mod tests {
         assert_eq!((open, done), (1, 1));
         let meta = approval(open, done);
         assert!(!meta.summary.contains("s3cret"));
+    }
+
+    #[test]
+    fn missing_file_is_empty_list() {
+        let (_dir, sb) = sandbox();
+        let st = Store::open(&sb, Path::new("fresh.json")).unwrap();
+        assert!(st.list().is_empty());
+    }
+
+    #[test]
+    fn concurrent_writers_last_wins() {
+        let (_dir, sb) = sandbox();
+        let mut a = Store::open(&sb, Path::new("t.json")).unwrap();
+        let mut b = Store::open(&sb, Path::new("t.json")).unwrap();
+        a.create("from a").unwrap();
+        b.create("from b").unwrap();
+        // B overwrote the whole file; no torn mix, no error.
+        let reloaded = Store::open(&sb, Path::new("t.json")).unwrap();
+        assert_eq!(reloaded.list().len(), 1);
+        assert_eq!(reloaded.list()[0].text, "from b");
+    }
+
+    #[test]
+    fn text_cap_enforced() {
+        let (_dir, sb) = sandbox();
+        let mut st = Store::open(&sb, Path::new("t.json")).unwrap();
+        let big = "x".repeat(MAX_TEXT_LEN + 1);
+        assert!(matches!(
+            st.create(&big),
+            Err(TodoError::TextTooLong { .. })
+        ));
+        let t = st.create("ok").unwrap();
+        assert!(matches!(
+            st.update(t.id, &big),
+            Err(TodoError::TextTooLong { .. })
+        ));
+        assert_eq!(st.list().len(), 1);
+    }
+
+    #[test]
+    fn session_files_are_isolated() {
+        let (_dir, sb) = sandbox();
+        let mut a = Store::open(&sb, Path::new("a.json")).unwrap();
+        let mut b = Store::open(&sb, Path::new("b.json")).unwrap();
+        a.create("in a").unwrap();
+        assert!(b.list().is_empty());
+        b.create("in b").unwrap();
+        assert_eq!(a.list().len(), 1);
+        assert_eq!(b.list().len(), 1);
     }
 }
