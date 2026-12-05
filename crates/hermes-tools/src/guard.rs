@@ -62,20 +62,24 @@ pub enum GuardError {
 impl fmt::Display for GuardError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            GuardError::Escape(p) => write!(f, "path escapes workspace: {}", p.display()),
+            GuardError::Escape(p) => write!(f, "path escapes workspace: {}", display_path(p)),
             GuardError::SymlinkEscape { link, target } => write!(
                 f,
                 "symlink escapes workspace: {} -> {}",
-                link.display(),
-                target.display()
+                display_path(link),
+                display_path(target)
             ),
             GuardError::Hardlink(p) => write!(
                 f,
                 "refused hard-linked file (multiple names): {}",
-                p.display()
+                display_path(p)
             ),
-            GuardError::SpecialFile(p) => write!(f, "refused special file: {}", p.display()),
-            GuardError::SecretPath(p) => write!(f, "refused secret-store path: {}", p.display()),
+            GuardError::SpecialFile(p) => {
+                write!(f, "refused special file: {}", display_path(p))
+            }
+            GuardError::SecretPath(p) => {
+                write!(f, "refused secret-store path: {}", display_path(p))
+            }
             GuardError::Io(e) => write!(f, "path resolution failed: {e}"),
         }
     }
@@ -149,7 +153,7 @@ impl Sandbox {
     }
 
     /// True when `canon` sits inside the root or any extra root.
-    fn is_within(&self, canon: &Path) -> bool {
+    pub(crate) fn is_within(&self, canon: &Path) -> bool {
         if canon.starts_with(&self.root) {
             return true;
         }
@@ -166,6 +170,7 @@ impl Sandbox {
     pub fn resolve(&self, path: &Path) -> Result<PathBuf, GuardError> {
         reject_bare_dotdot(path)?;
         reject_reserved_syntax(path)?;
+        let trailing_slash = Self::has_trailing_slash(path);
         let joined = if path.is_absolute() {
             path.to_path_buf()
         } else {
@@ -188,15 +193,32 @@ impl Sandbox {
         // Existing path (file, dir, or symlink itself): canonicalize and check.
         match joined.canonicalize() {
             Ok(canon) => {
+                // A trailing slash addresses a directory; a file there is rejected.
+                if trailing_slash && !canon.is_dir() {
+                    return Err(GuardError::Escape(joined));
+                }
                 self.check_within(&canon)?;
                 self.check_secret(&canon)?;
                 self.check_special(&canon)?;
                 self.check_hardlink(&canon)?;
                 Ok(canon)
             }
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => self.resolve_new(&joined),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                if trailing_slash {
+                    // A trailing slash declares directory intent; this
+                    // resolver never creates directories for the caller.
+                    return Err(GuardError::Escape(joined));
+                }
+                self.resolve_new(&joined)
+            }
             Err(e) => Err(GuardError::Io(e)),
         }
+    }
+
+    /// True when the input text ends in `/`. A trailing slash addresses a
+    /// directory; anything else through it is rejected.
+    fn has_trailing_slash(path: &Path) -> bool {
+        path.as_os_str().to_string_lossy().ends_with('/')
     }
 
     /// Resolve a path whose leaf (or more) does not exist yet.
@@ -331,6 +353,18 @@ impl Sandbox {
         let _ = canon;
         Ok(())
     }
+}
+
+/// Render a path for user-facing messages with `$HOME` collapsed to `~`.
+/// Keeps error text free of usernames embedded in home directories.
+pub fn display_path(path: &Path) -> String {
+    let text = path.to_string_lossy();
+    if let Ok(home) = std::env::var("HOME") {
+        if !home.is_empty() && (text == home.as_str() || text.starts_with(&format!("{home}/"))) {
+            return format!("~{}", &text[home.len()..]);
+        }
+    }
+    text.into_owned()
 }
 
 /// Reject Windows drive-letter prefixes (`C:`), UNC prefixes (`\\`),

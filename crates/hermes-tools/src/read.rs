@@ -11,7 +11,7 @@
 use std::fmt;
 use std::path::PathBuf;
 
-use crate::guard::{ApprovalMeta, GuardError, Risk, Sandbox};
+use crate::guard::{display_path, ApprovalMeta, GuardError, Risk, Sandbox};
 
 /// Default read cap (256 KiB).
 pub const DEFAULT_MAX_BYTES: u64 = 256 * 1024;
@@ -108,8 +108,8 @@ impl fmt::Display for ReadError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             ReadError::Guard(e) => write!(f, "read: denied: {e}"),
-            ReadError::NotFound(p) => write!(f, "read: not found: {}", p.display()),
-            ReadError::IsDirectory(p) => write!(f, "read: is a directory: {}", p.display()),
+            ReadError::NotFound(p) => write!(f, "read: not found: {}", display_path(p)),
+            ReadError::IsDirectory(p) => write!(f, "read: is a directory: {}", display_path(p)),
             ReadError::Binary(s) => {
                 write!(f, "read: binary ({}): {} bytes", s.reason, s.size)
             }
@@ -260,8 +260,8 @@ fn read_impl(
 
     let total_bytes = meta.len();
     let cap = request.max_bytes as usize;
-    let bytes = read_capped(&path, cap).map_err(|e| ReadError::Io(format!("{e:?}")))?;
-    let truncated = total_bytes > request.max_bytes;
+    let (bytes, truncated) =
+        read_capped(&path, cap).map_err(|e| ReadError::Io(format!("{e:?}")))?;
     sniff_nul(&path, &bytes, total_bytes)?;
 
     let text: String = if strict {
@@ -335,14 +335,16 @@ fn read_impl(
     })
 }
 
-/// Read at most `cap + 1` bytes to detect truncation.
-fn read_capped(path: &std::path::Path, cap: usize) -> std::io::Result<Vec<u8>> {
+/// Read at most `cap + 1` bytes. Returns the content (truncated to `cap`)
+/// plus whether the file held more than the cap at read time.
+fn read_capped(path: &std::path::Path, cap: usize) -> std::io::Result<(Vec<u8>, bool)> {
     use std::io::Read;
     let file = std::fs::File::open(path)?;
     let mut buf = Vec::new();
     file.take(cap as u64 + 1).read_to_end(&mut buf)?;
+    let truncated = buf.len() as u64 > cap as u64;
     buf.truncate(cap);
-    Ok(buf)
+    Ok((buf, truncated))
 }
 
 /// Reject binary content before decoding: any NUL byte in the sniffed head
@@ -653,6 +655,22 @@ mod tests {
         let got = read(&sb, &req).unwrap();
         assert!(got.truncated);
         assert_eq!(got.total_bytes, huge.len() as u64);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn trailing_slash_on_file_rejected() {
+        let (dir, sb) = sandbox();
+        write_fixture(&dir, "a.txt", b"hi");
+        // A trailing slash addresses a directory; files are refused.
+        assert!(matches!(
+            read(&sb, &ReadRequest::whole(PathBuf::from("a.txt/"))),
+            Err(ReadError::Guard(_))
+        ));
+        assert!(matches!(
+            read(&sb, &ReadRequest::whole(PathBuf::from("missing.txt/"))),
+            Err(ReadError::Guard(_))
+        ));
         fs::remove_dir_all(&dir).ok();
     }
 }

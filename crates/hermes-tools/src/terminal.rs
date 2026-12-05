@@ -34,7 +34,8 @@
 //! | Signal death | Pipes drained, error carries the signal number. |
 //!
 //! Output is capped per stream before sanitizing, so memory stays bounded
-//! no matter how much the child writes.
+//! no matter how much the child writes. The environment block passed to
+//! the child is capped separately at [`MAX_ENV_BYTES`].
 
 use std::fmt;
 use std::io::Read;
@@ -42,7 +43,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
-use crate::guard::{ApprovalMeta, GuardError, Risk, Sandbox};
+use crate::guard::{display_path, ApprovalMeta, GuardError, Risk, Sandbox};
 
 /// Binaries whose normal purpose is network I/O. Invoking one classifies
 /// the call as [`Risk::Network`]; anything else a terminal can run is
@@ -61,6 +62,10 @@ pub fn classify(argv0: &str) -> Risk {
 
 /// Default per-stream output cap (256 KiB). Reports truncation past it.
 pub const DEFAULT_MAX_BYTES: u64 = 256 * 1024;
+
+/// Cap on the total environment block (`KEY=value` bytes) passed to the
+/// child, independent of the output cap. Fail-closed before spawn.
+pub const MAX_ENV_BYTES: u64 = 64 * 1024;
 
 /// Grace period after `killpg` before falling back to killing the parent.
 const KILL_GRACE: Duration = Duration::from_secs(1);
@@ -146,7 +151,7 @@ impl fmt::Display for TerminalError {
             TerminalError::EmptyArgv => write!(f, "terminal: empty argv"),
             TerminalError::Cwd(e) => write!(f, "terminal: bad cwd: {e}"),
             TerminalError::BadBinary(p) => {
-                write!(f, "terminal: binary not found: {}", p.display())
+                write!(f, "terminal: binary not found: {}", display_path(p))
             }
             TerminalError::Spawn(e) => write!(f, "terminal: spawn failed: {e}"),
             TerminalError::Timeout { argv0, elapsed } => write!(
@@ -292,11 +297,24 @@ pub fn run(argv: &[String], config: &TerminalConfig) -> Result<TerminalOutput, T
     cmd.stdout(Stdio::piped());
     cmd.stderr(Stdio::piped());
     // Drop the whole parent environment; copy back only allowlisted names.
-    cmd.env_clear();
+    // The total block size is capped independently of output.
+    let mut env_bytes: u64 = 0;
+    let mut inherited: Vec<(String, std::ffi::OsString)> = Vec::new();
     for name in &config.inherit_env {
         if let Some(value) = std::env::var_os(name) {
-            cmd.env(name, value);
+            env_bytes += (name.len() + value.len() + 1) as u64;
+            inherited.push((name.clone(), value));
         }
+    }
+    for (key, value) in &config.env {
+        env_bytes += (key.len() + value.len() + 1) as u64;
+    }
+    if env_bytes > MAX_ENV_BYTES {
+        return Err(TerminalError::Spawn("env block too large".to_owned()));
+    }
+    cmd.env_clear();
+    for (name, value) in &inherited {
+        cmd.env(name, value);
     }
     for (key, value) in &config.env {
         cmd.env(key, value);
@@ -1041,6 +1059,110 @@ mod tests {
         assert!(out.truncated);
         assert!(out.stdout.len() <= 4096);
         assert!(out.stderr.len() <= 4096);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn timeout_with_partial_output() {
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let mut cfg = sh_config(sb, root);
+        cfg.timeout = Duration::from_secs(3);
+        // Produces output forever; the timeout must fire anyway and the
+        // produced bytes must not wedge the drain.
+        let argv = vec![
+            String::from("/bin/sh"),
+            String::from("-c"),
+            String::from("while true; do echo tick; done"),
+        ];
+        let start = Instant::now();
+        let err = run(&argv, &cfg).expect_err("must time out");
+        assert!(matches!(err, TerminalError::Timeout { .. }), "got {err}");
+        assert!(start.elapsed() < Duration::from_secs(10));
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn spawn_errors_never_carry_proxy_credentials() {
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let mut cfg = sh_config(sb, root);
+        cfg.env = vec![(
+            "HTTP_PROXY".to_owned(),
+            "http://user:s3cret-host@localhost:8080".to_owned(),
+        )];
+        let argv = vec![String::from("/no/such/binary-hermes-test")];
+        let err = run(&argv, &cfg).expect_err("missing binary must fail");
+        let text = format!("{err}");
+        assert!(!text.contains("s3cret-host"), "proxy secret leaked: {text}");
+        assert!(!text.contains("user"), "proxy user leaked: {text}");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn deleted_cwd_mid_run_completes() {
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let sub = root.join("gone");
+        fs::create_dir_all(&sub).unwrap();
+        let cfg = sh_config(sb, sub.clone());
+        // Delete the cwd after spawn was configured; Unix keeps the
+        // open directory handle working for the already-started child.
+        let argv = vec![String::from("/bin/sleep"), String::from("1")];
+        fs::remove_dir_all(&sub).unwrap();
+        // Either the resolve raced ahead (Ok) or spawn failed on the
+        // missing directory (typed Spawn): both are acceptable, a panic
+        // or hang is not.
+        let start = Instant::now();
+        let _ = run(&argv, &cfg);
+        assert!(start.elapsed() < Duration::from_secs(10));
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn sigkill_death_metadata() {
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let cfg = sh_config(sb, root);
+        let argv = vec![
+            String::from("/bin/sh"),
+            String::from("-c"),
+            String::from("kill -KILL $$"),
+        ];
+        let err = run(&argv, &cfg).expect_err("self-kill must fail");
+        assert!(
+            matches!(err, TerminalError::Signal { signal: 9, .. }),
+            "want SIGKILL metadata, got {err}"
+        );
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn truncation_cuts_mid_line() {
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let mut cfg = sh_config(sb, root);
+        cfg.max_bytes = 10;
+        // One 100-byte line, no newline: the cap cuts inside the line and
+        // flags truncation; there is no line to complete.
+        let argv = vec![
+            String::from("/usr/bin/printf"),
+            String::from(&"x".repeat(100)),
+        ];
+        let out = run(&argv, &cfg).expect("printf runs");
+        assert!(out.truncated);
+        assert_eq!(out.stdout, b"xxxxxxxxxx");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn env_block_cap_rejects_huge_env() {
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let mut cfg = sh_config(sb, root);
+        cfg.env = vec![("BIG".to_owned(), "y".repeat(70 * 1024))];
+        let argv = vec![String::from("/usr/bin/true")];
+        assert!(matches!(run(&argv, &cfg), Err(TerminalError::Spawn(_))));
         fs::remove_dir_all(&dir).ok();
     }
 }

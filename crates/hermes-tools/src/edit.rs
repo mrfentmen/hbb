@@ -21,7 +21,7 @@
 use std::fmt;
 use std::path::Path;
 
-use crate::guard::{ApprovalMeta, GuardError, Risk, Sandbox};
+use crate::guard::{display_path, ApprovalMeta, GuardError, Risk, Sandbox};
 
 /// Outcome of one edit.
 #[derive(Debug)]
@@ -63,9 +63,9 @@ impl fmt::Display for EditError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             EditError::Guard(e) => write!(f, "edit: denied: {e}"),
-            EditError::NotFound(p) => write!(f, "edit: not found: {}", p.display()),
-            EditError::IsDirectory(p) => write!(f, "edit: is a directory: {}", p.display()),
-            EditError::Binary(p) => write!(f, "edit: binary refused: {}", p.display()),
+            EditError::NotFound(p) => write!(f, "edit: not found: {}", display_path(p)),
+            EditError::IsDirectory(p) => write!(f, "edit: is a directory: {}", display_path(p)),
+            EditError::Binary(p) => write!(f, "edit: binary refused: {}", display_path(p)),
             EditError::EmptyPattern => write!(f, "edit: empty match string"),
             EditError::Missing => write!(f, "edit: match not found"),
             EditError::Ambiguous { count } => {
@@ -344,6 +344,23 @@ mod tests {
                 Err(EditError::Guard(_))
             ));
         }
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn hardlink_edit_denied() {
+        let (dir, sb) = sandbox();
+        fs::write(dir.join("orig.txt"), b"v1").unwrap();
+        #[cfg(unix)]
+        std::fs::hard_link(dir.join("orig.txt"), dir.join("alias.txt")).unwrap();
+        // Editing through either name would change shared bytes.
+        #[cfg(unix)]
+        assert!(matches!(
+            replace(&sb, Path::new("orig.txt"), "v1", "v2", None),
+            Err(EditError::Guard(crate::guard::GuardError::Hardlink(_)))
+        ));
+        #[cfg(unix)]
+        assert_eq!(fs::read(dir.join("orig.txt")).unwrap(), b"v1");
         fs::remove_dir_all(&dir).ok();
     }
 }
