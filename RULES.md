@@ -1,7 +1,8 @@
 # hbb — Engineering Rules
 
 These rules follow the FBB project conventions, adapted for the Hermes terminal
-client. They are mandatory for every change.
+client. They are mandatory for every change and for every agent working in this
+repository.
 
 ## 1. Scope
 
@@ -100,11 +101,39 @@ cargo test
   of duplicating it.
 - Update `README.md` when the entry points or status change.
 
-## 8. Git and commits
+## 8. Git, branches, and commits
 
+**Every agent works on its own branch. Never commit to `main`.**
+
+- Start from an up-to-date `main` and create a branch named
+  `agent/<agent>/<slug>`:
+
+  ```bash
+  git switch main
+  git pull --ff-only
+  git switch -c agent/<agent>/<slug>
+  ```
+
+  Example: `agent/codex/session-replay`. One branch per agent per task.
+- Commit only to your own branch. Never commit, merge, or push directly to
+  `main`; `main` moves only through reviewed pull requests.
+- Never switch to, rebase, amend, reset, or force-push another agent's branch.
+  If you need its work, wait for it to merge and rebase on `main`.
+- One agent per branch. Never share a branch between agents.
+- If the worktree is already on another agent's branch, do not switch it. Use a
+  separate worktree instead:
+
+  ```bash
+  git worktree add ../hbb-<agent> -b agent/<agent>/<slug> origin/main
+  ```
+- Keep the branch small and focused. Rebase on `main` before opening the pull
+  request (`git rebase main`) only when the branch is yours alone.
+- Push your branch with `git push -u origin <branch>`, then open a pull request
+  into `main`. Do not merge your own pull request unless the user asks.
 - Commit small, coherent changes with a descriptive message.
 - Do not commit `.env`, credentials, `target/`, logs, or `.DS_Store`.
-- Do not rewrite or force-push shared history.
+- Never rewrite or force-push shared history, including `main` and any branch
+  you did not create.
 - Push only after the verification gate passes.
 - Keep `Cargo.lock` committed for the binary.
 

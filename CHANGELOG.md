@@ -24,6 +24,8 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- `RULES.md` now requires every agent to create its own `agent/<agent>/<slug>`
+  branch and commit only there; `main` moves only through pull requests.
 - `PLAN.md` profile and session notes now match the verified contract.
 - `TODO.md` marks research and scaffold tasks 3, 9, and 13 complete.
 
