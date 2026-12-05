@@ -1,6 +1,6 @@
 //! Turn input, budget, and outcome for the agent runtime.
 
-use hermes_providers::{ChatMessage, Role};
+use hermes_providers::{ChatMessage, ChatRequest, Role, ToolSpec};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -162,6 +162,43 @@ impl TurnState {
         }
     }
 
+    /// Build a provider request with system context, history, and current input.
+    pub fn build_chat_request(
+        &self,
+        model: impl Into<String>,
+        history: &[ChatMessage],
+        tools: Vec<ToolSpec>,
+    ) -> ChatRequest {
+        let system_end = self
+            .messages
+            .iter()
+            .take_while(|message| message.role == Role::System)
+            .count();
+        let has_current_prompt = self
+            .messages
+            .iter()
+            .any(|message| message.role == Role::User && message.content == self.prompt);
+        let mut messages = Vec::with_capacity(self.messages.len() + history.len() + 1);
+        messages.extend(self.messages[..system_end].iter().cloned());
+        messages.extend(history.iter().cloned());
+        messages.extend(self.messages[system_end..].iter().cloned());
+        if !has_current_prompt {
+            messages.push(ChatMessage {
+                role: Role::User,
+                content: self.prompt.clone(),
+                ..ChatMessage::default()
+            });
+        }
+
+        ChatRequest {
+            model: model.into(),
+            messages,
+            tools,
+            temperature: None,
+            max_tokens: self.budget.max_tokens,
+        }
+    }
+
     /// Build provider messages from the real prompt contract and this turn's input.
     pub fn assemble_messages(&mut self, input: &crate::prompt::PromptInput) {
         let system_prompt = crate::prompt::build_system_prompt(input);
@@ -313,6 +350,74 @@ mod tests {
         assert_eq!(snapshot.message_count, 1);
         assert!(!diagnostic.contains("private prompt"));
         assert!(!diagnostic.contains("private message"));
+    }
+
+    #[test]
+    fn chat_request_uses_system_context_history_prompt_and_tool_schemas() {
+        let mut turn = TurnState::new(
+            "current prompt",
+            TurnBudget {
+                max_turns: 2,
+                max_tool_calls: 3,
+                max_tokens: Some(2048),
+                timeout_ms: None,
+            },
+        );
+        turn.messages = vec![
+            ChatMessage {
+                role: Role::System,
+                content: "system context".into(),
+                ..ChatMessage::default()
+            },
+            ChatMessage {
+                role: Role::User,
+                content: "current prompt".into(),
+                ..ChatMessage::default()
+            },
+        ];
+        let history = vec![
+            ChatMessage {
+                role: Role::User,
+                content: "previous prompt".into(),
+                ..ChatMessage::default()
+            },
+            ChatMessage {
+                role: Role::Assistant,
+                content: "previous answer".into(),
+                ..ChatMessage::default()
+            },
+        ];
+        let tools = vec![ToolSpec {
+            name: "read_file".into(),
+            description: "Read a file".into(),
+            parameters: serde_json::json!({"type": "object"}),
+        }];
+
+        let request = turn.build_chat_request("test-model", &history, tools.clone());
+
+        assert_eq!(request.model, "test-model");
+        assert_eq!(request.messages[0].content, "system context");
+        assert_eq!(request.messages[1..3], history);
+        assert_eq!(request.messages[3].content, "current prompt");
+        assert_eq!(request.tools, tools);
+        assert_eq!(request.max_tokens, Some(2048));
+        assert_eq!(request.temperature, None);
+    }
+
+    #[test]
+    fn chat_request_adds_current_prompt_when_messages_are_unassembled() {
+        let turn = TurnState::new("current prompt", test_budget());
+        let history = vec![ChatMessage {
+            role: Role::User,
+            content: "previous prompt".into(),
+            ..ChatMessage::default()
+        }];
+
+        let request = turn.build_chat_request("test-model", &history, Vec::new());
+
+        assert_eq!(request.messages.len(), 2);
+        assert_eq!(request.messages[0].content, "previous prompt");
+        assert_eq!(request.messages[1].content, "current prompt");
     }
 
     #[test]
