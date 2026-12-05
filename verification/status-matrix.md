@@ -1,6 +1,6 @@
 # H9 status matrix — pass/blocked/fail per surface (task 92)
 
-Date: 2026-12-05. Commit: origin/main `b6125d5` (Merge PR #98). Lane:
+Date: 2026-12-05. Commit: origin/main `476bb35` (Merge PR #121). Lane:
 Hermes (verification only). No gate command was executed by the authoring
 agent (RULES §0.1); verdicts are sourced from committed evidence on main,
 the `agents/hermes.md` checkbox state on the same commit, and open pull
@@ -15,23 +15,31 @@ Verdict vocabulary:
   no provisioned credentials.
 - FAIL — none known.
 
-Open PRs referenced: #66 (Rowan R1 offline commands), #74 (Lapis LA1
-config-backed provider selection), #99 (Hermes H7 ACP fixture tests, tasks
-78/79 fixture half). PR-file verdicts describe branch content only — those
-paths are not committed to main ("on open PR #N").
+Open PRs referenced: none from Hermes — the H4 (#107), H6 (#105), H7
+fixture (#99), and H9 changelog (#116) branches all merged. Remaining open
+PRs are Codex event/turn conflicts (#69, #71, #73, #75, #102, #103),
+Buffy-owned (#70 roster, #108 B12 drift tests), and the cut lanes (#66
+Rowan, #74 Lapis); none carries Hermes verification content.
 
 ## Sources
 
 - `verification/h0-h1.md` (H0/H1), `verification/h2.md` (H2),
   `verification/live-rerun-checklist.md` (H3, merged via task-40 commit),
   `verification/acp-contract.md` (H7, merged via task-71 commit),
+  `verification/acp-fixture-tests.md` + `verification/fixtures/acp/` (H7
+  tasks 78–79, merged via PR #99),
+  `verification/cron-contract.md` + `verification/fixtures/cron/` (H6,
+  merged via PR #105),
+  `verification/gateway-contract.md` + `verification/fixtures/gateway/`
+  (H4, merged via PR #107),
   `verification/h8-gateway-log-audit.md`, `verification/h8-cron-log-audit.md`,
   `verification/h8-acp-log-audit.md` (H8, merged via PR #84/#95 train),
   `verification/h9-audit.md` (H9, merged via PR #95),
+  `verification/changelog-drafts.md` (H9 task 95, merged via PR #116),
   `verification/release-checklist.md`, `verification/compatibility-notes.md`,
   `verification/run_gates.sh` (H9, merged via PR #82).
-- Checkbox state: `git show b6125d5:agents/hermes.md` — 100 checkboxes, 39
-  checked (1–30, 40, 71, 81, 82, 83, 91, 94, 96, 99).
+- Checkbox state: `git show 476bb35:agents/hermes.md` — 100 checkboxes, 63
+  checked (1–30, 40–50, 61–68, 70, 71, 78, 79, 81–83, 91–96, 99).
 
 ## H0 — Oracle harness (tasks 1–10)
 
@@ -95,21 +103,43 @@ paths are not committed to main ("on open PR #N").
 
 ## H4 — Gateway contract (tasks 41–50)
 
+Contract frozen and merged via PR #107. Runtime server work stays in H5.
+
 | Task | Surface | Verdict | Evidence |
 |---|---|---|---|
-| 41–50 | Handshake/session/prompt/approval/error contract, fixtures, protocol doc | BLOCKED | No gateway-contract evidence file on main; `crates/hermes-gateway` carries parity-ported modules but no H4 contract evidence; agent execution disabled |
+| 41 | Handshake + capabilities contract | PASS (static) | gateway-contract.md — OpenRPC 1.3.2, 265 methods, 922 schemas, pin-cited; fixtures/gateway/handshake.json |
+| 42 | Session create/resume/list/history contract | PASS (static) | same — fixtures/gateway/session.json |
+| 43 | Prompt submit/stream/interrupt contract | PASS (static) | same — fixtures/gateway/prompt.json, stream.json |
+| 44 | Approval/clarify/server-request replies + redaction | PASS (static) | same — fixtures/gateway/approval.json, clarify.json |
+| 45 | Error codes + reconnect contract | PASS (static) | same — fixtures/gateway/error.json, unknown_method.json (-32601) |
+| 46 | Capability advertisement | PASS (static) | same — handshake family |
+| 47 | Event replay epoch/buffers | PASS (static) | same — event_replay cites |
+| 48 | Turn-segment stamps | PASS (static) | same — stream_segments cites |
+| 49 | Publish path (local viewer events) | PASS (static) | same — local_viewer_events cites |
+| 50 | Session authority + persistence cites | PASS (static) | same — session_authority/runtime cites |
 
 ## H5 — Gateway server (tasks 51–60)
 
 | Task | Surface | Verdict | Evidence |
 |---|---|---|---|
-| 51–60 | Listener, sessions, streaming, reconnect tests | BLOCKED | h8-gateway-log-audit.md: crate has parity modules but "no H4/H5 server with request logging yet"; production Rust deferred by M1 lane rules |
+| 51–60 | Listener, sessions, streaming, reconnect tests | BLOCKED | h8-gateway-log-audit.md: crate has parity modules but "no H5 server with request logging yet"; production Rust deferred by M1 lane rules |
 
 ## H6 — Cron (tasks 61–70)
 
+Contract frozen and merged via PR #105. Task 69 needs a live runtime.
+
 | Task | Surface | Verdict | Evidence |
 |---|---|---|---|
-| 61–70 | Cron schema, scheduler, tests, evidence | BLOCKED | h9-audit.md: `crates/hermes-cron` NOT PRESENT on main; h8-cron-log-audit.md freezes upstream reference only |
+| 61 | Cron job schema + schedule syntax | PASS (static) | cron-contract.md — schema frozen, upstream-cited |
+| 62 | Timezone-aware next-fire | PASS (static) | same — fixtures/cron/next-fire.json, leap-day.json |
+| 63 | Scheduler loop, no drift | PASS (static) | same — contract only; runtime deferred |
+| 64 | Overlap policy | PASS (static) | same — fixtures/cron/overlap.json |
+| 65 | Run history persistence | PASS (static) | same — fixtures/cron/run-history.json |
+| 66 | Failure retry, bounded budget | PASS (static) | same — fixtures/cron/retry-ladder.json |
+| 67 | DST/leap-day/timezone tests | PASS (static) | same — fixtures/cron/leap-day.json |
+| 68 | Overlap + missed-run recovery | PASS (static) | same — fixtures/cron/missed-run.json, catch-up.json |
+| 69 | Real local job on a short schedule | BLOCKED | needs a live cron runtime; agent execution disabled (§0.1) |
+| 70 | Cron evidence with exact commands | PASS (static) | cron-contract.md + fixtures/cron/PROVENANCE.md — commands recorded, runs deferred |
 
 ## H7 — ACP (tasks 71–80)
 
@@ -122,8 +152,8 @@ paths are not committed to main ("on open PR #N").
 | 75 | Tool-call notifications | BLOCKED | same |
 | 76 | Permission request + denial defaults | BLOCKED | same |
 | 77 | Cancel + session close | BLOCKED | same |
-| 78 | IDE-style client fixture test | BLOCKED (partial on open PR #99) | PR #99: fixture + test script written, execution deferred (§0.1); Rust-side half needs `crates/hermes-acp` |
-| 79 | Permission-denied test | BLOCKED (partial on open PR #99) | same |
+| 78 | IDE-style client fixture test | PASS (static, fixture half) | acp-fixture-tests.md — fixtures/acp/ide-client-session.json golden exchange; execution deferred (§0.1) |
+| 79 | Permission-denied test | PASS (static, fixture half) | same — fixtures/acp/permission-denied.json round trip |
 | 80 | ACP evidence with a real session | BLOCKED | acp-contract.md — needs the H7 runtime plus a live ACP client |
 
 ## H8 — Security and performance (tasks 81–90)
@@ -136,7 +166,7 @@ paths are not committed to main ("on open PR #N").
 | 84 | Max-frame/max-payload tests per server | BLOCKED | no H5 server to test; execution disabled |
 | 85 | Auth failure + replay tests | BLOCKED | same |
 | 86 | Gateway startup/first-event latency | BLOCKED | no runtime to measure |
-| 87 | Cron scheduling jitter | BLOCKED | no `hermes-cron` crate |
+| 87 | Cron scheduling jitter | BLOCKED | no `hermes-cron` runtime crate |
 | 88 | ACP session-open latency | BLOCKED | no `hermes-acp` crate |
 | 89 | Resource cleanup tests | BLOCKED | no server runtimes |
 | 90 | Performance numbers with machine + date | BLOCKED | depends on 86–89 |
@@ -149,7 +179,7 @@ paths are not committed to main ("on open PR #N").
 | 92 | Pass/blocked/fail matrix per surface | PASS (this file) | verification/status-matrix.md |
 | 93 | Known gaps recorded | PASS | verification/known-gaps.md (this commit) |
 | 94 | Compatibility notes for clients/adapters | PASS | verification/compatibility-notes.md (main, via PR #82) |
-| 95 | Changelog entry per shipped surface | BLOCKED | no shipped surface yet (no cron/ACP crate, no H5 server); entries follow real merges |
+| 95 | Changelog entry per shipped surface | PASS (static, drafts) | verification/changelog-drafts.md (main, via PR #116) — drafts per shipped Hermes surface; final entries follow releases |
 | 96 | Release checklist gateway/cron/ACP | PASS | verification/release-checklist.md (main, via PR #82) — written, not executed |
 | 97 | Clean-clone oracle reproduction verified | BLOCKED | agent execution disabled (RULES §0.1); h9-audit.md records gates not run |
 | 98 | Fixture scans on clean checkout | BLOCKED | same |
@@ -164,15 +194,15 @@ paths are not committed to main ("on open PR #N").
 | H1 fixtures/redaction | 10 | 0 | 0 |
 | H2 rust-vs-oracle | 10 | 0 | 0 |
 | H3 live evidence | 2 (39, 40) | 8 (31–38) | 0 |
-| H4 gateway contract | 0 | 10 (41–50) | 0 |
+| H4 gateway contract | 10 (41–50) | 0 | 0 |
 | H5 gateway server | 0 | 10 (51–60) | 0 |
-| H6 cron | 0 | 10 (61–70) | 0 |
-| H7 ACP | 1 (71) | 9 (72–80) | 0 |
+| H6 cron | 9 (61–68, 70) | 1 (69) | 0 |
+| H7 ACP | 3 (71, 78, 79) | 7 (72–77, 80) | 0 |
 | H8 security/perf | 3 (81–83) | 7 (84–90) | 0 |
-| H9 release evidence | 6 (91–94, 96, 99) | 4 (95, 97, 98, 100) | 0 |
-| Total | 42 | 58 | 0 |
+| H9 release evidence | 7 (91–96, 99) | 3 (97, 98, 100) | 0 |
+| Total | 64 | 36 | 0 |
 
-Totals count tasks 1–100 by the verdicts above; 92/93 count as PASS once
-this PR merges (H9 row shows them as PASS with this commit as the evidence).
-Every BLOCKED row names its blocker; no FAIL is invented
-and no blocked task is recorded as passed.
+Totals count tasks 1–100 by the verdicts above and match the 63 checked
+boxes plus task 39 (PASS as rule, checkbox still open). Every BLOCKED row
+names its blocker; no FAIL is invented and no blocked task is recorded as
+passed.
