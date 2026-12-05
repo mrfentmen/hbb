@@ -16,6 +16,7 @@ later.
 The old `agents/buffy.md`, `agents/lyra.md`, and `agents/rowan.md` work orders
 are historical client-plan documents. Use `ASSIGNMENTS.md` instead.
 
-No mock code. Real provider, real config, real filesystem, real terminal.
-Frontend patterns are clean-room. Push your branch when the package is done,
+No mock code. The full rule is [`RULES.md`](RULES.md) § “No mock code”. Real
+provider, real config, real filesystem, real terminal. Frontend patterns are
+clean-room. Push your branch when the package is done,
 then open a pull request. Only Buffy merges.

@@ -30,6 +30,9 @@ Versions follow [Semantic Versioning](https://semver.org/).
   `agents/TASK-INDEX.md`.
 - Merged the provider lane into Lyra and the prompt/context lane into Rowan.
   Eight lanes, 300 tasks; Lyra and Rowan each carry 60.
+- Added a standalone no-mock-code rule to `RULES.md`: fake success, stubs,
+  `todo!()`, fixture-backed production paths, and “wire later” branches are
+  rejected.
 
 ### Added
 
