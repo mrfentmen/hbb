@@ -128,6 +128,8 @@ Merged, in order:
 | #118 | OpenCode-1 | O1N guard hardening follow-up | `5574635` |
 | #120 | OpenCode-2 | O22 M1 schema snapshots + dead module wiring | `9694093` |
 | #121 | Codex | C2.22-26 provider request and stream events | `476bb35` |
+| #123 | Codex | C2.27-30 reject incomplete provider streams | `50a7115` |
+| #124 | OpenCode-1 | O1R edit conflict edges | `e16a1dd` |
 
 Blocked, not merged:
 

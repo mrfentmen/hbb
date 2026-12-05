@@ -69,6 +69,9 @@ Versions follow [Semantic Versioning](https://semver.org/).
   and Codex #121 (C2.22-26 stream events): 44 lane PRs merged total.
   Buffy #70 (roster expansion) and #108 (B12 drift tests) are fully green
   and await maintainer merge.
+- Merged Codex #123 (C2.27-30 stream rejection) and OpenCode-1 #124 (O1R
+  edit conflicts): 46 lane PRs merged total. Buffy #122 (H9 matrix refresh)
+  is fully green and awaits maintainer merge.
 - Left Codex #69, #71, #73, and #75 open: all touch
   `hermes-agent/src/event.rs` and conflict with merged #64/#72, so the owner
   must rebase. Left Rowan #66 and Lapis #74 open but unmerged: those lanes
