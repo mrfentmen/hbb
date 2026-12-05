@@ -6,10 +6,11 @@ use hermes_providers::{
 };
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 static NEXT_TURN_ID: AtomicU64 = AtomicU64::new(1);
@@ -39,6 +40,135 @@ impl TurnId {
 impl Default for TurnId {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+/// Metadata-only registry entry for one turn. Deliberately excludes the
+/// prompt and message content so the registry can never store credentials
+/// or conversation text (W0 task 7).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RegisteredTurn {
+    pub id: TurnId,
+    /// Model the turn was registered with, if known yet.
+    pub model: Option<String>,
+    pub budget: TurnBudget,
+    pub outcome: TurnOutcome,
+    /// Cumulative provider-reported tokens at the last registration.
+    pub reported_tokens: u64,
+}
+
+/// Typed registry failure.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+pub enum TurnRegistryError {
+    #[error("a turn is already registered under this id")]
+    DuplicateTurnId,
+    #[error("no turn is registered under this id")]
+    UnknownTurnId,
+}
+
+/// Store active turn states by their generated identifier (W0, supersedes #103).
+#[derive(Debug, Default)]
+pub struct TurnRegistry {
+    turns: HashMap<TurnId, RegisteredTurn>,
+}
+
+impl TurnRegistry {
+    /// Register a turn start with its id, model, and budget.
+    pub fn register_start(
+        &mut self,
+        id: TurnId,
+        model: Option<String>,
+        budget: TurnBudget,
+    ) -> Result<(), TurnRegistryError> {
+        let entry = RegisteredTurn {
+            id,
+            model,
+            budget,
+            outcome: TurnOutcome::Running,
+            reported_tokens: 0,
+        };
+        if self.turns.contains_key(&entry.id) {
+            return Err(TurnRegistryError::DuplicateTurnId);
+        }
+        self.turns.insert(entry.id.clone(), entry);
+        Ok(())
+    }
+
+    /// Register a turn end with its final outcome and token counts.
+    pub fn register_end(
+        &mut self,
+        id: &TurnId,
+        outcome: TurnOutcome,
+        reported_tokens: u64,
+    ) -> Result<(), TurnRegistryError> {
+        let entry = self
+            .turns
+            .get_mut(id)
+            .ok_or(TurnRegistryError::UnknownTurnId)?;
+        entry.outcome = outcome;
+        entry.reported_tokens = reported_tokens;
+        Ok(())
+    }
+
+    /// Look up a turn without changing the registry.
+    pub fn get(&self, id: &TurnId) -> Option<&RegisteredTurn> {
+        self.turns.get(id)
+    }
+
+    /// Remove a turn from the registry.
+    pub fn remove(&mut self, id: &TurnId) -> Option<RegisteredTurn> {
+        self.turns.remove(id)
+    }
+}
+
+/// Track active turns for callers that share a runtime across sessions (W1, supersedes #102).
+#[derive(Debug, Default)]
+pub struct ActiveTurnSessions {
+    active: Mutex<HashSet<String>>,
+}
+
+/// Error returned when a session already has an active turn.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+pub enum ActiveTurnError {
+    #[error("a turn is already active for this session")]
+    AlreadyActive,
+}
+
+/// Releases its session when the active turn ends or is cancelled.
+#[derive(Debug)]
+pub struct ActiveSessionTurn<'a> {
+    sessions: &'a ActiveTurnSessions,
+    session_id: String,
+}
+
+impl ActiveTurnSessions {
+    /// Start one turn for a session, rejecting a second until its guard drops.
+    pub fn try_start(
+        &self,
+        session_id: impl Into<String>,
+    ) -> Result<ActiveSessionTurn<'_>, ActiveTurnError> {
+        let session_id = session_id.into();
+        let mut active = self
+            .active
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if !active.insert(session_id.clone()) {
+            return Err(ActiveTurnError::AlreadyActive);
+        }
+        Ok(ActiveSessionTurn {
+            sessions: self,
+            session_id,
+        })
+    }
+}
+
+impl Drop for ActiveSessionTurn<'_> {
+    fn drop(&mut self) {
+        self.sessions
+            .active
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .remove(&self.session_id);
     }
 }
 
@@ -1294,5 +1424,128 @@ mod tests {
     #[test]
     fn turn_ids_are_unique_within_process() {
         assert_ne!(TurnId::new(), TurnId::new());
+    }
+
+    #[test]
+    fn registry_covers_start_end_and_unknown_lookup() {
+        let mut registry = TurnRegistry::default();
+        let id = TurnId::new();
+        registry
+            .register_start(id.clone(), Some("test-model".into()), test_budget())
+            .unwrap();
+        let entry = registry.get(&id).unwrap();
+        assert_eq!(entry.model.as_deref(), Some("test-model"));
+        assert_eq!(entry.outcome, TurnOutcome::Running);
+        assert_eq!(entry.reported_tokens, 0);
+
+        registry
+            .register_end(&id, TurnOutcome::Completed, 42)
+            .unwrap();
+        let entry = registry.get(&id).unwrap();
+        assert_eq!(entry.outcome, TurnOutcome::Completed);
+        assert_eq!(entry.reported_tokens, 42);
+
+        let removed = registry.remove(&id).unwrap();
+        assert_eq!(removed.outcome, TurnOutcome::Completed);
+        assert_eq!(removed.reported_tokens, 42);
+        assert_eq!(registry.remove(&id), None);
+
+        let unknown = TurnId::new();
+        assert_eq!(registry.get(&unknown), None);
+        assert_eq!(
+            registry.register_end(&unknown, TurnOutcome::Completed, 0),
+            Err(TurnRegistryError::UnknownTurnId)
+        );
+    }
+
+    #[test]
+    fn registry_rejects_duplicate_turn_ids_with_a_typed_error() {
+        let mut registry = TurnRegistry::default();
+        let id = TurnId::new();
+        registry
+            .register_start(id.clone(), None, test_budget())
+            .unwrap();
+        assert_eq!(
+            registry.register_start(id, None, test_budget()),
+            Err(TurnRegistryError::DuplicateTurnId)
+        );
+    }
+
+    #[test]
+    fn registry_schema_snapshot_pins_the_registered_entry() {
+        let mut registry = TurnRegistry::default();
+        let id = TurnId::new();
+        let budget = TurnBudget {
+            max_turns: 2,
+            max_tool_calls: 3,
+            max_tokens: Some(16),
+            timeout_ms: Some(1000),
+        };
+        registry
+            .register_start(id.clone(), Some("test-model".into()), budget)
+            .unwrap();
+        assert_eq!(
+            registry.get(&id),
+            Some(&RegisteredTurn {
+                id: id.clone(),
+                model: Some("test-model".into()),
+                budget,
+                outcome: TurnOutcome::Running,
+                reported_tokens: 0,
+            })
+        );
+    }
+
+    #[test]
+    fn registry_never_stores_prompt_or_message_content() {
+        // The registry API takes only id, model, and budget, so a turn whose
+        // prompt holds a planted secret can never leak it through the registry.
+        let turn = TurnState::new("prompt with test-secret-value", test_budget());
+        let mut registry = TurnRegistry::default();
+        registry
+            .register_start(turn.id.clone(), None, turn.budget)
+            .unwrap();
+
+        let diagnostic = format!("{registry:?}");
+        assert!(!diagnostic.contains("test-secret-value"));
+    }
+
+    #[test]
+    fn guard_rejects_a_second_active_turn_and_releases_on_drop() {
+        let sessions = ActiveTurnSessions::default();
+        let guard = sessions.try_start("session-a").unwrap();
+        assert_eq!(
+            sessions.try_start("session-a"),
+            Err(ActiveTurnError::AlreadyActive)
+        );
+        // Different sessions never collide.
+        sessions.try_start("session-b").unwrap();
+
+        // Completion or cancellation drops the guard; the session is free again.
+        drop(guard);
+        sessions.try_start("session-a").unwrap();
+    }
+
+    #[test]
+    fn guard_state_table_covers_start_reject_release_and_resume() {
+        let sessions = ActiveTurnSessions::default();
+
+        // fresh -> start ok
+        let first = sessions.try_start("resume-session").unwrap();
+        // active -> second start rejected
+        assert_eq!(
+            sessions.try_start("resume-session"),
+            Err(ActiveTurnError::AlreadyActive)
+        );
+        // released (turn completion or cancellation) -> start ok
+        drop(first);
+        let second = sessions.try_start("resume-session").unwrap();
+        // resumed turn is itself exclusive
+        assert_eq!(
+            sessions.try_start("resume-session"),
+            Err(ActiveTurnError::AlreadyActive)
+        );
+        drop(second);
+        sessions.try_start("resume-session").unwrap();
     }
 }
