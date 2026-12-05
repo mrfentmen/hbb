@@ -117,8 +117,8 @@ No production code in the M1 lanes.
 - [ ] 75. Implement tool-call notifications and results.
 - [ ] 76. Implement permission request and denial defaults.
 - [ ] 77. Implement cancel and session close.
-- [ ] 78. Add an IDE-style client fixture test.
-- [ ] 79. Add a permission-denied test.
+- [x] 78. Add an IDE-style client fixture test.
+- [x] 79. Add a permission-denied test.
 - [ ] 80. Publish ACP evidence with a real session.
 
 ## H8 — Security and performance (81–90)
