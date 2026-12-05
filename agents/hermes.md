@@ -136,12 +136,12 @@ No production code in the M1 lanes.
 
 ## H9 — Release evidence (91–100)
 
-- [ ] 91. Add one command that runs every Hermes gate.
+- [x] 91. Add one command that runs every Hermes gate.
 - [ ] 92. Publish a pass/blocked/fail matrix per surface.
 - [ ] 93. Record known gaps without promoting partial work.
-- [ ] 94. Add compatibility notes for clients and adapters.
+- [x] 94. Add compatibility notes for clients and adapters.
 - [ ] 95. Add a changelog entry for each shipped surface.
-- [ ] 96. Add a release checklist for gateway, cron, and ACP.
+- [x] 96. Add a release checklist for gateway, cron, and ACP.
 - [ ] 97. Verify clean-clone reproduction of the oracle.
 - [ ] 98. Verify fixture scans on a clean checkout.
 - [ ] 99. Audit no-mock and secret scans for owned paths.
