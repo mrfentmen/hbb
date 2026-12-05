@@ -62,7 +62,20 @@ resolution (`register_alias`, no self/shadow/chain), and plain-data
 `cross_toolset_shadow_rejected`, `plugin_override_gate_blocks_unowned_deregister`,
 `toolset_query_surfaces`, `aliases_and_generation_surfaces`,
 `tool_error_and_tool_result_helpers`, `singleton_registry_roundtrip`). PRs
-#97 (aliases) and #92 (parity pins). Verify: `cargo test -p hermes-tools`.
+#97 (aliases) and #92 (parity pins). PR #129 ("O2G/O2M: registry + toolset
+lifecycle edges — 3 parity rejections pinned, cap guard added (tasks
+162,166,170,226,262-264)", merged) adds the lifecycle-edge evidence,
+verified at `47daf93` in this worktree: task 162 is a parity rejection —
+upstream registers and looks up verbatim (`target[name] = ToolEntry(...)`,
+`tools/registry.py:845`, zero normalization calls in the file) — pinned by
+`names_are_case_and_whitespace_sensitive` (`registry.rs` module test),
+which also pins that unregistered case/whitespace variants stay unknown,
+not aliases; task 166 adds the registry-level pin
+`empty_registry_lists_without_error`; task 170 adds the REGISTRY LIFECYCLE
+block in the `registry.rs` module doc
+(register/replace/shadow/deregister/alias-warn/generation/
+panic-containment, anchored to upstream pin `a6d60ed`). Verify: `cargo
+test -p hermes-tools`.
 
 **O22 — JSON schema validation (tasks 21-30).**
 `crates/hermes-tools/src/validate.rs`: strict pre-execution
@@ -103,7 +116,24 @@ coercion, enabled-set filtering), `data.rs` (static toolset tables and
 `enabled_toolsets_filter_definitions`, `disabled_toolset_subtracts`,
 `unknown_toolset_is_explicit_not_silent`,
 `memo_invalidates_on_registry_mutation`. PR #93 ("O30: toolset evidence,
-M1 doc, no-mock proof, redaction test", merged). The M1-versus-parity
+M1 doc, no-mock proof, redaction test", merged). PR #129 (merged, verified
+at `47daf93`) adds: tasks 226/263, a parity rejection — upstream accepts
+empty tool lists (`tools/toolsets.py:526–528`), resolves them to `[]`
+silently and prints "no tools" (`tools/toolsets.py:611`) — pinned by
+`zero_tool_toolset_resolves_empty_silently` (`toolsets.rs` module test),
+including the empty composition through the capped resolver; task 262, a
+parity rejection — upstream `_apply_toolset_selection` prints a warning
+and `continue`s, no typed error (`tools/toolsets.py:582–612`) — pinned by
+`disabled_unknown_toolset_is_silent_no_op` in
+`crates/hermes-toolsets/tests/parity_model_tools.rs`; and task 264 as a
+documented INTENTIONAL DIVERGENCE — upstream has no composition cap (only
+the 256-entry resolve memo, `tools/toolsets.py:430`) — this port adds
+`MAX_COMPOSITION_TOOLS = 1000` + `ToolsetCompositionOverflow {limit,
+resolved}` (Display + Error) + `resolve_multiple_toolsets_capped()`, the
+parity function `resolve_multiple_toolsets` stays uncapped (opt-in via the
+`_capped` variant), documented in PORT SEAMS (`toolsets.rs`), pinned by
+`composition_cap_rejects_over_1k` (1001 overflows with the exact payload,
+exactly 1000 passes). The M1-versus-parity
 distribution contrast is documented in `crates/hermes-tools/PERMISSIONS.md`
 ("M1 toolset vs parity target"). Verify: `cargo test -p hermes-toolsets`.
 
@@ -233,6 +263,20 @@ Recorded as gaps. Nothing here is implemented as partial or fake work.
     `crates/hermes-toolsets/tests/parity_toolsets.rs` pin this explicitly.
     Tasks 34 and 35 are satisfied as documented parity divergences, not
     typed rejections.
+  - Name normalization rejected per parity (task 162, PR #129): upstream
+    registers and looks up verbatim (`tools/registry.py:845`, zero
+    normalization calls); `names_are_case_and_whitespace_sensitive` pins
+    that case/whitespace variants are distinct tools and unregistered
+    variants stay unknown, not aliases.
+  - Zero-tool toolset and empty composition resolve silently (tasks
+    226/263, PR #129): upstream accepts an empty tool list
+    (`tools/toolsets.py:526–528`) and prints "no tools"
+    (`tools/toolsets.py:611`); `zero_tool_toolset_resolves_empty_silently`
+    pins the silent `[]`, including through the capped resolver.
+  - Subtraction with a missing member is a silent no-op (task 262, PR
+    #129): upstream `_apply_toolset_selection` warns and `continue`s, no
+    typed error (`tools/toolsets.py:582–612`);
+    `disabled_unknown_toolset_is_silent_no_op` pins the Rust mirror.
 - **Later tools stay hidden until real backends exist.** `browser` and
   `delegate` are unavailable (`browser_always_unavailable`,
   `hidden_tools_absent_from_registry`,
