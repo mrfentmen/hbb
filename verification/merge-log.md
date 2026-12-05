@@ -10,6 +10,10 @@ Date: 2026-12-05. Integrator: Buffy.
 - B2 clippy follow-up: PR #24, `agent/buffy/b2-clippy`, based on `f3f3897`.
   Clippy is clean and the CI gate is restored. Evidence:
   `verification/b2-clippy.md`.
+- M0 closeout and Python plugin decision: PR #25, `agent/buffy/b4-m0-m1`,
+  merge `fdded0d`. CI run `47515636609` green: macOS 3m20s, Ubuntu 2m27s,
+  repo gates 4s. Evidence: `verification/m0.md`,
+  `research/option-b/plugin-compatibility.md`.
 
 ## Open pull requests
 
