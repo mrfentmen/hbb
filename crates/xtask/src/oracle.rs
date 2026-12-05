@@ -91,7 +91,7 @@ def main():
         },
         "parts": parts,
         "system_prompt": "\n\n".join(
-            [parts["stable"], parts["context"], parts["volatile"]]
+            p for p in [parts["stable"], parts["context"], parts["volatile"]] if p
         ),
     }
     os.makedirs(RESULTS, exist_ok=True)
@@ -319,6 +319,31 @@ fn pin_dir() -> Result<PathBuf, String> {
     ))
 }
 
+fn stamp() -> String {
+    // HBB_FROZEN_CLOCK pins log timestamps so reruns are byte-identical.
+    std::env::var("HBB_FROZEN_CLOCK")
+        .unwrap_or_else(|_| Utc::now().to_rfc3339_opts(SecondsFormat::AutoSi, false))
+}
+
+fn preflight(python: &str) -> Result<(), String> {
+    let version = python_version(python);
+    let mut parts = version.split('.');
+    let major = parts
+        .next()
+        .and_then(|part| part.parse::<u32>().ok())
+        .unwrap_or(0);
+    let minor = parts
+        .next()
+        .and_then(|part| part.parse::<u32>().ok())
+        .unwrap_or(0);
+    if (major, minor) < (3, 14) {
+        return Err(format!(
+            "need python >=3.14, have {version} (use HBB_ORACLE_PYTHON)"
+        ));
+    }
+    Ok(())
+}
+
 fn run_logged(command: &[String], pin: &Path, log_name: &str, extra_env: &[(&str, String)]) -> i32 {
     let mut process = Command::new(&command[0]);
     process
@@ -342,7 +367,7 @@ fn run_logged(command: &[String], pin: &Path, log_name: &str, extra_env: &[(&str
     let header = format!(
         "# command: {}\n# date: {}\n# python: {}\n# pin: {}\n",
         command.join(" "),
-        Utc::now().to_rfc3339_opts(SecondsFormat::AutoSi, false),
+        stamp(),
         python_version(&python()),
         pin_commit()
     );
@@ -404,6 +429,11 @@ pub fn run(args: &[String]) -> i32 {
         eprintln!("usage: xtask oracle <tests|capture|all>");
         return 2;
     };
+    let python = python();
+    if let Err(message) = preflight(&python) {
+        eprintln!("{message}");
+        return 2;
+    }
     let pin = match pin_dir() {
         Ok(pin) => pin,
         Err(message) => {
@@ -494,7 +524,7 @@ pub fn redact() -> i32 {
         }
         if let Err(error) = serde_json::from_str::<Value>(&clean) {
             eprintln!("{name}: redaction broke JSON: {error}");
-            return 1;
+            return 2;
         }
         if let Err(error) = fs::write(fixtures.join(&name), &clean) {
             eprintln!("cannot write {name}: {error}");

@@ -1216,7 +1216,7 @@ slot tool-schemas status=loaded chars=136
 slot history status=loaded chars=29
 slot current-input status=loaded chars=13
 tools: read_file
-toolsets: 
+toolsets:\x20
 dropped: schemas=0 orphan-results=0 unanswered-calls=0
 system:
 You are the test identity.
