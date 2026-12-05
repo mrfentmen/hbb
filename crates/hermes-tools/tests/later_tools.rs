@@ -155,7 +155,9 @@ fn fetch_redirect_loop_fails_at_client_cap() {
         // Far past the cap: the client must stop itself (counter check
         // below), not run out of stub connections.
         for _ in 0..40 {
-            let Ok((mut stream, _)) = listener.accept() else { break };
+            let Ok((mut stream, _)) = listener.accept() else {
+                break;
+            };
             SERVED.fetch_add(1, Ordering::SeqCst);
             let mut head = [0u8; 8192];
             let _ = stream.read(&mut head);
