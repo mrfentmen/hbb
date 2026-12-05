@@ -4,6 +4,28 @@
 //! torn target. Parents are created only when they resolve inside the
 //! sandbox. Existing file modes are preserved; new files get `0o644`
 //! masked by the process umask.
+//!
+//! ## Write invariants
+//!
+//! - The target path resolves through the sandbox before anything happens.
+//! - An existing directory is refused with [`WriteError::IsDirectory`];
+//!   writes never replace a directory.
+//! - A target with more than one hard link is refused: the write would
+//!   change a file the caller did not address.
+//! - The temp file is created with a unique name, fsynced, given the
+//!   target's mode (or the default), and renamed over the target. Rename
+//!   is atomic: readers see the old file or the new file, never a mix.
+//! - On any failure the temp file is removed; a failed write leaves no
+//!   litter behind (audited by test).
+//!
+//! ## Atomicity limits and rollback
+//!
+//! Atomicity covers one file: the rename is the commit point. There is no
+//! multi-file transaction — a caller writing several files must order them
+//! and tolerate partial application. Rollback is the caller re-writing the
+//! previous bytes; the tool keeps no backups. A crash between temp-file
+//! creation and rename leaves at most an orphaned `.hermes-tmp-*` file,
+//! which is never a valid target and is safe to delete.
 
 use std::fmt;
 use std::io::Write;
@@ -271,7 +293,36 @@ mod tests {
         // Original stands, no temp litter that looks like the target.
         assert_eq!(fs::read(dir.join("blocker")).unwrap(), b"x");
         assert!(!dir.join("blocker/child.txt").exists());
+        // No temp file is left behind anywhere under the root.
+        let litter: Vec<_> = walk(&dir)
+            .into_iter()
+            .filter(|p| {
+                p.file_name()
+                    .map(|n| n.to_string_lossy().starts_with(".hermes-tmp-"))
+                    .unwrap_or(false)
+            })
+            .collect();
+        assert!(litter.is_empty(), "temp litter left: {litter:?}");
         fs::remove_dir_all(&dir).ok();
+    }
+
+    /// Collect every file under `root` (test helper; small trees only).
+    fn walk(root: &std::path::Path) -> Vec<PathBuf> {
+        let mut out = Vec::new();
+        let mut stack = vec![root.to_path_buf()];
+        while let Some(current) = stack.pop() {
+            if let Ok(entries) = std::fs::read_dir(&current) {
+                for entry in entries.flatten() {
+                    let p = entry.path();
+                    if p.is_dir() {
+                        stack.push(p);
+                    } else {
+                        out.push(p);
+                    }
+                }
+            }
+        }
+        out
     }
 
     #[test]
@@ -281,6 +332,39 @@ mod tests {
             write(&sb, &PathBuf::from("/etc/hermes-nope"), b"x"),
             Err(WriteError::Guard(_))
         ));
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn permission_denied_is_typed() {
+        use std::os::unix::fs::PermissionsExt;
+        let (dir, sb) = sandbox();
+        let locked = dir.join("locked");
+        fs::create_dir_all(&locked).unwrap();
+        fs::set_permissions(&locked, fs::Permissions::from_mode(0o555)).unwrap();
+        // create_dir_all succeeds (exists); the file create fails.
+        assert!(matches!(
+            write(&sb, &PathBuf::from("locked/nope.txt"), b"x"),
+            Err(WriteError::Io(_))
+        ));
+        fs::set_permissions(&locked, fs::Permissions::from_mode(0o755)).unwrap();
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn symlink_target_replaced_link_kept() {
+        let (dir, sb) = sandbox();
+        fs::write(dir.join("real.txt"), b"v1").unwrap();
+        std::os::unix::fs::symlink(dir.join("real.txt"), dir.join("link.txt")).unwrap();
+        write(&sb, &PathBuf::from("link.txt"), b"v2").unwrap();
+        // The link itself is untouched; the target content changed.
+        assert!(fs::symlink_metadata(dir.join("link.txt"))
+            .unwrap()
+            .file_type()
+            .is_symlink());
+        assert_eq!(fs::read(dir.join("real.txt")).unwrap(), b"v2");
         fs::remove_dir_all(&dir).ok();
     }
 

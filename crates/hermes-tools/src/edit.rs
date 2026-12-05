@@ -4,6 +4,19 @@
 //! reflects current disk content. Callers that read the file first can pass
 //! `expected` (the bytes they based the edit on); a mismatch returns
 //! [`EditError::Conflict`] instead of editing a changed file.
+//!
+//! ## Edit invariants
+//!
+//! - `old` must occur exactly once. Zero occurrences give [`EditError::Missing`];
+//!   more than one give [`EditError::Ambiguous`] with the count. The file
+//!   is untouched in both cases.
+//! - An empty `old` is rejected; a replacement that changes nothing still
+//!   counts as the single occurrence and rewrites the file.
+//! - Bytes are preserved except for the one replaced span: no trailing
+//!   newline is added or removed, and the file mode is preserved by the
+//!   atomic write underneath.
+//! - Concurrent writers are detected with `expected`, not prevented: the
+//!   last writer wins only when it edits current content.
 
 use std::fmt;
 use std::path::Path;
@@ -190,6 +203,7 @@ pub fn replace(
 mod tests {
     use super::*;
     use std::fs;
+    use std::path::PathBuf;
     use std::sync::atomic::{AtomicU64, Ordering};
 
     static SEQ: AtomicU64 = AtomicU64::new(0);
@@ -292,6 +306,44 @@ mod tests {
             replace(&sb, Path::new("/etc/hosts"), "a", "b", None),
             Err(EditError::Guard(_))
         ));
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn missing_trailing_newline_preserved() {
+        let (dir, sb) = sandbox();
+        fs::write(dir.join("e.txt"), b"x\ny").unwrap();
+        replace(&sb, Path::new("e.txt"), "y", "z", None).unwrap();
+        // No newline is added or removed by the edit.
+        assert_eq!(fs::read(dir.join("e.txt")).unwrap(), b"x\nz");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn symlink_swap_between_resolve_and_write_fails() {
+        let (dir, sb) = sandbox();
+        fs::write(dir.join("inside.txt"), b"v1").unwrap();
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(dir.join("inside.txt"), dir.join("link.txt")).unwrap();
+        #[cfg(unix)]
+        {
+            // Resolve while the link points inside.
+            let resolved = sb.resolve(&PathBuf::from("link.txt")).expect("resolve");
+            // Swap the link to the outside world.
+            std::fs::remove_file(dir.join("link.txt")).unwrap();
+            std::os::unix::fs::symlink("/etc/hosts", dir.join("link.txt")).unwrap();
+            // The old resolution still names the inside file, but any fresh
+            // resolve through the swapped link is denied.
+            assert!(sb.recheck(&resolved).is_ok());
+            assert!(matches!(
+                sb.resolve(&PathBuf::from("link.txt")),
+                Err(GuardError::Escape(_)) | Err(GuardError::SymlinkEscape { .. })
+            ));
+            assert!(matches!(
+                replace(&sb, Path::new("link.txt"), "x", "y", None),
+                Err(EditError::Guard(_))
+            ));
+        }
         fs::remove_dir_all(&dir).ok();
     }
 }
