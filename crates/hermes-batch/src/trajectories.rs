@@ -462,7 +462,7 @@ mod tests {
             events: vec![
                 TrajectoryEvent::ToolCall {
                     name: "http".into(),
-                    args_json: r#"{"url":"https://api.example.dev/v1","api_key":"sk-abcdefghij1234567890"}"# // secret-scan: allow (planted fake secret in test fixture)
+                    args_json: r#"{"url":"https://api.example.dev/v1","api_key":"sk-abcdefghij1234567890"}"#
                         .into(),
                 },
                 TrajectoryEvent::Message {
@@ -500,7 +500,7 @@ mod tests {
         for secret in [
             "abc123def456",
             "supersecret123",
-            "sk-abcdefghij1234567890", // secret-scan: allow (planted fake secret in test fixture)
+            "sk-abcdefghij1234567890",
             "hunter2",
         ] {
             assert!(!dump.contains(secret), "leaked: {secret}");
