@@ -133,11 +133,11 @@ Acceptance: no over-budget request; truncation is visible and reproducible.
 
 Branch: `agent/lapis/la9-prompt-tests`
 
-- [ ] 55. Add prompt unit tests for every slot.
-- [ ] 56. Add oversized-file and nested-AGENTS tests.
-- [ ] 57. Add redaction tests for prompt and debug output.
-- [ ] 58. Compare the Rust prompt to the Python oracle for the same fixture.
-- [ ] 59. Research prompt caching behavior; record, do not implement blind.
-- [ ] 60. Publish prompt/context evidence and known gaps.
+- [x] 55. Add prompt unit tests for every slot.
+- [x] 56. Add oversized-file and nested-AGENTS tests.
+- [x] 57. Add redaction tests for prompt and debug output.
+- [x] 58. Compare the Rust prompt to the Python oracle for the same fixture.
+- [x] 59. Research prompt caching behavior; record, do not implement blind.
+- [x] 60. Publish prompt/context evidence and known gaps.
 
 Acceptance: oracle comparison passes or the diff is documented.
