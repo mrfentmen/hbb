@@ -7,6 +7,25 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — 2026-12-05 Option B pivot
+
+- Product scope changed from a Rust gateway client to a full Rust Hermes Agent
+  runtime. The Python agent is now a test oracle, not a runtime dependency.
+- Selected `1deat0r/hermes-agent-rust` (MIT) as the parity base and retargeted
+  the target from its `5d59366` pin to the installed Hermes v0.23.6 at
+  `a6d60ed`.
+- Replaced `SPEC.md`, `PLAN.md`, `TODO.md`, `RULES.md`, `FILEMAP.md`, and
+  `AGENTS.md` with the full-runtime contract, architecture, 80-task backlog,
+  data-compatibility rules, and new ownership map.
+- Added `research/option-b/base-decision.md` with the base/license comparison
+  and rejected alternatives.
+- Added `research/option-b/week-one.md`: one real no-Python vertical slice,
+  the critical path, and the realistic limits of a week of parallel work.
+- Added `agents/ASSIGNMENTS.md`: non-overlapping lanes for Buffy, Lyra, Rowan,
+  two Muse agents, Codex, OpenCode, Hermes, and Vibe.
+- Marked the old client-only work orders and CLI requirements as historical
+  references.
+
 ### Added
 
 - Deep `SPEC.md` product contract for a shared backend with a default CLI and
@@ -30,7 +49,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
   `hb-compat` so each agent has an exclusive workspace path.
 - Root `AGENTS.md` entry point for repository agents.
 
-### Changed
+### Changed (historical client plan)
 
 - Product scope: CLI is the default; TUI is an opt-in second frontend selected
   by `--tui`, `HB_INTERFACE`, or `display.interface`, with `--cli` as the

@@ -1,50 +1,41 @@
-# Agent coordination — Buffy, Lyra, and Rowan
+# Agent coordination
 
-Three agents build `hbb`. Read [`RULES.md`](../RULES.md), then this file, then
-your work order:
+Three original agents plus the new parallel lanes build `hbb`. Read
+[`RULES.md`](../RULES.md), then this file, then
+[`ASSIGNMENTS.md`](ASSIGNMENTS.md).
 
-- [`buffy.md`](buffy.md) — integrator: research, spec, review, conformance,
-  release, frontend parity sign-off.
-- [`lyra.md`](lyra.md) — backend: core, protocol, RPC.
-- [`rowan.md`](rowan.md) — CLI, TUI, and release tooling.
+The old `buffy.md`, `lyra.md`, and `rowan.md` work orders are from the
+client-only plan. They are historical. Use `ASSIGNMENTS.md` and `TODO.md` for
+new work.
 
-Planned files and owners are in [`FILEMAP.md`](../FILEMAP.md). One file, one
-owner. The backlog is [`TODO.md`](../TODO.md), 70 tasks.
+## Lanes
 
-## Ownership
+| Agent | Lane | Paths |
+|---|---|---|
+| Buffy | Base, retarget, contracts, CI, merge | root manifests, `SPEC.md`, `PLAN.md`, `TODO.md`, `RULES.md`, `FILEMAP.md`, `agents/**`, `research/**`, `upstream/**`, `tools/**`, `.github/**` |
+| Lyra | Foundation, config, state | `crates/hermes-constants`, `hermes-time`, `hermes-utils`, `hermes-logging`, `hermes-state`, `hermes-config` |
+| Rowan | CLI, later TUI | `crates/hermes-cli`, `hermes-tui` |
+| Muse-A | Providers | `crates/hermes-providers` |
+| Muse-B | Prompt and context | `crates/hermes-agent/src/prompt*`, `context*`, `compression*` |
+| Codex | Agent loop, events, approvals | `crates/hermes-agent/src/loop*`, `turn*`, `event*`, `approval*`, `dispatch*` |
+| OpenCode | Tools and toolsets | `crates/hermes-tools`, `hermes-toolsets` |
+| Hermes | Oracle, verification, later gateway/cron/ACP | `verification/**`, `crates/hermes-gateway`, `hermes-cron`, `hermes-acp` |
+| Vibe | Batch, later messaging | `crates/hermes-batch`, `hermes-platforms` |
 
-| Path | Owner |
-|---|---|
-| `Cargo.toml` (workspace) | Lyra |
-| `Cargo.lock` | generated; never hand-edit |
-| `crates/hb-core/**` | Lyra |
-| `crates/hb-protocol/**` | Lyra |
-| `crates/hb-rpc/**` | Lyra |
-| `research/**` (protocol, Hermes inventories) | Lyra |
-| `crates/hb-cli/**` | Rowan |
-| `crates/hb-tui/**` | Rowan |
-| `crates/hb-compat/**` | Rowan |
-| `.github/**` | Rowan (Buffy verifies settings) |
-| `LICENSE`, `README.md`, `CONTRIBUTING.md` | Rowan |
-| `SPEC.md`, `PLAN.md`, `TODO.md`, `RULES.md`, `FILEMAP.md`, `AGENTS.md` | Buffy |
-| `agents/**`, `verification/**`, `research/frontend/**` | Buffy |
-| `CHANGELOG.md` | Buffy; package owners report entries in the PR |
-
-Never edit another agent's paths. If you need a change there, describe the exact
-change in your pull request; do not touch the file.
+One file, one owner. Never edit another lane's paths. If an interface must
+change, comment on the PR; Buffy merges the contract first.
 
 ## Branches
 
-- Name: `agent/<name>/<package-id>-<slug>`, for example
-  `agent/lyra/l3-attach-transport`, `agent/rowan/r8-tui-shell`, or
-  `agent/buffy/b11-harness-survey`.
-- Cut from `origin/main`. One work package per branch.
+- Name: `agent/<agent>/<package-id>-<slug>`, for example
+  `agent/codex/c1-loop` or `agent/muse-a/m1-provider`.
+- Cut from `origin/main`. One package per branch.
 - Commit only to your own branch. Never commit, merge, or push to `main`.
 - Never switch to, rebase, reset, amend, or force-push another agent's branch.
 - If another agent holds the worktree, use a separate worktree:
 
   ```bash
-  git worktree add ../hbb-<agent> -b <branch> origin/main
+  git worktree add ../hbb-<agent> -b agent/<agent>/<package> origin/main
   ```
 
 - Push when the package is done, then open a pull request into `main`:
@@ -54,41 +45,38 @@ change in your pull request; do not touch the file.
   gh pr create --base main --head <branch>
   ```
 
-- Do not merge your own pull request. Buffy merges in dependency order.
+- Do not merge your own PR. Buffy merges in dependency order.
 
 ## No mock code
 
-- Production paths use the real gateway, real config files, and real terminal.
+- Production paths use the real provider, real config, real filesystem, and
+  real terminal.
 - No fake success, hard-coded output, placeholder module, `todo!()`,
-  `unimplemented!()`, or "wire this later" branch in production code.
-- Tests may use recorded gateway fixtures or a local fake `hermes` executable
-  only as test doubles. Production code must never select a fixture.
-- If a package needs an API the other agent has not merged yet, take a
-  different independent package. Do not stub the API.
-- Frontend patterns from other harnesses are clean-room: no copied code,
+  `unimplemented!()`, or “wire this later” branch.
+- Tests may use local HTTP doubles, temp directories, and recorded fixtures.
+  Production code must never select a fixture.
+- If a package needs an API that has not merged, write tests or take another
+  independent package. Do not stub the API.
+- Frontend patterns from other harnesses are clean-room. No copied code,
   assets, themes, or licensed text.
 
 ## Integration order
 
-1. Buffy B1 (spec/backlog), B11 (survey/file map), B8 (repo hygiene) start
-   immediately.
-2. Lyra L1 (errors/foundation) → L2 (config core) → L3/L4 (attach/RPC).
-3. Rowan R1 (CI/docs), R2 (CLI shell after L1), and R4 (CLI interaction) start
-   immediately.
-4. Rowan R5/R6 wait for Lyra L4/L6. R8 (TUI shell) waits for L4.
-5. R9–R11 follow R8; Lyra L8 resolves switch/remote/`@` decisions in parallel.
-6. Buffy B2 (PR gate) runs continuously; B3–B6 after M3; B12 after M5.
-7. Rebase your own clean branch on `main` before the pull request. Only Buffy
-   merges.
+1. Buffy B1–B4: base import, retarget, CI, contracts.
+2. Lyra L1–L6 and Rowan R1–R3 after contracts.
+3. Muse-A M1–M4 and Muse-B U1–U4 after config contracts.
+4. Codex C1–C4 after provider and prompt interfaces.
+5. OpenCode O1–O6 after the tool trait; tests can start earlier.
+6. Rowan R5–R8 integrates the loop; Hermes H5 verifies.
+7. Vibe starts at M2; do not invent week-one work.
 
-## Definition of done (per package)
+## Definition of done
 
 - [ ] Changes only in owned paths.
-- [ ] `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and
-      `cargo test` pass. Docs-only packages need a consistency check instead.
-- [ ] No mock code; every production path is real.
-- [ ] Branch pushed to `origin`, pull request open against `main`, not merged.
-- [ ] Pull request body lists the package ID, task IDs, commands run, exact
-      results, and known gaps.
+- [ ] `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and the
+      relevant `cargo test` pass.
+- [ ] No mock code; every production path is real or a documented blocker.
+- [ ] Branch pushed to `origin`, PR open against `main`, not merged.
+- [ ] PR body lists package ID, task IDs, commands run, exact results, gaps.
 - [ ] Buffy updates `TODO.md` and `CHANGELOG.md` after merge; package owners do
       not edit them.

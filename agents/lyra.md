@@ -1,5 +1,9 @@
 # Lyra — backend work order
 
+> Historical: this is the client-only work order. It is superseded by
+> [`ASSIGNMENTS.md`](ASSIGNMENTS.md). Lyra now owns foundation, config, and
+> state, not the gateway client.
+
 Owner: Lyra. Branch prefix: `agent/lyra/`.
 Read [`RULES.md`](../RULES.md) and [`agents/README.md`](README.md) first.
 Owned paths: `crates/hb-core/**`, `crates/hb-protocol/**`, `crates/hb-rpc/**`,

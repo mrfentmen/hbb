@@ -1,107 +1,119 @@
-# Backlog — 70 tasks
+# Backlog — Option B
 
 Status: `[x]` done, `[ ]` open. Ordered by dependency.
-Owner tags: `[lyra/Lx]`, `[rowan/Rx]`, `[buffy/Bx]`; mixed tasks state the split.
-Integrator tasks: `agents/buffy.md`. Ownership map: `SPEC.md` §19.
-File map: `FILEMAP.md`.
-Verified client contract: `research/cli-rewrite-requirements.md`.
+Owner tags: `[buffy/B]`, `[lyra/L]`, `[muse-a/MA]`, `[muse-b/MB]`,
+`[codex/C]`, `[opencode/O]`, `[rowan/R]`, `[hermes/H]`, `[vibe/V]`.
+Every open task has exactly one owner. Ownership map:
+[`agents/ASSIGNMENTS.md`](agents/ASSIGNMENTS.md).
+Contract: [`SPEC.md`](SPEC.md). Week one:
+[`research/option-b/week-one.md`](research/option-b/week-one.md).
 
-## A. Research and contracts (1–8)
+## A. Base, retarget, and contracts (1–8)
 
-- [x] 1. Inventory every top-level command and its options from the live CLI.
-- [x] 2. Capture the full help corpus to `research/cli-help.txt` (67 sections).
-- [x] 3. Document exact profile + config precedence, including sticky `active_profile`.
-- [x] 4. Document gateway attach handshake and `hermes-gateway-v1` requirements.
-- [x] 5. Document ACP method surface and its feature gaps vs the TUI gateway.
-- [ ] 6. Record baseline startup, RSS, and session-open latency on this machine. [rowan/R7]
-- [x] 7. Catalog slash commands, keybindings, and approval/clarify UX.
-- [x] 8. Write the architecture and parity plan in `PLAN.md`.
+- [x] 1. Record the Option B decision and reject the client-only scope. [buffy/B]
+- [x] 2. Select the parity base and verify its MIT license. [buffy/B]
+- [x] 3. Define the week-one vertical slice and non-goals. [buffy/B]
+- [x] 4. Define non-overlapping agent lanes and branches. [buffy/B]
+- [ ] 5. Import the parity base at a pinned commit; preserve MIT/NOTICE. [buffy/B]
+- [ ] 6. Retarget the oracle from `5d59366` to local `a6d60ed`; regenerate the ledger. [buffy/B]
+- [ ] 7. Add `rust-toolchain.toml` and a macOS/Linux CI matrix. [buffy/B]
+- [ ] 8. Freeze and merge the eight interfaces in `research/option-b/week-one.md`. [buffy/B]
 
-## B. Workspace foundation (9–14)
+## B. Foundation and config (9–16)
 
-- [x] 9. Create the Cargo workspace and `hb-cli` binary (scaffold started).
-- [ ] 10. Define the error enum and exit-code mapping (0/1/2/3/75/130). [lyra/L1]
-- [ ] 11. Add tracing/logging with `tracing` and a `--log-file` flag. [rowan/R2]
-- [ ] 12. Add CI: `cargo fmt --check`, `clippy -D warnings`, `cargo test`. [rowan/R1]
-- [x] 13. Configure release profile: LTO, strip, panic=abort, reproducible build.
-- [ ] 14. Add license, README, and `CONTRIBUTING.md` for the new binary. [rowan/R1]
+- [ ] 9. Keep `hermes-constants`, `hermes-time`, `hermes-utils`, and `hermes-logging` green after retarget. [lyra/L]
+- [ ] 10. Verify path, platform, and timezone behavior against the new pin. [lyra/L]
+- [ ] 11. Create `hermes-config` with `HermesHome`, `Profile`, and `Config`. [lyra/L]
+- [ ] 12. Implement `HERMES_HOME`, named profiles, and sticky `active_profile`. [lyra/L]
+- [ ] 13. Parse `config.yaml` with unknown-key tolerance and masked display. [lyra/L]
+- [ ] 14. Load `.env` and auth presence without logging values. [lyra/L]
+- [ ] 15. Add a config write guard: backup, atomic replace, confirmation. [lyra/L]
+- [ ] 16. Test precedence, missing profile, malformed YAML, and redaction. [lyra/L]
 
-## C. Config and profiles (15–20)
+## C. State and sessions (17–24)
 
-- [ ] 15. Implement `HERMES_HOME` / `--profile` / sticky-profile resolution. [lyra/L2]
-- [ ] 16. Parse `config.yaml` with serde and mirror defaults for required keys. [lyra/L2]
-- [ ] 17. Load `.env` with substitution and never log secret values. [lyra/L2]
-- [ ] 18. Implement `hb config path|get|set|unset|show|edit`. [rowan/R3]
-- [ ] 19. Implement `hb doctor` config validation and missing-credential checks. [rowan/R3]
-- [ ] 20. Add config migration/backup guard before any write. [lyra/L2]
+- [ ] 17. Read the local schema version and required tables. [lyra/L]
+- [ ] 18. Open the live DB read-only; refuse writes on a newer schema. [lyra/L]
+- [ ] 19. Implement `sessions list` with id, title, model, updated time. [lyra/L]
+- [ ] 20. Implement `sessions show <id>` and message decoding. [lyra/L]
+- [ ] 21. Create a session on a disposable DB using the compatible schema. [lyra/L]
+- [ ] 22. Append user/assistant/tool messages with correct roles and metadata. [lyra/L]
+- [ ] 23. Resume by id and report usage/token counts. [lyra/L]
+- [ ] 24. Add compatibility and corruption tests; no live DB writes in M1. [lyra/L]
 
-## D. Gateway client (21–28)
+## D. Providers (25–32)
 
-- [ ] 21. Implement `hermes gateway attach --json [--start] [--recover]` discovery. [lyra/L3]
-- [ ] 22. WebSocket connect with the single-use ticket and protocol negotiation. [lyra/L3]
-- [ ] 23. Implement JSON-RPC request/response/notification framing with ids. [lyra/L4]
-- [ ] 24. Reconnect with backoff, fresh tickets, and bounded retries. [lyra/L5]
-- [ ] 25. Send `client.capabilities {server_requests:true}` and handle approvals. [lyra/L4]
-- [ ] 26. Handle `runtime.describe` feature detection and `-32601`. [lyra/L4]
-- [ ] 27. Demux `message.delta`, `message.complete`, `tool.*`, lifecycle events. [lyra/L5]
-- [ ] 28. Map JSON-RPC errors into typed user-facing errors. [lyra/L4]
+- [ ] 25. Define `Provider`, `ChatRequest`, `ChatEvent`, and typed errors. [muse-a/MA]
+- [ ] 26. Implement the first real transport for the locally configured provider. [muse-a/MA]
+- [ ] 27. Resolve base URL, key, model, headers, proxy, and TLS from config. [muse-a/MA]
+- [ ] 28. Parse streaming text deltas, finish reason, and usage. [muse-a/MA]
+- [ ] 29. Handle auth, rate limit, payment, context, and transport errors. [muse-a/MA]
+- [ ] 30. Read the model catalog; no stale hard-coded list. [muse-a/MA]
+- [ ] 31. Add timeout, cancellation, and bounded retry. [muse-a/MA]
+- [ ] 32. Test against a local HTTP server; record live evidence separately. [muse-a/MA]
 
-## E. Chat MVP (29–35)
+## E. Prompt and context (33–40)
 
-- [ ] 29. Implement interactive `hb` / `hb chat` CLI against the gateway. [rowan/R5]
-- [ ] 30. Implement `hb -z` and `--format stream-json` output contracts. [rowan/R5]
-- [ ] 31. Implement session create/resume/list/transcript RPC calls. [lyra/L6]
-- [ ] 32. Implement `--model`, `--provider`, `--reasoning`, `--toolsets` overrides. [lyra/L6 wire; rowan/R5 flags]
-- [ ] 33. Render tool start/progress/complete with name, args, duration, result. [rowan/R5]
-- [ ] 34. Implement cancel, interrupt, queue, and steer. [lyra/L6 wire; rowan/R5 keys]
-- [ ] 35. Implement native approval and clarify prompts with safe defaults. [lyra/L6 wire; rowan/R5 CLI + TUI]
+- [ ] 33. Build the system prompt in upstream slot order. [muse-b/MB]
+- [ ] 34. Load `SOUL.md`, `MEMORY.md`, and `USER.md` with documented discovery. [muse-b/MB]
+- [ ] 35. Load `AGENTS.md`/`.hermes.md` with the correct scope and precedence. [muse-b/MB]
+- [ ] 36. Inject real tool schemas and toolset descriptions. [muse-b/MB]
+- [ ] 37. Assemble conversation history with tool-call/result pairing. [muse-b/MB]
+- [ ] 38. Implement deterministic truncation with a reported budget. [muse-b/MB]
+- [ ] 39. Measure token counts; do not guess. [muse-b/MB]
+- [ ] 40. Add prompt snapshot tests and secret-redaction tests. [muse-b/MB]
 
-## F. CLI interaction (36–40)
+## F. Agent loop (41–48)
 
-- [ ] 36. Build the line-oriented chat loop: stderr prompt, streaming stdout, single-line tool status. [rowan/R4]
-- [ ] 37. Render markdown, code blocks, and unified diffs as ANSI text with plain fallback. [rowan/R4]
-- [ ] 38. Add line editor, history, paste, and slash/path completion without full-screen UI. [rowan/R4]
-- [ ] 39. Match CLI keys: Ctrl+C, Ctrl+D, Ctrl+G, Esc Esc, Tab. [rowan/R4]
-- [ ] 40. Implement config color themes and NO_COLOR for CLI output. [rowan/R4]
+- [ ] 41. Implement the turn lifecycle and typed `AgentEvent` stream. [codex/C]
+- [ ] 42. Integrate the real provider call and streamed text. [codex/C]
+- [ ] 43. Parse one tool call and dispatch it through the registry. [codex/C]
+- [ ] 44. Append the tool result and continue the turn. [codex/C]
+- [ ] 45. Support sequential tool calls and a turn/tool budget. [codex/C]
+- [ ] 46. Implement interrupt/cancel; mark ambiguous turns unknown. [codex/C]
+- [ ] 47. Hand off approvals with deny as the default. [codex/C]
+- [ ] 48. Add loop tests with a provider double and a temp tool sandbox. [codex/C]
 
-## G. Command parity (41–46)
+## G. Tools and toolsets (49–56)
 
-- [ ] 41. Port `model`, `config`, `profile` command families. [rowan/R3]
-- [ ] 42. Port `sessions`, `skills`, `tools`, `mcp` read/write commands. [rowan/R6]
-- [ ] 43. Port `status`, `doctor`, `logs`, `gateway`, `cron`. [rowan/R6]
-- [ ] 44. Port `auth`, `secrets`, and `setup` with delegated credential flows. [rowan/R7]
-- [ ] 45. Add shell completion and man pages generated from clap. [rowan/R2]
-- [ ] 46. Implement explicit passthrough to `hermes <cmd>` for unimplemented commands. [rowan/R2]
+- [ ] 49. Define the tool trait, JSON schema, and error model. [opencode/O]
+- [ ] 50. Implement terminal argv execution with cwd, env, timeout, output cap. [opencode/O]
+- [ ] 51. Implement read with binary detection, line range, and size cap. [opencode/O]
+- [ ] 52. Implement atomic write and exact-match edit. [opencode/O]
+- [ ] 53. Implement file name/content search with caps. [opencode/O]
+- [ ] 54. Implement session-scoped todo with real persistence. [opencode/O]
+- [ ] 55. Enforce path traversal, symlink, device, and secret-file guards. [opencode/O]
+- [ ] 56. Test traversal, timeout, output cap, and approval metadata. [opencode/O]
 
-## H. Verification and release (47–50)
+## H. CLI (57–64)
 
-- [ ] 47. Record and replay gateway contract fixtures in tests. [lyra/L7]
-- [ ] 48. Add PTY/e2e tests for CLI chat, approval, cancel, and width. [rowan/R7]
-- [ ] 49. Benchmark startup, RSS, binary size, and render latency against targets. [rowan/R7]
-- [ ] 50. Package for Homebrew/cargo, document rollout, keep Python fallback. [rowan/R7]
+- [ ] 57. Add the real `hbb` binary and thin dispatch. [rowan/R]
+- [ ] 58. Implement `--version`, `doctor`, and `config path`. [rowan/R]
+- [ ] 59. Implement `config show --masked` and `--json`. [rowan/R]
+- [ ] 60. Implement `sessions list` and `sessions show`. [rowan/R]
+- [ ] 61. Implement `-z` final-text-only output. [rowan/R]
+- [ ] 62. Implement the line-oriented `chat` loop and interrupts. [rowan/R]
+- [ ] 63. Implement stable exit codes and stdout/stderr separation. [rowan/R]
+- [ ] 64. Add PTY tests for no alternate screen, clean stdout, approval. [rowan/R]
 
-## I. Dual frontend (51–62)
+## I. Oracle and verification (65–72)
 
-- [ ] 51. Restore and build the `hb-tui` crate with a renderer-agnostic app shell. [rowan/R8]
-- [ ] 52. Implement `--tui`/`--cli`/`HB_INTERFACE`/`display.interface` precedence and fallback. [rowan/R8]
-- [ ] 53. TUI terminal setup: alternate screen, raw mode, restore, resize, no-TTY guard. [rowan/R8]
-- [ ] 54. TUI layout: session tabs, transcript, composer, status line, banner. [rowan/R8]
-- [ ] 55. TUI overlays: approval, clarify, model, session, help, rewind. [rowan/R9]
-- [ ] 56. TUI markdown, code, diffs, LaTeX, themes, light/dark detection. [rowan/R9]
-- [ ] 57. TUI default keymap, configurable bindings, optional Vim mode, mouse toggle. [rowan/R9]
-- [ ] 58. TUI session tabs and background agent view with attach/stop/steer. [rowan/R10]
-- [ ] 59. TUI command palette, `@` file refs with ranges, transcript search, rewind/fork. [rowan/R10]
-- [ ] 60. TUI local PTY shell drawer with explicit approval and env allowlist. [rowan/R10]
-- [ ] 61. TUI notifications, auto-recap, light/dark, inline image fallback. [rowan/R10]
-- [ ] 62. PTY/e2e for CLI, TUI, switching, restore, resize, and failure fallback. [rowan/R11]
+- [ ] 65. Extract upstream tests and fixtures for the M1 modules. [hermes/H]
+- [ ] 66. Redact secrets from every fixture; scan before commit. [hermes/H]
+- [ ] 67. Compare prompt snapshots: Rust vs Python oracle. [hermes/H]
+- [ ] 68. Compare provider wire shapes and streaming events. [hermes/H]
+- [ ] 69. Compare tool inputs, outputs, and error text. [hermes/H]
+- [ ] 70. Record one live one-shot turn with command and redacted output. [hermes/H]
+- [ ] 71. Record approval-denied and approval-allowed evidence. [hermes/H]
+- [ ] 72. Publish `verification/week-one.md` with pass/blocked/fail. [hermes/H]
 
-## J. Frontend investigation (63–70)
+## J. After M1 (73–80)
 
-- [ ] 63. Publish the Codex/Claude/Gemini/OpenCode/Crush frontend survey. [buffy/B11]
-- [ ] 64. Triage gaps into frontend-only, runtime, research, and reject. [buffy/B12]
-- [ ] 65. Inventory Hermes CLI/TUI/slash/keymap/overlay parity. [buffy/B11]
-- [ ] 66. Define renderer-agnostic event API, switch/resume contract, and `@`/shell decisions. [lyra/L8]
-- [ ] 67. Publish the planned file map and module boundaries. [buffy/B11]
-- [ ] 68. Choose the TUI test harness: state snapshots, buffer snapshots, or PTY golden frames. [rowan/R11]
-- [ ] 69. Assess remote/app-server attach without weakening auth or TLS. [lyra/L8]
-- [ ] 70. Publish the macOS/Linux/Windows/tmux/SSH terminal compatibility matrix. [rowan/R11]
+- [ ] 73. Port batch/trajectory helpers needed for fixtures. [vibe/V]
+- [ ] 74. Freeze the `hermes-gateway-v1` server contract. [hermes/H]
+- [ ] 75. Implement the gateway server for existing clients. [hermes/H]
+- [ ] 76. Port cron scheduling and run history. [hermes/H]
+- [ ] 77. Port the ACP server. [hermes/H]
+- [ ] 78. Port one messaging platform with a live test. [vibe/V]
+- [ ] 79. Build the opt-in TUI over the same runtime. [rowan/R]
+- [ ] 80. Decide Python plugin compatibility: sidecar, native ABI, or gap. [buffy/B]
