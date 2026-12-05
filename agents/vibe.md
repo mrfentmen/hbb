@@ -1,4 +1,4 @@
-# Vibe — 200 tasks
+# Vibe — 250 tasks
 
 Owner: Vibe. Branch prefix: `agent/vibe/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -273,8 +273,73 @@ do not wait for the gateway server. No fake platform adapter, no fake send.
 - [ ] 196. Add a secret scan for platform fixtures.
 - [ ] 197. Add a V0–V18 evidence rollup.
 - [ ] 198. Add a release checklist.
-- [ ] 199. Add a static review matrix for all 200 tasks.
+- [ ] 199. Add a static review matrix for the first 200 tasks.
 - [ ] 200. Add a package acceptance matrix.
+
+## V20 — Batch durability edges (201–210)
+
+- [ ] 201. Resume a batch interrupted mid-trajectory.
+- [ ] 202. Test checkpoint corruption with a typed error.
+- [ ] 203. Cap trajectory storage per batch.
+- [ ] 204. Test concurrent batch writers with isolation.
+- [ ] 205. Test batch cancellation with partial results kept.
+- [ ] 206. Redact trajectories before writing checkpoints.
+- [ ] 207. Test retention expiry for old trajectories.
+- [ ] 208. Snapshot the batch state schema.
+- [ ] 209. Test fixture-driven replay without a live caller.
+- [ ] 210. Document batch durability limits.
+
+## V21 — Trajectory redaction edges (211–220)
+
+- [ ] 211. Redact nested secrets in trajectory payloads.
+- [ ] 212. Redact secrets in trajectory error text.
+- [ ] 213. Test redaction of platform-specific token formats.
+- [ ] 214. Audit redaction coverage with a scan fixture.
+- [ ] 215. Test redaction performance on large trajectories.
+- [ ] 216. Never log an unredacted trajectory.
+- [ ] 217. Snapshot redaction decisions for golden tests.
+- [ ] 218. Test redaction rule precedence.
+- [ ] 219. Document redaction guarantees and gaps.
+- [ ] 220. Publish the redaction evidence rollup.
+
+## V22 — Platform semantics extensions (221–230)
+
+- [ ] 221. Mark every new adapter blocked until its gateway contract lands.
+- [ ] 222. Test message-length caps for one more adapter shape.
+- [ ] 223. Test attachment rules for one more adapter shape.
+- [ ] 224. Test edit and delete semantics where supported.
+- [ ] 225. Test thread and reply references where supported.
+- [ ] 226. Never claim an untested adapter as supported.
+- [ ] 227. Record gateway-contract dependencies per adapter.
+- [ ] 228. Snapshot the extended semantics matrix.
+- [ ] 229. Publish per-adapter live/blocked status.
+- [ ] 230. Document what unblocks each adapter.
+
+## V23 — Adapter resilience extensions (231–240)
+
+- [ ] 231. Test backoff with jitter on rate limits.
+- [ ] 232. Test credential rotation mid-session.
+- [ ] 233. Test duplicate delivery across restarts.
+- [ ] 234. Test ordering violations with sequence gaps.
+- [ ] 235. Test send timeout with receipt ambiguity.
+- [ ] 236. Test dead-letter retention and replay.
+- [ ] 237. Test circuit breaking after repeated 5xx.
+- [ ] 238. Snapshot the resilience policy per adapter.
+- [ ] 239. Mark untestable paths blocked, not passed.
+- [ ] 240. Publish the extended resilience matrix.
+
+## V24 — Rollup and release (241–250)
+
+- [ ] 241. Add a V0–V19 evidence rollup.
+- [ ] 242. Add a V20–V23 evidence rollup.
+- [ ] 243. List every deferred executable check with its owner.
+- [ ] 244. Add a no-mock audit for batch and platform code.
+- [ ] 245. Add a secret scan for all batch and platform fixtures.
+- [ ] 246. Verify no adapter claims support without a real caller.
+- [ ] 247. Verify no platform test uses live credentials.
+- [ ] 248. Add a changelog entry for the batch and platform edges.
+- [ ] 249. Add a static review matrix for all 250 tasks.
+- [ ] 250. Add a package acceptance matrix for batch and platforms.
 
 Acceptance per task: its code and evidence are complete. Executable checks are
 deferred to CI/Buffy because agent execution is disabled. Package acceptance: a

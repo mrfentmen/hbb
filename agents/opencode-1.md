@@ -1,4 +1,4 @@
-# OpenCode-1 — 200 tasks
+# OpenCode-1 — 250 tasks
 
 Owner: OpenCode-1. Branch prefix: `agent/opencode-1/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -278,7 +278,72 @@ OpenCode-2 owns `lib.rs`, `registry.rs`, `schema.rs`, `mcp.rs`, `web.rs`,
 - [ ] 197. Reject allowlisted-root prefix confusion.
 - [ ] 198. Add a no-mock audit checklist for local tools.
 - [ ] 199. Add an O1A–O1I evidence rollup.
-- [ ] 200. Add a static review matrix for all 200 tasks.
+- [ ] 200. Add a static review matrix for the first 200 tasks.
+
+## O1K — Terminal deep edges (201–210)
+
+- [ ] 201. Reject a command with an empty argv vector.
+- [ ] 202. Reject NUL bytes in argv entries.
+- [ ] 203. Cap environment block size independently of output.
+- [ ] 204. Test timeout with partial output already produced.
+- [ ] 205. Test kill escalation on ignore-SIGTERM children.
+- [ ] 206. Redact proxy credentials from spawn errors.
+- [ ] 207. Test working-directory deletion mid-run.
+- [ ] 208. Test max-output truncation mid-line.
+- [ ] 209. Assert exit-code mapping for signal deaths.
+- [ ] 210. Document terminal limits and error taxonomy.
+
+## O1L — Filesystem deep edges (211–220)
+
+- [ ] 211. Reject a write that would replace a symlink with a file.
+- [ ] 212. Reject edits across hardlinked inodes.
+- [ ] 213. Test atomic write under disk-full conditions.
+- [ ] 214. Test read of a file that shrinks mid-read.
+- [ ] 215. Test write with a read-only parent directory.
+- [ ] 216. Reject paths with trailing slashes on files.
+- [ ] 217. Handle case-insensitive filesystem collisions.
+- [ ] 218. Test very long paths near OS limits.
+- [ ] 219. Redact absolute home paths from file errors.
+- [ ] 220. Document filesystem limits and error taxonomy.
+
+## O1M — Search and todo deep edges (221–230)
+
+- [ ] 221. Test search cancellation mid-walk.
+- [ ] 222. Test permission-denied directories without aborting.
+- [ ] 223. Cap results per directory as well as globally.
+- [ ] 224. Test todo persistence with a full disk.
+- [ ] 225. Reject todo ids with path separators.
+- [ ] 226. Test status transitions from every state.
+- [ ] 227. Redact todo content from approval metadata.
+- [ ] 228. Test interleaved session writes to one todo file.
+- [ ] 229. Snapshot the todo schema version.
+- [ ] 230. Document search and todo limits.
+
+## O1N — Guard deep edges (231–240)
+
+- [ ] 231. Reject device nodes behind a symlink.
+- [ ] 232. Reject FIFOs behind a symlink.
+- [ ] 233. Reject sockets behind a symlink.
+- [ ] 234. Test TOCTOU re-validation after canonicalization.
+- [ ] 235. Reject case-variant spellings of secret paths.
+- [ ] 236. Reject URL-encoded traversal sequences.
+- [ ] 237. Reject double-encoded traversal sequences.
+- [ ] 238. Test guard behavior on permission-denied stat.
+- [ ] 239. Snapshot the guard decision table.
+- [ ] 240. Document guard limits and residual risks.
+
+## O1O — Rollup and release (241–250)
+
+- [ ] 241. Add an O1A–O1J evidence rollup.
+- [ ] 242. Add an O1K–O1N evidence rollup.
+- [ ] 243. List every deferred executable check with its owner.
+- [ ] 244. Add a no-mock audit for all local-tool code.
+- [ ] 245. Add a secret scan for all local-tool fixtures.
+- [ ] 246. Verify no local-tool file imports registry or MCP code.
+- [ ] 247. Verify no local-tool test uses a live service.
+- [ ] 248. Add a changelog entry for the local-tool edges.
+- [ ] 249. Add a static review matrix for all 250 tasks.
+- [ ] 250. Add a package acceptance matrix for local tools.
 
 Acceptance per task: its code and test are complete. Executable checks are
 deferred to CI/Buffy because agent execution is disabled. Package acceptance: no

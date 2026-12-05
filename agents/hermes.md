@@ -1,4 +1,4 @@
-# Hermes — 100 tasks
+# Hermes — 150 tasks
 
 Owner: Hermes. Branch prefix: `agent/hermes/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -150,6 +150,71 @@ No production code in the M1 lanes.
 - [x] 98. Verify fixture scans on a clean checkout.
 - [x] 99. Audit no-mock and secret scans for owned paths.
 - [x] 100. Re-run workspace fmt, clippy, and tests; record output.
+
+## H10 — Gateway hardening (101–110)
+
+- [ ] 101. Fuzz gateway frame parsing with malformed frames.
+- [ ] 102. Test oversized payload rejection before buffering.
+- [ ] 103. Test unknown-method handling with a typed error.
+- [ ] 104. Test concurrent sessions with isolated state.
+- [ ] 105. Test session cleanup after abrupt disconnect.
+- [ ] 106. Audit gateway error text for leaked paths and secrets.
+- [ ] 107. Test auth-token expiry mid-session.
+- [ ] 108. Test rapid reconnect without session duplication.
+- [ ] 109. Snapshot the gateway protocol error catalog.
+- [ ] 110. Publish gateway hardening evidence.
+
+## H11 — Cron hardening (111–120)
+
+- [ ] 111. Test overlapping run prevention for the same job.
+- [ ] 112. Test missed-run catch-up policy.
+- [ ] 113. Test timezone transitions for scheduled jobs.
+- [ ] 114. Test run-history rotation and caps.
+- [ ] 115. Audit cron logs for payload and secret leakage.
+- [ ] 116. Test job timeout and forced termination.
+- [ ] 117. Test scheduler restart with persisted jobs.
+- [ ] 118. Test disabled-job semantics.
+- [ ] 119. Snapshot the cron status and history schema.
+- [ ] 120. Publish cron hardening evidence.
+
+## H12 — ACP hardening (121–130)
+
+- [ ] 121. Test ACP capability renegotiation.
+- [ ] 122. Test session load with a missing session id.
+- [ ] 123. Test prompt submit after session close.
+- [ ] 124. Test tool-call notification ordering.
+- [ ] 125. Test permission-request timeout defaults to deny.
+- [ ] 126. Audit ACP transcripts for credential leakage.
+- [ ] 127. Test cancel during a streamed update.
+- [ ] 128. Test client disconnect with an open session.
+- [ ] 129. Snapshot the ACP error catalog.
+- [ ] 130. Publish ACP hardening evidence.
+
+## H13 — Cross-surface evidence (131–140)
+
+- [ ] 131. Compare gateway, cron, and ACP auth handling.
+- [ ] 132. Compare redaction behavior across all three surfaces.
+- [ ] 133. Compare shutdown and cleanup behavior.
+- [ ] 134. Record a cross-surface failure-mode matrix.
+- [ ] 135. Test fixture reuse without cross-surface leakage.
+- [ ] 136. Verify scan tooling covers all three surfaces.
+- [ ] 137. Record latency numbers on one machine with date.
+- [ ] 138. Document which surfaces are contract-only versus runtime.
+- [ ] 139. Mark every untested path blocked, never passed.
+- [ ] 140. Publish the cross-surface evidence rollup.
+
+## H14 — Verification rollup (141–150)
+
+- [ ] 141. Add an H0–H9 evidence rollup.
+- [ ] 142. Add an H10–H13 evidence rollup.
+- [ ] 143. List every deferred executable check with its owner.
+- [ ] 144. Verify the oracle reproduces from a clean clone.
+- [ ] 145. Add a fixture-inventory audit.
+- [ ] 146. Add a no-mock audit for verification-owned paths.
+- [ ] 147. Add a secret scan for all verification fixtures.
+- [ ] 148. Add a changelog entry for the verification work.
+- [ ] 149. Add a static review matrix for all 150 tasks.
+- [ ] 150. Add a package acceptance matrix for verification.
 
 Acceptance per task: its command and raw result are recorded. Package
 acceptance: the oracle is reproducible, fixtures are clean, and every shipped

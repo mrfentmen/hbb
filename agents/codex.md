@@ -1,4 +1,4 @@
-# Codex — 150 tasks
+# Codex — 200 tasks
 
 Owner: Codex. Branch prefix: `agent/codex/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -215,6 +215,71 @@ No provider transport, prompt builder, tool implementation, or CLI code.
 - [ ] 148. Document why executable verification is deferred.
 - [ ] 149. Add a changelog entry for the loop edge cases.
 - [ ] 150. Add a static review checklist for loop PRs.
+
+## C15 — Cancel and interrupt edges (151–160)
+
+- [ ] 151. Cancel a turn blocked on provider stream open.
+- [ ] 152. Cancel a turn blocked on tool execution.
+- [ ] 153. Cancel twice and assert a single cancelled event.
+- [ ] 154. Drop the client while a turn runs; mark completion unknown.
+- [ ] 155. Assert no tool result is applied after cancellation.
+- [ ] 156. Assert no usage event is fabricated after cancellation.
+- [ ] 157. Test interrupt during approval-denied finalization.
+- [ ] 158. Test interrupt during budget-exceeded finalization.
+- [ ] 159. Snapshot the cancel path with redacted payloads.
+- [ ] 160. Document cancel semantics and unknown-completion rules.
+
+## C16 — Multi-tool orchestration edges (161–170)
+
+- [ ] 161. Run three sequential tool calls in one turn.
+- [ ] 162. Stop the sequence on the first tool error.
+- [ ] 163. Cap parallel tool calls and queue the remainder.
+- [ ] 164. Reject a tool call that arrives after finalize.
+- [ ] 165. Pair every tool result with its call id in order.
+- [ ] 166. Redact every tool argument in every event.
+- [ ] 167. Test a tool call with an empty argument object.
+- [ ] 168. Test a tool result that exceeds the output cap.
+- [ ] 169. Snapshot a three-call turn with redacted arguments.
+- [ ] 170. Document multi-tool ordering and failure rules.
+
+## C17 — Budget, timeout, and retry edges (171–180)
+
+- [ ] 171. Enforce the per-turn tool-call budget.
+- [ ] 172. Enforce the per-turn token budget with a typed error.
+- [ ] 173. Time out a provider stream and mark the turn unknown.
+- [ ] 174. Time out a tool call and continue within budget.
+- [ ] 175. Retry a transport error exactly once by default.
+- [ ] 176. Never retry an auth or approval-denied failure.
+- [ ] 177. Back off retries without blocking the event bus.
+- [ ] 178. Test budget exhaustion mid-tool-sequence.
+- [ ] 179. Snapshot budget and retry events with no secrets.
+- [ ] 180. Document budget, timeout, and retry policy.
+
+## C18 — Event schema documentation (181–190)
+
+- [ ] 181. Publish the `AgentEvent` variant catalog.
+- [ ] 182. Document required and optional fields per variant.
+- [ ] 183. Document redaction rules per variant.
+- [ ] 184. Add a schema snapshot test for every variant.
+- [ ] 185. Reject an unknown event variant with a typed error.
+- [ ] 186. Test event ordering guarantees per turn.
+- [ ] 187. Test that subscribers never observe a torn event.
+- [ ] 188. Document the `usage` event aggregation rules.
+- [ ] 189. Document the `error` event taxonomy.
+- [ ] 190. Publish the event compatibility policy.
+
+## C19 — Loop evidence rollup (191–200)
+
+- [ ] 191. Add a C0–C14 evidence rollup.
+- [ ] 192. Add a C15–C18 evidence rollup.
+- [ ] 193. List every deferred executable check with its owner.
+- [ ] 194. Add a no-mock audit for loop, event, and dispatch code.
+- [ ] 195. Add a secret scan for loop fixtures and snapshots.
+- [ ] 196. Verify no loop file imports tool or CLI code.
+- [ ] 197. Verify no loop test uses a live provider.
+- [ ] 198. Add a changelog entry for the loop edge cases.
+- [ ] 199. Add a static review matrix for all 200 tasks.
+- [ ] 200. Add a package acceptance matrix for the loop.
 
 Acceptance per task: its code or documented evidence is complete; no cross-lane
 stub. Executable checks are deferred to CI/Buffy because agent execution is

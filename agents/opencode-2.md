@@ -1,4 +1,4 @@
-# OpenCode-2 — 200 tasks
+# OpenCode-2 — 250 tasks
 
 Owner: OpenCode-2. Branch prefix: `agent/opencode-2/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -277,7 +277,72 @@ server, no hidden enablement.
 - [ ] 197. Return a typed error for malformed skill frontmatter.
 - [ ] 198. Add a no-mock audit for all later-tool schemas.
 - [ ] 199. Add an O2A–O2I evidence rollup.
-- [ ] 200. Add a static review matrix for all 200 tasks.
+- [ ] 200. Add a static review matrix for the first 200 tasks.
+
+## O2K — Registry deep edges (201–210)
+
+- [ ] 201. Reject duplicate tool registration with a typed error.
+- [ ] 202. Reject a tool name that collides with an internal name.
+- [ ] 203. Test registry snapshots under concurrent registration.
+- [ ] 204. Test deregistration while a call is in flight.
+- [ ] 205. Reject a handler that blocks the registry lock.
+- [ ] 206. Cap registry size with a typed capacity error.
+- [ ] 207. Snapshot the registry state for golden tests.
+- [ ] 208. Test enable/disable flips mid-turn.
+- [ ] 209. Redact tool schemas from registry errors.
+- [ ] 210. Document registry limits and error taxonomy.
+
+## O2L — Schema deep edges (211–220)
+
+- [ ] 211. Reject schemas with unknown top-level keywords.
+- [ ] 212. Reject recursive schemas beyond the depth cap.
+- [ ] 213. Cap schema size before validation.
+- [ ] 214. Test union and optional field handling.
+- [ ] 215. Test additional-properties policies.
+- [ ] 216. Reject a schema that allows arbitrary code.
+- [ ] 217. Snapshot validation errors for golden tests.
+- [ ] 218. Test schema caching with eviction.
+- [ ] 219. Redact example secrets from schema errors.
+- [ ] 220. Document schema limits and error taxonomy.
+
+## O2M — Toolset deep edges (221–230)
+
+- [ ] 221. Test nested toolset composition.
+- [ ] 222. Reject circular toolset references.
+- [ ] 223. Test per-session overrides of shared toolsets.
+- [ ] 224. Snapshot effective tool lists per session.
+- [ ] 225. Test toolset updates while calls are in flight.
+- [ ] 226. Reject a toolset that enables zero tools silently.
+- [ ] 227. Test allowlist and denylist precedence.
+- [ ] 228. Audit toolset change logs for secret leakage.
+- [ ] 229. Snapshot the toolset schema version.
+- [ ] 230. Document toolset composition limits.
+
+## O2N — MCP deep edges (231–240)
+
+- [ ] 231. Test stdio server crash mid-request.
+- [ ] 232. Test HTTP server 5xx with retry caps.
+- [ ] 233. Reject an MCP server that ignores shutdown.
+- [ ] 234. Test capability renegotiation on reconnect.
+- [ ] 235. Cap pending MCP requests with a typed error.
+- [ ] 236. Test interleaved responses from two servers.
+- [ ] 237. Redact all transport headers from stored evidence.
+- [ ] 238. Test fixture parity for stdio and HTTP paths.
+- [ ] 239. Snapshot the MCP capability matrix.
+- [ ] 240. Document MCP limits and failure modes.
+
+## O2O — Rollup and release (241–250)
+
+- [ ] 241. Add an O2A–O2J evidence rollup.
+- [ ] 242. Add an O2K–O2N evidence rollup.
+- [ ] 243. List every deferred executable check with its owner.
+- [ ] 244. Add a no-mock audit for registry, schema, and MCP code.
+- [ ] 245. Add a secret scan for all registry fixtures.
+- [ ] 246. Verify no later-tool schema claims a live backend.
+- [ ] 247. Verify no registry test uses a live server.
+- [ ] 248. Add a changelog entry for the registry edges.
+- [ ] 249. Add a static review matrix for all 250 tasks.
+- [ ] 250. Add a package acceptance matrix for registry and MCP.
 
 Acceptance per task: its code and evidence are complete. Executable checks are
 deferred to CI/Buffy because agent execution is disabled. Package acceptance:
