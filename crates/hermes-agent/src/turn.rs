@@ -210,6 +210,41 @@ mod tests {
         assert_eq!(turn.phase(), TurnPhase::Done);
     }
 
+    #[test]
+    fn turn_lifecycle_covers_success_failure_cancel_and_unknown() {
+        let cases: [(TurnOutcome, &[TurnPhase]); 4] = [
+            (
+                TurnOutcome::Completed,
+                &[TurnPhase::Prompting, TurnPhase::Streaming, TurnPhase::Done],
+            ),
+            (
+                TurnOutcome::Failed,
+                &[TurnPhase::Prompting, TurnPhase::Done],
+            ),
+            (TurnOutcome::Interrupted, &[TurnPhase::Done]),
+            (
+                TurnOutcome::Unknown,
+                &[
+                    TurnPhase::Prompting,
+                    TurnPhase::Streaming,
+                    TurnPhase::Tools,
+                    TurnPhase::Done,
+                ],
+            ),
+        ];
+
+        for (outcome, phases) in cases {
+            let mut turn = TurnState::new("hello", test_budget());
+            for phase in phases {
+                turn.transition_to(*phase).unwrap();
+            }
+            turn.outcome = outcome;
+
+            assert_eq!(turn.phase(), TurnPhase::Done);
+            assert_eq!(turn.outcome, outcome);
+        }
+    }
+
     fn test_budget() -> TurnBudget {
         TurnBudget {
             max_turns: 1,
