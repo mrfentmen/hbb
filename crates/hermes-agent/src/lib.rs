@@ -18,6 +18,7 @@ pub mod config;
 pub mod context;
 pub mod credential_pool;
 pub mod credential_store;
+pub mod dispatch;
 pub mod errors;
 pub mod event;
 pub mod interrupt_compat;
