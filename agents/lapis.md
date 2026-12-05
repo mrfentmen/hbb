@@ -68,12 +68,12 @@ Acceptance: no retry storm; auth errors fail immediately; no secret leaks.
 
 Branch: `agent/lapis/la4-provider-catalog`
 
-- [ ] 25. Read the provider model catalog; no stale hard-coded list.
-- [ ] 26. Add a documented fallback when the catalog is unavailable.
-- [ ] 27. Build a local HTTP test server for wire tests.
-- [ ] 28. Save redacted request/response fixtures.
+- [x] 25. Read the provider model catalog; no stale hard-coded list.
+- [x] 26. Add a documented fallback when the catalog is unavailable.
+- [x] 27. Build a local HTTP test server for wire tests.
+- [x] 28. Save redacted request/response fixtures.
 - [ ] 29. Run one live provider turn and record the exact command.
-- [ ] 30. Publish provider evidence and known gaps.
+- [x] 30. Publish provider evidence and known gaps.
 
 Acceptance: local wire tests pass; live evidence is separate from mock evidence.
 
@@ -107,12 +107,12 @@ Acceptance: no unbounded read; no secret in prompt output.
 
 Branch: `agent/lapis/la7-context`
 
-- [ ] 43. Inject real tool schemas from the registry.
-- [ ] 44. Inject toolset descriptions from the real distribution.
-- [ ] 45. Add skills/memory injection only when the oracle includes it.
-- [ ] 46. Assemble conversation history with correct roles.
-- [ ] 47. Preserve tool-call/tool-result pairing.
-- [ ] 48. Build a deterministic system-prompt snapshot for tests.
+- [x] 43. Inject real tool schemas from the registry.
+- [x] 44. Inject toolset descriptions from the real distribution.
+- [x] 45. Add skills/memory injection only when the oracle includes it.
+- [x] 46. Assemble conversation history with correct roles.
+- [x] 47. Preserve tool-call/tool-result pairing.
+- [x] 48. Build a deterministic system-prompt snapshot for tests.
 
 Acceptance: the loop receives a complete, ordered context; no orphan tool result.
 
@@ -120,12 +120,12 @@ Acceptance: the loop receives a complete, ordered context; no orphan tool result
 
 Branch: `agent/lapis/la8-budget`
 
-- [ ] 49. Implement a real token counter for the selected model.
-- [ ] 50. Enforce the context budget before the provider call.
-- [ ] 51. Implement deterministic truncation from the oldest eligible messages.
-- [ ] 52. Report what was truncated and why.
-- [ ] 53. Research the upstream compression contract; do not fake it.
-- [ ] 54. Add a compression feature flag that is off until the real port lands.
+- [x] 49. Implement a real token counter for the selected model.
+- [x] 50. Enforce the context budget before the provider call.
+- [x] 51. Implement deterministic truncation from the oldest eligible messages.
+- [x] 52. Report what was truncated and why.
+- [x] 53. Research the upstream compression contract; do not fake it.
+- [x] 54. Add a compression feature flag that is off until the real port lands.
 
 Acceptance: no over-budget request; truncation is visible and reproducible.
 
@@ -133,11 +133,11 @@ Acceptance: no over-budget request; truncation is visible and reproducible.
 
 Branch: `agent/lapis/la9-prompt-tests`
 
-- [ ] 55. Add prompt unit tests for every slot.
-- [ ] 56. Add oversized-file and nested-AGENTS tests.
-- [ ] 57. Add redaction tests for prompt and debug output.
-- [ ] 58. Compare the Rust prompt to the Python oracle for the same fixture.
-- [ ] 59. Research prompt caching behavior; record, do not implement blind.
-- [ ] 60. Publish prompt/context evidence and known gaps.
+- [x] 55. Add prompt unit tests for every slot.
+- [x] 56. Add oversized-file and nested-AGENTS tests.
+- [x] 57. Add redaction tests for prompt and debug output.
+- [x] 58. Compare the Rust prompt to the Python oracle for the same fixture.
+- [x] 59. Research prompt caching behavior; record, do not implement blind.
+- [x] 60. Publish prompt/context evidence and known gaps.
 
 Acceptance: oracle comparison passes or the diff is documented.

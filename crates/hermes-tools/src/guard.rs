@@ -1,9 +1,21 @@
 //! Filesystem sandbox guards for local tools.
 //!
 //! Every local tool resolves caller-supplied paths through [`Sandbox`].
-//! Denials are fail-closed: traversal, symlink escape, device files,
-//! FIFOs, sockets, and secret-store paths all return an error and the
-//! tool must not touch the path.
+//! Denials are fail-closed: traversal, symlink escape, hard-link escape,
+//! device files, FIFOs, sockets, and secret-store paths all return an error
+//! and the tool must not touch the path.
+//!
+//! # Approval contract (for the agent loop)
+//!
+//! Every tool exposes `approval(...)` returning [`ApprovalMeta`]:
+//!
+//! - `summary` is a redacted one-line description. It never contains
+//!   argument bytes, file contents, or environment values.
+//! - `risk` is one of [`Risk`]: `Read`, `Write`, `Network`, `Destructive`.
+//! - `choices` offers `allow-once`, `allow-session`, `deny`, in that order.
+//! - `default_choice` is always `deny`. Destructive actions must never be
+//!   auto-allowed; `allow-session` only covers repeated identical calls
+//!   within one session. Enforcement lives in the loop, not here.
 
 use std::fmt;
 use std::path::{Component, Path, PathBuf};
@@ -15,6 +27,9 @@ pub enum GuardError {
     Escape(PathBuf),
     /// A symlink inside the resolved path points outside the root.
     SymlinkEscape { link: PathBuf, target: PathBuf },
+    /// A hard link with more than one name: writing would change a file
+    /// the caller did not address.
+    Hardlink(PathBuf),
     /// Device file, FIFO, or socket.
     SpecialFile(PathBuf),
     /// Secret-store path (credentials, keys, auth state).
@@ -33,6 +48,11 @@ impl fmt::Display for GuardError {
                 link.display(),
                 target.display()
             ),
+            GuardError::Hardlink(p) => write!(
+                f,
+                "refused hard-linked file (multiple names): {}",
+                p.display()
+            ),
             GuardError::SpecialFile(p) => write!(f, "refused special file: {}", p.display()),
             GuardError::SecretPath(p) => write!(f, "refused secret-store path: {}", p.display()),
             GuardError::Io(e) => write!(f, "path resolution failed: {e}"),
@@ -49,10 +69,20 @@ impl std::error::Error for GuardError {
     }
 }
 
+/// Credential file names that are never written through a tool when they
+/// sit under the configured Hermes home directory.
+const HERMES_CREDENTIAL_FILES: [&str; 4] = ["auth.json", ".env", "config.yaml", "state.db"];
+
 /// A canonicalized workspace root that every tool path must stay inside.
+///
+/// Optional extra roots widen the sandbox for approved backends, and an
+/// optional Hermes home adds credential-file protection. Resolution is
+/// fail-closed: any canonicalization failure denies the path.
 #[derive(Debug, Clone)]
 pub struct Sandbox {
     root: PathBuf,
+    extra_roots: Vec<PathBuf>,
+    hermes_home: Option<PathBuf>,
 }
 
 impl Sandbox {
@@ -63,12 +93,46 @@ impl Sandbox {
         if !root.is_dir() {
             return Err(GuardError::Escape(root));
         }
-        Ok(Sandbox { root })
+        Ok(Sandbox {
+            root,
+            extra_roots: Vec::new(),
+            hermes_home: None,
+        })
+    }
+
+    /// Adopt additional approved roots. Every extra root is canonicalized
+    /// and must be a directory; a bad one fails the whole call.
+    pub fn with_extra_roots(mut self, extras: &[PathBuf]) -> Result<Self, GuardError> {
+        for extra in extras {
+            let canon = extra.canonicalize().map_err(GuardError::Io)?;
+            if !canon.is_dir() {
+                return Err(GuardError::Escape(canon));
+            }
+            self.extra_roots.push(canon);
+        }
+        Ok(self)
+    }
+
+    /// Protect Hermes credential files under `home` (for example
+    /// `~/.hermes`): `auth.json`, `.env`, `config.yaml`, and `state.db`
+    /// below it are denied even when they sit inside the workspace.
+    pub fn with_hermes_home(mut self, home: &Path) -> Result<Self, GuardError> {
+        let canon = home.canonicalize().map_err(GuardError::Io)?;
+        self.hermes_home = Some(canon);
+        Ok(self)
     }
 
     /// Workspace root (canonicalized).
     pub fn root(&self) -> &Path {
         &self.root
+    }
+
+    /// True when `canon` sits inside the root or any extra root.
+    fn is_within(&self, canon: &Path) -> bool {
+        if canon.starts_with(&self.root) {
+            return true;
+        }
+        self.extra_roots.iter().any(|r| canon.starts_with(r))
     }
 
     /// Resolve a caller-supplied path against the root.
@@ -91,7 +155,7 @@ impl Sandbox {
             .unwrap_or(false)
         {
             if let Ok(target) = joined.canonicalize() {
-                if !target.starts_with(&self.root) {
+                if !self.is_within(&target) {
                     return Err(GuardError::SymlinkEscape {
                         link: joined,
                         target,
@@ -171,7 +235,7 @@ impl Sandbox {
         Ok(())
     }
     fn check_within(&self, canon: &Path) -> Result<(), GuardError> {
-        if canon.starts_with(&self.root) {
+        if self.is_within(canon) {
             Ok(())
         } else {
             Err(GuardError::Escape(canon.to_path_buf()))
@@ -194,6 +258,16 @@ impl Sandbox {
                 || name.ends_with(".pfx")
             {
                 return Err(GuardError::SecretPath(canon.to_path_buf()));
+            }
+        }
+        // Hermes home credential files are denied even inside the workspace.
+        if let Some(home) = &self.hermes_home {
+            if canon.starts_with(home) {
+                if let Some(name) = canon.file_name().map(|n| n.to_string_lossy()) {
+                    if HERMES_CREDENTIAL_FILES.contains(&name.as_ref()) {
+                        return Err(GuardError::SecretPath(canon.to_path_buf()));
+                    }
+                }
             }
         }
         Ok(())
@@ -234,14 +308,17 @@ fn is_special(ft: &std::fs::FileType) -> bool {
 }
 
 /// Risk class for approval prompts. Deny is the default decision.
+/// The loop must never auto-allow [`Risk::Destructive`] actions.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Risk {
     /// Reads nothing sensitive, changes nothing.
     Read,
     /// Creates, modifies, or deletes data.
     Write,
-    /// Runs a subprocess.
-    Execute,
+    /// Talks to the network (remote shell, download, upload).
+    Network,
+    /// Runs an arbitrary subprocess with the caller's privileges.
+    Destructive,
 }
 
 /// Approval metadata attached to a tool call: a redacted one-line summary
@@ -257,13 +334,137 @@ pub struct ApprovalMeta {
 
 impl ApprovalMeta {
     /// Choices offered, in order. The last one is the default.
-    pub fn choices(&self) -> [&'static str; 2] {
-        ["allow-once", "deny"]
+    /// `allow-session` covers repeated identical calls within one session;
+    /// enforcement lives in the agent loop, not here.
+    pub fn choices(&self) -> [&'static str; 3] {
+        ["allow-once", "allow-session", "deny"]
     }
 
-    /// Default decision: deny.
+    /// Default decision: deny. Destructive actions are never auto-allowed.
     pub fn default_choice(&self) -> &'static str {
         "deny"
+    }
+}
+
+/// Redact secret-looking values in model-facing text.
+///
+/// Covers `key = value` credentials, bearer tokens, and well-known token
+/// formats (AWS keys, GitHub tokens, Slack tokens, `sk-` secrets).
+/// Plain words like "secret" alone are left intact; only shaped values
+/// are replaced, with `[REDACTED]`.
+pub fn redact_secrets(text: &str) -> String {
+    use std::sync::OnceLock;
+    struct Rules {
+        kv: regex::Regex,
+        bearer: regex::Regex,
+        token: regex::Regex,
+    }
+    static RULES: OnceLock<Rules> = OnceLock::new();
+    let rules = RULES.get_or_init(|| Rules {
+        kv: regex::Regex::new(
+            r#"(?i)\b(api[_-]?key|secret|token|passwd|password|auth[_-]?token|access[_-]?key)\s*([:=])\s*("[^"]*"|'[^']*'|\S+)"#,
+        )
+        .expect("key=value redaction"),
+        bearer: regex::Regex::new(r#"(?i)\bBearer\s+[A-Za-z0-9\-._~+/=]+"#)
+            .expect("bearer redaction"),
+        token: regex::Regex::new(
+            r#"\b(AKIA[0-9A-Z]{16}|gh[po]_[A-Za-z0-9]{36}|xox[baprs]-[A-Za-z0-9-]{10,}|sk-[A-Za-z0-9]{20,})\b"#,
+        )
+        .expect("token redaction"),
+    });
+    let text = rules.kv.replace_all(text, "$1$2[REDACTED]");
+    let text = rules.bearer.replace_all(&text, "Bearer [REDACTED]");
+    rules.token.replace_all(&text, "[REDACTED]").into_owned()
+}
+
+/// Read a required string field from tool arguments.
+pub fn arg_str(args: &serde_json::Value, key: &str) -> Result<String, String> {
+    args.get(key)
+        .and_then(|v| v.as_str())
+        .map(str::to_owned)
+        .ok_or_else(|| format!("missing string argument: {key}"))
+}
+
+/// Read an optional string field from tool arguments.
+pub fn arg_opt_str(args: &serde_json::Value, key: &str) -> Result<Option<String>, String> {
+    match args.get(key) {
+        None | Some(serde_json::Value::Null) => Ok(None),
+        Some(v) => v
+            .as_str()
+            .map(str::to_owned)
+            .map(Some)
+            .ok_or_else(|| format!("argument {key} must be a string")),
+    }
+}
+
+/// Read an optional non-negative integer field from tool arguments.
+pub fn arg_opt_u64(args: &serde_json::Value, key: &str) -> Result<Option<u64>, String> {
+    match args.get(key) {
+        None | Some(serde_json::Value::Null) => Ok(None),
+        Some(v) => v
+            .as_u64()
+            .map(Some)
+            .ok_or_else(|| format!("argument {key} must be a non-negative integer")),
+    }
+}
+
+/// Read a required string array field from tool arguments.
+pub fn arg_str_list(args: &serde_json::Value, key: &str) -> Result<Vec<String>, String> {
+    let list = args
+        .get(key)
+        .and_then(|v| v.as_array())
+        .ok_or_else(|| format!("missing string array argument: {key}"))?;
+    list.iter()
+        .map(|v| {
+            v.as_str()
+                .map(str::to_owned)
+                .ok_or_else(|| format!("argument {key} must hold strings only"))
+        })
+        .collect()
+}
+
+/// Shared temp-directory sandbox for unit tests. Prefer this over
+/// per-module helpers; the older copies remain until their modules adopt it.
+#[cfg(test)]
+pub mod fixtures {
+    use super::*;
+    use std::path::PathBuf;
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    static SEQ: AtomicU64 = AtomicU64::new(0);
+
+    /// Unique temp dir, removed on drop.
+    pub struct TempDir {
+        path: PathBuf,
+    }
+
+    impl TempDir {
+        /// Create a uniquely named temp dir tagged for debugging.
+        pub fn new(tag: &str) -> Self {
+            let id = SEQ.fetch_add(1, Ordering::SeqCst);
+            let path = std::env::temp_dir()
+                .join(format!("hermes-tools-{tag}-{}-{id}", std::process::id()));
+            std::fs::create_dir_all(&path).expect("tempdir");
+            TempDir { path }
+        }
+
+        /// Temp dir path.
+        pub fn path(&self) -> &Path {
+            &self.path
+        }
+    }
+
+    impl Drop for TempDir {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.path);
+        }
+    }
+
+    /// A sandbox rooted in a fresh temp dir.
+    pub fn sandbox(tag: &str) -> (TempDir, Sandbox) {
+        let tmp = TempDir::new(tag);
+        let sb = Sandbox::new(tmp.path()).expect("sandbox");
+        (tmp, sb)
     }
 }
 
@@ -402,13 +603,18 @@ mod tests {
 
     #[test]
     fn deny_is_default_and_offered() {
-        let meta = ApprovalMeta {
-            summary: "run /bin/echo (1 args)".to_owned(),
-            risk: Risk::Execute,
-        };
-        assert_eq!(meta.default_choice(), "deny");
-        assert!(meta.choices().contains(&"deny"));
-        assert_eq!(*meta.choices().last().unwrap(), meta.default_choice());
+        for risk in [Risk::Read, Risk::Write, Risk::Network, Risk::Destructive] {
+            let meta = ApprovalMeta {
+                summary: "run /bin/echo (1 args)".to_owned(),
+                risk,
+            };
+            assert_eq!(meta.default_choice(), "deny");
+            assert!(meta.choices().contains(&"deny"));
+            assert_eq!(*meta.choices().last().unwrap(), "deny");
+            // Destructive actions are never auto-allowed.
+            assert_ne!(meta.default_choice(), "allow-once");
+            assert_ne!(meta.default_choice(), "allow-session");
+        }
     }
 
     #[test]
@@ -416,6 +622,270 @@ mod tests {
         let meta =
             crate::terminal::approval(&["/bin/echo".to_owned(), "s3cret-payload".to_owned()]);
         assert!(!meta.summary.contains("s3cret-payload"));
-        assert_eq!(meta.risk, Risk::Execute);
+        assert_eq!(meta.risk, Risk::Destructive);
+    }
+
+    #[test]
+    fn terminal_risk_classifies_network_binaries() {
+        assert_eq!(crate::terminal::classify("/usr/bin/ssh"), Risk::Network);
+        assert_eq!(crate::terminal::classify("curl"), Risk::Network);
+        assert_eq!(crate::terminal::classify("/bin/ls"), Risk::Destructive);
+        let meta = crate::terminal::approval(&["ssh".to_owned(), "host".to_owned()]);
+        assert_eq!(meta.risk, Risk::Network);
+        assert_eq!(meta.summary, "run ssh (1 args)");
+    }
+
+    #[test]
+    fn approval_summaries_hold_no_env_values() {
+        std::env::set_var("HERMES_TEST_APPROVAL_SECRET", "s3cret-approval");
+        let meta = crate::terminal::approval(&["/usr/bin/env".to_owned()]);
+        assert!(!meta.summary.contains("s3cret-approval"));
+        let read_meta = crate::read::approval(&crate::read::ReadRequest::whole(
+            std::path::PathBuf::from("a.txt"),
+        ));
+        assert!(!read_meta.summary.contains("s3cret-approval"));
+        assert_eq!(read_meta.summary, "read a.txt");
+        std::env::remove_var("HERMES_TEST_APPROVAL_SECRET");
+    }
+
+    #[test]
+    fn todo_approval_summary_format_locked() {
+        let meta = crate::todo::approval(3, 2);
+        assert_eq!(meta.summary, "todo list: 3 open, 2 done");
+        assert_eq!(meta.risk, Risk::Write);
+    }
+
+    #[test]
+    fn choices_offer_session_allow() {
+        let meta = ApprovalMeta {
+            summary: "x".to_owned(),
+            risk: Risk::Read,
+        };
+        assert_eq!(meta.choices(), ["allow-once", "allow-session", "deny"]);
+    }
+
+    #[test]
+    fn registry_dispatches_every_owned_tool() {
+        use std::sync::Arc;
+        let (_tmp, sb) = fixtures::sandbox("dispatch");
+        let root = sb.root().to_path_buf();
+        std::fs::write(root.join("note.txt"), b"hello dispatch\n").unwrap();
+        let registry = crate::registry::ToolRegistry::new();
+        let reg = |name: &str,
+                   schema: serde_json::Value,
+                   handler: Arc<dyn crate::registry::ToolHandler>| {
+            registry
+                .register(
+                    name,
+                    "local",
+                    schema,
+                    handler,
+                    None,
+                    None,
+                    vec![],
+                    Some(name.to_owned()),
+                    None,
+                    None,
+                    None,
+                    None,
+                    false,
+                )
+                .expect("register");
+        };
+        reg(
+            "terminal",
+            crate::terminal::TerminalTool::arg_schema(),
+            Arc::new(crate::terminal::TerminalTool {
+                sandbox: sb.clone(),
+                cwd: root.clone(),
+                timeout: std::time::Duration::from_secs(10),
+            }),
+        );
+        reg(
+            "read",
+            crate::read::ReadTool::arg_schema(),
+            Arc::new(crate::read::ReadTool {
+                sandbox: sb.clone(),
+            }),
+        );
+        reg(
+            "write",
+            crate::write::WriteTool::arg_schema(),
+            Arc::new(crate::write::WriteTool {
+                sandbox: sb.clone(),
+            }),
+        );
+        reg(
+            "edit",
+            crate::edit::EditTool::arg_schema(),
+            Arc::new(crate::edit::EditTool {
+                sandbox: sb.clone(),
+            }),
+        );
+        reg(
+            "search",
+            crate::search::SearchTool::arg_schema(),
+            Arc::new(crate::search::SearchTool {
+                sandbox: sb.clone(),
+            }),
+        );
+        reg(
+            "todo",
+            crate::todo::TodoTool::arg_schema(),
+            Arc::new(crate::todo::TodoTool {
+                sandbox: sb.clone(),
+                path: std::path::PathBuf::from("todos.json"),
+            }),
+        );
+        let out = registry.dispatch(
+            "terminal",
+            serde_json::json!({"argv": ["/bin/echo", "hi"]}),
+            None,
+            None,
+        );
+        assert_eq!(out, serde_json::json!("hi\n"));
+        let out = registry.dispatch("read", serde_json::json!({"path": "note.txt"}), None, None);
+        assert!(out.as_str().unwrap_or("").contains("hello dispatch"));
+        let out = registry.dispatch(
+            "write",
+            serde_json::json!({"path": "w.txt", "text": "x"}),
+            None,
+            None,
+        );
+        assert!(out.as_str().unwrap_or("").contains("wrote 1 bytes"));
+        let out = registry.dispatch(
+            "edit",
+            serde_json::json!({"path": "note.txt", "old": "hello", "new": "bye"}),
+            None,
+            None,
+        );
+        assert!(out.as_str().unwrap_or("").contains("edited"));
+        let out = registry.dispatch(
+            "search",
+            serde_json::json!({"query": "bye", "mode": "literal"}),
+            None,
+            None,
+        );
+        assert!(out.as_str().unwrap_or("").contains("note.txt"));
+        let out = registry.dispatch(
+            "todo",
+            serde_json::json!({"op": "create", "text": "task one"}),
+            None,
+            None,
+        );
+        assert!(out.as_str().unwrap_or("").contains("created todo 1"));
+        let out = registry.dispatch("todo", serde_json::json!({"op": "list"}), None, None);
+        assert!(out.as_str().unwrap_or("").contains("task one"));
+        // Unknown names fail closed through the registry, not a panic.
+        let out = registry.dispatch("nope", serde_json::json!({}), None, None);
+        assert!(out.to_string().contains("Unknown tool"));
+        // Bad args are typed text, not a panic.
+        let out = registry.dispatch("terminal", serde_json::json!({"argv": []}), None, None);
+        assert!(out.as_str().unwrap_or("").contains("error"));
+    }
+
+    #[test]
+    fn secrets_redacted_key_values_and_tokens() {
+        // secret-scan: allow — fake credential fixtures below.
+        let out = redact_secrets("api_key=AKIAIOSFODNN7EXAMPLE then Bearer abc123 ok"); // secret-scan: allow
+        assert!(!out.contains("AKIAIOSFODNN7EXAMPLE")); // secret-scan: allow
+        assert!(!out.contains("abc123"));
+        assert!(out.contains("[REDACTED]"));
+        // Plain words are untouched.
+        assert_eq!(redact_secrets("no secret here"), "no secret here");
+    }
+
+    #[test]
+    fn path_fuzz_never_panics() {
+        // Deterministic LCG over hostile path pieces. Every resolve must
+        // end in Ok or a typed GuardError; a panic fails the run.
+        let (_tmp, sb) = sandbox();
+        let mut state: u64 = 0x0bad_f00d_dead_beef;
+        let mut next = || {
+            state = state
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            (state >> 33) as usize
+        };
+        let pieces = [
+            "a",
+            "..",
+            ".",
+            "",
+            "/",
+            "x",
+            ".env",
+            "auth.json",
+            ".ssh",
+            "é",
+            "a/b",
+            "../..",
+            "~",
+            "sub",
+            ".hidden",
+            "a..b",
+        ];
+        for _ in 0..200 {
+            let mut rel = std::path::PathBuf::new();
+            for _ in 0..1 + next() % 3 {
+                rel.push(pieces[next() % pieces.len()]);
+            }
+            let _ = sb.resolve(&rel);
+        }
+    }
+
+    #[test]
+    fn bad_root_fails_closed() {
+        // Nonexistent root and file-as-root both fail; nothing resolves.
+        let missing = std::env::temp_dir().join("hermes-no-such-root-dir");
+        assert!(Sandbox::new(&missing).is_err());
+        let file = std::env::temp_dir().join("hermes-root-is-file");
+        std::fs::write(&file, b"x").ok();
+        assert!(Sandbox::new(&file).is_err());
+        let _ = std::fs::remove_file(&file);
+    }
+
+    #[test]
+    fn extra_roots_widen_sandbox() {
+        let (tmp, sb) = sandbox();
+        let other = TempDir::new();
+        fs::write(other.path().join("o.txt"), b"hi").unwrap();
+        // Without the allowlist the second root is outside.
+        assert!(matches!(
+            sb.resolve(&other.path().join("o.txt")),
+            Err(GuardError::Escape(_))
+        ));
+        let wide = sb
+            .with_extra_roots(&[other.path().to_path_buf()])
+            .expect("allowlist");
+        let got = wide.resolve(&other.path().join("o.txt")).expect("allowed");
+        let canon_other = other.path().canonicalize().expect("canon");
+        assert!(got.starts_with(&canon_other));
+        // A bad extra root fails the whole call.
+        assert!(wide
+            .with_extra_roots(&[PathBuf::from("/no-such-dir-anywhere")])
+            .is_err());
+        let _ = tmp;
+    }
+
+    #[test]
+    fn hermes_home_credentials_denied() {
+        let (tmp, sb) = sandbox();
+        // Simulate a Hermes home nested in the workspace.
+        let home = sb.root().join("hermes-home");
+        fs::create_dir_all(&home).unwrap();
+        fs::write(home.join("config.yaml"), b"key: x").unwrap();
+        fs::write(home.join("notes.txt"), b"plain").unwrap();
+        let guarded = sb.clone().with_hermes_home(&home).expect("home");
+        // Credential files are denied even though they are in-workspace.
+        assert!(matches!(
+            guarded.resolve(&home.join("config.yaml")),
+            Err(GuardError::SecretPath(_))
+        ));
+        // Non-credential files still resolve.
+        assert!(guarded.resolve(&home.join("notes.txt")).is_ok());
+        // Without the home configured, config.yaml is an ordinary file.
+        assert!(sb.resolve(&home.join("config.yaml")).is_ok());
+        let _ = tmp;
     }
 }
