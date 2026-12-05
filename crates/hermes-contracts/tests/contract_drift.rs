@@ -4,6 +4,10 @@
 //! signature. If a signature drifts, this crate fails to build — that is
 //! the test. Runtime asserts pin only stable semantics that hold without
 //! I/O (no database, no network, no process environment).
+//!
+//! The `fn(...)` signature pins below are intentionally complex: the
+//! complexity is the test. Clippy's type-complexity lint stays off here.
+#![allow(clippy::type_complexity)]
 
 use std::path::PathBuf;
 use std::time::Duration;
