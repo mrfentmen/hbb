@@ -100,13 +100,15 @@ Merged, in order:
 | #87 | Vibe | V1 bounded-parallel batch runner | `ead052f` |
 | #88 | Hermes | H3 live-evidence rerun checklist | `8999624` |
 | #89 | Codex | C0.9 serde event round-trip | `2c7ffee` |
+| #90 | Codex | C0.10 stable event wire docs | `21c495f` |
+| #91 | OpenCode-2 | O30 dispatch validation, McpError mapping | `e44e139` |
 
 Blocked, not merged:
 
 | PR | Lane | Reason |
 |---:|---|---|
 | #69, #71, #73, #75 | Codex | All touch `hermes-agent/src/event.rs` and conflict with merged #64/#72. Owner must rebase; Buffy never rebases another lane's branch. |
-| #90, #91 | Codex / OpenCode-2 | CI (macOS) still pending at check time. Merge once green; re-check mergeability after the train moves. |
+| #92, #93 | OpenCode-2 | CI not yet complete at check time (#92 no checks reported, #93 Ubuntu/macOS pending). Merge once green. |
 | #66 | Rowan | Lane cut/inactive; CLI paths frozen. Left open, not merged. |
 | #74 | Lapis | Lane cut/inactive; provider paths frozen. Left open, not merged. |
 | #70 | Buffy | Integrator's own roster branch; Buffy does not merge its own PR. |
