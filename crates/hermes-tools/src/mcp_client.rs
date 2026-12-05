@@ -40,6 +40,11 @@ pub struct ServerConfig {
     pub transport: McpTransport,
     /// Per-call timeout in milliseconds.
     pub timeout_ms: u64,
+    /// TCP/TLS connect timeout in milliseconds. `None` (the default)
+    /// reuses `timeout_ms`, so behavior is unchanged unless configured.
+    /// Total-timeout semantics stay on `timeout_ms`; this only bounds the
+    /// connect phase (O25-55: separate connect vs read timeouts).
+    pub connect_timeout_ms: Option<u64>,
 }
 
 impl ServerConfig {
@@ -49,11 +54,22 @@ impl ServerConfig {
             name: name.to_string(),
             transport,
             timeout_ms: 10_000,
+            connect_timeout_ms: None,
         }
+    }
+
+    /// Override the connect timeout without touching the total timeout.
+    pub fn with_connect_timeout(mut self, ms: u64) -> Self {
+        self.connect_timeout_ms = Some(ms);
+        self
     }
 
     fn timeout(&self) -> Duration {
         Duration::from_millis(self.timeout_ms.max(1))
+    }
+
+    fn connect_timeout(&self) -> Duration {
+        Duration::from_millis(self.connect_timeout_ms.unwrap_or(self.timeout_ms).max(1))
     }
 }
 
@@ -258,13 +274,20 @@ impl McpClient {
 
     fn http_roundtrip(&self, url: &str, method: &str, params: Value) -> Result<Value, McpError> {
         let timeout = self.config.timeout();
+        let connect = self.config.connect_timeout();
         let body = self.request_body(self.id(), method, params.clone());
         let url_owned = url.to_string();
         // Own timeout via recv_timeout so hangs map to Timeout uniformly.
         let (tx, rx) = mpsc::channel();
         let session = self.session.lock().expect("lock").clone();
         std::thread::spawn(move || {
-            let _ = tx.send(http_post(&url_owned, &body, session.as_deref(), timeout));
+            let _ = tx.send(http_post(
+                &url_owned,
+                &body,
+                session.as_deref(),
+                timeout,
+                connect,
+            ));
         });
         let (status, new_session, content_type, bytes) = rx
             .recv_timeout(timeout + Duration::from_secs(2))
@@ -334,9 +357,11 @@ fn http_post(
     body: &str,
     session: Option<&str>,
     timeout: Duration,
+    connect: Duration,
 ) -> Result<(u16, Option<String>, String, Vec<u8>), McpError> {
     let mut req = reqwest::blocking::Client::builder()
         .timeout(timeout)
+        .connect_timeout(connect)
         .build()
         .map_err(|e| McpError::Transport(e.to_string()))?
         .post(url)
@@ -640,5 +665,20 @@ mod tests {
                 message: "bad".to_string()
             }
         );
+    }
+
+    #[test]
+    fn connect_timeout_defaults_to_total_timeout() {
+        let cfg = ServerConfig::new(
+            "probe",
+            McpTransport::Http {
+                url: "http://127.0.0.1:9/mcp".to_string(),
+            },
+        );
+        assert_eq!(cfg.connect_timeout_ms, None);
+        assert_eq!(cfg.connect_timeout(), cfg.timeout());
+        let cfg = cfg.with_connect_timeout(250);
+        assert_eq!(cfg.connect_timeout(), Duration::from_millis(250));
+        assert_eq!(cfg.timeout(), Duration::from_millis(10_000));
     }
 }
