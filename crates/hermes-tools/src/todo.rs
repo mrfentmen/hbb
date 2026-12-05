@@ -3,16 +3,17 @@
 //! The store lives at one sandbox-approved file. Every mutation rewrites
 //! the file atomically (via [`crate::write`]), so a reloaded store sees the
 //! same stable ids in insertion order.
+//!
+//! The file format is plain JSON written and read by this module only
+//! (no serde dependency): `{"next_id":N,"todos":[{...}]}`.
 
 use std::fmt;
 use std::path::{Path, PathBuf};
 
-use serde::{Deserialize, Serialize};
-
 use crate::guard::{ApprovalMeta, GuardError, Risk, Sandbox};
 
 /// One todo item.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Todo {
     /// Stable id, never reused within a store file.
     pub id: u64,
@@ -20,12 +21,6 @@ pub struct Todo {
     pub text: String,
     /// Completion flag.
     pub done: bool,
-}
-
-#[derive(Debug, Serialize, Deserialize)]
-struct Record {
-    next_id: u64,
-    todos: Vec<Todo>,
 }
 
 /// Typed todo failures.
@@ -92,9 +87,11 @@ impl Store {
                 if resolved.is_dir() {
                     return Err(TodoError::Corrupt("is a directory".to_owned()));
                 }
-                match serde_json::from_slice::<Record>(&bytes) {
-                    Ok(r) => (r.next_id, r.todos),
-                    Err(e) => return Err(TodoError::Corrupt(e.to_string())),
+                let text = std::str::from_utf8(&bytes)
+                    .map_err(|_| TodoError::Corrupt("store is not UTF-8".to_owned()))?;
+                match decode_store(text) {
+                    Ok((next_id, todos)) => (next_id, todos),
+                    Err(e) => return Err(TodoError::Corrupt(e)),
                 }
             }
         };
@@ -183,14 +180,239 @@ impl Store {
     }
 
     fn save(&self) -> Result<(), TodoError> {
-        let record = Record {
-            next_id: self.next_id,
-            todos: self.todos.clone(),
-        };
-        let bytes = serde_json::to_vec_pretty(&record).expect("todo serializes");
+        let bytes = encode_store(self.next_id, &self.todos).into_bytes();
         crate::write::write(&self.sandbox, &self.path, &bytes).map_err(TodoError::Write)?;
         Ok(())
     }
+}
+
+/// Encode the store as JSON. Only this module writes the format, and only
+/// [`decode_store`] reads it back.
+fn encode_store(next_id: u64, todos: &[Todo]) -> String {
+    let mut out = String::from("{\"next_id\":");
+    out.push_str(&next_id.to_string());
+    out.push_str(",\"todos\":[");
+    for (i, t) in todos.iter().enumerate() {
+        if i > 0 {
+            out.push(',');
+        }
+        out.push_str("{\"id\":");
+        out.push_str(&t.id.to_string());
+        out.push_str(",\"text\":");
+        push_json_string(&mut out, &t.text);
+        out.push_str(",\"done\":");
+        out.push_str(if t.done { "true" } else { "false" });
+        out.push('}');
+    }
+    out.push_str("]}");
+    out
+}
+
+/// Append a JSON string literal with escaping.
+fn push_json_string(out: &mut String, text: &str) {
+    out.push('"');
+    for c in text.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 => {
+                out.push_str(&format!("\\u{:04x}", c as u32));
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+}
+
+/// Decode what [`encode_store`] wrote. Anything else is `Corrupt`.
+fn decode_store(text: &str) -> Result<(u64, Vec<Todo>), String> {
+    let mut p = Parser {
+        chars: text.as_bytes(),
+        pos: 0,
+    };
+    p.parse_store()
+}
+
+/// Minimal JSON reader for the exact store shape. Rejects trailing data.
+struct Parser<'a> {
+    chars: &'a [u8],
+    pos: usize,
+}
+
+impl<'a> Parser<'a> {
+    fn parse_store(&mut self) -> Result<(u64, Vec<Todo>), String> {
+        self.expect(b'{')?;
+        self.expect_key("next_id")?;
+        self.expect(b':')?;
+        let next_id = self.number()?;
+        self.expect(b',')?;
+        self.expect_key("todos")?;
+        self.expect(b':')?;
+        let todos = self.array()?;
+        self.expect(b'}')?;
+        self.ws();
+        if self.pos != self.chars.len() {
+            return Err("trailing data".to_owned());
+        }
+        Ok((next_id, todos))
+    }
+
+    fn array(&mut self) -> Result<Vec<Todo>, String> {
+        self.expect(b'[')?;
+        let mut todos = Vec::new();
+        self.ws();
+        if self.peek() == Some(b']') {
+            self.pos += 1;
+            return Ok(todos);
+        }
+        loop {
+            todos.push(self.object()?);
+            self.ws();
+            match self.peek() {
+                Some(b',') => {
+                    self.pos += 1;
+                }
+                Some(b']') => {
+                    self.pos += 1;
+                    return Ok(todos);
+                }
+                _ => return Err("expected , or ]".to_owned()),
+            }
+        }
+    }
+
+    fn object(&mut self) -> Result<Todo, String> {
+        self.expect(b'{')?;
+        self.expect_key("id")?;
+        self.expect(b':')?;
+        let id = self.number()?;
+        self.expect(b',')?;
+        self.expect_key("text")?;
+        self.expect(b':')?;
+        let text = self.string()?;
+        self.expect(b',')?;
+        self.expect_key("done")?;
+        self.expect(b':')?;
+        let done = self.boolean()?;
+        self.expect(b'}')?;
+        Ok(Todo { id, text, done })
+    }
+
+    fn expect_key(&mut self, key: &str) -> Result<(), String> {
+        self.ws();
+        let got = self.string()?;
+        if got == key {
+            Ok(())
+        } else {
+            Err(format!("expected key {key:?}"))
+        }
+    }
+
+    fn expect(&mut self, c: u8) -> Result<(), String> {
+        self.ws();
+        if self.peek() == Some(c) {
+            self.pos += 1;
+            Ok(())
+        } else {
+            Err(format!("expected {}", c as char))
+        }
+    }
+
+    fn peek(&self) -> Option<u8> {
+        self.chars.get(self.pos).copied()
+    }
+
+    fn ws(&mut self) {
+        while matches!(self.peek(), Some(b' ' | b'\n' | b'\r' | b'\t')) {
+            self.pos += 1;
+        }
+    }
+
+    fn number(&mut self) -> Result<u64, String> {
+        self.ws();
+        let start = self.pos;
+        while matches!(self.peek(), Some(b'0'..=b'9')) {
+            self.pos += 1;
+        }
+        text_number(&self.chars[start..self.pos])
+    }
+
+    fn boolean(&mut self) -> Result<bool, String> {
+        self.ws();
+        if self.chars[self.pos..].starts_with(b"true") {
+            self.pos += 4;
+            Ok(true)
+        } else if self.chars[self.pos..].starts_with(b"false") {
+            self.pos += 5;
+            Ok(false)
+        } else {
+            Err("expected boolean".to_owned())
+        }
+    }
+
+    fn string(&mut self) -> Result<String, String> {
+        self.ws();
+        if self.peek() != Some(b'"') {
+            return Err("expected string".to_owned());
+        }
+        self.pos += 1;
+        let mut out = String::new();
+        loop {
+            match self.peek() {
+                None => return Err("unterminated string".to_owned()),
+                Some(b'"') => {
+                    self.pos += 1;
+                    return Ok(out);
+                }
+                Some(b'\\') => {
+                    self.pos += 1;
+                    match self.peek() {
+                        Some(b'"') => out.push('"'),
+                        Some(b'\\') => out.push('\\'),
+                        Some(b'n') => out.push('\n'),
+                        Some(b'r') => out.push('\r'),
+                        Some(b't') => out.push('\t'),
+                        Some(b'u') => {
+                            if self.pos + 5 > self.chars.len() {
+                                return Err("bad unicode escape".to_owned());
+                            }
+                            let hex = std::str::from_utf8(&self.chars[self.pos + 1..self.pos + 5])
+                                .map_err(|_| "bad unicode escape".to_owned())?;
+                            let code = u32::from_str_radix(hex, 16)
+                                .map_err(|_| "bad unicode escape".to_owned())?;
+                            out.push(char::from_u32(code).ok_or("bad unicode escape".to_owned())?);
+                            self.pos += 5;
+                            continue;
+                        }
+                        _ => return Err("bad escape".to_owned()),
+                    }
+                    self.pos += 1;
+                }
+                Some(_) => {
+                    // Raw bytes must form valid UTF-8 with no control chars.
+                    let rest = std::str::from_utf8(&self.chars[self.pos..])
+                        .map_err(|_| "bad UTF-8".to_owned())?;
+                    let ch = rest.chars().next().ok_or("bad UTF-8".to_owned())?;
+                    if (ch as u32) < 0x20 {
+                        return Err("unescaped control character".to_owned());
+                    }
+                    out.push(ch);
+                    self.pos += ch.len_utf8();
+                }
+            }
+        }
+    }
+}
+
+fn text_number(digits: &[u8]) -> Result<u64, String> {
+    if digits.is_empty() {
+        return Err("expected number".to_owned());
+    }
+    let text = std::str::from_utf8(digits).map_err(|_| "bad number".to_owned())?;
+    text.parse::<u64>().map_err(|_| "bad number".to_owned())
 }
 
 /// Approval summary for a todo mutation: what changes, risk class.
@@ -268,6 +490,18 @@ mod tests {
         let mut st2 = st2;
         let t2 = st2.create("next").unwrap();
         assert!(t2.id > id);
+    }
+
+    #[test]
+    fn tricky_text_roundtrips() {
+        let (_dir, sb) = sandbox();
+        let mut st = Store::open(&sb, Path::new("t.json")).unwrap();
+        let text = "quote \" backslash \\ newline \n unicode \u{e9} tab \t end";
+        let t = st.create(text).unwrap();
+        assert_eq!(t.text, text);
+        let st2 = Store::open(&sb, Path::new("t.json")).unwrap();
+        assert_eq!(st2.list().len(), 1);
+        assert_eq!(st2.list()[0].text, text);
     }
 
     #[test]

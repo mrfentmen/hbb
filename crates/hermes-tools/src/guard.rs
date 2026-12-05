@@ -399,4 +399,23 @@ mod tests {
         assert_eq!(unsafe { libc::mkfifo(c.as_ptr(), 0o600) }, 0);
         assert!(matches!(sb.resolve(&fifo), Err(GuardError::SpecialFile(_))));
     }
+
+    #[test]
+    fn deny_is_default_and_offered() {
+        let meta = ApprovalMeta {
+            summary: "run /bin/echo (1 args)".to_owned(),
+            risk: Risk::Execute,
+        };
+        assert_eq!(meta.default_choice(), "deny");
+        assert!(meta.choices().contains(&"deny"));
+        assert_eq!(*meta.choices().last().unwrap(), meta.default_choice());
+    }
+
+    #[test]
+    fn summaries_carry_no_argument_bytes() {
+        let meta =
+            crate::terminal::approval(&["/bin/echo".to_owned(), "s3cret-payload".to_owned()]);
+        assert!(!meta.summary.contains("s3cret-payload"));
+        assert_eq!(meta.risk, Risk::Execute);
+    }
 }
