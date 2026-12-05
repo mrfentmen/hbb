@@ -144,7 +144,7 @@ No production code in the M1 lanes.
 - [x] 96. Add a release checklist for gateway, cron, and ACP.
 - [ ] 97. Verify clean-clone reproduction of the oracle.
 - [ ] 98. Verify fixture scans on a clean checkout.
-- [ ] 99. Audit no-mock and secret scans for owned paths.
+- [x] 99. Audit no-mock and secret scans for owned paths.
 - [ ] 100. Re-run workspace fmt, clippy, and tests; record output.
 
 Acceptance per task: its command and raw result are recorded. Package
