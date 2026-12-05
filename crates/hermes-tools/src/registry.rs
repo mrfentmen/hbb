@@ -5,6 +5,27 @@
 //!
 //! Tool modules register into `registry()` at startup; consumers read
 //! schemas via `get_definitions` and execute via `dispatch`.
+//!
+//! REGISTRY LIFECYCLE (upstream anchors @ a6d60ed, tools/registry.py):
+//! - `ToolRegistry::new()` starts empty at generation 0; the process
+//!   singleton is `registry()` (upstream `registry = ToolRegistry()`).
+//! - `register` keys tools by the verbatim name — no case or whitespace
+//!   normalization exists upstream (`target[name] = ToolEntry(...)`,
+//!   registry.py:845), so `"Echo"`, `"echo"`, `" echo"` are distinct tools.
+//!   Same-name/same-toolset re-registration replaces in place (MCP
+//!   reconnect; registry.py:836-839). A cross-toolset shadow is silently
+//!   rejected (`Ok(())`; upstream logs and returns, registry.py:838-843).
+//!   A plugin override of a built-in requires the operator opt-in gate and
+//!   fails with `Err` (upstream raises PermissionError).
+//! - `deregister` of an unknown name is a no-op `Ok(())`; removing the last
+//!   tool of a toolset drops its check/alias bookkeeping
+//!   (registry.py:855-909).
+//! - Toolset alias registration overwrites a colliding alias with a WARN
+//!   (registry.py:632-645).
+//! - Every mutation bumps `generation`, which keys the resolve memo and the
+//!   tool-definitions cache downstream; `dispatch` contains handler
+//!   failures and never lets them poison the registry
+//!   (registry.py:1037-1057).
 
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, RwLock};
@@ -772,5 +793,57 @@ mod tests {
         let defs = r.get_definitions(&HashSet::from(["echo".to_string()]), false);
         assert_eq!(defs.len(), 1);
         assert_eq!(defs[0]["function"]["name"], json!("echo"));
+    }
+
+    // Task 162 parity pin: upstream registers and looks names up verbatim —
+    // no case or whitespace normalization anywhere in tools/registry.py
+    // (register stores `target[name] = ToolEntry(...)` at registry.py:845;
+    // lookup is a plain dict get). Normalizing here would break 1:1
+    // behavior, so sensitivity is pinned instead.
+    #[test]
+    fn names_are_case_and_whitespace_sensitive() {
+        let r = ToolRegistry::new();
+        for name in ["echo", "Echo", " echo"] {
+            r.register(
+                name,
+                "web",
+                json!({"description": name, "properties": {}}),
+                Arc::new(EchoHandler),
+                None,
+                None,
+                vec![],
+                None,
+                None,
+                None,
+                None,
+                None,
+                false,
+            )
+            .expect("register");
+        }
+        assert_eq!(
+            r.get_all_tool_names(),
+            vec![" echo".to_string(), "Echo".to_string(), "echo".to_string()]
+        );
+        assert_eq!(r.get_schema("Echo").unwrap()["description"], json!("Echo"));
+        assert_eq!(r.get_schema(" echo").unwrap()["description"], json!(" echo"));
+        assert_eq!(r.get_schema("echo").unwrap()["description"], json!("echo"));
+        // Unregistered case/whitespace variants are unknown, not aliases.
+        assert!(r.get_schema("ECHO").is_none());
+        assert!(r.get_schema("echo ").is_none());
+    }
+
+    // Task 166: listing an empty registry is an error-free empty result.
+    #[test]
+    fn empty_registry_lists_without_error() {
+        let r = ToolRegistry::new();
+        assert_eq!(r.get_all_tool_names(), Vec::<String>::new());
+        assert_eq!(r.get_registered_toolset_names(), Vec::<String>::new());
+        assert_eq!(r.get_available_toolsets(), HashMap::new());
+        assert_eq!(
+            r.check_tool_availability(false),
+            (Vec::<String>::new(), Vec::<Value>::new())
+        );
+        assert!(r.get_definitions(&HashSet::new(), false).is_empty());
     }
 }

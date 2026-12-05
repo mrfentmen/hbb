@@ -443,3 +443,33 @@ fn memo_invalidates_on_registry_mutation() {
     remove_custom_toolset(ts);
     clear_resolve_toolset_memo();
 }
+
+// =====================================================================
+// O2G task 262 parity pin: toolset subtraction with a missing member is a
+// silent no-op upstream — `_apply_toolset_selection`
+// (tools/toolsets.py:582-612) prints "⚠️  Unknown toolset" and `continue`s,
+// so `difference_update` never sees it; no typed error exists upstream and
+// adding one would break 1:1 behavior.
+#[test]
+fn disabled_unknown_toolset_is_silent_no_op() {
+    register_web_tools();
+    let defs = get_tool_definitions(
+        Some(&["web".to_string()]),
+        Some(&["no_such_toolset_o2g_262".to_string()]),
+        true,
+        false,
+        false,
+        false,
+        false,
+    );
+    let names: Vec<&str> = defs
+        .iter()
+        .filter_map(|d| {
+            d.get("function")
+                .and_then(|f| f.get("name"))
+                .and_then(Value::as_str)
+        })
+        .collect();
+    assert!(names.contains(&"web_search"));
+    assert!(names.contains(&"web_extract"));
+}
