@@ -134,6 +134,18 @@ impl ApprovalInput {
 }
 
 /// One session's one-time and session-scoped approvals.
+///
+/// Approval matrix per capability (task 75): every request starts
+/// fail-closed — no risk class, including [`ApprovalRisk::Read`], is
+/// auto-approved (RULES §8), so write, network, and destructive tools always
+/// require an explicit prompt resolution. `resolve` records grants per
+/// input: `AllowOnce` grants one call, `AllowSession` grants the tool for
+/// the session, `AllowAlways` is returned to the caller but not stored
+/// (persistent grants are the caller's), and every missing or dismissed
+/// input — `Deny`, `Timeout`, `Eof`, `Empty`, `Dismissed` — denies and
+/// records nothing. The loop maps a denial to
+/// `TurnOutcome::ApprovalDenied` (loop wiring deferred to the Vibe-2 loop
+/// lane).
 #[derive(Debug, Default)]
 pub struct ApprovalState {
     once: HashSet<String>,
@@ -356,4 +368,136 @@ mod tests {
     // Tasks 326/327/328/330: tables pinned by the tests above and by
     // PR #141's approval matrix doc; no provider internals imported; no-mock
     // audit deferred to CI xtask scanners.
+    // Task 71: fail-closed means no auto-approval — even a read-only tool is
+    // not allowed without an explicit grant (RULES §8). Auto-approval for
+    // read-only tools is deliberately NOT implemented; see the approval
+    // matrix on ApprovalState.
+    #[test]
+    fn read_only_requests_fail_closed_without_a_grant() {
+        let request = ApprovalRequest::new(
+            "call-read",
+            "read_file",
+            ApprovalRisk::Read,
+            &serde_json::json!({"path": "/tmp/notes.txt"}),
+        );
+        let mut state = ApprovalState::default();
+
+        assert!(!state.is_allowed(&request));
+        state.resolve(TurnId::new(), &request, ApprovalInput::Timeout, &mut |_| {});
+        assert!(!state.is_allowed(&request));
+    }
+
+    // Task 72: write tools are prompt-required — the request emits
+    // approval.requested and stays unallowed until a grant is resolved.
+    #[test]
+    fn write_tools_require_a_prompt_resolution_before_they_run() {
+        let request = request("call-w", "write_file");
+        let mut state = ApprovalState::default();
+
+        assert!(!state.is_allowed(&request));
+        let mut events = Vec::new();
+        let prompt = request.event(TurnId::new());
+        assert!(matches!(prompt, AgentEvent::ApprovalRequested { .. }));
+
+        assert_eq!(
+            state.resolve(
+                TurnId::new(),
+                &request,
+                ApprovalInput::Decision(ApprovalDecision::AllowSession),
+                &mut |event| events.push(event),
+            ),
+            ApprovalDecision::AllowSession
+        );
+        assert!(state.is_allowed(&request));
+        assert!(matches!(
+            events.as_slice(),
+            [AgentEvent::ApprovalResolved {
+                decision: ApprovalDecision::AllowSession,
+                ..
+            }]
+        ));
+    }
+
+    // Task 74: a timed-out approval denies, records nothing, and leaves the
+    // same request unallowed afterwards.
+    #[test]
+    fn approval_timeout_fails_closed_and_records_no_grant() {
+        let request = request("call-t", "terminal");
+        let mut state = ApprovalState::default();
+        let mut events = Vec::new();
+
+        assert_eq!(
+            state.resolve(TurnId::new(), &request, ApprovalInput::Timeout, &mut |event| events
+                .push(event)),
+            ApprovalDecision::Deny
+        );
+        assert!(!state.is_allowed(&request));
+        assert!(matches!(
+            events.as_slice(),
+            [AgentEvent::ApprovalResolved {
+                decision: ApprovalDecision::Deny,
+                ..
+            }]
+        ));
+
+        // The denial was not a grant in disguise: an identical later request
+        // still requires approval.
+        assert!(!state.is_allowed(&request));
+    }
+
+    // Task 76: snapshot of the decision table — every ApprovalInput maps to
+    // exactly one ApprovalDecision.
+    #[test]
+    fn decision_table_covers_every_approval_input() {
+        let expected: [(ApprovalInput, ApprovalDecision); 8] = [
+            (
+                ApprovalInput::Decision(ApprovalDecision::AllowOnce),
+                ApprovalDecision::AllowOnce,
+            ),
+            (
+                ApprovalInput::Decision(ApprovalDecision::AllowSession),
+                ApprovalDecision::AllowSession,
+            ),
+            (
+                ApprovalInput::Decision(ApprovalDecision::AllowAlways),
+                ApprovalDecision::AllowAlways,
+            ),
+            (
+                ApprovalInput::Decision(ApprovalDecision::Deny),
+                ApprovalDecision::Deny,
+            ),
+            (ApprovalInput::Timeout, ApprovalDecision::Deny),
+            (ApprovalInput::Eof, ApprovalDecision::Deny),
+            (ApprovalInput::Empty, ApprovalDecision::Deny),
+            (ApprovalInput::Dismissed, ApprovalDecision::Deny),
+        ];
+        for (input, decision) in expected {
+            assert_eq!(input.decision(), decision, "{input:?} must deny fail-closed");
+        }
+    }
+
+    // Task 77: a planted secret never reaches the prompt request, its
+    // resolved event, or any Debug rendering.
+    #[test]
+    fn approval_prompts_never_carry_secrets() {
+        let request = ApprovalRequest::new(
+            "call-secret",
+            "terminal",
+            ApprovalRisk::Write,
+            &serde_json::json!({"command": "deploy", "api_key": "test-secret-value"}),
+        );
+        let mut state = ApprovalState::default();
+
+        assert!(!format!("{request:?}").contains("test-secret-value"));
+        assert!(!request.redacted_arguments().contains("test-secret-value"));
+
+        let mut wire = serde_json::to_string(&request.event(TurnId::new())).unwrap();
+        state.resolve(
+            TurnId::new(),
+            &request,
+            ApprovalInput::Decision(ApprovalDecision::Deny),
+            &mut |event| wire.push_str(&serde_json::to_string(&event).unwrap()),
+        );
+        assert!(!wire.contains("test-secret-value"));
+    }
 }
