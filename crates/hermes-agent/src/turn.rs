@@ -2,6 +2,7 @@
 
 use hermes_providers::{ChatMessage, Role};
 use serde::{Deserialize, Serialize};
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 static NEXT_TURN_ID: AtomicU64 = AtomicU64::new(1);
@@ -41,6 +42,14 @@ pub struct TurnBudget {
     pub max_tool_calls: u32,
     pub max_tokens: Option<u32>,
     pub timeout_ms: Option<u64>,
+}
+
+/// Prompt, file attachments, and limits supplied to one turn.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TurnInput {
+    pub prompt: String,
+    pub attachments: Vec<PathBuf>,
+    pub budget: TurnBudget,
 }
 
 /// Reason a turn stopped before normal completion.
@@ -108,6 +117,26 @@ impl TurnState {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn turn_input_carries_prompt_attachments_and_budget() {
+        let budget = TurnBudget {
+            max_turns: 4,
+            max_tool_calls: 8,
+            max_tokens: Some(1024),
+            timeout_ms: Some(30_000),
+        };
+        let attachments = vec![PathBuf::from("image.png"), PathBuf::from("notes.txt")];
+        let input = TurnInput {
+            prompt: "Describe these files.".into(),
+            attachments: attachments.clone(),
+            budget,
+        };
+
+        assert_eq!(input.prompt, "Describe these files.");
+        assert_eq!(input.attachments, attachments);
+        assert_eq!(input.budget, budget);
+    }
 
     #[test]
     fn new_turn_keeps_prompt_and_budget_and_starts_running() {
