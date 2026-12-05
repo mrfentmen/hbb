@@ -1,7 +1,7 @@
 //! Turn input, budget, and outcome for the agent runtime.
 
+use hermes_providers::{ChatMessage, Role};
 use serde::Serialize;
-use serde_json::Value;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 static NEXT_TURN_ID: AtomicU64 = AtomicU64::new(1);
@@ -69,7 +69,7 @@ pub enum TurnOutcome {
 pub struct TurnState {
     pub id: TurnId,
     pub prompt: String,
-    pub messages: Vec<Value>,
+    pub messages: Vec<ChatMessage>,
     pub budget: TurnBudget,
     pub outcome: TurnOutcome,
 }
@@ -84,6 +84,24 @@ impl TurnState {
             budget,
             outcome: TurnOutcome::Running,
         }
+    }
+
+    /// Build provider messages from the real prompt contract and this turn's input.
+    pub fn assemble_messages(&mut self, input: &crate::prompt::PromptInput) {
+        let system_prompt = crate::prompt::build_system_prompt(input);
+        self.messages.clear();
+        if !system_prompt.text.is_empty() {
+            self.messages.push(ChatMessage {
+                role: Role::System,
+                content: system_prompt.text,
+                ..ChatMessage::default()
+            });
+        }
+        self.messages.push(ChatMessage {
+            role: Role::User,
+            content: self.prompt.clone(),
+            ..ChatMessage::default()
+        });
     }
 }
 
@@ -106,6 +124,39 @@ mod tests {
         assert!(turn.messages.is_empty());
         assert_eq!(turn.budget, budget);
         assert_eq!(turn.outcome, TurnOutcome::Running);
+    }
+
+    #[test]
+    fn assemble_messages_uses_prompt_contract_then_current_input() {
+        let temp = tempfile::TempDir::new().unwrap();
+        let home = temp.path().join("home");
+        std::fs::create_dir_all(&home).unwrap();
+        std::fs::write(home.join("SOUL.md"), "Be concise.").unwrap();
+        let input = crate::prompt::PromptInput {
+            home,
+            cwd: temp.path().to_path_buf(),
+            base_identity: "You are hbb.".into(),
+            memory_char_limit: 100,
+            user_char_limit: 100,
+            file_char_limit: 100,
+        };
+        let mut turn = TurnState::new(
+            "What is 2 + 2?",
+            TurnBudget {
+                max_turns: 1,
+                max_tool_calls: 0,
+                max_tokens: None,
+                timeout_ms: None,
+            },
+        );
+
+        turn.assemble_messages(&input);
+
+        assert_eq!(turn.messages.len(), 2);
+        assert_eq!(turn.messages[0].role, Role::System);
+        assert_eq!(turn.messages[0].content, "You are hbb.\n\nBe concise.");
+        assert_eq!(turn.messages[1].role, Role::User);
+        assert_eq!(turn.messages[1].content, "What is 2 + 2?");
     }
 
     #[test]
