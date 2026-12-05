@@ -1224,6 +1224,13 @@ mod tests {
         let dir = tmp.path();
         fs::create_dir_all(dir.join("sub")).unwrap();
         fs::write(dir.join("sub/ok.txt"), b"hi").unwrap();
+        // Fixtures for the non-name-based denials.
+        std::os::unix::fs::symlink("/etc/passwd", dir.join("link-out")).unwrap();
+        fs::write(dir.join("plain.txt"), b"x").unwrap();
+        fs::hard_link(dir.join("plain.txt"), dir.join("plain-alias.txt")).unwrap();
+        let fifo = dir.join("p.fifo");
+        let c = std::ffi::CString::new(fifo.to_str().unwrap()).unwrap();
+        assert_eq!(unsafe { libc::mkfifo(c.as_ptr(), 0o600) }, 0);
         let cases: Vec<(PathBuf, &str)> = vec![
             (PathBuf::from("../../etc/passwd"), "Escape"),
             (PathBuf::from("/etc/passwd"), "Escape"),
@@ -1236,6 +1243,9 @@ mod tests {
             (PathBuf::from(".env.local"), "SecretPath"),
             (PathBuf::from("secrets.json"), "SecretPath"),
             (PathBuf::from("id_rsa"), "SecretPath"),
+            (PathBuf::from("link-out"), "SymlinkEscape"),
+            (PathBuf::from("plain-alias.txt"), "Hardlink"),
+            (PathBuf::from("p.fifo"), "SpecialFile"),
             (PathBuf::from("sub"), "OkDir"),
             (PathBuf::from("sub/ok.txt"), "OkFile"),
         ];
