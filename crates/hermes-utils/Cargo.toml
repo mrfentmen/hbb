@@ -1,0 +1,18 @@
+[package]
+name = "hermes-utils"
+description = "1:1 Rust port of utils.py (Nous Research Hermes Agent)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+libc = { version = "0.2", default-features = false }
+log.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml.workspace = true
+tempfile.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+hermes-constants = { path = "../hermes-constants" }

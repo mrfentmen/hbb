@@ -1,0 +1,26 @@
+[package]
+name = "hermes-state"
+description = "1:1 Rust port of hermes_state*.py (Nous Research Hermes Agent) — SQLite SessionDB"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+libc = "0.2"
+regex.workspace = true
+hermes-constants = { path = "../hermes-constants" }
+hermes-utils = { path = "../hermes-utils" }
+hermes-time = { path = "../hermes-time" }
+once_cell.workspace = true
+chrono.workspace = true
+rand.workspace = true
+log.workspace = true
+rusqlite = { version = "0.37", features = ["bundled", "load_extension"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+serde_yaml.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

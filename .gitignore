@@ -1,6 +1,14 @@
 /target
+/.upstream-pin/
 .DS_Store
 *.log
 .env
 .env.*
 !.env.example
+**/*.rs.bk
+Cargo.lock.orig
+.vscode/
+.idea/
+*.swp
+.directory
+.unlazy/

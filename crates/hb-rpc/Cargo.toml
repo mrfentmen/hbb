@@ -1,9 +1,0 @@
-[package]
-name = "hb-rpc"
-version.workspace = true
-edition.workspace = true
-license.workspace = true
-rust-version.workspace = true
-description = "Attach discovery, WebSocket transport, and JSON-RPC for hb"
-
-[dependencies]

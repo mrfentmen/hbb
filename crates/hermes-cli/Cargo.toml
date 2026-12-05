@@ -1,0 +1,32 @@
+[package]
+name = "hermes-cli"
+description = "1:1 Rust port of hermes_cli/ leaf surfaces (Nous Research Hermes Agent)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+async-trait = "0.1"
+once_cell.workspace = true
+base64.workspace = true
+sha2.workspace = true
+rand.workspace = true
+futures = { version = "0.3", default-features = false, features = ["executor"] }
+chrono.workspace = true
+thiserror.workspace = true
+libc = { version = "0.2", default-features = false }
+rusqlite = { version = "0.37", features = ["bundled"] }
+fancy-regex.workspace = true
+hermes-constants = { path = "../hermes-constants" }
+hermes-utils = { path = "../hermes-utils" }
+hermes-time = { path = "../hermes-time" }
+regex.workspace = true
+serde_json = { workspace = true }
+log.workspace = true
+parking_lot.workspace = true
+
+[dev-dependencies]
+hermes-utils = { path = "../hermes-utils" }
+regex.workspace = true
+tempfile.workspace = true
