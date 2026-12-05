@@ -44,6 +44,14 @@ pub enum AgentEvent {
         call_id: String,
         name: String,
     },
+    #[serde(rename = "tool.result")]
+    ToolResult {
+        turn_id: TurnId,
+        call_id: String,
+        /// Size of the tool output in bytes.
+        output_size: u64,
+        truncated: bool,
+    },
     #[serde(rename = "tool.complete")]
     ToolComplete {
         turn_id: TurnId,
@@ -77,6 +85,7 @@ impl AgentEvent {
             | Self::MessageComplete { turn_id, .. }
             | Self::ReasoningDelta { turn_id, .. }
             | Self::ToolStart { turn_id, .. }
+            | Self::ToolResult { turn_id, .. }
             | Self::ToolComplete { turn_id, .. }
             | Self::ToolError { turn_id, .. }
             | Self::Usage { turn_id, .. }
@@ -93,6 +102,7 @@ impl AgentEvent {
             Self::MessageComplete { .. } => "message.complete",
             Self::ReasoningDelta { .. } => "reasoning.delta",
             Self::ToolStart { .. } => "tool.start",
+            Self::ToolResult { .. } => "tool.result",
             Self::ToolComplete { .. } => "tool.complete",
             Self::ToolError { .. } => "tool.error",
             Self::Usage { .. } => "usage",
@@ -229,6 +239,15 @@ mod tests {
                 "tool.complete",
             ),
             (
+                AgentEvent::ToolResult {
+                    turn_id: turn_id.clone(),
+                    call_id: "c".into(),
+                    output_size: 128,
+                    truncated: true,
+                },
+                "tool.result",
+            ),
+            (
                 AgentEvent::ToolError {
                     turn_id: turn_id.clone(),
                     call_id: "c".into(),
@@ -273,6 +292,10 @@ mod tests {
             assert_eq!(wire["turn_id"], id);
             assert_eq!(wire["sequence"], index as u64 + 1);
             assert_eq!(wire["event_id"], envelope.event_id.get());
+            if expected_type == "tool.result" {
+                assert_eq!(wire["output_size"], 128);
+                assert!(wire["truncated"].as_bool().unwrap());
+            }
             event_ids.push(envelope.event_id);
         }
         event_ids.sort_by_key(|event_id| event_id.get());
