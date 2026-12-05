@@ -346,3 +346,57 @@ fn registry_rejects_unknown_names_and_providers_without_a_transport() {
         })
     );
 }
+
+#[test]
+fn error_bodies_classify_beyond_the_status_code() {
+    // LA3 task 19: a structured error body that names a specific
+    // failure wins over the status code (except on 401).
+    let cases: Vec<(u16, &str, ProviderError)> = vec![
+        (
+            403,
+            "{\"error\":{\"code\":\"rate_limit_exceeded\"}}",
+            ProviderError::RateLimit {
+                provider: "alpha".into(),
+                retry_after: None,
+            },
+        ),
+        (
+            400,
+            "{\"error\":{\"code\":\"model_not_found\"}}",
+            ProviderError::Model {
+                provider: "alpha".into(),
+                model: "model-1".into(),
+            },
+        ),
+        (
+            400,
+            "{\"error\":{\"type\":\"insufficient_quota\"}}",
+            ProviderError::Payment {
+                provider: "alpha".into(),
+            },
+        ),
+        (
+            400,
+            "{\"error\":{\"type\":\"context_length_exceeded\"}}",
+            ProviderError::Context {
+                provider: "alpha".into(),
+                message: "context length exceeded".into(),
+            },
+        ),
+        // 401 is an auth failure whatever the body claims.
+        (
+            401,
+            "{\"error\":{\"code\":\"rate_limit_exceeded\"}}",
+            ProviderError::Auth {
+                provider: "alpha".into(),
+            },
+        ),
+    ];
+    for (status, body, expected) in cases {
+        assert_eq!(
+            ProviderError::from_http_status("alpha", "model-1", status, Some(body)),
+            expected,
+            "status {status} body {body}"
+        );
+    }
+}
