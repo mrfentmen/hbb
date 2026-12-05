@@ -15,7 +15,7 @@ use crate::adapter::{
     OutboundMessage, PlatformAdapter, PlatformError, RateLimitMeta, ReplyRef,
 };
 use serde::de::DeserializeOwned;
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use std::time::Duration;
 
 /// Adapter name as registered.
@@ -303,6 +303,7 @@ fn media_of(m: &TgApiMessage) -> Vec<MediaRef> {
 #[derive(Deserialize)]
 struct TgEnvelope<T> {
     #[serde(default)]
+    #[allow(dead_code)] // read via serde; envelope ok-ness checked through result/description
     ok: bool,
     // Option<T> is implicitly optional: no #[serde(default)] needed (and it
     // would force `T: Default` in the generated impl).
@@ -397,12 +398,10 @@ struct TgGetFile {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     /// Parse a status+body pair through the envelope, returning the result
     /// or the typed error (test-only seam over `parse_response`).
     fn parse_envelope<T: DeserializeOwned>(status: u16, body: &str) -> Result<T, PlatformError> {
-        let adapter = TelegramAdapter::new("tok");
+        let _adapter = TelegramAdapter::new("tok");
         if !(200..300).contains(&status) {
             return Err(error_from_response(status, body));
         }
