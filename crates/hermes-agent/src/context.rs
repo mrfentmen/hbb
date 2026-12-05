@@ -1229,6 +1229,93 @@ messages:
         assert_eq!(snap, expected);
     }
 
+    #[test]
+    fn every_slot_is_exercised_in_one_full_context() {
+        // Task 55: one fixture with content in all eight slots. The
+        // slot record lists every kind exactly once, in frozen order,
+        // all Loaded, and the snapshot carries a line per slot.
+        let td = tempfile::TempDir::new().unwrap();
+        let home = td.path().join("home");
+        let proj = td.path().join("proj");
+        fs::create_dir_all(home.join("memories")).unwrap();
+        fs::write(home.join("SOUL.md"), "Soul text.").unwrap();
+        fs::write(home.join("memories").join("MEMORY.md"), "Memory text.").unwrap();
+        fs::write(home.join("memories").join("USER.md"), "User text.").unwrap();
+        fs::create_dir_all(&proj).unwrap();
+        fs::write(proj.join("AGENTS.md"), "Root rules.").unwrap();
+        fs::create_dir_all(proj.join(".git")).unwrap();
+
+        let mut inp = input(&home, &proj);
+        inp.toolsets = vec![ToolsetInjection {
+            name: "core".to_string(),
+            description: "Core tools.".to_string(),
+        }];
+        inp.tool_schemas = vec![schema("read_file")];
+        inp.history = vec![
+            text(TextRole::User, "check the file"),
+            HistoryMessage::ToolCalls {
+                content: None,
+                calls: vec![call("c1", "read_file")],
+            },
+            result("c1", "file contents"),
+        ];
+        let ctx = assemble_context(&inp);
+        let kinds: Vec<PromptSlotKind> = ctx.slots.iter().map(|s| s.kind).collect();
+        assert_eq!(kinds, SLOT_ORDER);
+        assert!(ctx.slots.iter().all(|s| s.status == SlotStatus::Loaded));
+        let snap = context_snapshot(&ctx);
+        for name in [
+            "base-identity",
+            "soul",
+            "memory",
+            "user",
+            "project-rules",
+            "tool-schemas",
+            "history",
+            "current-input",
+        ] {
+            assert!(
+                snap.contains(&format!("slot {name} status=loaded")),
+                "snapshot missing slot {name}:\n{snap}"
+            );
+        }
+        assert!(snap.contains("tools: read_file"));
+        assert!(snap.contains("toolsets: core"));
+    }
+
+    #[test]
+    fn redaction_holds_in_snapshot_and_debug_output() {
+        // Task 57: secrets planted in file-loaded slots never reach
+        // the context snapshot or the Debug rendering of the
+        // assembled context — the two surfaces LA9's evidence and a
+        // caller's logging would print.
+        let td = tempfile::TempDir::new().unwrap();
+        let home = td.path().join("home");
+        let proj = td.path().join("proj");
+        fs::create_dir_all(home.join("memories")).unwrap();
+        fs::write(
+            home.join("SOUL.md"),
+            "Soul line.\nservice_password = soulsecretvalue1\n",
+        )
+        .unwrap();
+        fs::create_dir_all(&proj).unwrap();
+        fs::write(
+            proj.join("AGENTS.md"),
+            "Rules line.\nOPENAI_API_KEY=sk-agentssecret00000\n",
+        )
+        .unwrap();
+        fs::create_dir_all(proj.join(".git")).unwrap();
+
+        let inp = input(&home, &proj);
+        let ctx = assemble_context(&inp);
+        for surface in [context_snapshot(&ctx), format!("{:?}", ctx)] {
+            assert!(!surface.contains("soulsecretvalue1"), "{surface}");
+            assert!(!surface.contains("sk-agentssecret00000"), "{surface}");
+        }
+        assert!(ctx.system.text.contains("Soul line."));
+        assert!(ctx.system.text.contains("Rules line."));
+    }
+
     /// `n` one-token words: the repo estimator prices each short word
     /// at one token and whitespace at zero.
     fn words(n: usize) -> String {
