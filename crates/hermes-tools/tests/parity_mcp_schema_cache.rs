@@ -228,3 +228,31 @@ fn no_ttl_never_expires_and_scope_persists() {
         assert!(entry.get("ttl_ms").is_none());
     });
 }
+
+/// Task 218 PARITY: tools/mcp/schema_cache.py @ a6d60ed + upstream
+/// tests/tools/mcp/test_mcp_schema_cache_ttl.py:36-44 — a TTL'd entry ALWAYS
+/// rewrites on reconfirmation (identical payload included), so `written_at`
+/// advances: expiry is anchored to the newest confirmation, never the
+/// original write. `ttl_ms` round-trips on the served entry.
+#[test]
+fn ttl_rewrite_advances_written_at() {
+    use hermes_tools::mcp_schema_cache::{get_cached_entry_at, write_cache_entry_at};
+    let dir = temp("ttl-rewrite");
+    with_home(&dir, || {
+        write_cache_entry_at("srv", "fp", vec![], None, Some(60_000.0), None, 100.0);
+        let first = get_cached_entry_at("srv", "fp", 100.1)
+            .expect("entry within ttl")
+            .get("written_at")
+            .and_then(Value::as_f64)
+            .expect("written_at");
+        // Identical payload, later live reconfirmation: must still rewrite.
+        write_cache_entry_at("srv", "fp", vec![], None, Some(60_000.0), None, 150.0);
+        let entry = get_cached_entry_at("srv", "fp", 150.1).expect("entry still fresh");
+        let second = entry
+            .get("written_at")
+            .and_then(Value::as_f64)
+            .expect("written_at");
+        assert!(second > first, "TTL'd rewrite must advance written_at");
+        assert_eq!(entry.get("ttl_ms").and_then(Value::as_f64), Some(60_000.0));
+    });
+}
