@@ -32,9 +32,9 @@ Branch: `agent/lapis/la1-provider-transport`
 - [ ] 7. Read the locally configured provider and choose it as the first transport.
 - [ ] 8. Resolve base URL, API key, headers, and auth scheme from config.
 - [ ] 9. Resolve model, temperature, max tokens, and reasoning effort.
-- [ ] 10. Build the request body in the provider's wire format.
-- [ ] 11. Convert Hermes messages to the provider message format.
-- [ ] 12. Convert tool schemas and tool results to the provider format.
+- [x] 10. Build the request body in the provider's wire format.
+- [x] 11. Convert Hermes messages to the provider message format.
+- [x] 12. Convert tool schemas and tool results to the provider format.
 
 Acceptance: a real request reaches the configured provider; no key in logs.
 
