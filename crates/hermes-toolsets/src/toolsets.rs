@@ -43,6 +43,25 @@
 //!   lines 468–484) because it is the public multi-name union helper;
 //!   the rest of the PLUGIN-COMPAT block (`__getattr__` lazy pointer) is
 //!   not ported (in-tree compat pointers are off limits).
+//! - Zero-tool / empty composition (tasks 226/263): upstream never rejects.
+//!   `create_custom_toolset` accepts an empty tools list (toolsets.py:526–528),
+//!   `resolve_toolset` returns `sorted(set())` = `[]` for it, and the
+//!   selection printer reports "no tools" (toolsets.py:611). The only
+//!   empty-guard upstream is the disable path subtracting the non-core delta
+//!   so a bundle disable cannot empty the selection (toolsets.py:590) —
+//!   prevention, not rejection. This port matches: a known zero-tool
+//!   toolset is a valid toolset resolving to empty, silently.
+//! - Subtraction with a missing member (task 262): upstream
+//!   `_apply_toolset_selection` (toolsets.py:582–612) prints a warning and
+//!   `continue`s past unknown names — `difference_update` never sees them
+//!   and no typed error exists. This port mirrors that in
+//!   `compute_tool_definitions`; no typed error is added.
+//! - Composition size cap (task 264): upstream has none (its only size
+//!   bound is the 256-entry resolve memo, toolsets.py:430). This is our own
+//!   guard: `MAX_COMPOSITION_TOOLS` = 1000 enforced by
+//!   `resolve_multiple_toolsets_capped`, which fails with
+//!   `ToolsetCompositionOverflow`. The parity function
+//!   `resolve_multiple_toolsets` is deliberately left uncapped.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::{Mutex, OnceLock};
@@ -536,4 +555,105 @@ pub fn get_toolset_info(name: &str) -> Option<Value> {
         "tool_count": resolved_tools.len(),
         "is_composite": toolset.get("includes").and_then(Value::as_array).map(|a| !a.is_empty()).unwrap_or(false),
     }))
+}
+
+/// Composition size cap (task 264 — our own guard; upstream has none, see
+/// PORT SEAMS).
+pub const MAX_COMPOSITION_TOOLS: usize = 1000;
+
+/// A resolved composition exceeded `MAX_COMPOSITION_TOOLS`.
+///
+/// INTENTIONAL DIVERGENCE: no upstream analog — upstream compositions are
+/// uncapped (see PORT SEAMS). Only `resolve_multiple_toolsets_capped`
+/// produces this; the parity functions never fail.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ToolsetCompositionOverflow {
+    /// The cap that was exceeded (`MAX_COMPOSITION_TOOLS`).
+    pub limit: usize,
+    /// How many tools the composition actually resolved to.
+    pub resolved: usize,
+}
+
+impl std::fmt::Display for ToolsetCompositionOverflow {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "toolset composition resolved {} tools, over the cap of {}",
+            self.resolved, self.limit
+        )
+    }
+}
+
+impl std::error::Error for ToolsetCompositionOverflow {}
+
+/// `resolve_multiple_toolsets` with the composition size cap (task 264).
+/// Empty and unknown members stay silent parity behavior (see PORT SEAMS):
+/// they contribute nothing and never error here.
+pub fn resolve_multiple_toolsets_capped(
+    toolset_names: &[String],
+) -> Result<Vec<String>, ToolsetCompositionOverflow> {
+    let resolved = resolve_multiple_toolsets(toolset_names);
+    if resolved.len() > MAX_COMPOSITION_TOOLS {
+        return Err(ToolsetCompositionOverflow {
+            limit: MAX_COMPOSITION_TOOLS,
+            resolved: resolved.len(),
+        });
+    }
+    Ok(resolved)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Tasks 226/263 parity pin: upstream never rejects a zero-tool toolset
+    // or an empty composition result. `create_custom_toolset` accepts an
+    // empty tools list (toolsets.py:526–528) and resolution returns `[]`
+    // silently (toolsets.py:389–412); "rejecting" would break 1:1 behavior.
+    #[test]
+    fn zero_tool_toolset_resolves_empty_silently() {
+        let name = "o2g_226_empty";
+        create_custom_toolset(name, "zero-tool parity pin", vec![], vec![]);
+        assert!(validate_toolset(name), "empty toolset is a valid toolset");
+        assert_eq!(resolve_toolset(name, None, true), Vec::<String>::new());
+        let info = get_toolset_info(name).expect("info for known toolset");
+        assert_eq!(info["tool_count"], serde_json::json!(0));
+        // Task 263: an empty composition result is Ok, not an error.
+        assert_eq!(
+            resolve_multiple_toolsets_capped(&[name.to_string()]),
+            Ok(Vec::<String>::new())
+        );
+        remove_custom_toolset(name);
+        clear_resolve_toolset_memo();
+    }
+
+    // Task 264: our own guard — 1001 tools overflow, exactly 1000 pass.
+    // Pure value test: resolution never touches the registry for names it
+    // does not contain.
+    #[test]
+    fn composition_cap_rejects_over_1k() {
+        let over: Vec<String> = (0..(MAX_COMPOSITION_TOOLS + 1))
+            .map(|i| format!("o2g_264_tool_{i}"))
+            .collect();
+        let at: Vec<String> = (0..MAX_COMPOSITION_TOOLS)
+            .map(|i| format!("o2g_264_tool_{i}"))
+            .collect();
+        create_custom_toolset("o2g_264_cap_over", "over cap", over, vec![]);
+        create_custom_toolset("o2g_264_cap_at", "at cap", at, vec![]);
+        let err = resolve_multiple_toolsets_capped(&["o2g_264_cap_over".to_string()])
+            .expect_err("1001 tools must overflow the composition cap");
+        assert_eq!(
+            err,
+            ToolsetCompositionOverflow {
+                limit: 1000,
+                resolved: 1001
+            }
+        );
+        let ok = resolve_multiple_toolsets_capped(&["o2g_264_cap_at".to_string()])
+            .expect("exactly 1000 tools is at the cap, not over");
+        assert_eq!(ok.len(), MAX_COMPOSITION_TOOLS);
+        remove_custom_toolset("o2g_264_cap_over");
+        remove_custom_toolset("o2g_264_cap_at");
+        clear_resolve_toolset_memo();
+    }
 }
