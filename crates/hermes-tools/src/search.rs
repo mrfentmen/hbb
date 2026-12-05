@@ -4,6 +4,22 @@
 //! `target`, …), secret paths, and binaries, and return results in sorted
 //! order so repeated runs agree. Result counts are capped; exhaustion of
 //! the cap sets `truncated` instead of silently dropping hits.
+//!
+//! ## Search-output contract
+//!
+//! - Name search returns sandbox-relative paths, sorted, truncated with a
+//!   flag. Patterns never escape: `..` segments cannot match above the
+//!   root because matching runs on relative paths only.
+//! - Content search returns `(path, line, text)` hits in sorted-path, then
+//!   line order. At most `max_per_file` matches are kept per file and
+//!   `max_results` overall; hitting either cap sets `truncated`.
+//! - Hidden files (dotfiles) are searched like any other file; only the
+//!   ignored directories and secret paths are skipped.
+//! - Matching is case-sensitive for both literal and regex modes.
+//! - Hit text is redacted like terminal output before it is returned.
+//! - Files with invalid UTF-8 are decoded lossily per line (a bad line
+//!   never drops the whole file); files with NUL bytes are skipped as
+//!   binary and counted, never rendered.
 
 use std::fmt;
 use std::path::{Path, PathBuf};
@@ -246,7 +262,7 @@ pub fn grep(
             end_line: None,
             max_bytes: DEFAULT_MAX_FILE_BYTES,
         };
-        let content = match crate::read::read(sandbox, &req) {
+        let content = match crate::read::read_lossy(sandbox, &req) {
             Ok(r) => r,
             Err(_) => {
                 outcome.files_skipped += 1;
@@ -609,5 +625,203 @@ mod tests {
         assert!(!out.hits[0].text.contains("AKIAIOSFODNN7EXAMPLE")); // secret-scan: allow
         assert!(out.hits[0].text.contains("[REDACTED]"));
         fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn glob_metacharacters_stay_inside() {
+        let (dir, sb) = sandbox();
+        tree(&dir);
+        // `..` in a pattern cannot match above the root: matching runs on
+        // sandbox-relative paths, which never contain `..`.
+        let (names, _) = glob_names(&sb, Path::new("."), "../*", 100).unwrap();
+        assert!(names.is_empty());
+        let (names, _) = glob_names(&sb, Path::new("."), "**/../*.txt", 100).unwrap();
+        assert!(names.is_empty());
+        // Absolute-style patterns match nothing either.
+        let (names, _) = glob_names(&sb, Path::new("."), "/etc/*", 100).unwrap();
+        assert!(names.is_empty());
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn symlinked_dir_not_descended() {
+        let (dir, sb) = sandbox();
+        tree(&dir);
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(dir.join("sub"), dir.join("linked")).unwrap();
+        #[cfg(unix)]
+        {
+            let out = grep(
+                &sb,
+                Path::new("."),
+                "err42",
+                Mode::Literal,
+                100,
+                DEFAULT_MAX_PER_FILE,
+            )
+            .unwrap();
+            // Found once via sub/b.rs, never again via linked/.
+            assert_eq!(out.hits.len(), 1);
+            assert_eq!(out.hits[0].path, PathBuf::from("sub/b.rs"));
+        }
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn hidden_files_are_searched() {
+        let (dir, sb) = sandbox();
+        fs::write(dir.join(".hidden.txt"), b"concealed marker\n").unwrap();
+        let out = grep(
+            &sb,
+            Path::new("."),
+            "concealed",
+            Mode::Literal,
+            100,
+            DEFAULT_MAX_PER_FILE,
+        )
+        .unwrap();
+        assert_eq!(out.hits.len(), 1);
+        assert_eq!(out.hits[0].path, PathBuf::from(".hidden.txt"));
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn binary_skip_leaks_nothing() {
+        let (dir, sb) = sandbox();
+        let mut content = b"visible ".to_vec();
+        content.extend_from_slice(&[0u8, 1, 2, 3]);
+        content.extend_from_slice(b" tail");
+        fs::write(dir.join("img.bin"), &content).unwrap();
+        let out = grep(
+            &sb,
+            Path::new("."),
+            "visible",
+            Mode::Literal,
+            100,
+            DEFAULT_MAX_PER_FILE,
+        )
+        .unwrap();
+        assert!(out.hits.is_empty());
+        assert!(out.files_skipped >= 1);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn regex_anchors_respected() {
+        let (dir, sb) = sandbox();
+        fs::write(dir.join("a.txt"), b"fn main\nxfn mainx\nmain\n").unwrap();
+        let anchored = grep(
+            &sb,
+            Path::new("."),
+            "^fn main$",
+            Mode::Regex,
+            100,
+            DEFAULT_MAX_PER_FILE,
+        )
+        .unwrap();
+        assert_eq!(anchored.hits.len(), 1);
+        assert_eq!(anchored.hits[0].line, 1);
+        let unanchored = grep(
+            &sb,
+            Path::new("."),
+            "main",
+            Mode::Regex,
+            100,
+            DEFAULT_MAX_PER_FILE,
+        )
+        .unwrap();
+        assert_eq!(unanchored.hits.len(), 3);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn invalid_utf8_line_does_not_drop_file() {
+        let (dir, sb) = sandbox();
+        let mut content = b"good line\nbad \xff\xfe line\n".to_vec();
+        content.extend_from_slice(b"last line\n");
+        fs::write(dir.join("u.txt"), &content).unwrap();
+        let out = grep(
+            &sb,
+            Path::new("."),
+            "line",
+            Mode::Literal,
+            100,
+            DEFAULT_MAX_PER_FILE,
+        )
+        .unwrap();
+        // All three lines match despite the invalid bytes in the middle.
+        assert_eq!(out.hits.len(), 3);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn per_file_and_total_caps_combine() {
+        let (dir, sb) = sandbox();
+        for name in ["one.txt", "two.txt"] {
+            let mut content = String::new();
+            for i in 0..10 {
+                content.push_str(&format!("hit {i}\n"));
+            }
+            fs::write(dir.join(name), content.as_bytes()).unwrap();
+        }
+        let out = grep(&sb, Path::new("."), "hit", Mode::Literal, 7, 5).unwrap();
+        assert_eq!(out.hits.len(), 7);
+        assert!(out.truncated);
+        // First file capped at 5, second contributes the remaining 2.
+        assert!(
+            out.hits
+                .iter()
+                .filter(|h| h.path.ends_with("one.txt"))
+                .count()
+                <= 5
+        );
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn literal_match_is_case_sensitive() {
+        let (dir, sb) = sandbox();
+        fs::write(dir.join("a.txt"), b"Hello hello\n").unwrap();
+        let out = grep(
+            &sb,
+            Path::new("."),
+            "hello",
+            Mode::Literal,
+            100,
+            DEFAULT_MAX_PER_FILE,
+        )
+        .unwrap();
+        assert_eq!(out.hits.len(), 1);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn hits_are_unique_by_path_and_line() {
+        use std::collections::HashSet;
+        let (dir, sb) = sandbox();
+        tree(&dir);
+        let out = grep(
+            &sb,
+            Path::new("."),
+            "e",
+            Mode::Literal,
+            100,
+            DEFAULT_MAX_PER_FILE,
+        )
+        .unwrap();
+        let mut seen = HashSet::new();
+        for h in &out.hits {
+            assert!(seen.insert((h.path.clone(), h.line)), "duplicate hit");
+        }
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn glob_dotdot_dir_denied() {
+        let (_dir, sb) = sandbox();
+        assert!(matches!(
+            glob_names(&sb, Path::new("../.."), "*.txt", 10),
+            Err(SearchError::Guard(_))
+        ));
     }
 }

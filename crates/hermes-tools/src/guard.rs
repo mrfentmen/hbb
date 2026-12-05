@@ -16,6 +16,27 @@
 //! - `default_choice` is always `deny`. Destructive actions must never be
 //!   auto-allowed; `allow-session` only covers repeated identical calls
 //!   within one session. Enforcement lives in the loop, not here.
+//!
+//! # Guard decision matrix
+//!
+//! Every path resolves through [`Sandbox::resolve`] and is re-checked with
+//! [`Sandbox::recheck`] just before use. The first matching denial wins:
+//!
+//! | Input | Decision |
+//! |---|----|
+//! | Leading `..` | Deny without touching the filesystem. |
+//! | Escapes the root (after canonicalization) | `Escape` |
+//! | Symlink whose target leaves the root | `SymlinkEscape` |
+//! | Hard link with more than one name (writes) | `Hardlink` |
+//! | Device, FIFO, or socket | `SpecialFile` |
+//! | Secret-store name (`.env`, `auth.json`, …) | `SecretPath` |
+//! | Hermes credential file under the configured home | `SecretPath` |
+//! | Windows drive-letter or UNC prefix | `Escape` |
+//! | NUL or control character in the path | `Escape` |
+//! | Canonicalization fails for any other reason | `Io` (fail closed) |
+//!
+//! Symlinks are never followed during directory walks and are re-checked at
+//! use time, so a link swapped after resolve cannot redirect a write.
 
 use std::fmt;
 use std::path::{Component, Path, PathBuf};
@@ -662,6 +683,24 @@ mod tests {
             risk: Risk::Read,
         };
         assert_eq!(meta.choices(), ["allow-once", "allow-session", "deny"]);
+    }
+
+    #[test]
+    fn every_owned_tool_denies_by_default() {
+        use std::path::PathBuf;
+        let metas = [
+            crate::terminal::approval(&["/bin/echo".to_owned()]),
+            crate::read::approval(&crate::read::ReadRequest::whole(PathBuf::from("a.txt"))),
+            crate::write::approval(Path::new("w.txt"), 1),
+            crate::edit::approval(Path::new("e.txt")),
+            crate::search::approval(Path::new("."), "q"),
+            crate::todo::approval(1, 0),
+        ];
+        assert_eq!(metas.len(), 6);
+        for meta in &metas {
+            assert_eq!(meta.default_choice(), "deny", "{}", meta.summary);
+            assert_eq!(*meta.choices().last().unwrap(), "deny");
+        }
     }
 
     #[test]
