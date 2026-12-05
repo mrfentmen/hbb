@@ -16,7 +16,7 @@ is no `hbb` binary yet: the CLI slice is Rowan's M1 package.
   `a6d60eda2aa6d0bf59189a79647ca8e35600a141`.
 - Base: [`1deat0r/hermes-agent-rust`](https://github.com/1deat0r/hermes-agent-rust),
   MIT, commit `09c3003d752259d860d6c975c53c11e7b8f71021`.
-- Ledger: **67 of 18,093 rows done** (0.37% strict; 1.05% of production
+- Ledger: **68 of 18,093 rows done** (0.38% strict; 1.07% of production
   modules) after retargeting from `5d59366` to `a6d60ed`. A done row means a
   reviewed port with oracle evidence, not a compiling crate.
 - Target binary: `hbb`; a `hermes` compatibility alias is added after the
