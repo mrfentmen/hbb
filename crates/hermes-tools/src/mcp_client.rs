@@ -4,11 +4,11 @@
 //! supervision (mcp_stdio_watchdog), schema caching (mcp_schema_cache),
 //! and dashboard OAuth, but nothing that performs the JSON-RPC
 //! tools/list and tools/call round-trip. This fills exactly that gap:
-//! newline-delimited JSON-RPC over spawned stdio, or plain HTTP POST.
-//! Each call spawns a fresh process or request; persistent sessions land
-//! later. Stdio servers run in their own process group so shutdown signals
-//! the whole tree (killpg), not just the direct child. Discovered tools
-//! register into the base ToolRegistry through
+//! newline-delimited JSON-RPC over spawned stdio, or Streamable HTTP
+//! (JSON plus SSE frames) keyed by negotiated session id.
+//! Each stdio call spawns a fresh process in its own process group so
+//! shutdown signals the whole tree (killpg), not just the direct child;
+//! HTTP calls share only the session id. Discovered tools register
 //! ToolHandler, and MCP failures map by numeric code only.
 
 use std::io::{BufRead, BufReader, Write};
@@ -80,9 +80,12 @@ pub enum McpError {
     /// No response within the configured timeout.
     #[error("mcp timed out")]
     Timeout,
-    /// The transport itself failed (HTTP status or connection).
+    /// The transport itself failed (connection or redirect error).
     #[error("mcp transport failed: {0}")]
     Transport(String),
+    /// The server answered with a non-2xx HTTP status.
+    #[error("mcp http status {0}")]
+    HttpStatus(u16),
     /// The server answered with a JSON-RPC error.
     #[error("mcp error {code}: {message}")]
     Rpc { code: i64, message: String },
@@ -109,17 +112,25 @@ impl McpError {
                 _ => McpErrorKind::Internal,
             },
             McpError::Timeout => McpErrorKind::Internal,
-            McpError::Transport(_) => McpErrorKind::Internal,
+            McpError::Transport(_) | McpError::HttpStatus(_) => McpErrorKind::Internal,
             _ => McpErrorKind::Internal,
         }
     }
 }
 
-/// Client for one MCP server. Stateless across calls.
+/// MCP protocol version sent on every HTTP call.
+pub const MCP_PROTOCOL_VERSION: &str = "2024-11-05";
+
+/// Maximum HTTP response body kept in memory (4MB).
+pub const MAX_HTTP_BODY_BYTES: usize = 4 * 1024 * 1024;
+
+/// Client for one MCP server. Holds only the negotiated session id;
+/// every call is otherwise an independent round-trip.
 #[derive(Debug)]
 pub struct McpClient {
     config: ServerConfig,
     next_id: AtomicU64,
+    session: std::sync::Mutex<Option<String>>,
 }
 
 impl McpClient {
@@ -128,6 +139,7 @@ impl McpClient {
         Self {
             config,
             next_id: AtomicU64::new(1),
+            session: std::sync::Mutex::new(None),
         }
     }
 
@@ -225,36 +237,42 @@ impl McpClient {
 
     fn http_roundtrip(&self, url: &str, method: &str, params: Value) -> Result<Value, McpError> {
         let timeout = self.config.timeout();
-        let body = self.request_body(self.id(), method, params);
-        let url = url.to_string();
+        let body = self.request_body(self.id(), method, params.clone());
+        let url_owned = url.to_string();
         // Own timeout via recv_timeout so hangs map to Timeout uniformly.
         let (tx, rx) = mpsc::channel();
+        let session = self.session.lock().expect("lock").clone();
         std::thread::spawn(move || {
-            let out = reqwest::blocking::Client::builder()
-                .timeout(timeout)
-                .build()
-                .map_err(|e| McpError::Transport(e.to_string()))
-                .and_then(|client| {
-                    client
-                        .post(&url)
-                        .header("Content-Type", "application/json")
-                        .body(body)
-                        .send()
-                        .map_err(|e| {
-                            if e.is_timeout() {
-                                McpError::Timeout
-                            } else {
-                                McpError::Transport(e.to_string())
-                            }
-                        })
-                })
-                .and_then(|resp| resp.text().map_err(|e| McpError::Transport(e.to_string())));
-            let _ = tx.send(out);
+            let _ = tx.send(http_post(&url_owned, &body, session.as_deref(), timeout));
         });
-        let text = rx
+        let (status, new_session, content_type, bytes) = rx
             .recv_timeout(timeout + Duration::from_secs(2))
             .map_err(|_| McpError::Timeout)??;
-        parse_response(&text)
+        if let Some(sid) = new_session {
+            *self.session.lock().expect("lock") = Some(sid);
+        }
+        // Stale session: drop it and retry once without an id.
+        if status == 404 && self.session.lock().expect("lock").is_some() {
+            *self.session.lock().expect("lock") = None;
+            return self.http_roundtrip(url, method, params);
+        }
+        if !(200..300).contains(&status) {
+            return Err(McpError::HttpStatus(status));
+        }
+        if bytes.len() > MAX_HTTP_BODY_BYTES {
+            return Err(McpError::Transport(format!(
+                "mcp http body over {} byte cap",
+                MAX_HTTP_BODY_BYTES
+            )));
+        }
+        if content_type.contains("text/event-stream") {
+            let text = parse_sse(&bytes)?;
+            parse_response(&text)
+        } else {
+            let text = String::from_utf8(bytes)
+                .map_err(|e| McpError::Io(format!("mcp http body not utf-8: {e}")))?;
+            parse_response(&text)
+        }
     }
 
     fn id(&self) -> u64 {
@@ -289,6 +307,76 @@ fn shutdown_stdio_child(child: &mut std::process::Child) {
     }
 }
 
+/// One HTTP exchange: status, optional session header, content type, body.
+fn http_post(
+    url: &str,
+    body: &str,
+    session: Option<&str>,
+    timeout: Duration,
+) -> Result<(u16, Option<String>, String, Vec<u8>), McpError> {
+    let mut req = reqwest::blocking::Client::builder()
+        .timeout(timeout)
+        .build()
+        .map_err(|e| McpError::Transport(e.to_string()))?
+        .post(url)
+        .header("Content-Type", "application/json")
+        .header("Accept", "application/json, text/event-stream")
+        .header("MCP-Protocol-Version", MCP_PROTOCOL_VERSION)
+        .body(body.to_string());
+    if let Some(sid) = session {
+        req = req.header("Mcp-Session-Id", sid);
+    }
+    let resp = req.send().map_err(|e| {
+        if e.is_timeout() {
+            McpError::Timeout
+        } else if e.is_redirect() {
+            McpError::Transport(format!("mcp http redirect failed: {e}"))
+        } else {
+            McpError::Transport(e.to_string())
+        }
+    })?;
+    let status = resp.status().as_u16();
+    let new_session = resp
+        .headers()
+        .get("mcp-session-id")
+        .and_then(|v| v.to_str().ok())
+        .map(|s| s.to_string());
+    let content_type = resp
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("")
+        .to_string();
+    let bytes = resp
+        .bytes()
+        .map_err(|e| McpError::Transport(e.to_string()))?;
+    Ok((status, new_session, content_type, bytes.to_vec()))
+}
+
+/// Take the last SSE data payload; comments and empty frames are skipped.
+fn parse_sse(bytes: &[u8]) -> Result<String, McpError> {
+    let text =
+        std::str::from_utf8(bytes).map_err(|e| McpError::Io(format!("mcp sse not utf-8: {e}")))?;
+    let mut current = String::new();
+    let mut last: Option<String> = None;
+    for line in text.split('\n') {
+        let line = line.strip_suffix('\r').unwrap_or(line);
+        if line.is_empty() {
+            if !current.is_empty() {
+                last = Some(std::mem::take(&mut current));
+            }
+        } else if let Some(data) = line.strip_prefix("data:") {
+            if !current.is_empty() {
+                current.push('\n');
+            }
+            current.push_str(data.strip_prefix(' ').unwrap_or(data));
+        }
+    }
+    if !current.is_empty() {
+        last = Some(current);
+    }
+    last.ok_or_else(|| McpError::Io("mcp sse stream had no data frames".to_string()))
+}
 /// Read exactly n newline-delimited responses or time out.
 fn read_lines_timeout<R: std::io::Read + Send + 'static>(
     reader: R,
