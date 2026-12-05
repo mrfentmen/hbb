@@ -744,6 +744,7 @@ dependencies = [
  "once_cell",
  "parking_lot",
  "regex",
+ "reqwest",
  "roxmltree",
  "rusqlite",
  "serde_json",

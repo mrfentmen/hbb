@@ -39,6 +39,7 @@ pub mod file_state;
 pub mod focus_pane_tool;
 pub mod html5_entities;
 pub mod interrupt;
+pub mod mcp_client;
 pub mod mcp_dashboard_oauth;
 pub mod mcp_schema_cache;
 pub mod mcp_stdio_watchdog;
