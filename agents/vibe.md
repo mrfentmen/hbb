@@ -1,4 +1,4 @@
-# Vibe — 30 tasks
+# Vibe — 100 tasks
 
 Owner: Vibe. Branch prefix: `agent/vibe/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -6,70 +6,142 @@ and [`research/option-b/week-one.md`](../research/option-b/week-one.md) first.
 
 Owned paths: `crates/hermes-batch/**`, `crates/hermes-platforms/**`.
 
-Week one is idle unless batch helpers are needed. Do not start messaging before
-the gateway contract is frozen. No fake platform adapter.
+## Independence rule
 
-## V0 — Batch (1–6)
+Batch tasks use `hermes-state`, `hermes-config`, and `hermes-providers` already
+on `main`. Platform tasks own their adapter trait and per-platform types; they
+do not wait for the gateway server. No fake platform adapter, no fake send.
 
-Branch: `agent/vibe/v0-batch`
+## V0 — Batch contract (1–10)
 
-- [ ] 1. Freeze the batch runner contract from upstream.
-- [ ] 2. Implement batch input parsing and job ids.
-- [ ] 3. Implement trajectory capture with redaction.
-- [ ] 4. Implement checkpoint and resume.
-- [ ] 5. Add batch tests for success, failure, and resume.
-- [ ] 6. Save batch fixtures and exact commands.
+- [ ] 1. Freeze the batch input format and job id rules.
+- [ ] 2. Define batch job states: queued, running, done, failed, cancelled.
+- [ ] 3. Define a batch result with per-item status and usage.
+- [ ] 4. Define a typed batch error.
+- [ ] 5. Define input discovery from a file and a directory.
+- [ ] 6. Reject an empty batch with a typed error.
+- [ ] 7. Reject duplicate job ids.
+- [ ] 8. Enforce a maximum item count.
+- [ ] 9. Add contract tests for ids, states, and errors.
+- [ ] 10. Document the batch contract.
 
-Acceptance: a batch runs, resumes, and produces redacted trajectories.
+## V1 — Batch runner (11–20)
 
-## V1 — Platform contract (7–12)
+- [ ] 11. Implement a sequential runner with one item at a time.
+- [ ] 12. Implement a bounded parallel runner.
+- [ ] 13. Preserve input order in results.
+- [ ] 14. Cancel all in-flight items on request.
+- [ ] 15. Stop scheduling new items after a fatal error.
+- [ ] 16. Report progress per completed item.
+- [ ] 17. Enforce per-item timeout.
+- [ ] 18. Enforce a total batch budget.
+- [ ] 19. Add tests for success, failure, cancel, and timeout.
+- [ ] 20. Add a resume from a completed item.
 
-Branch: `agent/vibe/v1-platform-contract`
+## V2 — Trajectories (21–30)
 
-- [ ] 7. Freeze the platform adapter trait: send, receive, edit, delete, media.
-- [ ] 8. Implement the adapter base and registry.
-- [ ] 9. Implement auth/credential loading from config.
-- [ ] 10. Implement message conversion for text and replies.
-- [ ] 11. Implement media upload/download boundaries.
-- [ ] 12. Define typed platform errors and rate-limit handling.
+- [ ] 21. Capture one trajectory per item.
+- [ ] 22. Record prompt, events, tool calls, usage, and outcome.
+- [ ] 23. Redact secrets before writing a trajectory.
+- [ ] 24. Write trajectories atomically.
+- [ ] 25. Cap trajectory size and report truncation.
+- [ ] 26. Add a stable trajectory format version.
+- [ ] 27. Add a trajectory reader for replay.
+- [ ] 28. Add a corrupt-trajectory rejection test.
+- [ ] 29. Add a redaction test with planted secrets.
+- [ ] 30. Save batch fixtures and exact commands.
 
-Acceptance: the gateway can load one adapter without provider-specific types.
+## V3 — Platform contract (31–40)
 
-## V2 — Adapters (13–20)
+- [ ] 31. Freeze `PlatformAdapter`: send, receive, edit, delete, media.
+- [ ] 32. Define a normalized inbound message.
+- [ ] 33. Define a normalized outbound message.
+- [ ] 34. Define reply and thread references.
+- [ ] 35. Define typed platform errors.
+- [ ] 36. Define rate-limit and retry metadata.
+- [ ] 37. Define credential loading from config.
+- [ ] 38. Implement the adapter registry.
+- [ ] 39. Reject duplicate adapter names.
+- [ ] 40. Add contract tests with a test adapter only in tests.
 
-Branch: `agent/vibe/v2-adapters`
+## V4 — Telegram (41–50)
 
-- [ ] 13. Implement Telegram adapter against the real Bot API.
-- [ ] 14. Implement Discord adapter against the real API.
-- [ ] 15. Implement Slack adapter against the real API.
-- [ ] 16. Implement WhatsApp adapter against the real API.
-- [ ] 17. Implement Signal adapter against the real bridge.
-- [ ] 18. Implement Matrix adapter against the real homeserver.
-- [ ] 19. Implement per-adapter rate limits and backoff.
-- [ ] 20. Add adapter unit and fixture tests.
+- [ ] 41. Implement real Bot API auth and getMe.
+- [ ] 42. Implement send text and reply.
+- [ ] 43. Implement edit and delete.
+- [ ] 44. Implement inbound webhook parsing.
+- [ ] 45. Implement media upload and download boundaries.
+- [ ] 46. Implement rate-limit backoff.
+- [ ] 47. Map API errors into typed errors.
+- [ ] 48. Add fixture tests for every message shape.
+- [ ] 49. Add a live round-trip task.
+- [ ] 50. Record redacted live evidence.
 
-Acceptance: each adapter compiles and has a real auth path; no fake sends.
+## V5 — Discord (51–60)
 
-## V3 — Delivery (21–26)
+- [ ] 51. Implement real bot auth and gateway handshake.
+- [ ] 52. Implement send text and reply.
+- [ ] 53. Implement edit and delete.
+- [ ] 54. Implement inbound message parsing.
+- [ ] 55. Implement attachment upload and download.
+- [ ] 56. Implement rate-limit and reconnect behavior.
+- [ ] 57. Map API and gateway errors into typed errors.
+- [ ] 58. Add fixture tests for message and attachment shapes.
+- [ ] 59. Add a live round-trip task.
+- [ ] 60. Record redacted live evidence.
 
-Branch: `agent/vibe/v3-delivery`
+## V6 — Slack (61–70)
 
-- [ ] 21. Run one live Telegram message round trip.
-- [ ] 22. Run one live Discord message round trip.
-- [ ] 23. Run one live Slack message round trip.
-- [ ] 24. Implement delivery retries and dead-letter handling.
-- [ ] 25. Implement webhook signature verification.
-- [ ] 26. Save redacted platform fixtures for every adapter.
+- [ ] 61. Implement real bot token auth.
+- [ ] 62. Implement chat.postMessage and thread replies.
+- [ ] 63. Implement update and delete.
+- [ ] 64. Implement Events API parsing.
+- [ ] 65. Implement signature verification.
+- [ ] 66. Implement file upload boundaries.
+- [ ] 67. Implement rate-limit backoff.
+- [ ] 68. Map API errors into typed errors.
+- [ ] 69. Add fixture tests for events and files.
+- [ ] 70. Add a live round-trip task.
 
-Acceptance: one live platform is proven; others are explicitly blocked, not passed.
+## V7 — Additional platforms (71–80)
 
-## V4 — Evidence and release (27–30)
+- [ ] 71. Implement Matrix login and room send.
+- [ ] 72. Implement Matrix sync and message parsing.
+- [ ] 73. Implement Signal bridge send and receive.
+- [ ] 74. Implement Signal attachment boundaries.
+- [ ] 75. Implement WhatsApp Cloud API send.
+- [ ] 76. Implement WhatsApp webhook verification.
+- [ ] 77. Add fixture tests for each platform.
+- [ ] 78. Add per-platform rate-limit tests.
+- [ ] 79. Add per-platform error mapping tests.
+- [ ] 80. Record blocked platforms honestly.
 
-Branch: `agent/vibe/v4-evidence`
+## V8 — Delivery and security (81–90)
 
-- [ ] 27. Add secret-redaction tests for platform logs.
-- [ ] 28. Add platform packaging and service documentation.
-- [ ] 29. Add observability: delivery counts, errors, latency, no payloads.
-- [ ] 30. Publish the M5 platform report with live/blocked/fail per adapter.
+- [ ] 81. Implement retry with bounded backoff.
+- [ ] 82. Implement dead-letter handling.
+- [ ] 83. Implement idempotency keys for resend.
+- [ ] 84. Verify webhook signatures for every webhook platform.
+- [ ] 85. Reject replayed webhook timestamps.
+- [ ] 86. Redact tokens, payloads, and user ids from logs.
+- [ ] 87. Cap inbound and outbound message sizes.
+- [ ] 88. Add a secret-redaction test for platform logs.
+- [ ] 89. Add a replay and idempotency test.
+- [ ] 90. Publish the delivery security matrix.
 
-Acceptance: every adapter status is evidence-backed; no “supported” claim without a live test.
+## V9 — Evidence and release (91–100)
+
+- [ ] 91. Add one command that runs every batch test.
+- [ ] 92. Add one command that runs every platform fixture test.
+- [ ] 93. Record observability: counts, errors, latency, no payloads.
+- [ ] 94. Publish the M5 platform report with live/blocked/fail.
+- [ ] 95. Mark every untested adapter as blocked, never supported.
+- [ ] 96. Add packaging and service documentation.
+- [ ] 97. Add a changelog entry for batch and platforms.
+- [ ] 98. Add a no-mock audit for owned files.
+- [ ] 99. Re-run workspace fmt and clippy for owned files.
+- [ ] 100. Verify one live platform round trip end to end.
+
+Acceptance per task: its test or evidence passes. Package acceptance: a batch
+runs and resumes with redacted trajectories; one live platform is proven and
+every other adapter is explicitly blocked, not passed.

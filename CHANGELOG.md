@@ -7,6 +7,18 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — 2026-12-05 Rust gates and 650-task lanes
+
+- Replaced the Python/shell repo gates with `crates/xtask`: `docs`,
+  `scan-secrets`, and `scan-no-mock`. CI now runs the Rust gates.
+- Removed one-off Python generators and the legacy hook/GitHub-metadata
+  scripts; their generated artifacts remain committed.
+- Expanded Codex, OpenCode-1, OpenCode-2, Hermes, and Vibe to 100 independent
+  tasks each. Total work orders: 650. Expanded lanes use contracts already on
+  `main` and do not block each other.
+- `tools/README.md` records that remaining Python is oracle-only and is never
+  linked into `hbb`.
+
 ### Changed — 2026-12-05 Sub-agent delegation
 
 - Start prompts and rules now limit sub-agents to the OpenCode-1, OpenCode-2,

@@ -3,8 +3,9 @@
 Nine parallel lanes build `hbb`. Read [`RULES.md`](../RULES.md), then
 [`ASSIGNMENTS.md`](ASSIGNMENTS.md), then [`TASK-INDEX.md`](TASK-INDEX.md).
 
-Each lane has a 30- or 60-task work order. The old client-only files were
-replaced.
+Each lane has a 30-, 60-, or 100-task work order. The five expanded lanes
+(Codex, OpenCode-1, OpenCode-2, Hermes, Vibe) are independent: their tasks use
+contracts already on `main` and never wait on another lane's unmerged branch.
 
 ## Lanes
 
@@ -70,9 +71,10 @@ change, comment on the PR; Buffy merges the contract first.
 2. Lyra L0–L2 and Rowan R0–R1 after contracts.
 3. Lapis LA0 and LA5 after config contracts.
 4. Codex C0–C2 after provider and prompt interfaces.
-5. OpenCode-2 O20 first; OpenCode-1 O10–O13 follows.
-6. Rowan R2–R4 integrates the loop; Hermes H0–H3 verifies.
-7. Vibe starts at M2; do not invent week-one work.
+5. OpenCode-2 O20 and OpenCode-1 O10 proceed independently; both target the
+   merged `ToolHandler` contract.
+6. Codex C0–C9 proceeds against the merged provider and prompt contracts.
+7. Hermes H0–H9 and Vibe V0–V9 own their crates and do not wait on the loop.
 
 ## Definition of done
 

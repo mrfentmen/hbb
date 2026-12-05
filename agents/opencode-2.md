@@ -1,4 +1,4 @@
-# OpenCode-2 — 30 tasks
+# OpenCode-2 — 100 tasks
 
 Owner: OpenCode-2. Branch prefix: `agent/opencode-2/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -8,71 +8,142 @@ Owned paths: `crates/hermes-tools/src/lib.rs`, `registry.rs`, `schema.rs`,
 `mcp.rs`, `web.rs`, `browser.rs`, `skill.rs`; `crates/hermes-toolsets/**`;
 registry/MCP tests.
 
-OpenCode-1 owns the local tool modules. Do not edit them.
+## Independence rule
 
-No invented tool names. No fake MCP server. No hidden tool enablement.
+Define the tool contract and registry in this lane. Adapt the existing
+`ToolHandler` implementations through a local adapter; do not require
+OpenCode-1 or Codex to change their crates. No invented tool names, no fake MCP
+server, no hidden enablement.
 
-## O20 — Tool contract and registry (1–6)
+## O20 — Tool contract (1–10)
 
-Branch: `agent/opencode-2/o20-registry`
+- [ ] 1. Define `Tool` with name, description, schema, and execute.
+- [ ] 2. Define `ToolCall` with call id, name, and arguments.
+- [ ] 3. Define `ToolResult` with text, data, and truncation metadata.
+- [ ] 4. Define `ToolError` with invalid-args, denied, not-found, and transport.
+- [ ] 5. Define approval metadata on the tool trait.
+- [ ] 6. Define a tool capability enum: read, write, network, destructive.
+- [ ] 7. Add an adapter from `ToolHandler` to `Tool`.
+- [ ] 8. Add a compile-time test that the adapter covers every handler.
+- [ ] 9. Document why both traits exist during migration.
+- [ ] 10. Add a no-mock assertion for the production adapter.
 
-- [ ] 1. Define the `Tool` trait: name, schema, execute, approval metadata.
-- [ ] 2. Define `ToolCall`, `ToolResult`, and `ToolError`.
-- [ ] 3. Define JSON schema generation and stable ordering.
-- [ ] 4. Validate model arguments against the schema before execution.
-- [ ] 5. Build the registry and register OpenCode-1's tools.
-- [ ] 6. Resolve tool aliases and reject unknown names with a typed error.
+## O21 — Registry (11–20)
 
-Acceptance: the loop can list and call every M1 tool; invalid args fail early.
+- [ ] 11. Build a registry keyed by stable tool name.
+- [ ] 12. Reject duplicate names at registration.
+- [ ] 13. Reject unknown names with a typed error.
+- [ ] 14. Resolve aliases deterministically.
+- [ ] 15. List tools in stable order.
+- [ ] 16. Filter tools by enabled set.
+- [ ] 17. Reject an empty tool name.
+- [ ] 18. Reject a name over the provider limit.
+- [ ] 19. Return schema snapshots without internal handles.
+- [ ] 20. Add registry tests for duplicate, alias, and unknown names.
 
-## O21 — Toolsets (7–12)
+## O22 — JSON schema (21–30)
 
-Branch: `agent/opencode-2/o21-toolsets`
+- [ ] 21. Emit object schemas with stable property ordering.
+- [ ] 22. Mark required fields and defaults correctly.
+- [ ] 23. Validate a call against the schema before execution.
+- [ ] 24. Reject missing required fields with a typed error.
+- [ ] 25. Reject wrong types with a typed error.
+- [ ] 26. Reject additional properties where the schema forbids them.
+- [ ] 27. Support nested objects and arrays.
+- [ ] 28. Support enum values.
+- [ ] 29. Add schema snapshot tests for every M1 tool.
+- [ ] 30. Add a malformed-schema rejection test.
 
-- [ ] 7. Implement tool enable/disable per session.
-- [ ] 8. Define the M1 toolset distribution.
-- [ ] 9. Load toolset descriptions from real data.
-- [ ] 10. Reject a toolset that references an unknown tool.
-- [ ] 11. Add toolset tests for enable, disable, and unknown names.
-- [ ] 12. Document the M1 toolset and the later parity target.
+## O23 — Toolsets (31–40)
 
-Acceptance: the loop sees only enabled tools; no silent fallback.
+- [ ] 31. Define a toolset as a named set of tool ids.
+- [ ] 32. Ship the M1 toolset distribution.
+- [ ] 33. Enable and disable a tool per session.
+- [ ] 34. Reject a toolset referencing an unknown tool.
+- [ ] 35. Reject an empty toolset.
+- [ ] 36. Load toolset descriptions from real data.
+- [ ] 37. Ensure the model only sees enabled tools.
+- [ ] 38. Add a no-silent-fallback test.
+- [ ] 39. Add enable/disable/reload tests.
+- [ ] 40. Document the M1 toolset versus the parity target.
 
-## O22 — MCP client (13–19)
+## O24 — MCP stdio (41–50)
 
-Branch: `agent/opencode-2/o22-mcp`
+- [ ] 41. Freeze the MCP client contract: server, transport, tool, call.
+- [ ] 42. Launch a stdio server with argv, not a shell.
+- [ ] 43. Perform initialize and capability negotiation.
+- [ ] 44. List tools and map names into the registry.
+- [ ] 45. Call a tool and decode text and structured results.
+- [ ] 46. Map MCP errors into `ToolError` without string matching.
+- [ ] 47. Enforce a call timeout.
+- [ ] 48. Kill the server process group on shutdown.
+- [ ] 49. Add a Rust stdio fixture server and tests.
+- [ ] 50. Add a server-crash and restart test.
 
-- [ ] 13. Freeze the MCP client contract: server, transport, tool, call.
-- [ ] 14. Implement MCP stdio transport.
-- [ ] 15. Implement MCP HTTP transport.
-- [ ] 16. Discover server tools and map them into the registry.
-- [ ] 17. Call a tool and decode the result.
-- [ ] 18. Map MCP errors into `ToolError` without string matching.
-- [ ] 19. Add an MCP fixture server and tests.
+## O25 — MCP HTTP (51–60)
 
-Acceptance: one real MCP server lists and executes one tool.
+- [ ] 51. Implement the Streamable HTTP transport.
+- [ ] 52. Send the required headers and session id.
+- [ ] 53. Parse SSE frames and JSON responses.
+- [ ] 54. Handle a redirect and a non-2xx response.
+- [ ] 55. Enforce connect and read timeouts.
+- [ ] 56. Enforce a response size cap.
+- [ ] 57. Map HTTP errors into `ToolError`.
+- [ ] 58. Add a Rust HTTP fixture server and tests.
+- [ ] 59. Add a malformed-frame test.
+- [ ] 60. Add a reconnect/session-expiry test.
 
-## O23 — Later tool surfaces (20–25)
+## O26 — Skills (61–70)
 
-Branch: `agent/opencode-2/o23-later-tools`
+- [ ] 61. Define the skill tool schema.
+- [ ] 62. Implement a read-only skill loader.
+- [ ] 63. Enforce skill root containment.
+- [ ] 64. Reject traversal and symlink escape.
+- [ ] 65. Parse skill frontmatter with a size cap.
+- [ ] 66. Reject malformed frontmatter with a typed error.
+- [ ] 67. List skills deterministically.
+- [ ] 68. Redact secret-looking lines from skill bodies.
+- [ ] 69. Add loader tests with a temp skill tree.
+- [ ] 70. Document the skill contract.
 
-- [ ] 20. Define the skill tool schema and loader contract.
-- [ ] 21. Implement the read-only skill loader.
-- [ ] 22. Define the web fetch tool schema; implement after M1.
-- [ ] 23. Define the web search tool schema; implement after M1.
-- [ ] 24. Define the browser tool schema; do not fake a browser.
-- [ ] 25. Define delegation/subagent tool schema; wire only with the real loop.
+## O27 — Later tool surfaces (71–80)
 
-Acceptance: no later tool is advertised to the model before it works.
+- [ ] 71. Define the web fetch schema; implement with a real HTTP client.
+- [ ] 72. Define the web search schema; require a real backend.
+- [ ] 73. Define the browser schema; do not fake a browser.
+- [ ] 74. Define the delegation schema; require a real loop.
+- [ ] 75. Hide every later tool until its backend exists.
+- [ ] 76. Add a feature gate for each later tool.
+- [ ] 77. Add a test that hidden tools are absent from schemas.
+- [ ] 78. Add a permission entry for network tools.
+- [ ] 79. Add a failure test for an unavailable backend.
+- [ ] 80. Document why each tool is hidden or enabled.
 
-## O24 — Integration and evidence (26–30)
+## O28 — Output and permissions (81–90)
 
-Branch: `agent/opencode-2/o24-integration`
+- [ ] 81. Define tool-output rendering for CLI and TUI.
+- [ ] 82. Render text, structured JSON, and errors distinctly.
+- [ ] 83. Cap rendered output and report truncation.
+- [ ] 84. Strip control characters and ANSI escapes.
+- [ ] 85. Publish the permission matrix for every tool.
+- [ ] 86. Mark read, write, network, and destructive risk.
+- [ ] 87. Require approval for write and destructive tools.
+- [ ] 88. Add a permission-matrix consistency test.
+- [ ] 89. Add a redaction test for rendered output.
+- [ ] 90. Document the rendering contract.
 
-- [ ] 26. Define the tool-output rendering contract for CLI and TUI.
-- [ ] 27. Publish the tool permission matrix: read, write, network, approval.
-- [ ] 28. Integrate registry + toolsets with the agent loop.
-- [ ] 29. Save redacted registry/MCP fixtures and docs.
-- [ ] 30. Publish registry/toolset evidence with exact commands and gaps.
+## O29 — Evidence (91–100)
 
-Acceptance: registry, toolsets, and MCP tests pass; no mock in production.
+- [ ] 91. Add a Rust MCP fixture server with no Python.
+- [ ] 92. Add registry and schema tests to CI.
+- [ ] 93. Add MCP stdio and HTTP tests to CI.
+- [ ] 94. Add a no-mock audit for owned files.
+- [ ] 95. Add a secret scan for MCP fixtures.
+- [ ] 96. Publish registry/toolset evidence with exact commands.
+- [ ] 97. Record known gaps without promoting partial work.
+- [ ] 98. Add a changelog entry for the tool contract.
+- [ ] 99. Re-run workspace fmt and clippy for owned files.
+- [ ] 100. Verify the loop can list and call every enabled tool.
+
+Acceptance per task: its test or evidence passes. Package acceptance: the tool
+contract, registry, toolsets, and MCP tests pass; no fake server or hidden tool.

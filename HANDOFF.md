@@ -1,7 +1,10 @@
 # Handoff — M0 closed, clippy green
 
-Date: 2026-12-05. `main` at `fdded0d`; M0 closeout merged in PR #25.
+Date: 2026-12-05. `main` at `48dddac`; M0 closed; 650 task work orders.
 One Buffy task remains: B1-12 contract compile tests.
+
+Repo gates are Rust (`cargo run -p xtask -- docs|scan-secrets|scan-no-mock`).
+The only Python left is the upstream oracle harness; see `tools/README.md`.
 
 ## State
 
@@ -67,9 +70,9 @@ cargo build --workspace
 cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace --no-fail-fast -- --test-threads=1
-bash tools/scan_secrets.sh
-bash tools/scan_no_mock.sh
-python3 tools/check_docs.py
+cargo run -q -p xtask -- scan-secrets
+cargo run -q -p xtask -- scan-no-mock
+cargo run -q -p xtask -- docs
 ```
 
 The inventory output must stay under `tools/`: the generator resolves
