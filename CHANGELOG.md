@@ -37,8 +37,8 @@ Versions follow [Semantic Versioning](https://semver.org/).
   `ponytail` and `caveman` skills before reading or changing code.
 - Added a mandatory gateway-MCP rule: use the configured tool-capable `gateway`
   server, not the later `hermes-gateway-v1` server or a substitute.
-- Added `agents/START-PROMPTS.md` with short new-chat prompts for all nine
-  lanes.
+- Added short new-chat prompts for all nine lanes; the working copy now lives
+  on the user's Desktop outside this repo.
 
 ### Added
 

@@ -26,8 +26,6 @@ Task files:
 - [`codex.md`](codex.md), [`opencode-1.md`](opencode-1.md), [`opencode-2.md`](opencode-2.md)
 - [`hermes.md`](hermes.md), [`vibe.md`](vibe.md)
 
-New-chat prompts: [`START-PROMPTS.md`](START-PROMPTS.md).
-
 One file, one owner. Never edit another lane's paths. If an interface must
 change, comment on the PR; Buffy merges the contract first.
 
