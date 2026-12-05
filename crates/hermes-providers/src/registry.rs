@@ -14,6 +14,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 
 use crate::base::ProviderProfile;
+use crate::contract::{Provider, ProviderError};
 
 /// Where a discovered provider plugin came from.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -30,6 +31,7 @@ struct RegistryState {
     aliases: HashMap<String, String>,
     provider_list_cache: Option<Vec<ProviderProfile>>,
     discovered: bool,
+    factories: HashMap<String, ProviderFactory>,
 }
 
 impl RegistryState {
@@ -39,7 +41,57 @@ impl RegistryState {
             aliases: HashMap::new(),
             provider_list_cache: None,
             discovered: false,
+            factories: HashMap::new(),
         }
+    }
+}
+
+/// Builds a live provider from its profile. Transports register one
+/// factory per canonical provider name; the profile carries the
+/// provider's static data, and the transport reads credentials and
+/// endpoints from configuration itself.
+pub type ProviderFactory = fn(&ProviderProfile) -> Result<Box<dyn Provider>, ProviderError>;
+
+/// The canonical form a provider name or alias is looked up by:
+/// trimmed and lowercased. Canonical names and aliases are authored
+/// lowercase, so this is the whole normalization rule.
+pub fn normalize_provider_name(name: &str) -> String {
+    name.trim().to_lowercase()
+}
+
+pub fn register_provider_factory(name: &str, factory: ProviderFactory) {
+    registry_state()
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .factories
+        .insert(normalize_provider_name(name), factory);
+}
+
+/// Resolve a provider name or alias to a live provider: normalize the
+/// name, find its profile through the alias map, then build it with
+/// the factory registered for the canonical name. Fails with
+/// `ProviderError::Model` when the name is unknown or no transport
+/// has registered for the provider yet.
+pub fn create_provider(name: &str) -> Result<Box<dyn Provider>, ProviderError> {
+    let normalized = normalize_provider_name(name);
+    let Some(profile) = get_provider_profile(&normalized) else {
+        return Err(ProviderError::Model {
+            provider: normalized,
+            model: String::new(),
+        });
+    };
+    let factory = registry_state()
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .factories
+        .get(&profile.name)
+        .copied();
+    match factory {
+        Some(factory) => factory(&profile),
+        None => Err(ProviderError::Model {
+            provider: profile.name.clone(),
+            model: String::new(),
+        }),
     }
 }
 
