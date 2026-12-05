@@ -129,7 +129,7 @@ impl Store {
         &self.path
     }
 
-    /// Items in insertion order.
+    /// Items in insertion order, as rearranged by [`Store::reposition`].
     pub fn list(&self) -> &[Todo] {
         &self.todos
     }
@@ -199,6 +199,23 @@ impl Store {
             .position(|t| t.id == id)
             .ok_or(TodoError::UnknownId(id))?;
         self.todos.remove(pos);
+        self.save()
+    }
+
+    /// Move `id` to `index`, shifting the rest. Ids, text, and flags are
+    /// untouched: only the listing order changes. An `index` past the end
+    /// clamps to the last position, so the call cannot fail on bounds;
+    /// an unknown `id` is [`TodoError::UnknownId`]. The new order persists
+    /// like every other mutation.
+    pub fn reposition(&mut self, id: u64, index: usize) -> Result<(), TodoError> {
+        let from = self
+            .todos
+            .iter()
+            .position(|t| t.id == id)
+            .ok_or(TodoError::UnknownId(id))?;
+        let item = self.todos.remove(from);
+        let at = index.min(self.todos.len());
+        self.todos.insert(at, item);
         self.save()
     }
 
@@ -843,6 +860,51 @@ mod tests {
         assert!(matches!(st.complete(t.id), Err(TodoError::UnknownId(_))));
         assert!(matches!(st.update(t.id, "x"), Err(TodoError::UnknownId(_))));
         assert!(matches!(st.delete(t.id), Err(TodoError::UnknownId(_))));
+    }
+
+    #[test]
+    fn reorder_keeps_stable_ids() {
+        // Task 284: listing order changes, ids and contents do not.
+        let (_dir, sb) = sandbox();
+        let mut st = Store::open(&sb, Path::new("t.json")).unwrap();
+        let a = st.create("first").unwrap();
+        let b = st.create("second").unwrap();
+        let c = st.create("third").unwrap();
+        st.complete(b.id).unwrap();
+        st.reposition(c.id, 0).unwrap();
+        st.reposition(a.id, 2).unwrap();
+        let ids: Vec<u64> = st.list().iter().map(|t| t.id).collect();
+        assert_eq!(ids, vec![c.id, b.id, a.id]);
+        // Nothing else moved: texts, flags, and next id are intact.
+        assert_eq!(st.list()[0].text, "third");
+        assert!(st.list()[1].done);
+        assert_eq!(st.create("fourth").unwrap().id, 4);
+        // The new order survives a session reload.
+        let st2 = Store::open(&sb, Path::new("t.json")).unwrap();
+        let ids2: Vec<u64> = st2.list().iter().map(|t| t.id).collect();
+        assert_eq!(ids2, vec![c.id, b.id, a.id, 4]);
+        // Unknown ids stay typed errors, never panics.
+        assert!(matches!(
+            st.reposition(999, 0),
+            Err(TodoError::UnknownId(999))
+        ));
+    }
+
+    #[test]
+    fn reorder_clamps_past_the_end() {
+        // An index past the end lands last instead of failing: the call
+        // cannot lose or duplicate an item on bounds.
+        let (_dir, sb) = sandbox();
+        let mut st = Store::open(&sb, Path::new("t.json")).unwrap();
+        let a = st.create("a").unwrap();
+        let b = st.create("b").unwrap();
+        st.reposition(a.id, 99).unwrap();
+        let ids: Vec<u64> = st.list().iter().map(|t| t.id).collect();
+        assert_eq!(ids, vec![b.id, a.id]);
+        // Repositioning to the current spot is a no-op success.
+        st.reposition(a.id, 1).unwrap();
+        let ids: Vec<u64> = st.list().iter().map(|t| t.id).collect();
+        assert_eq!(ids, vec![b.id, a.id]);
     }
 
     #[test]
