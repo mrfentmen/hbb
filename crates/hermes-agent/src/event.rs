@@ -1,6 +1,7 @@
 //! Stable event contract and non-blocking event channel for agent turns.
 
 use crate::turn::TurnId;
+use hermes_logging::{redact_for_egress, REDACTION_UNAVAILABLE};
 use serde::Serialize;
 use serde_json::Value;
 use std::collections::HashMap;
@@ -26,6 +27,24 @@ impl EventId {
     }
 }
 
+/// JSON tool arguments safe to expose in event payloads and debug output.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(transparent)]
+pub struct RedactedArguments(Box<Value>);
+
+impl RedactedArguments {
+    /// Redact secret values before constructing the event payload.
+    pub fn new(arguments: &Value) -> Self {
+        let Ok(serialized) = serde_json::to_string(arguments) else {
+            return Self(Box::new(Value::String(REDACTION_UNAVAILABLE.into())));
+        };
+        let redacted = redact_for_egress(&serialized);
+        Self(Box::new(serde_json::from_str(&redacted).unwrap_or_else(
+            |_| Value::String(REDACTION_UNAVAILABLE.into()),
+        )))
+    }
+}
+
 /// Events emitted while an agent turn runs.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(tag = "type")]
@@ -43,6 +62,14 @@ pub enum AgentEvent {
         turn_id: TurnId,
         call_id: String,
         name: String,
+    },
+    #[serde(rename = "tool.call")]
+    ToolCall {
+        turn_id: TurnId,
+        call_id: String,
+        name: String,
+        /// Arguments after secret redaction.
+        arguments: RedactedArguments,
     },
     #[serde(rename = "tool.complete")]
     ToolComplete {
@@ -77,6 +104,7 @@ impl AgentEvent {
             | Self::MessageComplete { turn_id, .. }
             | Self::ReasoningDelta { turn_id, .. }
             | Self::ToolStart { turn_id, .. }
+            | Self::ToolCall { turn_id, .. }
             | Self::ToolComplete { turn_id, .. }
             | Self::ToolError { turn_id, .. }
             | Self::Usage { turn_id, .. }
@@ -93,6 +121,7 @@ impl AgentEvent {
             Self::MessageComplete { .. } => "message.complete",
             Self::ReasoningDelta { .. } => "reasoning.delta",
             Self::ToolStart { .. } => "tool.start",
+            Self::ToolCall { .. } => "tool.call",
             Self::ToolComplete { .. } => "tool.complete",
             Self::ToolError { .. } => "tool.error",
             Self::Usage { .. } => "usage",
@@ -221,6 +250,17 @@ mod tests {
                 "tool.start",
             ),
             (
+                AgentEvent::ToolCall {
+                    turn_id: turn_id.clone(),
+                    call_id: "c".into(),
+                    name: "tool".into(),
+                    arguments: RedactedArguments::new(
+                        &serde_json::json!({"api_key": "test-secret-value", "query": "safe"}),
+                    ),
+                },
+                "tool.call",
+            ),
+            (
                 AgentEvent::ToolComplete {
                     turn_id: turn_id.clone(),
                     call_id: "c".into(),
@@ -332,5 +372,33 @@ mod tests {
         ];
         assert_eq!(events.each_ref().map(|event| event.sequence), [1, 1, 2]);
         assert_ne!(events[0].event_id, events[2].event_id);
+    }
+
+    #[test]
+    fn tool_call_arguments_are_redacted_before_they_reach_the_event_channel() {
+        let (sender, receiver) = event_channel();
+        let turn_id = TurnId::new();
+        sender
+            .send(AgentEvent::ToolCall {
+                turn_id,
+                call_id: "call-1".into(),
+                name: "search".into(),
+                arguments: RedactedArguments::new(
+                    &serde_json::json!({"api_key": "test-secret-value", "query": "safe"}),
+                ),
+            })
+            .unwrap();
+
+        let envelope = receiver.recv().unwrap();
+        let wire = serde_json::to_value(&envelope).unwrap();
+        let serialized = serde_json::to_string(&envelope).unwrap();
+        let debug = format!("{envelope:?}");
+        assert_eq!(wire["type"], "tool.call");
+        assert_eq!(wire["call_id"], "call-1");
+        assert_eq!(wire["name"], "search");
+        assert_eq!(wire["arguments"]["query"], "safe");
+        assert_ne!(wire["arguments"]["api_key"], "test-secret-value");
+        assert!(!serialized.contains("test-secret-value"));
+        assert!(!debug.contains("test-secret-value"));
     }
 }
