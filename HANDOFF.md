@@ -4,7 +4,8 @@ Date: 2026-12-05. `main` at `48dddac`; M0 closed; 650 task work orders.
 One Buffy task remains: B1-12 contract compile tests.
 
 Repo gates are Rust (`cargo run -p xtask -- docs|scan-secrets|scan-no-mock`).
-The only Python left is the upstream oracle harness; see `tools/README.md`.
+No Python or shell file is tracked; the oracle runs the pinned upstream Python
+tree through `xtask`; see `tools/README.md`.
 
 ## State
 
@@ -64,8 +65,8 @@ The only Python left is the upstream oracle harness; see `tools/README.md`.
 ```bash
 git -C ~/.hermes/hermes-agent archive a6d60eda2aa6d0bf59189a79647ca8e35600a141 \
   | tar -x -C .upstream-pin/a6d60ed
-python3 tools/inventory.py .upstream-pin/a6d60ed --out tools/inventory.json
-python3 tools/conversion_ledger.py
+cargo run -q -p xtask -- inventory .upstream-pin/a6d60ed --out tools/inventory.json
+cargo run -q -p xtask -- ledger
 cargo build --workspace
 cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings

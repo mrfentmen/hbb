@@ -1,11 +1,16 @@
-//! Repo gates. Rust replacements for the former Python/shell gate scripts.
+//! Repo tooling. Rust replacements for the former Python/shell scripts:
+//! gates, inventory/ledger regeneration, and the upstream oracle harness.
+
+mod inventory;
+mod ledger;
+mod oracle;
 
 use regex::Regex;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-fn root() -> PathBuf {
+pub(crate) fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .and_then(Path::parent)
@@ -27,8 +32,15 @@ fn main() {
         Some("docs") => docs(),
         Some("scan-secrets") => scan_secrets(),
         Some("scan-no-mock") => scan_no_mock(),
+        Some("inventory") => inventory::run(&args[1..]),
+        Some("ledger") => ledger::run(&args[1..]),
+        Some("oracle") => oracle::run(&args[1..]),
+        Some("redact") => oracle::redact(),
+        Some("oracle-scan") => oracle::scan(),
         _ => {
-            eprintln!("usage: xtask <docs|scan-secrets|scan-no-mock>");
+            eprintln!(
+                "usage: xtask <docs|scan-secrets|scan-no-mock|inventory|ledger|oracle|redact|oracle-scan>"
+            );
             2
         }
     };
