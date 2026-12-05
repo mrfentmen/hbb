@@ -4,11 +4,13 @@
 //! (terminal/read/write/edit/search/todo) and registers them here once
 //! they exist. This crate defines the trait only; it never stubs them.
 
+pub mod mcp;
 pub mod registry;
 pub mod schema;
 
+pub use mcp::{McpClient, McpTool, McpToolEntry, McpTransport, ServerConfig};
 pub use registry::Registry;
-pub use schema::{ParameterSchema, ToolSchema};
+pub use schema::{ParamType, ParameterSchema, ToolSchema};
 
 /// One model-requested tool invocation.
 #[derive(Debug, Clone, PartialEq)]
