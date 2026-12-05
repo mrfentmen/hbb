@@ -1,11 +1,13 @@
 [package]
 name = "hermes-utils"
-description = "1:1 Rust port of utils.py (Nous Research Hermes Agent)"
+description = "Rust port of Hermes file, YAML, JSON, URL, and environment utilities"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [dependencies]
+blake2 = "0.10"
+glob = "0.3"
 libc = { version = "0.2", default-features = false }
 log.workspace = true
 serde.workspace = true

@@ -9,14 +9,14 @@ not a runtime dependency.
 ## Status
 
 Option B pivot. The parity base is imported at `09c3003`; the old `hb-*` client
-scaffold is removed. The Rust workspace builds and its 2,398 tests pass. There
+scaffold is removed. The Rust workspace builds and its 2,600+ tests pass. There
 is no `hbb` binary yet: the CLI slice is Rowan's M1 package.
 
 - Parity target: Hermes Agent **v0.23.6** (2026.9.24), commit
   `a6d60eda2aa6d0bf59189a79647ca8e35600a141`.
 - Base: [`1deat0r/hermes-agent-rust`](https://github.com/1deat0r/hermes-agent-rust),
   MIT, commit `09c3003d752259d860d6c975c53c11e7b8f71021`.
-- Ledger: **66 of 18,093 rows done** (0.36% strict; 1.03% of production
+- Ledger: **67 of 18,093 rows done** (0.37% strict; 1.05% of production
   modules) after retargeting from `5d59366` to `a6d60ed`. A done row means a
   reviewed port with oracle evidence, not a compiling crate.
 - Target binary: `hbb`; a `hermes` compatibility alias is added after the
