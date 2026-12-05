@@ -7,6 +7,12 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — 2026-12-05 harness gap-analysis survey
+
+- Added `research/harness-gap-analysis.md`: 28-capability survey of Claude
+  Code, Codex CLI, OpenCode, Cursor, Aider, and others against Hermes.
+  Survey only; implementation is deferred to the end of the backlog.
+
 ### Added — 2026-12-05 Codex, Hermes, OpenCode, and Vibe expanded again
 
 - Added 50 independent tasks to each of Codex (151–200, C15–C19), Hermes
