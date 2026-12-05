@@ -43,6 +43,6 @@
   "provenance": {
     "registry": "tools/registry.py dispatch (direct, no agent turn)",
     "sandbox": "fresh temp dir per run",
-    "script": "verification/oracle/capture_tool.py"
+    "script": "cargo run -q -p xtask -- oracle capture"
   }
 }

@@ -10,20 +10,16 @@ use std::time::Duration;
 use hermes_tools::mcp_client::{register_mcp_tools, McpClient, McpTransport, ServerConfig};
 use hermes_tools::registry::{ToolRegistry, ToolResult};
 
-fn fixture(name: &str) -> String {
-    format!(
-        "{}/fixtures/{}",
-        env!("CARGO_MANIFEST_DIR").to_owned() + "/tests",
-        name
-    )
+fn fixture_bin() -> String {
+    env!("CARGO_BIN_EXE_mcp_fixture").to_string()
 }
 
 fn stdio_client() -> McpClient {
     McpClient::new(ServerConfig::new(
         "fixture-stdio",
         McpTransport::Stdio {
-            command: "python3".to_string(),
-            args: vec![fixture("mcp_stdio_fixture.py")],
+            command: fixture_bin(),
+            args: vec!["stdio".to_string()],
         },
     ))
 }
@@ -56,8 +52,8 @@ fn registry_registers_and_dispatches() {
 }
 
 fn spawn_http_fixture(port: u16) -> Child {
-    Command::new("python3")
-        .arg(fixture("mcp_http_fixture.py"))
+    Command::new(fixture_bin())
+        .arg("http")
         .arg(port.to_string())
         .spawn()
         .expect("spawn http fixture")

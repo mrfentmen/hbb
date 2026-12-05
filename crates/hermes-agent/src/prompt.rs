@@ -14,8 +14,10 @@
 //! 8. current input, then budget/truncation metadata (LA7/LA8)
 //!
 //! [`build_system_prompt`] covers slots 1–5, the system prompt proper.
-//! Slots 6–8 are context assembly and land with LA7/LA8; they are named in
-//! [`SLOT_ORDER`] so the full frozen order exists in exactly one place.
+//! Slots 6–8 are context assembly: LA7 landed them in
+//! [`crate::context`]; LA8 adds budget/truncation there. They are named
+//! in [`SLOT_ORDER`] so the full frozen order exists in exactly one
+//! place.
 //!
 //! Discovery scope and precedence (delegated to this lane by contracts.md,
 //! "Discovery scope and precedence are Lapis's"):
@@ -760,6 +762,140 @@ mod tests {
             "You are the test identity.\n\nSoul text.\n\nMemory text.\n\nRoot rules."
         ));
         assert!(!out.text.contains("\n\n\n"));
+    }
+
+    #[test]
+    fn soul_file_is_capped_by_the_file_limit() {
+        // Task 56: an oversized SOUL.md is cut by file_char_limit and
+        // the slot record says so (slot 2's own cap path).
+        let td = tempfile::TempDir::new().unwrap();
+        let home = td.path().join("home");
+        write(&home.join("SOUL.md"), &"s".repeat(50));
+        let mut inp = input(&home, td.path());
+        inp.file_char_limit = 10;
+        let out = build_system_prompt(&inp);
+        let soul = &out.slots[1];
+        assert_eq!(soul.kind, PromptSlotKind::Soul);
+        assert!(soul.truncated);
+        assert_eq!(soul.original_chars, 50);
+        assert_eq!(soul.included_chars, 10);
+    }
+
+    #[test]
+    fn user_file_is_capped_by_the_user_limit_not_the_memory_limit() {
+        // Tasks 55/56: slot 4 has its own cap (user_char_limit); a
+        // generous memory limit must not rescue an oversized USER.md.
+        let td = tempfile::TempDir::new().unwrap();
+        let home = td.path().join("home");
+        write(&home.join("memories").join("USER.md"), &"u".repeat(50));
+        write(&home.join("memories").join("MEMORY.md"), &"m".repeat(50));
+        let mut inp = input(&home, td.path());
+        inp.user_char_limit = 7;
+        inp.memory_char_limit = 1_000;
+        let out = build_system_prompt(&inp);
+        let user = &out.slots[3];
+        assert_eq!(user.kind, PromptSlotKind::User);
+        assert!(user.truncated);
+        assert_eq!(user.included_chars, 7);
+        let memory = &out.slots[2];
+        assert!(!memory.truncated);
+        assert_eq!(memory.included_chars, 50);
+    }
+
+    #[test]
+    fn nested_agents_three_levels_emit_outermost_first() {
+        // Task 56: three directory levels contribute, mixed file
+        // kinds, emitted outermost first so the nearest rules land
+        // last in the prompt.
+        let td = tempfile::TempDir::new().unwrap();
+        let root = td.path().join("root");
+        let mid = root.join("mid");
+        let leaf = mid.join("leaf");
+        write(&root.join("AGENTS.md"), "Level root.");
+        write(&mid.join(".hermes.md"), "Level mid.");
+        write(&leaf.join("AGENTS.md"), "Level leaf.");
+        fs::create_dir_all(root.join(".git")).unwrap();
+        let out = build_system_prompt(&input(td.path(), &leaf));
+        let sources: Vec<PathBuf> = out
+            .slots
+            .iter()
+            .filter(|s| s.kind == PromptSlotKind::ProjectRules)
+            .filter_map(|s| s.source.clone())
+            .collect();
+        assert_eq!(
+            sources,
+            [
+                root.join("AGENTS.md"),
+                mid.join(".hermes.md"),
+                leaf.join("AGENTS.md"),
+            ]
+        );
+        assert!(out
+            .text
+            .ends_with("Level root.\n\nLevel mid.\n\nLevel leaf."));
+    }
+
+    #[test]
+    fn discovery_without_a_git_boundary_keeps_walking_up() {
+        // Task 56: with no .git anywhere, discovery does not stop at
+        // the first ancestor; every ancestor directory contributes.
+        // (Ancestors above the temp tree contribute nothing in this
+        // environment, so the assertion filters to the temp tree.)
+        let td = tempfile::TempDir::new().unwrap();
+        let a = td.path().join("a");
+        let b = a.join("b");
+        let c = b.join("c");
+        write(&a.join("AGENTS.md"), "Outer.");
+        write(&b.join("AGENTS.md"), "Inner.");
+        fs::create_dir_all(&c).unwrap();
+        let files: Vec<PathBuf> = discover_project_files(&c)
+            .into_iter()
+            .filter(|f| f.starts_with(td.path()))
+            .collect();
+        assert_eq!(files, [a.join("AGENTS.md"), b.join("AGENTS.md")]);
+    }
+
+    #[test]
+    fn debug_output_never_contains_filtered_secrets() {
+        // Task 57: redaction holds not only in the prompt text but in
+        // the Debug rendering of the built prompt and its slot
+        // records — the surfaces a log line would print.
+        let td = tempfile::TempDir::new().unwrap();
+        let home = td.path().join("home");
+        let proj = td.path().join("proj");
+        write(
+            &home.join("SOUL.md"),
+            "Soul line.\nservice_password = soulsecretvalue1\n",
+        );
+        write(
+            &home.join("memories").join("MEMORY.md"),
+            "Memory line.\nOPENAI_API_KEY=sk-memorysecret00000\n",
+        );
+        write(
+            &home.join("memories").join("USER.md"),
+            "User line.\nuser_password = usersecretvalue2\n",
+        );
+        write(
+            &proj.join("AGENTS.md"),
+            "Rules line.\nOPENAI_API_KEY=sk-agentssecret00000\n",
+        );
+        fs::create_dir_all(proj.join(".git")).unwrap();
+        let out = build_system_prompt(&input(&home, &proj));
+        for surface in [
+            out.text.clone(),
+            format!("{:?}", out),
+            format!("{:?}", out.slots),
+        ] {
+            assert!(!surface.contains("soulsecretvalue1"), "{surface}");
+            assert!(!surface.contains("sk-memorysecret00000"), "{surface}");
+            assert!(!surface.contains("usersecretvalue2"), "{surface}");
+            assert!(!surface.contains("sk-agentssecret00000"), "{surface}");
+        }
+        // The benign lines survive on every surface.
+        assert!(out.text.contains("Soul line."));
+        assert!(out.text.contains("Memory line."));
+        assert!(out.text.contains("User line."));
+        assert!(out.text.contains("Rules line."));
     }
 
     #[test]

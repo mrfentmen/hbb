@@ -8,15 +8,15 @@ Captured: 2026-12-05, macOS arm64, scratch venv python 3.14.8
 Pipeline (one command, from repo root):
 
 ```bash
-PYTHONDONTWRITEBYTECODE=1 <venv>/bin/python verification/oracle/run_oracle.py all
-PYTHONDONTWRITEBYTECODE=1 <venv>/bin/python verification/oracle/redact.py
-bash verification/oracle/scan_fixtures.sh
+HBB_ORACLE_PYTHON=<venv>/bin/python cargo run -q -p xtask -- oracle all
+cargo run -q -p xtask -- redact
+cargo run -q -p xtask -- oracle-scan
 ```
 
-`run_oracle.py` writes raw captures to `verification/oracle/results/`;
-`redact.py` writes redacted copies here. Raw captures hold temp-dir paths;
+`xtask oracle` writes raw captures to `verification/oracle/results/`;
+`xtask redact` writes redacted copies here. Raw captures hold temp-dir paths;
 the dummy credential lives in env only and never reaches any file. Fixtures hold `<TMPDIR>`, `/Users/<USER>`, `<REDACTED_*>`
-instead. `scan_fixtures.sh` fails on any leak.
+instead. `xtask oracle-scan` fails on any leak.
 
 | Fixture | Source | Fixed inputs |
 |---|---|---|

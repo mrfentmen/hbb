@@ -13,7 +13,7 @@
     ],
     "interception": "unittest.mock.patch on create(); no HTTP",
     "model": "gpt-4o-mini",
-    "script": "verification/oracle/capture_provider.py",
+    "script": "cargo run -q -p xtask -- oracle capture",
     "transport": "agent/transports/chat_completions.py:499 build_kwargs"
   },
   "request": {

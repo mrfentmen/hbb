@@ -8,7 +8,7 @@ PYTHONDONTWRITEBYTECODE=1 <venv>/bin/python -m pytest -p no:cacheprovider -q <fi
 ```
 
 Combined log: `verification/oracle/results/m1-pytest.log`
-(`run_oracle.py tests`: 525 passed, 6 skipped, 0 failed).
+(`cargo run -q -p xtask -- oracle tests`: 525 passed, 6 skipped, 0 failed).
 
 | Area | File (under pin `tests/`) | Result |
 |---|---|---|
