@@ -2,6 +2,11 @@
 //!
 //! Binary files are never rendered; they return [`ReadError::Binary`] with a
 //! safe summary. Reads beyond the byte cap set [`ReadResult::truncated`].
+//!
+//! Line endings: [`str::lines`] semantics apply — `\n` and `\r\n` both
+//! terminate a line and neither terminator is included in the text. A file
+//! without a trailing newline yields the same lines as one with it; only
+//! `total_bytes` differs.
 
 use std::fmt;
 use std::path::PathBuf;
@@ -476,6 +481,48 @@ mod tests {
             read(&sb, &ReadRequest::whole(PathBuf::from("sub"))),
             Err(ReadError::IsDirectory(_))
         ));
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn crlf_lines_split_cleanly() {
+        let (dir, sb) = sandbox();
+        write_fixture(&dir, "win.txt", b"one\r\ntwo\r\n");
+        let res = read(&sb, &ReadRequest::whole(PathBuf::from("win.txt"))).unwrap();
+        assert_eq!(res.total_lines, 2);
+        assert_eq!(res.lines[0].text, "one");
+        assert_eq!(res.lines[1].text, "two");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn read_at_eof_is_past_eof() {
+        let (dir, sb) = sandbox();
+        write_fixture(&dir, "a.txt", b"one\ntwo\n");
+        // Line 3 is one past the end: rejected, not an empty page.
+        let req = ReadRequest {
+            path: PathBuf::from("a.txt"),
+            start_line: 3,
+            limit: None,
+            end_line: None,
+            max_bytes: DEFAULT_MAX_BYTES,
+        };
+        assert!(matches!(read(&sb, &req), Err(ReadError::Range { .. })));
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn start_after_end_rejected() {
+        let (dir, sb) = sandbox();
+        write_fixture(&dir, "a.txt", b"one\ntwo\nthree\n");
+        let req = ReadRequest {
+            path: PathBuf::from("a.txt"),
+            start_line: 5,
+            limit: None,
+            end_line: Some(9),
+            max_bytes: DEFAULT_MAX_BYTES,
+        };
+        assert!(matches!(read(&sb, &req), Err(ReadError::Range { .. })));
         fs::remove_dir_all(&dir).ok();
     }
 
