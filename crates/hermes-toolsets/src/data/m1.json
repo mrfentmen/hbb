@@ -1,0 +1,5 @@
+{
+  "name": "m1",
+  "description": "M1 core toolset: terminal, file read/write/edit, search, todo. CLI slice only; MCP, web, browser, and delegation land later.",
+  "tools": ["terminal", "read", "write", "edit", "search", "todo"]
+}
