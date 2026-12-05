@@ -13,6 +13,7 @@ pub mod auxiliary_client;
 pub mod billing_links;
 pub mod bounded_response;
 pub mod config;
+pub mod context;
 pub mod credential_pool;
 pub mod credential_store;
 pub mod errors;

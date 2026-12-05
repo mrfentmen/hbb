@@ -14,8 +14,10 @@
 //! 8. current input, then budget/truncation metadata (LA7/LA8)
 //!
 //! [`build_system_prompt`] covers slots 1–5, the system prompt proper.
-//! Slots 6–8 are context assembly and land with LA7/LA8; they are named in
-//! [`SLOT_ORDER`] so the full frozen order exists in exactly one place.
+//! Slots 6–8 are context assembly: LA7 landed them in
+//! [`crate::context`]; LA8 adds budget/truncation there. They are named
+//! in [`SLOT_ORDER`] so the full frozen order exists in exactly one
+//! place.
 //!
 //! Discovery scope and precedence (delegated to this lane by contracts.md,
 //! "Discovery scope and precedence are Lapis's"):
