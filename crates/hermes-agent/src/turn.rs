@@ -91,6 +91,15 @@ pub struct TurnState {
     pub messages: Vec<ChatMessage>,
     pub budget: TurnBudget,
     pub outcome: TurnOutcome,
+    phase: TurnPhase,
+}
+
+/// Invalid request to move a turn between phases.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+#[error("invalid turn phase transition from {from:?} to {to:?}")]
+pub struct TurnTransitionError {
+    pub from: TurnPhase,
+    pub to: TurnPhase,
 }
 
 impl TurnState {
@@ -102,7 +111,32 @@ impl TurnState {
             messages: Vec::new(),
             budget,
             outcome: TurnOutcome::Running,
+            phase: TurnPhase::Queued,
         }
+    }
+
+    /// Return the current lifecycle phase.
+    pub fn phase(&self) -> TurnPhase {
+        self.phase
+    }
+
+    /// Advance the turn to a valid next phase.
+    pub fn transition_to(&mut self, next: TurnPhase) -> Result<(), TurnTransitionError> {
+        let from = self.phase;
+        let valid = (next == TurnPhase::Done && from != TurnPhase::Done)
+            || matches!(
+                (from, next),
+                (TurnPhase::Queued, TurnPhase::Prompting)
+                    | (TurnPhase::Prompting, TurnPhase::Streaming)
+                    | (TurnPhase::Streaming, TurnPhase::Tools)
+                    | (TurnPhase::Tools, TurnPhase::Prompting)
+            );
+
+        if !valid {
+            return Err(TurnTransitionError { from, to: next });
+        }
+        self.phase = next;
+        Ok(())
     }
 
     /// Build provider messages from the real prompt contract and this turn's input.
@@ -146,6 +180,39 @@ mod tests {
         assert_eq!(input.prompt, "Describe these files.");
         assert_eq!(input.attachments, attachments);
         assert_eq!(input.budget, budget);
+    }
+
+    #[test]
+    fn turn_phase_transitions_reject_invalid_moves() {
+        let mut turn = TurnState::new("hello", test_budget());
+
+        let error = turn.transition_to(TurnPhase::Streaming).unwrap_err();
+        assert_eq!(error.from, TurnPhase::Queued);
+        assert_eq!(error.to, TurnPhase::Streaming);
+        assert_eq!(turn.phase(), TurnPhase::Queued);
+
+        for phase in [
+            TurnPhase::Prompting,
+            TurnPhase::Streaming,
+            TurnPhase::Tools,
+            TurnPhase::Prompting,
+            TurnPhase::Streaming,
+            TurnPhase::Done,
+        ] {
+            turn.transition_to(phase).unwrap();
+        }
+
+        assert!(turn.transition_to(TurnPhase::Prompting).is_err());
+        assert_eq!(turn.phase(), TurnPhase::Done);
+    }
+
+    fn test_budget() -> TurnBudget {
+        TurnBudget {
+            max_turns: 1,
+            max_tool_calls: 0,
+            max_tokens: None,
+            timeout_ms: None,
+        }
     }
 
     #[test]
