@@ -23,3 +23,21 @@ Guards (OpenCode-1): path traversal, symlink escape, device files, and
 secret files are denied unless an explicit approval path allows them.
 Secrets never appear in errors, logs, or fixtures. MCP entries always
 prompt because execution happens on the remote server.
+
+## M1 toolset vs parity target
+
+M1 (SPEC §13) is 6 local tools: `terminal`, `read`, `write`, `edit`,
+`search`, `todo`. All run locally with caps and sanitized output; only
+read-only tools auto-approve, everything else prompts. No network tools.
+
+The parity target is the full upstream set in
+`crates/hermes-toolsets/src/data.rs` `DISTRIBUTIONS`: `default`,
+`image_gen`, `research`, `science`, `development`, `safe`, `balanced`,
+`minimal`, `terminal_only`, `terminal_web`, `creative`, `reasoning`,
+`browser_use`, `browser_only`, `browser_tasks`, `terminal_tasks`,
+`mixed_tasks`. Those distributions span the `web`, `vision`, `image_gen`,
+`terminal`, `file`, and `browser` toolsets (plus `tts`, `skills`, `todo`,
+`memory`, `session_search`, `cronjob`, `homeassistant`, `kanban`,
+`code_execution`, `delegation`, `connections`, `computer_use`, and the
+`hermes-*` bundles) — network, browser, vision, and messaging surfaces
+that stay hidden or `NeedsApproval` until their backends land.

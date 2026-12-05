@@ -308,4 +308,36 @@ mod tests {
             ToolError::Denied(_)
         ));
     }
+
+    #[test]
+    fn adapter_delegates_to_real_handler_verbatim() {
+        let runs = Arc::new(AtomicUsize::new(0));
+        let counting = Arc::new(Counting {
+            runs: Arc::clone(&runs),
+            seen: std::sync::Mutex::new(Vec::new()),
+            multimodal: false,
+        });
+        let adapter = HandlerAdapter::new(
+            "probe",
+            "probe handler",
+            serde_json::json!({"type": "object"}),
+            Capability::Read,
+            Arc::clone(&counting) as Arc<dyn ToolHandler>,
+        );
+        let args1 = serde_json::json!({"path": "a.txt", "n": 1});
+        let out1 = adapter
+            .execute(&ToolCall::new("probe", args1.clone()))
+            .expect("adapter executes");
+        assert_eq!(runs.load(AtomicOrdering::SeqCst), 1);
+        assert_eq!(counting.seen.lock().expect("lock").len(), 1);
+        assert_eq!(counting.seen.lock().expect("lock")[0], args1);
+        assert_eq!(out1.text, args1.to_string());
+        let args2 = serde_json::json!({"path": "b.txt", "nested": {"x": [1, 2]}});
+        let out2 = adapter
+            .execute(&ToolCall::new("probe", args2.clone()))
+            .expect("adapter executes");
+        assert_eq!(runs.load(AtomicOrdering::SeqCst), 2);
+        assert_eq!(counting.seen.lock().expect("lock")[1], args2);
+        assert_eq!(out2.text, args2.to_string());
+    }
 }
