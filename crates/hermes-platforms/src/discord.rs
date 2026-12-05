@@ -137,41 +137,57 @@ struct DiscordMessage {
     id: String,
     #[serde(default)]
     channel_id: Option<String>,
+    // The four fields below are consumed by `to_inbound`, whose production
+    // caller is the gateway receive path (blocked on the ws dependency).
+    #[allow(dead_code)]
     #[serde(default)]
     author: Option<DiscordUser>,
+    #[allow(dead_code)]
     #[serde(default)]
     content: Option<String>,
+    #[allow(dead_code)]
     #[serde(default)]
     attachments: Vec<DiscordAttachment>,
+    #[allow(dead_code)]
     #[serde(default)]
     message_reference: Option<DiscordMessageReference>,
 }
 
 #[derive(Deserialize)]
 struct DiscordUser {
+    #[allow(dead_code)] // consumed by to_inbound (gateway receive path)
     id: String,
 }
 
 #[derive(Deserialize)]
 struct DiscordAttachment {
+    #[allow(dead_code)] // consumed by to_inbound (gateway receive path)
     id: String,
+    #[allow(dead_code)]
     #[serde(default)]
     filename: Option<String>,
+    #[allow(dead_code)]
     #[serde(default)]
     content_type: Option<String>,
     /// Direct download URL for the attachment.
+    #[allow(dead_code)] // consumed by to_inbound (gateway receive path)
     url: String,
 }
 
 #[derive(Deserialize)]
 struct DiscordMessageReference {
+    #[allow(dead_code)] // consumed by to_inbound (gateway receive path)
     #[serde(default)]
     message_id: Option<String>,
+    #[allow(dead_code)] // consumed by to_inbound (gateway receive path)
     #[serde(default)]
     channel_id: Option<String>,
 }
 
 impl DiscordMessage {
+    // Production caller is the gateway receive path (blocked on the ws
+    // dependency); exercised by tests today.
+    #[allow(dead_code)]
     fn to_inbound(&self, chat: &str) -> InboundMessage {
         InboundMessage {
             platform: NAME.into(),
@@ -203,6 +219,9 @@ impl DiscordMessage {
     }
 }
 
+// Production caller is the gateway receive path (blocked on the ws
+// dependency); exercised by tests today.
+#[allow(dead_code)]
 fn kind_of_content_type(ct: Option<&str>) -> crate::adapter::MediaKind {
     match ct.unwrap_or_default() {
         ct if ct.starts_with("image/") => crate::adapter::MediaKind::Image,
