@@ -1,4 +1,4 @@
-# Task index — 1770 active tasks
+# Task index — 1820 active tasks
 
 Six active lanes. One owner per lane, one branch per package.
 
@@ -11,13 +11,13 @@ Six active lanes. One owner per lane, one branch per package.
 | Vibe-2 | [`vibe-2.md`](vibe-2.md) | 300 | loop, turn, events, approval, dispatch |
 | OpenCode-1 | [`opencode-1.md`](opencode-1.md) | 400 | terminal, read, write, edit, search, todo, guards |
 | OpenCode-2 | [`opencode-2.md`](opencode-2.md) | 350 | registry, schemas, toolsets, MCP, later tools |
-| Hermes | [`hermes.md`](hermes.md) | 300 | oracle, verification, gateway, cron, ACP |
+| Hermes | [`hermes.md`](hermes.md) | 350 | oracle, verification, gateway, cron, ACP |
 | Vibe-1 | [`vibe.md`](vibe.md) | 350 | batch, platforms |
 
 Active total: **1770 concrete tasks**. OpenCode-2 and Vibe-1 carry 350
 each; OpenCode-1 carries 400, including blocks 351–400. Vibe-2 carries 300, including W0–W29
 (loop/turn/event/approval/dispatch, taken over from Codex).
-Hermes carries 300, including H25–H29. Buffy carries 70, including B10.
+Hermes carries 350, including H30–H34. Buffy carries 70, including B10.
 
 Inactive/cut, preserved for history and excluded from the active 100% target:
 Lyra 30, Rowan 30, Lapis 60, Codex 300 — **420 tasks**. Those lane files are

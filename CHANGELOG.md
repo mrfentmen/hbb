@@ -7,6 +7,13 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — 2026-12-05 Hermes fifth block (301–350)
+
+- Added 50 verification-only tasks to Hermes (H30 redaction audit wave
+  two, H31 compatibility notes wave two, H32 oracle harness hardening, H33
+  failure-mode matrices, H34 rollup); no production Rust. Active backlog:
+  1820 tasks.
+
 ### Added — 2026-12-05 OpenCode-1 fifth block (351–400)
 
 - Added 50 tasks to OpenCode-1 (O1Z terminal capabilities, O1AA read-ahead

@@ -1,4 +1,4 @@
-# Hermes — 300 tasks
+# Hermes — 350 tasks
 
 Owner: Hermes. Branch prefix: `agent/hermes/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -412,5 +412,70 @@ surface has a real-client or real-job test.
 - [ ] 296. Add a no-mock audit for verification-owned paths.
 - [ ] 297. Add a secret scan for all verification fixtures.
 - [ ] 298. Add a changelog entry for the verification work.
-- [ ] 299. Add a static review matrix for all 300 tasks.
+- [ ] 299. Add a static review matrix for all 350 tasks.
 - [ ] 300. Add a package acceptance matrix for verification.
+
+## H30 — Redaction audit wave two (301–310)
+
+- [ ] 301. Re-audit gateway fixtures for credential leakage.
+- [ ] 302. Re-audit cron fixtures for credential leakage.
+- [ ] 303. Re-audit ACP fixtures for credential leakage.
+- [ ] 304. Audit probe scripts for hardcoded secrets.
+- [ ] 305. Snapshot the second redaction matrix.
+- [ ] 306. Mark any leaking fixture blocked until re-redacted.
+- [ ] 307. Add a no-mock audit for redaction tooling.
+- [ ] 308. Add a secret scan for all re-audited fixtures.
+- [ ] 309. Record audit machine, date, and pin.
+- [ ] 310. Publish the second redaction rollup.
+
+## H31 — Compatibility notes wave two (311–320)
+
+- [ ] 311. Record client-visible changes since the first notes.
+- [ ] 312. Record adapter-visible changes with examples.
+- [ ] 313. Document deprecations with migration paths.
+- [ ] 314. Snapshot the compatibility table with dates.
+- [ ] 315. Mark unverified claims blocked, not passed.
+- [ ] 316. Verify notes match the frozen contracts.
+- [ ] 317. Add a no-mock audit for notes tooling.
+- [ ] 318. Add a secret scan for notes fixtures.
+- [ ] 319. Publish the second compatibility rollup.
+- [ ] 320. Add a changelog entry for the notes work.
+
+## H32 — Oracle harness hardening (321–330)
+
+- [ ] 321. Pin the oracle venv python version with a check.
+- [ ] 322. Test preflight failure on a missing pin tree.
+- [ ] 323. Test preflight failure on a wrong python version.
+- [ ] 324. Snapshot preflight outputs with fixtures.
+- [ ] 325. Document the oracle setup procedure.
+- [ ] 326. Mark unrunnable setups blocked, not passed.
+- [ ] 327. Add a no-mock audit for harness scripts.
+- [ ] 328. Add a secret scan for harness fixtures.
+- [ ] 329. Record harness machine, date, and pin.
+- [ ] 330. Publish the harness hardening rollup.
+
+## H33 — Failure-mode matrices (331–340)
+
+- [ ] 331. Record gateway failure modes with fixtures.
+- [ ] 332. Record cron failure modes with fixtures.
+- [ ] 333. Record ACP failure modes with fixtures.
+- [ ] 334. Record oracle failure modes with fixtures.
+- [ ] 335. Snapshot the cross-surface failure matrix.
+- [ ] 336. Mark untestable modes blocked, not passed.
+- [ ] 337. Add a no-mock audit for matrix tooling.
+- [ ] 338. Add a secret scan for matrix fixtures.
+- [ ] 339. Record matrix machine, date, and pin.
+- [ ] 340. Publish the failure-mode rollup.
+
+## H34 — Fourth verification rollup (341–350)
+
+- [ ] 341. Add an H30–H33 evidence rollup.
+- [ ] 342. Reconcile the H0–H29 rollups with H30–H33.
+- [ ] 343. List every deferred executable check with its owner.
+- [ ] 344. Verify the oracle reproduces from a clean clone.
+- [ ] 345. Add a fixture-inventory audit for the new surfaces.
+- [ ] 346. Add a no-mock audit for verification-owned paths.
+- [ ] 347. Add a secret scan for all verification fixtures.
+- [ ] 348. Add a changelog entry for the verification work.
+- [ ] 349. Add a static review matrix for all 350 tasks.
+- [ ] 350. Add a package acceptance matrix for verification.

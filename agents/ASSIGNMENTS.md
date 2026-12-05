@@ -1,7 +1,7 @@
 # Agent assignments — Option B
 
 Status: authoritative for path ownership. Granular work orders live in
-[`TASK-INDEX.md`](TASK-INDEX.md): 1770 active tasks — Buffy 70, Hermes 300,
+[`TASK-INDEX.md`](TASK-INDEX.md): 1820 active tasks — Buffy 70, Hermes 350,
 Vibe-2 300, OpenCode-1 400, and 350 each for OpenCode-2 and Vibe-1. The expanded
 lanes are independent: no task waits on another active lane's unmerged branch.
 Lyra, Rowan, Lapis, and Codex are cut; their 420 tasks are archived and excluded
@@ -158,7 +158,7 @@ Acceptance: registry, toolset, and MCP tests pass; no fake server or hidden tool
 ### Hermes — oracle and verification
 
 Branch: `agent/hermes/h1-oracle`
-Tasks: `hermes.md` 1–300 (H0–H29).
+Tasks: `hermes.md` 1–350 (H0–H34).
 
 - Extract upstream tests and fixtures for the week-one modules.
 - Run the Python oracle and record exact commands and versions.
