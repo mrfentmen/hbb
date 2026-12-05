@@ -67,7 +67,7 @@ No production code in the M1 lanes.
 - [ ] 37. Exercise auth, rate-limit, timeout, and cancel error mapping.
 - [ ] 38. Publish `verification/week-one.md` with pass/blocked/fail.
 - [ ] 39. Mark missing credentials as blocked, never passed.
-- [ ] 40. Add a rerun checklist for the live evidence.
+- [x] 40. Add a rerun checklist for the live evidence.
 
 ## H4 — Gateway contract (41–50)
 
