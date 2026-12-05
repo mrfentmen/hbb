@@ -2,12 +2,14 @@
 
 Before any work:
 
-1. Read [`RULES.md`](RULES.md).
-2. Read [`agents/README.md`](agents/README.md).
-3. Read [`agents/ASSIGNMENTS.md`](agents/ASSIGNMENTS.md).
-4. Read [`agents/TASK-INDEX.md`](agents/TASK-INDEX.md).
-5. Read your lane's 30-task file in `agents/`.
-6. Create your own branch from `origin/main`. Never commit to `main`.
+1. Load and use the `ponytail` and `caveman` skills. See
+   [`RULES.md`](RULES.md) § 0. Do this before reading or changing code.
+2. Read [`RULES.md`](RULES.md).
+3. Read [`agents/README.md`](agents/README.md).
+4. Read [`agents/ASSIGNMENTS.md`](agents/ASSIGNMENTS.md).
+5. Read [`agents/TASK-INDEX.md`](agents/TASK-INDEX.md).
+6. Read your lane's task file in `agents/`.
+7. Create your own branch from `origin/main`. Never commit to `main`.
 
 This repository is a full Rust reimplementation of Hermes Agent. The Python
 agent is a test oracle, not a runtime dependency. CLI first; TUI and gateway
