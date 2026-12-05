@@ -107,12 +107,12 @@ Acceptance: no unbounded read; no secret in prompt output.
 
 Branch: `agent/lapis/la7-context`
 
-- [ ] 43. Inject real tool schemas from the registry.
-- [ ] 44. Inject toolset descriptions from the real distribution.
-- [ ] 45. Add skills/memory injection only when the oracle includes it.
-- [ ] 46. Assemble conversation history with correct roles.
-- [ ] 47. Preserve tool-call/tool-result pairing.
-- [ ] 48. Build a deterministic system-prompt snapshot for tests.
+- [x] 43. Inject real tool schemas from the registry.
+- [x] 44. Inject toolset descriptions from the real distribution.
+- [x] 45. Add skills/memory injection only when the oracle includes it.
+- [x] 46. Assemble conversation history with correct roles.
+- [x] 47. Preserve tool-call/tool-result pairing.
+- [x] 48. Build a deterministic system-prompt snapshot for tests.
 
 Acceptance: the loop receives a complete, ordered context; no orphan tool result.
 
