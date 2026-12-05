@@ -1,12 +1,9 @@
 # Agent coordination
 
-Three original agents plus the new parallel lanes build `hbb`. Read
-[`RULES.md`](../RULES.md), then this file, then
-[`ASSIGNMENTS.md`](ASSIGNMENTS.md).
+Ten parallel lanes build `hbb`. Read [`RULES.md`](../RULES.md), then
+[`ASSIGNMENTS.md`](ASSIGNMENTS.md), then [`TASK-INDEX.md`](TASK-INDEX.md).
 
-The old `buffy.md`, `lyra.md`, and `rowan.md` work orders are from the
-client-only plan. They are historical. Use `ASSIGNMENTS.md` and `TODO.md` for
-new work.
+Each lane has a 30-task work order. The old client-only files were replaced.
 
 ## Lanes
 
@@ -18,9 +15,17 @@ new work.
 | Muse-A | Providers | `crates/hermes-providers` |
 | Muse-B | Prompt and context | `crates/hermes-agent/src/prompt*`, `context*`, `compression*` |
 | Codex | Agent loop, events, approvals | `crates/hermes-agent/src/loop*`, `turn*`, `event*`, `approval*`, `dispatch*` |
-| OpenCode | Tools and toolsets | `crates/hermes-tools`, `hermes-toolsets` |
+| OpenCode-1 | Local tools | `hermes-tools` terminal/read/write/edit/search/todo/guard |
+| OpenCode-2 | Registry, toolsets, MCP | `hermes-tools` lib/registry/schema/mcp; `hermes-toolsets` |
 | Hermes | Oracle, verification, later gateway/cron/ACP | `verification/**`, `crates/hermes-gateway`, `hermes-cron`, `hermes-acp` |
 | Vibe | Batch, later messaging | `crates/hermes-batch`, `hermes-platforms` |
+
+Task files:
+
+- [`buffy.md`](buffy.md), [`lyra.md`](lyra.md), [`rowan.md`](rowan.md)
+- [`muse-a.md`](muse-a.md), [`muse-b.md`](muse-b.md), [`codex.md`](codex.md)
+- [`opencode-1.md`](opencode-1.md), [`opencode-2.md`](opencode-2.md)
+- [`hermes.md`](hermes.md), [`vibe.md`](vibe.md)
 
 One file, one owner. Never edit another lane's paths. If an interface must
 change, comment on the PR; Buffy merges the contract first.
@@ -62,12 +67,12 @@ change, comment on the PR; Buffy merges the contract first.
 
 ## Integration order
 
-1. Buffy B1–B4: base import, retarget, CI, contracts.
-2. Lyra L1–L6 and Rowan R1–R3 after contracts.
-3. Muse-A M1–M4 and Muse-B U1–U4 after config contracts.
-4. Codex C1–C4 after provider and prompt interfaces.
-5. OpenCode O1–O6 after the tool trait; tests can start earlier.
-6. Rowan R5–R8 integrates the loop; Hermes H5 verifies.
+1. Buffy B0–B2: base import, retarget, CI, contracts.
+2. Lyra L0–L2 and Rowan R0–R1 after contracts.
+3. Muse-A MA0–MA1 and Muse-B MB0–MB1 after config contracts.
+4. Codex C0–C2 after provider and prompt interfaces.
+5. OpenCode-2 O20 first; OpenCode-1 O10–O13 follows.
+6. Rowan R2–R4 integrates the loop; Hermes H0–H3 verifies.
 7. Vibe starts at M2; do not invent week-one work.
 
 ## Definition of done

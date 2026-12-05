@@ -2,8 +2,9 @@
 
 Status: `[x]` done, `[ ]` open. Ordered by dependency.
 Owner tags: `[buffy/B]`, `[lyra/L]`, `[muse-a/MA]`, `[muse-b/MB]`,
-`[codex/C]`, `[opencode/O]`, `[rowan/R]`, `[hermes/H]`, `[vibe/V]`.
-Every open task has exactly one owner. Ownership map:
+`[codex/C]`, `[opencode-1/O1]`, `[opencode-2/O2]`, `[rowan/R]`, `[hermes/H]`,
+`[vibe/V]`. Every open task has exactly one owner. Granular 30-task work
+orders: [`agents/TASK-INDEX.md`](agents/TASK-INDEX.md). Ownership map:
 [`agents/ASSIGNMENTS.md`](agents/ASSIGNMENTS.md).
 Contract: [`SPEC.md`](SPEC.md). Week one:
 [`research/option-b/week-one.md`](research/option-b/week-one.md).
@@ -76,14 +77,14 @@ Contract: [`SPEC.md`](SPEC.md). Week one:
 
 ## G. Tools and toolsets (49–56)
 
-- [ ] 49. Define the tool trait, JSON schema, and error model. [opencode/O]
-- [ ] 50. Implement terminal argv execution with cwd, env, timeout, output cap. [opencode/O]
-- [ ] 51. Implement read with binary detection, line range, and size cap. [opencode/O]
-- [ ] 52. Implement atomic write and exact-match edit. [opencode/O]
-- [ ] 53. Implement file name/content search with caps. [opencode/O]
-- [ ] 54. Implement session-scoped todo with real persistence. [opencode/O]
-- [ ] 55. Enforce path traversal, symlink, device, and secret-file guards. [opencode/O]
-- [ ] 56. Test traversal, timeout, output cap, and approval metadata. [opencode/O]
+- [ ] 49. Define the tool trait, JSON schema, and error model. [opencode-2/O2]
+- [ ] 50. Implement terminal argv execution with cwd, env, timeout, output cap. [opencode-1/O1]
+- [ ] 51. Implement read with binary detection, line range, and size cap. [opencode-1/O1]
+- [ ] 52. Implement atomic write and exact-match edit. [opencode-1/O1]
+- [ ] 53. Implement file name/content search with caps. [opencode-1/O1]
+- [ ] 54. Implement session-scoped todo with real persistence. [opencode-1/O1]
+- [ ] 55. Enforce path traversal, symlink, device, and secret-file guards. [opencode-1/O1]
+- [ ] 56. Test traversal, timeout, output cap, and approval metadata. [opencode-1/O1]
 
 ## H. CLI (57–64)
 

@@ -1,9 +1,10 @@
 # Agent assignments — Option B
 
-Status: authoritative for the Option B pivot. The old `buffy.md`, `lyra.md`,
-and `rowan.md` client work orders are historical; use this file for new work.
+Status: authoritative for path ownership. Granular 30-task work orders live in
+[`TASK-INDEX.md`](TASK-INDEX.md). The old client work orders were replaced.
 
-Read [`RULES.md`](../RULES.md), [`SPEC.md`](../SPEC.md), and
+Read [`RULES.md`](../RULES.md), [`SPEC.md`](../SPEC.md),
+[`TASK-INDEX.md`](TASK-INDEX.md), and
 [`research/option-b/week-one.md`](../research/option-b/week-one.md) first.
 
 ## Ownership map
@@ -26,7 +27,8 @@ change, propose it in a PR comment; Buffy merges the contract change first.
 | `crates/hermes-providers/**` | Muse-A | Provider registry, transport, model catalog, streaming |
 | `crates/hermes-agent/src/prompt*`, `context*`, `compression*` | Muse-B | Prompt slots, context assembly, safe truncation/compression |
 | `crates/hermes-agent/src/loop*`, `turn*`, `event*`, `approval*`, `dispatch*` | Codex | Agent loop, turn lifecycle, event bus, approval handoff |
-| `crates/hermes-tools/**`, `crates/hermes-toolsets/**` | OpenCode | Tool implementations, schemas, sandbox guards |
+| `crates/hermes-tools/src/terminal.rs`, `read.rs`, `write.rs`, `edit.rs`, `search.rs`, `todo.rs`, `guard.rs`; local tool tests | OpenCode-1 | Local tool implementations and guards |
+| `crates/hermes-tools/src/lib.rs`, `registry.rs`, `schema.rs`, `mcp.rs`, `web.rs`, `browser.rs`, `skill.rs`; `crates/hermes-toolsets/**`; registry/MCP tests | OpenCode-2 | Registry, schemas, toolsets, MCP, later tools |
 | `crates/hermes-batch/**` | Vibe | Batch/trajectory helpers |
 | `crates/hermes-platforms/**` | Vibe | Messaging platform adapters, later |
 | `crates/hermes-cli/**` | Rowan | `hbb` binary, command tree, output, CLI chat |
@@ -60,7 +62,7 @@ merges.
 ### Buffy — base, contracts, integration
 
 Branch: `agent/buffy/b0-base-retarget`
-Tasks: B1–B10 in `TODO.md`.
+Tasks: `buffy.md` 1–30 (B0–B4).
 
 - Import the parity base at a pinned commit; keep MIT notices.
 - Pin upstream `a6d60ed` and regenerate the ledger.
@@ -74,7 +76,7 @@ Acceptance: base builds; ledger regenerates; contracts merged; CI green.
 ### Lyra — foundation, config, state
 
 Branch: `agent/lyra/l1-config-state`
-Tasks: L1–L12.
+Tasks: `lyra.md` 1–30 (L0–L4).
 
 - Keep `hermes-constants`, `hermes-time`, `hermes-utils`, `hermes-logging`,
   and `hermes-state` green after retarget.
@@ -92,7 +94,7 @@ session list against a copy of the local DB.
 ### Rowan — CLI
 
 Branch: `agent/rowan/r1-cli-slice`
-Tasks: R1–R10.
+Tasks: `rowan.md` 1–30 (R0–R4).
 
 - Add a real `hbb` binary; `hermes` compatibility is a later alias.
 - Command tree: `--version`, `doctor`, `config path|show`, `sessions list`,
@@ -109,7 +111,7 @@ works once the loop merges.
 ### Muse-A — providers
 
 Branch: `agent/muse-a/m1-provider`
-Tasks: M1–M10.
+Tasks: `muse-a.md` 1–30.
 
 - Provider trait and registry.
 - One real transport first: OpenAI-compatible or Anthropic, whichever the local
@@ -127,7 +129,7 @@ is parsed; errors are typed; no secret appears in logs.
 ### Muse-B — prompt and context
 
 Branch: `agent/muse-b/m2-prompt`
-Tasks: U1–U10.
+Tasks: `muse-b.md` 1–30.
 
 - Build the system prompt in upstream order.
 - Load `SOUL.md`, `MEMORY.md`, `USER.md`, `AGENTS.md`/`.hermes.md` with the
@@ -145,7 +147,7 @@ unbounded file read; no secret in the prompt log.
 ### Codex — agent loop
 
 Branch: `agent/codex/c1-loop`
-Tasks: C1–C12.
+Tasks: `codex.md` 1–30.
 
 - Turn lifecycle: accept prompt, build context, call provider, stream, tool
   calls, finalize, persist.
@@ -160,26 +162,34 @@ Tasks: C1–C12.
 Acceptance: one prompt with one tool call completes end to end without Python;
 interrupt test passes; approval-denied turn stops safely.
 
-### OpenCode — tools
+### OpenCode-1 — local tools
 
-Branch: `agent/opencode/o1-core-tools`
-Tasks: O1–O12.
+Branch: `agent/opencode-1/o10-terminal`
+Tasks: `opencode-1.md` 1–30.
 
-- Tool trait and JSON schemas.
-- Terminal tool: argv, cwd, env allowlist, timeout, output cap, no shell string.
-- Read/write/edit: path traversal guard, binary detection, atomic write.
-- Search: file name and content search with caps.
-- Todo tool: session-scoped list, no fake persistence.
-- Approval metadata: command, risk, choices, redacted display.
-- Tests for traversal, symlink escape, secret files, timeout, output cap.
+- Terminal argv, cwd, environment allowlist, timeout, output cap.
+- Read/write/edit, search, todo.
+- Path, symlink, device, and secret-file guards.
+- Approval metadata and local tool tests.
 
-Acceptance: `cargo test -p hermes-tools`; no tool bypasses approval; no path
-escape; no unbounded output.
+Acceptance: local tool tests pass; no shell string, path escape, or unbounded output.
+
+### OpenCode-2 — registry, toolsets, MCP
+
+Branch: `agent/opencode-2/o20-registry`
+Tasks: `opencode-2.md` 1–30.
+
+- Tool trait, schema validation, and registry.
+- Toolsets and per-session enable/disable.
+- MCP stdio/HTTP discovery and calls.
+- Later skill/web/browser/delegation schemas only when real.
+
+Acceptance: registry, toolset, and MCP tests pass; no fake server or hidden tool.
 
 ### Hermes — oracle and verification
 
 Branch: `agent/hermes/h1-oracle`
-Tasks: H1–H10.
+Tasks: `hermes.md` 1–30.
 
 - Extract upstream tests and fixtures for the week-one modules.
 - Run the Python oracle and record exact commands and versions.
@@ -195,7 +205,7 @@ cannot be oracle-tested.
 ### Vibe — batch and platforms
 
 Branch: `agent/vibe/v1-batch`
-Tasks: V1–V4.
+Tasks: `vibe.md` 1–30.
 
 - Week one: idle unless `hermes-batch` is needed for fixture generation.
 - Next: batch/trajectory helpers, then messaging platform adapters.
@@ -205,13 +215,14 @@ Acceptance: no work merged without a real caller and test.
 
 ## Integration order
 
-1. Buffy B1–B4: base import, retarget, CI, contracts.
-2. Lyra L1–L6 and Rowan R1–R3 can start after contracts.
-3. Muse-A M1–M4 and Muse-B U1–U4 start after config contracts.
-4. Codex C1–C4 starts after provider and prompt interfaces.
-5. OpenCode O1–O6 starts after tool trait; can write tests earlier.
-6. Rowan R5–R8 integrates the loop; Hermes H5 verifies.
-7. Buffy merges in this order; no lane waits by stubbing another lane.
+1. Buffy B0–B2: base import, retarget, contracts, CI.
+2. Lyra L0–L2 and Rowan R0–R1 can start after contracts.
+3. Muse-A MA0–MA1 and Muse-B MB0–MB1 start after config contracts.
+4. Codex C0–C2 starts after provider and prompt interfaces.
+5. OpenCode-2 O20 first; OpenCode-1 O10–O13 follows the tool trait.
+6. Rowan R2–R4 integrates the loop; Hermes H0–H3 verifies.
+7. Hermes H4–H5 and Vibe V0–V4 start only after M1.
+8. Buffy merges in this order; no lane waits by stubbing another lane.
 
 ## Definition of done per package
 

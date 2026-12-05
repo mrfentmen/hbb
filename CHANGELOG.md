@@ -25,6 +25,9 @@ Versions follow [Semantic Versioning](https://semver.org/).
   two Muse agents, Codex, OpenCode, Hermes, and Vibe.
 - Marked the old client-only work orders and CLI requirements as historical
   references.
+- Added granular 30-task work orders for all ten lanes in `agents/`, split
+  OpenCode into local tools and registry/toolsets/MCP, and indexed 300 tasks in
+  `agents/TASK-INDEX.md`.
 
 ### Added
 

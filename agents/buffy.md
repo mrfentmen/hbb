@@ -1,208 +1,77 @@
-# Buffy — integrator work order
-
-> Historical: this is the client-only work order. It is superseded by
-> [`ASSIGNMENTS.md`](ASSIGNMENTS.md). Do not use the package IDs below for
-> Option B work.
+# Buffy — 30 tasks
 
 Owner: Buffy. Branch prefix: `agent/buffy/`.
-Read [`RULES.md`](../RULES.md) and [`agents/README.md`](README.md) first.
-Owned paths: `SPEC.md`, `PLAN.md`, `TODO.md`, `RULES.md`, `CHANGELOG.md`,
-`FILEMAP.md`, `AGENTS.md`, `agents/**`, `verification/**`, `research/frontend/**`.
+Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
+and [`research/option-b/week-one.md`](../research/option-b/week-one.md) first.
 
-Buffy does not edit Lyra's or Rowan's crates. Review findings go in pull
-request comments or `verification/`. No mock code applies to verification
-scripts too: they run the real binary, real gateway, and real config.
+Owned paths: root manifests, `SPEC.md`, `PLAN.md`, `TODO.md`, `RULES.md`,
+`FILEMAP.md`, `AGENTS.md`, `agents/**`, `verification/**`, `research/**`,
+`upstream/**`, `tools/**`, `.github/**`.
 
-## B1 — Spec and backlog control
+No provider, prompt, loop, tool, or CLI implementation code. Buffy owns the
+base, contracts, merge train, and evidence.
 
-Branch: `agent/buffy/b1-spec-control` (docs only)
+## B0 — Base and retarget (1–6)
 
-- [ ] Keep `SPEC.md` the single product contract; resolve contradictions
-      against `research/cli-rewrite-requirements.md`.
-- [ ] Keep the TODO owner map current as packages merge.
-- [ ] Update `PLAN.md` only when architecture or parity changes.
-- [ ] Add `CHANGELOG.md` entries for every merged package.
-- [ ] Reject a PR whose behavior is not covered by a requirement or a task.
-- [ ] Record decisions that change scope in `verification/decisions.md`.
+Branch: `agent/buffy/b0-base-retarget`
 
-Acceptance: every open TODO has one owner and one package; no orphan tasks.
+- [ ] 1. Import the parity base at a pinned commit; keep MIT, NOTICE, and provenance.
+- [ ] 2. Write `upstream/PINNED` with the base commit and upstream `a6d60ed`.
+- [ ] 3. Regenerate `tools/inventory.json` against the pinned upstream tree.
+- [ ] 4. Diff the module list and line counts against the old `5d59366` pin.
+- [ ] 5. Demote drifted rows to `partial` with a retarget note; regenerate the ledger.
+- [ ] 6. Re-run the upstream oracle for kept-done rows and record pass/fail.
 
-## B2 — Pull request gate and merge train
+Acceptance: base builds; ledger regenerates; every reopened row has a reason.
 
-Branch: none; review only
+## B1 — Contracts (7–12)
 
-- [ ] Review every PR for owned paths only, no overlap, no mock code.
-- [ ] Require exact command output for the verification gate, not a claim.
-- [ ] Reject `todo!()`, `unimplemented!()`, fake success, placeholder output,
-      and production fixture paths.
-- [ ] Enforce branch naming and "commit only to your branch".
-- [ ] Merge in dependency order: L1 → L2 → L3/L4 → L5/L6; R1/R2/R4 early,
-      R5/R6 after L4/L6, R7 last.
-- [ ] Rebase only the PR author's clean branch; never force-push another
-      agent's work.
-- [ ] Keep `main` green; revert or block a merge that breaks the gate.
-- [ ] Record each merge, PR, and gate result in `verification/merge-log.md`.
+Branch: `agent/buffy/b1-contracts`
 
-Acceptance: `main` passes fmt, clippy, and test after every merge.
+- [ ] 7. Freeze the config/profile contract: `HermesHome`, `Profile`, `Config`.
+- [ ] 8. Freeze the state/session contract: open modes, list/get/create/append.
+- [ ] 9. Freeze the provider contract: request, stream event, typed error.
+- [ ] 10. Freeze the prompt contract: `PromptInput`, slots, file discovery.
+- [ ] 11. Freeze tool, approval, and event contracts.
+- [ ] 12. Add compile-time contract tests that fail if a signature drifts.
 
-## B3 — Live gateway conformance
+Acceptance: all eight interfaces compile; no lane invents a parallel type.
 
-Branch: `agent/buffy/b3-live-conformance`
+## B2 — CI and guardrails (13–18)
 
-- [ ] Run the real local gateway and capture attach output with the ticket
-      redacted.
-- [ ] Verify handshake order: `gateway.ready`, `client.capabilities`,
-      `runtime.describe`, first prompt.
-- [ ] Verify every P0 method used by chat, sessions, approvals, clarify, and
-      config against the live gateway.
-- [ ] Verify event names and payload fields against the captured corpus.
-- [ ] Verify reconnect: fresh ticket, replay, open-request redelivery.
-- [ ] Store scripts under `verification/scripts/` and evidence under
-      `verification/live-gateway.md`.
-- [ ] File protocol gaps as findings; do not invent or patch around them.
+Branch: `agent/buffy/b2-ci`
 
-Acceptance: one real chat turn and one tool event pass end to end.
+- [ ] 13. Add `rust-toolchain.toml` pinned to the base's supported compiler.
+- [ ] 14. Add macOS and Linux CI for fmt, clippy `-D warnings`, and tests.
+- [ ] 15. Add a secret scan that fails on keys, tokens, and `.env` content.
+- [ ] 16. Add a no-mock scan for `todo!()`, `unimplemented!()`, and fake success.
+- [ ] 17. Add a docs gate for broken relative links and task counts.
+- [ ] 18. Add a PR template requiring package ID, task IDs, commands, results, gaps.
 
-## B4 — Cross-crate integration audit
+Acceptance: a clean PR runs every gate; a failing gate blocks merge.
 
-Branch: `agent/buffy/b4-integration-audit`
+## B3 — Merge train (19–24)
 
-- [ ] Build the whole workspace and run every crate test from a clean state.
-- [ ] Trace chat from `hb-cli` → `hb-rpc` → gateway and from `hb-tui` →
-      `hb-rpc` → gateway; list any dead ends or placeholder branches.
-- [ ] Verify exit codes at the process boundary, including passthrough.
-- [ ] Verify profile selection reaches child processes and the RPC session.
-- [ ] Verify `hb` never opens `state.db`; check with `lsof` or a trace.
-- [ ] Verify the CLI emits no alternate-screen, raw-mode, or mouse escapes.
-- [ ] Record findings in `verification/integration.md` with file and line.
-- [ ] Open focused issues or PR comments; do not edit owner files.
+Branch: `agent/buffy/b3-merge-train` (coordination only)
 
-Acceptance: one documented path for every P0 command, with no mock segment.
+- [ ] 19. Publish the merge order: contracts, config/state, provider, prompt, loop, tools, CLI.
+- [ ] 20. Audit every branch name against `agent/<name>/<package>-<slug>`.
+- [ ] 21. Reject PRs that touch another lane's paths.
+- [ ] 22. Reject PRs with unverified acceptance claims or missing evidence.
+- [ ] 23. Record each merge and gate result in `verification/merge-log.md`.
+- [ ] 24. Keep `TODO.md` at one owner per open task and update counts after merge.
 
-## B5 — Security and privacy audit
+Acceptance: no two open PRs own the same path; main stays green.
 
-Branch: `agent/buffy/b5-security-audit`
+## B4 — M0/M1 integration and release (25–30)
 
-- [ ] Scan the tree and git history for tickets, keys, tokens, `.env` values,
-      and `target/` artifacts.
-- [ ] Fuzz/check `Debug` and error output for ticket and secret leakage.
-- [ ] Audit config write paths: no Rust write to `config.yaml`, `.env`, or
-      `state.db` in v1.
-- [ ] Audit passthrough: argv exec, no shell string, inherited stdio only.
-- [ ] Audit approval defaults: deny on dismiss, timeout, and interrupt.
-- [ ] Audit terminal control-character sanitization for model/tool output.
-- [ ] Record commands and results in `verification/security.md`.
-- [ ] Block release on any secret or fail-open finding.
+Branch: `agent/buffy/b4-m0-m1`
 
-Acceptance: no secret in the tree or history; approval cannot auto-allow.
+- [ ] 25. Run the M0 checklist: base, retarget, contracts, CI, ledger.
+- [ ] 26. Publish the starting parity percentage with pin, date, and scope.
+- [ ] 27. Write the M0 checkpoint in `HANDOFF.md`.
+- [ ] 28. Open the M1 kickoff issue with lane dependencies and blocked items.
+- [ ] 29. Decide the retarget cadence: fixed pin per milestone or every release.
+- [ ] 30. Publish `verification/m0.md` with exact commands and raw results.
 
-## B6 — Performance gate
-
-Branch: `agent/buffy/b6-performance-gate`
-
-- [ ] Measure cold `hb --version`, idle attached RSS, stripped binary size,
-      event-to-render p95, session-open latency, and session-list latency.
-- [ ] Use the release binary, record machine, OS, command, and sample count.
-- [ ] Compare against the budgets in `SPEC.md` §15.
-- [ ] Refuse a release claim without numbers; mark unmeasured metrics TBD.
-- [ ] Record results in `verification/performance.md`.
-- [ ] Check `df -h /` and clean `target/` after packaging.
-
-Acceptance: every claimed number has a command and raw output.
-
-## B7 — Release engineering
-
-Branch: `agent/buffy/b7-release` (release files only)
-
-- [ ] Confirm the full gate, PTY suite, live smoke, security audit, and
-      performance report.
-- [ ] Update version, `CHANGELOG.md`, and release notes.
-- [ ] Tag the release and publish only after explicit user approval.
-- [ ] Verify cargo install and the Homebrew recipe from a clean checkout.
-- [ ] Keep the Python `hermes` fallback documented and working.
-- [ ] Clean build artifacts; do not commit `target/`.
-
-Acceptance: a tagged commit builds and runs from a clean clone.
-
-## B8 — Repository hygiene and public readiness
-
-Branch: `agent/buffy/b8-repo-hygiene` (docs/settings only)
-
-- [ ] Verify the public README states status honestly and links the spec,
-      rules, changelog, and agent work orders.
-- [ ] Verify license, CI status, and no generated artifacts in the tree.
-- [ ] Enable branch protection for `main`: PR required, no direct pushes,
-      required checks.
-- [ ] Verify no secret exists in history before advertising the repo.
-- [ ] Keep issue and PR templates aligned with the branch/no-mock rules.
-- [ ] Record the audit in `verification/repo.md`.
-
-Acceptance: a new contributor can clone, build, and run the gate from README.
-
-## B9 — Agent coordination
-
-Branch: none; coordination only
-
-- [ ] Audit branches weekly: correct `agent/<name>/...` naming, pushed, PR open.
-- [ ] Detect overlapping file edits and stop them before merge.
-- [ ] Resolve interface disputes with a written decision in `verification/`.
-- [ ] Unblock agents by reordering packages, not by stubbing APIs.
-- [ ] Keep the ownership table and integration order current.
-- [ ] Report blocked packages with the exact missing contract.
-
-Acceptance: no two open PRs touch the same owned path.
-
-## B10 — Acceptance sign-off
-
-Branch: `agent/buffy/b10-acceptance`
-
-- [ ] Run the sixteen first-slice acceptance tests from `SPEC.md` §17.
-- [ ] Run the P0 command matrix and record pass/fail per command.
-- [ ] Verify no mock code by searching for stubs, fake branches, and fixture
-      usage in production paths.
-- [ ] Record evidence in `verification/acceptance.md`.
-- [ ] Sign off only when every MUST requirement for the milestone passes.
-- [ ] List every unverified item as a limitation, never as a pass.
-
-Acceptance: signed milestone has a reproducible evidence file.
-
-## B11 — Harness research, parity inventory, file map
-
-Branch: `agent/buffy/b11-harness-survey` · TODO 63, 65, 67
-
-- [ ] Publish `research/frontend/harness-survey.md` with sources and a
-      capability matrix for Codex, Claude Code, Gemini CLI, OpenCode, Crush,
-      and Hermes.
-- [ ] Publish `FILEMAP.md` with every planned file, owner, purpose, and task.
-- [ ] Inventory Hermes CLI/TUI keymaps, slash commands, overlays, status fields,
-      and config keys; publish `research/frontend/hermes-parity.md`.
-- [ ] Record the clean-room policy: behavior patterns only, no copied code,
-      assets, themes, or licensed text.
-- [ ] Keep links and counts consistent across SPEC, TODO, and FILEMAP.
-
-Acceptance: a new agent can find its files and tasks from these documents.
-
-## B12 — Frontend gap triage and parity sign-off
-
-Branch: `agent/buffy/b12-frontend-parity` · TODO 64
-
-- [ ] Triage every surveyed gap as adopt, match, research, or reject; publish
-      `research/frontend/gaps.md`.
-- [ ] Reject runtime/service features from the client boundary with a reason.
-- [ ] Verify the TUI matches the Hermes baseline in `SPEC.md` §13 before
-      calling it better.
-- [ ] Verify `--tui`/`--cli`/env/config precedence and session resume across
-      both interfaces.
-- [ ] Verify no TUI feature requires a mouse or a color terminal.
-- [ ] Record sign-off in `verification/acceptance.md`.
-
-Acceptance: no duplicate Hermes feature is scheduled as new; no out-of-scope
-runtime feature is assigned to Rowan or Lyra.
-
-## Rules for every package
-
-- One branch per package; commit only there; push before opening the PR.
-- Do not edit another agent's files. File findings instead.
-- Run the full gate once per code package; docs-only packages run a
-  consistency check.
-- Never merge a PR with a failing gate, mock code, or a secret.
+Acceptance: M0 evidence is reproducible from a clean clone; M1 lanes are unblocked.
