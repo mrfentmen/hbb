@@ -230,9 +230,7 @@ fn validate_at(schema: &Value, args: &Value, path: &str) -> Result<(), ToolError
             // not compile are ignored, matching upstream's tolerance.
             if let Ok(re) = Regex::new(pattern) {
                 if !re.is_match(s) {
-                    return Err(invalid(format!(
-                        "{path} does not match pattern: {pattern}"
-                    )));
+                    return Err(invalid(format!("{path} does not match pattern: {pattern}")));
                 }
             }
         }
@@ -316,9 +314,7 @@ fn check_type(
             names.iter().any(|name| type_matches(name, args))
         }
         Some(other) => {
-            return Err(invalid(format!(
-                "{path} has unsupported type: {other}"
-            )));
+            return Err(invalid(format!("{path} has unsupported type: {other}")));
         }
     };
     if ok {
@@ -581,9 +577,7 @@ mod tests {
         });
         assert!(validate_args(&one, &json!({"v": -1})).is_ok());
         let err = validate_args(&one, &json!({"v": 1})).unwrap_err();
-        assert!(
-            matches!(err, ToolError::InvalidArgs(m) if m.contains("exactly one oneOf branch"))
-        );
+        assert!(matches!(err, ToolError::InvalidArgs(m) if m.contains("exactly one oneOf branch")));
     }
 
     // Task 212: nesting beyond the cap is a typed error, not a stack
