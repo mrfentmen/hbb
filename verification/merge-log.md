@@ -102,13 +102,18 @@ Merged, in order:
 | #89 | Codex | C0.9 serde event round-trip | `2c7ffee` |
 | #90 | Codex | C0.10 stable event wire docs | `21c495f` |
 | #91 | OpenCode-2 | O30 dispatch validation, McpError mapping | `e44e139` |
+| #92 | OpenCode-2 | O30 connect timeout split, schema byte-stability | `63be112` |
+| #93 | OpenCode-2 | O30 toolset evidence, no-mock proof | `a0edc97` |
+| #95 | Hermes | Owned-path secret + no-mock audit | `9c8952b` |
+| #98 | OpenCode-1 | O1K terminal env cap + O1G filesystem hardening | `b6125d5` |
 
 Blocked, not merged:
 
 | PR | Lane | Reason |
 |---:|---|---|
 | #69, #71, #73, #75 | Codex | All touch `hermes-agent/src/event.rs` and conflict with merged #64/#72. Owner must rebase; Buffy never rebases another lane's branch. |
-| #92, #93 | OpenCode-2 | CI not yet complete at check time (#92 no checks reported, #93 Ubuntu/macOS pending). Merge once green. |
+| #94 | OpenCode-1 | macOS check FAILED. Owner must fix; do not merge until green. |
+| #96, #97, #99, #100, #101 | Codex / OpenCode-2 / OpenCode-1 / Hermes | CI still running at check time. Merge once all three checks green. |
 | #66 | Rowan | Lane cut/inactive; CLI paths frozen. Left open, not merged. |
 | #74 | Lapis | Lane cut/inactive; provider paths frozen. Left open, not merged. |
 | #70 | Buffy | Integrator's own roster branch; Buffy does not merge its own PR. |
