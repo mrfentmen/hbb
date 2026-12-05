@@ -2,6 +2,7 @@
 
 use hermes_providers::{ChatMessage, Role};
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 static NEXT_TURN_ID: AtomicU64 = AtomicU64::new(1);
@@ -102,6 +103,29 @@ impl TurnState {
             content: self.prompt.clone(),
             ..ChatMessage::default()
         });
+    }
+}
+
+/// Store active turn states by their generated identifier.
+#[derive(Debug, Default)]
+pub struct TurnRegistry {
+    turns: HashMap<TurnId, TurnState>,
+}
+
+impl TurnRegistry {
+    /// Add a turn, returning any state previously stored under the same ID.
+    pub fn insert(&mut self, turn: TurnState) -> Option<TurnState> {
+        self.turns.insert(turn.id.clone(), turn)
+    }
+
+    /// Look up a turn without changing the registry.
+    pub fn get(&self, id: &TurnId) -> Option<&TurnState> {
+        self.turns.get(id)
+    }
+
+    /// Remove a turn from the registry.
+    pub fn remove(&mut self, id: &TurnId) -> Option<TurnState> {
+        self.turns.remove(id)
     }
 }
 
