@@ -1,28 +1,29 @@
 # Task index — 300 tasks
 
-Eight lanes. One owner per lane, one branch per package.
+Nine lanes. One owner per lane, one branch per package.
 
 | Lane | Task file | Tasks | Owned paths |
 |---|---|---:|---|
 | Buffy | [`buffy.md`](buffy.md) | 30 | base, contracts, CI, merge train, evidence |
-| Lyra | [`lyra.md`](lyra.md) | 60 | constants, time, utils, logging, state, config, providers |
-| Rowan | [`rowan.md`](rowan.md) | 60 | `hermes-cli`, prompt/context, later `hermes-tui` |
+| Lyra | [`lyra.md`](lyra.md) | 30 | constants, time, utils, logging, state, config |
+| Rowan | [`rowan.md`](rowan.md) | 30 | `hermes-cli`, later `hermes-tui` |
+| Lapis | [`lapis.md`](lapis.md) | 60 | providers, prompt/context |
 | Codex | [`codex.md`](codex.md) | 30 | loop, turn, events, approval, dispatch |
 | OpenCode-1 | [`opencode-1.md`](opencode-1.md) | 30 | terminal, read, write, edit, search, todo, guards |
 | OpenCode-2 | [`opencode-2.md`](opencode-2.md) | 30 | registry, schemas, toolsets, MCP, later tools |
 | Hermes | [`hermes.md`](hermes.md) | 30 | oracle, verification, gateway, cron, ACP |
 | Vibe | [`vibe.md`](vibe.md) | 30 | batch, platforms |
 
-Total: **300 concrete tasks**. Lyra and Rowan each carry 60: their original 30
-plus the merged provider and prompt/context tasks.
+Total: **300 concrete tasks**. Lapis carries 60: providers (LA0–LA4) and
+prompt/context (LA5–LA9). Lyra and Rowan carry 30 each.
 
 ## Dependency order
 
 1. Buffy B0: import base and retarget.
 2. Buffy B1: freeze contracts.
 3. Lyra L0/L1: foundation and config.
-4. Lyra L5: provider contract.
-5. Rowan R5: prompt contract.
+4. Lapis LA0: provider contract.
+5. Lapis LA5: prompt contract.
 6. Codex C0: event/loop contract.
 7. OpenCode-2 O20: tool contract and registry.
 8. OpenCode-1 O10: local tools.

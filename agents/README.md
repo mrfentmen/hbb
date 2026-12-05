@@ -1,6 +1,6 @@
 # Agent coordination
 
-Eight parallel lanes build `hbb`. Read [`RULES.md`](../RULES.md), then
+Nine parallel lanes build `hbb`. Read [`RULES.md`](../RULES.md), then
 [`ASSIGNMENTS.md`](ASSIGNMENTS.md), then [`TASK-INDEX.md`](TASK-INDEX.md).
 
 Each lane has a 30- or 60-task work order. The old client-only files were
@@ -11,8 +11,9 @@ replaced.
 | Agent | Lane | Paths |
 |---|---|---|
 | Buffy | Base, retarget, contracts, CI, merge | root manifests, `SPEC.md`, `PLAN.md`, `TODO.md`, `RULES.md`, `FILEMAP.md`, `agents/**`, `research/**`, `upstream/**`, `tools/**`, `.github/**` |
-| Lyra | Foundation, config, state, providers | `crates/hermes-constants`, `hermes-time`, `hermes-utils`, `hermes-logging`, `hermes-state`, `hermes-config`, `hermes-providers` |
-| Rowan | CLI, prompt/context, later TUI | `crates/hermes-cli`, `hermes-agent/src/prompt*`, `context*`, `compression*`, `hermes-tui` |
+| Lyra | Foundation, config, state | `crates/hermes-constants`, `hermes-time`, `hermes-utils`, `hermes-logging`, `hermes-state`, `hermes-config` |
+| Rowan | CLI, later TUI | `crates/hermes-cli`, `hermes-tui` |
+| Lapis | Providers, prompt/context | `crates/hermes-providers`, `hermes-agent/src/prompt*`, `context*`, `compression*` |
 | Codex | Agent loop, events, approvals | `crates/hermes-agent/src/loop*`, `turn*`, `event*`, `approval*`, `dispatch*` |
 | OpenCode-1 | Local tools | `hermes-tools` terminal/read/write/edit/search/todo/guard |
 | OpenCode-2 | Registry, toolsets, MCP | `hermes-tools` lib/registry/schema/mcp; `hermes-toolsets` |
@@ -21,7 +22,7 @@ replaced.
 
 Task files:
 
-- [`buffy.md`](buffy.md), [`lyra.md`](lyra.md), [`rowan.md`](rowan.md)
+- [`buffy.md`](buffy.md), [`lyra.md`](lyra.md), [`rowan.md`](rowan.md), [`lapis.md`](lapis.md)
 - [`codex.md`](codex.md), [`opencode-1.md`](opencode-1.md), [`opencode-2.md`](opencode-2.md)
 - [`hermes.md`](hermes.md), [`vibe.md`](vibe.md)
 
@@ -67,7 +68,7 @@ change, comment on the PR; Buffy merges the contract first.
 
 1. Buffy B0–B2: base import, retarget, CI, contracts.
 2. Lyra L0–L2 and Rowan R0–R1 after contracts.
-3. Lyra L5 and Rowan R5 after config contracts.
+3. Lapis LA0 and LA5 after config contracts.
 4. Codex C0–C2 after provider and prompt interfaces.
 5. OpenCode-2 O20 first; OpenCode-1 O10–O13 follows.
 6. Rowan R2–R4 integrates the loop; Hermes H0–H3 verifies.

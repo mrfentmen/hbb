@@ -93,7 +93,7 @@ one owner. Do not create a file outside your lane.
 | `src/mask.rs` | planned | Masked display and redaction |
 | `tests/` | planned | Precedence and redaction tests |
 
-## `crates/hermes-providers/` — Lyra
+## `crates/hermes-providers/` — Lapis
 
 | Path | State | Purpose |
 |---|---|---|
@@ -105,14 +105,14 @@ one owner. Do not create a file outside your lane.
 | `src/catalog.rs` | planned | Model catalog |
 | `tests/` | planned | Local HTTP and wire tests |
 
-## `crates/hermes-agent/` — Rowan + Codex
+## `crates/hermes-agent/` — Lapis + Codex
 
 | Path | State | Owner | Purpose |
 |---|---|---|---|
 | `src/lib.rs` | base | Codex | Runtime facade |
-| `src/prompt.rs` | planned | Rowan | System prompt slots |
-| `src/context.rs` | planned | Rowan | History and token budget |
-| `src/compression.rs` | planned | Rowan | Real compression, later |
+| `src/prompt.rs` | planned | Lapis | System prompt slots |
+| `src/context.rs` | planned | Lapis | History and token budget |
+| `src/compression.rs` | planned | Lapis | Real compression, later |
 | `src/loop.rs` | planned | Codex | Turn loop |
 | `src/turn.rs` | planned | Codex | Turn state and finalization |
 | `src/event.rs` | planned | Codex | `AgentEvent` stream |

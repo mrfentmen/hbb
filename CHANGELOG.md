@@ -25,11 +25,11 @@ Versions follow [Semantic Versioning](https://semver.org/).
   Codex, two OpenCode agents, Hermes, and Vibe.
 - Marked the old client-only work orders and CLI requirements as historical
   references.
-- Added granular 30-task work orders for all ten lanes in `agents/`, split
+- Added granular work orders for all lanes in `agents/`, split
   OpenCode into local tools and registry/toolsets/MCP, and indexed 300 tasks in
   `agents/TASK-INDEX.md`.
-- Merged the provider lane into Lyra and the prompt/context lane into Rowan.
-  Eight lanes, 300 tasks; Lyra and Rowan each carry 60.
+- Split the merged provider and prompt/context work out of Lyra and Rowan into
+  a new lane, Lapis. Nine lanes, 300 tasks: Lyra 30, Rowan 30, Lapis 60.
 - Added a standalone no-mock-code rule to `RULES.md`: fake success, stubs,
   `todo!()`, fixture-backed production paths, and “wire later” branches are
   rejected.
