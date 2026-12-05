@@ -115,6 +115,7 @@ fn help_lists_the_m1_commands() {
     let text = stdout(&out);
     assert!(text.contains("doctor"), "{text}");
     assert!(text.contains("config"), "{text}");
+    assert!(text.contains("sessions"), "{text}");
     assert!(text.contains("--profile"), "{text}");
 }
 
@@ -646,15 +647,31 @@ fn sessions_show_without_state_db_is_an_error() {
 }
 
 #[test]
-fn no_arguments_exits_without_hanging() {
-    // R0 behavior: reports chat as unimplemented and exits. R1 task 11
-    // replaces this with help output; the invariant is that it exits
-    // promptly instead of starting a REPL.
+fn no_arguments_prints_help_and_exits() {
+    // R1 task 11: no arguments prints the help text and exits promptly
+    // instead of starting a REPL. The harness runs with stdin closed,
+    // so this is also the non-TTY case (task 12).
     let out = hbb().output().unwrap();
     assert!(out.status.success(), "stderr: {}", stderr(&out));
-    assert!(
-        stdout(&out).contains("not implemented yet"),
-        "stdout: {}",
-        stdout(&out)
-    );
+    let text = stdout(&out);
+    assert!(text.contains("Usage:"), "{text}");
+    assert!(text.contains("doctor"), "{text}");
+    assert!(text.contains("config"), "{text}");
+    assert!(text.contains("sessions"), "{text}");
+    assert!(text.contains("--profile"), "{text}");
+}
+
+#[test]
+fn help_subcommand_lists_commands() {
+    let out = hbb().arg("help").output().unwrap();
+    assert!(out.status.success(), "stderr: {}", stderr(&out));
+    assert!(stdout(&out).contains("doctor"), "stdout: {}", stdout(&out));
+}
+
+#[test]
+fn chat_without_a_runtime_is_a_usage_error_not_a_repl() {
+    // R1 task 12: `chat` does not exist yet (R2); asking for it must be
+    // an immediate usage error, never a stuck REPL waiting on stdin.
+    let out = hbb().arg("chat").output().unwrap();
+    assert_eq!(out.status.code(), Some(2), "stderr: {}", stderr(&out));
 }

@@ -1,5 +1,7 @@
 //! Route the parsed CLI to its command implementation.
 
+use clap::CommandFactory;
+
 use crate::cli::{Cli, Command, ConfigCommand, SessionsCommand};
 use crate::config_cmd;
 use crate::doctor;
@@ -10,16 +12,12 @@ use crate::sessions_cmd;
 /// clap handles them during parsing.
 pub fn dispatch(cli: Cli) -> Result<(), HbbError> {
     match cli.command {
-        // R1 task 11 replaces this with help output; until `chat` exists,
-        // no-argument mode must say so and exit instead of hanging.
-        None => {
-            println!(
-                "hbb {} — chat is not implemented yet.",
-                env!("CARGO_PKG_VERSION")
-            );
-            println!("Run `hbb doctor` or `hbb config path`. See PLAN.md.");
-            Ok(())
-        }
+        // R1 task 11: no arguments prints the help text and exits. There
+        // is no REPL yet (chat lands in R2), so nothing here may read
+        // stdin or block — task 12.
+        None => Cli::command()
+            .print_help()
+            .map_err(|err| HbbError::Failed(format!("cannot print help: {err}"))),
         Some(Command::Doctor) => doctor::doctor(cli.profile.as_deref()),
         Some(Command::Config {
             command: ConfigCommand::Path,
