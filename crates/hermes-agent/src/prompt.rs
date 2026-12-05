@@ -40,6 +40,12 @@
 //! on a character boundary and the slot record reports it. A missing or
 //! invalid-UTF-8 file never fails the build; its slot is omitted and the
 //! slot record says why.
+//!
+//! Safety (LA6): before capping, lines that look like secrets are dropped
+//! and counted in the slot record (see [`filter_secret_lines`]); a file
+//! whose bytes contain a NUL is treated as binary and skipped the same
+//! way as invalid UTF-8. Skips are also logged as warnings (path and
+//! reason only, never content).
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -126,6 +132,8 @@ pub struct PromptSlot {
     pub included_chars: usize,
     /// True when the cap cut content.
     pub truncated: bool,
+    /// Lines dropped by the secret filter before capping.
+    pub filtered_lines: usize,
 }
 
 /// The built system prompt plus the record of every slot slot 1–5
@@ -141,6 +149,46 @@ struct LoadedFile {
     original_chars: usize,
     text: String,
     truncated: bool,
+    filtered_lines: usize,
+}
+
+/// Drop lines that look like secrets; returns the kept text and the
+/// number of dropped lines.
+///
+/// A line is secret-like when the workspace's single redaction pattern
+/// source (`hermes_logging::redact_sensitive_text`) would change it:
+/// known token prefixes, `key = value` assignments with secret-shaped
+/// names, bearer headers, and the like. No second pattern set is
+/// invented here. The full pattern set applies (not code-file mode,
+/// which skips the ENV/JSON assignment patterns): included prompt files
+/// are prose and config text, not source code. A private-key block is
+/// dropped whole: the redactor's block pattern only matches a complete
+/// block in one string, so the BEGIN line starts the drop and the END
+/// line finishes it, using the same markers.
+fn filter_secret_lines(text: &str) -> (String, usize) {
+    let mut kept: Vec<&str> = Vec::new();
+    let mut dropped = 0usize;
+    let mut in_key_block = false;
+    for line in text.lines() {
+        if in_key_block {
+            dropped += 1;
+            if line.contains("-----END") && line.contains("PRIVATE KEY-----") {
+                in_key_block = false;
+            }
+            continue;
+        }
+        if line.contains("-----BEGIN") && line.contains("PRIVATE KEY-----") {
+            in_key_block = true;
+            dropped += 1;
+            continue;
+        }
+        if hermes_logging::redact_sensitive_text(line, true, false, false, false) != line {
+            dropped += 1;
+            continue;
+        }
+        kept.push(line);
+    }
+    (kept.join("\n"), dropped)
 }
 
 /// Read one prompt file under a character cap. Never fails: every outcome
@@ -154,6 +202,7 @@ fn load_capped(path: &Path, cap: usize) -> LoadedFile {
                 original_chars: 0,
                 text: String::new(),
                 truncated: false,
+                filtered_lines: 0,
             };
         }
         Err(_) => {
@@ -162,6 +211,7 @@ fn load_capped(path: &Path, cap: usize) -> LoadedFile {
                 original_chars: 0,
                 text: String::new(),
                 truncated: false,
+                filtered_lines: 0,
             };
         }
     };
@@ -173,19 +223,22 @@ fn load_capped(path: &Path, cap: usize) -> LoadedFile {
                 original_chars: 0,
                 text: String::new(),
                 truncated: false,
+                filtered_lines: 0,
             };
         }
     };
     let original_chars = raw.chars().count();
+    let (filtered, filtered_lines) = filter_secret_lines(&raw);
+    let filtered_chars = filtered.chars().count();
     let mut truncated = false;
-    let capped = if original_chars > cap {
+    let capped = if filtered_chars > cap {
         truncated = true;
-        match raw.char_indices().nth(cap) {
-            Some((idx, _)) => &raw[..idx],
-            None => &raw[..],
+        match filtered.char_indices().nth(cap) {
+            Some((idx, _)) => &filtered[..idx],
+            None => &filtered[..],
         }
     } else {
-        &raw[..]
+        &filtered[..]
     };
     let text = capped.trim_end().to_string();
     LoadedFile {
@@ -197,6 +250,7 @@ fn load_capped(path: &Path, cap: usize) -> LoadedFile {
         original_chars,
         text,
         truncated,
+        filtered_lines,
     }
 }
 
@@ -250,6 +304,7 @@ fn file_slot(
         original_chars: loaded.original_chars,
         included_chars,
         truncated: loaded.truncated,
+        filtered_lines: loaded.filtered_lines,
     });
 }
 
@@ -275,6 +330,7 @@ pub fn build_system_prompt(input: &PromptInput) -> SystemPrompt {
         original_chars: input.base_identity.chars().count(),
         included_chars: identity.chars().count(),
         truncated: false,
+        filtered_lines: 0,
     });
     if !identity.is_empty() {
         parts.push(identity);
@@ -461,6 +517,52 @@ mod tests {
         let out = build_system_prompt(&input(&home, td.path()));
         assert_eq!(out.slots[2].status, SlotStatus::InvalidUtf8);
         assert_eq!(out.text, "You are the test identity.");
+    }
+
+    #[test]
+    fn secret_lines_are_filtered_and_reported() {
+        let td = tempfile::TempDir::new().unwrap();
+        let proj = td.path().join("proj");
+        write(
+            &proj.join("AGENTS.md"),
+            "Keep changes small.\nOPENAI_API_KEY=sk-fakefakefakefake0000\nRun the tests before pushing.\ndeploy_password = hunter2-is-fake\n",
+        );
+        fs::create_dir_all(proj.join(".git")).unwrap();
+        let out = build_system_prompt(&input(td.path(), &proj));
+        assert!(out.text.contains("Keep changes small."));
+        assert!(out.text.contains("Run the tests before pushing."));
+        assert!(!out.text.contains("sk-fakefakefakefake0000"));
+        assert!(!out.text.contains("hunter2-is-fake"));
+        let slot = out
+            .slots
+            .iter()
+            .find(|s| s.kind == PromptSlotKind::ProjectRules)
+            .unwrap();
+        assert_eq!(slot.filtered_lines, 2);
+        assert_eq!(slot.status, SlotStatus::Loaded);
+    }
+
+    #[test]
+    fn private_key_block_is_filtered_whole() {
+        let td = tempfile::TempDir::new().unwrap();
+        let proj = td.path().join("proj");
+        write(
+            &proj.join("AGENTS.md"),
+            "Before the key.\n-----BEGIN RSA PRIVATE KEY-----\nFAKEBASE64LINEONE\nFAKEBASE64LINETWO\n-----END RSA PRIVATE KEY-----\nAfter the key.\n",
+        );
+        fs::create_dir_all(proj.join(".git")).unwrap();
+        let out = build_system_prompt(&input(td.path(), &proj));
+        assert!(out.text.contains("Before the key."));
+        assert!(out.text.contains("After the key."));
+        assert!(!out.text.contains("FAKEBASE64LINEONE"));
+        assert!(!out.text.contains("FAKEBASE64LINETWO"));
+        assert!(!out.text.contains("PRIVATE KEY"));
+        let slot = out
+            .slots
+            .iter()
+            .find(|s| s.kind == PromptSlotKind::ProjectRules)
+            .unwrap();
+        assert_eq!(slot.filtered_lines, 4);
     }
 
     #[test]
