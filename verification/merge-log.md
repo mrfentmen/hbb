@@ -137,6 +137,10 @@ Merged, in order:
 | #130 | Codex | C5 fail-closed approval contract | `ea6290c` |
 | #129 | OpenCode-2 | O2G/O2M registry + toolset edges | `b5d0c32` |
 | #131 | Hermes | ACP contract-types crate (TODO 77 slice) | `0a6859b` |
+| #133 | OpenCode-2 | O2D/O2L web-fetch redirect pins | `78994a4` |
+| #135 | OpenCode-1 | O1S todo reorder | `a103d37` |
+| #139 | OpenCode-1 | O1P terminal limits doc | `70125a0` |
+| #140 | Hermes | H9 gates re-run 97/98/100 (+39) | `47daf93` |
 
 ## Lane cut and standup — 2026-12-05 (roster branch, unmerged)
 
