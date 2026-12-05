@@ -30,6 +30,8 @@ pub struct WriteStats {
 pub enum WriteError {
     /// Path or parent failed sandbox resolution.
     Guard(GuardError),
+    /// Refusing to overwrite a directory.
+    IsDirectory(PathBuf),
     /// Underlying I/O failure (kind only).
     Io(String),
 }
@@ -38,6 +40,9 @@ impl fmt::Display for WriteError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             WriteError::Guard(e) => write!(f, "write: denied: {e}"),
+            WriteError::IsDirectory(p) => {
+                write!(f, "write: is a directory: {}", p.display())
+            }
             WriteError::Io(e) => write!(f, "write: i/o failed: {e}"),
         }
     }
@@ -60,6 +65,53 @@ pub fn approval(path: &Path, bytes: usize) -> ApprovalMeta {
     }
 }
 
+/// Atomic file writes bound to a sandbox.
+/// Implements [`crate::registry::ToolHandler`].
+pub struct WriteTool {
+    /// Sandbox every path resolves against.
+    pub sandbox: Sandbox,
+}
+
+impl WriteTool {
+    /// JSON schema for the `write` tool arguments.
+    pub fn arg_schema() -> serde_json::Value {
+        serde_json::json!({
+            "type": "object",
+            "required": ["path", "text"],
+            "properties": {
+                "path": {"type": "string"},
+                "text": {"type": "string"}
+            }
+        })
+    }
+}
+
+impl crate::registry::ToolHandler for WriteTool {
+    fn call(
+        &self,
+        args: serde_json::Value,
+        _task_id: Option<&str>,
+        _user_task: Option<&str>,
+    ) -> crate::registry::ToolResult {
+        let path = match crate::guard::arg_str(&args, "path") {
+            Ok(p) => PathBuf::from(p),
+            Err(e) => return crate::registry::ToolResult::Text(format!("error: {e}")),
+        };
+        let text = match crate::guard::arg_str(&args, "text") {
+            Ok(t) => t,
+            Err(e) => return crate::registry::ToolResult::Text(format!("error: {e}")),
+        };
+        match write(&self.sandbox, &path, text.as_bytes()) {
+            Ok(s) => crate::registry::ToolResult::Text(format!(
+                "wrote {} bytes to {}",
+                s.bytes,
+                s.path.display()
+            )),
+            Err(e) => crate::registry::ToolResult::Text(format!("error: {e}")),
+        }
+    }
+}
+
 /// Atomically write `bytes` to `path` through `sandbox`.
 pub fn write(sandbox: &Sandbox, path: &Path, bytes: &[u8]) -> Result<WriteStats, WriteError> {
     let target = sandbox.resolve(path).map_err(WriteError::Guard)?;
@@ -68,6 +120,10 @@ pub fn write(sandbox: &Sandbox, path: &Path, bytes: &[u8]) -> Result<WriteStats,
         // TOCTOU guard: the target must not have become a link or special
         // file between resolve and write.
         sandbox.recheck(&target).map_err(WriteError::Guard)?;
+        if target.is_dir() {
+            return Err(WriteError::IsDirectory(target));
+        }
+        deny_hardlink(&target)?;
     }
     let parent = target
         .parent()
@@ -115,6 +171,26 @@ pub fn write(sandbox: &Sandbox, path: &Path, bytes: &[u8]) -> Result<WriteStats,
         bytes: bytes.len() as u64,
         created: !existed,
     })
+}
+
+/// Refuse to write a file with more than one hard link: the write would
+/// change a file the caller did not address. Where the platform cannot
+/// report link counts, the check passes.
+fn deny_hardlink(target: &std::path::Path) -> Result<(), WriteError> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        if let Ok(meta) = std::fs::symlink_metadata(target) {
+            if meta.nlink() > 1 {
+                return Err(WriteError::Guard(crate::guard::GuardError::Hardlink(
+                    target.to_path_buf(),
+                )));
+            }
+        }
+    }
+    #[cfg(not(unix))]
+    let _ = target;
+    Ok(())
 }
 
 /// Write the temp file, fsync it, apply the mode, and rename over the target.
@@ -218,6 +294,18 @@ mod tests {
         fs::remove_dir_all(&dir).ok();
     }
 
+    #[test]
+    fn overwrite_directory_refused() {
+        let (dir, sb) = sandbox();
+        fs::create_dir_all(dir.join("sub")).unwrap();
+        assert!(matches!(
+            write(&sb, &PathBuf::from("sub"), b"x"),
+            Err(WriteError::IsDirectory(_))
+        ));
+        assert!(dir.join("sub").is_dir());
+        fs::remove_dir_all(&dir).ok();
+    }
+
     #[cfg(unix)]
     #[test]
     fn mode_preserved_on_overwrite() {
@@ -232,6 +320,21 @@ mod tests {
             .permissions()
             .mode();
         assert_eq!(mode & 0o777, 0o600);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn hardlink_write_denied() {
+        let (dir, sb) = sandbox();
+        write(&sb, &PathBuf::from("orig.txt"), b"v1").unwrap();
+        fs::hard_link(dir.join("orig.txt"), dir.join("alias.txt")).unwrap();
+        assert!(matches!(
+            write(&sb, &PathBuf::from("orig.txt"), b"v2"),
+            Err(WriteError::Guard(crate::guard::GuardError::Hardlink(_)))
+        ));
+        // Neither name changed.
+        assert_eq!(fs::read(dir.join("orig.txt")).unwrap(), b"v1");
         fs::remove_dir_all(&dir).ok();
     }
 }

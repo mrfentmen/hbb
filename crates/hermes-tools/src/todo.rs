@@ -23,6 +23,10 @@ pub struct Todo {
     pub done: bool,
 }
 
+/// Maximum items in one session store. Bounds memory and keeps the
+/// approval summary readable.
+pub const MAX_TODOS: usize = 500;
+
 /// Typed todo failures.
 #[derive(Debug)]
 pub enum TodoError {
@@ -32,6 +36,8 @@ pub enum TodoError {
     EmptyText,
     /// Unknown id.
     UnknownId(u64),
+    /// Store already holds [`MAX_TODOS`] items.
+    Limit { max: usize },
     /// Existing file is not a valid store.
     Corrupt(String),
     /// Underlying write failure.
@@ -44,6 +50,7 @@ impl fmt::Display for TodoError {
             TodoError::Guard(e) => write!(f, "todo: denied: {e}"),
             TodoError::EmptyText => write!(f, "todo: empty text"),
             TodoError::UnknownId(id) => write!(f, "todo: unknown id {id}"),
+            TodoError::Limit { max } => write!(f, "todo: store full ({max} items)"),
             TodoError::Corrupt(e) => write!(f, "todo: store corrupt: {e}"),
             TodoError::Write(e) => write!(f, "todo: {e}"),
         }
@@ -113,11 +120,14 @@ impl Store {
         &self.todos
     }
 
-    /// Append a task. Empty text is rejected.
+    /// Append a task. Empty text is rejected, as is a full store.
     pub fn create(&mut self, text: &str) -> Result<Todo, TodoError> {
         let text = text.trim();
         if text.is_empty() {
             return Err(TodoError::EmptyText);
+        }
+        if self.todos.len() >= MAX_TODOS {
+            return Err(TodoError::Limit { max: MAX_TODOS });
         }
         let todo = Todo {
             id: self.next_id,
@@ -415,12 +425,123 @@ fn text_number(digits: &[u8]) -> Result<u64, String> {
     text.parse::<u64>().map_err(|_| "bad number".to_owned())
 }
 
-/// Approval summary for a todo mutation: what changes, risk class.
-pub fn approval(summary: &str) -> ApprovalMeta {
+/// Approval summary for a todo mutation: counts, never contents.
+/// The approver sees how many items are open and done, not their text,
+/// which may hold sensitive task details.
+pub fn approval(open_count: u64, done_count: u64) -> ApprovalMeta {
     ApprovalMeta {
-        summary: format!("todo: {summary}"),
+        summary: format!("todo list: {open_count} open, {done_count} done"),
         risk: Risk::Write,
     }
+}
+
+/// Session todos bound to a sandbox and a store file.
+/// Implements [`crate::registry::ToolHandler`].
+pub struct TodoTool {
+    /// Sandbox every path resolves against.
+    pub sandbox: Sandbox,
+    /// Store file (absolute or sandbox-relative).
+    pub path: PathBuf,
+}
+
+impl TodoTool {
+    /// JSON schema for the `todo` tool arguments.
+    pub fn arg_schema() -> serde_json::Value {
+        serde_json::json!({
+            "type": "object",
+            "required": ["op"],
+            "properties": {
+                "op": {"type": "string", "enum": ["create", "update", "complete", "reopen", "delete", "list"]},
+                "id": {"type": "integer", "minimum": 1},
+                "text": {"type": "string"}
+            }
+        })
+    }
+}
+
+impl crate::registry::ToolHandler for TodoTool {
+    fn call(
+        &self,
+        args: serde_json::Value,
+        _task_id: Option<&str>,
+        _user_task: Option<&str>,
+    ) -> crate::registry::ToolResult {
+        let op = match crate::guard::arg_str(&args, "op") {
+            Ok(o) => o,
+            Err(e) => return crate::registry::ToolResult::Text(format!("error: {e}")),
+        };
+        let mut store = match Store::open(&self.sandbox, &self.path) {
+            Ok(s) => s,
+            Err(e) => return crate::registry::ToolResult::Text(format!("error: {e}")),
+        };
+        let id = crate::guard::arg_opt_u64(&args, "id").unwrap_or(None);
+        let done = |store: &Store| -> crate::registry::ToolResult {
+            let (open, done) = counts(store.list());
+            crate::registry::ToolResult::Text(format!("todo list: {open} open, {done} done"))
+        };
+        match op.as_str() {
+            "list" => {
+                let mut out = String::new();
+                for t in store.list() {
+                    let mark = if t.done { "x" } else { " " };
+                    out.push_str(&format!("[{mark}] {} {}\n", t.id, t.text));
+                }
+                crate::registry::ToolResult::Text(out)
+            }
+            "create" => {
+                let text = match crate::guard::arg_str(&args, "text") {
+                    Ok(t) => t,
+                    Err(e) => return crate::registry::ToolResult::Text(format!("error: {e}")),
+                };
+                match store.create(&text) {
+                    Ok(t) => crate::registry::ToolResult::Text(format!("created todo {}", t.id)),
+                    Err(e) => crate::registry::ToolResult::Text(format!("error: {e}")),
+                }
+            }
+            "update" => {
+                let (id, text) = match (id, crate::guard::arg_str(&args, "text")) {
+                    (Some(id), Ok(text)) => (id, text),
+                    _ => {
+                        return crate::registry::ToolResult::Text(
+                            "error: update needs id and text".to_owned(),
+                        )
+                    }
+                };
+                match store.update(id, &text) {
+                    Ok(_) => done(&store),
+                    Err(e) => crate::registry::ToolResult::Text(format!("error: {e}")),
+                }
+            }
+            "complete" => match id {
+                Some(id) => match store.complete(id) {
+                    Ok(_) => done(&store),
+                    Err(e) => crate::registry::ToolResult::Text(format!("error: {e}")),
+                },
+                None => crate::registry::ToolResult::Text("error: complete needs id".to_owned()),
+            },
+            "reopen" => match id {
+                Some(id) => match store.reopen(id) {
+                    Ok(_) => done(&store),
+                    Err(e) => crate::registry::ToolResult::Text(format!("error: {e}")),
+                },
+                None => crate::registry::ToolResult::Text("error: reopen needs id".to_owned()),
+            },
+            "delete" => match id {
+                Some(id) => match store.delete(id) {
+                    Ok(()) => done(&store),
+                    Err(e) => crate::registry::ToolResult::Text(format!("error: {e}")),
+                },
+                None => crate::registry::ToolResult::Text("error: delete needs id".to_owned()),
+            },
+            other => crate::registry::ToolResult::Text(format!("error: unknown op: {other}")),
+        }
+    }
+}
+
+/// Count open and done items in a slice.
+pub fn counts(todos: &[Todo]) -> (u64, u64) {
+    let done = todos.iter().filter(|t| t.done).count() as u64;
+    (todos.len() as u64 - done, done)
 }
 
 #[cfg(test)]
@@ -521,5 +642,71 @@ mod tests {
             Store::open(&sb, Path::new("/etc/todos.json")),
             Err(TodoError::Guard(_))
         ));
+    }
+
+    #[test]
+    fn ids_unique_across_reload() {
+        use std::collections::HashSet;
+        let (_dir, sb) = sandbox();
+        let mut ids = HashSet::new();
+        {
+            let mut st = Store::open(&sb, Path::new("t.json")).unwrap();
+            for i in 0..5 {
+                let t = st.create(&format!("task {i}")).unwrap();
+                assert!(ids.insert(t.id), "duplicate id issued");
+            }
+            st.complete(*ids.iter().next().unwrap()).unwrap();
+        }
+        let mut st2 = Store::open(&sb, Path::new("t.json")).unwrap();
+        let reloaded: HashSet<u64> = st2.list().iter().map(|t| t.id).collect();
+        assert_eq!(reloaded, ids, "reload must preserve the id set");
+        // Ids keep increasing; delete plus create never reuses one.
+        let victim = st2.list()[0].id;
+        st2.delete(victim).unwrap();
+        let fresh = st2.create("next").unwrap();
+        assert!(!ids.contains(&fresh.id));
+    }
+
+    #[test]
+    fn limit_enforced() {
+        let (_dir, sb) = sandbox();
+        let mut st = Store::open(&sb, Path::new("t.json")).unwrap();
+        // Fill the store by shrinking the id space is slow; simulate a full
+        // store through repeated creates capped at the documented max.
+        for i in 0..MAX_TODOS {
+            st.create(&format!("task {i}")).unwrap();
+        }
+        assert_eq!(st.list().len(), MAX_TODOS);
+        assert!(matches!(
+            st.create("one too many"),
+            Err(TodoError::Limit { .. })
+        ));
+        // The store still works after a delete frees a slot.
+        st.delete(st.list()[0].id).unwrap();
+        st.create("fits again").unwrap();
+    }
+
+    #[test]
+    fn approval_carries_counts_not_contents() {
+        let meta = approval(3, 2);
+        assert_eq!(meta.summary, "todo list: 3 open, 2 done");
+        assert_eq!(meta.risk, Risk::Write);
+        assert!(!meta.summary.contains("secret"));
+        let todos = vec![
+            Todo {
+                id: 1,
+                text: "s3cret task".to_owned(),
+                done: false,
+            },
+            Todo {
+                id: 2,
+                text: "done".to_owned(),
+                done: true,
+            },
+        ];
+        let (open, done) = counts(&todos);
+        assert_eq!((open, done), (1, 1));
+        let meta = approval(open, done);
+        assert!(!meta.summary.contains("s3cret"));
     }
 }

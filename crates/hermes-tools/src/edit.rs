@@ -83,6 +83,58 @@ pub fn approval(path: &Path) -> ApprovalMeta {
     }
 }
 
+/// Exact-match file edits bound to a sandbox.
+/// Implements [`crate::registry::ToolHandler`].
+pub struct EditTool {
+    /// Sandbox every path resolves against.
+    pub sandbox: Sandbox,
+}
+
+impl EditTool {
+    /// JSON schema for the `edit` tool arguments.
+    pub fn arg_schema() -> serde_json::Value {
+        serde_json::json!({
+            "type": "object",
+            "required": ["path", "old", "new"],
+            "properties": {
+                "path": {"type": "string"},
+                "old": {"type": "string"},
+                "new": {"type": "string"}
+            }
+        })
+    }
+}
+
+impl crate::registry::ToolHandler for EditTool {
+    fn call(
+        &self,
+        args: serde_json::Value,
+        _task_id: Option<&str>,
+        _user_task: Option<&str>,
+    ) -> crate::registry::ToolResult {
+        let path = match crate::guard::arg_str(&args, "path") {
+            Ok(p) => PathBuf::from(p),
+            Err(e) => return crate::registry::ToolResult::Text(format!("error: {e}")),
+        };
+        let old = match crate::guard::arg_str(&args, "old") {
+            Ok(s) => s,
+            Err(e) => return crate::registry::ToolResult::Text(format!("error: {e}")),
+        };
+        let new = match crate::guard::arg_str(&args, "new") {
+            Ok(s) => s,
+            Err(e) => return crate::registry::ToolResult::Text(format!("error: {e}")),
+        };
+        match replace(&self.sandbox, &path, &old, &new, None) {
+            Ok(s) => crate::registry::ToolResult::Text(format!(
+                "edited {} ({} replacement)",
+                s.path.display(),
+                s.replacements
+            )),
+            Err(e) => crate::registry::ToolResult::Text(format!("error: {e}")),
+        }
+    }
+}
+
 /// Replace the single occurrence of `old` with `new` in `path`.
 ///
 /// When `expected` is `Some`, disk content must equal it or [`EditError::Conflict`]
