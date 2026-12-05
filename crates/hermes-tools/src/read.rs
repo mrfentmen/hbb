@@ -6,7 +6,7 @@
 use std::fmt;
 use std::path::PathBuf;
 
-use crate::guard::{GuardError, Sandbox};
+use crate::guard::{ApprovalMeta, GuardError, Risk, Sandbox};
 
 /// Default read cap (256 KiB).
 pub const DEFAULT_MAX_BYTES: u64 = 256 * 1024;
@@ -124,6 +124,14 @@ impl std::error::Error for ReadError {
             ReadError::Guard(e) => Some(e),
             _ => None,
         }
+    }
+}
+
+/// Approval metadata: path summary, Read risk, deny default.
+pub fn approval(request: &ReadRequest) -> ApprovalMeta {
+    ApprovalMeta {
+        summary: format!("read {}", request.path.display()),
+        risk: Risk::Read,
     }
 }
 

@@ -8,7 +8,7 @@
 use std::fmt;
 use std::path::{Path, PathBuf};
 
-use crate::guard::Sandbox;
+use crate::guard::{ApprovalMeta, Risk, Sandbox};
 
 pub use crate::read::DEFAULT_MAX_BYTES as DEFAULT_MAX_FILE_BYTES;
 
@@ -81,6 +81,15 @@ impl std::error::Error for SearchError {
             SearchError::Guard(e) => Some(e),
             _ => None,
         }
+    }
+}
+
+/// Approval metadata: truncated query and directory, Read risk, deny default.
+pub fn approval(dir: &Path, query: &str) -> ApprovalMeta {
+    let q: String = query.chars().take(80).collect();
+    ApprovalMeta {
+        summary: format!("search {q} in {}", dir.display()),
+        risk: Risk::Read,
     }
 }
 

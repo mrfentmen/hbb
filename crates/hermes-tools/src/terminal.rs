@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
-use crate::guard::{GuardError, Sandbox};
+use crate::guard::{ApprovalMeta, GuardError, Risk, Sandbox};
 
 /// Default per-stream output cap (256 KiB). Reports truncation past it.
 pub const DEFAULT_MAX_BYTES: u64 = 256 * 1024;
@@ -133,6 +133,14 @@ fn redacted_cmd(argv: &[String]) -> String {
     match argv.first() {
         Some(first) => format!("{first} ({} args)", argv.len() - 1),
         None => String::from("<empty>"),
+    }
+}
+
+/// Approval metadata: redacted command, Execute risk, deny default.
+pub fn approval(argv: &[String]) -> ApprovalMeta {
+    ApprovalMeta {
+        summary: format!("run {}", redacted_cmd(argv)),
+        risk: Risk::Execute,
     }
 }
 

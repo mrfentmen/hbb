@@ -8,7 +8,7 @@
 use std::fmt;
 use std::path::Path;
 
-use crate::guard::{GuardError, Sandbox};
+use crate::guard::{ApprovalMeta, GuardError, Risk, Sandbox};
 
 /// Outcome of one edit.
 #[derive(Debug)]
@@ -72,6 +72,14 @@ impl std::error::Error for EditError {
             EditError::Write(e) => Some(e),
             _ => None,
         }
+    }
+}
+
+/// Approval metadata: path summary, Write risk, deny default.
+pub fn approval(path: &Path) -> ApprovalMeta {
+    ApprovalMeta {
+        summary: format!("edit {}", path.display()),
+        risk: Risk::Write,
     }
 }
 

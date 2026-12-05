@@ -10,7 +10,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use crate::guard::{GuardError, Sandbox};
+use crate::guard::{ApprovalMeta, GuardError, Risk, Sandbox};
 
 static SEQ: AtomicU64 = AtomicU64::new(0);
 
@@ -49,6 +49,14 @@ impl std::error::Error for WriteError {
             WriteError::Guard(e) => Some(e),
             _ => None,
         }
+    }
+}
+
+/// Approval metadata: path and byte count, Write risk, deny default.
+pub fn approval(path: &Path, bytes: usize) -> ApprovalMeta {
+    ApprovalMeta {
+        summary: format!("write {} ({} bytes)", path.display(), bytes),
+        risk: Risk::Write,
     }
 }
 
