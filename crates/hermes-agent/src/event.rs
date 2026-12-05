@@ -30,6 +30,8 @@ impl EventId {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(tag = "type")]
 pub enum AgentEvent {
+    #[serde(rename = "turn.cancelled")]
+    TurnCancelled { turn_id: TurnId },
     #[serde(rename = "message.start")]
     MessageStart { turn_id: TurnId },
     #[serde(rename = "message.delta")]
@@ -72,7 +74,8 @@ impl AgentEvent {
     /// Turn that owns this event.
     pub fn turn_id(&self) -> &TurnId {
         match self {
-            Self::MessageStart { turn_id }
+            Self::TurnCancelled { turn_id }
+            | Self::MessageStart { turn_id }
             | Self::MessageDelta { turn_id, .. }
             | Self::MessageComplete { turn_id, .. }
             | Self::ReasoningDelta { turn_id, .. }
@@ -88,6 +91,7 @@ impl AgentEvent {
     /// Stable protocol name for this event.
     pub fn event_type(&self) -> &'static str {
         match self {
+            Self::TurnCancelled { .. } => "turn.cancelled",
             Self::MessageStart { .. } => "message.start",
             Self::MessageDelta { .. } => "message.delta",
             Self::MessageComplete { .. } => "message.complete",
@@ -185,6 +189,12 @@ mod tests {
         let turn_id = TurnId::new();
         let id = turn_id.as_str().to_owned();
         let events = [
+            (
+                AgentEvent::TurnCancelled {
+                    turn_id: turn_id.clone(),
+                },
+                "turn.cancelled",
+            ),
             (
                 AgentEvent::MessageStart {
                     turn_id: turn_id.clone(),
