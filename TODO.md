@@ -3,7 +3,7 @@
 Status: `[x]` done, `[ ]` open. Ordered by dependency.
 Owner tags: `[buffy/B]`, `[lyra/L]`, `[rowan/R]`, `[lapis/LA]`, `[codex/C]`,
 `[opencode-1/O1]`, `[opencode-2/O2]`, `[hermes/H]`, `[vibe/V]`. Every open task has
-exactly one owner. Granular 870-task work orders:
+exactly one owner. Granular 1020-task work orders:
 [`agents/TASK-INDEX.md`](agents/TASK-INDEX.md). Ownership map:
 [`agents/ASSIGNMENTS.md`](agents/ASSIGNMENTS.md).
 **Execution disabled:** every agent reads `RULES.md` in full at the start of

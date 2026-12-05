@@ -1,8 +1,8 @@
 # Agent assignments — Option B
 
 Status: authoritative for path ownership. Granular work orders live in
-[`TASK-INDEX.md`](TASK-INDEX.md): 870 tasks, with 150 each for Codex,
-OpenCode-1, OpenCode-2, and Vibe, and 100 for Hermes. The expanded lanes are
+[`TASK-INDEX.md`](TASK-INDEX.md): 1020 tasks, with 200 each for OpenCode-1,
+OpenCode-2, and Vibe, 150 for Codex, and 100 for Hermes. The expanded lanes are
 independent: no task waits on another lane's unmerged branch.
 
 **Execution disabled:** read/edit files and use git only on your own branch.
@@ -152,7 +152,7 @@ interrupt test passes; approval-denied turn stops safely.
 ### OpenCode-1 — local tools
 
 Branch: `agent/opencode-1/o10-terminal`
-Tasks: `opencode-1.md` 1–150 (O10–O19, O1A–O1E).
+Tasks: `opencode-1.md` 1–200 (O10–O19, O1A–O1J).
 
 - Terminal argv, cwd, environment allowlist, timeout, output cap.
 - Read/write/edit, search, todo.
@@ -164,7 +164,7 @@ Acceptance: local tool tests pass; no shell string, path escape, or unbounded ou
 ### OpenCode-2 — registry, toolsets, MCP
 
 Branch: `agent/opencode-2/o20-registry`
-Tasks: `opencode-2.md` 1–150 (O20–O29, O2A–O2E).
+Tasks: `opencode-2.md` 1–200 (O20–O29, O2A–O2J).
 
 - Tool trait, schema validation, and registry.
 - Toolsets and per-session enable/disable.
@@ -192,7 +192,7 @@ cannot be oracle-tested.
 ### Vibe — batch and platforms
 
 Branch: `agent/vibe/v1-batch`
-Tasks: `vibe.md` 1–150 (V0–V9, V10–V14).
+Tasks: `vibe.md` 1–200 (V0–V9, V10–V19).
 
 - Week one: idle unless `hermes-batch` is needed for fixture generation.
 - Next: batch/trajectory helpers, then messaging platform adapters.
