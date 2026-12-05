@@ -1,4 +1,4 @@
-# OpenCode-1 — 300 tasks
+# OpenCode-1 — 350 tasks
 
 Owner: OpenCode-1. Branch prefix: `agent/opencode-1/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -411,5 +411,70 @@ shell string, no path escape, no unbounded output, and every denial is tested.
 - [ ] 296. Verify no local-tool file imports registry or MCP code.
 - [ ] 297. Verify no local-tool test uses a live service.
 - [ ] 298. Add a changelog entry for the O1P–O1S edges.
-- [ ] 299. Add a static review matrix for all 300 tasks.
+- [ ] 299. Add a static review matrix for all 350 tasks.
 - [ ] 300. Add a package acceptance matrix for local tools.
+
+## O1U — Todo workflow edges (301–310)
+
+- [ ] 301. Test todo add/complete/reopen round-trip.
+- [ ] 302. Test todo priority reorder with stable ids.
+- [ ] 303. Test todo bulk import with a cap and typed error.
+- [ ] 304. Test todo persistence across sessions.
+- [ ] 305. Snapshot the todo state table.
+- [ ] 306. Verify no todo file imports registry or MCP code.
+- [ ] 307. Verify no todo test uses a live service.
+- [ ] 308. Add a no-mock audit for todo code.
+- [ ] 309. Add a secret scan for todo fixtures.
+- [ ] 310. Document todo limits and residual risks.
+
+## O1V — Guard composition (311–320)
+
+- [ ] 311. Test stacked guards with first-deny-wins semantics.
+- [ ] 312. Test guard bypass attempts via nested symlinks.
+- [ ] 313. Test guard decisions logged without secret content.
+- [ ] 314. Snapshot the composed guard table.
+- [ ] 315. Verify guard composition never imports registry or MCP code.
+- [ ] 316. Verify no guard test uses a live service.
+- [ ] 317. Add a no-mock audit for guard composition code.
+- [ ] 318. Add a secret scan for guard fixtures.
+- [ ] 319. Test guard fail-closed on internal error.
+- [ ] 320. Document composition limits and residual risks.
+
+## O1W — Terminal recording (321–330)
+
+- [ ] 321. Test session transcript capture with caps.
+- [ ] 322. Test transcript redaction of secrets.
+- [ ] 323. Test transcript replay determinism.
+- [ ] 324. Snapshot the transcript schema.
+- [ ] 325. Verify recording never imports registry or MCP code.
+- [ ] 326. Verify no recording test uses a live service.
+- [ ] 327. Add a no-mock audit for recording code.
+- [ ] 328. Add a secret scan for recording fixtures.
+- [ ] 329. Test transcript truncation markers.
+- [ ] 330. Document recording limits and residual risks.
+
+## O1X — Search index edges (331–340)
+
+- [ ] 331. Test index rebuild after file changes.
+- [ ] 332. Test index with renamed files.
+- [ ] 333. Test index size cap with a typed error.
+- [ ] 334. Snapshot the index format with fixtures.
+- [ ] 335. Verify no index file imports registry or MCP code.
+- [ ] 336. Verify no index test touches the network.
+- [ ] 337. Add a no-mock audit for index code.
+- [ ] 338. Add a secret scan for index fixtures.
+- [ ] 339. Test index corruption recovery.
+- [ ] 340. Document index limits and residual risks.
+
+## O1Y — Third rollup (341–350)
+
+- [ ] 341. Add an O1U–O1X evidence rollup.
+- [ ] 342. Reconcile the O1A–O1T rollups with O1U–O1X.
+- [ ] 343. List every deferred executable check with its owner.
+- [ ] 344. Add a no-mock audit for all local-tool code.
+- [ ] 345. Add a secret scan for all local-tool fixtures.
+- [ ] 346. Verify no local-tool file imports registry or MCP code.
+- [ ] 347. Verify no local-tool test uses a live service.
+- [ ] 348. Add a changelog entry for the O1U–O1X edges.
+- [ ] 349. Add a static review matrix for all 350 tasks.
+- [ ] 350. Add a package acceptance matrix for local tools.

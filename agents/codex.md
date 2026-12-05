@@ -1,4 +1,4 @@
-# Codex — 250 tasks
+# Codex — 300 tasks
 
 Owner: Codex. Branch prefix: `agent/codex/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -348,5 +348,70 @@ against the existing provider and tool contracts.
 - [ ] 246. Verify no loop file imports provider, tool, or CLI code.
 - [ ] 247. Verify no loop test uses a live provider.
 - [ ] 248. Add a changelog entry for the C20–C23 edges.
-- [ ] 249. Add a static review matrix for all 250 tasks.
+- [ ] 249. Add a static review matrix for all 300 tasks.
 - [ ] 250. Add a package acceptance matrix for the loop.
+
+## C25 — Stream reassembly edges (251–260)
+
+- [ ] 251. Test split tool-call fragments reassembling in order.
+- [ ] 252. Test interleaved text and tool-call deltas.
+- [ ] 253. Test empty delta frames with no state change.
+- [ ] 254. Test stream abort mid-tool-call with a typed outcome.
+- [ ] 255. Document reassembly ordering guarantees.
+- [ ] 256. Test duplicate delta delivery with idempotent merge.
+- [ ] 257. Snapshot the reassembly state table.
+- [ ] 258. Verify reassembly never leaks redacted content.
+- [ ] 259. Add a no-mock audit for reassembly code.
+- [ ] 260. Add a secret scan for reassembly fixtures.
+
+## C26 — Provider fallback edges (261–270)
+
+- [ ] 261. Test primary provider failure with fallback routing.
+- [ ] 262. Test all providers failing with a typed error.
+- [ ] 263. Test fallback preserving turn identity.
+- [ ] 264. Document fallback ordering rules.
+- [ ] 265. Test fallback loop guard with a fixed cap.
+- [ ] 266. Snapshot the fallback decision table.
+- [ ] 267. Verify fallback never retries with leaked credentials.
+- [ ] 268. Verify no fallback test uses a live provider.
+- [ ] 269. Add a no-mock audit for fallback code.
+- [ ] 270. Add a secret scan for fallback fixtures.
+
+## C27 — Turn snapshot edges (271–280)
+
+- [ ] 271. Test snapshot capture mid-turn with redaction applied.
+- [ ] 272. Test snapshot restore resuming the same turn id.
+- [ ] 273. Test snapshot of a turn with pending tool calls.
+- [ ] 274. Document which turn fields snapshots exclude.
+- [ ] 275. Test snapshot size cap with a typed error.
+- [ ] 276. Snapshot the snapshot schema with fixtures.
+- [ ] 277. Verify snapshots never contain provider credentials.
+- [ ] 278. Verify no snapshot test uses a live provider.
+- [ ] 279. Add a no-mock audit for snapshot code.
+- [ ] 280. Add a secret scan for snapshot fixtures.
+
+## C28 — Lifecycle outcome edges (281–290)
+
+- [ ] 281. Test every turn lifecycle outcome has a distinct wire name.
+- [ ] 282. Test outcome transitions with an allowed-matrix check.
+- [ ] 283. Test terminal outcomes emitting no further events.
+- [ ] 284. Document the outcome taxonomy with examples.
+- [ ] 285. Test outcome serialization round-trip per variant.
+- [ ] 286. Snapshot the outcome transition table.
+- [ ] 287. Verify outcome code never imports provider internals.
+- [ ] 288. Verify no outcome test uses a live provider.
+- [ ] 289. Add a no-mock audit for outcome code.
+- [ ] 290. Add a secret scan for outcome fixtures.
+
+## C29 — Third rollup (291–300)
+
+- [ ] 291. Add a C25–C28 evidence rollup.
+- [ ] 292. Reconcile the C0–C24 rollups with C25–C28.
+- [ ] 293. List every deferred executable check with its owner.
+- [ ] 294. Add a no-mock audit for all loop, turn, and dispatch code.
+- [ ] 295. Add a secret scan for all loop fixtures and snapshots.
+- [ ] 296. Verify no loop file imports provider, tool, or CLI code.
+- [ ] 297. Verify no loop test uses a live provider.
+- [ ] 298. Add a changelog entry for the C25–C28 edges.
+- [ ] 299. Add a static review matrix for all 300 tasks.
+- [ ] 300. Add a package acceptance matrix for the loop.

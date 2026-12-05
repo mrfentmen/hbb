@@ -1,4 +1,4 @@
-# OpenCode-2 — 300 tasks
+# OpenCode-2 — 350 tasks
 
 Owner: OpenCode-2. Branch prefix: `agent/opencode-2/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -411,5 +411,70 @@ hidden tool.
 - [ ] 296. Verify no later-tool schema claims a live backend.
 - [ ] 297. Verify no registry test uses a live server.
 - [ ] 298. Add a changelog entry for the O2P–O2S edges.
-- [ ] 299. Add a static review matrix for all 300 tasks.
+- [ ] 299. Add a static review matrix for all 350 tasks.
 - [ ] 300. Add a package acceptance matrix for registry and MCP.
+
+## O2U — Registry sharding (301–310)
+
+- [ ] 301. Test registry split across two files with union load.
+- [ ] 302. Test duplicate tool across shards with a typed error.
+- [ ] 303. Test shard unload with pending references.
+- [ ] 304. Snapshot the sharding rules with fixtures.
+- [ ] 305. Verify no sharding file imports local-tool internals.
+- [ ] 306. Verify no sharding test uses a live server.
+- [ ] 307. Add a no-mock audit for sharding code.
+- [ ] 308. Add a secret scan for sharding fixtures.
+- [ ] 309. Test shard reload without dropping registrations.
+- [ ] 310. Document sharding limits and residual risks.
+
+## O2V — Toolset signing (311–320)
+
+- [ ] 311. Test toolset signature verification with fixtures.
+- [ ] 312. Reject a toolset with a bad signature and a typed error.
+- [ ] 313. Test signature rotation with overlapping validity.
+- [ ] 314. Snapshot the signing rules with fixtures.
+- [ ] 315. Verify no signing file imports local-tool internals.
+- [ ] 316. Verify no signing test uses a live service.
+- [ ] 317. Add a no-mock audit for signing code.
+- [ ] 318. Add a secret scan for signing fixtures.
+- [ ] 319. Test unsigned toolset with an explicit opt-in flag.
+- [ ] 320. Document signing limits and residual risks.
+
+## O2W — MCP session pinning (321–330)
+
+- [ ] 321. Test pinning one server per session.
+- [ ] 322. Test server replacement mid-session with migration.
+- [ ] 323. Test pinning conflict with a typed error.
+- [ ] 324. Snapshot the pinning table with fixtures.
+- [ ] 325. Verify no pinning file imports local-tool internals.
+- [ ] 326. Verify no pinning test uses a live server.
+- [ ] 327. Add a no-mock audit for pinning code.
+- [ ] 328. Add a secret scan for pinning fixtures.
+- [ ] 329. Redact server credentials from pinning evidence.
+- [ ] 330. Document pinning limits and residual risks.
+
+## O2X — Schema deprecation (331–340)
+
+- [ ] 331. Test deprecated field warnings with counts.
+- [ ] 332. Test removal of a deprecated field after grace.
+- [ ] 333. Snapshot the deprecation schedule.
+- [ ] 334. Test client pinning to a deprecated version.
+- [ ] 335. Verify no deprecation file imports local-tool internals.
+- [ ] 336. Verify no deprecation test uses a live server.
+- [ ] 337. Add a no-mock audit for deprecation code.
+- [ ] 338. Add a secret scan for deprecation fixtures.
+- [ ] 339. Document the deprecation policy.
+- [ ] 340. Publish the deprecation matrix.
+
+## O2Y — Third rollup (341–350)
+
+- [ ] 341. Add an O2U–O2X evidence rollup.
+- [ ] 342. Reconcile the O2A–O2T rollups with O2U–O2X.
+- [ ] 343. List every deferred executable check with its owner.
+- [ ] 344. Add a no-mock audit for registry, schema, and MCP code.
+- [ ] 345. Add a secret scan for all registry fixtures.
+- [ ] 346. Verify no later-tool schema claims a live backend.
+- [ ] 347. Verify no registry test uses a live server.
+- [ ] 348. Add a changelog entry for the O2U–O2X edges.
+- [ ] 349. Add a static review matrix for all 350 tasks.
+- [ ] 350. Add a package acceptance matrix for registry and MCP.

@@ -1,4 +1,4 @@
-# Vibe — 300 tasks
+# Vibe — 350 tasks
 
 Owner: Vibe. Branch prefix: `agent/vibe/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -408,5 +408,70 @@ other adapter is explicitly blocked, not passed.
 - [ ] 296. Verify no adapter claims support without a real caller.
 - [ ] 297. Verify no platform test uses live credentials.
 - [ ] 298. Add a changelog entry for the V25–V28 edges.
-- [ ] 299. Add a static review matrix for all 300 tasks.
+- [ ] 299. Add a static review matrix for all 350 tasks.
 - [ ] 300. Add a package acceptance matrix for batch and platforms.
+
+## V30 — Batch provenance (301–310)
+
+- [ ] 301. Test batch lineage records with fixtures.
+- [ ] 302. Test provenance surviving batch retry.
+- [ ] 303. Test provenance redaction of secrets.
+- [ ] 304. Snapshot the provenance schema.
+- [ ] 305. Verify provenance never logs credentials.
+- [ ] 306. Verify no provenance test uses live credentials.
+- [ ] 307. Add a no-mock audit for provenance code.
+- [ ] 308. Add a secret scan for provenance fixtures.
+- [ ] 309. Test provenance export with a cap.
+- [ ] 310. Document provenance limits and residual risks.
+
+## V31 — Third adapter batch (311–320)
+
+- [ ] 311. Prove a third live platform caller end to end.
+- [ ] 312. Mark every other adapter explicitly blocked, not passed.
+- [ ] 313. Test third-adapter quota exhaustion with backoff.
+- [ ] 314. Test third-adapter webhook delivery with retries.
+- [ ] 315. Snapshot the three-adapter capability matrix.
+- [ ] 316. Verify no adapter claims support without a real caller.
+- [ ] 317. Verify no platform test uses live credentials.
+- [ ] 318. Add a no-mock audit for adapter code.
+- [ ] 319. Add a secret scan for adapter fixtures.
+- [ ] 320. Document adapter limits and residual risks.
+
+## V32 — Batch isolation (321–330)
+
+- [ ] 321. Test two batches with isolated credentials.
+- [ ] 322. Test batch data leaking blocked by redaction check.
+- [ ] 323. Test batch quota exhaustion with a typed error.
+- [ ] 324. Snapshot the isolation rules with fixtures.
+- [ ] 325. Verify isolation code never logs credentials.
+- [ ] 326. Verify no isolation test uses live credentials.
+- [ ] 327. Add a no-mock audit for isolation code.
+- [ ] 328. Add a secret scan for isolation fixtures.
+- [ ] 329. Test isolation surviving adapter failover.
+- [ ] 330. Document isolation limits and residual risks.
+
+## V33 — Platform webhooks (331–340)
+
+- [ ] 331. Test webhook signature verification with fixtures.
+- [ ] 332. Reject bad-signature webhooks with a typed error.
+- [ ] 333. Test webhook replay protection with nonce tracking.
+- [ ] 334. Snapshot the webhook schema with fixtures.
+- [ ] 335. Verify webhook code never logs credentials.
+- [ ] 336. Verify no webhook test uses live credentials.
+- [ ] 337. Add a no-mock audit for webhook code.
+- [ ] 338. Add a secret scan for webhook fixtures.
+- [ ] 339. Test webhook ordering with sequence gaps.
+- [ ] 340. Publish the webhook matrix.
+
+## V34 — Third rollup (341–350)
+
+- [ ] 341. Add a V30–V33 evidence rollup.
+- [ ] 342. Reconcile the V0–V28 rollups with V30–V33.
+- [ ] 343. List every deferred executable check with its owner.
+- [ ] 344. Add a no-mock audit for batch and platform code.
+- [ ] 345. Add a secret scan for all batch and platform fixtures.
+- [ ] 346. Verify no adapter claims support without a real caller.
+- [ ] 347. Verify no platform test uses live credentials.
+- [ ] 348. Add a changelog entry for the V30–V33 edges.
+- [ ] 349. Add a static review matrix for all 350 tasks.
+- [ ] 350. Add a package acceptance matrix for batch and platforms.

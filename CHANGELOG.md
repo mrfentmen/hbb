@@ -7,6 +7,15 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — 2026-12-05 fourth task expansion, all active lanes
+
+- Added 50 independent tasks to Codex (251–300, C25–C29), Hermes (201–250,
+  H20–H24), OpenCode-1 (301–350, O1U–O1Y), OpenCode-2 (301–350, O2U–O2Y),
+  and Vibe (301–350, V30–V34), plus Buffy B10 (61–70, lane support).
+  Active backlog: 1670 tasks.
+- No new task waits on another active lane; all target contracts already on
+  `main`. Execution stays disabled: static work only, CI verifies.
+
 ### Added — 2026-12-05 third task expansion, all active lanes
 
 - Added 50 independent tasks to Codex (201–250, C20–C24: budget, dispatch,
@@ -72,6 +81,9 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - Merged Codex #123 (C2.27-30 stream rejection) and OpenCode-1 #124 (O1R
   edit conflicts): 46 lane PRs merged total. Buffy #122 (H9 matrix refresh)
   is fully green and awaits maintainer merge.
+- Merged OpenCode-1 #125 (O1Q read consistency): 47 lane PRs merged
+  total. OpenCode-1 #126 (O1S scale) hit the known macOS `wire.rs`
+  localhost flake; owner re-run will confirm.
 - Left Codex #69, #71, #73, and #75 open: all touch
   `hermes-agent/src/event.rs` and conflict with merged #64/#72, so the owner
   must rebase. Left Rowan #66 and Lapis #74 open but unmerged: those lanes

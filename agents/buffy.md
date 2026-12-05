@@ -1,4 +1,4 @@
-# Buffy — 60 tasks
+# Buffy — 70 tasks
 
 Owner: Buffy. Branch prefix: `agent/buffy/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -128,3 +128,16 @@ unblocked. B5–B8 are docs/policy tasks; executable checks are CI-only.
 
 Acceptance: the merge queue is empty or every open PR has a named reason;
 counts reconcile across TASK-INDEX, lane files, and the changelog.
+
+## B10 — Lane support (61–70)
+
+- [ ] 61. Assign the next block within one session of a lane dropping below 25 open tasks.
+- [ ] 62. Keep the docs-gate counts in sync with every expansion.
+- [ ] 63. Refresh stale verification docs when the evidence they cite lands.
+- [ ] 64. Publish the per-wave merge record before starting new lane work.
+- [ ] 65. Keep the changelog merge-train section in merge order.
+- [ ] 66. Flag fully-green own PRs for the maintainer within one session.
+- [ ] 67. Record recurring CI flakes with exact failing test and commit.
+- [ ] 68. Never touch another lane's paths; route findings via PR comments.
+- [ ] 69. Verify new task blocks target contracts already on `main`.
+- [ ] 70. Add a static review matrix for all 70 Buffy tasks.

@@ -1,4 +1,4 @@
-# Hermes — 200 tasks
+# Hermes — 250 tasks
 
 Owner: Hermes. Branch prefix: `agent/hermes/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -282,5 +282,70 @@ surface has a real-client or real-job test.
 - [ ] 196. Add a no-mock audit for verification-owned paths.
 - [ ] 197. Add a secret scan for all verification fixtures.
 - [ ] 198. Add a changelog entry for the verification work.
-- [ ] 199. Add a static review matrix for all 200 tasks.
+- [ ] 199. Add a static review matrix for all 250 tasks.
 - [ ] 200. Add a package acceptance matrix for verification.
+
+## H20 — Gateway probe hardening (201–210)
+
+- [ ] 201. Probe every gateway method family with a recorded fixture.
+- [ ] 202. Record unknown-method and malformed-frame rejections.
+- [ ] 203. Probe approval round-trip with redaction verified.
+- [ ] 204. Probe session resume after server restart with fixtures.
+- [ ] 205. Snapshot the gateway probe coverage table.
+- [ ] 206. Mark every unprobed method blocked, not passed.
+- [ ] 207. Add a no-mock audit for probe code.
+- [ ] 208. Add a secret scan for all probe fixtures.
+- [ ] 209. Record probe machine, date, and pin with every run.
+- [ ] 210. Publish the gateway probe rollup.
+
+## H21 — Cron probe hardening (211–220)
+
+- [ ] 211. Probe schedule trigger with a recorded fixture.
+- [ ] 212. Probe missed-tick catch-up with fixtures.
+- [ ] 213. Probe overlap policies with fixtures.
+- [ ] 214. Probe retry ladder with a bounded fixture run.
+- [ ] 215. Snapshot the cron probe coverage table.
+- [ ] 216. Mark every unprobed cron path blocked, not passed.
+- [ ] 217. Add a no-mock audit for cron probe code.
+- [ ] 218. Add a secret scan for all cron probe fixtures.
+- [ ] 219. Record probe machine, date, and pin with every run.
+- [ ] 220. Publish the cron probe rollup.
+
+## H22 — ACP probe hardening (221–230)
+
+- [ ] 221. Probe ACP initialize negotiation with fixtures.
+- [ ] 222. Probe session new/load with golden fixtures.
+- [ ] 223. Probe prompt submit with streamed updates recorded.
+- [ ] 224. Probe permission request/denial round trips.
+- [ ] 225. Snapshot the ACP probe coverage table.
+- [ ] 226. Mark every unprobed ACP method blocked, not passed.
+- [ ] 227. Add a no-mock audit for ACP probe code.
+- [ ] 228. Add a secret scan for all ACP probe fixtures.
+- [ ] 229. Record probe machine, date, and pin with every run.
+- [ ] 230. Publish the ACP probe rollup.
+
+## H23 — Fixture lifecycle (231–240)
+
+- [ ] 231. Record fixture freshness dates for every surface.
+- [ ] 232. Re-record stale fixtures against the current pin.
+- [ ] 233. Document the fixture refresh cadence.
+- [ ] 234. Audit fixture provenance files for pin and scope.
+- [ ] 235. Snapshot per-surface fixture counts with dates.
+- [ ] 236. Mark unrefreshable fixtures blocked, not passed.
+- [ ] 237. Add a no-mock audit for fixture tooling.
+- [ ] 238. Add a secret scan for all refreshed fixtures.
+- [ ] 239. Record the refresh machine, date, and pin.
+- [ ] 240. Publish the fixture lifecycle rollup.
+
+## H24 — Third verification rollup (241–250)
+
+- [ ] 241. Add an H20–H23 evidence rollup.
+- [ ] 242. Reconcile the H0–H19 rollups with H20–H23.
+- [ ] 243. List every deferred executable check with its owner.
+- [ ] 244. Verify the oracle reproduces from a clean clone.
+- [ ] 245. Add a fixture-inventory audit for the new surfaces.
+- [ ] 246. Add a no-mock audit for verification-owned paths.
+- [ ] 247. Add a secret scan for all verification fixtures.
+- [ ] 248. Add a changelog entry for the verification work.
+- [ ] 249. Add a static review matrix for all 250 tasks.
+- [ ] 250. Add a package acceptance matrix for verification.
