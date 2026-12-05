@@ -36,6 +36,7 @@ use reqwest::Certificate;
 use serde_json::{json, Map, Value};
 
 use crate::base::{profile_user_agent, FixedTemperature, ProviderProfile};
+use crate::catalog::{read_model_catalog, ModelCatalog, CATALOG_TIMEOUT_SECS};
 use crate::contract::{
     parse_retry_after, ChatEvent, ChatMessage, ChatRequest, ChatResponse, FinishReason, Provider,
     ProviderError, Role, ToolCall, ToolSpec, Usage,
@@ -592,6 +593,19 @@ impl ChatCompletionsProvider {
         })
     }
 
+    /// Read this provider's model catalog with its own endpoint
+    /// and credential: the live list, or the profile's documented
+    /// fallback when the live read is unavailable (see the
+    /// `catalog` module).
+    pub fn model_catalog(&self) -> ModelCatalog {
+        read_model_catalog(
+            &self.profile,
+            self.credential.as_deref(),
+            Some(&self.base_url),
+            CATALOG_TIMEOUT_SECS,
+        )
+    }
+
     /// Set the retry policy for transient failures. Callers that
     /// must not wait (tests, one-shot probes) pass a policy with
     /// `max_attempts: 1`.
@@ -678,9 +692,10 @@ impl Provider for ChatCompletionsProvider {
     }
 
     fn resolve(&self, model: &str) -> Result<String, ProviderError> {
-        // shortcut: profiles carry no local catalog to validate
-        // against; the catalog is a live fetch (LA4). Empty is the
-        // only locally decidable failure.
+        // shortcut: resolve does not validate against the model
+        // catalog; the catalog is a live fetch (see the `catalog`
+        // module) and resolve runs per request. Empty is the only
+        // locally decidable failure.
         if model.trim().is_empty() {
             return Err(ProviderError::Model {
                 provider: self.profile.name.clone(),

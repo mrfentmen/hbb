@@ -2,6 +2,9 @@
 //! the runtime provider contract the agent loop calls.
 
 pub mod base;
+/// Provider model catalog: the live model list, with the profile's
+/// documented fallback when the live read is unavailable.
+pub mod catalog;
 /// Runtime provider contract: `Provider`, `ChatRequest`, `ChatEvent`,
 /// typed errors, and the `stream_chat` entry point.
 pub mod contract;
@@ -22,6 +25,7 @@ pub mod retry;
 pub mod transport;
 
 pub use base::{FixedTemperature, ModelsFetchMode, ProviderProfile, OMIT_TEMPERATURE};
+pub use catalog::{read_model_catalog, CatalogSource, ModelCatalog};
 pub use contract::{
     parse_retry_after, stream_chat, ChatEvent, ChatMessage, ChatRequest, ChatResponse,
     FinishReason, Provider, ProviderError, Role, ToolCall, ToolSpec, Usage,
