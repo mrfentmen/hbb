@@ -1,4 +1,4 @@
-# Hermes — 30 tasks
+# Hermes — 100 tasks
 
 Owner: Hermes. Branch prefix: `agent/hermes/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -7,77 +7,146 @@ and [`research/option-b/week-one.md`](../research/option-b/week-one.md) first.
 Owned paths: `verification/**`, `crates/hermes-gateway/**`,
 `crates/hermes-cron/**`, `crates/hermes-acp/**`.
 
-No production code in the M1 lanes. Hermes runs the Python oracle and verifies
-Rust behavior. Gateway/cron/ACP start after M1.
+## Independence rule
 
-## H0 — Oracle harness (1–6)
+Oracle tasks use the pinned upstream tree and committed fixtures. Gateway,
+cron, and ACP tasks own their protocol types and test doubles. No task waits on
+another lane's unmerged branch; use `hermes-config`, `hermes-providers`, and
+`hermes-state` as already merged. Live evidence tasks that need the M1 runtime
+record `blocked`, never a fake pass.
 
-Branch: `agent/hermes/h0-oracle`
+No production code in the M1 lanes.
 
-- [x] 1. Build a repeatable oracle runner with the upstream pin and Python version.
-- [x] 2. Run the upstream tests for the M1 modules and record pass/fail.
-- [x] 3. Capture a prompt fixture for a fixed home and conversation.
-- [x] 4. Capture a provider wire fixture from the oracle.
-- [x] 5. Capture a tool input/output fixture from the oracle.
-- [x] 6. Store fixtures under `verification/fixtures/` with provenance.
+## H0 — Oracle harness (1–10)
 
-Acceptance: the oracle runs from one documented command; fixtures are reproducible.
+- [ ] 1. Keep one documented oracle command for tests, capture, and all.
+- [ ] 2. Record the Python version and pin commit in every run log.
+- [ ] 3. Add a preflight check for the pinned tree and venv.
+- [ ] 4. Fail with a typed error when the pin tree is missing.
+- [ ] 5. Run the M1 upstream config tests and record pass/fail.
+- [ ] 6. Run the M1 session/state tests and record pass/fail.
+- [ ] 7. Run the M1 provider/prompt tests and record pass/fail.
+- [ ] 8. Run the M1 tool tests and record pass/fail.
+- [ ] 9. Publish per-file counts, not only a total.
+- [ ] 10. Add a rerun check that reproduces identical logs.
 
-## H1 — Fixture safety (7–8)
+## H1 — Fixtures and redaction (11–20)
 
-Branch: `agent/hermes/h1-fixtures`
+- [ ] 11. Capture a prompt fixture from a fresh temp home.
+- [ ] 12. Capture a provider request fixture with no HTTP.
+- [ ] 13. Capture a tool fixture for terminal, read, and todo.
+- [ ] 14. Redact API keys, bearer tokens, cookies, and query credentials.
+- [ ] 15. Redact temp paths, home paths, and user names.
+- [ ] 16. Fail redaction when the result is not valid JSON.
+- [ ] 17. Add a negative scan test that must trip on a planted key.
+- [ ] 18. Scan every fixture for secrets before commit.
+- [ ] 19. Store provenance for every fixture: script, pin, inputs.
+- [ ] 20. Verify fixture regeneration is byte-identical.
 
-- [x] 7. Redact API keys, tokens, cookies, paths, and user identifiers.
-- [x] 8. Add a secret scan that fails on any fixture leak.
+## H2 — Rust versus oracle (21–30)
 
-Acceptance: no secret in any fixture; the scan is part of CI.
+- [ ] 21. Compare prompt slot order and the joined prompt.
+- [ ] 22. Compare prompt truncation metadata and reported budgets.
+- [ ] 23. Compare provider request body shape and headers.
+- [ ] 24. Compare streamed text, reasoning, usage, and finish events.
+- [ ] 25. Compare typed error classes for 401, 429, 402, and 5xx.
+- [ ] 26. Compare terminal argv, cwd, output, and truncation.
+- [ ] 27. Compare read ranges, binary detection, and caps.
+- [ ] 28. Compare todo write/read-back and ordering.
+- [ ] 29. Compare CLI stdout, stderr, and exit codes where the binary exists.
+- [ ] 30. Report the first differing field without patching either side.
 
-## H2 — Rust vs oracle (9–12)
+## H3 — Live evidence (31–40)
 
-Branch: `agent/hermes/h2-compare`
+- [ ] 31. Run one live one-shot turn and record the exact command.
+- [ ] 32. Redact the live output before storing it.
+- [ ] 33. Run one approval-denied turn and record the denial.
+- [ ] 34. Run one approval-allowed terminal turn and record the result.
+- [ ] 35. Create, list, and resume one session on a disposable DB.
+- [ ] 36. Record transcript shape and usage counts.
+- [ ] 37. Exercise auth, rate-limit, timeout, and cancel error mapping.
+- [ ] 38. Publish `verification/week-one.md` with pass/blocked/fail.
+- [ ] 39. Mark missing credentials as blocked, never passed.
+- [ ] 40. Add a rerun checklist for the live evidence.
 
-- [ ] 9. Compare prompt snapshots and report the first diff.
-- [ ] 10. Compare provider request/stream shapes and typed errors.
-- [ ] 11. Compare tool inputs, outputs, and error text.
-- [ ] 12. Compare CLI stdout, stderr, and exit codes for M1 commands.
+## H4 — Gateway contract (41–50)
 
-Acceptance: diffs are reported, never patched away with test-only branches.
+- [ ] 41. Freeze the gateway handshake and capability message.
+- [ ] 42. Freeze session create, resume, list, and history shapes.
+- [ ] 43. Freeze prompt submit, stream event, and interrupt shapes.
+- [ ] 44. Freeze approval, clarify, and server-request replies.
+- [ ] 45. Freeze error codes and reconnect behavior.
+- [ ] 46. Document protocol version negotiation.
+- [ ] 47. Add golden JSON fixtures for every message type.
+- [ ] 48. Add a compatibility test against the installed client schema.
+- [ ] 49. Reject unknown message types with a typed error.
+- [ ] 50. Publish the protocol contract in `verification/`.
 
-## H3 — Live evidence (13–18)
+## H5 — Gateway server (51–60)
 
-Branch: `agent/hermes/h3-live`
+- [ ] 51. Implement the listener and authenticated handshake.
+- [ ] 52. Implement capability reporting from real crate features.
+- [ ] 53. Implement session create/resume/list/history.
+- [ ] 54. Implement prompt submit and stream fan-out.
+- [ ] 55. Implement interrupt and stream shutdown.
+- [ ] 56. Implement approvals and clarify round trips.
+- [ ] 57. Implement reconnect with replay from a sequence id.
+- [ ] 58. Add a real-client attach test.
+- [ ] 59. Add a malformed-frame and oversized-frame test.
+- [ ] 60. Add a slow-consumer and disconnect test.
 
-- [ ] 13. Run one live `hbb -z` turn; record command and redacted output.
-- [ ] 14. Run one approval-denied turn; record the denial result.
-- [ ] 15. Run one approval-allowed terminal turn; record the result.
-- [ ] 16. Compare session persistence: create, list, resume, transcript.
-- [ ] 17. Compare error mapping for auth, rate limit, timeout, and cancel.
-- [ ] 18. Publish `verification/week-one.md` with pass/blocked/fail per test.
+## H6 — Cron (61–70)
 
-Acceptance: every claim has a command and raw output; blocked is not pass.
+- [ ] 61. Freeze the cron job schema and schedule syntax.
+- [ ] 62. Implement timezone-aware next-fire calculation.
+- [ ] 63. Implement the scheduler loop with no drift accumulation.
+- [ ] 64. Implement overlap policy: skip, queue, or replace.
+- [ ] 65. Persist run history with status and duration.
+- [ ] 66. Implement failure retry with a bounded budget.
+- [ ] 67. Add tests for DST, leap day, and timezone changes.
+- [ ] 68. Add tests for overlap and missed-run recovery.
+- [ ] 69. Add a real local job that fires on a short schedule.
+- [ ] 70. Publish cron evidence with exact commands.
 
-## H4 — Gateway server (19–24)
+## H7 — ACP (71–80)
 
-Branch: `agent/hermes/h4-gateway`
+- [ ] 71. Freeze the ACP method surface from the installed adapter.
+- [ ] 72. Implement initialize and capability negotiation.
+- [ ] 73. Implement new session and load session.
+- [ ] 74. Implement prompt submit and streamed updates.
+- [ ] 75. Implement tool-call notifications and results.
+- [ ] 76. Implement permission request and denial defaults.
+- [ ] 77. Implement cancel and session close.
+- [ ] 78. Add an IDE-style client fixture test.
+- [ ] 79. Add a permission-denied test.
+- [ ] 80. Publish ACP evidence with a real session.
 
-- [ ] 19. Freeze the `hermes-gateway-v1` server contract from the installed client.
-- [ ] 20. Implement the gateway server handshake and capabilities.
-- [ ] 21. Implement session create/resume/list/history.
-- [ ] 22. Implement prompt submit, stream events, and interrupt.
-- [ ] 23. Implement approvals, clarify, and server-request replies.
-- [ ] 24. Add gateway tests with a real existing client.
+## H8 — Security and performance (81–90)
 
-Acceptance: an existing TUI/desktop client attaches and completes one turn.
+- [ ] 81. Audit gateway logs for secret leakage.
+- [ ] 82. Audit cron logs and run history for payload leakage.
+- [ ] 83. Audit ACP logs for prompt and credential leakage.
+- [ ] 84. Add a max-frame and max-payload test for each server.
+- [ ] 85. Add auth failure and replay tests.
+- [ ] 86. Measure gateway startup and first-event latency.
+- [ ] 87. Measure cron scheduling jitter.
+- [ ] 88. Measure ACP session open latency.
+- [ ] 89. Add resource cleanup tests for disconnect and cancel.
+- [ ] 90. Publish performance numbers with machine and date.
 
-## H5 — Cron and ACP (25–30)
+## H9 — Release evidence (91–100)
 
-Branch: `agent/hermes/h5-cron-acp`
+- [ ] 91. Add one command that runs every Hermes gate.
+- [ ] 92. Publish a pass/blocked/fail matrix per surface.
+- [ ] 93. Record known gaps without promoting partial work.
+- [ ] 94. Add compatibility notes for clients and adapters.
+- [ ] 95. Add a changelog entry for each shipped surface.
+- [ ] 96. Add a release checklist for gateway, cron, and ACP.
+- [ ] 97. Verify clean-clone reproduction of the oracle.
+- [ ] 98. Verify fixture scans on a clean checkout.
+- [ ] 99. Audit no-mock and secret scans for owned paths.
+- [ ] 100. Re-run workspace fmt, clippy, and tests; record output.
 
-- [ ] 25. Freeze the cron job schema and scheduling semantics.
-- [ ] 26. Implement the scheduler and run history.
-- [ ] 27. Add cron timing, timezone, overlap, and failure tests.
-- [ ] 28. Freeze the ACP method surface from the installed adapter.
-- [ ] 29. Implement the ACP server over the same runtime.
-- [ ] 30. Add ACP session, prompt, tool, and permission tests.
-
-Acceptance: cron fires a real job; ACP completes one IDE session.
+Acceptance per task: its command and raw result are recorded. Package
+acceptance: the oracle is reproducible, fixtures are clean, and every shipped
+surface has a real-client or real-job test.

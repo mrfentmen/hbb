@@ -1,7 +1,9 @@
 # Agent assignments — Option B
 
-Status: authoritative for path ownership. Granular 30-task work orders live in
-[`TASK-INDEX.md`](TASK-INDEX.md). The old client work orders were replaced.
+Status: authoritative for path ownership. Granular work orders live in
+[`TASK-INDEX.md`](TASK-INDEX.md): 650 tasks, with 100 each for Codex,
+OpenCode-1, OpenCode-2, Hermes, and Vibe. The expanded lanes are independent:
+no task waits on another lane's unmerged branch.
 
 Read [`RULES.md`](../RULES.md), [`SPEC.md`](../SPEC.md),
 [`TASK-INDEX.md`](TASK-INDEX.md), and
@@ -127,7 +129,7 @@ evidence is separate from local test evidence.
 ### Codex — agent loop
 
 Branch: `agent/codex/c1-loop`
-Tasks: `codex.md` 1–30.
+Tasks: `codex.md` 1–100.
 
 - Turn lifecycle: accept prompt, build context, call provider, stream, tool
   calls, finalize, persist.
@@ -145,7 +147,7 @@ interrupt test passes; approval-denied turn stops safely.
 ### OpenCode-1 — local tools
 
 Branch: `agent/opencode-1/o10-terminal`
-Tasks: `opencode-1.md` 1–30.
+Tasks: `opencode-1.md` 1–100.
 
 - Terminal argv, cwd, environment allowlist, timeout, output cap.
 - Read/write/edit, search, todo.
@@ -157,7 +159,7 @@ Acceptance: local tool tests pass; no shell string, path escape, or unbounded ou
 ### OpenCode-2 — registry, toolsets, MCP
 
 Branch: `agent/opencode-2/o20-registry`
-Tasks: `opencode-2.md` 1–30.
+Tasks: `opencode-2.md` 1–100.
 
 - Tool trait, schema validation, and registry.
 - Toolsets and per-session enable/disable.
@@ -169,7 +171,7 @@ Acceptance: registry, toolset, and MCP tests pass; no fake server or hidden tool
 ### Hermes — oracle and verification
 
 Branch: `agent/hermes/h1-oracle`
-Tasks: `hermes.md` 1–30.
+Tasks: `hermes.md` 1–100.
 
 - Extract upstream tests and fixtures for the week-one modules.
 - Run the Python oracle and record exact commands and versions.
@@ -185,7 +187,7 @@ cannot be oracle-tested.
 ### Vibe — batch and platforms
 
 Branch: `agent/vibe/v1-batch`
-Tasks: `vibe.md` 1–30.
+Tasks: `vibe.md` 1–100.
 
 - Week one: idle unless `hermes-batch` is needed for fixture generation.
 - Next: batch/trajectory helpers, then messaging platform adapters.
@@ -198,10 +200,12 @@ Acceptance: no work merged without a real caller and test.
 1. Buffy B0–B2: base import, retarget, contracts, CI.
 2. Lyra L0–L2 and Rowan R0–R1 can start after contracts.
 3. Lapis LA0 and LA5 start after config contracts.
-4. Codex C0–C2 starts after provider and prompt interfaces.
-5. OpenCode-2 O20 first; OpenCode-1 O10–O13 follows the tool trait.
+4. Codex C0–C9 starts now: provider and prompt contracts are merged; use
+   `ToolHandler` until the new `Tool` adapter lands in OpenCode-2.
+5. OpenCode-2 O20–O29 and OpenCode-1 O10–O19 proceed independently; both
+   target the merged `ToolHandler` contract.
 6. Rowan R2–R4 integrates the loop; Hermes H0–H3 verifies.
-7. Hermes H4–H5 and Vibe V0–V4 start only after M1.
+7. Hermes H4–H9 and Vibe V0–V9 own their crates and start independently.
 8. Buffy merges in this order; no lane waits by stubbing another lane.
 
 ## Definition of done per package

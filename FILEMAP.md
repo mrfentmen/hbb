@@ -27,7 +27,8 @@ one owner. Do not create a file outside your lane.
 | `upstream/PROVENANCE.md` | exists | Buffy | Import provenance |
 | `research/option-b/contracts.md` | exists | Buffy | Frozen interfaces |
 | `research/option-b/retarget.md` | exists | Buffy | Retarget delta and demotions |
-| `tools/inventory.sh` | base | Buffy | Regenerate the module inventory |
+| `crates/xtask` | new | Buffy | Rust docs, secret, and no-mock gates |
+| `tools/inventory.py` | base | Buffy | Oracle-only inventory regeneration |
 | `tools/port_status.json` | base | Buffy | Per-module status ledger |
 | `CONVERSION-LEDGER.md` | base | generated | Strict parity ledger |
 | `HANDOFF.md` | exists | Buffy | Checkpoint and next unit |
