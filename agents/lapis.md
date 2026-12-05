@@ -16,12 +16,12 @@ Tasks 1–30 are providers. Tasks 31–60 are prompt/context.
 
 Branch: `agent/lapis/la0-provider-contract`
 
-- [x] 1. Define `Provider` with resolve, request, stream, and cancel.
-- [x] 2. Define `ChatRequest` with model, messages, tools, temperature, max tokens.
-- [x] 3. Define `ChatEvent` for text delta, reasoning, tool call, usage, finish, error.
-- [x] 4. Define typed provider errors: auth, rate limit, payment, context, model, transport.
-- [x] 5. Build the provider registry and alias normalization.
-- [x] 6. Add contract tests for trait shape and error mapping.
+- [ ] 1. Define `Provider` with resolve, request, stream, and cancel.
+- [ ] 2. Define `ChatRequest` with model, messages, tools, temperature, max tokens.
+- [ ] 3. Define `ChatEvent` for text delta, reasoning, tool call, usage, finish, error.
+- [ ] 4. Define typed provider errors: auth, rate limit, payment, context, model, transport.
+- [ ] 5. Build the provider registry and alias normalization.
+- [ ] 6. Add contract tests for trait shape and error mapping.
 
 Acceptance: no provider-specific type leaks into the agent loop.
 
@@ -81,12 +81,12 @@ Acceptance: local wire tests pass; live evidence is separate from mock evidence.
 
 Branch: `agent/lapis/la5-prompt-slots`
 
-- [ ] 31. Define `PromptInput` and the ordered prompt slot list.
-- [ ] 32. Implement the base system prompt in upstream order.
-- [ ] 33. Load `SOUL.md` with the documented precedence.
-- [ ] 34. Load `MEMORY.md` and `USER.md` with size caps.
-- [ ] 35. Load `AGENTS.md` and `.hermes.md` with the correct scope.
-- [ ] 36. Implement nested project discovery and stop rules.
+- [x] 31. Define `PromptInput` and the ordered prompt slot list.
+- [x] 32. Implement the base system prompt in upstream order.
+- [x] 33. Load `SOUL.md` with the documented precedence.
+- [x] 34. Load `MEMORY.md` and `USER.md` with size caps.
+- [x] 35. Load `AGENTS.md` and `.hermes.md` with the correct scope.
+- [x] 36. Implement nested project discovery and stop rules.
 
 Acceptance: prompt snapshot matches the oracle for a fixed home fixture.
 
