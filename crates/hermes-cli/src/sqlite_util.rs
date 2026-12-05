@@ -12,6 +12,12 @@
 use rusqlite::Connection;
 use std::path::Path;
 
+/// Schema hook run after the connection PRAGMAs.
+pub type InitializeHook = Box<dyn FnOnce(&Connection)>;
+
+/// Injected WAL setup: `(connection, db_label)`.
+pub type WalSetup<'a> = &'a dyn Fn(&Connection, &str) -> Result<(), String>;
+
 /// Options for [`open_db`], mirroring upstream's keyword args.
 pub struct DbOptions {
     /// Store label for WAL diagnostics (upstream `db_label`, required).
@@ -25,7 +31,7 @@ pub struct DbOptions {
     /// `PRAGMA synchronous=FULL` (default NORMAL).
     pub synchronous_full: bool,
     /// Schema hook run after PRAGMAs (upstream `initialize`).
-    pub initialize: Option<Box<dyn FnOnce(&Connection)>>,
+    pub initialize: Option<InitializeHook>,
     /// Lock-retry budget for transient "database is locked" during WAL
     /// setup (upstream `wal_lock_retries=1`, 10ms exponential backoff).
     pub wal_lock_retries: u32,
@@ -62,7 +68,7 @@ pub fn open_db(path: &Path, options: DbOptions) -> Result<Connection, String> {
 pub fn open_db_with(
     path: &Path,
     options: DbOptions,
-    wal_setup: Option<&dyn Fn(&Connection, &str) -> Result<(), String>>,
+    wal_setup: Option<WalSetup<'_>>,
 ) -> Result<Connection, String> {
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;

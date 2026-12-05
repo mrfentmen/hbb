@@ -48,6 +48,15 @@ macro_rules! monitoring_event {
                     ts_ns: now_ns(),
                 }
             }
+        }
+
+        impl Default for $name {
+            fn default() -> Self {
+                Self::new()
+            }
+        }
+
+        impl $name {
 
             /// PARITY: `to_dict` — `{"event": $kind, **asdict(self)}`.
             pub fn to_dict(&self) -> Value {

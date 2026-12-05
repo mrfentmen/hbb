@@ -155,6 +155,13 @@ fn set_cookie(
     });
 }
 
+struct CookieAttrs<'a> {
+    path: String,
+    httponly: bool,
+    samesite: &'a str,
+    secure: bool,
+}
+
 /// Push one Set-Cookie directive with explicit attributes (the PKCE
 /// setter, whose shape differs from the common one).
 fn set_cookie_with(
@@ -162,19 +169,16 @@ fn set_cookie_with(
     name: String,
     value: &str,
     max_age: i64,
-    path: String,
-    httponly: bool,
-    samesite: &str,
-    secure: bool,
+    attrs: CookieAttrs<'_>,
 ) {
     out.push(SetCookie {
         name,
         value: value.to_string(),
         max_age,
-        path,
-        httponly,
-        samesite: samesite.to_string(),
-        secure,
+        path: attrs.path,
+        httponly: attrs.httponly,
+        samesite: attrs.samesite.to_string(),
+        secure: attrs.secure,
     });
 }
 
@@ -203,10 +207,12 @@ fn clear_cookie_variants(
             format!("{variant}{bare_name}"),
             "",
             0,
-            path,
-            true,
-            https_samesite,
-            true,
+            CookieAttrs {
+                path,
+                httponly: true,
+                samesite: https_samesite,
+                secure: true,
+            },
         );
     }
     set_cookie_with(
@@ -214,10 +220,12 @@ fn clear_cookie_variants(
         bare_name.to_string(),
         "",
         0,
-        cookie_path(prefix),
-        true,
-        bare_samesite,
-        bare_secure,
+        CookieAttrs {
+            path: cookie_path(prefix),
+            httponly: true,
+            samesite: bare_samesite,
+            secure: bare_secure,
+        },
     );
 }
 
@@ -319,10 +327,12 @@ pub fn set_pkce_cookie(
         resolved_name(PKCE_COOKIE, use_https, prefix),
         &encode_pkce_payload(payload),
         PKCE_MAX_AGE,
-        path,
-        httponly,
-        &samesite,
-        secure,
+        CookieAttrs {
+            path,
+            httponly,
+            samesite: &samesite,
+            secure,
+        },
     );
 }
 

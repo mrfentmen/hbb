@@ -474,6 +474,7 @@ fn rebuild_defers_while_foreign_holder_present() {
     let lock = lock_path_for(&path);
     let holder = std::fs::OpenOptions::new()
         .create(true)
+        .truncate(false)
         .read(true)
         .write(true)
         .open(&lock)

@@ -497,7 +497,7 @@ enum SpawnError {
 }
 
 struct CommandTimeout {
-    child: std::process::Child,
+    _child: std::process::Child,
 }
 
 impl CommandTimeout {

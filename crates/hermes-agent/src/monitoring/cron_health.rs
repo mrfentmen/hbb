@@ -188,9 +188,7 @@ pub fn project_execution_event(
         .and_then(Value::as_str)
         .unwrap_or("unknown")
         .to_lowercase();
-    let source = if source == "unknown" {
-        source
-    } else if KNOWN_SOURCES.contains(&source.as_str()) {
+    let source = if source == "unknown" || KNOWN_SOURCES.contains(&source.as_str()) {
         source
     } else {
         // Unknown non-empty sources are "external", not "unknown" — the

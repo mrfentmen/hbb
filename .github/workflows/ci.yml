@@ -21,9 +21,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Format
         run: cargo fmt --all --check
-      # clippy -D warnings is blocked: 35 unique pre-existing lint sites in
-      # lane-owned crates. Restore this step when the lane cleanup lands; see
-      # verification/m0.md. No blanket allow is acceptable.
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Tests
         run: cargo test --workspace --no-fail-fast -- --test-threads=1
 

@@ -69,9 +69,7 @@ impl Recipe {
     /// names; a missing/blank name rejects the whole recipe; the port must
     /// be 0 < port < 65536; the readiness path must start with `/`.
     pub fn from_dict(raw: &Value) -> Option<Recipe> {
-        let Some(map) = raw.as_object() else {
-            return None;
-        };
+        let map = raw.as_object()?;
         let get = |keys: &[&str]| -> Option<&Value> {
             keys.iter()
                 .find_map(|k| map.get(*k))

@@ -42,7 +42,7 @@ Acceptance: all eight interfaces compile; no lane invents a parallel type.
 Branch: `agent/buffy/b2-ci`
 
 - [x] 13. Add `rust-toolchain.toml` pinned to the base's supported compiler.
-- [ ] 14. Add macOS and Linux CI for fmt, clippy `-D warnings`, and tests. fmt/tests/gates run; clippy blocked on 47 unique lane-owned lint sites.
+- [x] 14. Add macOS and Linux CI for fmt, clippy `-D warnings`, and tests. All four gates pass; clippy is clean.
 - [x] 15. Add a secret scan that fails on keys, tokens, and `.env` content.
 - [x] 16. Add a no-mock scan for `todo!()`, `unimplemented!()`, and fake success.
 - [x] 17. Add a docs gate for broken relative links and task counts.
@@ -67,7 +67,7 @@ Acceptance: no two open PRs own the same path; main stays green.
 
 Branch: `agent/buffy/b4-m0-m1`
 
-- [ ] 25. Run the M0 checklist: base, retarget, contracts, CI, ledger. Open on contract compile tests and clippy.
+- [ ] 25. Run the M0 checklist: base, retarget, contracts, CI, ledger. Open only on contract compile tests; CI and clippy are green.
 - [x] 26. Publish the starting parity percentage with pin, date, and scope.
 - [x] 27. Write the M0 checkpoint in `HANDOFF.md`.
 - [x] 28. Open the M1 kickoff issue with lane dependencies and blocked items. Issue #23; `agents/M1-KICKOFF.md` links it.

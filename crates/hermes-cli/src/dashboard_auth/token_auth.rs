@@ -151,7 +151,7 @@ pub fn authenticate_token(
 /// PARITY: the `TOKEN_AUTH_FAILURE` audit_log calls inside
 /// `token_auth_middleware` (upstream lines 158-181) — provider=unreachable
 /// + `provider_unreachable` for the 503 path, `no_provider_recognises_token`
-/// for the 401 path.
+///   for the 401 path.
 pub fn audit_token_failure(unreachable: Option<&str>, path: &str, client_ip: &str) {
     match unreachable {
         Some(provider) => audit_log(

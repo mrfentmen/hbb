@@ -12,7 +12,7 @@
 //! - TestToolSchemaSurface (DELEGATE_TASK_SCHEMA static field)
 //! - TestRunSingleChildSchemaValidation (_run_single_child retry loop)
 //! - TestDelegateTaskDispatch (delegate_task dispatch-time coercion)
-//! Those land with the delegate_tool port.
+//!   Those land with the delegate_tool port.
 //!
 //! JSON-SCHEMA SEAM: the module currently ships the upstream "jsonschema
 //! unavailable" degradation path (accept schema / accept parsed JSON

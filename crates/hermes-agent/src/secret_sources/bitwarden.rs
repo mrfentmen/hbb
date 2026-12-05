@@ -306,8 +306,6 @@ impl SecretSource for BitwardenSource {
             true,
             &server_url,
             Some(_home_path),
-            false,
-            0.0,
         ) {
             Ok((secrets, mut warnings)) => {
                 result.secrets = secrets.into_iter().collect();
@@ -564,17 +562,18 @@ pub fn run_bws_list(
 /// In-process L1 cache: (token_fp, project_id, server_url) → entry.
 ///
 /// PARITY: `_CACHE` (upstream lines 496 context).
-static L1: Lazy<Mutex<HashMap<(String, String, String), CachedFetch>>> =
-    Lazy::new(|| Mutex::new(HashMap::new()));
+type CacheKey = (String, String, String);
+type L1Cache = Mutex<HashMap<CacheKey, CachedFetch>>;
+static L1: Lazy<L1Cache> = Lazy::new(|| Mutex::new(HashMap::new()));
 
-fn l1_get(key: &(String, String, String), ttl: f64) -> Option<CachedFetch> {
+fn l1_get(key: &CacheKey, ttl: f64) -> Option<CachedFetch> {
     let l1 = L1.lock().unwrap_or_else(|e| e.into_inner());
     l1.get(key)
         .cloned()
         .filter(|entry| entry.is_fresh(ttl, now_unix_f64()))
 }
 
-fn l1_put(key: (String, String, String), entry: CachedFetch) {
+fn l1_put(key: CacheKey, entry: CachedFetch) {
     L1.lock()
         .unwrap_or_else(|e| e.into_inner())
         .insert(key, entry);
@@ -600,8 +599,6 @@ pub fn fetch_bitwarden_secrets(
     use_cache: bool,
     server_url: &str,
     home_path: Option<&Path>,
-    _encrypted_cache_enabled: bool,
-    _encrypted_cache_max_stale_seconds: f64,
 ) -> Result<(BTreeMap<String, String>, Vec<String>), String> {
     if access_token.is_empty() {
         return Err("Bitwarden access token is empty".to_string());
@@ -1177,8 +1174,8 @@ pub fn apply_bitwarden_secrets(
     auto_install: bool,
     server_url: &str,
     home_path: Option<&Path>,
-    encrypted_cache_enabled: bool,
-    encrypted_cache_max_stale_seconds: f64,
+    _encrypted_cache_enabled: bool,
+    _encrypted_cache_max_stale_seconds: f64,
 ) -> FetchResult {
     let mut result = FetchResult::default();
     if !enabled {
@@ -1218,8 +1215,6 @@ pub fn apply_bitwarden_secrets(
         true,
         server_url,
         home_path,
-        encrypted_cache_enabled,
-        encrypted_cache_max_stale_seconds,
     );
     let (secrets, mut warnings) = match fetch_outcome {
         Ok(ok) => ok,

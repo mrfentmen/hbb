@@ -38,15 +38,16 @@ pub const TIMEOUT_RESPONSE: &str = "The user did not provide a response within t
 ///
 /// PARITY: `RECOMMENDED_LABEL` (upstream line 16).
 pub const RECOMMENDED_LABEL: &str = "(Recommended)";
-const UNAVAILABLE: &str = "Clarify tool is not available in this execution context.";
+type SingleCallback = Arc<dyn Fn(&str, Option<Vec<String>>, bool) -> String + Send + Sync>;
+type BatchCallback = Arc<dyn Fn(&str, Vec<NormalizedQuestion>) -> String + Send + Sync>;
 
 /// Platform-provided user-interaction callbacks.
 #[derive(Clone)]
 pub enum ClarifyCallback {
     /// One question per call: `(question, choices, multi_select) -> raw`.
-    Single(Arc<dyn Fn(&str, Option<Vec<String>>, bool) -> String + Send + Sync>),
+    Single(SingleCallback),
     /// Whole normalized batch in one call: `(title, questions) -> JSON`.
-    Batch(Arc<dyn Fn(&str, Vec<NormalizedQuestion>) -> String + Send + Sync>),
+    Batch(BatchCallback),
 }
 
 thread_local! {
@@ -264,19 +265,6 @@ pub struct NormalizedQuestion {
     pub choices: Option<Vec<String>>,
     pub choices_offered: Option<Vec<String>>,
     pub multi_select: bool,
-}
-
-impl NormalizedQuestion {
-    fn to_json(&self) -> Value {
-        json!({
-            "qid": self.qid,
-            "id": self.id,
-            "question": self.question,
-            "choices": self.choices,
-            "choices_offered": self.choices_offered,
-            "multi_select": self.multi_select,
-        })
-    }
 }
 
 /// Validate the `questions` batch param → `(normalized, error)`; an

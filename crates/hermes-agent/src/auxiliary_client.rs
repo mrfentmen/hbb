@@ -239,6 +239,12 @@ fn is_known_aux_provider(provider: &str, known_provider_ids: &[&str]) -> bool {
 /// first-class provider identity when an explicit base URL is present. These
 /// are explicit Rust adapters for Python config/registry lookups.
 ///
+/// MoA and registry inputs bundled to keep the resolver call readable.
+pub struct AuxiliaryRouting<'a> {
+    pub moa_aggregator: Option<(&'a str, &'a str)>,
+    pub known_provider_ids: &'a [&'a str],
+}
+
 /// PARITY: agent/auxiliary_client.py lines 7369-7558.
 pub fn resolve_aux_task_provider_model(
     task_config: Option<&AuxiliaryTaskConfig>,
@@ -247,9 +253,12 @@ pub fn resolve_aux_task_provider_model(
     explicit_model: Option<&str>,
     explicit_base_url: Option<&str>,
     explicit_api_key: Option<&str>,
-    moa_aggregator: Option<(&str, &str)>,
-    known_provider_ids: &[&str],
+    routing: AuxiliaryRouting<'_>,
 ) -> AuxiliaryTaskProviderResolution {
+    let AuxiliaryRouting {
+        moa_aggregator,
+        known_provider_ids,
+    } = routing;
     let mut cfg_provider =
         trimmed_option(task_config.and_then(|config| config.provider.as_deref()));
     let cfg_model = normalized_model(task_config.and_then(|config| config.model.as_deref()));

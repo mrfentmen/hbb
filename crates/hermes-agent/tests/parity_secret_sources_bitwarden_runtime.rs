@@ -2,10 +2,8 @@
 //! (`agent/secret_sources/bitwarden.py` `_run_bws_list` /
 //! `fetch_bitwarden_secrets` @ b9aa928), run against a fake `bws` binary.
 
-use std::collections::HashMap;
 use std::sync::Mutex as StdMutex;
 
-use base64::Engine;
 use serde_json::json;
 
 use hermes_agent::secret_sources::bitwarden::{
@@ -23,10 +21,6 @@ fn install_fake_bws(dir: &std::path::Path, body: &str) -> String {
         std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755)).unwrap();
     }
     script.to_string_lossy().into_owned()
-}
-
-fn empty_env() -> HashMap<String, String> {
-    HashMap::new()
 }
 
 #[test]
@@ -65,8 +59,6 @@ fn bws_list_parses_json_entries_and_warns_on_bad_names() {
         false,
         "",
         Some(td.path()),
-        false,
-        0.0,
     )
     .unwrap();
     assert_eq!(secrets.get("GOOD").map(String::as_str), Some("v1"));
@@ -88,8 +80,6 @@ fn empty_project_yields_warning_not_error() {
         false,
         "",
         Some(td.path()),
-        false,
-        0.0,
     )
     .unwrap();
     assert!(secrets.is_empty());
@@ -108,9 +98,7 @@ fn non_json_output_is_a_fatal_error() {
         300.0,
         false,
         "",
-        Some(td.path()),
-        false,
-        0.0
+        Some(td.path())
     )
     .unwrap_err()
     .contains("non-JSON"));
@@ -146,8 +134,6 @@ fn network_failure_falls_back_to_stale_disk_cache() {
         true,
         "",
         Some(home),
-        false,
-        0.0,
     )
     .unwrap();
     assert_eq!(
@@ -185,8 +171,6 @@ fn auth_failure_does_not_fall_back_to_stale_cache() {
         true,
         "",
         Some(home),
-        false,
-        0.0,
     )
     .unwrap();
 
@@ -201,8 +185,6 @@ fn auth_failure_does_not_fall_back_to_stale_cache() {
         true,
         "",
         Some(home),
-        false,
-        0.0,
     )
     .unwrap_err();
     assert!(err.contains("exited"), "{err}");
@@ -212,11 +194,11 @@ fn auth_failure_does_not_fall_back_to_stale_cache() {
 fn missing_token_or_project_are_fatal_before_any_spawn() {
     let _guard = LOCK.lock().unwrap_or_else(|e| e.into_inner());
     assert_eq!(
-        fetch_bitwarden_secrets("", "proj", None, 300.0, false, "", None, false, 0.0).unwrap_err(),
+        fetch_bitwarden_secrets("", "proj", None, 300.0, false, "", None).unwrap_err(),
         "Bitwarden access token is empty"
     );
     assert_eq!(
-        fetch_bitwarden_secrets("tok", "", None, 300.0, false, "", None, false, 0.0).unwrap_err(),
+        fetch_bitwarden_secrets("tok", "", None, 300.0, false, "", None).unwrap_err(),
         "Bitwarden project_id is empty"
     );
 }
