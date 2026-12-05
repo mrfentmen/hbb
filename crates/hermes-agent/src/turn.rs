@@ -1,6 +1,9 @@
 //! Turn input, budget, and outcome for the agent runtime.
 
-use hermes_providers::{ChatMessage, ChatRequest, Role, ToolSpec};
+use crate::event::AgentEvent;
+use hermes_providers::{
+    ChatEvent, ChatMessage, ChatRequest, ChatResponse, Provider, ProviderError, Role, ToolSpec,
+};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -199,6 +202,65 @@ impl TurnState {
         }
     }
 
+    /// Request one completion and map provider failures to a turn error event.
+    pub fn request_chat(
+        &mut self,
+        provider: &dyn Provider,
+        request: &ChatRequest,
+    ) -> Result<ChatResponse, AgentEvent> {
+        provider
+            .request(request)
+            .map_err(|error| self.provider_error_event(error))
+    }
+
+    /// Stream text deltas as message events, preserving provider arrival order.
+    pub fn stream_chat(
+        &mut self,
+        provider: &dyn Provider,
+        request: &ChatRequest,
+        emit: &mut dyn FnMut(AgentEvent),
+    ) -> Result<(), AgentEvent> {
+        let turn_id = self.id.clone();
+        let mut text = String::new();
+        let mut finished = false;
+        hermes_providers::stream_chat(provider, request, &mut |event| match event {
+            ChatEvent::TextDelta(delta) => {
+                text.push_str(&delta);
+                emit(AgentEvent::MessageDelta {
+                    turn_id: turn_id.clone(),
+                    text: delta,
+                });
+            }
+            ChatEvent::ReasoningDelta(text) => emit(AgentEvent::ReasoningDelta {
+                turn_id: turn_id.clone(),
+                text,
+            }),
+            ChatEvent::Usage(usage) => emit(AgentEvent::Usage {
+                turn_id: turn_id.clone(),
+                input_tokens: Some(usage.prompt_tokens),
+                output_tokens: Some(usage.completion_tokens),
+            }),
+            ChatEvent::Finish(_) => finished = true,
+            _ => {}
+        })
+        .map_err(|error| self.provider_error_event(error))?;
+        if finished {
+            emit(AgentEvent::MessageComplete { turn_id, text });
+        }
+        Ok(())
+    }
+
+    fn provider_error_event(&mut self, error: ProviderError) -> AgentEvent {
+        self.outcome = match &error {
+            ProviderError::Transport { .. } => TurnOutcome::ProviderTransportFailed,
+            _ => TurnOutcome::Failed,
+        };
+        AgentEvent::Error {
+            turn_id: self.id.clone(),
+            message: error.to_string(),
+        }
+    }
+
     /// Build provider messages from the real prompt contract and this turn's input.
     pub fn assemble_messages(&mut self, input: &crate::prompt::PromptInput) {
         let system_prompt = crate::prompt::build_system_prompt(input);
@@ -307,6 +369,227 @@ mod tests {
             max_tool_calls: 0,
             max_tokens: None,
             timeout_ms: None,
+        }
+    }
+
+    struct ScriptedProvider {
+        profile: hermes_providers::base::ProviderProfile,
+        result: Result<ChatResponse, ProviderError>,
+        stream_events: Vec<ChatEvent>,
+        stream_error: Option<ProviderError>,
+    }
+
+    impl Provider for ScriptedProvider {
+        fn name(&self) -> &str {
+            &self.profile.name
+        }
+
+        fn profile(&self) -> &hermes_providers::base::ProviderProfile {
+            &self.profile
+        }
+
+        fn resolve(&self, model: &str) -> Result<String, ProviderError> {
+            Ok(model.to_owned())
+        }
+
+        fn request(&self, _request: &ChatRequest) -> Result<ChatResponse, ProviderError> {
+            self.result.clone()
+        }
+
+        fn stream(
+            &self,
+            _request: &ChatRequest,
+            emit: &mut dyn FnMut(hermes_providers::ChatEvent),
+        ) -> Result<(), ProviderError> {
+            for event in self.stream_events.iter().cloned() {
+                emit(event);
+            }
+            match &self.stream_error {
+                Some(error) => Err(error.clone()),
+                None => Ok(()),
+            }
+        }
+
+        fn cancel(&self) {}
+    }
+
+    fn scripted_provider(result: Result<ChatResponse, ProviderError>) -> ScriptedProvider {
+        ScriptedProvider {
+            profile: hermes_providers::base::ProviderProfile::new("test"),
+            result,
+            stream_events: Vec::new(),
+            stream_error: None,
+        }
+    }
+
+    #[test]
+    fn request_chat_returns_provider_response_without_emitting_an_error() {
+        let expected = ChatResponse {
+            message: ChatMessage {
+                role: Role::Assistant,
+                content: "hello".into(),
+                ..ChatMessage::default()
+            },
+            usage: None,
+            finish_reason: Some(hermes_providers::FinishReason::Stop),
+        };
+        let provider = scripted_provider(Ok(expected.clone()));
+        let mut turn = TurnState::new("hello", test_budget());
+        let request = turn.build_chat_request("model", &[], Vec::new());
+        assert_eq!(turn.request_chat(&provider, &request), Ok(expected));
+        assert_eq!(turn.outcome, TurnOutcome::Running);
+    }
+
+    #[test]
+    fn stream_chat_emits_text_deltas_as_message_events_in_arrival_order() {
+        let provider = ScriptedProvider {
+            stream_events: vec![
+                ChatEvent::TextDelta("hello".into()),
+                ChatEvent::TextDelta(" world".into()),
+                ChatEvent::Finish(hermes_providers::FinishReason::Stop),
+            ],
+            ..scripted_provider(Err(ProviderError::Auth {
+                provider: "unused".into(),
+            }))
+        };
+        let mut turn = TurnState::new("hello", test_budget());
+        let request = turn.build_chat_request("model", &[], Vec::new());
+        let mut events = Vec::new();
+
+        assert_eq!(
+            turn.stream_chat(&provider, &request, &mut |event| events.push(event)),
+            Ok(())
+        );
+        assert_eq!(
+            events,
+            [
+                AgentEvent::MessageDelta {
+                    turn_id: turn.id.clone(),
+                    text: "hello".into(),
+                },
+                AgentEvent::MessageDelta {
+                    turn_id: turn.id.clone(),
+                    text: " world".into(),
+                },
+                AgentEvent::MessageComplete {
+                    turn_id: turn.id.clone(),
+                    text: "hello world".into(),
+                },
+            ]
+        );
+        assert_eq!(turn.outcome, TurnOutcome::Running);
+    }
+
+    #[test]
+    fn stream_chat_emits_reasoning_deltas() {
+        let provider = ScriptedProvider {
+            stream_events: vec![ChatEvent::ReasoningDelta("checking".into())],
+            ..scripted_provider(Err(ProviderError::Auth {
+                provider: "unused".into(),
+            }))
+        };
+        let mut turn = TurnState::new("hello", test_budget());
+        let request = turn.build_chat_request("model", &[], Vec::new());
+        let mut events = Vec::new();
+
+        turn.stream_chat(&provider, &request, &mut |event| events.push(event))
+            .unwrap();
+
+        assert_eq!(
+            events,
+            [AgentEvent::ReasoningDelta {
+                turn_id: turn.id.clone(),
+                text: "checking".into(),
+            }]
+        );
+    }
+
+    #[test]
+    fn stream_chat_emits_provider_usage_counts() {
+        let provider = ScriptedProvider {
+            stream_events: vec![ChatEvent::Usage(hermes_providers::Usage {
+                prompt_tokens: 12,
+                completion_tokens: 7,
+                total_tokens: 19,
+            })],
+            ..scripted_provider(Err(ProviderError::Auth {
+                provider: "unused".into(),
+            }))
+        };
+        let mut turn = TurnState::new("hello", test_budget());
+        let request = turn.build_chat_request("model", &[], Vec::new());
+        let mut events = Vec::new();
+
+        turn.stream_chat(&provider, &request, &mut |event| events.push(event))
+            .unwrap();
+
+        assert_eq!(
+            events,
+            [AgentEvent::Usage {
+                turn_id: turn.id.clone(),
+                input_tokens: Some(12),
+                output_tokens: Some(7),
+            }]
+        );
+    }
+
+    #[test]
+    fn request_chat_maps_each_typed_provider_error_and_finishes_turn() {
+        let errors = [
+            (
+                ProviderError::Auth {
+                    provider: "test".into(),
+                },
+                TurnOutcome::Failed,
+            ),
+            (
+                ProviderError::RateLimit {
+                    provider: "test".into(),
+                    retry_after: Some(std::time::Duration::from_secs(2)),
+                },
+                TurnOutcome::Failed,
+            ),
+            (
+                ProviderError::Payment {
+                    provider: "test".into(),
+                },
+                TurnOutcome::Failed,
+            ),
+            (
+                ProviderError::Context {
+                    provider: "test".into(),
+                    message: "context length exceeded".into(),
+                },
+                TurnOutcome::Failed,
+            ),
+            (
+                ProviderError::Model {
+                    provider: "test".into(),
+                    model: "missing".into(),
+                },
+                TurnOutcome::Failed,
+            ),
+            (
+                ProviderError::Transport {
+                    provider: "test".into(),
+                    message: "connection failed".into(),
+                },
+                TurnOutcome::ProviderTransportFailed,
+            ),
+        ];
+
+        for (error, outcome) in errors {
+            let provider = scripted_provider(Err(error.clone()));
+            let mut turn = TurnState::new("hello", test_budget());
+            let request = turn.build_chat_request("model", &[], Vec::new());
+            assert_eq!(
+                turn.request_chat(&provider, &request),
+                Err(AgentEvent::Error {
+                    turn_id: turn.id.clone(),
+                    message: error.to_string(),
+                })
+            );
+            assert_eq!(turn.outcome, outcome);
         }
     }
 
