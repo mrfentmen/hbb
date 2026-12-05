@@ -7,13 +7,11 @@
 //! (`prepare_messages`, `build_api_kwargs_extras`, `build_extra_body`)
 //! applied on top, so provider-specific rules stay in the profile.
 //!
-//! Blocked, by name: choosing this transport from the locally
-//! configured provider (task 7) and resolving values from
-//! `config.yaml` (task 8) need the `hermes-config` crate, which does
-//! not exist yet (Lyra L1), and this machine has no `~/.hermes`
-//! config at all. Until then, values resolve from the profile and the
-//! environment variables the profile names, and a caller that has
-//! config passes base URL and key in explicitly.
+//! LA1 tasks 7-9 live in `config.rs`: `provider_from_config` selects the
+//! configured provider and resolves base URL, credential, model defaults,
+//! and reasoning effort from `hermes-config`. This transport still supports
+//! direct construction from a profile plus explicit values, and resolves
+//! environment variables named by the profile when no config is supplied.
 //!
 //! Reliability (LA3): requests retry transient failures on the
 //! bounded schedule in `retry.rs`; the client carries a connect

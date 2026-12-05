@@ -123,11 +123,32 @@ impl Config {
     }
 
     /// Whether a model API key is configured. Presence only: the value
-    /// is never returned, logged, or printed.
+    /// is never logged or printed by `Debug`.
     pub fn model_api_key_present(&self) -> bool {
         self.doc
             .get_path("model.api_key")
             .is_some_and(|v| !v.is_null())
+    }
+
+    /// `model.api_key` for the provider builder. The caller must never log
+    /// or format the returned value; `Config`'s Debug is masked.
+    pub fn model_api_key(&self) -> Option<&str> {
+        self.get_str("model.api_key")
+    }
+
+    /// Optional `model.temperature`, finite and non-negative. This key is
+    /// only read when present; the sampled config keys do not require it.
+    pub fn model_temperature(&self) -> Option<f32> {
+        let value = self.get("model.temperature")?.as_f64()? as f32;
+        (value.is_finite() && value >= 0.0).then_some(value)
+    }
+
+    /// Optional `model.max_tokens`, positive and representable.
+    pub fn model_max_tokens(&self) -> Option<u32> {
+        let value = self.get_i64("model.max_tokens")?;
+        (1..=u32::MAX as i64)
+            .contains(&value)
+            .then_some(value as u32)
     }
 
     /// `agent.max_turns`, falling back to 150 — the value observed on
