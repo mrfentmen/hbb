@@ -33,6 +33,8 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - Added a standalone no-mock-code rule to `RULES.md`: fake success, stubs,
   `todo!()`, fixture-backed production paths, and “wire later” branches are
   rejected.
+- Added a mandatory session-start rule: every agent must load and use the
+  `ponytail` and `caveman` skills before reading or changing code.
 
 ### Added
 

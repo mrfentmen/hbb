@@ -3,6 +3,25 @@
 These rules are mandatory for every change and every agent. They follow the
 FBB project conventions, adapted for a full Rust Hermes Agent reimplementation.
 
+## 0. Required skills
+
+**Load both skills before any work. Do not rely on their one-line
+descriptions.**
+
+- `ponytail` — smallest complete change; lazy senior dev mode. It governs
+  scope: no unrequested features, refactors, files, or dependencies.
+- `caveman` — terse caveman voice; every technical fact kept. It governs
+  communication: answer first, no filler, no dropped facts.
+
+If the harness has a `skill` tool, call it for `ponytail` and then `caveman`
+and follow the returned bodies. If there is no `skill` tool, read and follow
+`ponytail/SKILL.md` and `caveman/SKILL.md` from the configured skills
+directory. If either skill cannot be loaded, stop and report the missing skill;
+do not proceed without it.
+
+Both skills stay active for the whole session. They end only when the user says
+“stop ponytail”, “stop caveman”, or “normal mode”.
+
 ## No mock code
 
 **Production code must be real.** A mock, stub, placeholder, or fixture-backed
