@@ -135,6 +135,8 @@ Merged, in order:
 | #128 | Codex | C4 turn budgets and stop reasons | `b80067a` |
 | #126 | OpenCode-1 | O1S search scale edges | `6680940` |
 | #130 | Codex | C5 fail-closed approval contract | `ea6290c` |
+| #129 | OpenCode-2 | O2G/O2M registry + toolset edges | `b5d0c32` |
+| #131 | Hermes | ACP contract-types crate (TODO 77 slice) | `0a6859b` |
 
 ## Lane cut and standup — 2026-12-05 (roster branch, unmerged)
 
