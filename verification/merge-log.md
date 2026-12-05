@@ -112,14 +112,16 @@ Merged, in order:
 | #99 | Hermes | H7 ACP golden fixtures (fixture half) | `52970dc` |
 | #100 | OpenCode-1 | O1H–O1I search and todo deep edges | `600ec8b` |
 | #101 | Codex | C1.13 turn phase enum | `8dd5a2d` |
+| #104 | Hermes | H9 per-surface status matrix and known gaps (tasks 92-93) | `e7135a7` |
+| #105 | Hermes | H6 cron contract freeze, fixtures, evidence | `57fd34c` |
 
 Blocked, not merged:
 
 | PR | Lane | Reason |
 |---:|---|---|
 | #69, #71, #73, #75 | Codex | All touch `hermes-agent/src/event.rs` and conflict with merged #64/#72. Owner must rebase; Buffy never rebases another lane's branch. |
-| #102, #103 | Codex | Conflict with merged #101 (same turn files). Owner must rebase; Buffy never rebases another lane's branch. |
-| #96, #97, #99, #100, #101 | Codex / OpenCode-2 / OpenCode-1 / Hermes | CI still running at check time (macOS pending on all; Ubuntu also pending on #99/#101). Merge once all three checks green. |
+| #102, #103 | Codex | Green CI but conflicting with merged #101 (same turn files). Owner must rebase; Buffy never rebases another lane's branch. |
+| #106 | OpenCode-1 | O1N guard deep edges; no checks reported, mergeable UNKNOWN after main moved. Needs CI + rebase check. |
 | #66 | Rowan | Lane cut/inactive; CLI paths frozen. Left open, not merged. |
 | #74 | Lapis | Lane cut/inactive; provider paths frozen. Left open, not merged. |
 | #70 | Buffy | Integrator's own roster branch; Buffy does not merge its own PR. |
