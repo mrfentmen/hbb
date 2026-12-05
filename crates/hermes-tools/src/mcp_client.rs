@@ -584,7 +584,7 @@ fn read_bounded_line<R: std::io::BufRead>(reader: &mut R) -> Result<Option<Strin
     }
     // Over the cap only when the newline never arrived within the
     // limit; a cap-sized frame plus its newline is still valid.
-    if n as usize > MAX_HTTP_BODY_BYTES && buf.last() != Some(&b'\n') {
+    if n > MAX_HTTP_BODY_BYTES && buf.last() != Some(&b'\n') {
         return Err(McpError::Transport(format!(
             "mcp stdio frame over {} byte cap",
             MAX_HTTP_BODY_BYTES
