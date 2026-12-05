@@ -40,3 +40,13 @@ fn mcp_and_write_tools_require_approval() {
         assert_eq!(c.default_approval(), Approval::NeedsApproval);
     }
 }
+
+#[test]
+fn rendered_output_redacts_api_key_shaped_secret() {
+    // Rendered output is redacted then sanitized; no secret-looking remainder survives.
+    let raw = "api_key=AKIAIOSFODNN7EXAMPLE then ok"; // secret-scan: allow
+    let rendered = sanitize_display_text(&hermes_tools::skill::redact_secrets(raw));
+    assert!(!rendered.contains("AKIAIOSFODNN7EXAMPLE")); // secret-scan: allow
+    assert!(!rendered.contains("AKIA"));
+    assert!(rendered.contains("[redacted]"));
+}

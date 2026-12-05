@@ -396,3 +396,50 @@ fn web_browser_crossref_stripped_when_web_missing() {
         "cross-reference must be stripped when web tools unavailable"
     );
 }
+
+#[test]
+fn unknown_toolset_is_explicit_not_silent() {
+    use hermes_toolsets::{compute_tool_definitions, resolve_toolset, validate_toolset};
+    let name = "no_such_toolset_o23_38_xyz".to_string();
+    assert!(!validate_toolset(&name));
+    let resolved = resolve_toolset(&name, None, true);
+    assert!(
+        resolved.is_empty(),
+        "unknown toolset must resolve to empty, got {resolved:?}"
+    );
+    let defs = compute_tool_definitions(Some(&[name]), None, true, false, false, false, false);
+    assert!(defs.is_empty(), "unknown toolset must yield no definitions");
+}
+
+#[test]
+fn memo_invalidates_on_registry_mutation() {
+    use hermes_toolsets::{
+        clear_resolve_toolset_memo, create_custom_toolset, remove_custom_toolset,
+        resolve_toolset_hit,
+    };
+    let ts = "memo_probe_o23_39";
+    let tool = "memo_probe_tool_o23_39";
+    create_custom_toolset(ts, "memo probe", vec![], vec![]);
+    clear_resolve_toolset_memo();
+    let gen_before = hermes_tools::registry::registry().generation_public();
+    let (first, hit1) = resolve_toolset_hit(ts, true);
+    assert!(!hit1, "first resolve after clear must miss");
+    assert!(first.is_empty());
+    let (second, _hit2) = resolve_toolset_hit(ts, true);
+    assert_eq!(first, second);
+    register(tool, ts, make_schema(json!({"q": {"type": "string"}})));
+    let gen_after = hermes_tools::registry::registry().generation_public();
+    assert!(
+        gen_after > gen_before,
+        "registry mutation must bump generation"
+    );
+    let (third, hit3) = resolve_toolset_hit(ts, true);
+    assert!(!hit3, "generation bump must invalidate memo");
+    assert!(third.contains(&tool.to_string()));
+    clear_resolve_toolset_memo();
+    let (fourth, hit4) = resolve_toolset_hit(ts, true);
+    assert!(!hit4, "explicit clear must force a miss");
+    assert_eq!(third, fourth);
+    remove_custom_toolset(ts);
+    clear_resolve_toolset_memo();
+}
