@@ -118,6 +118,8 @@ Merged, in order:
 | #109 | Codex | C1.16 turn phase transition validation | `bef0139` |
 | #110 | Codex | C1.17 provider transport failure outcome | `3dfcc71` |
 | #111 | Codex | C1.18 tool failure vs approval denial | `7847d93` |
+| #112 | OpenCode-2 | O29 registry/toolset/MCP evidence, commands, gaps | `fcd86cc` |
+| #106 | OpenCode-1 | O1N guard deep edges + adversarial-audit fixes | `78e929d` |
 
 Blocked, not merged:
 
