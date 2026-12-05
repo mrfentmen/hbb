@@ -6,6 +6,35 @@
 //!
 //! Process groups: on Unix the child becomes a session leader before exec,
 //! so a timeout kills the whole tree with `killpg`, not just the parent.
+//!
+//! ## Failure taxonomy
+//!
+//! Every failure is a typed [`TerminalError`]; errors never carry output
+//! bytes, only the redacted command and a short reason:
+//!
+//! - `EmptyArgv`: nothing to run.
+//! - `Cwd`: the working directory failed sandbox resolution.
+//! - `BadBinary`: the binary is missing, not executable, or contains a NUL.
+//! - `Spawn`: the OS refused spawn or wait (kind only, no paths).
+//! - `Timeout`: the deadline passed; the whole process group got SIGTERM,
+//!   then SIGKILL after a grace period, then a direct kill as a last
+//!   resort. The group is reaped before the error returns, so no zombie
+//!   is left behind.
+//! - `Signal`: the child died from a signal before producing an exit code.
+//! - `NonZero`: normal exit with a non-zero code, plus a short stderr tail.
+//!
+//! ## Cleanup matrix
+//!
+//! | Situation | Action |
+//! |---|----|
+//! | Normal exit | Pipes drained on threads, child reaped via `try_wait`. |
+//! | Timeout | SIGTERM the group, grace, SIGKILL the group, grace, `kill`
+//! | the parent, then `wait` to reap. Stdin/out/err handles joined. |
+//! | Spawn/wait error | `kill_tree` runs, then the error returns. |
+//! | Signal death | Pipes drained, error carries the signal number. |
+//!
+//! Output is capped per stream before sanitizing, so memory stays bounded
+//! no matter how much the child writes.
 
 use std::fmt;
 use std::io::Read;
@@ -240,6 +269,10 @@ pub fn run(argv: &[String], config: &TerminalConfig) -> Result<TerminalOutput, T
     if argv.is_empty() {
         return Err(TerminalError::EmptyArgv);
     }
+    // NUL bytes would panic the spawn call; reject them as a typed error.
+    if argv.iter().any(|a| a.as_bytes().contains(&0)) {
+        return Err(TerminalError::Spawn("nul byte in argv".to_owned()));
+    }
     let start = Instant::now();
     let redacted = redacted_cmd(argv);
     let cwd = config
@@ -399,12 +432,16 @@ fn wait_exit(child: &mut std::process::Child) -> bool {
     false
 }
 
-/// Read a pipe to the cap plus one byte to detect truncation.
+/// Read a pipe to the cap plus one byte to detect truncation, then keep
+/// draining into the void. The drain keeps the child from blocking or
+/// dying of SIGPIPE on a full pipe; discarded bytes never accumulate, so
+/// memory stays bounded by the cap no matter how much is written.
 fn read_capped<R: Read>(pipe: Option<R>, cap: u64) -> (Vec<u8>, bool) {
     let mut buf = Vec::new();
     if let Some(mut p) = pipe {
         let mut limited = p.by_ref().take(cap.saturating_add(1));
         let _ = limited.read_to_end(&mut buf);
+        let _ = std::io::copy(&mut p, &mut std::io::sink());
     }
     let truncated = buf.len() as u64 > cap;
     buf.truncate(cap as usize);
@@ -793,6 +830,217 @@ mod tests {
         );
         assert!(!text.contains("hunter2"), "secret leaked: {text}");
         assert!(text.contains("[REDACTED]"));
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn grandchild_killed_with_group() {
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let mut cfg = sh_config(sb, root.clone());
+        cfg.timeout = Duration::from_secs(4);
+        // Parent shell plus a grandchild sleep share one process group.
+        let argv = vec![
+            String::from("/bin/sh"),
+            String::from("-c"),
+            String::from("touch started; sleep 60"),
+        ];
+        let start = Instant::now();
+        let err = run(&argv, &cfg).expect_err("must time out");
+        assert!(matches!(err, TerminalError::Timeout { .. }));
+        assert!(start.elapsed() < Duration::from_secs(9));
+        // The grandchild ran (marker exists) yet the call returned: the
+        // whole group was killed instead of orphaning the sleeper.
+        assert!(root.join("started").exists());
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn daemon_subshell_killed_with_group() {
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let mut cfg = sh_config(sb, root.clone());
+        cfg.timeout = Duration::from_secs(4);
+        let argv = vec![
+            String::from("/bin/sh"),
+            String::from("-c"),
+            String::from("(touch daemon-started; sleep 60)"),
+        ];
+        let err = run(&argv, &cfg).expect_err("must time out");
+        assert!(matches!(err, TerminalError::Timeout { .. }));
+        assert!(root.join("daemon-started").exists());
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn term_delivered_once_then_kill() {
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let mut cfg = sh_config(sb, root.clone());
+        cfg.timeout = Duration::from_secs(4);
+        // Counts SIGTERM receipts; SIGKILL cannot be counted.
+        let argv = vec![
+            String::from("/bin/sh"),
+            String::from("-c"),
+            String::from("trap 'echo termed >> terms.log' TERM; sleep 30"),
+        ];
+        let err = run(&argv, &cfg).expect_err("must time out");
+        assert!(matches!(err, TerminalError::Timeout { .. }));
+        let log = fs::read(root.join("terms.log")).unwrap_or_default();
+        let count = String::from_utf8_lossy(&log)
+            .lines()
+            .filter(|l| *l == "termed")
+            .count();
+        assert_eq!(count, 1, "SIGTERM must be sent exactly once");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn reaped_after_timeout() {
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let mut cfg = sh_config(sb, root);
+        cfg.timeout = Duration::from_secs(3);
+        let argv = vec![String::from("/bin/sleep"), String::from("60")];
+        let first = Instant::now();
+        assert!(matches!(
+            run(&argv, &cfg),
+            Err(TerminalError::Timeout { .. })
+        ));
+        let first_elapsed = first.elapsed();
+        // A second identical run behaves the same: no wedged state, the
+        // first child was reaped instead of lingering as a zombie.
+        let second = Instant::now();
+        assert!(matches!(
+            run(&argv, &cfg),
+            Err(TerminalError::Timeout { .. })
+        ));
+        assert!(first_elapsed < Duration::from_secs(9));
+        assert!(second.elapsed() < Duration::from_secs(9));
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn signal_death_metadata() {
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let cfg = sh_config(sb, root);
+        let argv = vec![
+            String::from("/bin/sh"),
+            String::from("-c"),
+            String::from("kill -TERM $$"),
+        ];
+        let err = run(&argv, &cfg).expect_err("self-kill must fail");
+        assert!(
+            matches!(err, TerminalError::Signal { signal: 15, .. }),
+            "want SIGTERM metadata, got {err}"
+        );
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn stdin_early_close_completes() {
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let mut cfg = sh_config(sb, root);
+        cfg.stdin = Some(vec![b'x'; 1024 * 1024]);
+        // head exits after one byte; the writer must not deadlock or panic.
+        let argv = vec![
+            String::from("/usr/bin/head"),
+            String::from("-c"),
+            String::from("1"),
+        ];
+        let out = run(&argv, &cfg).expect("head runs");
+        assert_eq!(out.stdout, b"x");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn env_casing_and_duplicate_order() {
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let mut cfg = sh_config(sb, root);
+        cfg.env = vec![
+            ("DUP".to_owned(), "first".to_owned()),
+            ("DUP".to_owned(), "second".to_owned()),
+            ("Path".to_owned(), "lower".to_owned()),
+        ];
+        let argv = vec![String::from("/usr/bin/env")];
+        let out = run(&argv, &cfg).expect("env runs");
+        let text = String::from_utf8_lossy(&out.stdout);
+        // Last duplicate wins; keys are case-sensitive.
+        assert!(text.lines().any(|l| l == "DUP=second"));
+        assert!(!text.lines().any(|l| l == "DUP=first"));
+        assert!(text.lines().any(|l| l == "Path=lower"));
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn deleted_cwd_fails_typed() {
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let gone = root.join("gone");
+        fs::create_dir_all(&gone).unwrap();
+        let cfg = sh_config(sb, gone.clone());
+        fs::remove_dir_all(&gone).unwrap();
+        let argv = vec![String::from("/bin/echo"), String::from("hi")];
+        // Resolve may succeed against a stale handle, but spawn cannot
+        // chdir into a deleted directory: a typed error either way.
+        assert!(matches!(
+            run(&argv, &cfg),
+            Err(TerminalError::Cwd(_)) | Err(TerminalError::Spawn(_))
+        ));
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn nul_in_argv_rejected() {
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let cfg = sh_config(sb, root);
+        let argv = vec![String::from("/bin/echo"), "a\0b".to_owned()];
+        assert!(matches!(
+            run(&argv, &cfg),
+            Err(TerminalError::Spawn(_)) | Err(TerminalError::BadBinary(_))
+        ));
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn exact_cap_boundary() {
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let mut cfg = sh_config(sb, root);
+        cfg.max_bytes = 10;
+        let argv = vec![String::from("/usr/bin/printf"), String::from("0123456789")];
+        let exact = run(&argv, &cfg).expect("printf runs");
+        assert_eq!(exact.stdout.len(), 10);
+        assert!(!exact.truncated);
+        let argv = vec![String::from("/usr/bin/printf"), String::from("0123456789x")];
+        let over = run(&argv, &cfg).expect("printf runs");
+        assert!(over.truncated);
+        assert_eq!(over.stdout.len(), 10);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn large_interleaved_output_bounded() {
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let mut cfg = sh_config(sb, root);
+        cfg.max_bytes = 4096;
+        cfg.timeout = Duration::from_secs(30);
+        let argv = vec![
+            String::from("/bin/sh"),
+            String::from("-c"),
+            String::from(
+                "i=0; while [ $i -lt 50000 ]; do echo out$i; echo err$i >&2; i=$((i+1)); done",
+            ),
+        ];
+        let out = run(&argv, &cfg).expect("loop runs");
+        assert!(out.truncated);
+        assert!(out.stdout.len() <= 4096);
+        assert!(out.stderr.len() <= 4096);
         fs::remove_dir_all(&dir).ok();
     }
 }
