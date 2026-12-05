@@ -7,6 +7,21 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed — 2026-12-05 CI portability and merge-train audit
+
+- Made the UTC fallback test assert the host's actual local offset instead of
+  assuming a non-UTC machine, so macOS and Linux CI agree.
+- Made the verify-runner readiness test take a free port and allow a 60s window
+  instead of hard-coding port 8123 and 30s; slow CI runners no longer fail a
+  readiness path that succeeds.
+- Corrected the M0 clippy inventory to 28 unique lane-owned sites (the older 47
+  counted duplicate targets) and reproduced the logging oracle failure under
+  Python 3.14.8 as well as 3.15.2.
+- Audited open PRs #11–#21 against the imported tree. All predate the base
+  import; #11–#20 need rebases into the existing `hermes-tools` crate and #21
+  targets the removed `hb-cli` scaffold. Decisions are in
+  `verification/merge-log.md` and the M1 issue #23.
+
 ### Added — 2026-12-05 base import and retarget
 
 - Imported `1deat0r/hermes-agent-rust` at `09c3003` with its MIT license,

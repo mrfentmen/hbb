@@ -1,8 +1,9 @@
 # hbb — architecture and delivery plan
 
-Status: Option B pivot. The parity base is imported at `09c3003` and the oracle
-is retargeted to `a6d60ed`. M0 stays open on contract compile tests and
-lane-owned clippy cleanup.
+Status: Option B pivot. The parity base is imported at `09c3003`, the oracle is
+retargeted to `a6d60ed`, and CI is green on macOS and Ubuntu. M0 stays open on
+contract compile tests and 28 lane-owned clippy sites. The merge train is
+blocked pending rebases onto the imported tree.
 Date: 2026-12-05.
 
 ## 0. Decision

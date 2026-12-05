@@ -56,8 +56,8 @@ Branch: `agent/buffy/b3-merge-train` (coordination only)
 
 - [x] 19. Publish the merge order: contracts, config/state, provider, prompt, loop, tools, CLI.
 - [x] 20. Audit every branch name against `agent/<name>/<package>-<slug>`.
-- [ ] 21. Reject PRs that touch another lane's paths.
-- [ ] 22. Reject PRs with unverified acceptance claims or missing evidence.
+- [x] 21. Reject PRs that touch another lane's paths. Audited #11–#21; #21 rejected, O1 `lib.rs` edits blocked pending O2 coordination.
+- [x] 22. Reject PRs with unverified acceptance claims or missing evidence. All pre-import PRs blocked pending rebase and workspace evidence.
 - [x] 23. Record each merge and gate result in `verification/merge-log.md`.
 - [x] 24. Keep `TODO.md` at one owner per open task and update counts after merge.
 
@@ -70,7 +70,7 @@ Branch: `agent/buffy/b4-m0-m1`
 - [ ] 25. Run the M0 checklist: base, retarget, contracts, CI, ledger. Open on contract compile tests and clippy.
 - [x] 26. Publish the starting parity percentage with pin, date, and scope.
 - [x] 27. Write the M0 checkpoint in `HANDOFF.md`.
-- [ ] 28. Open the M1 kickoff issue with lane dependencies and blocked items. Documented in `agents/M1-KICKOFF.md`; GitHub issue pending.
+- [x] 28. Open the M1 kickoff issue with lane dependencies and blocked items. Issue #23; `agents/M1-KICKOFF.md` links it.
 - [x] 29. Decide the retarget cadence: fixed pin per milestone or every release. Fixed pin per milestone; `a6d60ed` is the M1 pin.
 - [x] 30. Publish `verification/m0.md` with exact commands and raw results.
 

@@ -4,52 +4,67 @@ Date: 2026-12-05. Integrator: Buffy.
 
 ## Open pull requests
 
-None at session start. PRs #1–#10 are merged; `main` is `7b66c28`.
+Every open lane PR targets `main` at `7b66c28`, which predates the parity base
+import. None can merge as-is after PR #22; each needs a rebase and a workspace
+test run first.
 
-## Branch audit
+| PR | Package | Branch | Paths | Ownership check | Evidence reviewed | Decision |
+|---:|---|---|---|---|---|---|
+| #22 | B0 base | `agent/buffy/b0-base-retarget` | base import, docs, gates | Buffy | 2,398 tests locally; CI pending | Merge first |
+| #11 | O20 registry | `agent/opencode-2/o20-registry` | `crates/hermes-tools/{Cargo.toml,src/lib.rs,src/registry.rs,src/schema.rs}` | OpenCode-2 | 11 tests claimed | Blocked: rebase and integrate into existing crate |
+| #12 | O10 terminal | `agent/opencode-1/o10-terminal` | `hermes-tools/src/{terminal.rs,guard.rs,lib.rs}`, manifest | `lib.rs` is OpenCode-2-owned | 16 tests claimed | Blocked: rebase, split `lib.rs` change |
+| #13 | O11 files | `agent/opencode-1/o11-files` | `read.rs`, `write.rs`, `guard.rs`, `lib.rs`, `terminal.rs` | `lib.rs` is OpenCode-2-owned | 31 tests claimed | Blocked: stacked on #12 |
+| #14 | O21 toolsets | `agent/opencode-2/o21-toolsets` | `crates/hermes-toolsets/**`, inherited O20 files | OpenCode-2 | 6 + 11 tests claimed | Blocked: stacked on #11 |
+| #15 | O12 edit/search | `agent/opencode-1/o12-edit-search` | `edit.rs`, `search.rs`, `lib.rs`, earlier files | `lib.rs` is OpenCode-2-owned | 47 tests claimed | Blocked: stacked on #13 |
+| #16 | O13 todo/approval | `agent/opencode-1/o13-todo-guards` | `todo.rs`, `lib.rs`, earlier files | `lib.rs` is OpenCode-2-owned | 53 tests claimed | Blocked: stacked on #15 |
+| #17 | O22 MCP | `agent/opencode-2/o22-mcp` | `mcp.rs`, registry/schema, manifests, tests | OpenCode-2 | 14 + 3 tests claimed | Blocked: stacked on #14 |
+| #18 | O14 evidence | `agent/opencode-1/o14-tests` | full local-tool source and tests | `lib.rs` is OpenCode-2-owned | 55 tests claimed | Blocked: stacked on #16 |
+| #19 | O23 later tools | `agent/opencode-2/o23-later-tools` | `skill.rs`, `web.rs`, `browser.rs`, manifests | OpenCode-2 | 24 + 6 tests claimed | Blocked: stacked on #17 |
+| #20 | O24 integration | `agent/opencode-2/o24-integration` | render/evidence, inherited O23 files | OpenCode-2 | 28 + 6 tests claimed | Blocked: stacked on #19 |
+| #21 | R0 CLI shell | `agent/rowan/r0-cli-shell` | `crates/hb-cli/**` | Not in the ownership map; path removed by #22 | 18 tests claimed | Reject; re-cut on #22 and use `hermes-cli` |
 
-Nine lane branches exist on `origin`; at session start every lane branch was
-0 commits ahead of `main`:
+The test claims above were reviewed from each PR body. They were not re-run:
+the branches add or replace crates that do not match the imported workspace, so
+a green detached-crate run is not evidence for the merged tree. Each lane must
+re-run `cargo test --workspace` after rebasing.
 
-- `agent/codex/c0-events`
-- `agent/hermes/h0-oracle`
-- `agent/lapis/la0-provider-contract`
-- `agent/lapis/la5-prompt-slots`
-- `agent/lyra/l0-foundation`
-- `agent/opencode-1/o10-terminal`
-- `agent/opencode-2/o20-registry`
-- `agent/rowan/r0-cli-shell`
-- `agent/vibe/v0-batch`
+## Path conflicts
 
-The Buffy branch `agent/buffy/b0-base-retarget` was also empty and one commit
-behind `main`; it was refreshed for this package. Old merged Buffy branches are
-left untouched.
-
-## This package
-
-- Branch: `agent/buffy/b0-base-retarget`.
-- Paths: root manifests, `LICENSE`/`NOTICE`, `crates/**` (import replacement),
-  `tools/**`, `upstream/**`, `.github/**`, `spec`/plan/backlog docs, evidence.
-- Exception: the import replaces the old `hb-*` scaffold with the base's crates,
-  so it necessarily touches crates owned by all lanes. That exception ends with
-  this PR; later PRs must stay in their lane.
+- OpenCode-1 and OpenCode-2 both modify `crates/hermes-tools/Cargo.toml` and
+  `crates/hermes-tools/src/lib.rs`. The ownership map gives `lib.rs` to
+  OpenCode-2. OpenCode-1 must either land its module declarations through an
+  OpenCode-2 contract change or wait for the registry PR.
+- The OpenCode-2 stack is serial: #11 → #14 → #17 → #19 → #20.
+- The OpenCode-1 stack is serial: #12 → #13 → #15 → #16 → #18.
+- PR #21 adds the old `crates/hb-cli` scaffold. The import replaced that
+  scaffold with `crates/hermes-cli`; the path is not owned by any lane.
 
 ## Merge order from here
 
-1. Contract freeze (`research/option-b/contracts.md`) — this PR.
-2. Config/profile and state/session (Lyra).
-3. Provider and prompt (Lapis).
-4. Tool registry (OpenCode-2), then local tools (OpenCode-1).
-5. Loop, events, approvals (Codex).
-6. CLI slice (Rowan).
-7. Oracle verification (Hermes).
+1. #22 base import and retarget.
+2. #11 O20 registry, rebased onto #22.
+3. #12 O10, #13 O11, #15 O12, #16 O13, #18 O14 in stack order.
+4. #14 O21, #17 O22, #19 O23, #20 O24 in stack order.
+5. A re-cut Rowan R0 branch that implements against `hermes-cli`.
 
-No lane waits by stubbing another lane's API.
+No lane waits by stubbing another lane's API. A stack whose lower PR has not
+landed stays draft/blocked.
+
+## Branch audit
+
+All open PR branch names follow `agent/<name>/<package>-<slug>`. The old merged
+Buffy branches still on `origin` are historical and are not merge candidates.
+PR #21's branch name is valid; its base architecture is not.
 
 ## Gate status
 
-- fmt: pass.
-- tests: pass, 2,398.
+- fmt: pass locally.
+- tests: 2,398 passed before the two CI portability test changes; both changed
+  tests pass under local time and UTC. Full workspace rerun and CI in progress.
 - secret/no-mock/docs gates: pass.
-- clippy `-D warnings`: blocked, 47 unique base lint sites in lane-owned code.
-- Linux CI: configured, not yet run.
+- clippy `-D warnings`: blocked on 28 unique sites, all lane-owned:
+  `hermes-agent` 19, `hermes-cli` 6, `hermes-state` 3. No Buffy-owned source is
+  involved and no blanket allow was added.
+- Linux CI: configured; current run pending.
+- Oracle: still red under Python 3.14.8, same routing case. See
+  `verification/m0.md`.

@@ -58,12 +58,23 @@ Discovery scope and precedence are Lapis's; the order above is frozen.
 
 ## Compile-test blocker
 
-Task B1-12 asks for compile-time drift tests. They cannot be written against
-`HermesHome`, `Config`, `SessionStore`, `AgentEvent`, or `ApprovalDecision`
-because those types do not exist in the base yet. Adding placeholder types to
-make the tests compile would be mock code, so the tests stay open until the
-owning lane lands the real type. The freeze above is documentation plus review,
-not a substitute for those tests.
+Task B1-12 asks for compile-time drift tests. As of 2026-12-05 the imported
+tree has none of the frozen config, state/session, provider, event, approval, or
+full tool types. Adding placeholders to make the tests compile would be mock
+code, so the tests stay open until each owning lane lands the real type.
 
-Base types that do exist can be pinned immediately once their owner confirms
-the exported name; the provider and tool rows are the first candidates.
+Exact inventory:
+
+| Contract | Present? | What exists instead |
+|---|---|---|
+| Config/profile | No | No `HermesHome`, `Profile`, or `Config`; there is no `hermes-config` crate |
+| Session | No | No `SessionStore` or session trait |
+| Provider | No | `ProviderProfile` and registry helpers only; no `Provider`, `ChatRequest`, `ChatEvent`, or provider `ProviderError` |
+| Prompt | No | No `PromptInput` or `build_system_prompt` |
+| Tool | Partial | `ToolHandler`, `ToolResult`, `CheckFn`, `ToolEntry`, `ToolRegistry`; no `Tool`, `ToolCall`, or `ToolError` |
+| Approval | No | `ApprovalRequest` exists only in `hermes-gateway` QQ bot keyboards and is unrelated |
+| Events | No | No `AgentEvent`; monitoring event structs are not the loop contract |
+
+The existing provider and tool types can be pinned only after their owners
+confirm they are the contract, not a base-era parallel type. The freeze above
+is documentation plus review, not a substitute for the compile tests.
