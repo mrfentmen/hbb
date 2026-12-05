@@ -5,8 +5,12 @@ use hermes_providers::{
     ChatEvent, ChatMessage, ChatRequest, ChatResponse, Provider, ProviderError, Role, ToolSpec,
 };
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::collections::HashSet;
+use std::fmt;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::{Duration, Instant};
 
 static NEXT_TURN_ID: AtomicU64 = AtomicU64::new(1);
 
@@ -38,12 +42,20 @@ impl Default for TurnId {
     }
 }
 
-/// Limits supplied to a turn. Enforcement belongs to the loop.
+/// Limits supplied to a turn. Checks run at provider, usage, and tool boundaries.
+///
+/// A deadline wins at every boundary. The relevant count or token limit follows;
+/// at a tool boundary, call count takes precedence over repeated-call detection.
+/// shortcut: timeouts stop at the next action boundary, not during blocking calls; upgrade when provider cancellation is wired.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TurnBudget {
+    /// Maximum provider requests. Allows exactly this many.
     pub max_turns: u32,
+    /// Maximum tool calls. Allows exactly this many.
     pub max_tool_calls: u32,
+    /// Maximum cumulative provider-reported tokens. Allows exactly this many.
     pub max_tokens: Option<u32>,
+    /// Wall-clock limit from turn creation, checked at the next action boundary.
     pub timeout_ms: Option<u64>,
 }
 
@@ -62,6 +74,54 @@ pub enum TurnStopReason {
     ToolCallLimit,
     TokenLimit,
     Timeout,
+    RepeatedToolCall,
+}
+
+impl TurnStopReason {
+    fn status_message(self) -> &'static str {
+        match self {
+            Self::TurnLimit => "turn limit reached",
+            Self::ToolCallLimit => "tool call limit reached",
+            Self::TokenLimit => "token limit reached",
+            Self::Timeout => "turn timed out",
+            Self::RepeatedToolCall => "repeated tool call stopped",
+        }
+    }
+}
+
+/// Typed reason a turn stopped because it exhausted a budget.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+#[error("turn budget exceeded: {reason:?}")]
+pub struct TurnBudgetError {
+    pub reason: TurnStopReason,
+}
+
+fn canonicalize_json(value: &serde_json::Value) -> serde_json::Value {
+    match value {
+        serde_json::Value::Object(object) => {
+            let mut keys: Vec<_> = object.keys().collect();
+            keys.sort_unstable();
+            let mut canonical = serde_json::Map::new();
+            for key in keys {
+                canonical.insert(key.clone(), canonicalize_json(&object[key]));
+            }
+            serde_json::Value::Object(canonical)
+        }
+        serde_json::Value::Array(values) => {
+            serde_json::Value::Array(values.iter().map(canonicalize_json).collect())
+        }
+        value => value.clone(),
+    }
+}
+
+/// Fingerprint of a canonicalized tool call. Debug output hides its digest.
+#[derive(Clone, PartialEq, Eq, Hash)]
+struct ToolCallFingerprint([u8; 32]);
+
+impl fmt::Debug for ToolCallFingerprint {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("[redacted tool-call fingerprint]")
+    }
 }
 
 /// Current phase of a turn.
@@ -99,6 +159,11 @@ pub struct TurnState {
     pub budget: TurnBudget,
     pub outcome: TurnOutcome,
     phase: TurnPhase,
+    started_at: Instant,
+    provider_turns: u32,
+    tool_calls: u32,
+    reported_tokens: u64,
+    tool_call_fingerprints: HashSet<ToolCallFingerprint>,
 }
 
 /// Invalid request to move a turn between phases.
@@ -128,7 +193,131 @@ impl TurnState {
             budget,
             outcome: TurnOutcome::Running,
             phase: TurnPhase::Queued,
+            started_at: Instant::now(),
+            provider_turns: 0,
+            tool_calls: 0,
+            reported_tokens: 0,
+            tool_call_fingerprints: HashSet::new(),
         }
+    }
+
+    /// Reserve one provider request before calling the provider.
+    pub fn begin_provider_turn(
+        &mut self,
+        emit: &mut dyn FnMut(AgentEvent),
+    ) -> Result<(), TurnBudgetError> {
+        self.begin_provider_turn_at(Instant::now(), emit)
+    }
+
+    fn begin_provider_turn_at(
+        &mut self,
+        now: Instant,
+        emit: &mut dyn FnMut(AgentEvent),
+    ) -> Result<(), TurnBudgetError> {
+        self.check_timeout_at(now, emit)?;
+        if self.provider_turns >= self.budget.max_turns {
+            return self.stop_for_budget(TurnStopReason::TurnLimit, emit);
+        }
+        self.provider_turns += 1;
+        Ok(())
+    }
+
+    /// Record each reported usage and stop when cumulative total exceeds the token budget.
+    pub fn record_usage(
+        &mut self,
+        usage: hermes_providers::Usage,
+        emit: &mut dyn FnMut(AgentEvent),
+    ) -> Result<(), TurnBudgetError> {
+        self.record_usage_at(usage, Instant::now(), emit)
+    }
+
+    fn record_usage_at(
+        &mut self,
+        usage: hermes_providers::Usage,
+        now: Instant,
+        emit: &mut dyn FnMut(AgentEvent),
+    ) -> Result<(), TurnBudgetError> {
+        self.check_timeout_at(now, emit)?;
+        self.reported_tokens = self
+            .reported_tokens
+            .saturating_add(u64::from(usage.total_tokens));
+        if self
+            .budget
+            .max_tokens
+            .is_some_and(|limit| self.reported_tokens > u64::from(limit))
+        {
+            return self.stop_for_budget(TurnStopReason::TokenLimit, emit);
+        }
+        Ok(())
+    }
+
+    /// Reserve each tool call immediately before dispatch.
+    ///
+    /// At this boundary, precedence is timeout, tool-call limit, then repetition.
+    pub fn begin_tool_call(
+        &mut self,
+        name: &str,
+        arguments: &serde_json::Value,
+        emit: &mut dyn FnMut(AgentEvent),
+    ) -> Result<(), TurnBudgetError> {
+        self.begin_tool_call_at(name, arguments, Instant::now(), emit)
+    }
+
+    fn begin_tool_call_at(
+        &mut self,
+        name: &str,
+        arguments: &serde_json::Value,
+        now: Instant,
+        emit: &mut dyn FnMut(AgentEvent),
+    ) -> Result<(), TurnBudgetError> {
+        self.check_timeout_at(now, emit)?;
+        if self.tool_calls >= self.budget.max_tool_calls {
+            return self.stop_for_budget(TurnStopReason::ToolCallLimit, emit);
+        }
+        let arguments = canonicalize_json(arguments);
+        let mut hash = Sha256::new();
+        hash.update((name.len() as u64).to_be_bytes());
+        hash.update(name.as_bytes());
+        hash.update(serde_json::to_vec(&arguments).expect("JSON value serializes"));
+        if !self
+            .tool_call_fingerprints
+            .insert(ToolCallFingerprint(hash.finalize().into()))
+        {
+            return self.stop_for_budget(TurnStopReason::RepeatedToolCall, emit);
+        }
+        self.tool_calls += 1;
+        Ok(())
+    }
+
+    fn check_timeout_at(
+        &mut self,
+        now: Instant,
+        emit: &mut dyn FnMut(AgentEvent),
+    ) -> Result<(), TurnBudgetError> {
+        if self.budget.timeout_ms.is_some_and(|timeout_ms| {
+            now.checked_duration_since(self.started_at)
+                .unwrap_or_default()
+                >= Duration::from_millis(timeout_ms)
+        }) {
+            return self.stop_for_budget(TurnStopReason::Timeout, emit);
+        }
+        Ok(())
+    }
+
+    fn stop_for_budget(
+        &mut self,
+        reason: TurnStopReason,
+        emit: &mut dyn FnMut(AgentEvent),
+    ) -> Result<(), TurnBudgetError> {
+        if self.outcome == TurnOutcome::Running {
+            emit(AgentEvent::Status {
+                turn_id: self.id.clone(),
+                message: reason.status_message().into(),
+            });
+            self.outcome = TurnOutcome::BudgetExceeded(reason);
+            self.phase = TurnPhase::Done;
+        }
+        Err(TurnBudgetError { reason })
     }
 
     /// Return the current lifecycle phase.
@@ -306,6 +495,241 @@ mod tests {
         assert_eq!(input.prompt, "Describe these files.");
         assert_eq!(input.attachments, attachments);
         assert_eq!(input.budget, budget);
+    }
+
+    #[test]
+    fn provider_turn_limit_allows_boundary_and_rejects_one_past() {
+        let mut turn = TurnState::new("hello", test_budget());
+        let mut events = Vec::new();
+
+        assert_eq!(
+            turn.begin_provider_turn(&mut |event| events.push(event)),
+            Ok(())
+        );
+        assert_eq!(
+            turn.begin_provider_turn(&mut |event| events.push(event)),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::TurnLimit
+            })
+        );
+        assert_eq!(
+            turn.outcome,
+            TurnOutcome::BudgetExceeded(TurnStopReason::TurnLimit)
+        );
+        assert_eq!(turn.phase(), TurnPhase::Done);
+        assert_eq!(
+            events,
+            [AgentEvent::Status {
+                turn_id: turn.id.clone(),
+                message: "turn limit reached".into(),
+            }]
+        );
+    }
+
+    #[test]
+    fn tool_call_limit_allows_boundary_and_precedes_repeat_check() {
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 1,
+                max_tool_calls: 1,
+                max_tokens: None,
+                timeout_ms: None,
+            },
+        );
+        let args = serde_json::json!({"path": "one"});
+        let mut events = Vec::new();
+
+        assert_eq!(
+            turn.begin_tool_call("read", &args, &mut |event| events.push(event)),
+            Ok(())
+        );
+        assert_eq!(
+            turn.begin_tool_call("read", &args, &mut |event| events.push(event)),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::ToolCallLimit
+            })
+        );
+        assert_eq!(
+            turn.outcome,
+            TurnOutcome::BudgetExceeded(TurnStopReason::ToolCallLimit)
+        );
+        assert_eq!(
+            events,
+            [AgentEvent::Status {
+                turn_id: turn.id.clone(),
+                message: "tool call limit reached".into(),
+            }]
+        );
+    }
+
+    #[test]
+    fn repeated_tool_calls_are_detected_after_canonicalizing_arguments() {
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 1,
+                max_tool_calls: 3,
+                max_tokens: None,
+                timeout_ms: None,
+            },
+        );
+        let mut events = Vec::new();
+        assert_eq!(
+            turn.begin_tool_call(
+                "read",
+                &serde_json::json!({"path": "a", "line": 1}),
+                &mut |event| events.push(event),
+            ),
+            Ok(())
+        );
+
+        assert_eq!(
+            turn.begin_tool_call(
+                "read",
+                &serde_json::json!({"line": 1, "path": "a"}),
+                &mut |event| events.push(event),
+            ),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::RepeatedToolCall
+            })
+        );
+        assert_eq!(
+            turn.outcome,
+            TurnOutcome::BudgetExceeded(TurnStopReason::RepeatedToolCall)
+        );
+        assert_eq!(
+            events,
+            [AgentEvent::Status {
+                turn_id: turn.id.clone(),
+                message: "repeated tool call stopped".into(),
+            }]
+        );
+    }
+
+    #[test]
+    fn token_budget_allows_boundary_and_rejects_one_past() {
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 1,
+                max_tool_calls: 0,
+                max_tokens: Some(10),
+                timeout_ms: None,
+            },
+        );
+        let mut events = Vec::new();
+        let usage = |total_tokens| hermes_providers::Usage {
+            prompt_tokens: 0,
+            completion_tokens: 0,
+            total_tokens,
+        };
+
+        assert_eq!(
+            turn.record_usage(usage(10), &mut |event| events.push(event)),
+            Ok(())
+        );
+        assert_eq!(
+            turn.record_usage(usage(1), &mut |event| events.push(event)),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::TokenLimit
+            })
+        );
+        assert_eq!(
+            turn.outcome,
+            TurnOutcome::BudgetExceeded(TurnStopReason::TokenLimit)
+        );
+        assert!(turn.messages.is_empty());
+        assert_eq!(
+            events,
+            [AgentEvent::Status {
+                turn_id: turn.id.clone(),
+                message: "token limit reached".into(),
+            }]
+        );
+    }
+
+    #[test]
+    fn debug_output_does_not_reveal_tool_call_arguments() {
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 1,
+                max_tool_calls: 2,
+                max_tokens: None,
+                timeout_ms: None,
+            },
+        );
+        let secret = "do-not-print-this-value";
+        turn.begin_tool_call(
+            "write",
+            &serde_json::json!({"content": secret}),
+            &mut |_| {},
+        )
+        .unwrap();
+
+        assert!(!format!("{turn:?}").contains(secret));
+    }
+
+    #[test]
+    fn timeout_uses_injected_time_at_action_boundary() {
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 2,
+                max_tool_calls: 1,
+                max_tokens: Some(100),
+                timeout_ms: Some(100),
+            },
+        );
+        let started_at = turn.started_at;
+        let mut events = Vec::new();
+
+        assert_eq!(
+            turn.begin_provider_turn_at(started_at + Duration::from_millis(99), &mut |event| {
+                events.push(event)
+            },),
+            Ok(())
+        );
+        assert_eq!(
+            turn.begin_tool_call_at(
+                "read",
+                &serde_json::json!({"path": "a"}),
+                started_at + Duration::from_millis(99),
+                &mut |event| events.push(event),
+            ),
+            Ok(())
+        );
+        assert_eq!(
+            turn.begin_tool_call_at(
+                "read",
+                &serde_json::json!({"path": "a"}),
+                started_at + Duration::from_millis(100),
+                &mut |event| events.push(event),
+            ),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::Timeout
+            })
+        );
+        assert_eq!(
+            turn.begin_provider_turn_at(started_at + Duration::from_millis(101), &mut |event| {
+                events.push(event)
+            },),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::Timeout
+            })
+        );
+        assert_eq!(
+            turn.outcome,
+            TurnOutcome::BudgetExceeded(TurnStopReason::Timeout)
+        );
+        assert_eq!(
+            events,
+            [AgentEvent::Status {
+                turn_id: turn.id.clone(),
+                message: "turn timed out".into(),
+            }]
+        );
     }
 
     #[test]
