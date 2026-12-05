@@ -66,7 +66,7 @@ No production code in the M1 lanes.
 - [ ] 36. Record transcript shape and usage counts.
 - [ ] 37. Exercise auth, rate-limit, timeout, and cancel error mapping.
 - [ ] 38. Publish `verification/week-one.md` with pass/blocked/fail.
-- [ ] 39. Mark missing credentials as blocked, never passed.
+- [x] 39. Mark missing credentials as blocked, never passed.
 - [x] 40. Add a rerun checklist for the live evidence.
 
 ## H4 — Gateway contract (41–50)
@@ -142,10 +142,10 @@ No production code in the M1 lanes.
 - [x] 94. Add compatibility notes for clients and adapters.
 - [x] 95. Add a changelog entry for each shipped surface.
 - [x] 96. Add a release checklist for gateway, cron, and ACP.
-- [ ] 97. Verify clean-clone reproduction of the oracle.
-- [ ] 98. Verify fixture scans on a clean checkout.
+- [x] 97. Verify clean-clone reproduction of the oracle.
+- [x] 98. Verify fixture scans on a clean checkout.
 - [x] 99. Audit no-mock and secret scans for owned paths.
-- [ ] 100. Re-run workspace fmt, clippy, and tests; record output.
+- [x] 100. Re-run workspace fmt, clippy, and tests; record output.
 
 Acceptance per task: its command and raw result are recorded. Package
 acceptance: the oracle is reproducible, fixtures are clean, and every shipped
