@@ -1,0 +1,38 @@
+# Source atlas
+acp_adapter|24 files|420K
+agent|942 files| 21M
+approval|77 files|1.3M
+apps|5279 files| 64M
+assets|10 files|820K
+bots|33 files|652K
+browser|27 files|620K
+contributors|3336 files| 13M
+cron|121 files|2.5M
+docker|26 files|128K
+evals|343 files|2.7M
+gateway|771 files| 18M
+hermes_agent|12 files| 96K
+hermes_cli|1674 files| 40M
+hermes_platform|33 files|344K
+locales|35 files|7.0M
+nix|26 files|508K
+optional-mcps|66 files|268K
+optional-skills|820 files| 13M
+persistence|334 files|7.4M
+plugin-catalog|2789 files| 12M
+plugins|740 files| 15M
+pm|99 files|2.0M
+providers|7 files|252K
+scripts|358 files|5.4M
+session_rules|34 files|648K
+skills|308 files|3.5M
+speech|55 files|1.7M
+terminal_backends|91 files|2.1M
+tests-js|59 files|604K
+tests|9704 files|101M
+tools|449 files|9.4M
+tui_gateway|243 files|6.1M
+ui-tui|699 files| 10M
+utils|19 files|272K
+web|294 files|3.5M
+website|781 files| 29M

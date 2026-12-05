@@ -1,0 +1,46 @@
+# Changelog
+
+All notable changes to `hbb` are recorded here.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Versions follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- `SPEC.md` product contract for the native Rust terminal client.
+- `RULES.md` engineering rules, including the no-constant-Rust-rebuild and
+  build-storage hygiene policy.
+- `CHANGELOG.md` update log.
+- Verified client requirements in
+  `research/cli-rewrite-requirements.md`: attach handshake, profile/config
+  precedence, P0 RPC methods, events, server requests, replay, approvals, and
+  exit codes.
+- Corrected sticky profile selection to `<root>/active_profile`; documented
+  `profile.yaml` as per-profile metadata, not the selector.
+- Corrected the transcript method to `session.history` (`session.transcript`
+  does not exist).
+
+### Changed
+
+- `PLAN.md` profile and session notes now match the verified contract.
+- `TODO.md` marks research and scaffold tasks 3, 9, and 13 complete.
+
+## [0.1.0] - 2026-12-05
+
+### Added
+
+- Cargo workspace with the `hb` binary.
+- Offline `hb doctor` and `hb config path`.
+- Release profile: LTO, one codegen unit, abort on panic, strip symbols.
+- Project research corpus: CLI help, subcommands, config keys, environment
+  names, database tables/schema, documentation index, provider, toolset, and
+  platform inventories.
+- Full-system plan and 50-task backlog.
+
+### Known limitations
+
+- `hb chat` and the gateway client are not implemented.
+- No model call, live chat, approval flow, or reconnect test has run.
+- Remote gateway auth/TLS and performance baselines are unverified.
