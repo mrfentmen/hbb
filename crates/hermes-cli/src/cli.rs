@@ -37,4 +37,13 @@ pub enum Command {
 pub enum ConfigCommand {
     /// Print the config path for the selected profile.
     Path,
+    /// Print the config with secrets masked (YAML, or JSON with --json).
+    Show {
+        /// Mask secret values (the default; accepted for explicitness).
+        #[arg(long)]
+        masked: bool,
+        /// Print masked JSON instead of masked YAML.
+        #[arg(long)]
+        json: bool,
+    },
 }

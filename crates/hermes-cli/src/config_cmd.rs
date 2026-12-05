@@ -1,4 +1,4 @@
-//! Home/profile resolution and the `config path` command.
+//! Home/profile resolution and the `config path` / `config show` commands.
 //!
 //! Resolution follows SPEC §8.1–§8.2:
 //!
@@ -8,13 +8,26 @@
 //! - With no `--profile`, the sticky `<root>/active_profile` selector wins
 //!   when present and non-empty; otherwise the root itself is the home.
 //!
-//! This is the CLI-local resolver. When Lyra's `hermes-config` crate lands
-//! (hermes-config `resolve_home` / `load` / `masked_view`), `config show`
-//! and this resolver should delegate to it instead of duplicating it.
+//! `config path` (R0) uses the CLI-local resolver below. `config show`
+//! (R1 tasks 7–8) delegates to Lyra's `hermes-config` crate — its
+//! `resolve_home` / `load` / `masked_view` are the week-one contract —
+//! so the CLI never duplicates the resolver or the mask.
 
 use std::path::PathBuf;
 
 use crate::exit::HbbError;
+
+/// Resolve the Hermes home for `config show` / `sessions` through the
+/// `hermes-config` contract crate (SPEC §8.1). The explicit `--profile`
+/// name wins; otherwise the sticky selector, otherwise the default
+/// profile at the root.
+pub fn resolve_contract_home(profile: Option<&str>) -> Result<hermes_config::HermesHome, HbbError> {
+    match profile {
+        Some(name) => hermes_config::resolve_home_for(name),
+        None => hermes_config::resolve_home(),
+    }
+    .map_err(|err| HbbError::Failed(format!("cannot resolve Hermes home: {err}")))
+}
 
 /// Resolve the Hermes home directory for the selected profile.
 pub fn resolve_home(profile: Option<&str>) -> Result<PathBuf, HbbError> {
@@ -122,6 +135,58 @@ pub fn cmd_path(profile: Option<&str>) -> Result<(), HbbError> {
     let path = config_path(profile)?;
     println!("{}", path.display());
     Ok(())
+}
+
+/// Implement `hbb config show [--masked] [--json]` (R1 tasks 7–8, SPEC
+/// §8.3): print the loaded config with every secret value replaced by
+/// `****`, as YAML by default or as JSON with `--json`. The mask applies
+/// in both formats; `--masked` is accepted for explicitness.
+///
+/// A missing `config.yaml` is an empty config, not an error. A load
+/// failure is reported with the path only: the YAML parser's error text
+/// can embed the offending line, which may hold a secret, so it is never
+/// printed.
+pub fn cmd_show(profile: Option<&str>, json: bool) -> Result<(), HbbError> {
+    let home = resolve_contract_home(profile)?;
+    let config = hermes_config::load(&home).map_err(|_| {
+        HbbError::Failed(format!(
+            "cannot load config at {}: file is not valid YAML or cannot be read",
+            home.config_path().display()
+        ))
+    })?;
+    if json {
+        let masked = hermes_config::mask::mask_document(config.document());
+        let value = yaml_to_json(&masked);
+        let text = serde_json::to_string_pretty(&value)
+            .map_err(|err| HbbError::Failed(format!("cannot render config as JSON: {err}")))?;
+        println!("{text}");
+    } else {
+        print!("{}", hermes_config::masked_view(&config));
+    }
+    Ok(())
+}
+
+/// Convert a `hermes-config` YAML value to JSON, preserving structure.
+/// Map keys sort (serde_json's default map); values keep their types.
+fn yaml_to_json(value: &hermes_config::yaml::Value) -> serde_json::Value {
+    use hermes_config::yaml::Value;
+    match value {
+        Value::Null => serde_json::Value::Null,
+        Value::Bool(b) => serde_json::Value::Bool(*b),
+        Value::Int(n) => serde_json::Value::Number((*n).into()),
+        Value::Float(f) => serde_json::Number::from_f64(*f)
+            .map(serde_json::Value::Number)
+            .unwrap_or(serde_json::Value::Null),
+        Value::Str(s) => serde_json::Value::String(s.clone()),
+        Value::List(items) => serde_json::Value::Array(items.iter().map(yaml_to_json).collect()),
+        Value::Map(pairs) => {
+            let mut obj = serde_json::Map::new();
+            for (k, v) in pairs {
+                obj.insert(k.clone(), yaml_to_json(v));
+            }
+            serde_json::Value::Object(obj)
+        }
+    }
 }
 
 #[cfg(test)]

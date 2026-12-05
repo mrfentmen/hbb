@@ -23,5 +23,8 @@ pub fn dispatch(cli: Cli) -> Result<(), HbbError> {
         Some(Command::Config {
             command: ConfigCommand::Path,
         }) => config_cmd::cmd_path(cli.profile.as_deref()),
+        Some(Command::Config {
+            command: ConfigCommand::Show { json, .. },
+        }) => config_cmd::cmd_show(cli.profile.as_deref(), json),
     }
 }

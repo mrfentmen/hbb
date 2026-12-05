@@ -317,6 +317,147 @@ fn doctor_is_read_only() {
 }
 
 #[test]
+fn config_show_masked_hides_secrets_and_keeps_structure() {
+    let tmp = TempHome::new();
+    tmp.write(
+        "config.yaml",
+        "model:\n  default: m\n  provider: p\n  api_key: sk-do-not-print\n  aliases:\n    mistral:\n      key_env: MISTRAL_API_KEY\nagent:\n  max_turns: 150\n",
+    );
+    let out = hbb()
+        .env("HERMES_HOME", tmp.hermes_home())
+        .args(["config", "show", "--masked"])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "stderr: {}", stderr(&out));
+    let text = stdout(&out);
+    assert!(!text.contains("sk-do-not-print"), "secret leaked: {text}");
+    assert!(text.contains("api_key: \"****\""), "{text}");
+    assert!(text.contains("default: m"), "{text}");
+    assert!(text.contains("key_env: MISTRAL_API_KEY"), "{text}");
+    assert!(text.contains("max_turns: 150"), "{text}");
+}
+
+#[test]
+fn config_show_without_flags_is_masked_too() {
+    let tmp = TempHome::new();
+    tmp.write("config.yaml", "model:\n  api_key: sk-do-not-print\n");
+    let out = hbb()
+        .env("HERMES_HOME", tmp.hermes_home())
+        .args(["config", "show"])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "stderr: {}", stderr(&out));
+    assert!(!stdout(&out).contains("sk-do-not-print"));
+    assert!(stdout(&out).contains("****"));
+}
+
+#[test]
+fn config_show_json_uses_the_same_mask() {
+    let tmp = TempHome::new();
+    tmp.write(
+        "config.yaml",
+        "model:\n  default: m\n  api_key: sk-do-not-print\nagent:\n  max_turns: 42\n",
+    );
+    let out = hbb()
+        .env("HERMES_HOME", tmp.hermes_home())
+        .args(["config", "show", "--json"])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "stderr: {}", stderr(&out));
+    let text = stdout(&out);
+    assert!(!text.contains("sk-do-not-print"), "secret leaked: {text}");
+    assert!(text.contains("\"api_key\": \"****\""), "{text}");
+    assert!(text.contains("\"default\": \"m\""), "{text}");
+    assert!(text.contains("\"max_turns\": 42"), "{text}");
+}
+
+#[test]
+fn config_show_json_and_masked_combine() {
+    let tmp = TempHome::new();
+    tmp.write("config.yaml", "model:\n  api_key: sk-do-not-print\n");
+    let out = hbb()
+        .env("HERMES_HOME", tmp.hermes_home())
+        .args(["config", "show", "--masked", "--json"])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "stderr: {}", stderr(&out));
+    assert!(!stdout(&out).contains("sk-do-not-print"));
+    assert!(stdout(&out).contains("\"api_key\": \"****\""));
+}
+
+#[test]
+fn config_show_missing_file_is_an_empty_config() {
+    let tmp = TempHome::new();
+    fs::create_dir_all(tmp.hermes_home()).unwrap();
+    let out = hbb()
+        .env("HERMES_HOME", tmp.hermes_home())
+        .args(["config", "show"])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "stderr: {}", stderr(&out));
+}
+
+#[test]
+fn config_show_missing_profile_is_an_error() {
+    let tmp = TempHome::new();
+    fs::create_dir_all(tmp.hermes_home()).unwrap();
+    let out = hbb()
+        .env("HERMES_HOME", tmp.hermes_home())
+        .args(["--profile", "nope", "config", "show"])
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(1), "stderr: {}", stderr(&out));
+}
+
+#[test]
+fn config_show_malformed_yaml_fails_without_leaking_content() {
+    let tmp = TempHome::new();
+    tmp.write(
+        "config.yaml",
+        "model:\n  api_key: sk-do-not-print\n  bad: [unclosed\n",
+    );
+    let out = hbb()
+        .env("HERMES_HOME", tmp.hermes_home())
+        .args(["config", "show"])
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(1), "stderr: {}", stderr(&out));
+    assert!(
+        stderr(&out).contains("cannot load config"),
+        "stderr: {}",
+        stderr(&out)
+    );
+    assert!(
+        !stderr(&out).contains("sk-do-not-print"),
+        "secret leaked: {}",
+        stderr(&out)
+    );
+    assert!(
+        !stdout(&out).contains("sk-do-not-print"),
+        "secret leaked: {}",
+        stdout(&out)
+    );
+}
+
+#[test]
+fn config_show_reads_the_selected_profile() {
+    let tmp = TempHome::new();
+    tmp.write(
+        "profiles/dev/config.yaml",
+        "model:\n  default: dev-model\n  api_key: sk-dev-secret\n",
+    );
+    let out = hbb()
+        .env("HERMES_HOME", tmp.hermes_home())
+        .args(["--profile", "dev", "config", "show"])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "stderr: {}", stderr(&out));
+    let text = stdout(&out);
+    assert!(text.contains("default: dev-model"), "{text}");
+    assert!(!text.contains("sk-dev-secret"), "secret leaked: {text}");
+}
+
+#[test]
 fn no_arguments_exits_without_hanging() {
     // R0 behavior: reports chat as unimplemented and exits. R1 task 11
     // replaces this with help output; the invariant is that it exits
