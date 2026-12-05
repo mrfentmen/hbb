@@ -26,6 +26,21 @@ impl EventId {
     }
 }
 
+/// Identifies a contiguous delta group and a delta's one-based position in it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub struct DeltaCoalescing {
+    /// Event ID of the group's first delta.
+    pub group_id: EventId,
+    /// One-based order among adjacent deltas in this group.
+    pub index: u64,
+}
+
+#[derive(Debug, Default)]
+struct TurnEventSequence {
+    sequence: u64,
+    delta_group: Option<DeltaCoalescing>,
+}
+
 /// Events emitted while an agent turn runs.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(tag = "type")]
@@ -108,6 +123,10 @@ pub struct EventEnvelope {
     pub event_id: EventId,
     /// One-based, monotonically increasing sequence for this turn.
     pub sequence: u64,
+    /// Rendering hint; only adjacent deltas with matching groups may be combined.
+    /// Event sequence remains authoritative for the order of all events.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub coalescing: Option<DeltaCoalescing>,
     #[serde(flatten)]
     pub event: AgentEvent,
 }
@@ -123,7 +142,7 @@ impl EventEnvelope {
 #[derive(Debug, Clone)]
 pub struct AgentEventSender {
     sender: Sender<EventEnvelope>,
-    sequences: Arc<Mutex<HashMap<TurnId, u64>>>,
+    sequences: Arc<Mutex<HashMap<TurnId, TurnEventSequence>>>,
 }
 
 impl AgentEventSender {
@@ -134,10 +153,32 @@ impl AgentEventSender {
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         let sequence = sequences.entry(event.turn_id().clone()).or_default();
-        *sequence = sequence.checked_add(1).expect("event sequence exhausted");
+        sequence.sequence = sequence
+            .sequence
+            .checked_add(1)
+            .expect("event sequence exhausted");
+        let event_id = EventId::new();
+        let coalescing = match &event {
+            AgentEvent::MessageDelta { .. } => {
+                let group = sequence.delta_group.get_or_insert(DeltaCoalescing {
+                    group_id: event_id,
+                    index: 0,
+                });
+                group.index = group
+                    .index
+                    .checked_add(1)
+                    .expect("delta group index exhausted");
+                Some(*group)
+            }
+            _ => {
+                sequence.delta_group = None;
+                None
+            }
+        };
         let envelope = EventEnvelope {
-            event_id: EventId::new(),
-            sequence: *sequence,
+            event_id,
+            sequence: sequence.sequence,
+            coalescing,
             event,
         };
         self.sender
@@ -273,6 +314,14 @@ mod tests {
             assert_eq!(wire["turn_id"], id);
             assert_eq!(wire["sequence"], index as u64 + 1);
             assert_eq!(wire["event_id"], envelope.event_id.get());
+            if expected_type == "message.delta" {
+                let coalescing = envelope.coalescing.unwrap();
+                assert_eq!(wire["coalescing"]["group_id"], coalescing.group_id.get());
+                assert_eq!(wire["coalescing"]["index"], 1);
+            } else {
+                assert!(envelope.coalescing.is_none());
+                assert!(wire.get("coalescing").is_none());
+            }
             event_ids.push(envelope.event_id);
         }
         event_ids.sort_by_key(|event_id| event_id.get());
@@ -332,5 +381,112 @@ mod tests {
         ];
         assert_eq!(events.each_ref().map(|event| event.sequence), [1, 1, 2]);
         assert_ne!(events[0].event_id, events[2].event_id);
+    }
+    #[test]
+    fn delta_coalescing_metadata_groups_deltas_without_reordering_events() {
+        let (sender, receiver) = event_channel();
+        let turn_id = TurnId::new();
+
+        sender
+            .send(AgentEvent::MessageStart {
+                turn_id: turn_id.clone(),
+            })
+            .unwrap();
+        sender
+            .send(AgentEvent::MessageDelta {
+                turn_id: turn_id.clone(),
+                text: "a".into(),
+            })
+            .unwrap();
+        sender
+            .send(AgentEvent::MessageDelta {
+                turn_id: turn_id.clone(),
+                text: "b".into(),
+            })
+            .unwrap();
+        sender
+            .send(AgentEvent::Status {
+                turn_id: turn_id.clone(),
+                message: "middle".into(),
+            })
+            .unwrap();
+        sender
+            .send(AgentEvent::MessageDelta {
+                turn_id: turn_id.clone(),
+                text: "c".into(),
+            })
+            .unwrap();
+        sender
+            .send(AgentEvent::MessageComplete {
+                turn_id: turn_id.clone(),
+                text: "abc".into(),
+            })
+            .unwrap();
+        sender
+            .send(AgentEvent::MessageStart {
+                turn_id: turn_id.clone(),
+            })
+            .unwrap();
+        sender
+            .send(AgentEvent::MessageDelta {
+                turn_id,
+                text: "next".into(),
+            })
+            .unwrap();
+
+        let events: Vec<_> = (0..8).map(|_| receiver.recv().unwrap()).collect();
+        assert_eq!(
+            events
+                .iter()
+                .map(EventEnvelope::event_type)
+                .collect::<Vec<_>>(),
+            [
+                "message.start",
+                "message.delta",
+                "message.delta",
+                "status",
+                "message.delta",
+                "message.complete",
+                "message.start",
+                "message.delta",
+            ]
+        );
+        assert_eq!(
+            events
+                .iter()
+                .map(|event| event.sequence)
+                .collect::<Vec<_>>(),
+            [1, 2, 3, 4, 5, 6, 7, 8]
+        );
+
+        let first_group = events[1].event_id;
+        assert_eq!(
+            events[1].coalescing,
+            Some(DeltaCoalescing {
+                group_id: first_group,
+                index: 1
+            })
+        );
+        assert_eq!(
+            events[2].coalescing,
+            Some(DeltaCoalescing {
+                group_id: first_group,
+                index: 2
+            })
+        );
+        assert_eq!(
+            events[4].coalescing,
+            Some(DeltaCoalescing {
+                group_id: events[4].event_id,
+                index: 1
+            })
+        );
+        assert_eq!(
+            events[7].coalescing,
+            Some(DeltaCoalescing {
+                group_id: events[7].event_id,
+                index: 1
+            })
+        );
     }
 }
