@@ -17,6 +17,7 @@ members = [
     "crates/hermes-jev",
     "crates/hermes-config",
     "crates/hermes-batch",
+    "crates/hermes-contracts",
     "crates/xtask",
 ]
 
