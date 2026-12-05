@@ -17,6 +17,9 @@
 //!   is atomic: readers see the old file or the new file, never a mix.
 //! - On any failure the temp file is removed; a failed write leaves no
 //!   litter behind (audited by test).
+//! - Callers that read first can pass `expected` to [`write_expected`]; a
+//!   mismatch returns [`WriteError::Conflict`] instead of overwriting a
+//!   concurrent writer's bytes.
 //!
 //! ## Atomicity limits and rollback
 //!
@@ -54,6 +57,9 @@ pub enum WriteError {
     Guard(GuardError),
     /// Refusing to overwrite a directory.
     IsDirectory(PathBuf),
+    /// `expected` bytes do not match current disk content: another writer
+    /// changed the file first. Nothing was written.
+    Conflict,
     /// Underlying I/O failure (kind only).
     Io(String),
 }
@@ -65,6 +71,7 @@ impl fmt::Display for WriteError {
             WriteError::IsDirectory(p) => {
                 write!(f, "write: is a directory: {}", display_path(p))
             }
+            WriteError::Conflict => write!(f, "write: file changed since read"),
             WriteError::Io(e) => write!(f, "write: i/o failed: {e}"),
         }
     }
@@ -136,6 +143,22 @@ impl crate::registry::ToolHandler for WriteTool {
 
 /// Atomically write `bytes` to `path` through `sandbox`.
 pub fn write(sandbox: &Sandbox, path: &Path, bytes: &[u8]) -> Result<WriteStats, WriteError> {
+    write_expected(sandbox, path, bytes, None)
+}
+
+/// Atomically write `bytes` to `path` when the file still holds `expected`.
+///
+/// When `expected` is `Some` and the file exists with different content,
+/// [`WriteError::Conflict`] is returned before anything is created or
+/// written. Concurrent writers are detected, not prevented: the last
+/// writer wins only when it edits current content. Same contract as
+/// [`crate::edit`] `expected`, for callers that write without editing.
+pub fn write_expected(
+    sandbox: &Sandbox,
+    path: &Path,
+    bytes: &[u8],
+    expected: Option<&[u8]>,
+) -> Result<WriteStats, WriteError> {
     let target = sandbox.resolve(path).map_err(WriteError::Guard)?;
     let existed = target.exists();
     if existed {
@@ -145,6 +168,13 @@ pub fn write(sandbox: &Sandbox, path: &Path, bytes: &[u8]) -> Result<WriteStats,
         sandbox.recheck(&target).map_err(WriteError::Guard)?;
         if target.is_dir() {
             return Err(WriteError::IsDirectory(target));
+        }
+        if let Some(want) = expected {
+            let current =
+                std::fs::read(&target).map_err(|e| WriteError::Io(format!("{:?}", e.kind())))?;
+            if current.as_slice() != want {
+                return Err(WriteError::Conflict);
+            }
         }
     }
     let parent = target
@@ -542,6 +572,69 @@ mod tests {
             Some(v) => std::env::set_var("HOME", v),
             None => std::env::remove_var("HOME"),
         }
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn concurrent_write_with_stale_read_conflicts() {
+        // Task 262: the second of two concurrent writers loses with a typed
+        // error when its read is stale; the winner's bytes survive intact.
+        let (dir, sb) = sandbox();
+        let rel = PathBuf::from("shared.txt");
+        write(&sb, &rel, b"v1").unwrap();
+        let stale = fs::read(dir.join("shared.txt")).unwrap();
+        // Winner: edits current content.
+        write_expected(&sb, &rel, b"v2-winner", Some(&stale)).unwrap();
+        // Loser: same stale read, different bytes.
+        assert!(matches!(
+            write_expected(&sb, &rel, b"v2-loser", Some(&stale)),
+            Err(WriteError::Conflict)
+        ));
+        assert_eq!(fs::read(dir.join("shared.txt")).unwrap(), b"v2-winner");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn expected_matching_bytes_writes() {
+        // A current read is not a conflict: the write proceeds normally.
+        let (dir, sb) = sandbox();
+        let rel = PathBuf::from("f.txt");
+        write(&sb, &rel, b"v1").unwrap();
+        let current = fs::read(dir.join("f.txt")).unwrap();
+        let stats = write_expected(&sb, &rel, b"v2", Some(&current)).unwrap();
+        assert!(!stats.created);
+        assert_eq!(stats.bytes, 2);
+        assert_eq!(fs::read(dir.join("f.txt")).unwrap(), b"v2");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn expected_ignored_for_new_file() {
+        // No existing bytes to compare: a create with `expected` succeeds.
+        let (dir, sb) = sandbox();
+        let rel = PathBuf::from("sub/new.txt");
+        let stats = write_expected(&sb, &rel, b"hi", Some(b"whatever")).unwrap();
+        assert!(stats.created);
+        assert_eq!(fs::read(dir.join("sub/new.txt")).unwrap(), b"hi");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn conflict_writes_nothing() {
+        // A conflict leaves no temp litter and creates no parents.
+        let (dir, sb) = sandbox();
+        write(&sb, &PathBuf::from("f.txt"), b"v1").unwrap();
+        assert!(matches!(
+            write_expected(&sb, &PathBuf::from("f.txt"), b"v2", Some(b"stale")),
+            Err(WriteError::Conflict)
+        ));
+        let litter: Vec<_> = fs::read_dir(&dir)
+            .unwrap()
+            .filter_map(|e| e.ok())
+            .filter(|e| e.file_name().to_string_lossy().starts_with(".hermes-tmp-"))
+            .collect();
+        assert!(litter.is_empty(), "conflict left temp files: {litter:?}");
+        assert_eq!(fs::read(dir.join("f.txt")).unwrap(), b"v1");
         fs::remove_dir_all(&dir).ok();
     }
 }
