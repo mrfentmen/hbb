@@ -137,8 +137,8 @@ No production code in the M1 lanes.
 ## H9 — Release evidence (91–100)
 
 - [x] 91. Add one command that runs every Hermes gate.
-- [ ] 92. Publish a pass/blocked/fail matrix per surface.
-- [ ] 93. Record known gaps without promoting partial work.
+- [x] 92. Publish a pass/blocked/fail matrix per surface.
+- [x] 93. Record known gaps without promoting partial work.
 - [x] 94. Add compatibility notes for clients and adapters.
 - [ ] 95. Add a changelog entry for each shipped surface.
 - [x] 96. Add a release checklist for gateway, cron, and ACP.
