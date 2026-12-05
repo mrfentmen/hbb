@@ -115,6 +115,9 @@ pub enum SlotStatus {
     Empty,
     /// File is not valid UTF-8; content skipped.
     InvalidUtf8,
+    /// File decodes as UTF-8 but contains a NUL byte; treated as binary
+    /// and skipped.
+    Binary,
     /// File exists but could not be read.
     Unreadable,
 }
@@ -227,6 +230,15 @@ fn load_capped(path: &Path, cap: usize) -> LoadedFile {
             };
         }
     };
+    if raw.contains('\0') {
+        return LoadedFile {
+            status: SlotStatus::Binary,
+            original_chars: 0,
+            text: String::new(),
+            truncated: false,
+            filtered_lines: 0,
+        };
+    }
     let original_chars = raw.chars().count();
     let (filtered, filtered_lines) = filter_secret_lines(&raw);
     let filtered_chars = filtered.chars().count();
@@ -293,6 +305,18 @@ fn file_slot(
     parts: &mut Vec<String>,
 ) {
     let loaded = load_capped(path, cap);
+    if matches!(
+        loaded.status,
+        SlotStatus::InvalidUtf8 | SlotStatus::Binary | SlotStatus::Unreadable
+    ) {
+        // The warning surface for a skip: the slot record below, plus this
+        // log line. Path and reason only; content is never logged.
+        log::warn!(
+            "prompt: skipped {} ({:?})",
+            path.display(),
+            loaded.status
+        );
+    }
     let included_chars = loaded.text.chars().count();
     if loaded.status == SlotStatus::Loaded {
         parts.push(loaded.text);
@@ -311,8 +335,8 @@ fn file_slot(
 /// Build the system prompt (slots 1–5 of the frozen order) from real files.
 ///
 /// Slot texts are joined with one blank line. Missing, empty, unreadable,
-/// or invalid-UTF-8 files contribute no text and never fail the build;
-/// their slot records say what happened.
+/// binary, or invalid-UTF-8 files contribute no text and never fail the
+/// build; their slot records say what happened.
 pub fn build_system_prompt(input: &PromptInput) -> SystemPrompt {
     let mut slots: Vec<PromptSlot> = Vec::new();
     let mut parts: Vec<String> = Vec::new();
@@ -563,6 +587,43 @@ mod tests {
             .find(|s| s.kind == PromptSlotKind::ProjectRules)
             .unwrap();
         assert_eq!(slot.filtered_lines, 4);
+    }
+
+    #[test]
+    fn binary_project_file_is_skipped_and_reported() {
+        let td = tempfile::TempDir::new().unwrap();
+        let proj = td.path().join("proj");
+        let agents = proj.join("AGENTS.md");
+        fs::create_dir_all(&proj).unwrap();
+        // Valid UTF-8 bytes with an embedded NUL: a binary payload.
+        fs::write(&agents, b"rules\x00more bytes").unwrap();
+        fs::create_dir_all(proj.join(".git")).unwrap();
+        let out = build_system_prompt(&input(td.path(), &proj));
+        let slot = out
+            .slots
+            .iter()
+            .find(|s| s.kind == PromptSlotKind::ProjectRules)
+            .unwrap();
+        assert_eq!(slot.status, SlotStatus::Binary);
+        assert_eq!(out.text, "You are the test identity.");
+    }
+
+    #[test]
+    fn invalid_utf8_project_file_is_skipped_and_reported() {
+        let td = tempfile::TempDir::new().unwrap();
+        let proj = td.path().join("proj");
+        let agents = proj.join("AGENTS.md");
+        fs::create_dir_all(&proj).unwrap();
+        fs::write(&agents, [0xff, 0xfe, 0x41, 0x80]).unwrap();
+        fs::create_dir_all(proj.join(".git")).unwrap();
+        let out = build_system_prompt(&input(td.path(), &proj));
+        let slot = out
+            .slots
+            .iter()
+            .find(|s| s.kind == PromptSlotKind::ProjectRules)
+            .unwrap();
+        assert_eq!(slot.status, SlotStatus::InvalidUtf8);
+        assert_eq!(out.text, "You are the test identity.");
     }
 
     #[test]
