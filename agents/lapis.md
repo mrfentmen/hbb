@@ -1,6 +1,8 @@
-# Lapis — 60 tasks
+# Lapis — 60 tasks — INACTIVE
 
-Owner: Lapis. Branch prefix: `agent/lapis/`.
+**Status: CUT from the active roster.** This file is preserved for history only, including the 50 already-checked provider/prompt tasks. Do not start, claim, branch, or complete the remaining tasks. The owned paths below are frozen until Buffy explicitly reassigns them.
+
+Former owner: Lapis. Former branch prefix: `agent/lapis/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
 and [`research/option-b/week-one.md`](../research/option-b/week-one.md) first.
 

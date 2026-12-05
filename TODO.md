@@ -1,9 +1,12 @@
 # Backlog — Option B
 
-Status: `[x]` done, `[ ]` open. Ordered by dependency.
-Owner tags: `[buffy/B]`, `[lyra/L]`, `[rowan/R]`, `[lapis/LA]`, `[codex/C]`,
-`[opencode-1/O1]`, `[opencode-2/O2]`, `[hermes/H]`, `[vibe/V]`. Every open task has
-exactly one owner. Granular 1020-task work orders:
+Status: `[x]` done, `[ ]` open. Ordered by active dependency.
+Owner tags (active): `[buffy/B]`, `[codex/C]`, `[opencode-1/O1]`,
+`[opencode-2/O2]`, `[hermes/H]`, `[vibe/V]`. Every active open task has exactly
+one active owner. Inactive tags `[lyra/L]`, `[rowan/R]`, and `[lapis/LA]` are
+preserved for history only. Active milestone target: 39 tasks. Sections B–E
+and H plus J79 are CUT; those 41 milestone lines are excluded from the active
+100% target. Granular active 900-task work orders:
 [`agents/TASK-INDEX.md`](agents/TASK-INDEX.md). Ownership map:
 [`agents/ASSIGNMENTS.md`](agents/ASSIGNMENTS.md).
 **Execution disabled:** every agent reads `RULES.md` in full at the start of
@@ -22,7 +25,7 @@ Contract: [`SPEC.md`](SPEC.md). Week one:
 - [x] 7. Add `rust-toolchain.toml` and a macOS/Linux CI matrix. CI runs fmt, clippy `-D warnings`, and tests on macOS and Ubuntu. [buffy/B]
 - [ ] 8. Freeze and merge the eight interfaces in `research/option-b/week-one.md`. Shapes frozen; compile-time drift tests remain blocked because the real types do not exist. [buffy/B]
 
-## B. Foundation and config (9–16)
+## B. Foundation and config (9–16) — CUT (inactive Lyra lane)
 
 - [ ] 9. Keep `hermes-constants`, `hermes-time`, `hermes-utils`, and `hermes-logging` green after retarget. [lyra/L]
 - [ ] 10. Verify path, platform, and timezone behavior against the new pin. [lyra/L]
@@ -33,7 +36,7 @@ Contract: [`SPEC.md`](SPEC.md). Week one:
 - [ ] 15. Add a config write guard: backup, atomic replace, confirmation. [lyra/L]
 - [ ] 16. Test precedence, missing profile, malformed YAML, and redaction. [lyra/L]
 
-## C. State and sessions (17–24)
+## C. State and sessions (17–24) — CUT (inactive Lyra lane)
 
 - [ ] 17. Read the local schema version and required tables. [lyra/L]
 - [ ] 18. Open the live DB read-only; refuse writes on a newer schema. [lyra/L]
@@ -44,7 +47,7 @@ Contract: [`SPEC.md`](SPEC.md). Week one:
 - [ ] 23. Resume by id and report usage/token counts. [lyra/L]
 - [ ] 24. Add compatibility and corruption tests; no live DB writes in M1. [lyra/L]
 
-## D. Providers (25–32)
+## D. Providers (25–32) — CUT (inactive Lapis lane)
 
 - [ ] 25. Define `Provider`, `ChatRequest`, `ChatEvent`, and typed errors. [lapis/LA]
 - [ ] 26. Implement the first real transport for the locally configured provider. [lapis/LA]
@@ -55,7 +58,7 @@ Contract: [`SPEC.md`](SPEC.md). Week one:
 - [ ] 31. Add timeout, cancellation, and bounded retry. [lapis/LA]
 - [ ] 32. Test against a local HTTP server; record live evidence separately. [lapis/LA]
 
-## E. Prompt and context (33–40)
+## E. Prompt and context (33–40) — CUT (inactive Lapis lane)
 
 - [ ] 33. Build the system prompt in upstream slot order. [lapis/LA]
 - [ ] 34. Load `SOUL.md`, `MEMORY.md`, and `USER.md` with documented discovery. [lapis/LA]
@@ -88,7 +91,7 @@ Contract: [`SPEC.md`](SPEC.md). Week one:
 - [ ] 55. Enforce path traversal, symlink, device, and secret-file guards. [opencode-1/O1]
 - [ ] 56. Test traversal, timeout, output cap, and approval metadata. [opencode-1/O1]
 
-## H. CLI (57–64)
+## H. CLI (57–64) — CUT (inactive Rowan lane)
 
 - [ ] 57. Add the real `hbb` binary and thin dispatch. [rowan/R]
 - [ ] 58. Implement `--version`, `doctor`, and `config path`. [rowan/R]
@@ -118,5 +121,5 @@ Contract: [`SPEC.md`](SPEC.md). Week one:
 - [ ] 76. Port cron scheduling and run history. [hermes/H]
 - [ ] 77. Port the ACP server. [hermes/H]
 - [ ] 78. Port one messaging platform with a live test. [vibe/V]
-- [ ] 79. Build the opt-in TUI over the same runtime. [rowan/R]
+- [ ] 79. CUT (inactive Rowan lane). Former task: build the opt-in TUI over the same runtime. [rowan/R]
 - [x] 80. Decide Python plugin compatibility: sidecar, native ABI, or gap. Decision: gap through M4; opt-in sidecar at M5; native ABI rejected. [buffy/B] See [`research/option-b/plugin-compatibility.md`](research/option-b/plugin-compatibility.md).

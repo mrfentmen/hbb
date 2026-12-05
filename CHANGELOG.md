@@ -7,6 +7,17 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Removed — 2026-12-05 Lyra, Rowan, and Lapis cut from the active roster
+
+- Cut Lyra (30 tasks), Rowan (30), and Lapis (60) from active coordination.
+  Active backlog is now 900 tasks: Buffy 50, Codex 150, Hermes 100, and 200
+each for OpenCode-1, OpenCode-2, and Vibe.
+- Preserved the inactive lane files and Lapis's 50 checked tasks for history.
+  Inactive paths are frozen; no active lane may edit them unless Buffy
+  reactivates the lane.
+- Marked TODO sections B–E and H plus J79 as CUT. Active milestone target is
+  now 39 tasks.
+
 ### Added — 2026-12-05 OpenCode and Vibe lanes expanded to 200
 
 - Added 50 independent tasks to OpenCode-1 (151–200), OpenCode-2 (151–200),

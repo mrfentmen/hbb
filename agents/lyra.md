@@ -1,6 +1,8 @@
-# Lyra — 30 tasks
+# Lyra — 30 tasks — INACTIVE
 
-Owner: Lyra. Branch prefix: `agent/lyra/`.
+**Status: CUT from the active roster.** This file is preserved for history only. Do not start, claim, branch, or complete these tasks. The owned paths below are frozen until Buffy explicitly reassigns them.
+
+Former owner: Lyra. Former branch prefix: `agent/lyra/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
 and [`research/option-b/week-one.md`](../research/option-b/week-one.md) first.
 
