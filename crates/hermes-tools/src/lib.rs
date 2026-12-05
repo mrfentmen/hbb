@@ -23,6 +23,7 @@ pub mod ansi_strip;
 pub mod audio_container;
 pub mod binary_extensions;
 pub mod blueprints;
+pub mod browser;
 pub mod browser_camofox_state;
 pub mod browser_dialog_tool;
 pub mod budget_config;
@@ -58,6 +59,7 @@ pub mod tool_backend_helpers;
 pub mod tool_output_limits;
 pub mod tool_result_storage;
 pub mod tts_text_normalize;
+pub mod web;
 pub mod website_policy;
 pub mod working_diff;
 
