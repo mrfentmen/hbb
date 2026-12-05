@@ -347,8 +347,10 @@ impl Sandbox {
 
     fn check_special(&self, canon: &Path) -> Result<(), GuardError> {
         let meta = match std::fs::symlink_metadata(canon) {
+            // Fail closed: an unreadable file (e.g. permission-denied stat)
+            // must not be treated as an ordinary file.
+            Err(e) => return Err(GuardError::Io(e)),
             Ok(m) => m,
-            Err(_) => return Ok(()), // vanished; resolve/recheck owns the error
         };
         if is_special(&meta.file_type()) {
             return Err(GuardError::SpecialFile(canon.to_path_buf()));
@@ -1222,6 +1224,13 @@ mod tests {
         let dir = tmp.path();
         fs::create_dir_all(dir.join("sub")).unwrap();
         fs::write(dir.join("sub/ok.txt"), b"hi").unwrap();
+        // Fixtures for the non-name-based denials.
+        std::os::unix::fs::symlink("/etc/passwd", dir.join("link-out")).unwrap();
+        fs::write(dir.join("plain.txt"), b"x").unwrap();
+        fs::hard_link(dir.join("plain.txt"), dir.join("plain-alias.txt")).unwrap();
+        let fifo = dir.join("p.fifo");
+        let c = std::ffi::CString::new(fifo.to_str().unwrap()).unwrap();
+        assert_eq!(unsafe { libc::mkfifo(c.as_ptr(), 0o600) }, 0);
         let cases: Vec<(PathBuf, &str)> = vec![
             (PathBuf::from("../../etc/passwd"), "Escape"),
             (PathBuf::from("/etc/passwd"), "Escape"),
@@ -1234,6 +1243,9 @@ mod tests {
             (PathBuf::from(".env.local"), "SecretPath"),
             (PathBuf::from("secrets.json"), "SecretPath"),
             (PathBuf::from("id_rsa"), "SecretPath"),
+            (PathBuf::from("link-out"), "SymlinkEscape"),
+            (PathBuf::from("plain-alias.txt"), "Hardlink"),
+            (PathBuf::from("p.fifo"), "SpecialFile"),
             (PathBuf::from("sub"), "OkDir"),
             (PathBuf::from("sub/ok.txt"), "OkFile"),
         ];
@@ -1255,5 +1267,65 @@ mod tests {
             assert_eq!(got, want, "input {input:?}");
         }
         let _ = dir;
+    }
+
+    #[test]
+    fn symlink_to_fifo_denied_as_special() {
+        let (tmp, sb) = sandbox();
+        let fifo = tmp.path().join("p.fifo");
+        let c = std::ffi::CString::new(fifo.to_str().unwrap()).unwrap();
+        assert_eq!(unsafe { libc::mkfifo(c.as_ptr(), 0o600) }, 0);
+        std::os::unix::fs::symlink(&fifo, tmp.path().join("link-fifo")).unwrap();
+        // Canon resolves through the link; the target is a FIFO inside the root.
+        assert!(matches!(
+            sb.resolve(&PathBuf::from("link-fifo")),
+            Err(GuardError::SpecialFile(_))
+        ));
+    }
+
+    #[test]
+    fn symlink_to_socket_denied_as_special() {
+        let (tmp, sb) = sandbox();
+        let sock = tmp.path().join("p.sock");
+        let _listener = std::os::unix::net::UnixListener::bind(&sock).unwrap();
+        std::os::unix::fs::symlink(&sock, tmp.path().join("link-sock")).unwrap();
+        assert!(matches!(
+            sb.resolve(&PathBuf::from("link-sock")),
+            Err(GuardError::SpecialFile(_))
+        ));
+    }
+
+    #[test]
+    fn symlink_to_outside_device_denied() {
+        let (tmp, sb) = sandbox();
+        std::os::unix::fs::symlink("/dev/null", tmp.path().join("link-null")).unwrap();
+        // Outside the root, so denied as escape even though it is a device.
+        assert!(matches!(
+            sb.resolve(&PathBuf::from("link-null")),
+            Err(GuardError::Escape(_)) | Err(GuardError::SymlinkEscape { .. })
+        ));
+        let _ = tmp;
+    }
+
+    #[test]
+    fn permission_denied_stat_fails_closed() {
+        let (tmp, sb) = sandbox();
+        // Root bypasses permission checks, which would make this vacuous.
+        if unsafe { libc::geteuid() } == 0 {
+            return;
+        }
+        // stat() needs no permission bits on the file itself, so the
+        // denial is arranged one level up: without search permission on
+        // the parent, canonicalization must fail closed, never resolve.
+        let dir = tmp.path().join("locked-dir");
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("f.txt"), b"x").unwrap();
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o000)).unwrap();
+            let denied = sb.resolve(&PathBuf::from("locked-dir/f.txt")).is_err();
+            std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o755)).unwrap();
+            assert!(denied, "unreadable path must fail closed");
+        }
     }
 }
