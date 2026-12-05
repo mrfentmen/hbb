@@ -121,6 +121,9 @@ Merged, in order:
 | #112 | OpenCode-2 | O29 registry/toolset/MCP evidence, commands, gaps | `fcd86cc` |
 | #106 | OpenCode-1 | O1N guard deep edges + adversarial-audit fixes | `78e929d` |
 | #113 | Codex | C1.19 redacted turn snapshot | `769e9bd` |
+| #114 | Codex | C1.20 turn lifecycle outcomes | `bcd09fe` |
+| #116 | Hermes | H9 #95 changelog drafts per shipped surface | `fc0b0a7` |
+| #117 | Codex | C2.21 provider chat request builder | `318a21d` |
 
 Blocked, not merged:
 
