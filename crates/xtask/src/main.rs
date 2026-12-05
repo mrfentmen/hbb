@@ -95,10 +95,10 @@ fn docs() -> i32 {
         ("agents/rowan.md", 30),
         ("agents/lapis.md", 60),
         ("agents/codex.md", 150),
-        ("agents/opencode-1.md", 150),
-        ("agents/opencode-2.md", 150),
+        ("agents/opencode-1.md", 200),
+        ("agents/opencode-2.md", 200),
         ("agents/hermes.md", 100),
-        ("agents/vibe.md", 150),
+        ("agents/vibe.md", 200),
     ];
     for (rel, expected) in task_counts {
         let count = fs::read_to_string(root.join(rel))

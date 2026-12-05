@@ -7,6 +7,16 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — 2026-12-05 OpenCode and Vibe lanes expanded to 200
+
+- Added 50 independent tasks to OpenCode-1 (151–200), OpenCode-2 (151–200),
+  and Vibe (151–200). Total work orders: 1020. New blocks cover terminal
+  lifecycle, filesystem edges, search, todo/session state, guard/evidence,
+  schema validation, registry lifecycle, toolsets, MCP transport limits,
+  later tools, batch scheduling, trajectory durability, platform semantics,
+  adapter resilience, and release evidence.
+- No new task waits on another lane; all target contracts already on `main`.
+
 ### Added — 2026-12-05 verification closeout
 
 - Added `verification/utils-alias-map.md`: the `utils` ledger key is a

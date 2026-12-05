@@ -1,4 +1,4 @@
-# OpenCode-1 — 150 tasks
+# OpenCode-1 — 200 tasks
 
 Owner: OpenCode-1. Branch prefix: `agent/opencode-1/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -214,6 +214,71 @@ OpenCode-2 owns `lib.rs`, `registry.rs`, `schema.rs`, `mcp.rs`, `web.rs`,
 - [ ] 148. Add a static review checklist for local-tool PRs.
 - [ ] 149. Add registry dispatch coverage for every owned tool.
 - [ ] 150. Add a package acceptance matrix.
+
+## O1F — Terminal lifecycle (151–160)
+
+- [ ] 151. Add a test for a child that forks a daemon; timeout kills the whole process group.
+- [ ] 152. Add a test that escalation to SIGKILL happens once and leaves no zombie.
+- [ ] 153. Add a test that the child is reaped after timeout and cancellation.
+- [ ] 154. Add a test for environment key casing and duplicate override order.
+- [ ] 155. Add a test for a deleted cwd before spawn with a typed failure.
+- [ ] 156. Add a test for a missing argv[0] executable.
+- [ ] 157. Reject NUL bytes in argv with a typed error.
+- [ ] 158. Add an exact-boundary test for the stdout/stderr output cap.
+- [ ] 159. Add a large interleaved stdout/stderr test with bounded memory.
+- [ ] 160. Document the terminal cleanup and failure matrix.
+
+## O1G — Filesystem edge cases (161–170)
+
+- [ ] 161. Add empty-file and read-at-EOF tests.
+- [ ] 162. Reject a line range whose start is after its end.
+- [ ] 163. Cap a single huge line without a newline.
+- [ ] 164. Deny creating a file in a missing parent directory.
+- [ ] 165. Return a typed error for write permission denial.
+- [ ] 166. Preserve a missing trailing newline across edit.
+- [ ] 167. Reject an edit with multiple identical matches.
+- [ ] 168. Edit only the selected occurrence when a unique anchor is supplied.
+- [ ] 169. Add a symlink-swap test between guard check and write.
+- [ ] 170. Document filesystem atomicity limits and rollback behavior.
+
+## O1H — Search and indexing (171–180)
+
+- [ ] 171. Add a hidden-file policy test for search.
+- [ ] 172. Test symlinked directories that stay under the root.
+- [ ] 173. Summarize binary-file skips without leaking content.
+- [ ] 174. Add regex-anchoring coverage.
+- [ ] 175. Handle invalid UTF-8 lines without dropping the whole result.
+- [ ] 176. Test per-file and global match caps together.
+- [ ] 177. Document and test case sensitivity defaults.
+- [ ] 178. Deduplicate identical results while preserving order.
+- [ ] 179. Reject a glob that escapes the workspace through `..`.
+- [ ] 180. Document the search-output contract.
+
+## O1I — Todo and session state (181–190)
+
+- [ ] 181. Preserve todo order across reload.
+- [ ] 182. Test every todo status transition.
+- [ ] 183. Treat a missing todo file as an empty list, not an error.
+- [ ] 184. Return a typed error for corrupt todo JSON.
+- [ ] 185. Write todos atomically and leave no torn file.
+- [ ] 186. Test concurrent writers with last-writer-wins semantics.
+- [ ] 187. Enforce the todo text cap.
+- [ ] 188. Test session isolation for todo files.
+- [ ] 189. Redact todo approval metadata.
+- [ ] 190. Document the todo format version.
+
+## O1J — Guards and evidence (191–200)
+
+- [ ] 191. Reject Windows drive-letter paths on Unix.
+- [ ] 192. Reject UNC paths.
+- [ ] 193. Reject NUL and control characters in paths.
+- [ ] 194. Deny a hardlink to a secret file.
+- [ ] 195. Detect and reject symlink loops.
+- [ ] 196. Test the root path itself as a valid boundary.
+- [ ] 197. Reject allowlisted-root prefix confusion.
+- [ ] 198. Add a no-mock audit checklist for local tools.
+- [ ] 199. Add an O1A–O1I evidence rollup.
+- [ ] 200. Add a static review matrix for all 200 tasks.
 
 Acceptance per task: its code and test are complete. Executable checks are
 deferred to CI/Buffy because agent execution is disabled. Package acceptance: no

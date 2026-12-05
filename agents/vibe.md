@@ -1,4 +1,4 @@
-# Vibe — 150 tasks
+# Vibe — 200 tasks
 
 Owner: Vibe. Branch prefix: `agent/vibe/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -210,6 +210,71 @@ do not wait for the gateway server. No fake platform adapter, no fake send.
 - [ ] 148. Document the M5 live/blocked/fail report format.
 - [ ] 149. Add a platform live/blocked/fail table.
 - [ ] 150. Add a release checklist for batch/platform artifacts.
+
+## V15 — Batch scheduling (151–160)
+
+- [ ] 151. Test fair interleaving of queued items.
+- [ ] 152. Test priority ordering within the same enqueue time.
+- [ ] 153. Test pause and resume without losing completed items.
+- [ ] 154. Test cancelling one item without cancelling the batch.
+- [ ] 155. Test cancelling the whole batch exactly once.
+- [ ] 156. Reject zero concurrency with a typed error.
+- [ ] 157. Enforce maximum concurrency.
+- [ ] 158. Ensure retries do not reorder results.
+- [ ] 159. Isolate a panicking item from the rest of the batch.
+- [ ] 160. Document the scheduler contract.
+
+## V16 — Trajectory durability (161–170)
+
+- [ ] 161. Test append-only trajectory writes.
+- [ ] 162. Recover from a torn final record.
+- [ ] 163. Record and expose a truncation marker.
+- [ ] 164. Redact tool arguments before writing.
+- [ ] 165. Redact provider URLs and credentials.
+- [ ] 166. Enforce the maximum trajectory size.
+- [ ] 167. Reject a checksum or version mismatch.
+- [ ] 168. Reject concurrent writers instead of corrupting the file.
+- [ ] 169. Test replay idempotence.
+- [ ] 170. Document durability and recovery limits.
+
+## V17 — Platform semantics (171–180)
+
+- [ ] 171. Test outbound message chunking.
+- [ ] 172. Test markdown fallback on platforms without rich text.
+- [ ] 173. Enforce attachment size limits.
+- [ ] 174. Mark unsupported attachments blocked, never silently dropped.
+- [ ] 175. Test message edits.
+- [ ] 176. Test message deletes.
+- [ ] 177. Test thread and reply references.
+- [ ] 178. Test mention escaping.
+- [ ] 179. Test platform-specific message length caps.
+- [ ] 180. Publish the platform semantics matrix.
+
+## V18 — Adapter resilience (181–190)
+
+- [ ] 181. Test rate-limit backoff.
+- [ ] 182. Test expired credentials.
+- [ ] 183. Test duplicate webhook delivery.
+- [ ] 184. Test out-of-order webhook delivery.
+- [ ] 185. Test platform 5xx handling.
+- [ ] 186. Test timeout handling.
+- [ ] 187. Test partial send and retry.
+- [ ] 188. Test dead-letter routing.
+- [ ] 189. Test idempotency-key reuse.
+- [ ] 190. Publish the adapter failure matrix.
+
+## V19 — Evidence and release (191–200)
+
+- [ ] 191. Test config redaction for platform secrets.
+- [ ] 192. Reject missing platform configuration with a typed error.
+- [ ] 193. Snapshot the adapter registry.
+- [ ] 194. Test the live/blocked/fail report format.
+- [ ] 195. Add a no-mock audit for batch and platforms.
+- [ ] 196. Add a secret scan for platform fixtures.
+- [ ] 197. Add a V0–V18 evidence rollup.
+- [ ] 198. Add a release checklist.
+- [ ] 199. Add a static review matrix for all 200 tasks.
+- [ ] 200. Add a package acceptance matrix.
 
 Acceptance per task: its code and evidence are complete. Executable checks are
 deferred to CI/Buffy because agent execution is disabled. Package acceptance: a

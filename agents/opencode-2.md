@@ -1,4 +1,4 @@
-# OpenCode-2 — 150 tasks
+# OpenCode-2 — 200 tasks
 
 Owner: OpenCode-2. Branch prefix: `agent/opencode-2/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -213,6 +213,71 @@ server, no hidden enablement.
 - [ ] 148. Add a static review checklist for tool PRs.
 - [ ] 149. Document the toolset matrix.
 - [ ] 150. Add a package acceptance matrix.
+
+## O2F — Contract validation (151–160)
+
+- [ ] 151. Reject unsupported schema keywords with a typed error.
+- [ ] 152. Reject `$ref` schemas rather than silently accepting them.
+- [ ] 153. Test integer minimum and maximum bounds.
+- [ ] 154. Test string length and pattern constraints.
+- [ ] 155. Test array item validation at nested depths.
+- [ ] 156. Test object required-field validation.
+- [ ] 157. Distinguish null from missing fields.
+- [ ] 158. Never apply schema defaults during validation.
+- [ ] 159. Test nested `additionalProperties` rejection.
+- [ ] 160. Publish the supported-schema matrix.
+
+## O2G — Registry lifecycle (161–170)
+
+- [ ] 161. Test duplicate canonical names and alias collisions separately.
+- [ ] 162. Normalize case and surrounding whitespace consistently.
+- [ ] 163. Replace an existing registration in place.
+- [ ] 164. Preserve listing order after replacement.
+- [ ] 165. Define and test removal of a registered tool.
+- [ ] 166. List an empty registry without error.
+- [ ] 167. Map factory failure to a typed error.
+- [ ] 168. Contain a panicking factory without poisoning the registry.
+- [ ] 169. Test concurrent read-only registry access.
+- [ ] 170. Document the registry lifecycle contract.
+
+## O2H — Toolsets (171–180)
+
+- [ ] 171. Reject duplicate toolset members.
+- [ ] 172. Keep unknown members as explicit blocked entries.
+- [ ] 173. Reject an empty distribution.
+- [ ] 174. Test per-session enablement overrides.
+- [ ] 175. Disable a tool after enabling it.
+- [ ] 176. Preserve stable tool ordering in snapshots.
+- [ ] 177. Ensure a toolset snapshot cannot mutate the registry.
+- [ ] 178. Reserve internal tool names against collisions.
+- [ ] 179. Test a toolset that references a disabled tool.
+- [ ] 180. Document the toolset composition rules.
+
+## O2I — MCP transport limits (181–190)
+
+- [ ] 181. Test stdio newline framing with partial writes.
+- [ ] 182. Reject a partial frame at EOF.
+- [ ] 183. Enforce the maximum frame size before allocation.
+- [ ] 184. Reject a response id that does not match the request.
+- [ ] 185. Handle notifications without a pending response.
+- [ ] 186. Map an MCP error response to a typed error.
+- [ ] 187. Test HTTP SSE reconnect after a dropped stream.
+- [ ] 188. Redact Authorization headers from transport errors.
+- [ ] 189. Shut down while a request is pending without hanging.
+- [ ] 190. Document MCP request, frame, and shutdown limits.
+
+## O2J — Later tools and evidence (191–200)
+
+- [ ] 191. Reject a web-fetch response with an unsupported content type.
+- [ ] 192. Cap web-fetch redirect loops.
+- [ ] 193. Keep the browser tool schema-only when no backend exists.
+- [ ] 194. Test the web-search result shape without a live provider.
+- [ ] 195. Keep delegation unavailable until the loop is real.
+- [ ] 196. Reject skill paths that traverse outside the skill root.
+- [ ] 197. Return a typed error for malformed skill frontmatter.
+- [ ] 198. Add a no-mock audit for all later-tool schemas.
+- [ ] 199. Add an O2A–O2I evidence rollup.
+- [ ] 200. Add a static review matrix for all 200 tasks.
 
 Acceptance per task: its code and evidence are complete. Executable checks are
 deferred to CI/Buffy because agent execution is disabled. Package acceptance:

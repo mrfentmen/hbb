@@ -3,7 +3,7 @@
 Nine parallel lanes build `hbb`. Read [`RULES.md`](../RULES.md), then
 [`ASSIGNMENTS.md`](ASSIGNMENTS.md), then [`TASK-INDEX.md`](TASK-INDEX.md).
 
-Each lane has a 30-, 50-, 60-, 100-, or 150-task work order. The expanded
+Each lane has a 30-, 50-, 60-, 100-, 150-, or 200-task work order. The expanded
 lanes (Codex, OpenCode-1, OpenCode-2, Hermes, Vibe) are independent: their
 tasks use contracts already on `main` and never wait on another lane's
 unmerged branch.
