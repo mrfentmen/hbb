@@ -15,6 +15,9 @@ pub use crate::read::DEFAULT_MAX_BYTES as DEFAULT_MAX_FILE_BYTES;
 /// Default cap on returned hits/names.
 pub const DEFAULT_MAX_RESULTS: usize = 200;
 
+/// Default cap on matches kept per file.
+pub const DEFAULT_MAX_PER_FILE: usize = 50;
+
 /// Directory names never descended into.
 const IGNORED_DIRS: [&str; 5] = ["target", ".git", "node_modules", ".hg", ".svn"];
 
@@ -93,6 +96,90 @@ pub fn approval(dir: &Path, query: &str) -> ApprovalMeta {
     }
 }
 
+/// File search bound to a sandbox. Implements [`crate::registry::ToolHandler`].
+pub struct SearchTool {
+    /// Sandbox every path resolves against.
+    pub sandbox: Sandbox,
+}
+
+impl SearchTool {
+    /// JSON schema for the `search` tool arguments.
+    pub fn arg_schema() -> serde_json::Value {
+        serde_json::json!({
+            "type": "object",
+            "required": ["query"],
+            "properties": {
+                "dir": {"type": "string"},
+                "query": {"type": "string"},
+                "mode": {"type": "string", "enum": ["names", "literal", "regex"]},
+                "max_results": {"type": "integer", "minimum": 1},
+                "max_per_file": {"type": "integer", "minimum": 1}
+            }
+        })
+    }
+}
+
+impl crate::registry::ToolHandler for SearchTool {
+    fn call(
+        &self,
+        args: serde_json::Value,
+        _task_id: Option<&str>,
+        _user_task: Option<&str>,
+    ) -> crate::registry::ToolResult {
+        let query = match crate::guard::arg_str(&args, "query") {
+            Ok(q) => q,
+            Err(e) => return crate::registry::ToolResult::Text(format!("error: {e}")),
+        };
+        let dir = match crate::guard::arg_opt_str(&args, "dir") {
+            Ok(Some(d)) => PathBuf::from(d),
+            Ok(None) => PathBuf::from("."),
+            Err(e) => return crate::registry::ToolResult::Text(format!("error: {e}")),
+        };
+        let mode_name = crate::guard::arg_opt_str(&args, "mode")
+            .unwrap_or(None)
+            .unwrap_or_else(|| "literal".to_owned());
+        let max_results = crate::guard::arg_opt_u64(&args, "max_results")
+            .unwrap_or(None)
+            .unwrap_or(DEFAULT_MAX_RESULTS as u64) as usize;
+        let max_per_file = crate::guard::arg_opt_u64(&args, "max_per_file")
+            .unwrap_or(None)
+            .unwrap_or(DEFAULT_MAX_PER_FILE as u64) as usize;
+        if mode_name == "names" {
+            return match glob_names(&self.sandbox, &dir, &query, max_results) {
+                Ok((names, truncated)) => {
+                    let mut out = String::new();
+                    for n in names {
+                        out.push_str(&format!("{}\n", n.display()));
+                    }
+                    if truncated {
+                        out.push_str("[truncated]\n");
+                    }
+                    crate::registry::ToolResult::Text(out)
+                }
+                Err(e) => crate::registry::ToolResult::Text(format!("error: {e}")),
+            };
+        }
+        let mode = if mode_name == "regex" {
+            Mode::Regex
+        } else {
+            Mode::Literal
+        };
+        match grep(&self.sandbox, &dir, &query, mode, max_results, max_per_file) {
+            Ok(o) => {
+                let mut out = String::new();
+                for h in o.hits {
+                    out.push_str(&format!("{}:{}: {}\n", h.path.display(), h.line, h.text));
+                }
+                if o.truncated {
+                    out.push_str("[truncated]\n");
+                }
+                crate::registry::ToolResult::Text(out)
+            }
+            Err(e) => crate::registry::ToolResult::Text(format!("error: {e}")),
+        }
+    }
+}
+
 /// List file names under `dir` matching `pattern`, relative to the sandbox
 /// root, sorted. `*` spans within one segment, `?` one character, `**`
 /// zero or more whole segments.
@@ -117,12 +204,17 @@ pub fn glob_names(
 }
 
 /// Search file contents under `dir` for `query` in `mode`.
+///
+/// At most `max_per_file` matches are kept per file and `max_results` in
+/// total; hitting either cap sets `truncated`. Hit text is redacted the
+/// same way as terminal output before it is returned.
 pub fn grep(
     sandbox: &Sandbox,
     dir: &Path,
     query: &str,
     mode: Mode,
     max_results: usize,
+    max_per_file: usize,
 ) -> Result<Outcome, SearchError> {
     if query.is_empty() {
         return Err(SearchError::BadPattern);
@@ -151,6 +243,7 @@ pub fn grep(
             path: abs,
             start_line: 1,
             limit: None,
+            end_line: None,
             max_bytes: DEFAULT_MAX_FILE_BYTES,
         };
         let content = match crate::read::read(sandbox, &req) {
@@ -165,13 +258,19 @@ pub fn grep(
             continue;
         }
         outcome.files_scanned += 1;
+        let mut kept_in_file = 0;
         for line in content.lines {
+            if kept_in_file >= max_per_file {
+                outcome.truncated = true;
+                break;
+            }
             if matcher.is_match(&line.text) {
                 outcome.hits.push(Hit {
                     path: rel.clone(),
                     line: line.number,
-                    text: line.text,
+                    text: crate::guard::redact_secrets(&line.text),
                 });
+                kept_in_file += 1;
                 if outcome.hits.len() >= max_results {
                     outcome.truncated = true;
                     break;
@@ -370,7 +469,15 @@ mod tests {
     fn grep_literal() {
         let (dir, sb) = sandbox();
         tree(&dir);
-        let out = grep(&sb, Path::new("."), "hello", Mode::Literal, 100).unwrap();
+        let out = grep(
+            &sb,
+            Path::new("."),
+            "hello",
+            Mode::Literal,
+            100,
+            DEFAULT_MAX_PER_FILE,
+        )
+        .unwrap();
         assert_eq!(out.hits.len(), 1);
         assert_eq!(out.hits[0].line, 1);
         assert_eq!(out.hits[0].path, PathBuf::from("a.txt"));
@@ -381,7 +488,15 @@ mod tests {
     fn grep_regex() {
         let (dir, sb) = sandbox();
         tree(&dir);
-        let out = grep(&sb, Path::new("."), "err[0-9]+", Mode::Regex, 100).unwrap();
+        let out = grep(
+            &sb,
+            Path::new("."),
+            "err[0-9]+",
+            Mode::Regex,
+            100,
+            DEFAULT_MAX_PER_FILE,
+        )
+        .unwrap();
         assert_eq!(out.hits.len(), 1);
         assert_eq!(out.hits[0].path, PathBuf::from("sub/b.rs"));
         fs::remove_dir_all(&dir).ok();
@@ -392,7 +507,14 @@ mod tests {
         let (dir, sb) = sandbox();
         tree(&dir);
         assert!(matches!(
-            grep(&sb, Path::new("."), "(unclosed", Mode::Regex, 100),
+            grep(
+                &sb,
+                Path::new("."),
+                "(unclosed",
+                Mode::Regex,
+                100,
+                DEFAULT_MAX_PER_FILE
+            ),
             Err(SearchError::BadRegex(_))
         ));
         fs::remove_dir_all(&dir).ok();
@@ -402,7 +524,15 @@ mod tests {
     fn grep_skips_binary_and_git() {
         let (dir, sb) = sandbox();
         tree(&dir);
-        let out = grep(&sb, Path::new("."), "secret-ish", Mode::Literal, 100).unwrap();
+        let out = grep(
+            &sb,
+            Path::new("."),
+            "secret-ish",
+            Mode::Literal,
+            100,
+            DEFAULT_MAX_PER_FILE,
+        )
+        .unwrap();
         assert!(out.hits.is_empty());
         assert!(out.files_skipped >= 1);
         fs::remove_dir_all(&dir).ok();
@@ -412,9 +542,72 @@ mod tests {
     fn deterministic_order() {
         let (dir, sb) = sandbox();
         tree(&dir);
-        let first = grep(&sb, Path::new("."), "e", Mode::Literal, 100).unwrap();
-        let second = grep(&sb, Path::new("."), "e", Mode::Literal, 100).unwrap();
+        let first = grep(
+            &sb,
+            Path::new("."),
+            "e",
+            Mode::Literal,
+            100,
+            DEFAULT_MAX_PER_FILE,
+        )
+        .unwrap();
+        let second = grep(
+            &sb,
+            Path::new("."),
+            "e",
+            Mode::Literal,
+            100,
+            DEFAULT_MAX_PER_FILE,
+        )
+        .unwrap();
         assert_eq!(first.hits, second.hits);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn outside_workspace_denied() {
+        let (_dir, sb) = sandbox();
+        assert!(matches!(
+            glob_names(&sb, Path::new("/etc"), "*.txt", 10),
+            Err(SearchError::Guard(_))
+        ));
+        assert!(matches!(
+            grep(&sb, Path::new("/etc"), "x", Mode::Literal, 10, 10),
+            Err(SearchError::Guard(_))
+        ));
+    }
+
+    #[test]
+    fn per_file_cap_truncates() {
+        let (dir, sb) = sandbox();
+        let mut many = String::new();
+        for i in 0..20 {
+            many.push_str(&format!("hit {i}\n"));
+        }
+        fs::write(dir.join("many.txt"), &many).unwrap();
+        let out = grep(&sb, Path::new("."), "hit", Mode::Literal, 1000, 5).unwrap();
+        assert_eq!(out.hits.len(), 5);
+        assert!(out.truncated);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn secret_matches_redacted() {
+        let (dir, sb) = sandbox();
+        // secret-scan: allow — fake credential fixture below.
+        fs::write(dir.join("c.txt"), b"token=AKIAIOSFODNN7EXAMPLE\n").unwrap(); // secret-scan: allow
+        let out = grep(
+            &sb,
+            Path::new("."),
+            "token",
+            Mode::Literal,
+            100,
+            DEFAULT_MAX_PER_FILE,
+        )
+        .unwrap();
+        assert_eq!(out.hits.len(), 1);
+        assert!(!out.hits[0].text.contains("AKIAIOSFODNN7EXAMPLE")); // secret-scan: allow
+        assert!(out.hits[0].text.contains("[REDACTED]"));
         fs::remove_dir_all(&dir).ok();
     }
 }

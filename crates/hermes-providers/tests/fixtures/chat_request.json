@@ -1,0 +1,1 @@
+{"max_tokens":64,"messages":[{"content":"Say hello.","role":"user"}],"model":"model-1","stream":false,"temperature":0.5}

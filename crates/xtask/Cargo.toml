@@ -5,7 +5,9 @@ edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
 publish = false
-description = "Rust repo gates: docs, secret scan, no-mock scan"
+description = "Rust repo tooling: gates, inventory, ledger, oracle harness"
 
 [dependencies]
+chrono.workspace = true
 regex.workspace = true
+serde_json.workspace = true

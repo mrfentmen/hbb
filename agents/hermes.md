@@ -19,42 +19,42 @@ No production code in the M1 lanes.
 
 ## H0 — Oracle harness (1–10)
 
-- [ ] 1. Keep one documented oracle command for tests, capture, and all.
-- [ ] 2. Record the Python version and pin commit in every run log.
-- [ ] 3. Add a preflight check for the pinned tree and venv.
-- [ ] 4. Fail with a typed error when the pin tree is missing.
-- [ ] 5. Run the M1 upstream config tests and record pass/fail.
-- [ ] 6. Run the M1 session/state tests and record pass/fail.
-- [ ] 7. Run the M1 provider/prompt tests and record pass/fail.
-- [ ] 8. Run the M1 tool tests and record pass/fail.
-- [ ] 9. Publish per-file counts, not only a total.
-- [ ] 10. Add a rerun check that reproduces identical logs.
+- [x] 1. Keep one documented oracle command for tests, capture, and all.
+- [x] 2. Record the Python version and pin commit in every run log.
+- [x] 3. Add a preflight check for the pinned tree and venv.
+- [x] 4. Fail with a typed error when the pin tree is missing.
+- [x] 5. Run the M1 upstream config tests and record pass/fail.
+- [x] 6. Run the M1 session/state tests and record pass/fail.
+- [x] 7. Run the M1 provider/prompt tests and record pass/fail.
+- [x] 8. Run the M1 tool tests and record pass/fail.
+- [x] 9. Publish per-file counts, not only a total.
+- [x] 10. Add a rerun check that reproduces identical logs.
 
 ## H1 — Fixtures and redaction (11–20)
 
-- [ ] 11. Capture a prompt fixture from a fresh temp home.
-- [ ] 12. Capture a provider request fixture with no HTTP.
-- [ ] 13. Capture a tool fixture for terminal, read, and todo.
-- [ ] 14. Redact API keys, bearer tokens, cookies, and query credentials.
-- [ ] 15. Redact temp paths, home paths, and user names.
-- [ ] 16. Fail redaction when the result is not valid JSON.
-- [ ] 17. Add a negative scan test that must trip on a planted key.
-- [ ] 18. Scan every fixture for secrets before commit.
-- [ ] 19. Store provenance for every fixture: script, pin, inputs.
-- [ ] 20. Verify fixture regeneration is byte-identical.
+- [x] 11. Capture a prompt fixture from a fresh temp home.
+- [x] 12. Capture a provider request fixture with no HTTP.
+- [x] 13. Capture a tool fixture for terminal, read, and todo.
+- [x] 14. Redact API keys, bearer tokens, cookies, and query credentials.
+- [x] 15. Redact temp paths, home paths, and user names.
+- [x] 16. Fail redaction when the result is not valid JSON.
+- [x] 17. Add a negative scan test that must trip on a planted key.
+- [x] 18. Scan every fixture for secrets before commit.
+- [x] 19. Store provenance for every fixture: script, pin, inputs.
+- [x] 20. Verify fixture regeneration is byte-identical.
 
 ## H2 — Rust versus oracle (21–30)
 
-- [ ] 21. Compare prompt slot order and the joined prompt.
-- [ ] 22. Compare prompt truncation metadata and reported budgets.
-- [ ] 23. Compare provider request body shape and headers.
-- [ ] 24. Compare streamed text, reasoning, usage, and finish events.
-- [ ] 25. Compare typed error classes for 401, 429, 402, and 5xx.
-- [ ] 26. Compare terminal argv, cwd, output, and truncation.
-- [ ] 27. Compare read ranges, binary detection, and caps.
-- [ ] 28. Compare todo write/read-back and ordering.
+- [x] 21. Compare prompt slot order and the joined prompt.
+- [x] 22. Compare prompt truncation metadata and reported budgets.
+- [x] 23. Compare provider request body shape and headers.
+- [x] 24. Compare streamed text, reasoning, usage, and finish events.
+- [x] 25. Compare typed error classes for 401, 429, 402, and 5xx.
+- [x] 26. Compare terminal argv, cwd, output, and truncation.
+- [x] 27. Compare read ranges, binary detection, and caps.
+- [x] 28. Compare todo write/read-back and ordering.
 - [ ] 29. Compare CLI stdout, stderr, and exit codes where the binary exists.
-- [ ] 30. Report the first differing field without patching either side.
+- [x] 30. Report the first differing field without patching either side.
 
 ## H3 — Live evidence (31–40)
 

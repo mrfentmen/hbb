@@ -11,8 +11,8 @@ dirty working tree, so gitignored virtualenv files are absent:
 ```bash
 git -C ~/.hermes/hermes-agent archive a6d60eda2aa6d0bf59189a79647ca8e35600a141 \
   | tar -x -C .upstream-pin/a6d60ed
-python3 tools/inventory.py .upstream-pin/a6d60ed --out tools/inventory.new.json
-python3 tools/conversion_ledger.py
+cargo run -q -p xtask -- inventory .upstream-pin/a6d60ed --out tools/inventory.new.json
+cargo run -q -p xtask -- ledger
 ```
 
 Done rows were demoted when the module disappeared at the new pin, or when

@@ -32,6 +32,9 @@ pub struct ReadRequest {
     pub start_line: u64,
     /// Maximum lines to return. Defaults to all lines in the cap.
     pub limit: Option<u64>,
+    /// Inclusive last line to return. Overrides `limit` when set; an end
+    /// before `start_line` is rejected.
+    pub end_line: Option<u64>,
     /// Total bytes read from disk before truncation.
     pub max_bytes: u64,
 }
@@ -43,6 +46,7 @@ impl ReadRequest {
             path,
             start_line: 1,
             limit: None,
+            end_line: None,
             max_bytes: DEFAULT_MAX_BYTES,
         }
     }
@@ -135,6 +139,64 @@ pub fn approval(request: &ReadRequest) -> ApprovalMeta {
     }
 }
 
+/// File reads bound to a sandbox. Implements [`crate::registry::ToolHandler`].
+pub struct ReadTool {
+    /// Sandbox every path resolves against.
+    pub sandbox: Sandbox,
+}
+
+impl ReadTool {
+    /// JSON schema for the `read` tool arguments.
+    pub fn arg_schema() -> serde_json::Value {
+        serde_json::json!({
+            "type": "object",
+            "required": ["path"],
+            "properties": {
+                "path": {"type": "string"},
+                "start_line": {"type": "integer", "minimum": 1},
+                "limit": {"type": "integer", "minimum": 1},
+                "end_line": {"type": "integer", "minimum": 1},
+                "max_bytes": {"type": "integer", "minimum": 1}
+            }
+        })
+    }
+}
+
+impl crate::registry::ToolHandler for ReadTool {
+    fn call(
+        &self,
+        args: serde_json::Value,
+        _task_id: Option<&str>,
+        _user_task: Option<&str>,
+    ) -> crate::registry::ToolResult {
+        let text = || -> Result<String, String> {
+            let path = crate::guard::arg_str(&args, "path")?;
+            let mut req = ReadRequest::whole(PathBuf::from(path));
+            if let Some(n) = crate::guard::arg_opt_u64(&args, "start_line")? {
+                req.start_line = n.max(1);
+            }
+            req.limit = crate::guard::arg_opt_u64(&args, "limit")?;
+            req.end_line = crate::guard::arg_opt_u64(&args, "end_line")?;
+            if let Some(n) = crate::guard::arg_opt_u64(&args, "max_bytes")? {
+                req.max_bytes = n.max(1);
+            }
+            let res = read(&self.sandbox, &req).map_err(|e| format!("error: {e}"))?;
+            let mut out = String::new();
+            for line in &res.lines {
+                out.push_str(&format!("{}: {}\n", line.number, line.text));
+            }
+            if res.truncated {
+                out.push_str(&format!("[truncated after {} lines]\n", res.lines.len()));
+            }
+            Ok(out)
+        };
+        match text() {
+            Ok(t) => crate::registry::ToolResult::Text(t),
+            Err(e) => crate::registry::ToolResult::Text(e),
+        }
+    }
+}
+
 /// Read `request` through `sandbox`.
 pub fn read(sandbox: &Sandbox, request: &ReadRequest) -> Result<ReadResult, ReadError> {
     if request.start_line == 0 {
@@ -150,6 +212,15 @@ pub fn read(sandbox: &Sandbox, request: &ReadRequest) -> Result<ReadResult, Read
             limit: Some(0),
             total: 0,
         });
+    }
+    if let Some(end) = request.end_line {
+        if end < request.start_line || end == 0 {
+            return Err(ReadError::Range {
+                start: request.start_line,
+                limit: request.limit,
+                total: 0,
+            });
+        }
     }
     let path = sandbox.resolve(&request.path).map_err(ReadError::Guard)?;
     let meta = std::fs::metadata(&path).map_err(|e| {
@@ -195,10 +266,30 @@ pub fn read(sandbox: &Sandbox, request: &ReadRequest) -> Result<ReadResult, Read
         });
     }
     let start_idx = (request.start_line - 1) as usize;
-    let end_idx = match request.limit {
-        Some(l) => start_idx.saturating_add(l as usize).min(all.len()),
+    // Inclusive end: end_line wins, then start + limit, else capped content.
+    let mut end_idx = match request.end_line {
+        Some(e) => (e as usize).min(all.len()),
         None => all.len(),
     };
+    if let Some(l) = request.limit {
+        end_idx = end_idx.min(start_idx.saturating_add(l as usize));
+    }
+    end_idx = end_idx.min(all.len());
+    // A bounded range that reaches past the capped content is rejected
+    // instead of silently returning a short page: the caller asked for
+    // lines the cap did not deliver.
+    let requested_end = match (request.end_line, request.limit) {
+        (Some(e), _) => e,
+        (None, Some(l)) => request.start_line.saturating_add(l).saturating_sub(1),
+        (None, None) => u64::MAX,
+    };
+    if truncated && requested_end != u64::MAX && requested_end > total_lines {
+        return Err(ReadError::Range {
+            start: request.start_line,
+            limit: request.limit,
+            total: total_lines,
+        });
+    }
     let lines = all[start_idx.min(all.len())..end_idx]
         .iter()
         .enumerate()
@@ -297,6 +388,7 @@ mod tests {
             path: PathBuf::from("a.txt"),
             start_line: 2,
             limit: Some(2),
+            end_line: None,
             max_bytes: DEFAULT_MAX_BYTES,
         };
         let res = read(&sb, &req).unwrap();
@@ -314,6 +406,7 @@ mod tests {
             path: PathBuf::from("a.txt"),
             start_line: 9,
             limit: None,
+            end_line: None,
             max_bytes: DEFAULT_MAX_BYTES,
         };
         assert!(matches!(read(&sb, &req), Err(ReadError::Range { .. })));
@@ -328,6 +421,7 @@ mod tests {
             path: PathBuf::from("a.txt"),
             start_line: 0,
             limit: None,
+            end_line: None,
             max_bytes: DEFAULT_MAX_BYTES,
         };
         assert!(matches!(read(&sb, &req), Err(ReadError::Range { .. })));
@@ -355,6 +449,7 @@ mod tests {
             path: PathBuf::from("big.txt"),
             start_line: 1,
             limit: None,
+            end_line: None,
             max_bytes: 100,
         };
         let res = read(&sb, &req).unwrap();
@@ -391,6 +486,103 @@ mod tests {
             read(&sb, &ReadRequest::whole(PathBuf::from("gone.txt"))),
             Err(ReadError::Guard(_)) | Err(ReadError::NotFound(_))
         ));
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn inclusive_end_line_range() {
+        let (dir, sb) = sandbox();
+        write_fixture(&dir, "a.txt", b"one\ntwo\nthree\nfour\n");
+        let req = ReadRequest {
+            path: PathBuf::from("a.txt"),
+            start_line: 2,
+            limit: None,
+            end_line: Some(3),
+            max_bytes: DEFAULT_MAX_BYTES,
+        };
+        let res = read(&sb, &req).unwrap();
+        assert_eq!(res.lines.len(), 2);
+        assert_eq!(res.lines[0].number, 2);
+        assert_eq!(res.lines[1].number, 3);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn end_before_start_rejected() {
+        let (dir, sb) = sandbox();
+        write_fixture(&dir, "a.txt", b"one\ntwo\n");
+        let req = ReadRequest {
+            path: PathBuf::from("a.txt"),
+            start_line: 2,
+            limit: None,
+            end_line: Some(1),
+            max_bytes: DEFAULT_MAX_BYTES,
+        };
+        assert!(matches!(read(&sb, &req), Err(ReadError::Range { .. })));
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn bounded_range_past_cap_rejected() {
+        let (dir, sb) = sandbox();
+        write_fixture(&dir, "big.txt", b"a\nb\nc\nd\ne\nf\n");
+        let req = ReadRequest {
+            path: PathBuf::from("big.txt"),
+            start_line: 1,
+            limit: None,
+            end_line: Some(99),
+            max_bytes: 8,
+        };
+        // Whole-file reads truncate and report; a bounded range that the
+        // cap cannot satisfy is rejected instead of short-paged.
+        assert!(matches!(read(&sb, &req), Err(ReadError::Range { .. })));
+        let unbounded = ReadRequest::whole(PathBuf::from("big.txt"));
+        let mut capped = unbounded.clone();
+        capped.max_bytes = 8;
+        let res = read(&sb, &capped).unwrap();
+        assert!(res.truncated);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn trailing_newline_locked() {
+        let (dir, sb) = sandbox();
+        // Trailing newline is not represented as an extra line; both forms
+        // expose the same lines but different byte counts.
+        write_fixture(&dir, "nl.txt", b"a\n");
+        write_fixture(&dir, "nonl.txt", b"a");
+        let with = read(&sb, &ReadRequest::whole(PathBuf::from("nl.txt"))).unwrap();
+        let without = read(&sb, &ReadRequest::whole(PathBuf::from("nonl.txt"))).unwrap();
+        assert_eq!(with.lines, without.lines);
+        assert_eq!(with.total_lines, 1);
+        assert_eq!(with.total_bytes, 2);
+        assert_eq!(without.total_bytes, 1);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn empty_one_line_huge() {
+        let (dir, sb) = sandbox();
+        write_fixture(&dir, "empty.txt", b"");
+        let empty = read(&sb, &ReadRequest::whole(PathBuf::from("empty.txt"))).unwrap();
+        assert!(empty.lines.is_empty());
+        assert_eq!(empty.total_lines, 0);
+        write_fixture(&dir, "one.txt", b"solo");
+        let one = read(&sb, &ReadRequest::whole(PathBuf::from("one.txt"))).unwrap();
+        assert_eq!(one.lines.len(), 1);
+        assert_eq!(one.lines[0].number, 1);
+        let huge = vec![b'x'; 300 * 1024];
+        write_fixture(&dir, "huge.bin", &huge);
+        let req = ReadRequest {
+            path: PathBuf::from("huge.bin"),
+            start_line: 1,
+            limit: None,
+            end_line: None,
+            max_bytes: DEFAULT_MAX_BYTES,
+        };
+        let got = read(&sb, &req).unwrap();
+        assert!(got.truncated);
+        assert_eq!(got.total_bytes, huge.len() as u64);
         fs::remove_dir_all(&dir).ok();
     }
 }

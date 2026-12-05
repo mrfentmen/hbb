@@ -3,14 +3,14 @@
     {
       "input": {
         "command": "echo hello-oracle && pwd",
-        "workdir": "/var/folders/r0/mc2kkvz94f32cfbmq91kj7p40000gn/T/hbb-oracle-sandbox-mfjm5n1a"
+        "workdir": "/var/folders/r0/mc2kkvz94f32cfbmq91kj7p40000gn/T/hbb-oracle-sandbox-5tddgoz0"
       },
-      "output": "{\"output\": \"hello-oracle\\n/var/folders/r0/mc2kkvz94f32cfbmq91kj7p40000gn/T/hbb-oracle-sandbox-mfjm5n1a\", \"exit_code\": 0, \"error\": null}",
+      "output": "{\"output\": \"hello-oracle\\n/var/folders/r0/mc2kkvz94f32cfbmq91kj7p40000gn/T/hbb-oracle-sandbox-5tddgoz0\", \"exit_code\": 0, \"error\": null}",
       "tool": "terminal"
     },
     {
       "input": {
-        "path": "/var/folders/r0/mc2kkvz94f32cfbmq91kj7p40000gn/T/hbb-oracle-sandbox-mfjm5n1a/hello.txt"
+        "path": "/var/folders/r0/mc2kkvz94f32cfbmq91kj7p40000gn/T/hbb-oracle-sandbox-5tddgoz0/hello.txt"
       },
       "output": "{\"content\": \"1|line1-oracle\\n2|line2-oracle\", \"total_lines\": 2, \"file_size\": 26, \"truncated\": false, \"is_binary\": false, \"is_image\": false, \"not_found\": false}",
       "tool": "read_file"
@@ -43,6 +43,6 @@
   "provenance": {
     "registry": "tools/registry.py dispatch (direct, no agent turn)",
     "sandbox": "fresh temp dir per run",
-    "script": "verification/oracle/capture_tool.py"
+    "script": "cargo run -q -p xtask -- oracle capture"
   }
 }
