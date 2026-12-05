@@ -1,8 +1,9 @@
-# Backlog — 50 tasks
+# Backlog — 70 tasks
 
 Status: `[x]` done, `[ ]` open. Ordered by dependency.
-Owner tags: `[lyra/Lx]`, `[rowan/Rx]`; mixed tasks state the exact split.
-Integrator tasks: `agents/buffy.md`. Ownership map: `SPEC.md` §18.
+Owner tags: `[lyra/Lx]`, `[rowan/Rx]`, `[buffy/Bx]`; mixed tasks state the split.
+Integrator tasks: `agents/buffy.md`. Ownership map: `SPEC.md` §19.
+File map: `FILEMAP.md`.
 Verified client contract: `research/cli-rewrite-requirements.md`.
 
 ## A. Research and contracts (1–8)
@@ -47,21 +48,21 @@ Verified client contract: `research/cli-rewrite-requirements.md`.
 
 ## E. Chat MVP (29–35)
 
-- [ ] 29. Implement interactive `hb` / `hb chat` REPL against the gateway. [rowan/R5]
+- [ ] 29. Implement interactive `hb` / `hb chat` CLI against the gateway. [rowan/R5]
 - [ ] 30. Implement `hb -z` and `--format stream-json` output contracts. [rowan/R5]
 - [ ] 31. Implement session create/resume/list/transcript RPC calls. [lyra/L6]
 - [ ] 32. Implement `--model`, `--provider`, `--reasoning`, `--toolsets` overrides. [lyra/L6 wire; rowan/R5 flags]
 - [ ] 33. Render tool start/progress/complete with name, args, duration, result. [rowan/R5]
 - [ ] 34. Implement cancel, interrupt, queue, and steer. [lyra/L6 wire; rowan/R5 keys]
-- [ ] 35. Implement native approval and clarify prompts with safe defaults. [lyra/L6 wire; rowan/R5 overlays]
+- [ ] 35. Implement native approval and clarify prompts with safe defaults. [lyra/L6 wire; rowan/R5 CLI + TUI]
 
-## F. Terminal UI (36–40)
+## F. CLI interaction (36–40)
 
-- [ ] 36. Build the ratatui layout: transcript, composer, status line, overlays. [rowan/R4]
-- [ ] 37. Render markdown, code blocks, and unified diffs. [rowan/R4]
-- [ ] 38. Add multiline editor, history, paste, and slash autocomplete. [rowan/R4]
-- [ ] 39. Match keybindings: Ctrl+C, Ctrl+D, Ctrl+G, Ctrl+T, Esc Esc, Tab. [rowan/R4]
-- [ ] 40. Implement skins/themes from `config.yaml` and `~/.hermes/skins`. [rowan/R4]
+- [ ] 36. Build the line-oriented chat loop: stderr prompt, streaming stdout, single-line tool status. [rowan/R4]
+- [ ] 37. Render markdown, code blocks, and unified diffs as ANSI text with plain fallback. [rowan/R4]
+- [ ] 38. Add line editor, history, paste, and slash/path completion without full-screen UI. [rowan/R4]
+- [ ] 39. Match CLI keys: Ctrl+C, Ctrl+D, Ctrl+G, Esc Esc, Tab. [rowan/R4]
+- [ ] 40. Implement config color themes and NO_COLOR for CLI output. [rowan/R4]
 
 ## G. Command parity (41–46)
 
@@ -75,6 +76,32 @@ Verified client contract: `research/cli-rewrite-requirements.md`.
 ## H. Verification and release (47–50)
 
 - [ ] 47. Record and replay gateway contract fixtures in tests. [lyra/L7]
-- [ ] 48. Add PTY/e2e tests for chat, approval, cancel, and resize. [rowan/R7]
+- [ ] 48. Add PTY/e2e tests for CLI chat, approval, cancel, and width. [rowan/R7]
 - [ ] 49. Benchmark startup, RSS, binary size, and render latency against targets. [rowan/R7]
 - [ ] 50. Package for Homebrew/cargo, document rollout, keep Python fallback. [rowan/R7]
+
+## I. Dual frontend (51–62)
+
+- [ ] 51. Restore and build the `hb-tui` crate with a renderer-agnostic app shell. [rowan/R8]
+- [ ] 52. Implement `--tui`/`--cli`/`HB_INTERFACE`/`display.interface` precedence and fallback. [rowan/R8]
+- [ ] 53. TUI terminal setup: alternate screen, raw mode, restore, resize, no-TTY guard. [rowan/R8]
+- [ ] 54. TUI layout: session tabs, transcript, composer, status line, banner. [rowan/R8]
+- [ ] 55. TUI overlays: approval, clarify, model, session, help, rewind. [rowan/R9]
+- [ ] 56. TUI markdown, code, diffs, LaTeX, themes, light/dark detection. [rowan/R9]
+- [ ] 57. TUI default keymap, configurable bindings, optional Vim mode, mouse toggle. [rowan/R9]
+- [ ] 58. TUI session tabs and background agent view with attach/stop/steer. [rowan/R10]
+- [ ] 59. TUI command palette, `@` file refs with ranges, transcript search, rewind/fork. [rowan/R10]
+- [ ] 60. TUI local PTY shell drawer with explicit approval and env allowlist. [rowan/R10]
+- [ ] 61. TUI notifications, auto-recap, light/dark, inline image fallback. [rowan/R10]
+- [ ] 62. PTY/e2e for CLI, TUI, switching, restore, resize, and failure fallback. [rowan/R11]
+
+## J. Frontend investigation (63–70)
+
+- [ ] 63. Publish the Codex/Claude/Gemini/OpenCode/Crush frontend survey. [buffy/B11]
+- [ ] 64. Triage gaps into frontend-only, runtime, research, and reject. [buffy/B12]
+- [ ] 65. Inventory Hermes CLI/TUI/slash/keymap/overlay parity. [buffy/B11]
+- [ ] 66. Define renderer-agnostic event API, switch/resume contract, and `@`/shell decisions. [lyra/L8]
+- [ ] 67. Publish the planned file map and module boundaries. [buffy/B11]
+- [ ] 68. Choose the TUI test harness: state snapshots, buffer snapshots, or PTY golden frames. [rowan/R11]
+- [ ] 69. Assess remote/app-server attach without weakening auth or TLS. [lyra/L8]
+- [ ] 70. Publish the macOS/Linux/Windows/tmux/SSH terminal compatibility matrix. [rowan/R11]

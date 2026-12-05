@@ -3,9 +3,10 @@
 Status: transport, profile/config, P0 method, event, and approval contracts verified
 against the installed Hermes tree and a live gateway on 2026-12-05.
 
-Scope: replace the **terminal front-end** (`hermes` CLI/TUI) with a Rust binary.
-The Python agent runtime, gateway, storage, tools, providers, and platform
-adapters stay. This is a client rewrite, not a runtime rewrite.
+Scope: replace the **classic terminal front-end** with a Rust CLI plus an
+opt-in Rust TUI over one shared backend. The Python agent runtime, gateway,
+storage, tools, providers, and platform adapters stay. This is a client
+rewrite, not a runtime rewrite.
 
 Source of truth:
 
@@ -26,7 +27,7 @@ hb (Rust)                         Hermes (Python, unchanged)
   profile/config resolution  --->  reads the same ~/.hermes files
   attach discovery           --->  `hermes gateway attach --json`
   WebSocket JSON-RPC client   --->  hermes-gateway-v1 session authority
-  TUI / renderer / input      <---  events + server requests
+  CLI/TUI renderer + input    <---  events + server requests
   command dispatch            --->  gateway RPCs, or `hermes <cmd>` passthrough
 ```
 
@@ -416,7 +417,7 @@ request id.
 
 ---
 
-## 8. Events the TUI must handle
+## 8. Events both frontends must handle
 
 Event envelope:
 
@@ -506,7 +507,8 @@ outcome is unknown and print the session id. Do not silently resend.
 
 ### Native through the gateway (P0)
 
-- `hb` / `hb chat` — interactive TUI.
+- `hb` / `hb chat` — interactive line-oriented CLI.
+- `hb --tui` / `hb tui` — interactive full-screen TUI.
 - `hb -z` / `--query` — one-shot final text.
 - `--format stream-json`.
 - `hb sessions list|show|resume|history|delete|title|export`.
@@ -576,12 +578,13 @@ turn that produced no text.
 
 Interactive:
 
-- Enter alternate screen and raw mode only when stdin/stdout are TTYs.
-- Restore the terminal on every exit path, including panic and signal.
+- CLI: line-oriented, no alternate screen, raw mode, mouse capture, panes, or
+  overlays. Assistant text to stdout; prompt/status/tool progress to stderr.
+- TUI: alternate screen and raw mode only on a TTY; restore on every exit;
+  mouse optional; transcript, composer, status, overlays, tabs, agent view.
 - Ctrl-C during a turn sends `session.interrupt`; a second Ctrl-C exits.
-- Ctrl-D exits; Esc Esc clears the composer; Ctrl-G opens `$EDITOR`; Tab
-  completes slash/path commands. Pin the rest from the existing keybinding
-  inventory before calling the TUI complete.
+- Ctrl-D exits; Esc Esc clears the draft or opens rewind when empty; Ctrl-G
+  opens `$EDITOR`; Tab completes slash/path commands.
 - Resize sends `terminal.resize` with the new column count.
 - Never print the gateway ticket, `.env` contents, or tool secrets.
 
@@ -598,7 +601,7 @@ crates/
   hb-rpc/       attach discovery, WebSocket transport, JSON-RPC channel,
                 heartbeat, reconnect, replay
   hb-protocol/  typed P0 params/results, event enums, OpenRPC fixtures
-  hb-tui/       ratatui layout, markdown, diffs, input, approvals
+  hb-tui/       ratatui app, transcript, overlays, tabs, agent view
   hb-compat/    `hermes` subprocess delegation and `cli.exec` fallback
 ```
 
@@ -657,8 +660,9 @@ the opposite: the gateway rejects unknown keys, so keep params structs closed.
 12. Passthrough: unknown command runs `hermes <argv>` with the selected
     `HERMES_HOME` and propagates its exit code.
 
-PTY tests cover alternate-screen restore, resize, approval modal, and Ctrl-C.
-The real-gateway test is opt-in; CI uses the mock and fixtures.
+PTY tests cover CLI chat/line approval and TUI alternate-screen restore,
+overlays, resize, tabs, Ctrl-C, and interface switching. The real-gateway test
+is opt-in; CI uses the mock and fixtures.
 
 ---
 

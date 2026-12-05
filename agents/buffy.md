@@ -3,7 +3,7 @@
 Owner: Buffy. Branch prefix: `agent/buffy/`.
 Read [`RULES.md`](../RULES.md) and [`agents/README.md`](README.md) first.
 Owned paths: `SPEC.md`, `PLAN.md`, `TODO.md`, `RULES.md`, `CHANGELOG.md`,
-`agents/**`, `verification/**`.
+`FILEMAP.md`, `AGENTS.md`, `agents/**`, `verification/**`, `research/frontend/**`.
 
 Buffy does not edit Lyra's or Rowan's crates. Review findings go in pull
 request comments or `verification/`. No mock code applies to verification
@@ -64,11 +64,12 @@ Acceptance: one real chat turn and one tool event pass end to end.
 Branch: `agent/buffy/b4-integration-audit`
 
 - [ ] Build the whole workspace and run every crate test from a clean state.
-- [ ] Trace chat from `hb-cli` → `hb-tui` → `hb-rpc` → gateway; list any dead
-      ends or placeholder branches.
+- [ ] Trace chat from `hb-cli` → `hb-rpc` → gateway and from `hb-tui` →
+      `hb-rpc` → gateway; list any dead ends or placeholder branches.
 - [ ] Verify exit codes at the process boundary, including passthrough.
 - [ ] Verify profile selection reaches child processes and the RPC session.
 - [ ] Verify `hb` never opens `state.db`; check with `lsof` or a trace.
+- [ ] Verify the CLI emits no alternate-screen, raw-mode, or mouse escapes.
 - [ ] Record findings in `verification/integration.md` with file and line.
 - [ ] Open focused issues or PR comments; do not edit owner files.
 
@@ -151,7 +152,7 @@ Acceptance: no two open PRs touch the same owned path.
 
 Branch: `agent/buffy/b10-acceptance`
 
-- [ ] Run the twelve first-slice acceptance tests from `SPEC.md` §16.
+- [ ] Run the sixteen first-slice acceptance tests from `SPEC.md` §17.
 - [ ] Run the P0 command matrix and record pass/fail per command.
 - [ ] Verify no mock code by searching for stubs, fake branches, and fixture
       usage in production paths.
@@ -160,6 +161,39 @@ Branch: `agent/buffy/b10-acceptance`
 - [ ] List every unverified item as a limitation, never as a pass.
 
 Acceptance: signed milestone has a reproducible evidence file.
+
+## B11 — Harness research, parity inventory, file map
+
+Branch: `agent/buffy/b11-harness-survey` · TODO 63, 65, 67
+
+- [ ] Publish `research/frontend/harness-survey.md` with sources and a
+      capability matrix for Codex, Claude Code, Gemini CLI, OpenCode, Crush,
+      and Hermes.
+- [ ] Publish `FILEMAP.md` with every planned file, owner, purpose, and task.
+- [ ] Inventory Hermes CLI/TUI keymaps, slash commands, overlays, status fields,
+      and config keys; publish `research/frontend/hermes-parity.md`.
+- [ ] Record the clean-room policy: behavior patterns only, no copied code,
+      assets, themes, or licensed text.
+- [ ] Keep links and counts consistent across SPEC, TODO, and FILEMAP.
+
+Acceptance: a new agent can find its files and tasks from these documents.
+
+## B12 — Frontend gap triage and parity sign-off
+
+Branch: `agent/buffy/b12-frontend-parity` · TODO 64
+
+- [ ] Triage every surveyed gap as adopt, match, research, or reject; publish
+      `research/frontend/gaps.md`.
+- [ ] Reject runtime/service features from the client boundary with a reason.
+- [ ] Verify the TUI matches the Hermes baseline in `SPEC.md` §13 before
+      calling it better.
+- [ ] Verify `--tui`/`--cli`/env/config precedence and session resume across
+      both interfaces.
+- [ ] Verify no TUI feature requires a mouse or a color terminal.
+- [ ] Record sign-off in `verification/acceptance.md`.
+
+Acceptance: no duplicate Hermes feature is scheduled as new; no out-of-scope
+runtime feature is assigned to Rowan or Lyra.
 
 ## Rules for every package
 

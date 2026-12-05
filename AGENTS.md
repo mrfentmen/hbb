@@ -10,5 +10,6 @@ Before any work:
    - [`agents/rowan.md`](agents/rowan.md) — CLI/TUI/release
 4. Create your own branch from `origin/main`. Never commit to `main`.
 
-No mock code. Real gateway, real config, real terminal. Push your branch when
-the package is done, then open a pull request. Only Buffy merges.
+No mock code. Real gateway, real config, real terminal. Frontend patterns are
+clean-room. Push your branch when the package is done, then open a pull request.
+Only Buffy merges.

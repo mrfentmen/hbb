@@ -158,6 +158,26 @@ Branch: `agent/lyra/l7-contracts` · TODO 47
 
 Acceptance: `cargo test -p hb-protocol -p hb-rpc`; fixtures contain no secrets.
 
+## L8 — Interface-agnostic API and switch research
+
+Branch: `agent/lyra/l8-frontend-api` · TODO 66, 69
+
+- [ ] Document the renderer-agnostic event/state API that both `hb-cli` and
+      `hb-tui` consume; no frontend-specific types in `hb-rpc`.
+- [ ] Define the session resume/switch contract: one session id, both
+      interfaces, no option mutation.
+- [ ] Decide `@` file reference semantics: local read vs gateway attachment,
+      range syntax, size/binary/secret limits, path traversal rules.
+- [ ] Assess remote/app-server attach from `hermes gateway attach` auth, ticket
+      scope, TLS, and `start_context`; default to local-only if unproven.
+- [ ] Define session-tab limits and lazy subscribe/unsubscribe behavior.
+- [ ] Decide whether any frontend extension hooks are safe in v1; default none.
+- [ ] Record decisions in `verification/decisions.md` and update
+      `research/cli-rewrite-requirements.md` where the protocol is affected.
+
+Acceptance: both frontends can implement against one documented API; no
+remote or extension feature ships without a verified contract.
+
 ## Rules for every package
 
 - One branch, one package. Commit only there. Push before opening the PR.
