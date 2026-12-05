@@ -12,6 +12,10 @@ or invented token budget.
 
 Tasks 1–30 are providers. Tasks 31–60 are prompt/context.
 
+> **Execution disabled:** re-read `RULES.md` §0.1 before every task. Do not run
+> `cargo`, tests, scripts, binaries, package managers, or project code. Write
+> code and tests; CI or Buffy runs verification.
+
 ## LA0 — Provider contract (1–6)
 
 Branch: `agent/lapis/la0-provider-contract`

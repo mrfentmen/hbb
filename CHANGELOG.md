@@ -7,6 +7,17 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — 2026-12-05 870-task lanes and execution-disabled agents
+
+- Added 220 independent tasks: 50 each to Codex, OpenCode-1, OpenCode-2, and
+  Vibe (101–150), and 20 to Buffy (31–50). Total work orders: 870. All new
+  tasks target contracts already on `main`; no lane waits on another branch.
+- Agent sessions no longer run project code. `RULES.md` §0.1 forbids `cargo`,
+  tests, scripts, binaries, package managers, oracle/fixture servers, and repo
+  gates; CI or Buffy runs verification. Every start prompt and lane file now
+  says to re-read `RULES.md` at the start of every task and marks executable
+  checks deferred.
+
 ### Changed — 2026-12-05 merge train and utils.files
 
 - Merged O26 skills (#58), O27 web/browser tools (#61), O24 stdio

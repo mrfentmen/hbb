@@ -1,4 +1,4 @@
-# OpenCode-2 — 100 tasks
+# OpenCode-2 — 150 tasks
 
 Owner: OpenCode-2. Branch prefix: `agent/opencode-2/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -7,6 +7,10 @@ and [`research/option-b/week-one.md`](../research/option-b/week-one.md) first.
 Owned paths: `crates/hermes-tools/src/lib.rs`, `registry.rs`, `schema.rs`,
 `mcp.rs`, `web.rs`, `browser.rs`, `skill.rs`; `crates/hermes-toolsets/**`;
 registry/MCP tests.
+
+> **Execution disabled:** Do not run `cargo`, tests, scripts, binaries, package
+> managers, or project code (RULES §0.1). Write code and tests, then open a PR;
+> CI or Buffy runs verification. Any task step that says “run” is deferred.
 
 ## Independence rule
 
@@ -145,5 +149,72 @@ server, no hidden enablement.
 - [ ] 99. Re-run workspace fmt and clippy for owned files.
 - [ ] 100. Verify the loop can list and call every enabled tool.
 
-Acceptance per task: its test or evidence passes. Package acceptance: the tool
-contract, registry, toolsets, and MCP tests pass; no fake server or hidden tool.
+## O2A — Contract and schema edges (101–110)
+
+- [ ] 101. Validate nested arrays with a typed field path.
+- [ ] 102. Validate enum and default values.
+- [ ] 103. Reject additional properties where forbidden.
+- [ ] 104. Reject a malformed schema before registration.
+- [ ] 105. Add a compile-time adapter coverage test.
+- [ ] 106. Assert stable schema property ordering.
+- [ ] 107. Document approval metadata on the tool contract.
+- [ ] 108. Add a capability-to-approval matrix test.
+- [ ] 109. Assert production registration never selects a fixture.
+- [ ] 110. Document the `ToolHandler`-to-`Tool` migration seam.
+
+## O2B — Registry and toolsets (111–120)
+
+- [ ] 111. Reject duplicate registrations with a typed error.
+- [ ] 112. Reject alias collisions deterministically.
+- [ ] 113. Reject empty and over-limit tool names.
+- [ ] 114. Filter definitions by the enabled set.
+- [ ] 115. Reject a toolset with an unknown tool.
+- [ ] 116. Reject an empty toolset.
+- [ ] 117. Enable and disable a tool per session.
+- [ ] 118. Reload a toolset without leaking disabled tools.
+- [ ] 119. Assert stable listing order.
+- [ ] 120. Document the toolset distribution.
+
+## O2C — MCP hardening (121–130)
+
+- [ ] 121. Reject an unsupported initialize protocol version.
+- [ ] 122. Reject a malformed stdio frame without hanging.
+- [ ] 123. Return a typed error when a stdio server crashes.
+- [ ] 124. Kill the stdio process group on shutdown.
+- [ ] 125. Map a non-2xx HTTP response to a typed error.
+- [ ] 126. Handle HTTP session expiry without stale tools.
+- [ ] 127. Test redirect policy and cross-origin safety.
+- [ ] 128. Enforce an HTTP response size cap.
+- [ ] 129. Reject MCP tool-name collisions.
+- [ ] 130. Document MCP transport boundaries.
+
+## O2D — Later tools (131–140)
+
+- [ ] 131. Test web-fetch redirect and origin policy.
+- [ ] 132. Cap web-fetch response size.
+- [ ] 133. Keep the browser schema-only until a real backend exists.
+- [ ] 134. Hide web-search when no backend is configured.
+- [ ] 135. Keep delegation schema-only until the loop is real.
+- [ ] 136. Assert hidden tools are absent from schemas.
+- [ ] 137. Require network approval for every network tool.
+- [ ] 138. Test skill-root containment and symlink denial.
+- [ ] 139. Cap skill frontmatter size.
+- [ ] 140. Document each hidden-tool rationale.
+
+## O2E — Evidence and docs (141–150)
+
+- [ ] 141. Add a no-Python audit for MCP fixtures.
+- [ ] 142. Add registry/schema tests to the CI target list.
+- [ ] 143. Add MCP stdio/HTTP tests to the CI target list.
+- [ ] 144. Add a secret scan for fixtures.
+- [ ] 145. Add a no-mock audit for owned files.
+- [ ] 146. Add a package evidence template.
+- [ ] 147. Add a changelog entry for tool edges.
+- [ ] 148. Add a static review checklist for tool PRs.
+- [ ] 149. Document the toolset matrix.
+- [ ] 150. Add a package acceptance matrix.
+
+Acceptance per task: its code and evidence are complete. Executable checks are
+deferred to CI/Buffy because agent execution is disabled. Package acceptance:
+the tool contract, registry, toolsets, and MCP tests pass; no fake server or
+hidden tool.

@@ -9,6 +9,10 @@ Owned paths: `crates/hermes-cli/**`, `crates/hermes-tui/**` (TUI only after M1).
 No agent loop, prompt/context, or tool code. No TUI in week one. No fake command
 output. No Python passthrough in production.
 
+> **Execution disabled:** re-read `RULES.md` §0.1 before every task. Do not run
+> `cargo`, tests, scripts, binaries, package managers, or project code. Write
+> code and tests; CI or Buffy runs verification.
+
 ## R0 — Binary and shell (1–6)
 
 Branch: `agent/rowan/r0-cli-shell`

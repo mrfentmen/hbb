@@ -1,4 +1,4 @@
-# Codex — 100 tasks
+# Codex — 150 tasks
 
 Owner: Codex. Branch prefix: `agent/codex/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -6,6 +6,10 @@ and [`research/option-b/week-one.md`](../research/option-b/week-one.md) first.
 
 Owned paths: `crates/hermes-agent/src/loop*`, `turn*`, `event*`, `approval*`,
 `dispatch*`, and the loop tests.
+
+> **Execution disabled:** Do not run `cargo`, tests, scripts, binaries, package
+> managers, or project code (RULES §0.1). Write code and tests, then open a PR;
+> CI or Buffy runs verification. Any task step that says “run” is deferred.
 
 ## Independence rule
 
@@ -147,6 +151,72 @@ No provider transport, prompt builder, tool implementation, or CLI code.
 - [ ] 99. Add a changelog entry for the loop contract.
 - [ ] 100. Re-run workspace fmt, clippy, and tests; record output.
 
-Acceptance per task: its own test or documented evidence passes; no cross-lane
-stub. Package acceptance: one prompt with one tool call completes end to end
+## C10 — Event and streaming edges (101–110)
+
+- [ ] 101. Add a typed event-sequence validator rejecting duplicate or decreasing ids.
+- [ ] 102. Add redaction tests for event payloads containing API-key-shaped values.
+- [ ] 103. Add a coalescing boundary test for empty and single-chunk deltas.
+- [ ] 104. Add an event serialization test for unknown future fields.
+- [ ] 105. Add a `turn.end` invariant test: exactly one terminal event.
+- [ ] 106. Add a dropped-subscriber test that does not block the turn.
+- [ ] 107. Add a slow-consumer backpressure test with bounded memory.
+- [ ] 108. Add a test for interleaved tool events from two calls.
+- [ ] 109. Document event ordering guarantees in `event.rs`.
+- [ ] 110. Add a compile-time exhaustiveness test for every event variant.
+
+## C11 — Dispatch edges (111–120)
+
+- [ ] 111. Add typed argument-validation errors with field paths.
+- [ ] 112. Reject duplicate tool-call ids with a typed error.
+- [ ] 113. Reject out-of-order tool results without corrupting history.
+- [ ] 114. Preserve the call id on an unknown-tool error.
+- [ ] 115. Cap a tool result before persistence and mark truncation.
+- [ ] 116. Add a tool-timeout outcome distinct from execution failure.
+- [ ] 117. Add sequential calls with per-call approval.
+- [ ] 118. Add a test for a multimodal tool result.
+- [ ] 119. Contain a panicking tool handler and return a typed error.
+- [ ] 120. Document dispatch ordering and ownership.
+
+## C12 — Approval and interrupt (121–130)
+
+- [ ] 121. Add an approval-request idempotency test.
+- [ ] 122. Expire allow-session scope at turn end.
+- [ ] 123. Add a deny-after-allow-once test.
+- [ ] 124. Cancel a turn while approval is pending.
+- [ ] 125. Treat EOF during approval as deny.
+- [ ] 126. Reject a late tool result from a cancelled turn.
+- [ ] 127. Add an interrupt snapshot with no secrets.
+- [ ] 128. Assert no completion event follows cancellation.
+- [ ] 129. Add an approval audit record with redacted arguments.
+- [ ] 130. Document the fail-closed approval matrix.
+
+## C13 — Persistence and replay (131–140)
+
+- [ ] 131. Assert message ordering after reload.
+- [ ] 132. Add a partial-turn persistence recovery test.
+- [ ] 133. Replay tool-call/result pairing from a fixture.
+- [ ] 134. Refuse writes against a newer schema.
+- [ ] 135. Redact usage metadata before persistence.
+- [ ] 136. Reject duplicate message ids on resume.
+- [ ] 137. Handle an atomic append failure without partial rows.
+- [ ] 138. Reject a session-id mismatch.
+- [ ] 139. Add a replay fixture with interleaved reasoning.
+- [ ] 140. Document persistence boundaries and failure modes.
+
+## C14 — Diagnostics and docs (141–150)
+
+- [ ] 141. Add a turn diagnostics struct with no message bodies.
+- [ ] 142. Add event counters by variant.
+- [ ] 143. Add a diagnostics snapshot test.
+- [ ] 144. Add an embedding example for the loop.
+- [ ] 145. Reject an empty prompt with a typed error.
+- [ ] 146. Reject a prompt over the configured cap.
+- [ ] 147. Add provider-error mapping tests.
+- [ ] 148. Document why executable verification is deferred.
+- [ ] 149. Add a changelog entry for the loop edge cases.
+- [ ] 150. Add a static review checklist for loop PRs.
+
+Acceptance per task: its code or documented evidence is complete; no cross-lane
+stub. Executable checks are deferred to CI/Buffy because agent execution is
+disabled. Package acceptance: one prompt with one tool call completes end to end
 against the existing provider and tool contracts.

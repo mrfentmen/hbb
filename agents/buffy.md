@@ -1,4 +1,4 @@
-# Buffy — 30 tasks
+# Buffy — 50 tasks
 
 Owner: Buffy. Branch prefix: `agent/buffy/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -10,6 +10,10 @@ Owned paths: root manifests, `SPEC.md`, `PLAN.md`, `TODO.md`, `RULES.md`,
 
 No provider, prompt, loop, tool, or CLI implementation code. Buffy owns the
 base, contracts, merge train, and evidence.
+
+> **Execution disabled:** Do not run `cargo`, tests, scripts, binaries, package
+> managers, or project code (RULES §0.1). Write code/docs and open a PR; CI runs
+> verification. Any task step that says “run” is deferred.
 
 ## B0 — Base and retarget (1–6)
 
@@ -74,4 +78,37 @@ Branch: `agent/buffy/b4-m0-m1`
 - [x] 29. Decide the retarget cadence: fixed pin per milestone or every release. Fixed pin per milestone; `a6d60ed` is the M1 pin.
 - [x] 30. Publish `verification/m0.md` with exact commands and raw results.
 
-Acceptance: M0 evidence is reproducible from a clean clone; M1 lanes are unblocked.
+## B5 — Execution policy (31–35)
+
+- [ ] 31. Add RULES §0.1: agents must not execute project code.
+- [ ] 32. Update every start prompt with re-read and no-execution instructions.
+- [ ] 33. Update `AGENTS.md` with the same entry contract.
+- [ ] 34. Add the execution-disabled note to every lane task file.
+- [ ] 35. Add a “not run (agent execution disabled)” PR-body field.
+
+## B6 — Ledger and module audit (36–40)
+
+- [ ] 36. Document the `utils` alias-to-package mapping.
+- [ ] 37. Keep `utils.files` and `utils.git` evidence linked from the ledger.
+- [ ] 38. Queue `utils.path_safety`, `env`, `text`, `spill_safety`, and `url_safety`.
+- [ ] 39. Keep README ledger counts in sync with regenerated output.
+- [ ] 40. Add changelog entries for each promoted module.
+
+## B7 — Merge queue (41–45)
+
+- [ ] 41. Write the one-PR-at-a-time merge queue policy.
+- [ ] 42. Audit open PRs against the current `main`.
+- [ ] 43. Close superseded PRs with a link to the replacement.
+- [ ] 44. Define branch cleanup after a merge.
+- [ ] 45. Define worktree cleanup: remove caches, never unmerged work.
+
+## B8 — Release and verification (46–50)
+
+- [ ] 46. Update `TODO.md` task counts to 870.
+- [ ] 47. Update `TASK-INDEX.md` and lane headers to the new totals.
+- [ ] 48. Publish cache-cleanup evidence with exact sizes.
+- [ ] 49. Record the no-execution limitation in verification docs.
+- [ ] 50. Publish M1 status with pin, date, and ledger percentage.
+
+Acceptance: M0 evidence is reproducible from a clean clone; M1 lanes are
+unblocked. B5–B8 are docs/policy tasks; executable checks are CI-only.

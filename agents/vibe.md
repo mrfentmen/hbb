@@ -1,10 +1,14 @@
-# Vibe — 100 tasks
+# Vibe — 150 tasks
 
 Owner: Vibe. Branch prefix: `agent/vibe/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
 and [`research/option-b/week-one.md`](../research/option-b/week-one.md) first.
 
 Owned paths: `crates/hermes-batch/**`, `crates/hermes-platforms/**`.
+
+> **Execution disabled:** Do not run `cargo`, tests, scripts, binaries, package
+> managers, or project code (RULES §0.1). Write code and tests, then open a PR;
+> CI or Buffy runs verification. Any task step that says “run” is deferred.
 
 ## Independence rule
 
@@ -142,6 +146,72 @@ do not wait for the gateway server. No fake platform adapter, no fake send.
 - [ ] 99. Re-run workspace fmt and clippy for owned files.
 - [ ] 100. Verify one live platform round trip end to end.
 
-Acceptance per task: its test or evidence passes. Package acceptance: a batch
-runs and resumes with redacted trajectories; one live platform is proven and
-every other adapter is explicitly blocked, not passed.
+## V10 — Batch state and resume (101–110)
+
+- [ ] 101. Add a job-state transition test for every terminal state.
+- [ ] 102. Resume from the last completed item.
+- [ ] 103. Reject duplicate job ids.
+- [ ] 104. Reject an empty batch with a typed error.
+- [ ] 105. Enforce the maximum item count.
+- [ ] 106. Enforce a per-item timeout.
+- [ ] 107. Enforce a total batch budget.
+- [ ] 108. Cancel all in-flight items exactly once.
+- [ ] 109. Preserve input order in results.
+- [ ] 110. Document the batch state machine.
+
+## V11 — Trajectory and replay (111–120)
+
+- [ ] 111. Add a trajectory format-version test.
+- [ ] 112. Reject a corrupt trajectory with a typed error.
+- [ ] 113. Redact planted secrets before writing.
+- [ ] 114. Cap trajectory size and mark truncation.
+- [ ] 115. Write trajectories atomically.
+- [ ] 116. Replay a trajectory through a reader.
+- [ ] 117. Preserve interleaved event ordering.
+- [ ] 118. Record usage metadata without message bodies.
+- [ ] 119. Add a committed trajectory fixture.
+- [ ] 120. Document the replay contract.
+
+## V12 — Platform security (121–130)
+
+- [ ] 121. Verify webhook signatures for every webhook adapter.
+- [ ] 122. Reject replayed webhook timestamps.
+- [ ] 123. Redact tokens from errors and logs.
+- [ ] 124. Redact user ids from logs.
+- [ ] 125. Cap inbound and outbound payload sizes.
+- [ ] 126. Add idempotency keys for resend.
+- [ ] 127. Add dead-letter handling.
+- [ ] 128. Test bounded retry backoff.
+- [ ] 129. Test per-platform rate limits.
+- [ ] 130. Publish the delivery security matrix.
+
+## V13 — Adapter hardening (131–140)
+
+- [ ] 131. Reject duplicate adapter names.
+- [ ] 132. Reject an unknown adapter with a typed error.
+- [ ] 133. Round-trip a normalized inbound/outbound message.
+- [ ] 134. Test attachment boundaries and size caps.
+- [ ] 135. Test edit and delete operations.
+- [ ] 136. Test reply and thread references.
+- [ ] 137. Map platform errors without string matching.
+- [ ] 138. Load platform credentials without logging them.
+- [ ] 139. Mark unavailable adapters blocked, never supported.
+- [ ] 140. Document the adapter contract.
+
+## V14 — Evidence and release (141–150)
+
+- [ ] 141. Add a batch evidence template.
+- [ ] 142. Add a platform evidence template.
+- [ ] 143. Add a no-mock audit for owned files.
+- [ ] 144. Add a secret scan for fixtures.
+- [ ] 145. Add a changelog entry for batch/platform edges.
+- [ ] 146. Add a static review checklist for Vibe PRs.
+- [ ] 147. Add a package acceptance matrix.
+- [ ] 148. Document the M5 live/blocked/fail report format.
+- [ ] 149. Add a platform live/blocked/fail table.
+- [ ] 150. Add a release checklist for batch/platform artifacts.
+
+Acceptance per task: its code and evidence are complete. Executable checks are
+deferred to CI/Buffy because agent execution is disabled. Package acceptance: a
+batch resumes with redacted trajectories; one live platform is proven and every
+other adapter is explicitly blocked, not passed.
