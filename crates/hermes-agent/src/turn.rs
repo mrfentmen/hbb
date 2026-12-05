@@ -244,9 +244,13 @@ impl TurnState {
             _ => {}
         })
         .map_err(|error| self.provider_error_event(error))?;
-        if finished {
-            emit(AgentEvent::MessageComplete { turn_id, text });
+        if !finished {
+            return Err(self.provider_error_event(ProviderError::Transport {
+                provider: provider.name().into(),
+                message: "stream ended without finish".into(),
+            }));
         }
+        emit(AgentEvent::MessageComplete { turn_id, text });
         Ok(())
     }
 
@@ -483,7 +487,10 @@ mod tests {
     #[test]
     fn stream_chat_emits_reasoning_deltas() {
         let provider = ScriptedProvider {
-            stream_events: vec![ChatEvent::ReasoningDelta("checking".into())],
+            stream_events: vec![
+                ChatEvent::ReasoningDelta("checking".into()),
+                ChatEvent::Finish(hermes_providers::FinishReason::Stop),
+            ],
             ..scripted_provider(Err(ProviderError::Auth {
                 provider: "unused".into(),
             }))
@@ -497,21 +504,30 @@ mod tests {
 
         assert_eq!(
             events,
-            [AgentEvent::ReasoningDelta {
-                turn_id: turn.id.clone(),
-                text: "checking".into(),
-            }]
+            [
+                AgentEvent::ReasoningDelta {
+                    turn_id: turn.id.clone(),
+                    text: "checking".into(),
+                },
+                AgentEvent::MessageComplete {
+                    turn_id: turn.id.clone(),
+                    text: String::new(),
+                },
+            ]
         );
     }
 
     #[test]
     fn stream_chat_emits_provider_usage_counts() {
         let provider = ScriptedProvider {
-            stream_events: vec![ChatEvent::Usage(hermes_providers::Usage {
-                prompt_tokens: 12,
-                completion_tokens: 7,
-                total_tokens: 19,
-            })],
+            stream_events: vec![
+                ChatEvent::Usage(hermes_providers::Usage {
+                    prompt_tokens: 12,
+                    completion_tokens: 7,
+                    total_tokens: 19,
+                }),
+                ChatEvent::Finish(hermes_providers::FinishReason::Stop),
+            ],
             ..scripted_provider(Err(ProviderError::Auth {
                 provider: "unused".into(),
             }))
@@ -525,11 +541,124 @@ mod tests {
 
         assert_eq!(
             events,
-            [AgentEvent::Usage {
+            [
+                AgentEvent::Usage {
+                    turn_id: turn.id.clone(),
+                    input_tokens: Some(12),
+                    output_tokens: Some(7),
+                },
+                AgentEvent::MessageComplete {
+                    turn_id: turn.id.clone(),
+                    text: String::new(),
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn stream_chat_maps_an_empty_stream_to_a_typed_error() {
+        let provider = scripted_provider(Err(ProviderError::Auth {
+            provider: "unused".into(),
+        }));
+        let mut turn = TurnState::new("hello", test_budget());
+        let request = turn.build_chat_request("model", &[], Vec::new());
+        let mut events = Vec::new();
+
+        let error = turn
+            .stream_chat(&provider, &request, &mut |event| events.push(event))
+            .unwrap_err();
+
+        assert_eq!(
+            error,
+            AgentEvent::Error {
                 turn_id: turn.id.clone(),
-                input_tokens: Some(12),
-                output_tokens: Some(7),
+                message: "provider test: transport error: stream ended without finish".into(),
+            }
+        );
+        assert!(events.is_empty());
+        assert_eq!(turn.outcome, TurnOutcome::ProviderTransportFailed);
+    }
+
+    #[test]
+    fn stream_chat_never_completes_after_provider_cancellation() {
+        let provider = ScriptedProvider {
+            stream_events: vec![
+                ChatEvent::TextDelta("partial".into()),
+                ChatEvent::Finish(hermes_providers::FinishReason::Stop),
+            ],
+            stream_error: Some(ProviderError::Transport {
+                provider: "test".into(),
+                message: "cancelled".into(),
+            }),
+            ..scripted_provider(Err(ProviderError::Auth {
+                provider: "unused".into(),
+            }))
+        };
+        let mut turn = TurnState::new("hello", test_budget());
+        let request = turn.build_chat_request("model", &[], Vec::new());
+        let mut events = Vec::new();
+
+        let error = turn
+            .stream_chat(&provider, &request, &mut |event| events.push(event))
+            .unwrap_err();
+
+        assert_eq!(
+            error,
+            AgentEvent::Error {
+                turn_id: turn.id.clone(),
+                message: "provider test: transport error: cancelled".into(),
+            }
+        );
+        assert_eq!(
+            events,
+            [AgentEvent::MessageDelta {
+                turn_id: turn.id.clone(),
+                text: "partial".into(),
             }]
+        );
+        assert_eq!(turn.outcome, TurnOutcome::ProviderTransportFailed);
+    }
+
+    #[test]
+    fn stream_chat_preserves_interleaved_text_and_reasoning_order() {
+        let provider = ScriptedProvider {
+            stream_events: vec![
+                ChatEvent::TextDelta("a".into()),
+                ChatEvent::ReasoningDelta("why".into()),
+                ChatEvent::TextDelta("b".into()),
+                ChatEvent::Finish(hermes_providers::FinishReason::Stop),
+            ],
+            ..scripted_provider(Err(ProviderError::Auth {
+                provider: "unused".into(),
+            }))
+        };
+        let mut turn = TurnState::new("hello", test_budget());
+        let request = turn.build_chat_request("model", &[], Vec::new());
+        let mut events = Vec::new();
+
+        turn.stream_chat(&provider, &request, &mut |event| events.push(event))
+            .unwrap();
+
+        assert_eq!(
+            events,
+            [
+                AgentEvent::MessageDelta {
+                    turn_id: turn.id.clone(),
+                    text: "a".into(),
+                },
+                AgentEvent::ReasoningDelta {
+                    turn_id: turn.id.clone(),
+                    text: "why".into(),
+                },
+                AgentEvent::MessageDelta {
+                    turn_id: turn.id.clone(),
+                    text: "b".into(),
+                },
+                AgentEvent::MessageComplete {
+                    turn_id: turn.id.clone(),
+                    text: "ab".into(),
+                },
+            ]
         );
     }
 
