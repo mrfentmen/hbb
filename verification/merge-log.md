@@ -93,12 +93,13 @@ Merged, in order:
 | #79 | OpenCode-2 | O28 permission matrix doc and consistency evidence | `3b9f041` |
 | #81 | Hermes | H7 freeze ACP method surface (contract only) | `84427d8` |
 | #82 | Hermes | H9 compatibility notes + release checklist | `faf2f29` |
+| #72 | Codex | C0.5 turn boundary event pair (`hermes-agent/src/event.rs`) | `cda074f` |
 
 Blocked, not merged:
 
 | PR | Lane | Reason |
 |---:|---|---|
-| #69, #71, #72, #73, #75 | Codex | All touch `hermes-agent/src/event.rs` and conflict with merged #64. Owner must rebase; Buffy never rebases another lane's branch. |
+| #69, #71, #73, #75 | Codex | All touch `hermes-agent/src/event.rs` and conflict with merged #64/#72. Owner must rebase; Buffy never rebases another lane's branch. |
 | #66 | Rowan | Lane cut/inactive; CLI paths frozen. Left open, not merged. |
 | #74 | Lapis | Lane cut/inactive; provider paths frozen. Left open, not merged. |
 | #70 | Buffy | Integrator's own roster branch; Buffy does not merge its own PR. |
