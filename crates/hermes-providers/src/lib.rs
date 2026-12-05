@@ -2,6 +2,8 @@
 //! the runtime provider contract the agent loop calls.
 
 pub mod base;
+/// Config-backed provider selection and request defaults.
+pub mod config;
 /// Provider model catalog: the live model list, with the profile's
 /// documented fallback when the live read is unavailable.
 pub mod catalog;
@@ -26,6 +28,7 @@ pub mod transport;
 
 pub use base::{FixedTemperature, ModelsFetchMode, ProviderProfile, OMIT_TEMPERATURE};
 pub use catalog::{read_model_catalog, CatalogSource, ModelCatalog};
+pub use config::{provider_from_config, ProviderConfig};
 pub use contract::{
     parse_retry_after, stream_chat, ChatEvent, ChatMessage, ChatRequest, ChatResponse,
     FinishReason, Provider, ProviderError, Role, ToolCall, ToolSpec, Usage,

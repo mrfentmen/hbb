@@ -16,12 +16,12 @@ Tasks 1–30 are providers. Tasks 31–60 are prompt/context.
 
 Branch: `agent/lapis/la0-provider-contract`
 
-- [ ] 1. Define `Provider` with resolve, request, stream, and cancel.
-- [ ] 2. Define `ChatRequest` with model, messages, tools, temperature, max tokens.
-- [ ] 3. Define `ChatEvent` for text delta, reasoning, tool call, usage, finish, error.
-- [ ] 4. Define typed provider errors: auth, rate limit, payment, context, model, transport.
-- [ ] 5. Build the provider registry and alias normalization.
-- [ ] 6. Add contract tests for trait shape and error mapping.
+- [x] 1. Define `Provider` with resolve, request, stream, and cancel.
+- [x] 2. Define `ChatRequest` with model, messages, tools, temperature, max tokens.
+- [x] 3. Define `ChatEvent` for text delta, reasoning, tool call, usage, finish, error.
+- [x] 4. Define typed provider errors: auth, rate limit, payment, context, model, transport.
+- [x] 5. Build the provider registry and alias normalization.
+- [x] 6. Add contract tests for trait shape and error mapping.
 
 Acceptance: no provider-specific type leaks into the agent loop.
 
@@ -29,9 +29,9 @@ Acceptance: no provider-specific type leaks into the agent loop.
 
 Branch: `agent/lapis/la1-provider-transport`
 
-- [ ] 7. Read the locally configured provider and choose it as the first transport.
-- [ ] 8. Resolve base URL, API key, headers, and auth scheme from config.
-- [ ] 9. Resolve model, temperature, max tokens, and reasoning effort.
+- [x] 7. Read the locally configured provider and choose it as the first transport.
+- [x] 8. Resolve base URL, API key, headers, and auth scheme from config.
+- [x] 9. Resolve model, temperature, max tokens, and reasoning effort.
 - [x] 10. Build the request body in the provider's wire format.
 - [x] 11. Convert Hermes messages to the provider message format.
 - [x] 12. Convert tool schemas and tool results to the provider format.
@@ -72,7 +72,7 @@ Branch: `agent/lapis/la4-provider-catalog`
 - [x] 26. Add a documented fallback when the catalog is unavailable.
 - [x] 27. Build a local HTTP test server for wire tests.
 - [x] 28. Save redacted request/response fixtures.
-- [ ] 29. Run one live provider turn and record the exact command.
+- [ ] 29. Run one live provider turn and record the exact command. Blocked: no live execution under RULES §0.1 and no configured provider credential.
 - [x] 30. Publish provider evidence and known gaps.
 
 Acceptance: local wire tests pass; live evidence is separate from mock evidence.

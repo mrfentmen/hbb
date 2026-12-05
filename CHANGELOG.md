@@ -7,6 +7,16 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — 2026-12-05 config-backed provider selection
+
+- Added `hermes-providers::config` (`ProviderConfig`, `provider_from_config`)
+  for LA1 tasks 7–9: select `model.provider`, resolve base URL and key from
+  `config.yaml` plus the profile's `.env`, use the profile's auth scheme and
+  headers, and fill model, temperature, max-token, and reasoning-effort
+  defaults.
+- Added five config-provider unit tests. LA0 tasks 1–6 are marked done from
+  the merged PR #28; task 29 remains blocked on a live provider run.
+
 ### Changed — 2026-12-05 merge train and utils.files
 
 - Merged O26 skills (#58), O27 web/browser tools (#61), O24 stdio
