@@ -1,0 +1,388 @@
+//! File read tool: line-numbered text reads with ranges and caps.
+//!
+//! Binary files are never rendered; they return [`ReadError::Binary`] with a
+//! safe summary. Reads beyond the byte cap set [`ReadResult::truncated`].
+
+use std::fmt;
+use std::path::PathBuf;
+
+use crate::guard::{GuardError, Sandbox};
+
+/// Default read cap (256 KiB).
+pub const DEFAULT_MAX_BYTES: u64 = 256 * 1024;
+
+/// Bytes sniffed for NUL when deciding binary vs text.
+const SNIFF_LEN: usize = 8000;
+
+/// One numbered line. Numbers are 1-based, matching editor conventions.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NumberedLine {
+    /// 1-based line number in the file.
+    pub number: u64,
+    /// Line text without the trailing newline.
+    pub text: String,
+}
+
+/// Request for one read.
+#[derive(Debug, Clone)]
+pub struct ReadRequest {
+    /// File path (absolute or sandbox-relative).
+    pub path: PathBuf,
+    /// First line to return (1-based). Defaults to 1.
+    pub start_line: u64,
+    /// Maximum lines to return. Defaults to all lines in the cap.
+    pub limit: Option<u64>,
+    /// Total bytes read from disk before truncation.
+    pub max_bytes: u64,
+}
+
+impl ReadRequest {
+    /// Read the whole file within `max_bytes`.
+    pub fn whole(path: PathBuf) -> Self {
+        ReadRequest {
+            path,
+            start_line: 1,
+            limit: None,
+            max_bytes: DEFAULT_MAX_BYTES,
+        }
+    }
+}
+
+/// Completed read.
+#[derive(Debug)]
+pub struct ReadResult {
+    /// Canonical path that was read.
+    pub path: PathBuf,
+    /// Numbered lines in the requested range.
+    pub lines: Vec<NumberedLine>,
+    /// Total lines in the (capped) content.
+    pub total_lines: u64,
+    /// Total bytes on disk (from metadata).
+    pub total_bytes: u64,
+    /// True when disk content exceeded the cap.
+    pub truncated: bool,
+}
+
+/// Safe binary summary, returned instead of content.
+#[derive(Debug, Clone)]
+pub struct BinarySummary {
+    /// Canonical path.
+    pub path: PathBuf,
+    /// File size in bytes.
+    pub size: u64,
+    /// Short reason (`contains NUL byte`, `non-UTF-8 text`).
+    pub reason: &'static str,
+}
+
+/// Typed read failures.
+#[derive(Debug)]
+pub enum ReadError {
+    /// Path failed sandbox resolution.
+    Guard(GuardError),
+    /// File does not exist.
+    NotFound(PathBuf),
+    /// Path is a directory.
+    IsDirectory(PathBuf),
+    /// Binary content; the summary is safe to display.
+    Binary(BinarySummary),
+    /// Range starts past end of file (or is zero).
+    Range {
+        start: u64,
+        limit: Option<u64>,
+        total: u64,
+    },
+    /// Underlying I/O failure (kind only, no paths in logs beyond debug).
+    Io(String),
+}
+
+impl fmt::Display for ReadError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            ReadError::Guard(e) => write!(f, "read: denied: {e}"),
+            ReadError::NotFound(p) => write!(f, "read: not found: {}", p.display()),
+            ReadError::IsDirectory(p) => write!(f, "read: is a directory: {}", p.display()),
+            ReadError::Binary(s) => {
+                write!(f, "read: binary ({}): {} bytes", s.reason, s.size)
+            }
+            ReadError::Range {
+                start,
+                limit,
+                total,
+            } => write!(
+                f,
+                "read: range {start}..{:?} exceeds {total} lines",
+                limit.map(|l| start + l)
+            ),
+            ReadError::Io(e) => write!(f, "read: i/o failed: {e}"),
+        }
+    }
+}
+
+impl std::error::Error for ReadError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            ReadError::Guard(e) => Some(e),
+            _ => None,
+        }
+    }
+}
+
+/// Read `request` through `sandbox`.
+pub fn read(sandbox: &Sandbox, request: &ReadRequest) -> Result<ReadResult, ReadError> {
+    if request.start_line == 0 {
+        return Err(ReadError::Range {
+            start: 0,
+            limit: request.limit,
+            total: 0,
+        });
+    }
+    if request.limit == Some(0) {
+        return Err(ReadError::Range {
+            start: request.start_line,
+            limit: Some(0),
+            total: 0,
+        });
+    }
+    let path = sandbox.resolve(&request.path).map_err(ReadError::Guard)?;
+    let meta = std::fs::metadata(&path).map_err(|e| {
+        if e.kind() == std::io::ErrorKind::NotFound {
+            ReadError::NotFound(path.clone())
+        } else {
+            ReadError::Io(format!("{:?}", e.kind()))
+        }
+    })?;
+    if meta.is_dir() {
+        return Err(ReadError::IsDirectory(path));
+    }
+    sandbox.recheck(&path).map_err(ReadError::Guard)?;
+
+    let total_bytes = meta.len();
+    let cap = request.max_bytes as usize;
+    let bytes = read_capped(&path, cap).map_err(|e| ReadError::Io(format!("{e:?}")))?;
+    let truncated = total_bytes > request.max_bytes;
+    sniff_binary(&path, &bytes, total_bytes)?;
+
+    let text = String::from_utf8(bytes).map_err(|_| {
+        ReadError::Binary(BinarySummary {
+            path: path.clone(),
+            size: total_bytes,
+            reason: "non-UTF-8 text",
+        })
+    })?;
+    let all: Vec<&str> = text.lines().collect();
+    let total_lines = all.len() as u64;
+    if request.start_line > total_lines && total_lines > 0 {
+        return Err(ReadError::Range {
+            start: request.start_line,
+            limit: request.limit,
+            total: total_lines,
+        });
+    }
+    // Empty file: any start beyond line 1 is past EOF.
+    if total_lines == 0 && request.start_line > 1 {
+        return Err(ReadError::Range {
+            start: request.start_line,
+            limit: request.limit,
+            total: 0,
+        });
+    }
+    let start_idx = (request.start_line - 1) as usize;
+    let end_idx = match request.limit {
+        Some(l) => start_idx.saturating_add(l as usize).min(all.len()),
+        None => all.len(),
+    };
+    let lines = all[start_idx.min(all.len())..end_idx]
+        .iter()
+        .enumerate()
+        .map(|(i, s)| NumberedLine {
+            number: request.start_line + i as u64,
+            text: (*s).to_owned(),
+        })
+        .collect();
+
+    Ok(ReadResult {
+        path,
+        lines,
+        total_lines,
+        total_bytes,
+        truncated,
+    })
+}
+
+/// Read at most `cap + 1` bytes to detect truncation.
+fn read_capped(path: &std::path::Path, cap: usize) -> std::io::Result<Vec<u8>> {
+    use std::io::Read;
+    let file = std::fs::File::open(path)?;
+    let mut buf = Vec::new();
+    file.take(cap as u64 + 1).read_to_end(&mut buf)?;
+    buf.truncate(cap);
+    Ok(buf)
+}
+
+/// Reject binary content before decoding.
+fn sniff_binary(path: &std::path::Path, bytes: &[u8], total_bytes: u64) -> Result<(), ReadError> {
+    let head = &bytes[..bytes.len().min(SNIFF_LEN)];
+    if head.contains(&0) {
+        return Err(ReadError::Binary(BinarySummary {
+            path: path.to_path_buf(),
+            size: total_bytes,
+            reason: "contains NUL byte",
+        }));
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    fn sandbox() -> (PathBuf, Sandbox) {
+        let dir = std::env::temp_dir().join(format!(
+            "hermes-read-test-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&dir).expect("tempdir");
+        let sb = Sandbox::new(&dir).expect("sandbox");
+        (dir, sb)
+    }
+
+    fn write_fixture(dir: &std::path::Path, name: &str, content: &[u8]) -> PathBuf {
+        let p = dir.join(name);
+        fs::write(&p, content).unwrap();
+        p
+    }
+
+    #[test]
+    fn whole_file_numbered() {
+        let (dir, sb) = sandbox();
+        write_fixture(&dir, "a.txt", b"one\ntwo\nthree\n");
+        let res = read(&sb, &ReadRequest::whole(PathBuf::from("a.txt"))).unwrap();
+        assert_eq!(res.total_lines, 3);
+        assert_eq!(
+            res.lines[0],
+            NumberedLine {
+                number: 1,
+                text: "one".into()
+            }
+        );
+        assert_eq!(
+            res.lines[2],
+            NumberedLine {
+                number: 3,
+                text: "three".into()
+            }
+        );
+        assert!(!res.truncated);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn range_slice() {
+        let (dir, sb) = sandbox();
+        write_fixture(&dir, "a.txt", b"one\ntwo\nthree\nfour\n");
+        let req = ReadRequest {
+            path: PathBuf::from("a.txt"),
+            start_line: 2,
+            limit: Some(2),
+            max_bytes: DEFAULT_MAX_BYTES,
+        };
+        let res = read(&sb, &req).unwrap();
+        assert_eq!(res.lines.len(), 2);
+        assert_eq!(res.lines[0].number, 2);
+        assert_eq!(res.lines[1].text, "three");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn range_past_eof_rejected() {
+        let (dir, sb) = sandbox();
+        write_fixture(&dir, "a.txt", b"one\n");
+        let req = ReadRequest {
+            path: PathBuf::from("a.txt"),
+            start_line: 9,
+            limit: None,
+            max_bytes: DEFAULT_MAX_BYTES,
+        };
+        assert!(matches!(read(&sb, &req), Err(ReadError::Range { .. })));
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn zero_start_rejected() {
+        let (dir, sb) = sandbox();
+        write_fixture(&dir, "a.txt", b"one\n");
+        let req = ReadRequest {
+            path: PathBuf::from("a.txt"),
+            start_line: 0,
+            limit: None,
+            max_bytes: DEFAULT_MAX_BYTES,
+        };
+        assert!(matches!(read(&sb, &req), Err(ReadError::Range { .. })));
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn binary_summary_not_content() {
+        let (dir, sb) = sandbox();
+        let mut content = b"GIF89a".to_vec();
+        content.extend_from_slice(&[0, 1, 2, 3]);
+        write_fixture(&dir, "img.bin", &content);
+        match read(&sb, &ReadRequest::whole(PathBuf::from("img.bin"))) {
+            Err(ReadError::Binary(s)) => assert_eq!(s.size, content.len() as u64),
+            other => panic!("want Binary, got {other:?}"),
+        }
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn cap_truncates_and_reports() {
+        let (dir, sb) = sandbox();
+        write_fixture(&dir, "big.txt", &vec![b'x'; 1024]);
+        let req = ReadRequest {
+            path: PathBuf::from("big.txt"),
+            start_line: 1,
+            limit: None,
+            max_bytes: 100,
+        };
+        let res = read(&sb, &req).unwrap();
+        assert!(res.truncated);
+        assert_eq!(res.total_bytes, 1024);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn outside_sandbox_denied() {
+        let (dir, sb) = sandbox();
+        assert!(matches!(
+            read(&sb, &ReadRequest::whole(PathBuf::from("/etc/passwd"))),
+            Err(ReadError::Guard(_))
+        ));
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn directory_denied() {
+        let (dir, sb) = sandbox();
+        fs::create_dir_all(dir.join("sub")).unwrap();
+        assert!(matches!(
+            read(&sb, &ReadRequest::whole(PathBuf::from("sub"))),
+            Err(ReadError::IsDirectory(_))
+        ));
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn missing_is_not_found() {
+        let (dir, sb) = sandbox();
+        assert!(matches!(
+            read(&sb, &ReadRequest::whole(PathBuf::from("gone.txt"))),
+            Err(ReadError::Guard(_)) | Err(ReadError::NotFound(_))
+        ));
+        fs::remove_dir_all(&dir).ok();
+    }
+}
