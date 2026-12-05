@@ -1,4 +1,4 @@
-# Task index — 900 active tasks
+# Task index — 1150 active tasks
 
 Six active lanes. One owner per lane, one branch per package.
 
@@ -8,15 +8,15 @@ Six active lanes. One owner per lane, one branch per package.
 | Lane | Task file | Tasks | Owned paths |
 |---|---|---:|---|
 | Buffy | [`buffy.md`](buffy.md) | 50 | base, contracts, CI, merge train, evidence |
-| Codex | [`codex.md`](codex.md) | 150 | loop, turn, events, approval, dispatch |
-| OpenCode-1 | [`opencode-1.md`](opencode-1.md) | 200 | terminal, read, write, edit, search, todo, guards |
-| OpenCode-2 | [`opencode-2.md`](opencode-2.md) | 200 | registry, schemas, toolsets, MCP, later tools |
-| Hermes | [`hermes.md`](hermes.md) | 100 | oracle, verification, gateway, cron, ACP |
-| Vibe | [`vibe.md`](vibe.md) | 200 | batch, platforms |
+| Codex | [`codex.md`](codex.md) | 200 | loop, turn, events, approval, dispatch |
+| OpenCode-1 | [`opencode-1.md`](opencode-1.md) | 250 | terminal, read, write, edit, search, todo, guards |
+| OpenCode-2 | [`opencode-2.md`](opencode-2.md) | 250 | registry, schemas, toolsets, MCP, later tools |
+| Hermes | [`hermes.md`](hermes.md) | 150 | oracle, verification, gateway, cron, ACP |
+| Vibe | [`vibe.md`](vibe.md) | 250 | batch, platforms |
 
-Active total: **900 concrete tasks**. OpenCode-1, OpenCode-2, and Vibe carry
-200 each, including blocks 101–200. Codex carries 150. Hermes carries 100.
-Buffy carries 50.
+Active total: **1150 concrete tasks**. OpenCode-1, OpenCode-2, and Vibe carry
+250 each, including blocks 201–250. Codex carries 200, including C15–C19.
+Hermes carries 150, including H10–H14. Buffy carries 50.
 
 Inactive/cut, preserved for history and excluded from the active 100% target:
 Lyra 30, Rowan 30, Lapis 60 — **120 tasks**. Those lane files are marked
@@ -36,11 +36,11 @@ lanes are independent: each task targets crates already on `main`
 waits on another active lane's unmerged branch.
 
 1. Buffy B0–B2: base, contracts, CI.
-2. Codex C0–C9: event, turn, loop, approval, dispatch; C10–C14 edge tests.
-3. OpenCode-2 O20–O29: tool contract, registry, MCP; O2A–O2J hardening.
-4. OpenCode-1 O10–O19: local tools; O1A–O1J hardening.
-5. Hermes H0–H9: oracle, verification, gateway, cron, ACP.
-6. Vibe V0–V9: batch and platforms; V10–V19 hardening.
+2. Codex C0–C9: event, turn, loop, approval, dispatch; C10–C19 edge tests.
+3. OpenCode-2 O20–O29: tool contract, registry, MCP; O2A–O2O hardening.
+4. OpenCode-1 O10–O19: local tools; O1A–O1O hardening.
+5. Hermes H0–H9: oracle, verification, gateway, cron, ACP; H10–H14 hardening.
+6. Vibe V0–V9: batch and platforms; V10–V24 hardening.
 
 Cut lanes are out of the active order. Lyra, Rowan, and Lapis paths are frozen;
 if an active task needs a change there, stop and let Buffy reassign the path.

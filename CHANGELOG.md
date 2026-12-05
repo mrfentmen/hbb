@@ -7,6 +7,17 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — 2026-12-05 Codex, Hermes, OpenCode, and Vibe expanded again
+
+- Added 50 independent tasks to each of Codex (151–200, C15–C19), Hermes
+  (101–150, H10–H14), OpenCode-1 (201–250, O1K–O1O), OpenCode-2 (201–250,
+  O2K–O2O), and Vibe (201–250, V20–V24). Active backlog: 1150 tasks.
+  New blocks cover loop cancel/budget/event-schema edges, gateway/cron/ACP
+  hardening, local-tool and registry/MCP deep edges, and batch/platform
+  durability with explicit blocked-unless-unblocked adapter rules.
+- No new task waits on another active lane; all target contracts already on
+  `main`. Execution stays disabled: static work only, CI verifies.
+
 ### Changed — 2026-12-05 merge train, active lanes
 
 - Merged 10 PRs into `main`: Codex #64 and #72; OpenCode-2 #77 and #79;
