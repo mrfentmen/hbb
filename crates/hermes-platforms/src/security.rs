@@ -174,7 +174,7 @@ fn hmac_sha256(secret: &[u8], message: &[u8]) -> [u8; SHA256_DIGEST_BYTES] {
 /// is accumulated and collapsed once at the end, so the loop's runtime does
 /// not depend on where the first differing byte sits. A length mismatch
 /// returns early; lengths are not secret.
-fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
+pub(crate) fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
     if a.len() != b.len() {
         return false;
     }
