@@ -1,34 +1,58 @@
 # hbb — Engineering Rules
 
-These rules follow the FBB project conventions, adapted for the Hermes terminal
-client. They are mandatory for every change and for every agent working in this
-repository.
+These rules are mandatory for every change and every agent. They follow the
+FBB project conventions, adapted for a full Rust Hermes Agent reimplementation.
 
 ## 1. Scope
 
-- Rewrite the terminal front-end as a shared backend with two frontends: a
-  line-oriented CLI (default) and an opt-in TUI. The Hermes Python runtime,
-  gateway, tools, providers, storage, and messaging adapters are out of scope.
-- Treat the installed `hermes` tree as a read-only black-box reference. Never
-  edit, patch, copy, or vendor its files.
+- Reimplement Hermes Agent in Rust: the agent loop, config, state, providers,
+  prompt assembly, tools, approvals, CLI, and later gateway, cron, ACP, and TUI.
+- The Python `hermes` tree is a **test oracle and reference**, never a runtime
+  dependency. Production code must not import Python, shell out to `hermes`, or
+  read a Python-generated cache to answer a request.
+- Python may be used in tests and verification scripts to run upstream oracles
+  and generate fixtures. It must not be required to build or run the binary.
+- The CLI is the first frontend. The TUI is a later frontend over the same
+  runtime. Do not build the TUI before the CLI slice works.
 - Do not add features, options, dependencies, or abstractions nobody asked for.
 - No mock code: no fake success, hard-coded output, placeholder module,
   `todo!()`, `unimplemented!()`, or production path that reads a test fixture.
-  Tests may use recorded fixtures and local test doubles only.
+  Tests may use local test doubles and recorded fixtures only.
 - Take the smallest complete change that works and finish its callers, tests,
   fixtures, and docs.
 
-## 2. Data ownership
+## 2. Parity contract
 
-- Never write `state.db`, `config.yaml`, or `.env` from Rust in v1.
-- Session creation, resume, history, mutation, and deletion go through the
-  gateway RPCs.
-- Config writes go through `config.set` for supported keys, or delegate to
-  `hermes`. Back up and use atomic replace only if a direct write is ever
-  approved.
-- Never log the gateway ticket, API keys, tokens, passwords, or `.env` values.
+**1:1 means observable behavior, not line-for-line Python translation.**
 
-## 3. Verification gate
+- Match the CLI surface: commands, flags, help, output shape, exit codes.
+- Match on-disk formats: `~/.hermes` layout, `config.yaml`, `.env`, `auth.json`,
+  `state.db` schema, session files, skills/plugins directories.
+- Match provider and tool names, schemas, inputs, outputs, and streaming.
+- Match environment precedence, path resolution, timezone behavior, and
+  documented fail-open/fail-closed behavior.
+- Every ported module has a ledger row and an upstream-derived test or a
+  documented reason it cannot be oracle-tested.
+- A compiling crate is not parity. A partial row gets zero credit.
+- Intentional divergences must be documented in the module and in `PLAN.md`.
+
+## 3. Data ownership and compatibility
+
+- Rust owns config and state after the compatibility gate. That does not mean
+  “write freely”.
+- Read the existing `state.db` read-only until a schema/version check passes.
+- Refuse a database whose schema is newer than the port supports. Never run a
+  destructive migration without a timestamped backup and explicit confirmation.
+- Writes use a transaction, atomic replace, and fsync where the format requires
+  it. Never leave a torn file.
+- Config writes preserve unknown keys and comments where the upstream format
+  does. Back up before writing.
+- Never log API keys, tokens, passwords, cookies, `.env` values, auth files, or
+  full provider request/response bodies that may contain them.
+- Session deletion, bulk operations, and migration require confirmation unless
+  the user passed an explicit `--yes`.
+
+## 4. Verification gate
 
 Run the smallest relevant check while iterating. Before a commit, run:
 
@@ -43,8 +67,10 @@ cargo test
 - A failing check is fixed at the cause. Never skip a test, weaken an
   assertion, swallow an error, or add a lint suppression to get green.
 - Report checks that did not run as limitations, never as passes.
+- Live provider or gateway evidence must name the command, provider, model, and
+  date. A local HTTP test double proves the transport, not the live service.
 
-## 4. Rust build and storage hygiene
+## 5. Rust build and storage hygiene
 
 **No constant Rust rebuilds. Build artifacts take disk space and time.**
 
@@ -68,54 +94,59 @@ cargo test
 - Do not vendor Rust crates, prebuilt binaries, or generated build output.
 - Do not commit large research dumps or captured logs without a reason.
 
-## 5. Protocol rules
+## 6. Source and license rules
 
-- Speak `hermes-gateway-v1`; do not invent a private protocol.
-- Use the attach `url` and `protocols` verbatim. Do not rebuild the URL.
-- The ticket is a single-use WebSocket subprotocol. Get a new ticket for every
-  reconnect and never log it.
-- Send `client.capabilities` and call `runtime.describe` before the first
-  prompt.
-- Params are closed: the gateway rejects unknown keys with `4000`. Gate
-  optional fields on `runtime.describe` capabilities.
-- Results are open: do not deny unknown fields.
-- Answer every server request. Unknown methods get `-32601`; handler failures
-  get `-32603`. Never leave the backend waiting.
-- Keep `error.data.reason`; do not collapse distinct refusals into one error.
-- Replay from `session.events.since`, deduplicate by `(session_id, seq)`, and
-  refetch history on `truncated` or epoch change.
+- The parity base is MIT. Keep its `LICENSE`, `NOTICE`, and provenance notes.
+- Original Hermes Agent is copyright Nous Research. Preserve attribution.
+- Do not copy code from a repository with an unclear or `NOASSERTION` license.
+  Behavior, tests, and bug reports are fair references; code is not.
+- Do not copy code from Reformed, Ultra, or Lumio into the parity tree without a
+  file-level provenance review and a recorded decision.
+- New files are MIT unless a dependency's license requires otherwise.
+- No OpenSSL requirement; use rustls for TLS.
 
-## 6. Interface rules
+## 7. Interface rules
 
-**CLI is the default. TUI is opt-in. Both share the same backend and session.**
+**CLI first. TUI later. Both consume the same runtime.**
 
-- CLI: line-oriented, no alternate screen, no raw mode, no mouse capture.
-  Assistant text streams to stdout; prompt, status, tool progress, and
-  diagnostics go to stderr.
-- TUI: alternate screen and raw mode only when stdin/stdout are TTYs. Restore
-  the terminal on normal exit, error, panic, and signal. Disable mouse capture
-  on exit.
-- Interface selection is flag → `HB_INTERFACE` → `display.interface` → CLI.
-  `-z`/stream-json never launch the TUI. Non-TTY TUI falls back with a
-  diagnostic and prints the session id on fatal error.
-- Approvals and clarify default to deny; EOF, empty input, timeout, and
-  interrupt deny in both interfaces.
+- CLI: line-oriented, normal scrollback, no alternate screen, no raw mode, no
+  mouse capture. Assistant text streams to stdout; prompt, status, tool
+  progress, diagnostics, and approvals go to stderr.
 - No ANSI when stdout is not a TTY. Honor `NO_COLOR` and `TERM=dumb`.
-- Render tool results compactly; no raw JSON wall by default.
-- Keep key behavior consistent with the documented CLI or TUI key table.
+- `-z` prints final text only. `--format stream-json` emits one JSON object per
+  line; the terminal record's exit code matches the process exit code.
+- Approvals and clarify default to deny. EOF, empty input, timeout, interrupt,
+  and dismissal deny.
+- TUI, when it exists: alternate screen and raw mode only on a TTY; restore on
+  normal exit, error, panic, and signal; disable mouse on exit.
+- One binary, one runtime. The CLI and TUI must not fork session or provider
+  behavior.
 
-## 7. Documentation rules
+## 8. Security
+
+- Secrets never appear in `Debug`, errors, logs, fixtures, or test output.
+- Tool output is untrusted text. Sanitize control characters before rendering.
+- Terminal tool executes argv directly, never a shell string. Use a timeout,
+  output cap, and environment allowlist.
+- File tools reject traversal, symlink escape, device files, and secret files
+  unless the upstream contract explicitly allows an approved path.
+- Approval is fail-closed. No auto-allow, no “YOLO by default”.
+- Network providers validate TLS. Proxy and custom CA settings come from
+  config; no insecure mode.
+- Do not add telemetry or upload logs without explicit opt-in.
+
+## 9. Documentation rules
 
 - `SPEC.md` is the product contract. Update it when behavior or scope changes.
+- `PLAN.md` holds architecture, parity process, and milestones.
+- `TODO.md` is the ordered backlog. Mark a task done only when verified.
 - `CHANGELOG.md` records every user-visible change under `Unreleased`.
-- `TODO.md` is the ordered backlog. Mark tasks done only when verified.
-- `research/` holds captured evidence and protocol contracts. Do not invent
-  values that were not observed; mark unknowns explicitly.
-- `PLAN.md` holds architecture and parity detail. Link to the research instead
-  of duplicating it.
-- Update `README.md` when the entry points or status change.
+- `FILEMAP.md` lists planned files and owners. One file, one owner.
+- `research/` holds captured evidence and contracts. Do not invent values that
+  were not observed; mark unknowns explicitly.
+- Update `README.md` when entry points, status, or commands change.
 
-## 8. Git, branches, and commits
+## 10. Git, branches, and commits
 
 **Every agent works on its own branch. Never commit to `main`.**
 
@@ -128,7 +159,7 @@ cargo test
   git switch -c agent/<agent>/<slug>
   ```
 
-  Example: `agent/codex/session-replay`. One branch per agent per task.
+  Example: `agent/codex/c1-loop`. One branch per agent per task.
 - Commit only to your own branch. Never commit, merge, or push directly to
   `main`; `main` moves only through reviewed pull requests.
 - Never switch to, rebase, amend, reset, or force-push another agent's branch.
@@ -153,18 +184,12 @@ cargo test
 - Push only after the verification gate passes.
 - Keep `Cargo.lock` committed for the binary.
 
-## 9. Dependencies
-
-- Prefer the standard library and already-installed crates.
-- Add a dependency only for a concrete need, not for a few lines of code.
-- Keep the dependency tree small; it affects build time, binary size, and
-  storage.
-- No OpenSSL requirement; use rustls for WebSocket/TLS.
-
-## 10. Release
+## 11. Release
 
 - A release is a tagged commit with a matching `CHANGELOG.md` entry.
-- Run the full gate, then `cargo build --release`.
-- Record binary size, startup time, and RSS in the release notes when claimed.
+- Run the full gate, then `cargo build --release` once.
+- Record binary size, startup time, and RSS in release notes only when measured.
 - Clean `target/` after packaging.
-- Keep the Python `hermes` fallback documented and working.
+- State parity percentage from the ledger, with the exact pin and date.
+- Document known gaps. Never call a release “1:1” if the ledger has missing or
+  partial production modules.

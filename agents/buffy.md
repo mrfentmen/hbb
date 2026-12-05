@@ -1,5 +1,9 @@
 # Buffy — integrator work order
 
+> Historical: this is the client-only work order. It is superseded by
+> [`ASSIGNMENTS.md`](ASSIGNMENTS.md). Do not use the package IDs below for
+> Option B work.
+
 Owner: Buffy. Branch prefix: `agent/buffy/`.
 Read [`RULES.md`](../RULES.md) and [`agents/README.md`](README.md) first.
 Owned paths: `SPEC.md`, `PLAN.md`, `TODO.md`, `RULES.md`, `CHANGELOG.md`,

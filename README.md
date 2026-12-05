@@ -1,54 +1,77 @@
-# Hermes but better
+# hbb — Hermes but better
 
-A native Rust terminal client for an existing [Hermes Agent](https://hermes-agent.nousresearch.com/) installation.
-
-It ships two frontends over one shared gateway client:
-
-- **CLI** (default): line-oriented, normal scrollback, stdin/stdout, line prompts.
-- **TUI** (opt-in): full-screen transcript, composer, overlays, session tabs, and
-  agent view. Built in Rust, no Node.js runtime.
-
-```bash
-hb                 # CLI
-hb --tui           # TUI
-hb --cli           # force CLI when config says TUI
-HB_INTERFACE=tui hb
-```
-
-Both use the same session, tools, approvals, and protocol.
-
-- Specification: [`SPEC.md`](SPEC.md)
-- Engineering rules: [`RULES.md`](RULES.md)
-- Planned file map: [`FILEMAP.md`](FILEMAP.md)
-- Agent work orders: [`agents/README.md`](agents/README.md)
-- Changelog: [`CHANGELOG.md`](CHANGELOG.md)
-- Full plan: [`PLAN.md`](PLAN.md)
-- 70-task backlog: [`TODO.md`](TODO.md)
-- Harness survey: [`research/frontend/harness-survey.md`](research/frontend/harness-survey.md)
-- Frontend gaps: [`research/frontend/gaps.md`](research/frontend/gaps.md)
-- Verified client contract: [`research/cli-rewrite-requirements.md`](research/cli-rewrite-requirements.md)
-- Captured CLI contracts: [`research/cli-help.txt`](research/cli-help.txt)
-
-## What this is
-
-`hb` replaces the Python terminal front-end, not the Python agent runtime. It
-connects to the local Hermes gateway over `hermes-gateway-v1` (JSON-RPC /
-WebSocket) and reuses sessions, models, tools, skills, approvals, and MCP
-servers. The existing `hermes` binary stays installed and is used for gateway
-attach and for any command `hb` has not ported yet.
+A native Rust reimplementation of [Hermes Agent](https://hermes-agent.nousresearch.com/).
+The Rust binary owns the agent runtime, not just the terminal frontend:
+configuration, sessions, providers, prompt assembly, the agent loop, tools,
+approvals, and the CLI. The Python agent is a test oracle during development,
+not a runtime dependency.
 
 ## Status
 
-Research and scaffold only. `hb doctor` and `hb config path` work; neither chat
-interface is implemented. Build output is ignored and cleaned per
-[`RULES.md`](RULES.md).
+Option B pivot. Specification and coordination only; the runtime base has not
+been imported into this repository yet. The existing `hb-*` crates are the old
+client scaffold and will be replaced by the parity base. Do not build on them.
+
+- Parity target: Hermes Agent **v0.23.6** (2026.9.24), commit
+  `a6d60eda2aa6d0bf59189a79647ca8e35600a141`.
+- Base: [`1deat0r/hermes-agent-rust`](https://github.com/1deat0r/hermes-agent-rust),
+  MIT, pinned upstream `5d59366`, retargeted to the local install.
+- Target binary: `hbb`; a `hermes` compatibility alias is added after the
+  command surface is stable.
+- 1:1 is measured by the parity ledger and oracle tests, never by a claim.
+
+## Week one target
+
+One real Rust agent turn with no Python process:
 
 ```bash
-cargo run -p hb -- doctor
-cargo run -p hb -- config path
+hbb --version
+hbb doctor
+hbb config path
+hbb config show --masked
+hbb sessions list
+hbb -z "Reply with exactly: ok"
+hbb chat
 ```
 
-## Non-goal
+That is a vertical slice: config, state read, one provider, prompt assembly,
+agent loop, terminal/file tools, approval, session persistence, CLI. It is not
+1:1 parity and not all 70 commands. See
+[`research/option-b/week-one.md`](research/option-b/week-one.md).
 
-Rewriting the agent runtime (3.1M Python LOC, 9k tests, 60+ commands) in Rust.
-That would be a multi-year parity project and would lose upstream updates.
+## Documents
+
+- Product contract: [`SPEC.md`](SPEC.md)
+- Engineering rules: [`RULES.md`](RULES.md)
+- Architecture and milestones: [`PLAN.md`](PLAN.md)
+- Ordered backlog: [`TODO.md`](TODO.md)
+- Planned files and owners: [`FILEMAP.md`](FILEMAP.md)
+- Agent lanes: [`agents/ASSIGNMENTS.md`](agents/ASSIGNMENTS.md)
+- Base decision and license: [`research/option-b/base-decision.md`](research/option-b/base-decision.md)
+- Week-one plan: [`research/option-b/week-one.md`](research/option-b/week-one.md)
+- Changelog: [`CHANGELOG.md`](CHANGELOG.md)
+
+## Build
+
+The current workspace still builds the old scaffold:
+
+```bash
+cargo check
+cargo run -p hb -- doctor
+```
+
+After the base import, the workspace becomes the parity workspace and the
+`hbb` binary is the entry point. Build artifacts stay ignored and are cleaned
+per [`RULES.md`](RULES.md).
+
+## History
+
+The earlier plan was a Rust gateway client with CLI and TUI frontends. That
+scope was rejected because it leaves the Python agent in place. The client
+research is retained for CLI/gateway protocol reference, but the product is now
+a full Rust agent.
+
+## License
+
+MIT. The parity base's MIT notice and Nous Research's original copyright are
+preserved when the base is imported.

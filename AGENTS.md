@@ -4,12 +4,17 @@ Before any work:
 
 1. Read [`RULES.md`](RULES.md).
 2. Read [`agents/README.md`](agents/README.md).
-3. Read your work order:
-   - [`agents/buffy.md`](agents/buffy.md) — integrator
-   - [`agents/lyra.md`](agents/lyra.md) — backend/protocol
-   - [`agents/rowan.md`](agents/rowan.md) — CLI/TUI/release
-4. Create your own branch from `origin/main`. Never commit to `main`.
+3. Read [`agents/ASSIGNMENTS.md`](agents/ASSIGNMENTS.md).
+4. Read your lane's tasks in [`TODO.md`](TODO.md).
+5. Create your own branch from `origin/main`. Never commit to `main`.
 
-No mock code. Real gateway, real config, real terminal. Frontend patterns are
-clean-room. Push your branch when the package is done, then open a pull request.
-Only Buffy merges.
+This repository is a full Rust reimplementation of Hermes Agent. The Python
+agent is a test oracle, not a runtime dependency. CLI first; TUI and gateway
+later.
+
+The old `agents/buffy.md`, `agents/lyra.md`, and `agents/rowan.md` work orders
+are historical client-plan documents. Use `ASSIGNMENTS.md` instead.
+
+No mock code. Real provider, real config, real filesystem, real terminal.
+Frontend patterns are clean-room. Push your branch when the package is done,
+then open a pull request. Only Buffy merges.

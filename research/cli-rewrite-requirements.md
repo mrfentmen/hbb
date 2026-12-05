@@ -1,5 +1,8 @@
 # Rust CLI rewrite — verified requirements
 
+> Historical: captured for the client-only plan. Retained as protocol and CLI
+> reference for M2/M4. The runtime contract is [`../SPEC.md`](../SPEC.md).
+
 Status: transport, profile/config, P0 method, event, and approval contracts verified
 against the installed Hermes tree and a live gateway on 2026-12-05.
 

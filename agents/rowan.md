@@ -1,5 +1,9 @@
 # Rowan — CLI, TUI, and release work order
 
+> Historical: this is the client-only work order. It is superseded by
+> [`ASSIGNMENTS.md`](ASSIGNMENTS.md). Rowan now owns the real `hbb` CLI and
+> later the TUI.
+
 Owner: Rowan. Branch prefix: `agent/rowan/`.
 Read [`RULES.md`](../RULES.md) and [`agents/README.md`](README.md) first.
 Owned paths: `crates/hb-cli/**`, `crates/hb-tui/**`, `crates/hb-compat/**`,
