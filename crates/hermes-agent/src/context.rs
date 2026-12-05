@@ -872,8 +872,8 @@ slot base-identity status=loaded chars=27
 slot soul status=missing chars=0
 slot memory status=missing chars=0
 slot user status=missing chars=0
-slot tool-schemas status=loaded chars=142
-slot history status=loaded chars=28
+slot tool-schemas status=loaded chars=136
+slot history status=loaded chars=29
 slot current-input status=loaded chars=13
 tools: read_file
 toolsets: 
