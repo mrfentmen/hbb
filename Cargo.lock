@@ -590,6 +590,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "hermes-batch"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
 name = "hermes-cli"
 version = "0.1.0"
 dependencies = [
