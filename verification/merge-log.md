@@ -7,7 +7,7 @@ Date: 2026-12-05. Integrator: Buffy.
 - PR #22, base import and retarget: merge commit `f3f3897` on `main`.
   Import pin `09c3003`; oracle `a6d60ed`; 2,398 tests; CI run `47512531694`
   green on macOS, Ubuntu, and repo gates.
-- B2 clippy follow-up: `agent/buffy/b2-clippy`, based on `f3f3897`.
+- B2 clippy follow-up: PR #24, `agent/buffy/b2-clippy`, based on `f3f3897`.
   Clippy is clean and the CI gate is restored. Evidence:
   `verification/b2-clippy.md`.
 

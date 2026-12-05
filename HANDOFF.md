@@ -1,6 +1,6 @@
 # Handoff — base landed, clippy green
 
-Date: 2026-12-05. `main` at `f3f3897`; branch `agent/buffy/b2-clippy`.
+Date: 2026-12-05. `main` at `f3f3897`; branch `agent/buffy/b2-clippy`; PR #24.
 
 ## State
 
