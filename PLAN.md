@@ -145,8 +145,7 @@ non-overlapping paths. The active week-one lanes:
 | Base, contracts, CI | Buffy | import, retarget, interfaces, merge train |
 | Foundation, config, state | Lyra | constants/time/utils/logging/state/config |
 | CLI | Rowan | `hbb` binary, command tree, output, chat |
-| Providers | Lyra | transport, streaming, model catalog |
-| Prompt/context | Rowan | prompt slots, files, history, truncation |
+| Providers, prompt/context | Lapis | transport, streaming, catalog, prompt slots, history, truncation |
 | Agent loop | Codex | turn lifecycle, events, tools, approvals |
 | Tools | OpenCode | terminal, file, search, todo, schemas |
 | Oracle | Hermes | upstream tests, fixtures, verification |

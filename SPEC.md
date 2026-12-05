@@ -139,8 +139,8 @@ same runtime, not a separate Python process.
 | `hermes-logging` | Lyra | Logging, rotation, redaction |
 | `hermes-state` | Lyra | SQLite schema, sessions, messages, FTS, portability |
 | `hermes-config` | Lyra | `HERMES_HOME`, profiles, config, `.env`, auth presence |
-| `hermes-providers` | Lyra | Provider registry, transport, model catalog |
-| `hermes-agent` | Rowan + Codex | Prompt/context and loop/turn/event/approval |
+| `hermes-providers` | Lapis | Provider registry, transport, model catalog |
+| `hermes-agent` | Lapis + Codex | Prompt/context and loop/turn/event/approval |
 | `hermes-toolsets` | OpenCode | Tool schemas, distributions, enablement |
 | `hermes-tools` | OpenCode | Tool implementations and sandbox guards |
 | `hermes-batch` | Vibe | Batch/trajectory helpers |
@@ -493,8 +493,9 @@ Open questions:
 ## 21. Ownership
 
 - Buffy: spec, plan, backlog, base/retarget, contracts, CI, merge train.
-- Lyra: foundation, config, state, providers.
-- Rowan: CLI, prompt/context, later TUI.
+- Lyra: foundation, config, state.
+- Rowan: CLI, later TUI.
+- Lapis: providers, prompt/context.
 - Codex: agent loop, events, approvals.
 - OpenCode: tools and toolsets.
 - Hermes: oracle, verification, gateway/cron/ACP later.

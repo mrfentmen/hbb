@@ -1,8 +1,8 @@
 # Backlog — Option B
 
 Status: `[x]` done, `[ ]` open. Ordered by dependency.
-Owner tags: `[buffy/B]`, `[lyra/L]`, `[codex/C]`, `[opencode-1/O1]`,
-`[opencode-2/O2]`, `[rowan/R]`, `[hermes/H]`, `[vibe/V]`. Every open task has
+Owner tags: `[buffy/B]`, `[lyra/L]`, `[rowan/R]`, `[lapis/LA]`, `[codex/C]`,
+`[opencode-1/O1]`, `[opencode-2/O2]`, `[hermes/H]`, `[vibe/V]`. Every open task has
 exactly one owner. Granular 300-task work orders:
 [`agents/TASK-INDEX.md`](agents/TASK-INDEX.md). Ownership map:
 [`agents/ASSIGNMENTS.md`](agents/ASSIGNMENTS.md).
@@ -44,25 +44,25 @@ Contract: [`SPEC.md`](SPEC.md). Week one:
 
 ## D. Providers (25–32)
 
-- [ ] 25. Define `Provider`, `ChatRequest`, `ChatEvent`, and typed errors. [lyra/L]
-- [ ] 26. Implement the first real transport for the locally configured provider. [lyra/L]
-- [ ] 27. Resolve base URL, key, model, headers, proxy, and TLS from config. [lyra/L]
-- [ ] 28. Parse streaming text deltas, finish reason, and usage. [lyra/L]
-- [ ] 29. Handle auth, rate limit, payment, context, and transport errors. [lyra/L]
-- [ ] 30. Read the model catalog; no stale hard-coded list. [lyra/L]
-- [ ] 31. Add timeout, cancellation, and bounded retry. [lyra/L]
-- [ ] 32. Test against a local HTTP server; record live evidence separately. [lyra/L]
+- [ ] 25. Define `Provider`, `ChatRequest`, `ChatEvent`, and typed errors. [lapis/LA]
+- [ ] 26. Implement the first real transport for the locally configured provider. [lapis/LA]
+- [ ] 27. Resolve base URL, key, model, headers, proxy, and TLS from config. [lapis/LA]
+- [ ] 28. Parse streaming text deltas, finish reason, and usage. [lapis/LA]
+- [ ] 29. Handle auth, rate limit, payment, context, and transport errors. [lapis/LA]
+- [ ] 30. Read the model catalog; no stale hard-coded list. [lapis/LA]
+- [ ] 31. Add timeout, cancellation, and bounded retry. [lapis/LA]
+- [ ] 32. Test against a local HTTP server; record live evidence separately. [lapis/LA]
 
 ## E. Prompt and context (33–40)
 
-- [ ] 33. Build the system prompt in upstream slot order. [rowan/R]
-- [ ] 34. Load `SOUL.md`, `MEMORY.md`, and `USER.md` with documented discovery. [rowan/R]
-- [ ] 35. Load `AGENTS.md`/`.hermes.md` with the correct scope and precedence. [rowan/R]
-- [ ] 36. Inject real tool schemas and toolset descriptions. [rowan/R]
-- [ ] 37. Assemble conversation history with tool-call/result pairing. [rowan/R]
-- [ ] 38. Implement deterministic truncation with a reported budget. [rowan/R]
-- [ ] 39. Measure token counts; do not guess. [rowan/R]
-- [ ] 40. Add prompt snapshot tests and secret-redaction tests. [rowan/R]
+- [ ] 33. Build the system prompt in upstream slot order. [lapis/LA]
+- [ ] 34. Load `SOUL.md`, `MEMORY.md`, and `USER.md` with documented discovery. [lapis/LA]
+- [ ] 35. Load `AGENTS.md`/`.hermes.md` with the correct scope and precedence. [lapis/LA]
+- [ ] 36. Inject real tool schemas and toolset descriptions. [lapis/LA]
+- [ ] 37. Assemble conversation history with tool-call/result pairing. [lapis/LA]
+- [ ] 38. Implement deterministic truncation with a reported budget. [lapis/LA]
+- [ ] 39. Measure token counts; do not guess. [lapis/LA]
+- [ ] 40. Add prompt snapshot tests and secret-redaction tests. [lapis/LA]
 
 ## F. Agent loop (41–48)
 

@@ -1,0 +1,143 @@
+# Lapis — 60 tasks
+
+Owner: Lapis. Branch prefix: `agent/lapis/`.
+Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
+and [`research/option-b/week-one.md`](../research/option-b/week-one.md) first.
+
+Owned paths: `crates/hermes-providers/**`,
+`crates/hermes-agent/src/prompt*`, `context*`, `compression*`.
+
+No agent loop, tool, CLI, state, or config code. No mock provider, fake prompt,
+or invented token budget.
+
+Tasks 1–30 are providers. Tasks 31–60 are prompt/context.
+
+## LA0 — Provider contract (1–6)
+
+Branch: `agent/lapis/la0-provider-contract`
+
+- [ ] 1. Define `Provider` with resolve, request, stream, and cancel.
+- [ ] 2. Define `ChatRequest` with model, messages, tools, temperature, max tokens.
+- [ ] 3. Define `ChatEvent` for text delta, reasoning, tool call, usage, finish, error.
+- [ ] 4. Define typed provider errors: auth, rate limit, payment, context, model, transport.
+- [ ] 5. Build the provider registry and alias normalization.
+- [ ] 6. Add contract tests for trait shape and error mapping.
+
+Acceptance: no provider-specific type leaks into the agent loop.
+
+## LA1 — First transport (7–12)
+
+Branch: `agent/lapis/la1-provider-transport`
+
+- [ ] 7. Read the locally configured provider and choose it as the first transport.
+- [ ] 8. Resolve base URL, API key, headers, and auth scheme from config.
+- [ ] 9. Resolve model, temperature, max tokens, and reasoning effort.
+- [ ] 10. Build the request body in the provider's wire format.
+- [ ] 11. Convert Hermes messages to the provider message format.
+- [ ] 12. Convert tool schemas and tool results to the provider format.
+
+Acceptance: a real request reaches the configured provider; no key in logs.
+
+## LA2 — Streaming (13–18)
+
+Branch: `agent/lapis/la2-provider-stream`
+
+- [ ] 13. Parse SSE frames and ignore comments/heartbeats.
+- [ ] 14. Emit text deltas in order.
+- [ ] 15. Emit reasoning deltas when the provider supports them.
+- [ ] 16. Parse tool-call deltas and assemble complete calls.
+- [ ] 17. Parse finish reason and usage.
+- [ ] 18. Cancel the HTTP stream on interrupt.
+
+Acceptance: a streamed reply reconstructs exactly; cancel closes the connection.
+
+## LA3 — Provider reliability (19–24)
+
+Branch: `agent/lapis/la3-provider-reliability`
+
+- [ ] 19. Map HTTP and provider error bodies to typed errors.
+- [ ] 20. Add bounded retry for transient failures only.
+- [ ] 21. Add connect and read timeouts.
+- [ ] 22. Honor proxy settings from config/env.
+- [ ] 23. Validate TLS; support a configured custom CA.
+- [ ] 24. Add a redaction test for keys, tokens, and full URLs.
+
+Acceptance: no retry storm; auth errors fail immediately; no secret leaks.
+
+## LA4 — Catalog and evidence (25–30)
+
+Branch: `agent/lapis/la4-provider-catalog`
+
+- [ ] 25. Read the provider model catalog; no stale hard-coded list.
+- [ ] 26. Add a documented fallback when the catalog is unavailable.
+- [ ] 27. Build a local HTTP test server for wire tests.
+- [ ] 28. Save redacted request/response fixtures.
+- [ ] 29. Run one live provider turn and record the exact command.
+- [ ] 30. Publish provider evidence and known gaps.
+
+Acceptance: local wire tests pass; live evidence is separate from mock evidence.
+
+## LA5 — Prompt slots (31–36)
+
+Branch: `agent/lapis/la5-prompt-slots`
+
+- [ ] 31. Define `PromptInput` and the ordered prompt slot list.
+- [ ] 32. Implement the base system prompt in upstream order.
+- [ ] 33. Load `SOUL.md` with the documented precedence.
+- [ ] 34. Load `MEMORY.md` and `USER.md` with size caps.
+- [ ] 35. Load `AGENTS.md` and `.hermes.md` with the correct scope.
+- [ ] 36. Implement nested project discovery and stop rules.
+
+Acceptance: prompt snapshot matches the oracle for a fixed home fixture.
+
+## LA6 — Prompt safety (37–42)
+
+Branch: `agent/lapis/la6-prompt-safety`
+
+- [ ] 37. Cap every file read; report truncation.
+- [ ] 38. Skip binary files and invalid UTF-8 safely.
+- [ ] 39. Filter secret-looking lines from prompt logs.
+- [ ] 40. Handle missing files without failing the turn.
+- [ ] 41. Preserve file order and stable slot boundaries.
+- [ ] 42. Add tests for missing, oversized, binary, and secret files.
+
+Acceptance: no unbounded read; no secret in prompt output.
+
+## LA7 — Tools and history (43–48)
+
+Branch: `agent/lapis/la7-context`
+
+- [ ] 43. Inject real tool schemas from the registry.
+- [ ] 44. Inject toolset descriptions from the real distribution.
+- [ ] 45. Add skills/memory injection only when the oracle includes it.
+- [ ] 46. Assemble conversation history with correct roles.
+- [ ] 47. Preserve tool-call/tool-result pairing.
+- [ ] 48. Build a deterministic system-prompt snapshot for tests.
+
+Acceptance: the loop receives a complete, ordered context; no orphan tool result.
+
+## LA8 — Budget and truncation (49–54)
+
+Branch: `agent/lapis/la8-budget`
+
+- [ ] 49. Implement a real token counter for the selected model.
+- [ ] 50. Enforce the context budget before the provider call.
+- [ ] 51. Implement deterministic truncation from the oldest eligible messages.
+- [ ] 52. Report what was truncated and why.
+- [ ] 53. Research the upstream compression contract; do not fake it.
+- [ ] 54. Add a compression feature flag that is off until the real port lands.
+
+Acceptance: no over-budget request; truncation is visible and reproducible.
+
+## LA9 — Prompt tests and evidence (55–60)
+
+Branch: `agent/lapis/la9-prompt-tests`
+
+- [ ] 55. Add prompt unit tests for every slot.
+- [ ] 56. Add oversized-file and nested-AGENTS tests.
+- [ ] 57. Add redaction tests for prompt and debug output.
+- [ ] 58. Compare the Rust prompt to the Python oracle for the same fixture.
+- [ ] 59. Research prompt caching behavior; record, do not implement blind.
+- [ ] 60. Publish prompt/context evidence and known gaps.
+
+Acceptance: oracle comparison passes or the diff is documented.
