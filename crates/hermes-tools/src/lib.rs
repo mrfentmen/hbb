@@ -32,6 +32,7 @@ pub mod daemon_pool;
 pub mod debug_helpers;
 pub mod delegation_output_schema;
 pub mod desktop_ui;
+pub mod enabled;
 pub mod env_probe;
 pub mod fal_common;
 pub mod file_safety;
