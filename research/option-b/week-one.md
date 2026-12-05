@@ -98,11 +98,13 @@ Use `agents/ASSIGNMENTS.md` for ownership. This is the week-one cut.
 | Providers | Muse-A | Provider registry, transport, model catalog, streaming, credential resolution | `agent/muse-a/m1-provider` |
 | Prompt and context | Muse-B | Prompt slots, `SOUL.md`/`MEMORY.md`/`USER.md`/`AGENTS.md`, context assembly, safe truncation | `agent/muse-b/m2-prompt` |
 | Agent loop | Codex | Turn lifecycle, tool dispatch, events, interrupt, approval handoff | `agent/codex/c1-loop` |
-| Tools | OpenCode | Terminal, read, write, edit, search, todo, tool schemas, sandbox guards | `agent/opencode/o1-core-tools` |
+| Local tools | OpenCode-1 | Terminal, read, write, edit, search, todo, sandbox guards | `agent/opencode-1/o10-terminal` |
+| Registry and toolsets | OpenCode-2 | Tool trait, schemas, toolsets, MCP, later tools | `agent/opencode-2/o20-registry` |
 | Oracle and verification | Hermes | Upstream test extraction, redacted fixtures, live-vs-Rust comparison, no production code | `agent/hermes/h1-oracle` |
 | Batch and platforms | Vibe | Idle for week one unless batch helpers are needed; starts at M2 with messaging | `agent/vibe/v1-batch` |
 
 Two Muse agents are separate lanes. Do not give them the same crate.
+Two OpenCode agents split local tools from registry/toolsets/MCP.
 
 ## Day plan
 

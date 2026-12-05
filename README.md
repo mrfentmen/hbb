@@ -47,6 +47,7 @@ agent loop, terminal/file tools, approval, session persistence, CLI. It is not
 - Ordered backlog: [`TODO.md`](TODO.md)
 - Planned files and owners: [`FILEMAP.md`](FILEMAP.md)
 - Agent lanes: [`agents/ASSIGNMENTS.md`](agents/ASSIGNMENTS.md)
+- Agent task files: [`agents/TASK-INDEX.md`](agents/TASK-INDEX.md)
 - Base decision and license: [`research/option-b/base-decision.md`](research/option-b/base-decision.md)
 - Week-one plan: [`research/option-b/week-one.md`](research/option-b/week-one.md)
 - Changelog: [`CHANGELOG.md`](CHANGELOG.md)
