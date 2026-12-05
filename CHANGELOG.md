@@ -35,6 +35,10 @@ Versions follow [Semantic Versioning](https://semver.org/).
   rejected.
 - Added a mandatory session-start rule: every agent must load and use the
   `ponytail` and `caveman` skills before reading or changing code.
+- Added a mandatory gateway-MCP rule: use the configured tool-capable `gateway`
+  server, not the later `hermes-gateway-v1` server or a substitute.
+- Added `agents/START-PROMPTS.md` with short new-chat prompts for all nine
+  lanes.
 
 ### Added
 
