@@ -34,6 +34,9 @@ pub const DEFAULT_MAX_RESULTS: usize = 200;
 /// Default cap on matches kept per file.
 pub const DEFAULT_MAX_PER_FILE: usize = 50;
 
+/// Default cap on files collected per directory while walking.
+pub const DEFAULT_MAX_PER_DIR: usize = 1000;
+
 /// Directory names never descended into.
 const IGNORED_DIRS: [&str; 5] = ["target", ".git", "node_modules", ".hg", ".svn"];
 
@@ -180,7 +183,15 @@ impl crate::registry::ToolHandler for SearchTool {
         } else {
             Mode::Literal
         };
-        match grep(&self.sandbox, &dir, &query, mode, max_results, max_per_file) {
+        match grep(
+            &self.sandbox,
+            &dir,
+            &query,
+            mode,
+            max_results,
+            max_per_file,
+            DEFAULT_MAX_PER_DIR,
+        ) {
             Ok(o) => {
                 let mut out = String::new();
                 for h in o.hits {
@@ -208,7 +219,7 @@ pub fn glob_names(
     if pattern.is_empty() {
         return Err(SearchError::BadPattern);
     }
-    let files = walk_files(sandbox, dir, DEFAULT_MAX_FILE_BYTES)?;
+    let (files, _) = walk_files(sandbox, dir, DEFAULT_MAX_FILE_BYTES, DEFAULT_MAX_PER_DIR)?;
     let mut names: Vec<PathBuf> = files
         .into_iter()
         .filter(|rel| glob_match(pattern, &rel.to_string_lossy()))
@@ -221,9 +232,11 @@ pub fn glob_names(
 
 /// Search file contents under `dir` for `query` in `mode`.
 ///
-/// At most `max_per_file` matches are kept per file and `max_results` in
-/// total; hitting either cap sets `truncated`. Hit text is redacted the
-/// same way as terminal output before it is returned.
+/// At most `max_per_file` matches are kept per file, `max_results` in
+/// total, and `max_per_dir` files are collected per directory; hitting any
+/// cap sets `truncated`. A `max_results` of zero returns immediately, which
+/// is how callers cancel a walk with no budget left. Hit text is redacted
+/// the same way as terminal output before it is returned.
 pub fn grep(
     sandbox: &Sandbox,
     dir: &Path,
@@ -231,9 +244,21 @@ pub fn grep(
     mode: Mode,
     max_results: usize,
     max_per_file: usize,
+    max_per_dir: usize,
 ) -> Result<Outcome, SearchError> {
     if query.is_empty() {
         return Err(SearchError::BadPattern);
+    }
+    let mut outcome = Outcome {
+        hits: Vec::new(),
+        truncated: false,
+        files_scanned: 0,
+        files_skipped: 0,
+    };
+    if max_results == 0 {
+        // No budget: nothing is read and nothing matches.
+        outcome.truncated = true;
+        return Ok(outcome);
     }
     let matcher: Matcher = match mode {
         Mode::Literal => Matcher::Literal(query.to_owned()),
@@ -242,12 +267,12 @@ pub fn grep(
             Err(e) => return Err(SearchError::BadRegex(e.to_string())),
         },
     };
-    let files = walk_files(sandbox, dir, DEFAULT_MAX_FILE_BYTES)?;
+    let (files, skipped_dirs) = walk_files(sandbox, dir, DEFAULT_MAX_FILE_BYTES, max_per_dir)?;
     let mut outcome = Outcome {
         hits: Vec::new(),
         truncated: false,
         files_scanned: 0,
-        files_skipped: 0,
+        files_skipped: skipped_dirs,
     };
     for rel in files {
         if outcome.hits.len() >= max_results {
@@ -311,25 +336,40 @@ impl Matcher {
     }
 }
 
-/// Walk `dir` depth-first, returning sorted sandbox-relative file paths.
-/// Denied, ignored, oversize, and special files are skipped, never followed.
+/// Walk `dir` depth-first, returning sorted sandbox-relative file paths
+/// plus the number of unreadable directories that were skipped instead of
+/// aborting the walk. Denied, ignored, oversize, and special files are
+/// skipped, never followed. At most `max_per_dir` files are collected per
+/// directory (entries are sorted first, so the cap is deterministic).
 fn walk_files(
     sandbox: &Sandbox,
     dir: &Path,
     max_file_bytes: u64,
-) -> Result<Vec<PathBuf>, SearchError> {
+    max_per_dir: usize,
+) -> Result<(Vec<PathBuf>, u64), SearchError> {
     let root = sandbox.resolve(dir).map_err(SearchError::Guard)?;
     if !root.is_dir() {
         return Err(SearchError::Io("not-a-directory".to_owned()));
     }
     let mut rels: Vec<PathBuf> = Vec::new();
+    let mut skipped_dirs: u64 = 0;
     let mut stack = vec![root.clone()];
     while let Some(current) = stack.pop() {
-        let entries =
-            std::fs::read_dir(&current).map_err(|e| SearchError::Io(format!("{:?}", e.kind())))?;
+        let entries = match std::fs::read_dir(&current) {
+            Ok(e) => e,
+            Err(_) => {
+                skipped_dirs += 1;
+                continue;
+            }
+        };
+        let mut names: Vec<PathBuf> = Vec::new();
         for entry in entries {
             let entry = entry.map_err(|e| SearchError::Io(format!("{:?}", e.kind())))?;
-            let p = entry.path();
+            names.push(entry.path());
+        }
+        names.sort();
+        let mut kept_files = 0usize;
+        for p in names {
             // Never follow symlinks while walking; resolve decides.
             if std::fs::symlink_metadata(&p)
                 .map(|m| m.file_type().is_symlink())
@@ -350,6 +390,9 @@ fn walk_files(
             if !p.is_file() {
                 continue;
             }
+            if kept_files >= max_per_dir {
+                continue;
+            }
             let abs = match sandbox.resolve(&p) {
                 Ok(a) => a,
                 Err(_) => continue,
@@ -362,13 +405,16 @@ fn walk_files(
                 continue;
             }
             match abs.strip_prefix(sandbox.root()) {
-                Ok(r) => rels.push(r.to_path_buf()),
+                Ok(r) => {
+                    rels.push(r.to_path_buf());
+                    kept_files += 1;
+                }
                 Err(_) => continue,
             }
         }
     }
     rels.sort();
-    Ok(rels)
+    Ok((rels, skipped_dirs))
 }
 
 fn is_ignored_dir(path: &Path) -> bool {
@@ -492,6 +538,7 @@ mod tests {
             Mode::Literal,
             100,
             DEFAULT_MAX_PER_FILE,
+            DEFAULT_MAX_PER_DIR,
         )
         .unwrap();
         assert_eq!(out.hits.len(), 1);
@@ -511,6 +558,7 @@ mod tests {
             Mode::Regex,
             100,
             DEFAULT_MAX_PER_FILE,
+            DEFAULT_MAX_PER_DIR,
         )
         .unwrap();
         assert_eq!(out.hits.len(), 1);
@@ -529,7 +577,8 @@ mod tests {
                 "(unclosed",
                 Mode::Regex,
                 100,
-                DEFAULT_MAX_PER_FILE
+                DEFAULT_MAX_PER_FILE,
+                DEFAULT_MAX_PER_DIR,
             ),
             Err(SearchError::BadRegex(_))
         ));
@@ -547,6 +596,7 @@ mod tests {
             Mode::Literal,
             100,
             DEFAULT_MAX_PER_FILE,
+            DEFAULT_MAX_PER_DIR,
         )
         .unwrap();
         assert!(out.hits.is_empty());
@@ -565,6 +615,7 @@ mod tests {
             Mode::Literal,
             100,
             DEFAULT_MAX_PER_FILE,
+            DEFAULT_MAX_PER_DIR,
         )
         .unwrap();
         let second = grep(
@@ -574,6 +625,7 @@ mod tests {
             Mode::Literal,
             100,
             DEFAULT_MAX_PER_FILE,
+            DEFAULT_MAX_PER_DIR,
         )
         .unwrap();
         assert_eq!(first.hits, second.hits);
@@ -588,7 +640,15 @@ mod tests {
             Err(SearchError::Guard(_))
         ));
         assert!(matches!(
-            grep(&sb, Path::new("/etc"), "x", Mode::Literal, 10, 10),
+            grep(
+                &sb,
+                Path::new("/etc"),
+                "x",
+                Mode::Literal,
+                10,
+                10,
+                DEFAULT_MAX_PER_DIR
+            ),
             Err(SearchError::Guard(_))
         ));
     }
@@ -601,7 +661,16 @@ mod tests {
             many.push_str(&format!("hit {i}\n"));
         }
         fs::write(dir.join("many.txt"), &many).unwrap();
-        let out = grep(&sb, Path::new("."), "hit", Mode::Literal, 1000, 5).unwrap();
+        let out = grep(
+            &sb,
+            Path::new("."),
+            "hit",
+            Mode::Literal,
+            1000,
+            5,
+            DEFAULT_MAX_PER_DIR,
+        )
+        .unwrap();
         assert_eq!(out.hits.len(), 5);
         assert!(out.truncated);
         fs::remove_dir_all(&dir).ok();
@@ -619,6 +688,7 @@ mod tests {
             Mode::Literal,
             100,
             DEFAULT_MAX_PER_FILE,
+            DEFAULT_MAX_PER_DIR,
         )
         .unwrap();
         assert_eq!(out.hits.len(), 1);
@@ -658,6 +728,7 @@ mod tests {
                 Mode::Literal,
                 100,
                 DEFAULT_MAX_PER_FILE,
+                DEFAULT_MAX_PER_DIR,
             )
             .unwrap();
             // Found once via sub/b.rs, never again via linked/.
@@ -678,6 +749,7 @@ mod tests {
             Mode::Literal,
             100,
             DEFAULT_MAX_PER_FILE,
+            DEFAULT_MAX_PER_DIR,
         )
         .unwrap();
         assert_eq!(out.hits.len(), 1);
@@ -699,6 +771,7 @@ mod tests {
             Mode::Literal,
             100,
             DEFAULT_MAX_PER_FILE,
+            DEFAULT_MAX_PER_DIR,
         )
         .unwrap();
         assert!(out.hits.is_empty());
@@ -717,6 +790,7 @@ mod tests {
             Mode::Regex,
             100,
             DEFAULT_MAX_PER_FILE,
+            DEFAULT_MAX_PER_DIR,
         )
         .unwrap();
         assert_eq!(anchored.hits.len(), 1);
@@ -728,6 +802,7 @@ mod tests {
             Mode::Regex,
             100,
             DEFAULT_MAX_PER_FILE,
+            DEFAULT_MAX_PER_DIR,
         )
         .unwrap();
         assert_eq!(unanchored.hits.len(), 3);
@@ -747,6 +822,7 @@ mod tests {
             Mode::Literal,
             100,
             DEFAULT_MAX_PER_FILE,
+            DEFAULT_MAX_PER_DIR,
         )
         .unwrap();
         // All three lines match despite the invalid bytes in the middle.
@@ -764,7 +840,16 @@ mod tests {
             }
             fs::write(dir.join(name), content.as_bytes()).unwrap();
         }
-        let out = grep(&sb, Path::new("."), "hit", Mode::Literal, 7, 5).unwrap();
+        let out = grep(
+            &sb,
+            Path::new("."),
+            "hit",
+            Mode::Literal,
+            7,
+            5,
+            DEFAULT_MAX_PER_DIR,
+        )
+        .unwrap();
         assert_eq!(out.hits.len(), 7);
         assert!(out.truncated);
         // First file capped at 5, second contributes the remaining 2.
@@ -789,6 +874,7 @@ mod tests {
             Mode::Literal,
             100,
             DEFAULT_MAX_PER_FILE,
+            DEFAULT_MAX_PER_DIR,
         )
         .unwrap();
         assert_eq!(out.hits.len(), 1);
@@ -807,6 +893,7 @@ mod tests {
             Mode::Literal,
             100,
             DEFAULT_MAX_PER_FILE,
+            DEFAULT_MAX_PER_DIR,
         )
         .unwrap();
         let mut seen = HashSet::new();
@@ -823,5 +910,83 @@ mod tests {
             glob_names(&sb, Path::new("../.."), "*.txt", 10),
             Err(SearchError::Guard(_))
         ));
+    }
+
+    #[test]
+    fn zero_budget_cancels_without_reading() {
+        let (dir, sb) = sandbox();
+        tree(&dir);
+        let out = grep(
+            &sb,
+            Path::new("."),
+            "e",
+            Mode::Literal,
+            0,
+            DEFAULT_MAX_PER_FILE,
+            DEFAULT_MAX_PER_DIR,
+        )
+        .unwrap();
+        assert!(out.hits.is_empty());
+        assert!(out.truncated);
+        assert_eq!(out.files_scanned, 0);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn unreadable_dir_is_skipped_not_fatal() {
+        let (dir, sb) = sandbox();
+        fs::create_dir_all(dir.join("open")).unwrap();
+        fs::write(dir.join("open/a.txt"), b"findme\n").unwrap();
+        fs::create_dir_all(dir.join("locked")).unwrap();
+        fs::write(dir.join("locked/b.txt"), b"findme\n").unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(dir.join("locked"), fs::Permissions::from_mode(0o000)).unwrap();
+            let out = grep(
+                &sb,
+                Path::new("."),
+                "findme",
+                Mode::Literal,
+                100,
+                DEFAULT_MAX_PER_FILE,
+                DEFAULT_MAX_PER_DIR,
+            )
+            .unwrap();
+            // The readable file is still found; the locked dir counts as skipped.
+            assert!(out.hits.iter().any(|h| h.path.ends_with("open/a.txt")));
+            assert!(out.files_skipped >= 1);
+            fs::set_permissions(dir.join("locked"), fs::Permissions::from_mode(0o755)).unwrap();
+        }
+        #[cfg(not(unix))]
+        {
+            let out = grep(
+                &sb,
+                Path::new("."),
+                "findme",
+                Mode::Literal,
+                100,
+                DEFAULT_MAX_PER_FILE,
+                DEFAULT_MAX_PER_DIR,
+            )
+            .unwrap();
+            assert_eq!(out.hits.len(), 2);
+        }
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn per_dir_cap_bounds_collection() {
+        let (dir, sb) = sandbox();
+        fs::create_dir_all(dir.join("wide")).unwrap();
+        for i in 0..10 {
+            fs::write(dir.join(format!("wide/f{i:02}.txt")), b"x\n").unwrap();
+        }
+        let (files, _) =
+            walk_files(&sb, &PathBuf::from("wide"), DEFAULT_MAX_FILE_BYTES, 4).expect("walk works");
+        assert_eq!(files.len(), 4);
+        // Sorted first, so the cap keeps a deterministic prefix.
+        assert_eq!(files[0], PathBuf::from("wide/f00.txt"));
+        fs::remove_dir_all(&dir).ok();
     }
 }
