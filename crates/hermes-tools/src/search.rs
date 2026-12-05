@@ -410,15 +410,15 @@ fn seg_match(pat: &str, text: &str) -> bool {
 mod tests {
     use super::*;
     use std::fs;
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    static SEQ: AtomicU64 = AtomicU64::new(0);
 
     fn sandbox() -> (PathBuf, Sandbox) {
         let dir = std::env::temp_dir().join(format!(
             "hermes-search-test-{}-{}",
             std::process::id(),
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_nanos()
+            SEQ.fetch_add(1, Ordering::SeqCst)
         ));
         fs::create_dir_all(&dir).expect("tempdir");
         let sb = Sandbox::new(&dir).expect("sandbox");
