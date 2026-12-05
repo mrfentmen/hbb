@@ -110,7 +110,7 @@ No production code in the M1 lanes.
 
 ## H7 — ACP (71–80)
 
-- [ ] 71. Freeze the ACP method surface from the installed adapter.
+- [x] 71. Freeze the ACP method surface from the installed adapter.
 - [ ] 72. Implement initialize and capability negotiation.
 - [ ] 73. Implement new session and load session.
 - [ ] 74. Implement prompt submit and streamed updates.
