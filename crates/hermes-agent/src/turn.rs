@@ -1,6 +1,9 @@
 //! Turn input, budget, and outcome for the agent runtime.
 
-use hermes_providers::{ChatMessage, ChatRequest, Role, ToolSpec};
+use crate::event::AgentEvent;
+use hermes_providers::{
+    ChatMessage, ChatRequest, ChatResponse, Provider, ProviderError, Role, ToolSpec,
+};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -199,6 +202,24 @@ impl TurnState {
         }
     }
 
+    /// Request one completion and map provider failures to a turn error event.
+    pub fn request_chat(
+        &mut self,
+        provider: &dyn Provider,
+        request: &ChatRequest,
+    ) -> Result<ChatResponse, AgentEvent> {
+        provider.request(request).map_err(|error| {
+            self.outcome = match &error {
+                ProviderError::Transport { .. } => TurnOutcome::ProviderTransportFailed,
+                _ => TurnOutcome::Failed,
+            };
+            AgentEvent::Error {
+                turn_id: self.id.clone(),
+                message: error.to_string(),
+            }
+        })
+    }
+
     /// Build provider messages from the real prompt contract and this turn's input.
     pub fn assemble_messages(&mut self, input: &crate::prompt::PromptInput) {
         let system_prompt = crate::prompt::build_system_prompt(input);
@@ -272,6 +293,124 @@ mod tests {
             max_tool_calls: 0,
             max_tokens: None,
             timeout_ms: None,
+        }
+    }
+
+    struct ScriptedProvider {
+        profile: hermes_providers::base::ProviderProfile,
+        result: Result<ChatResponse, ProviderError>,
+    }
+
+    impl Provider for ScriptedProvider {
+        fn name(&self) -> &str {
+            &self.profile.name
+        }
+
+        fn profile(&self) -> &hermes_providers::base::ProviderProfile {
+            &self.profile
+        }
+
+        fn resolve(&self, model: &str) -> Result<String, ProviderError> {
+            Ok(model.to_owned())
+        }
+
+        fn request(&self, _request: &ChatRequest) -> Result<ChatResponse, ProviderError> {
+            self.result.clone()
+        }
+
+        fn stream(
+            &self,
+            _request: &ChatRequest,
+            _emit: &mut dyn FnMut(hermes_providers::ChatEvent),
+        ) -> Result<(), ProviderError> {
+            unreachable!("request_chat must not call stream")
+        }
+
+        fn cancel(&self) {}
+    }
+
+    fn scripted_provider(result: Result<ChatResponse, ProviderError>) -> ScriptedProvider {
+        ScriptedProvider {
+            profile: hermes_providers::base::ProviderProfile::new("test"),
+            result,
+        }
+    }
+
+    #[test]
+    fn request_chat_returns_provider_response_without_emitting_an_error() {
+        let expected = ChatResponse {
+            message: ChatMessage {
+                role: Role::Assistant,
+                content: "hello".into(),
+                ..ChatMessage::default()
+            },
+            usage: None,
+            finish_reason: Some(hermes_providers::FinishReason::Stop),
+        };
+        let provider = scripted_provider(Ok(expected.clone()));
+        let mut turn = TurnState::new("hello", test_budget());
+        let request = turn.build_chat_request("model", &[], Vec::new());
+        assert_eq!(turn.request_chat(&provider, &request), Ok(expected));
+        assert_eq!(turn.outcome, TurnOutcome::Running);
+    }
+
+    #[test]
+    fn request_chat_emits_each_typed_provider_error_and_finishes_turn() {
+        let errors = [
+            (
+                ProviderError::Auth {
+                    provider: "test".into(),
+                },
+                TurnOutcome::Failed,
+            ),
+            (
+                ProviderError::RateLimit {
+                    provider: "test".into(),
+                    retry_after: Some(std::time::Duration::from_secs(2)),
+                },
+                TurnOutcome::Failed,
+            ),
+            (
+                ProviderError::Payment {
+                    provider: "test".into(),
+                },
+                TurnOutcome::Failed,
+            ),
+            (
+                ProviderError::Context {
+                    provider: "test".into(),
+                    message: "context length exceeded".into(),
+                },
+                TurnOutcome::Failed,
+            ),
+            (
+                ProviderError::Model {
+                    provider: "test".into(),
+                    model: "missing".into(),
+                },
+                TurnOutcome::Failed,
+            ),
+            (
+                ProviderError::Transport {
+                    provider: "test".into(),
+                    message: "connection failed".into(),
+                },
+                TurnOutcome::ProviderTransportFailed,
+            ),
+        ];
+
+        for (error, outcome) in errors {
+            let provider = scripted_provider(Err(error.clone()));
+            let mut turn = TurnState::new("hello", test_budget());
+            let request = turn.build_chat_request("model", &[], Vec::new());
+            assert_eq!(
+                turn.request_chat(&provider, &request),
+                Err(AgentEvent::Error {
+                    turn_id: turn.id.clone(),
+                    message: error.to_string(),
+                })
+            );
+            assert_eq!(turn.outcome, outcome);
         }
     }
 
