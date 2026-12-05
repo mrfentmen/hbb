@@ -7,6 +7,13 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — 2026-12-05 OpenCode-1 fifth block (351–400)
+
+- Added 50 tasks to OpenCode-1 (O1Z terminal capabilities, O1AA read-ahead
+  cache, O1AB write journal, O1AC search filters, O1AD rollup) at the lane's
+  request; all target local-tool paths already on `main`. Active backlog:
+  1770 tasks.
+
 ### Changed — 2026-12-05 Codex cut, Vibe-2 stands up
 
 - Cut the Codex lane: 300 tasks archived as INACTIVE in `agents/codex.md`

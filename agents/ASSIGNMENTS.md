@@ -1,8 +1,8 @@
 # Agent assignments — Option B
 
 Status: authoritative for path ownership. Granular work orders live in
-[`TASK-INDEX.md`](TASK-INDEX.md): 1720 active tasks — Buffy 70, Hermes 300,
-Vibe-2 300, and 350 each for OpenCode-1, OpenCode-2, and Vibe-1. The expanded
+[`TASK-INDEX.md`](TASK-INDEX.md): 1770 active tasks — Buffy 70, Hermes 300,
+Vibe-2 300, OpenCode-1 400, and 350 each for OpenCode-2 and Vibe-1. The expanded
 lanes are independent: no task waits on another active lane's unmerged branch.
 Lyra, Rowan, Lapis, and Codex are cut; their 420 tasks are archived and excluded
 from the active 100% target.
@@ -134,7 +134,7 @@ interrupt test passes; approval-denied turn stops safely.
 ### OpenCode-1 — local tools
 
 Branch: `agent/opencode-1/o10-terminal`
-Tasks: `opencode-1.md` 1–350 (O10–O19, O1A–O1Y).
+Tasks: `opencode-1.md` 1–400 (O10–O19, O1A–O1AD).
 
 - Terminal argv, cwd, environment allowlist, timeout, output cap.
 - Read/write/edit, search, todo.

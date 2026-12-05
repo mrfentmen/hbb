@@ -1,4 +1,4 @@
-# OpenCode-1 — 350 tasks
+# OpenCode-1 — 400 tasks
 
 Owner: OpenCode-1. Branch prefix: `agent/opencode-1/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -476,5 +476,70 @@ shell string, no path escape, no unbounded output, and every denial is tested.
 - [ ] 346. Verify no local-tool file imports registry or MCP code.
 - [ ] 347. Verify no local-tool test uses a live service.
 - [ ] 348. Add a changelog entry for the O1U–O1X edges.
-- [ ] 349. Add a static review matrix for all 350 tasks.
+- [ ] 349. Add a static review matrix for all 400 tasks.
 - [ ] 350. Add a package acceptance matrix for local tools.
+
+## O1Z — Terminal capability edges (351–360)
+
+- [ ] 351. Test detection of missing shell features with a typed error.
+- [ ] 352. Test fallback when a preferred shell is absent.
+- [ ] 353. Test large environment blocks with a cap.
+- [ ] 354. Test working-directory restore after session end.
+- [ ] 355. Snapshot the capability matrix with fixtures.
+- [ ] 356. Verify no capability file imports registry or MCP code.
+- [ ] 357. Verify no capability test uses a live service.
+- [ ] 358. Add a no-mock audit for capability code.
+- [ ] 359. Add a secret scan for capability fixtures.
+- [ ] 360. Document capability limits and residual risks.
+
+## O1AA — Read-ahead cache edges (361–370)
+
+- [ ] 361. Test cache hit with a fresh read.
+- [ ] 362. Test cache invalidation on file write.
+- [ ] 363. Test cache cap with eviction accounting.
+- [ ] 364. Test cache bypass flag per call.
+- [ ] 365. Snapshot the cache policy with fixtures.
+- [ ] 366. Verify no cache file imports registry or MCP code.
+- [ ] 367. Verify no cache test uses a live service.
+- [ ] 368. Add a no-mock audit for cache code.
+- [ ] 369. Add a secret scan for cache fixtures.
+- [ ] 370. Document cache limits and residual risks.
+
+## O1AB — Write journal edges (371–380)
+
+- [ ] 371. Test journal replay after a crash with fixtures.
+- [ ] 372. Test journal truncation with a cap.
+- [ ] 373. Test journal checksum mismatch with a typed error.
+- [ ] 374. Snapshot the journal format with fixtures.
+- [ ] 375. Verify no journal file imports registry or MCP code.
+- [ ] 376. Verify no journal test uses a live service.
+- [ ] 377. Add a no-mock audit for journal code.
+- [ ] 378. Add a secret scan for journal fixtures.
+- [ ] 379. Test journal redaction of secret content.
+- [ ] 380. Document journal limits and residual risks.
+
+## O1AC — Search filter edges (381–390)
+
+- [ ] 381. Test include/exclude glob filters.
+- [ ] 382. Test filter interaction with symlink guards.
+- [ ] 383. Test empty-result reporting with counts.
+- [ ] 384. Snapshot the filter rules with fixtures.
+- [ ] 385. Verify no filter file imports registry or MCP code.
+- [ ] 386. Verify no filter test touches the network.
+- [ ] 387. Add a no-mock audit for filter code.
+- [ ] 388. Add a secret scan for filter fixtures.
+- [ ] 389. Test filter cap with a typed error.
+- [ ] 390. Document filter limits and residual risks.
+
+## O1AD — Fourth rollup (391–400)
+
+- [ ] 391. Add an O1Z–O1AC evidence rollup.
+- [ ] 392. Reconcile the O1A–O1Y rollups with O1Z–O1AC.
+- [ ] 393. List every deferred executable check with its owner.
+- [ ] 394. Add a no-mock audit for all local-tool code.
+- [ ] 395. Add a secret scan for all local-tool fixtures.
+- [ ] 396. Verify no local-tool file imports registry or MCP code.
+- [ ] 397. Verify no local-tool test uses a live service.
+- [ ] 398. Add a changelog entry for the O1Z–O1AC edges.
+- [ ] 399. Add a static review matrix for all 400 tasks.
+- [ ] 400. Add a package acceptance matrix for local tools.
