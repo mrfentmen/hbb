@@ -106,6 +106,15 @@ pub struct TurnTransitionError {
     pub to: TurnPhase,
 }
 
+/// Redacted view of a turn for diagnostics.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TurnSnapshot {
+    pub id: TurnId,
+    pub outcome: TurnOutcome,
+    pub phase: TurnPhase,
+    pub message_count: usize,
+}
+
 impl TurnState {
     /// Start a turn with a fresh ID and no assembled messages.
     pub fn new(prompt: impl Into<String>, budget: TurnBudget) -> Self {
@@ -141,6 +150,16 @@ impl TurnState {
         }
         self.phase = next;
         Ok(())
+    }
+
+    /// Return diagnostic metadata without prompt or message content.
+    pub fn snapshot(&self) -> TurnSnapshot {
+        TurnSnapshot {
+            id: self.id.clone(),
+            outcome: self.outcome,
+            phase: self.phase,
+            message_count: self.messages.len(),
+        }
     }
 
     /// Build provider messages from the real prompt contract and this turn's input.
@@ -267,6 +286,33 @@ mod tests {
         assert_eq!(turn.messages[0].content, "You are hbb.\n\nBe concise.");
         assert_eq!(turn.messages[1].role, Role::User);
         assert_eq!(turn.messages[1].content, "What is 2 + 2?");
+    }
+
+    #[test]
+    fn snapshot_contains_metadata_without_prompt_or_message_content() {
+        let mut turn = TurnState::new(
+            "private prompt",
+            TurnBudget {
+                max_turns: 2,
+                max_tool_calls: 3,
+                max_tokens: Some(16),
+                timeout_ms: Some(1000),
+            },
+        );
+        turn.messages.push(ChatMessage {
+            role: Role::User,
+            content: "private message".into(),
+            ..ChatMessage::default()
+        });
+
+        let snapshot = turn.snapshot();
+        let diagnostic = format!("{snapshot:?}");
+        assert_eq!(snapshot.id, turn.id);
+        assert_eq!(snapshot.outcome, TurnOutcome::Running);
+        assert_eq!(snapshot.phase, TurnPhase::Queued);
+        assert_eq!(snapshot.message_count, 1);
+        assert!(!diagnostic.contains("private prompt"));
+        assert!(!diagnostic.contains("private message"));
     }
 
     #[test]
