@@ -1,6 +1,10 @@
-//! Provider profiles and registry surfaces from `providers/`.
+//! Provider profiles and registry surfaces from `providers/`, plus
+//! the runtime provider contract the agent loop calls.
 
 pub mod base;
+/// Runtime provider contract: `Provider`, `ChatRequest`, `ChatEvent`,
+/// typed errors, and the `stream_chat` entry point.
+pub mod contract;
 /// Pure and injected Z.AI endpoint discovery helpers.
 pub mod zai;
 
@@ -14,7 +18,12 @@ pub(crate) mod profiles;
 pub mod registry;
 
 pub use base::{FixedTemperature, ModelsFetchMode, ProviderProfile, OMIT_TEMPERATURE};
+pub use contract::{
+    stream_chat, ChatEvent, ChatMessage, ChatRequest, ChatResponse, FinishReason, Provider,
+    ProviderError, Role, ToolCall, ToolSpec, Usage,
+};
 pub use registry::{
-    discover_with_loader, get_provider_profile, list_providers, plugin_module_name,
-    register_provider, user_plugins_dir, ProviderSource,
+    create_provider, discover_with_loader, get_provider_profile, list_providers,
+    normalize_provider_name, plugin_module_name, register_provider, register_provider_factory,
+    user_plugins_dir, ProviderFactory, ProviderSource,
 };
