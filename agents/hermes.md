@@ -1,4 +1,4 @@
-# Hermes — 250 tasks
+# Hermes — 300 tasks
 
 Owner: Hermes. Branch prefix: `agent/hermes/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -347,5 +347,70 @@ surface has a real-client or real-job test.
 - [ ] 246. Add a no-mock audit for verification-owned paths.
 - [ ] 247. Add a secret scan for all verification fixtures.
 - [ ] 248. Add a changelog entry for the verification work.
-- [ ] 249. Add a static review matrix for all 250 tasks.
+- [ ] 249. Add a static review matrix for all 300 tasks.
 - [ ] 250. Add a package acceptance matrix for verification.
+
+## H25 — Second gateway probe wave (251–260)
+
+- [ ] 251. Probe error-code paths with recorded fixtures.
+- [ ] 252. Probe reconnect ordering with fixtures.
+- [ ] 253. Probe capability re-advertisement on reconnect.
+- [ ] 254. Record per-method latency with machine and date.
+- [ ] 255. Snapshot the extended probe coverage table.
+- [ ] 256. Mark every still-unprobed method blocked, not passed.
+- [ ] 257. Add a no-mock audit for probe code.
+- [ ] 258. Add a secret scan for all probe fixtures.
+- [ ] 259. Record probe pin and upstream paths cited.
+- [ ] 260. Publish the second gateway probe rollup.
+
+## H26 — Second cron probe wave (261–270)
+
+- [ ] 261. Probe retry-ladder exhaustion with fixtures.
+- [ ] 262. Probe run-history pagination with fixtures.
+- [ ] 263. Probe overlapping-job policies with fixtures.
+- [ ] 264. Record cron probe latency with machine and date.
+- [ ] 265. Snapshot the extended cron coverage table.
+- [ ] 266. Mark every still-unprobed cron path blocked, not passed.
+- [ ] 267. Add a no-mock audit for cron probe code.
+- [ ] 268. Add a secret scan for all cron probe fixtures.
+- [ ] 269. Record probe pin and upstream paths cited.
+- [ ] 270. Publish the second cron probe rollup.
+
+## H27 — Second ACP probe wave (271–280)
+
+- [ ] 271. Probe cancel and session-close paths with fixtures.
+- [ ] 272. Probe tool-call notification shapes.
+- [ ] 273. Probe permission-denial defaults matrix.
+- [ ] 274. Record ACP probe latency with machine and date.
+- [ ] 275. Snapshot the extended ACP coverage table.
+- [ ] 276. Mark every still-unprobed ACP method blocked, not passed.
+- [ ] 277. Add a no-mock audit for ACP probe code.
+- [ ] 278. Add a secret scan for all ACP probe fixtures.
+- [ ] 279. Record probe pin and upstream paths cited.
+- [ ] 280. Publish the second ACP probe rollup.
+
+## H28 — Ledger automation (281–290)
+
+- [ ] 281. Automate ledger regeneration with one committed command.
+- [ ] 282. Audit ledger rows against the current tree.
+- [ ] 283. Record ledger run machine, date, and pin.
+- [ ] 284. Document the ledger refresh cadence.
+- [ ] 285. Snapshot ledger outputs with fixtures.
+- [ ] 286. Mark stale rows blocked until re-verified.
+- [ ] 287. Add a no-mock audit for ledger tooling.
+- [ ] 288. Add a secret scan for ledger fixtures.
+- [ ] 289. Publish the ledger automation rollup.
+- [ ] 290. Add a changelog entry for the ledger work.
+
+## H29 — Third verification rollup (291–300)
+
+- [ ] 291. Add an H25–H28 evidence rollup.
+- [ ] 292. Reconcile the H0–H24 rollups with H25–H28.
+- [ ] 293. List every deferred executable check with its owner.
+- [ ] 294. Verify the oracle reproduces from a clean clone.
+- [ ] 295. Add a fixture-inventory audit for the new surfaces.
+- [ ] 296. Add a no-mock audit for verification-owned paths.
+- [ ] 297. Add a secret scan for all verification fixtures.
+- [ ] 298. Add a changelog entry for the verification work.
+- [ ] 299. Add a static review matrix for all 300 tasks.
+- [ ] 300. Add a package acceptance matrix for verification.

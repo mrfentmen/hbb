@@ -136,6 +136,18 @@ Merged, in order:
 | #126 | OpenCode-1 | O1S search scale edges | `6680940` |
 | #130 | Codex | C5 fail-closed approval contract | `ea6290c` |
 
+## Lane cut and standup — 2026-12-05 (roster branch, unmerged)
+
+- Codex lane CUT: 300 tasks archived in `agents/codex.md` (INACTIVE).
+  Loop/turn/event/approval/dispatch ownership transfers to Vibe-2.
+  Codex's conflicted PRs (#69, #71, #73, #75, #102, #103) stay open for
+  the maintainer to close or hand to Vibe-2; lanes must not touch them.
+- Vibe-2 lane stands up: `agents/vibe-2.md`, 300 tasks (W0–W29). W0–W5
+  re-cut the six conflicted Codex PRs against current `main`.
+- Hermes topped to 300 (H25–H29); OpenCode-1/2 and Vibe-1 already at 350.
+  Active backlog: 1720 tasks. Archived: 420 (Lyra 30, Rowan 30, Lapis 60,
+  Codex 300).
+
 Blocked, not merged:
 
 | PR | Lane | Reason |

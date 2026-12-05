@@ -1,11 +1,11 @@
 # Agent assignments — Option B
 
 Status: authoritative for path ownership. Granular work orders live in
-[`TASK-INDEX.md`](TASK-INDEX.md): 1670 active tasks — Buffy 70, Codex 300,
-Hermes 250, and 350 each for OpenCode-1, OpenCode-2, and Vibe. The expanded
+[`TASK-INDEX.md`](TASK-INDEX.md): 1720 active tasks — Buffy 70, Hermes 300,
+Vibe-2 300, and 350 each for OpenCode-1, OpenCode-2, and Vibe-1. The expanded
 lanes are independent: no task waits on another active lane's unmerged branch.
-Lyra, Rowan, and Lapis are cut; their 120 tasks are archived and excluded from
-the active 100% target.
+Lyra, Rowan, Lapis, and Codex are cut; their 420 tasks are archived and excluded
+from the active 100% target.
 
 **Execution disabled:** read/edit files and use git only on your own branch.
 Do not run `cargo`, tests, scripts, binaries, package managers, or project
@@ -19,7 +19,7 @@ Read [`RULES.md`](../RULES.md), [`SPEC.md`](../SPEC.md),
 ## Ownership map
 
 One active path, one active owner. Do not edit another lane's files. Lyra,
-Rowan, and Lapis paths are INACTIVE and frozen. If an interface must change
+Rowan, Lapis, and Codex paths are INACTIVE and frozen. If an interface must change
 there, propose it in a PR comment; Buffy reassigns or merges the contract
 change first. No active lane may stub an inactive path.
 
@@ -37,7 +37,7 @@ change first. No active lane may stub an inactive path.
 | `crates/hermes-config/**` | INACTIVE | `HERMES_HOME`, profiles, config, `.env`, auth presence |
 | `crates/hermes-providers/**` | INACTIVE | Provider registry, transport, model catalog, streaming |
 | `crates/hermes-agent/src/prompt*`, `context*`, `compression*` | INACTIVE | Prompt slots, context assembly, safe truncation/compression |
-| `crates/hermes-agent/src/loop*`, `turn*`, `event*`, `approval*`, `dispatch*` | Codex | Agent loop, turn lifecycle, event bus, approval handoff |
+| `crates/hermes-agent/src/loop*`, `turn*`, `event*`, `approval*`, `dispatch*` | Vibe-2 | Agent loop, turn lifecycle, event bus, approval handoff |
 | `crates/hermes-tools/src/terminal.rs`, `read.rs`, `write.rs`, `edit.rs`, `search.rs`, `todo.rs`, `guard.rs`; local tool tests | OpenCode-1 | Local tool implementations and guards |
 | `crates/hermes-tools/src/lib.rs`, `registry.rs`, `schema.rs`, `mcp.rs`, `web.rs`, `browser.rs`, `skill.rs`; `crates/hermes-toolsets/**`; registry/MCP tests | OpenCode-2 | Registry, schemas, toolsets, MCP, later tools |
 | `crates/hermes-batch/**` | Vibe | Batch/trajectory helpers |
@@ -104,10 +104,18 @@ Former branches: `agent/lapis/la0-provider-contract` and
 prompt/context paths are frozen; do not claim or edit them unless Buffy
 reactivates the lane.
 
-### Codex — agent loop
+### Codex — CUT
 
-Branch: `agent/codex/c1-loop`
-Tasks: `codex.md` 1–300 (C0–C29).
+Former branch prefix: `agent/codex/`. Former tasks: `codex.md` 1–300.
+No active owner. Loop/turn/event/approval/dispatch paths are frozen; Vibe-2
+continues the work (`vibe-2.md` 1–300, W0–W29). Do not claim or edit unless
+Buffy reactivates the lane. Open Codex PRs (#69, #71, #73, #75, #102, #103)
+stay open for the maintainer to close or hand to Vibe-2 for re-cut.
+
+### Vibe-2 — agent loop
+
+Branch: `agent/vibe-2/`
+Tasks: `vibe-2.md` 1–300 (W0–W29).
 
 - Turn lifecycle: accept prompt, build context, call provider, stream, tool
   calls, finalize, persist.
@@ -118,6 +126,7 @@ Tasks: `codex.md` 1–300 (C0–C29).
 - Approval handoff: deny by default; no auto-allow.
 - Budget/turn limits; no infinite loop.
 - Tests with a local provider double and a temp tool sandbox.
+- W0–W5 re-cut the six conflicted Codex PRs against current `main`.
 
 Acceptance: one prompt with one tool call completes end to end without Python;
 interrupt test passes; approval-denied turn stops safely.
@@ -149,7 +158,7 @@ Acceptance: registry, toolset, and MCP tests pass; no fake server or hidden tool
 ### Hermes — oracle and verification
 
 Branch: `agent/hermes/h1-oracle`
-Tasks: `hermes.md` 1–250 (H0–H24).
+Tasks: `hermes.md` 1–300 (H0–H29).
 
 - Extract upstream tests and fixtures for the week-one modules.
 - Run the Python oracle and record exact commands and versions.
@@ -162,7 +171,7 @@ Tasks: `hermes.md` 1–250 (H0–H24).
 Acceptance: every week-one behavior has an oracle or a documented reason it
 cannot be oracle-tested.
 
-### Vibe — batch and platforms
+### Vibe-1 — batch and platforms
 
 Branch: `agent/vibe/v1-batch`
 Tasks: `vibe.md` 1–350 (V0–V9, V10–V34).

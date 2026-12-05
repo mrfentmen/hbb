@@ -7,6 +7,16 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — 2026-12-05 Codex cut, Vibe-2 stands up
+
+- Cut the Codex lane: 300 tasks archived as INACTIVE in `agents/codex.md`
+  (history preserved). Loop/turn/event/approval/dispatch ownership moves to
+  the new Vibe-2 lane (`agents/vibe-2.md`, 300 tasks W0–W29); W0–W5 re-cut
+  the six conflicted Codex PRs against current `main`.
+- Topped Hermes to 300 tasks (H25–H29 second probe waves, fixture
+  lifecycle, ledger automation). OpenCode-1/2 and Vibe-1 already carry 350
+  each and were left untouched. Active backlog: 1720 tasks; archived: 420.
+
 ### Added — 2026-12-05 fourth task expansion, all active lanes
 
 - Added 50 independent tasks to Codex (251–300, C25–C29), Hermes (201–250,

@@ -1,6 +1,8 @@
-# Codex — 300 tasks
+# Codex — 300 tasks — INACTIVE
 
-Owner: Codex. Branch prefix: `agent/codex/`.
+**Status: CUT from the active roster.** This file is preserved for history only. Do not start, claim, branch, or complete these tasks. The owned paths below are frozen until Buffy explicitly reassigns them. Loop/turn/event/approval/dispatch work continues under Vibe-2 (`agents/vibe-2.md`). Codex's six conflicted open PRs (#69, #71, #73, #75, #102, #103) stay open for the maintainer to close or hand to Vibe-2 for re-cut.
+
+Former owner: Codex. Former branch prefix: `agent/codex/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
 and [`research/option-b/week-one.md`](../research/option-b/week-one.md) first.
 

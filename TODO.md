@@ -1,12 +1,13 @@
 # Backlog — Option B
 
 Status: `[x]` done, `[ ]` open. Ordered by active dependency.
-Owner tags (active): `[buffy/B]`, `[codex/C]`, `[opencode-1/O1]`,
-`[opencode-2/O2]`, `[hermes/H]`, `[vibe/V]`. Every active open task has exactly
-one active owner. Inactive tags `[lyra/L]`, `[rowan/R]`, and `[lapis/LA]` are
-preserved for history only. Active milestone target: 39 tasks. Sections B–E
-and H plus J79 are CUT; those 41 milestone lines are excluded from the active
-100% target. Granular active 1670-task work orders:
+Owner tags (active): `[buffy/B]`, `[opencode-1/O1]`,
+`[opencode-2/O2]`, `[hermes/H]`, `[vibe-1/V]`, `[vibe-2/W]`. Every active open
+task has exactly one active owner. Inactive tags `[lyra/L]`, `[rowan/R]`,
+`[lapis/LA]`, and `[codex/C]` are preserved for history only. Active milestone
+target: 39 tasks. Sections B–E and H plus J79 are CUT; those 41 milestone
+lines are excluded from the active 100% target. Granular active 1720-task work
+orders:
 [`agents/TASK-INDEX.md`](agents/TASK-INDEX.md). Ownership map:
 [`agents/ASSIGNMENTS.md`](agents/ASSIGNMENTS.md).
 **Execution disabled:** every agent reads `RULES.md` in full at the start of
