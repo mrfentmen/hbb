@@ -221,11 +221,16 @@ impl TurnState {
         emit: &mut dyn FnMut(AgentEvent),
     ) -> Result<(), AgentEvent> {
         let turn_id = self.id.clone();
+        let mut text = String::new();
+        let mut finished = false;
         hermes_providers::stream_chat(provider, request, &mut |event| match event {
-            ChatEvent::TextDelta(text) => emit(AgentEvent::MessageDelta {
-                turn_id: turn_id.clone(),
-                text,
-            }),
+            ChatEvent::TextDelta(delta) => {
+                text.push_str(&delta);
+                emit(AgentEvent::MessageDelta {
+                    turn_id: turn_id.clone(),
+                    text: delta,
+                });
+            }
             ChatEvent::ReasoningDelta(text) => emit(AgentEvent::ReasoningDelta {
                 turn_id: turn_id.clone(),
                 text,
@@ -235,9 +240,14 @@ impl TurnState {
                 input_tokens: Some(usage.prompt_tokens),
                 output_tokens: Some(usage.completion_tokens),
             }),
+            ChatEvent::Finish(_) => finished = true,
             _ => {}
         })
-        .map_err(|error| self.provider_error_event(error))
+        .map_err(|error| self.provider_error_event(error))?;
+        if finished {
+            emit(AgentEvent::MessageComplete { turn_id, text });
+        }
+        Ok(())
     }
 
     fn provider_error_event(&mut self, error: ProviderError) -> AgentEvent {
@@ -436,6 +446,7 @@ mod tests {
             stream_events: vec![
                 ChatEvent::TextDelta("hello".into()),
                 ChatEvent::TextDelta(" world".into()),
+                ChatEvent::Finish(hermes_providers::FinishReason::Stop),
             ],
             ..scripted_provider(Err(ProviderError::Auth {
                 provider: "unused".into(),
@@ -459,6 +470,10 @@ mod tests {
                 AgentEvent::MessageDelta {
                     turn_id: turn.id.clone(),
                     text: " world".into(),
+                },
+                AgentEvent::MessageComplete {
+                    turn_id: turn.id.clone(),
+                    text: "hello world".into(),
                 },
             ]
         );
