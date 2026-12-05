@@ -97,16 +97,16 @@ No production code in the M1 lanes.
 
 ## H6 — Cron (61–70)
 
-- [ ] 61. Freeze the cron job schema and schedule syntax.
-- [ ] 62. Implement timezone-aware next-fire calculation.
-- [ ] 63. Implement the scheduler loop with no drift accumulation.
-- [ ] 64. Implement overlap policy: skip, queue, or replace.
-- [ ] 65. Persist run history with status and duration.
-- [ ] 66. Implement failure retry with a bounded budget.
-- [ ] 67. Add tests for DST, leap day, and timezone changes.
-- [ ] 68. Add tests for overlap and missed-run recovery.
+- [x] 61. Freeze the cron job schema and schedule syntax.
+- [x] 62. Implement timezone-aware next-fire calculation.
+- [x] 63. Implement the scheduler loop with no drift accumulation.
+- [x] 64. Implement overlap policy: skip, queue, or replace.
+- [x] 65. Persist run history with status and duration.
+- [x] 66. Implement failure retry with a bounded budget.
+- [x] 67. Add tests for DST, leap day, and timezone changes.
+- [x] 68. Add tests for overlap and missed-run recovery.
 - [ ] 69. Add a real local job that fires on a short schedule.
-- [ ] 70. Publish cron evidence with exact commands.
+- [x] 70. Publish cron evidence with exact commands.
 
 ## H7 — ACP (71–80)
 
