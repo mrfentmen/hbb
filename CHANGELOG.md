@@ -30,8 +30,10 @@ Versions follow [Semantic Versioning](https://semver.org/).
   and #79; OpenCode-1 #76, #78, #80, and #83; Hermes #81, #82, #84, #86,
   and #88; Vibe #87. Every merged PR had green repo-gate, macOS, and
   Ubuntu checks.
-- Codex #90 and OpenCode-2 #91 were still in CI (macOS pending) at check
-  time; they merge once green.
+- Merged Codex #90 (event wire docs) and OpenCode-2 #91 (dispatch
+  validation) once their CI went green: 18 lane PRs merged total.
+- OpenCode-2 #92 and #93 were still in CI at check time; they merge once
+green.
 - Left Codex #69, #71, #73, and #75 open: all touch
   `hermes-agent/src/event.rs` and conflict with merged #64/#72, so the owner
   must rebase. Left Rowan #66 and Lapis #74 open but unmerged: those lanes
