@@ -157,4 +157,16 @@ mod tests {
         )
         .is_err());
     }
+
+    #[test]
+    fn schema_serialization_is_byte_stable() {
+        // O22-21: the bytes validation reads must be stable across runs —
+        // serde_json maps are key-sorted, so two serializations of the same
+        // schema are byte-identical (no HashMap order leaks into validation).
+        let first = serde_json::to_vec(&schema()).expect("serialize");
+        let second = serde_json::to_vec(&schema()).expect("serialize");
+        assert_eq!(first, second);
+        let back: Value = serde_json::from_slice(&first).expect("parse");
+        assert_eq!(serde_json::to_vec(&back).expect("reserialize"), first);
+    }
 }
