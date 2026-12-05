@@ -79,6 +79,17 @@ pub mod registry;
 pub mod schema_sanitizer;
 pub mod session_search;
 
+// M1 local tools: files merged by OpenCode-1 PRs #12-#18/#106 but never
+// declared here (merge-log: module decls route through OpenCode-2). Wired
+// without re-exports; consumers register handlers via the registry.
+pub mod edit;
+pub mod guard;
+pub mod read;
+pub mod search;
+pub mod terminal;
+pub mod todo;
+pub mod write;
+
 pub use ansi_strip::{sanitize_display_text, strip_ansi, strip_unicode_tags};
 pub use binary_extensions::{is_binary_extension, BINARY_EXTENSIONS};
 pub use budget_config::{budget_for_context_window, BudgetConfig, BudgetThreshold};
