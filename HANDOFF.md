@@ -1,7 +1,7 @@
 # Handoff — M0 closed, clippy green
 
-Date: 2026-12-05. `main` at `f19485c`; branch `agent/buffy/b4-m0-m1`.
-M0 is closed. One Buffy task remains: B1-12 contract compile tests.
+Date: 2026-12-05. `main` at `fdded0d`; M0 closeout merged in PR #25.
+One Buffy task remains: B1-12 contract compile tests.
 
 ## State
 
