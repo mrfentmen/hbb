@@ -68,12 +68,12 @@ Acceptance: no retry storm; auth errors fail immediately; no secret leaks.
 
 Branch: `agent/lapis/la4-provider-catalog`
 
-- [ ] 25. Read the provider model catalog; no stale hard-coded list.
-- [ ] 26. Add a documented fallback when the catalog is unavailable.
-- [ ] 27. Build a local HTTP test server for wire tests.
-- [ ] 28. Save redacted request/response fixtures.
+- [x] 25. Read the provider model catalog; no stale hard-coded list.
+- [x] 26. Add a documented fallback when the catalog is unavailable.
+- [x] 27. Build a local HTTP test server for wire tests.
+- [x] 28. Save redacted request/response fixtures.
 - [ ] 29. Run one live provider turn and record the exact command.
-- [ ] 30. Publish provider evidence and known gaps.
+- [x] 30. Publish provider evidence and known gaps.
 
 Acceptance: local wire tests pass; live evidence is separate from mock evidence.
 
