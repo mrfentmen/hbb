@@ -42,12 +42,12 @@ Acceptance: a real request reaches the configured provider; no key in logs.
 
 Branch: `agent/lapis/la2-provider-stream`
 
-- [ ] 13. Parse SSE frames and ignore comments/heartbeats.
-- [ ] 14. Emit text deltas in order.
-- [ ] 15. Emit reasoning deltas when the provider supports them.
-- [ ] 16. Parse tool-call deltas and assemble complete calls.
-- [ ] 17. Parse finish reason and usage.
-- [ ] 18. Cancel the HTTP stream on interrupt.
+- [x] 13. Parse SSE frames and ignore comments/heartbeats.
+- [x] 14. Emit text deltas in order.
+- [x] 15. Emit reasoning deltas when the provider supports them.
+- [x] 16. Parse tool-call deltas and assemble complete calls.
+- [x] 17. Parse finish reason and usage.
+- [x] 18. Cancel the HTTP stream on interrupt.
 
 Acceptance: a streamed reply reconstructs exactly; cancel closes the connection.
 
