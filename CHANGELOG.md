@@ -36,7 +36,9 @@ Versions follow [Semantic Versioning](https://semver.org/).
   PRs merged total.
 - OpenCode-1 #94 (O1K terminal edges) landed after its macOS check was fixed:
   23 lane PRs merged total.
-  #96, #97, #99, #100, and #101 were still in CI at check time.
+- Merged Codex #96 and #101, OpenCode-2 #97, Hermes #99, and OpenCode-1
+  #100: 28 lane PRs merged total. Codex #102 and #103 conflict with merged
+  #101 and need owner rebases; Hermes #104 still awaits CI.
 - Left Codex #69, #71, #73, and #75 open: all touch
   `hermes-agent/src/event.rs` and conflict with merged #64/#72, so the owner
   must rebase. Left Rowan #66 and Lapis #74 open but unmerged: those lanes
