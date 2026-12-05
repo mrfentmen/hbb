@@ -95,15 +95,15 @@ Use `agents/ASSIGNMENTS.md` for ownership. This is the week-one cut.
 | Base and parity | Buffy | Import base, retarget to `a6d60ed`, regenerate ledger, CI, interface freeze | `agent/buffy/b0-base-retarget` |
 | Foundation, config, state | Lyra | `hermes-constants`, `hermes-time`, `hermes-utils`, `hermes-logging`, `hermes-state`, `hermes-config` | `agent/lyra/l1-config-state` |
 | CLI | Rowan | `hbb` binary, command tree, output, `-z`, chat loop, PTY tests | `agent/rowan/r1-cli-slice` |
-| Providers | Muse-A | Provider registry, transport, model catalog, streaming, credential resolution | `agent/muse-a/m1-provider` |
-| Prompt and context | Muse-B | Prompt slots, `SOUL.md`/`MEMORY.md`/`USER.md`/`AGENTS.md`, context assembly, safe truncation | `agent/muse-b/m2-prompt` |
+| Providers | Lyra | Provider registry, transport, model catalog, streaming, credential resolution | `agent/lyra/l5-provider-contract` |
+| Prompt and context | Rowan | Prompt slots, `SOUL.md`/`MEMORY.md`/`USER.md`/`AGENTS.md`, context assembly, safe truncation | `agent/rowan/r5-prompt-slots` |
 | Agent loop | Codex | Turn lifecycle, tool dispatch, events, interrupt, approval handoff | `agent/codex/c1-loop` |
 | Local tools | OpenCode-1 | Terminal, read, write, edit, search, todo, sandbox guards | `agent/opencode-1/o10-terminal` |
 | Registry and toolsets | OpenCode-2 | Tool trait, schemas, toolsets, MCP, later tools | `agent/opencode-2/o20-registry` |
 | Oracle and verification | Hermes | Upstream test extraction, redacted fixtures, live-vs-Rust comparison, no production code | `agent/hermes/h1-oracle` |
 | Batch and platforms | Vibe | Idle for week one unless batch helpers are needed; starts at M2 with messaging | `agent/vibe/v1-batch` |
 
-Two Muse agents are separate lanes. Do not give them the same crate.
+Providers are merged into Lyra; prompt/context is merged into Rowan.
 Two OpenCode agents split local tools from registry/toolsets/MCP.
 
 ## Day plan

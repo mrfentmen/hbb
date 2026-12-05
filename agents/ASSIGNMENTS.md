@@ -24,8 +24,8 @@ change, propose it in a PR comment; Buffy merges the contract change first.
 | `crates/hermes-logging/**` | Lyra | Logging, rotation, redaction |
 | `crates/hermes-state/**` | Lyra | SQLite schema, sessions, messages, FTS, portability |
 | `crates/hermes-config/**` | Lyra | `HERMES_HOME`, profiles, config, `.env`, auth presence |
-| `crates/hermes-providers/**` | Muse-A | Provider registry, transport, model catalog, streaming |
-| `crates/hermes-agent/src/prompt*`, `context*`, `compression*` | Muse-B | Prompt slots, context assembly, safe truncation/compression |
+| `crates/hermes-providers/**` | Lyra | Provider registry, transport, model catalog, streaming |
+| `crates/hermes-agent/src/prompt*`, `context*`, `compression*` | Rowan | Prompt slots, context assembly, safe truncation/compression |
 | `crates/hermes-agent/src/loop*`, `turn*`, `event*`, `approval*`, `dispatch*` | Codex | Agent loop, turn lifecycle, event bus, approval handoff |
 | `crates/hermes-tools/src/terminal.rs`, `read.rs`, `write.rs`, `edit.rs`, `search.rs`, `todo.rs`, `guard.rs`; local tool tests | OpenCode-1 | Local tool implementations and guards |
 | `crates/hermes-tools/src/lib.rs`, `registry.rs`, `schema.rs`, `mcp.rs`, `web.rs`, `browser.rs`, `skill.rs`; `crates/hermes-toolsets/**`; registry/MCP tests | OpenCode-2 | Registry, schemas, toolsets, MCP, later tools |
@@ -76,7 +76,7 @@ Acceptance: base builds; ledger regenerates; contracts merged; CI green.
 ### Lyra — foundation, config, state
 
 Branch: `agent/lyra/l1-config-state`
-Tasks: `lyra.md` 1–30 (L0–L4).
+Tasks: `lyra.md` 1–60 (L0–L9; providers merged).
 
 - Keep `hermes-constants`, `hermes-time`, `hermes-utils`, `hermes-logging`,
   and `hermes-state` green after retarget.
@@ -86,6 +86,7 @@ Tasks: `lyra.md` 1–30 (L0–L4).
 - Open `state.db` read-only for week one; writes go to a disposable DB.
 - Implement `sessions list`, `sessions get`, and session creation behind a
   compatibility gate.
+- Own provider registry, transport, streaming, and model catalog (tasks 31–60).
 - Never log secrets or full config values.
 
 Acceptance: `cargo test -p hermes-config -p hermes-state`; a real read-only
@@ -94,7 +95,7 @@ session list against a copy of the local DB.
 ### Rowan — CLI
 
 Branch: `agent/rowan/r1-cli-slice`
-Tasks: `rowan.md` 1–30 (R0–R4).
+Tasks: `rowan.md` 1–60 (R0–R9; prompt/context merged).
 
 - Add a real `hbb` binary; `hermes` compatibility is a later alias.
 - Command tree: `--version`, `doctor`, `config path|show`, `sessions list`,
@@ -102,47 +103,11 @@ Tasks: `rowan.md` 1–30 (R0–R4).
 - Output: assistant text on stdout, prompt/status/tool/errors on stderr.
 - `-z` final text only; no banner, spinner, or tool noise.
 - Line chat loop, history, paste, interrupt, exit codes.
-- PTY tests for no alternate screen, clean stdout, approval prompt.
+- Own prompt assembly, context, and truncation (tasks 31–60).
 - Do not implement the TUI in week one.
 
 Acceptance: `cargo test -p hermes-cli`; PTY test passes; a real one-shot turn
 works once the loop merges.
-
-### Muse-A — providers
-
-Branch: `agent/muse-a/m1-provider`
-Tasks: `muse-a.md` 1–30.
-
-- Provider trait and registry.
-- One real transport first: OpenAI-compatible or Anthropic, whichever the local
-  config uses.
-- Resolve base URL, API key, model, headers, proxy, and TLS from existing config.
-- Streaming text, usage, finish reason, errors, timeouts.
-- Model catalog read from the provider/config; no hard-coded model list beyond
-  the upstream defaults.
-- Test against a local HTTP server; mark live provider evidence separately.
-- No Python SDK, no shelling out to `hermes`.
-
-Acceptance: a real HTTP request reaches the configured provider; streamed text
-is parsed; errors are typed; no secret appears in logs.
-
-### Muse-B — prompt and context
-
-Branch: `agent/muse-b/m2-prompt`
-Tasks: `muse-b.md` 1–30.
-
-- Build the system prompt in upstream order.
-- Load `SOUL.md`, `MEMORY.md`, `USER.md`, `AGENTS.md`/`.hermes.md` with the
-  documented discovery rules.
-- Inject tool schemas and toolset descriptions from the real registry.
-- Assemble conversation history; preserve roles and tool results.
-- Implement safe truncation first; compression only when the upstream contract
-  is ported. No silent fake summary.
-- Token counting must be measured, not guessed.
-- Tests for slot order, missing files, oversized files, and secret redaction.
-
-Acceptance: prompt snapshot matches the oracle for a fixed fixture; no
-unbounded file read; no secret in the prompt log.
 
 ### Codex — agent loop
 
@@ -217,7 +182,7 @@ Acceptance: no work merged without a real caller and test.
 
 1. Buffy B0–B2: base import, retarget, contracts, CI.
 2. Lyra L0–L2 and Rowan R0–R1 can start after contracts.
-3. Muse-A MA0–MA1 and Muse-B MB0–MB1 start after config contracts.
+3. Lyra L5 and Rowan R5 start after config contracts.
 4. Codex C0–C2 starts after provider and prompt interfaces.
 5. OpenCode-2 O20 first; OpenCode-1 O10–O13 follows the tool trait.
 6. Rowan R2–R4 integrates the loop; Hermes H0–H3 verifies.
