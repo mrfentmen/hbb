@@ -6,14 +6,13 @@
 
 ## What changed
 
-## Commands and exact results
+## Verification
 
-```text
-cargo fmt --all --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace --no-fail-fast -- --test-threads=1
-```
+**Agent execution disabled:** do not run these locally (RULES §0.1). CI or
+Buffy runs them.
 
+- Not run locally (agent execution disabled):
+- CI run link:
 - fmt:
 - clippy:
 - tests:
@@ -28,4 +27,5 @@ reported as blocked, never as passed.
 - [ ] Changes are only in owned paths.
 - [ ] No mock, stub, placeholder, or fake-success path in production code.
 - [ ] `.env`, credentials, `target/`, and generated junk are not committed.
+- [ ] PR states “not run locally (agent execution disabled)” and links CI.
 - [ ] `TODO.md` and `CHANGELOG.md` updated when behavior or status changed.

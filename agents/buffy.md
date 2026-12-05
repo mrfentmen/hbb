@@ -80,11 +80,11 @@ Branch: `agent/buffy/b4-m0-m1`
 
 ## B5 — Execution policy (31–35)
 
-- [ ] 31. Add RULES §0.1: agents must not execute project code.
-- [ ] 32. Update every start prompt with re-read and no-execution instructions.
-- [ ] 33. Update `AGENTS.md` with the same entry contract.
-- [ ] 34. Add the execution-disabled note to every lane task file.
-- [ ] 35. Add a “not run (agent execution disabled)” PR-body field.
+- [x] 31. Add RULES §0.1: agents must not execute project code.
+- [x] 32. Update every start prompt with re-read and no-execution instructions.
+- [x] 33. Update `AGENTS.md` with the same entry contract.
+- [x] 34. Add the execution-disabled note to every lane task file.
+- [x] 35. Add a “not run (agent execution disabled)” PR-body field.
 
 ## B6 — Ledger and module audit (36–40)
 
@@ -104,8 +104,8 @@ Branch: `agent/buffy/b4-m0-m1`
 
 ## B8 — Release and verification (46–50)
 
-- [ ] 46. Update `TODO.md` task counts to 870.
-- [ ] 47. Update `TASK-INDEX.md` and lane headers to the new totals.
+- [x] 46. Update `TODO.md` task counts to 870.
+- [x] 47. Update `TASK-INDEX.md` and lane headers to the new totals.
 - [ ] 48. Publish cache-cleanup evidence with exact sizes.
 - [ ] 49. Record the no-execution limitation in verification docs.
 - [ ] 50. Publish M1 status with pin, date, and ledger percentage.
