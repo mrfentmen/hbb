@@ -1,0 +1,123 @@
+{
+  "_provenance": {
+    "pin": "a6d60eda2aa6d0bf59189a79647ca8e35600a141",
+    "source": ".upstream-pin/a6d60ed/apps/shared/src/gateway-contract.openrpc.json (OpenRPC 1.3.2)",
+    "cites": [
+      "approval.pending: ApprovalPendingParams/ApprovalPendingResult/PendingApproval",
+      "approval.received: ApprovalReceivedParams/ApprovalReceivedResult",
+      "approval.respond: ApprovalRespondParams/ApprovalRespondResult (choice once/session/always/deny; all | request_id | oldest; reason only for access/network cards)",
+      "tui_gateway/server.py:639 _approval_request_payload: choices default [once] + session (allow_session not False, not smart_denied) + always (allow_permanent not False) + deny; command/description/path/host/label/risk redacted",
+      "apps/shared/src/gateway/run.py:565 _redact_approval_command -> apps/shared/src/agent/redact.py:925 redact_approval_display(force=True)"
+    ],
+    "note": "All values synthetic; deny default structural (deny always last in choices)."
+  },
+  "server_to_client": [
+    {
+      "note": "the 'approval' server->client request frame (contracts/server_requests.py:237); command redacted per server.py:639-651",
+      "jsonrpc": "2.0",
+      "id": "req_fixture0001",
+      "method": "approval",
+      "params": {
+        "session_id": "sess_fixture0001",
+        "request_id": "ap_fixture0001",
+        "command": "echo ok",
+        "description": "fixture terminal command",
+        "choices": ["once", "session", "always", "deny"],
+        "tool_name": "terminal",
+        "allow_permanent": true,
+        "allow_session": true,
+        "smart_denied": false,
+        "kind": "command"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "name": "approval.pending",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 30,
+        "method": "approval.pending",
+        "params": {"session_id": "sess_fixture0001"}
+      },
+      "result": {
+        "approvals": [
+          {
+            "request_id": "ap_fixture0001",
+            "command": "echo ok",
+            "description": "fixture terminal command",
+            "tool_name": "terminal",
+            "pattern_key": null,
+            "pattern_keys": null,
+            "allow_permanent": true,
+            "allow_session": true,
+            "smart_denied": false,
+            "choices": ["once", "session", "always", "deny"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "approval.pending minimal choices (smart_denied)",
+      "note": "server.py:639: smart_denied or allow_session=False leaves only once+deny",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 31,
+        "method": "approval.pending",
+        "params": {"session_id": "sess_fixture0001"}
+      },
+      "result": {
+        "approvals": [
+          {
+            "request_id": "ap_fixture0002",
+            "command": "echo ok",
+            "description": "fixture smart-denied command",
+            "tool_name": "terminal",
+            "smart_denied": true,
+            "choices": ["once", "deny"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "approval.received",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 32,
+        "method": "approval.received",
+        "params": {"session_id": "sess_fixture0001", "request_id": "ap_fixture0001"}
+      },
+      "result": {"acknowledged": true}
+    },
+    {
+      "name": "approval.respond once",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 33,
+        "method": "approval.respond",
+        "params": {"session_id": "sess_fixture0001", "choice": "once", "request_id": "ap_fixture0001"}
+      },
+      "result": {"resolved": 1}
+    },
+    {
+      "name": "approval.respond deny (fail-closed default)",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 34,
+        "method": "approval.respond",
+        "params": {"session_id": "sess_fixture0001", "choice": "deny", "reason": "fixture denial reason"}
+      },
+      "result": {"resolved": 1}
+    },
+    {
+      "name": "approval.respond all",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 35,
+        "method": "approval.respond",
+        "params": {"session_id": "sess_fixture0001", "choice": "once", "all": true}
+      },
+      "result": {"resolved": 2}
+    }
+  ]
+}

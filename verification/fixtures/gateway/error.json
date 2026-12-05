@@ -1,0 +1,110 @@
+{
+  "_provenance": {
+    "pin": "a6d60eda2aa6d0bf59189a79647ca8e35600a141",
+    "source": ".upstream-pin/a6d60ed/apps/shared/src/gateway-contract.openrpc.json (OpenRPC 1.3.2)",
+    "cites": [
+      "ErrorPayload: {message} only — 'Every _emit(\"error\", ...) site sets exactly message' (contracts/events.py:116-119)",
+      "ErrorSurface: required [layer, code, retryable]; optional provider, model, resets_at (epoch seconds), usage_limit",
+      "session.events.since: SessionEventsSinceParams {session_id required, profile?, last_seen?, replay_epoch?} / SessionEventsSinceResult required [events, latest_seq, truncated, count, epoch, open_requests]",
+      "tui_gateway/rpc_dispatch.py:15 code 5035 backend retiring; :23 code -32601 unknown method; :27-28 code 4000 params contract violation; :33-40 code 4064 profile/config backend unavailable",
+      "tui_gateway/event_replay.py:26-53 _REPLAY_EPOCH uuid4 hex, _REPLAY_BUFFER_MAX 512, _REPLAY_SESSIONS_MAX 64, _REPLAY_BUFFER_BYTES_MAX 4 MiB, _REPLAY_PROCESS_BYTES_MAX 64 MiB; :189-206 events_since/truncated",
+      "tui_gateway/server.py:575-578 _event_frame wrapper: params {type, session_id, payload?}"
+    ],
+    "note": "All values synthetic. Reconnect = session.events.since with (last_seen, replay_epoch) watermark."
+  },
+  "error_frames": [
+    {
+      "note": "ErrorPayload as the 'error' event body (contracts/events.py:122)",
+      "jsonrpc": "2.0",
+      "method": "event",
+      "params": {
+        "type": "error",
+        "session_id": "sess_fixture0001",
+        "seq": 7,
+        "payload": {"message": "fixture turn failed"}
+      }
+    },
+    {
+      "note": "ErrorSurface: advisory detail accompanying a typed provider error",
+      "layer": "provider",
+      "code": "rate_limited",
+      "retryable": true,
+      "provider": "fixture-provider",
+      "model": "fixture-model",
+      "resets_at": 1765000100.5,
+      "usage_limit": null
+    },
+    {
+      "note": "typed JSON-RPC error: unknown method (-32601, rpc_dispatch.py:23)",
+      "jsonrpc": "2.0",
+      "id": 44,
+      "error": {"code": -32601, "message": "unknown method: fixture.missing — not available on this Hermes backend"}
+    },
+    {
+      "note": "typed JSON-RPC error: params fail contract schema (4000, rpc_dispatch.py:27-28)",
+      "jsonrpc": "2.0",
+      "id": 45,
+      "error": {"code": 4000, "message": "fixture: params problem text"}
+    },
+    {
+      "note": "typed JSON-RPC error: profile/config backend unavailable (4064, rpc_dispatch.py:33-40)",
+      "jsonrpc": "2.0",
+      "id": 46,
+      "error": {"code": 4064, "message": "fixture: profile unavailable"}
+    },
+    {
+      "note": "typed JSON-RPC error: backend retiring, client must reconnect (5035, rpc_dispatch.py:15)",
+      "jsonrpc": "2.0",
+      "id": 47,
+      "error": {"code": 5035, "message": "backend is retiring; reconnect to continue"}
+    }
+  ],
+  "reconnect": {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 48,
+      "method": "session.events.since",
+      "params": {
+        "session_id": "sess_fixture0001",
+        "last_seen": 4,
+        "replay_epoch": "3f2a9c1e7b4d4e0f8a5b6c7d8e9f0a1b"
+      }
+    },
+    "result": {
+      "events": [
+        {"type": "tool.progress", "session_id": "sess_fixture0001", "seq": 5, "payload": {"tool_id": "call_fixture0001", "name": "terminal", "progress": 50.0, "total": null, "percent": 50.0, "message": "echo ok"}},
+        {"type": "reasoning.available", "session_id": "sess_fixture0001", "seq": 6, "payload": {"text": "fixture reasoning preview"}}
+      ],
+      "latest_seq": 6,
+      "truncated": false,
+      "count": 2,
+      "epoch": "3f2a9c1e7b4d4e0f8a5b6c7d8e9f0a1b",
+      "open_requests": [
+        {"id": "req_fixture0002", "method": "clarify", "params": {"session_id": "sess_fixture0001", "questions": [{"qid": "q1", "question": "fixture question one"}, {"qid": "q2", "question": "fixture question two"}]}}
+      ]
+    }
+  },
+  "reconnect_epoch_mismatch": {
+    "note": "Server restarted: epoch changed -> client must reset watermark and refetch; a stale last_seen against a new epoch returns [] with truncated=false forever (event_replay.py:24-25)",
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 49,
+      "method": "session.events.since",
+      "params": {"session_id": "sess_fixture0001", "last_seen": 97, "replay_epoch": "3f2a9c1e7b4d4e0f8a5b6c7d8e9f0a1b"}
+    },
+    "result": {
+      "events": [],
+      "latest_seq": 3,
+      "truncated": true,
+      "count": 0,
+      "epoch": "1a2b3c4d5e6f708192a3b4c5d6e7f809",
+      "open_requests": []
+    }
+  },
+  "limits": {
+    "_REPLAY_BUFFER_MAX": 512,
+    "_REPLAY_SESSIONS_MAX": 64,
+    "_REPLAY_BUFFER_BYTES_MAX": 4194304,
+    "_REPLAY_PROCESS_BYTES_MAX": 67108864
+  }
+}

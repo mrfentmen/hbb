@@ -71,16 +71,16 @@ No production code in the M1 lanes.
 
 ## H4 — Gateway contract (41–50)
 
-- [ ] 41. Freeze the gateway handshake and capability message.
-- [ ] 42. Freeze session create, resume, list, and history shapes.
-- [ ] 43. Freeze prompt submit, stream event, and interrupt shapes.
-- [ ] 44. Freeze approval, clarify, and server-request replies.
-- [ ] 45. Freeze error codes and reconnect behavior.
-- [ ] 46. Document protocol version negotiation.
-- [ ] 47. Add golden JSON fixtures for every message type.
-- [ ] 48. Add a compatibility test against the installed client schema.
-- [ ] 49. Reject unknown message types with a typed error.
-- [ ] 50. Publish the protocol contract in `verification/`.
+- [x] 41. Freeze the gateway handshake and capability message.
+- [x] 42. Freeze session create, resume, list, and history shapes.
+- [x] 43. Freeze prompt submit, stream event, and interrupt shapes.
+- [x] 44. Freeze approval, clarify, and server-request replies.
+- [x] 45. Freeze error codes and reconnect behavior.
+- [x] 46. Document protocol version negotiation.
+- [x] 47. Add golden JSON fixtures for every message type.
+- [x] 48. Add a compatibility test against the installed client schema.
+- [x] 49. Reject unknown message types with a typed error.
+- [x] 50. Publish the protocol contract in `verification/`.
 
 ## H5 — Gateway server (51–60)
 
