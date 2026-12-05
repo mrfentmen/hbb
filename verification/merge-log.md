@@ -114,6 +114,7 @@ Merged, in order:
 | #101 | Codex | C1.13 turn phase enum | `8dd5a2d` |
 | #104 | Hermes | H9 per-surface status matrix and known gaps (tasks 92-93) | `e7135a7` |
 | #105 | Hermes | H6 cron contract freeze, fixtures, evidence | `57fd34c` |
+| #107 | Hermes | H4 gateway protocol contract, fixtures, pytest | `e9c4bb9` |
 
 Blocked, not merged:
 
