@@ -13,8 +13,8 @@ use hermes_agent::prompt::PromptInput;
 use hermes_agent::turn::TurnId;
 use hermes_config::{resolve_home_from, Config, HermesHome, Profile};
 use hermes_providers::contract::{
-    ChatEvent, ChatMessage, ChatRequest, ChatResponse, FinishReason, Provider, ProviderError,
-    Role, ToolSpec, Usage, stream_chat,
+    stream_chat, ChatEvent, ChatMessage, ChatRequest, ChatResponse, FinishReason, Provider,
+    ProviderError, Role, ToolSpec, Usage,
 };
 use hermes_state::crud::{MessageInput, NewSession, SessionRow, StoredMessage};
 use hermes_state::state::{SessionDB, WriteError};
@@ -29,14 +29,20 @@ fn home_profile_paths_match_the_frozen_layout() {
         path: PathBuf::from("/tmp/hbb-drift"),
     };
     assert!(profile.is_default());
-    assert_eq!(profile.config_path(), PathBuf::from("/tmp/hbb-drift/config.yaml"));
+    assert_eq!(
+        profile.config_path(),
+        PathBuf::from("/tmp/hbb-drift/config.yaml")
+    );
     assert_eq!(profile.env_path(), PathBuf::from("/tmp/hbb-drift/.env"));
 
     let home = HermesHome {
         root: PathBuf::from("/tmp/hbb-drift"),
         profile,
     };
-    assert_eq!(home.config_path(), PathBuf::from("/tmp/hbb-drift/config.yaml"));
+    assert_eq!(
+        home.config_path(),
+        PathBuf::from("/tmp/hbb-drift/config.yaml")
+    );
     assert_eq!(home.env_path(), PathBuf::from("/tmp/hbb-drift/.env"));
     assert_eq!(home.auth_path(), PathBuf::from("/tmp/hbb-drift/auth.json"));
 
@@ -86,8 +92,13 @@ fn session_rows_inputs_and_crud_signatures() {
         SessionDB::get_session;
     let _append: fn(&SessionDB, &str, &MessageInput, Option<&str>) -> Result<i64, WriteError> =
         SessionDB::append_message;
-    let _messages: fn(&SessionDB, &str, bool, Option<i64>, i64) -> Result<Vec<StoredMessage>, WriteError> =
-        SessionDB::get_messages;
+    let _messages: fn(
+        &SessionDB,
+        &str,
+        bool,
+        Option<i64>,
+        i64,
+    ) -> Result<Vec<StoredMessage>, WriteError> = SessionDB::get_messages;
     let _sanitize: fn(&str) -> Result<Option<String>, String> = SessionDB::sanitize_title;
 }
 
@@ -140,12 +151,16 @@ fn provider_request_stream_event_and_typed_error() {
     ];
     assert_eq!(events.len(), 8);
     let errors = [
-        ProviderError::Auth { provider: "p".to_string() },
+        ProviderError::Auth {
+            provider: "p".to_string(),
+        },
         ProviderError::RateLimit {
             provider: "p".to_string(),
             retry_after: Some(Duration::from_secs(1)),
         },
-        ProviderError::Payment { provider: "p".to_string() },
+        ProviderError::Payment {
+            provider: "p".to_string(),
+        },
         ProviderError::Context {
             provider: "p".to_string(),
             message: "m".to_string(),
@@ -160,8 +175,11 @@ fn provider_request_stream_event_and_typed_error() {
     assert_eq!(roles.len(), 4);
 
     // The frozen loop entry point keeps its signature.
-    let _entry: fn(&dyn Provider, &ChatRequest, &mut dyn FnMut(ChatEvent)) -> Result<(), ProviderError> =
-        stream_chat;
+    let _entry: fn(
+        &dyn Provider,
+        &ChatRequest,
+        &mut dyn FnMut(ChatEvent),
+    ) -> Result<(), ProviderError> = stream_chat;
 }
 
 // The Provider trait keeps its six methods; checked at definition time.
@@ -231,9 +249,18 @@ fn tool_trait_approval_mapping_and_envelope() {
     // Default approval follows the capability mapping; fail-closed elsewhere.
     assert_eq!(tool.approval(), Approval::Auto);
     assert_eq!(Capability::Read.default_approval(), Approval::Auto);
-    assert_eq!(Capability::Write.default_approval(), Approval::NeedsApproval);
-    assert_eq!(Capability::Network.default_approval(), Approval::NeedsApproval);
-    assert_eq!(Capability::Destructive.default_approval(), Approval::NeedsApproval);
+    assert_eq!(
+        Capability::Write.default_approval(),
+        Approval::NeedsApproval
+    );
+    assert_eq!(
+        Capability::Network.default_approval(),
+        Approval::NeedsApproval
+    );
+    assert_eq!(
+        Capability::Destructive.default_approval(),
+        Approval::NeedsApproval
+    );
 
     let call = ToolCall::new("stub", json!({}));
     assert!(call.id.starts_with("call-"));
@@ -250,17 +277,31 @@ fn tool_trait_approval_mapping_and_envelope() {
 
     // Every agent-event variant keeps its fields and wire names.
     let cases: Vec<(AgentEvent, &str)> = vec![
-        (AgentEvent::MessageStart { turn_id: TurnId::new() }, "message.start"),
         (
-            AgentEvent::MessageDelta { turn_id: TurnId::new(), text: "t".to_string() },
+            AgentEvent::MessageStart {
+                turn_id: TurnId::new(),
+            },
+            "message.start",
+        ),
+        (
+            AgentEvent::MessageDelta {
+                turn_id: TurnId::new(),
+                text: "t".to_string(),
+            },
             "message.delta",
         ),
         (
-            AgentEvent::MessageComplete { turn_id: TurnId::new(), text: "t".to_string() },
+            AgentEvent::MessageComplete {
+                turn_id: TurnId::new(),
+                text: "t".to_string(),
+            },
             "message.complete",
         ),
         (
-            AgentEvent::ReasoningDelta { turn_id: TurnId::new(), text: "r".to_string() },
+            AgentEvent::ReasoningDelta {
+                turn_id: TurnId::new(),
+                text: "r".to_string(),
+            },
             "reasoning.delta",
         ),
         (
@@ -296,11 +337,17 @@ fn tool_trait_approval_mapping_and_envelope() {
             "usage",
         ),
         (
-            AgentEvent::Status { turn_id: TurnId::new(), message: "s".to_string() },
+            AgentEvent::Status {
+                turn_id: TurnId::new(),
+                message: "s".to_string(),
+            },
             "status",
         ),
         (
-            AgentEvent::Error { turn_id: TurnId::new(), message: "e".to_string() },
+            AgentEvent::Error {
+                turn_id: TurnId::new(),
+                message: "e".to_string(),
+            },
             "error",
         ),
     ];
