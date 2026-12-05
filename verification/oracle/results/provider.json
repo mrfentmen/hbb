@@ -1,0 +1,77 @@
+{
+  "messages": [
+    {
+      "content": "Reply with exactly: ok",
+      "role": "user"
+    }
+  ],
+  "provenance": {
+    "create_sites": [
+      "agent/chat_completion_headers.py:26,29",
+      "agent/chat_completion_helpers.py:2875 (stream)",
+      "agent/auxiliary_client.py:6879,6885,6901"
+    ],
+    "interception": "unittest.mock.patch on create(); no HTTP",
+    "model": "gpt-4o-mini",
+    "script": "verification/oracle/capture_provider.py",
+    "transport": "agent/transports/chat_completions.py:499 build_kwargs"
+  },
+  "request": {
+    "body": {
+      "messages": [
+        {
+          "content": "Reply with exactly: ok",
+          "role": "user"
+        }
+      ],
+      "model": "gpt-4o-mini",
+      "timeout": 30.0
+    },
+    "captured_create_keys": [
+      "messages",
+      "model",
+      "timeout"
+    ],
+    "headers_shape": "authorization: Bearer <REDACTED>, default_headers per profile",
+    "url_shape": "{base_url}/chat/completions (client.base_url)"
+  },
+  "streaming": "blocked: no live provider; stream shape comes from H3 live turn",
+  "typed_errors": {
+    "classifier": "agent/error_classifier.py:1205 classify_api_error",
+    "reasons": [
+      "auth",
+      "auth_permanent",
+      "billing",
+      "content_policy_blocked",
+      "context_overflow",
+      "data_policy_denied",
+      "format_error",
+      "guardrail_blocked",
+      "image_corrupt",
+      "image_too_large",
+      "incomplete_response",
+      "invalid_encrypted_content",
+      "llama_cpp_grammar_pattern",
+      "long_context_tier",
+      "model_entitlement",
+      "model_not_found",
+      "multimodal_tool_content_unsupported",
+      "oauth_long_context_beta_forbidden",
+      "overloaded",
+      "payload_too_large",
+      "provider_policy_blocked",
+      "rate_limit",
+      "reasoning_configuration",
+      "reasoning_mandatory",
+      "region_blocked",
+      "role_alternation",
+      "server_error",
+      "ssl_cert_verification",
+      "thinking_signature",
+      "timeout",
+      "unknown",
+      "upstream_blocked",
+      "upstream_rate_limit"
+    ]
+  }
+}
