@@ -16,6 +16,8 @@ pub use zai::{
 };
 pub(crate) mod profiles;
 pub mod registry;
+/// First transport: OpenAI-compatible chat completions.
+pub mod transport;
 
 pub use base::{FixedTemperature, ModelsFetchMode, ProviderProfile, OMIT_TEMPERATURE};
 pub use contract::{
@@ -27,3 +29,4 @@ pub use registry::{
     normalize_provider_name, plugin_module_name, register_provider, register_provider_factory,
     user_plugins_dir, ProviderFactory, ProviderSource,
 };
+pub use transport::{register_chat_completions_transport, ChatCompletionsProvider};
