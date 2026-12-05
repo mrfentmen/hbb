@@ -1,4 +1,7 @@
-//! Rust MCP HTTP fixture server for mcp_http tests (test-only, std only).
+//! Rust MCP HTTP fixture server for mcp_http tests (test-only).
+//!
+//! Uses the crate's serde_json for request parsing (robust to whitespace);
+//! HTTP framing stays hand-rolled std only.
 //!
 //! Routes (all HTTP/1.1, Connection: close):
 //! /mcp        JSON-RPC tools/list + tools/call, session-gated
@@ -16,6 +19,8 @@ use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpListener;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
+
+use serde_json::Value;
 
 fn json_tools() -> String {
     "{\"tools\":[{\"name\":\"fixture_echo\",\"description\":\"Echo (rust fixture)\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"text\":{\"type\":\"string\"}},\"required\":[\"text\"]}}]}"
@@ -37,32 +42,20 @@ fn rpc_err(id: &str, code: i64, message: &str) -> String {
     format!("{{\"jsonrpc\":\"2.0\",\"id\":{id},\"error\":{{\"code\":{code},\"message\":\"{message}\"}}}}")
 }
 
-fn method_of(body: &str) -> String {
-    body.split("\"method\"")
-        .nth(1)
-        .and_then(|s| s.split('"').nth(2))
-        .unwrap_or("")
-        .to_string()
+fn method_of(v: &Value) -> &str {
+    v.get("method").and_then(|m| m.as_str()).unwrap_or("")
 }
 
-fn id_of(body: &str) -> String {
-    body.split("\"id\"")
-        .nth(1)
-        .and_then(|s| {
-            let s = s.trim_start_matches([':', ' ']);
-            if s.starts_with('"') {
-                s.split('"').nth(1).map(|v| format!("\"{v}\""))
-            } else {
-                s.split([',', '}']).next().map(|v| v.to_string())
-            }
-        })
-        .unwrap_or("1".to_string())
+fn id_of(v: &Value) -> String {
+    match v.get("id") {
+        None | Some(Value::Null) => "1".to_string(),
+        Some(id) => id.to_string(),
+    }
 }
 
-fn text_arg(body: &str) -> String {
-    body.split("\"text\"")
-        .nth(1)
-        .and_then(|s| s.split('"').nth(2))
+fn text_arg(v: &Value) -> String {
+    v.pointer("/params/arguments/text")
+        .and_then(|t| t.as_str())
         .unwrap_or("")
         .to_string()
 }
@@ -137,7 +130,7 @@ fn handle(
             answer(
                 "200 OK",
                 vec![("Content-Type", "application/json".to_string())],
-                rpc_ok(&id_of(&body), "{}"),
+                rpc_ok("1", "{}"),
             )
         }
         "/big" => answer(
@@ -172,12 +165,13 @@ fn handle(
                     ("Content-Type", "application/json".to_string()),
                     ("Mcp-Session-Id", sid.clone()),
                 ],
-                rpc_ok(&id_of(&body), &format!("{{\"content\":[{{\"type\":\"text\",\"text\":\"session:{sid}\"}}],\"session\":\"{sid}\"}}")),
+                rpc_ok("1", &format!("{{\"content\":[{{\"type\":\"text\",\"text\":\"session:{sid}\"}}],\"session\":\"{sid}\"}}")),
             );
         }
         "/mcp" | "/events" => {
-            let method = method_of(&body);
-            let id = id_of(&body);
+            let req: Value = serde_json::from_str(&body).unwrap_or(Value::Null);
+            let method = method_of(&req).to_string();
+            let id = id_of(&req);
             let sse = path == "/events";
             let wrap = |payload: &str| {
                 if sse {
@@ -200,7 +194,7 @@ fn handle(
                 let payload = if method == "initialize" {
                     rpc_ok(&id, "{\"protocolVersion\":\"2024-11-05\"}")
                 } else {
-                    serve_method(&method, &id, &body)
+                    serve_method(&method, &id, &req)
                 };
                 answer(
                     "200 OK",
@@ -217,7 +211,7 @@ fn handle(
                 );
                 return;
             }
-            let payload = serve_method(&method, &id, &body);
+            let payload = serve_method(&method, &id, &req);
             answer(
                 "200 OK",
                 vec![("Content-Type", ctype.to_string())],
@@ -233,13 +227,17 @@ fn handle(
 }
 
 /// JSON-RPC result/error payload for a non-initialize method.
-fn serve_method(method: &str, id: &str, body: &str) -> String {
+fn serve_method(method: &str, id: &str, req: &Value) -> String {
     if method == "tools/list" {
         return rpc_ok(id, &json_tools());
     }
     if method == "tools/call" {
-        if body.contains("\"fixture_echo\"") {
-            return rpc_ok(id, &json_call(&text_arg(body)));
+        let name = req
+            .pointer("/params/name")
+            .and_then(|n| n.as_str())
+            .unwrap_or("");
+        if name == "fixture_echo" {
+            return rpc_ok(id, &json_call(&text_arg(req)));
         }
         return rpc_err(id, -32602, "unknown tool");
     }
