@@ -6,7 +6,7 @@
       "ping: PingParams/PingResult",
       "gateway.capabilities: PingParams/GatewayCapabilitiesResult",
       "client.capabilities: ClientCapabilitiesParams/ClientCapabilitiesResult/CanonicalClientIdentity",
-      "apps/shared/src/tui_gateway/event_replay.py:26,51-53 replay_epoch"
+      "tui_gateway/event_replay.py:26,51-53 replay_epoch"
     ],
     "note": "All values synthetic. Handshake = capability exchange; no version field exists in the contract."
   },

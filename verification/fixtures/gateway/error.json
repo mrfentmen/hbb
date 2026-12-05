@@ -6,9 +6,9 @@
       "ErrorPayload: {message} only — 'Every _emit(\"error\", ...) site sets exactly message' (contracts/events.py:116-119)",
       "ErrorSurface: required [layer, code, retryable]; optional provider, model, resets_at (epoch seconds), usage_limit",
       "session.events.since: SessionEventsSinceParams {session_id required, profile?, last_seen?, replay_epoch?} / SessionEventsSinceResult required [events, latest_seq, truncated, count, epoch, open_requests]",
-      "apps/shared/src/tui_gateway/rpc_dispatch.py:15 code 5035 backend retiring; :23 code -32601 unknown method; :27-28 code 4000 params contract violation; :33-40 code 4064 profile/config backend unavailable",
-      "apps/shared/src/tui_gateway/event_replay.py:26-53 _REPLAY_EPOCH uuid4 hex, _REPLAY_BUFFER_MAX 512, _REPLAY_SESSIONS_MAX 64, _REPLAY_BUFFER_BYTES_MAX 4 MiB, _REPLAY_PROCESS_BYTES_MAX 64 MiB; :189-206 events_since/truncated",
-      "apps/shared/src/tui_gateway/server.py:575-578 _event_frame wrapper: params {type, session_id, payload?}"
+      "tui_gateway/rpc_dispatch.py:15 code 5035 backend retiring; :23 code -32601 unknown method; :27-28 code 4000 params contract violation; :33-40 code 4064 profile/config backend unavailable",
+      "tui_gateway/event_replay.py:26-53 _REPLAY_EPOCH uuid4 hex, _REPLAY_BUFFER_MAX 512, _REPLAY_SESSIONS_MAX 64, _REPLAY_BUFFER_BYTES_MAX 4 MiB, _REPLAY_PROCESS_BYTES_MAX 64 MiB; :189-206 events_since/truncated",
+      "tui_gateway/server.py:575-578 _event_frame wrapper: params {type, session_id, payload?}"
     ],
     "note": "All values synthetic. Reconnect = session.events.since with (last_seen, replay_epoch) watermark."
   },

@@ -6,7 +6,7 @@
       "approval.pending: ApprovalPendingParams/ApprovalPendingResult/PendingApproval",
       "approval.received: ApprovalReceivedParams/ApprovalReceivedResult",
       "approval.respond: ApprovalRespondParams/ApprovalRespondResult (choice once/session/always/deny; all | request_id | oldest; reason only for access/network cards)",
-      "apps/shared/src/tui_gateway/server.py:639 _approval_request_payload: choices default [once] + session (allow_session not False, not smart_denied) + always (allow_permanent not False) + deny; command/description/path/host/label/risk redacted",
+      "tui_gateway/server.py:639 _approval_request_payload: choices default [once] + session (allow_session not False, not smart_denied) + always (allow_permanent not False) + deny; command/description/path/host/label/risk redacted",
       "apps/shared/src/gateway/run.py:565 _redact_approval_command -> apps/shared/src/agent/redact.py:925 redact_approval_display(force=True)"
     ],
     "note": "All values synthetic; deny default structural (deny always last in choices)."

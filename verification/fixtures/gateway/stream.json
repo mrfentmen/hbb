@@ -3,11 +3,11 @@
     "pin": "a6d60eda2aa6d0bf59189a79647ca8e35600a141",
     "source": "server-to-client stream frames (not JSON-RPC request/response methods)",
     "cites": [
-      "apps/shared/src/tui_gateway/server.py:575-578 _event_frame: wire shape {jsonrpc:'2.0', method:'event', params:{type, session_id, payload?}}; :581-585 _emit stamps reply frames via stamp_session_frame",
-      "apps/shared/src/tui_gateway/event_replay.py:79-93 _stamp_event: 'event' frames with a session_id get params.seq (server-owned, per-session, starts at 1)",
+      "tui_gateway/server.py:575-578 _event_frame: wire shape {jsonrpc:'2.0', method:'event', params:{type, session_id, payload?}}; :581-585 _emit stamps reply frames via stamp_session_frame",
+      "tui_gateway/event_replay.py:79-93 _stamp_event: 'event' frames with a session_id get params.seq (server-owned, per-session, starts at 1)",
       "apps/shared/src/gateway/local_viewer_events.py:126-174 publish path: tool.progress, reasoning.available, moa.*, subagent.* via turn._publish_execution / stream.publish",
-      "apps/shared/src/tui_gateway/stream_segments.py:40-73 stamp_reply_frame/stamp_session_frame: message.start -> {turn_id, segment}; message.interim -> seal (segment increments, offset resets); message.delta -> {turn_id, segment, offset}",
-      "apps/shared/src/tui_gateway/contracts/events.py:152,180,196 message.start/delta/interim payload fields"
+      "tui_gateway/stream_segments.py:40-73 stamp_reply_frame/stamp_session_frame: message.start -> {turn_id, segment}; message.interim -> seal (segment increments, offset resets); message.delta -> {turn_id, segment, offset}",
+      "tui_gateway/contracts/events.py:152,180,196 message.start/delta/interim payload fields"
     ],
     "note": "All values synthetic. seq rides in params (event_replay.py:93); turn-segment stamps ride inside the payload."
   },

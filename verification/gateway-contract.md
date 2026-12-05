@@ -25,7 +25,7 @@ invented; every literal in `fixtures/gateway/*.json` is synthetic.
   — OpenRPC **1.3.2**, **265 methods**, **922 schemas**. Single source for this
   document and for `fixtures/gateway/*`.
 - Python cites (all inside the pin, relative to it):
-  - `apps/shared/src/tui_gateway/server.py:639` — `_approval_request_payload`:
+  - `tui_gateway/server.py:639` — `_approval_request_payload`:
     client-safe approval shape; `choices` defaults to `["once"]`, then
     `"session"` when `allow_session is not False` and not `smart_denied`,
     `"always"` when also `allow_permanent is not False`; every list ends with
@@ -35,11 +35,11 @@ invented; every literal in `fixtures/gateway/*.json` is synthetic.
     `apps/shared/src/agent/redact.py:925` `redact_approval_display(force=True)`
     (secret redaction + display sanitization; honors redaction even when
     `security.redact_secrets` is off).
-  - `apps/shared/src/tui_gateway/event_replay.py:26-53` — `_REPLAY_EPOCH`
+  - `tui_gateway/event_replay.py:26-53` — `_REPLAY_EPOCH`
     (uuid4 hex, per server process), `_REPLAY_BUFFER_MAX = 512`,
     `_REPLAY_SESSIONS_MAX = 64`, `_REPLAY_BUFFER_BYTES_MAX = 4 MiB` per
     session, `_REPLAY_PROCESS_BYTES_MAX = 64 MiB`, `replay_epoch()`.
-  - `apps/shared/src/tui_gateway/stream_segments.py:40-73` —
+  - `tui_gateway/stream_segments.py:40-73` —
     `stamp_reply_frame` / `stamp_session_frame`: `message.start` gets
     `{turn_id, segment}`, `message.interim` seals a segment
     (`segment` then increments, `offset` resets), `message.delta` carries
@@ -55,12 +55,12 @@ invented; every literal in `fixtures/gateway/*.json` is synthetic.
     `begin_epoch(instance_id)`: authority epoch starts at 1, bumps on
     takeover; conflict raises `AuthorityRefusal('ownership_conflict',
     field='runtime_epoch')`.
-  - `apps/shared/src/tui_gateway/rpc_dispatch.py:23` — unknown method →
+  - `tui_gateway/rpc_dispatch.py:23` — unknown method →
     `_err(rid, -32601, _contracts.unknown_method_message(method))`.
-  - `apps/shared/src/tui_gateway/contracts/registry.py:71-74` — the text both
+  - `tui_gateway/contracts/registry.py:71-74` — the text both
     routes send: `unknown method: {method} — not available on this Hermes
     backend`.
-  - `apps/shared/src/tui_gateway/rpc_dispatch.py:15` — retiring backend →
+  - `tui_gateway/rpc_dispatch.py:15` — retiring backend →
     `_err(req.get("id"), 5035, "backend is retiring; reconnect to continue")`.
 
 ## 41. Handshake + capability message (FROZEN)
