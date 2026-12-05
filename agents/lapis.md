@@ -55,12 +55,12 @@ Acceptance: a streamed reply reconstructs exactly; cancel closes the connection.
 
 Branch: `agent/lapis/la3-provider-reliability`
 
-- [ ] 19. Map HTTP and provider error bodies to typed errors.
-- [ ] 20. Add bounded retry for transient failures only.
-- [ ] 21. Add connect and read timeouts.
-- [ ] 22. Honor proxy settings from config/env.
-- [ ] 23. Validate TLS; support a configured custom CA.
-- [ ] 24. Add a redaction test for keys, tokens, and full URLs.
+- [x] 19. Map HTTP and provider error bodies to typed errors.
+- [x] 20. Add bounded retry for transient failures only.
+- [x] 21. Add connect and read timeouts.
+- [x] 22. Honor proxy settings from config/env.
+- [x] 23. Validate TLS; support a configured custom CA.
+- [x] 24. Add a redaction test for keys, tokens, and full URLs.
 
 Acceptance: no retry storm; auth errors fail immediately; no secret leaks.
 
