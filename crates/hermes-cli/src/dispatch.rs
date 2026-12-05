@@ -1,9 +1,10 @@
 //! Route the parsed CLI to its command implementation.
 
-use crate::cli::{Cli, Command, ConfigCommand};
+use crate::cli::{Cli, Command, ConfigCommand, SessionsCommand};
 use crate::config_cmd;
 use crate::doctor;
 use crate::exit::HbbError;
+use crate::sessions_cmd;
 
 /// Run the selected command. `--help` and `--version` never reach here:
 /// clap handles them during parsing.
@@ -26,5 +27,11 @@ pub fn dispatch(cli: Cli) -> Result<(), HbbError> {
         Some(Command::Config {
             command: ConfigCommand::Show { json, .. },
         }) => config_cmd::cmd_show(cli.profile.as_deref(), json),
+        Some(Command::Sessions {
+            command: SessionsCommand::List,
+        }) => sessions_cmd::cmd_list(cli.profile.as_deref()),
+        Some(Command::Sessions {
+            command: SessionsCommand::Show { id },
+        }) => sessions_cmd::cmd_show(cli.profile.as_deref(), &id),
     }
 }

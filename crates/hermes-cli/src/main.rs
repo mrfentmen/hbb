@@ -10,6 +10,7 @@ mod config_cmd;
 mod dispatch;
 mod doctor;
 mod exit;
+mod sessions_cmd;
 
 use std::process::ExitCode;
 

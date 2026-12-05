@@ -31,6 +31,22 @@ pub enum Command {
         #[command(subcommand)]
         command: ConfigCommand,
     },
+    /// Inspect sessions from the state store (read-only copy).
+    Sessions {
+        #[command(subcommand)]
+        command: SessionsCommand,
+    },
+}
+
+#[derive(Subcommand)]
+pub enum SessionsCommand {
+    /// List sessions: id, title, model, updated time, message count.
+    List,
+    /// Show one session's stable columns.
+    Show {
+        /// Session id, or a unique id prefix.
+        id: String,
+    },
 }
 
 #[derive(Subcommand)]
