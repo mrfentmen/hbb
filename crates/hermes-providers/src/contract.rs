@@ -45,10 +45,76 @@ pub enum ProviderError {
     Transport { provider: String, message: String },
 }
 
+/// The specific failure a provider's structured error body names,
+/// when it names one. Bodies in the wild are OpenAI-shaped:
+/// `{"error": {"code": ..., "type": ...}}`.
+enum BodyHint {
+    Context,
+    Model,
+    Payment,
+    RateLimit,
+}
+
+fn body_hint(body: Option<&str>) -> Option<BodyHint> {
+    let value: Value = serde_json::from_str(body?).ok()?;
+    let error = value.get("error")?;
+    let code = error.get("code").and_then(Value::as_str).unwrap_or("");
+    let kind = error.get("type").and_then(Value::as_str).unwrap_or("");
+    if code == "context_length_exceeded" || kind == "context_length_exceeded" {
+        Some(BodyHint::Context)
+    } else if code == "model_not_found" || kind == "model_not_found" || kind == "invalid_model" {
+        Some(BodyHint::Model)
+    } else if code == "insufficient_quota" || kind == "insufficient_quota" {
+        Some(BodyHint::Payment)
+    } else if code == "rate_limit_exceeded" || kind.contains("rate_limit") {
+        Some(BodyHint::RateLimit)
+    } else {
+        None
+    }
+}
+
+/// Parse a `Retry-After` header value into a delay. Only the
+/// delta-seconds form is supported; an HTTP-date value returns
+/// `None` and the caller falls back to its own backoff.
+pub fn parse_retry_after(value: &str) -> Option<Duration> {
+    value.trim().parse::<u64>().ok().map(Duration::from_secs)
+}
+
 impl ProviderError {
-    /// Classify an HTTP failure. `body` is read for the context-length
-    /// marker only and never stored.
+    /// Classify an HTTP failure. A structured error body that names
+    /// a specific failure wins over the status code, except on 401:
+    /// a rejected credential is an auth failure whatever the body
+    /// claims. `body` is read for classification only and never
+    /// stored, so nothing in it can leak through the error.
     pub fn from_http_status(provider: &str, model: &str, status: u16, body: Option<&str>) -> Self {
+        if status != 401 {
+            match body_hint(body) {
+                Some(BodyHint::Context) => {
+                    return ProviderError::Context {
+                        provider: provider.into(),
+                        message: "context length exceeded".into(),
+                    };
+                }
+                Some(BodyHint::Model) => {
+                    return ProviderError::Model {
+                        provider: provider.into(),
+                        model: model.into(),
+                    };
+                }
+                Some(BodyHint::Payment) => {
+                    return ProviderError::Payment {
+                        provider: provider.into(),
+                    };
+                }
+                Some(BodyHint::RateLimit) => {
+                    return ProviderError::RateLimit {
+                        provider: provider.into(),
+                        retry_after: None,
+                    };
+                }
+                None => {}
+            }
+        }
         match status {
             401 | 403 => ProviderError::Auth {
                 provider: provider.into(),
@@ -80,6 +146,29 @@ impl ProviderError {
                 message: format!("HTTP {status}"),
             },
         }
+    }
+
+    /// Attach the provider's `Retry-After` delay to a rate-limit
+    /// error; a no-op on every other kind.
+    pub fn with_retry_after(mut self, retry_after: Option<Duration>) -> Self {
+        if let ProviderError::RateLimit {
+            retry_after: slot, ..
+        } = &mut self
+        {
+            *slot = retry_after;
+        }
+        self
+    }
+
+    /// Whether retrying the same request can succeed. Rate limits
+    /// clear and transport failures (network errors, unclassified
+    /// HTTP failures such as 5xx) pass; auth, payment, context, and
+    /// model failures are final and must fail immediately.
+    pub fn is_transient(&self) -> bool {
+        matches!(
+            self,
+            ProviderError::RateLimit { .. } | ProviderError::Transport { .. }
+        )
     }
 }
 

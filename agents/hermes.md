@@ -14,12 +14,12 @@ Rust behavior. Gateway/cron/ACP start after M1.
 
 Branch: `agent/hermes/h0-oracle`
 
-- [ ] 1. Build a repeatable oracle runner with the upstream pin and Python version.
-- [ ] 2. Run the upstream tests for the M1 modules and record pass/fail.
-- [ ] 3. Capture a prompt fixture for a fixed home and conversation.
-- [ ] 4. Capture a provider wire fixture from the oracle.
-- [ ] 5. Capture a tool input/output fixture from the oracle.
-- [ ] 6. Store fixtures under `verification/fixtures/` with provenance.
+- [x] 1. Build a repeatable oracle runner with the upstream pin and Python version.
+- [x] 2. Run the upstream tests for the M1 modules and record pass/fail.
+- [x] 3. Capture a prompt fixture for a fixed home and conversation.
+- [x] 4. Capture a provider wire fixture from the oracle.
+- [x] 5. Capture a tool input/output fixture from the oracle.
+- [x] 6. Store fixtures under `verification/fixtures/` with provenance.
 
 Acceptance: the oracle runs from one documented command; fixtures are reproducible.
 
@@ -27,8 +27,8 @@ Acceptance: the oracle runs from one documented command; fixtures are reproducib
 
 Branch: `agent/hermes/h1-fixtures`
 
-- [ ] 7. Redact API keys, tokens, cookies, paths, and user identifiers.
-- [ ] 8. Add a secret scan that fails on any fixture leak.
+- [x] 7. Redact API keys, tokens, cookies, paths, and user identifiers.
+- [x] 8. Add a secret scan that fails on any fixture leak.
 
 Acceptance: no secret in any fixture; the scan is part of CI.
 

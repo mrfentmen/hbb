@@ -29,6 +29,7 @@ pub mod markdown_tables;
 pub mod message_content;
 pub mod monitoring;
 pub mod portal_tags;
+pub mod prompt;
 pub mod proxy_sources;
 pub mod reactions;
 pub mod reasoning_summaries;

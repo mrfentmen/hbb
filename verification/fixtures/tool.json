@@ -1,0 +1,48 @@
+{
+  "calls": [
+    {
+      "input": {
+        "command": "echo hello-oracle && pwd",
+        "workdir": "<TMPDIR>"
+      },
+      "output": "{\"output\": \"hello-oracle\\n<TMPDIR>\", \"exit_code\": 0, \"error\": null}",
+      "tool": "terminal"
+    },
+    {
+      "input": {
+        "path": "<TMPDIR>"
+      },
+      "output": "{\"content\": \"1|line1-oracle\\n2|line2-oracle\", \"total_lines\": 2, \"file_size\": 26, \"truncated\": false, \"is_binary\": false, \"is_image\": false, \"not_found\": false}",
+      "tool": "read_file"
+    },
+    {
+      "input": {
+        "todos": [
+          {
+            "content": "oracle probe alpha",
+            "id": "a",
+            "status": "pending"
+          },
+          {
+            "content": "oracle probe beta",
+            "id": "b",
+            "status": "in_progress"
+          }
+        ]
+      },
+      "output": "{\"todos\": [{\"id\": \"b\", \"content\": \"oracle probe beta\", \"status\": \"in_progress\"}, {\"id\": \"a\", \"content\": \"oracle probe alpha\", \"status\": \"pending\"}], \"revision\": 1, \"summary\": {\"total\": 2, \"pending\": 1, \"in_progress\": 1, \"completed\": 0, \"cancelled\": 0}}",
+      "tool": "todo_list"
+    },
+    {
+      "input": {},
+      "output": "{\"todos\": [{\"id\": \"b\", \"content\": \"oracle probe beta\", \"status\": \"in_progress\"}, {\"id\": \"a\", \"content\": \"oracle probe alpha\", \"status\": \"pending\"}], \"revision\": 1, \"summary\": {\"total\": 2, \"pending\": 1, \"in_progress\": 1, \"completed\": 0, \"cancelled\": 0}}",
+      "read_back": true,
+      "tool": "todo_list"
+    }
+  ],
+  "provenance": {
+    "registry": "tools/registry.py dispatch (direct, no agent turn)",
+    "sandbox": "fresh temp dir per run",
+    "script": "verification/oracle/capture_tool.py"
+  }
+}

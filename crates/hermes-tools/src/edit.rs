@@ -1,0 +1,245 @@
+//! Exact-match file edit: one replacement, fail-closed on ambiguity.
+//!
+//! `replace` re-reads the file inside the call, so the match count always
+//! reflects current disk content. Callers that read the file first can pass
+//! `expected` (the bytes they based the edit on); a mismatch returns
+//! [`EditError::Conflict`] instead of editing a changed file.
+
+use std::fmt;
+use std::path::Path;
+
+use crate::guard::{ApprovalMeta, GuardError, Risk, Sandbox};
+
+/// Outcome of one edit.
+#[derive(Debug)]
+pub struct EditStats {
+    /// Canonical path edited.
+    pub path: PathBuf,
+    /// Always 1: exactly one replacement happened.
+    pub replacements: u32,
+}
+
+use std::path::PathBuf;
+
+/// Typed edit failures.
+#[derive(Debug)]
+pub enum EditError {
+    /// Path failed sandbox resolution.
+    Guard(GuardError),
+    /// File does not exist.
+    NotFound(PathBuf),
+    /// Path is a directory.
+    IsDirectory(PathBuf),
+    /// Binary content is never edited.
+    Binary(PathBuf),
+    /// `old` is empty.
+    EmptyPattern,
+    /// `old` does not occur.
+    Missing,
+    /// `old` occurs more than once; the count is reported, nothing changed.
+    Ambiguous { count: usize },
+    /// `expected` does not match current disk content.
+    Conflict,
+    /// Underlying write failure.
+    Write(crate::write::WriteError),
+    /// Underlying I/O failure (kind only).
+    Io(String),
+}
+
+impl fmt::Display for EditError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            EditError::Guard(e) => write!(f, "edit: denied: {e}"),
+            EditError::NotFound(p) => write!(f, "edit: not found: {}", p.display()),
+            EditError::IsDirectory(p) => write!(f, "edit: is a directory: {}", p.display()),
+            EditError::Binary(p) => write!(f, "edit: binary refused: {}", p.display()),
+            EditError::EmptyPattern => write!(f, "edit: empty match string"),
+            EditError::Missing => write!(f, "edit: match not found"),
+            EditError::Ambiguous { count } => {
+                write!(f, "edit: match is ambiguous ({count} occurrences)")
+            }
+            EditError::Conflict => write!(f, "edit: file changed since read"),
+            EditError::Write(e) => write!(f, "edit: {e}"),
+            EditError::Io(e) => write!(f, "edit: i/o failed: {e}"),
+        }
+    }
+}
+
+impl std::error::Error for EditError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            EditError::Guard(e) => Some(e),
+            EditError::Write(e) => Some(e),
+            _ => None,
+        }
+    }
+}
+
+/// Approval metadata: path summary, Write risk, deny default.
+pub fn approval(path: &Path) -> ApprovalMeta {
+    ApprovalMeta {
+        summary: format!("edit {}", path.display()),
+        risk: Risk::Write,
+    }
+}
+
+/// Replace the single occurrence of `old` with `new` in `path`.
+///
+/// When `expected` is `Some`, disk content must equal it or [`EditError::Conflict`]
+/// is returned before any match counting.
+pub fn replace(
+    sandbox: &Sandbox,
+    path: &Path,
+    old: &str,
+    new: &str,
+    expected: Option<&[u8]>,
+) -> Result<EditStats, EditError> {
+    if old.is_empty() {
+        return Err(EditError::EmptyPattern);
+    }
+    let resolved = sandbox.resolve(path).map_err(EditError::Guard)?;
+    let meta = std::fs::metadata(&resolved).map_err(|e| {
+        if e.kind() == std::io::ErrorKind::NotFound {
+            EditError::NotFound(resolved.clone())
+        } else {
+            EditError::Io(format!("{:?}", e.kind()))
+        }
+    })?;
+    if meta.is_dir() {
+        return Err(EditError::IsDirectory(resolved));
+    }
+    sandbox.recheck(&resolved).map_err(EditError::Guard)?;
+    let bytes = std::fs::read(&resolved).map_err(|e| EditError::Io(format!("{:?}", e.kind())))?;
+    if bytes.contains(&0) || std::str::from_utf8(&bytes).is_err() {
+        return Err(EditError::Binary(resolved));
+    }
+    if let Some(want) = expected {
+        if bytes.as_slice() != want {
+            return Err(EditError::Conflict);
+        }
+    }
+    let current = String::from_utf8(bytes).expect("checked valid UTF-8 above");
+    let count = current.matches(old).count();
+    if count == 0 {
+        return Err(EditError::Missing);
+    }
+    if count > 1 {
+        return Err(EditError::Ambiguous { count });
+    }
+    let updated = current.replacen(old, new, 1);
+    crate::write::write(sandbox, &resolved, updated.as_bytes()).map_err(EditError::Write)?;
+    Ok(EditStats {
+        path: resolved,
+        replacements: 1,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    fn sandbox() -> (PathBuf, Sandbox) {
+        let dir = std::env::temp_dir().join(format!(
+            "hermes-edit-test-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&dir).expect("tempdir");
+        let sb = Sandbox::new(&dir).expect("sandbox");
+        (dir, sb)
+    }
+
+    #[test]
+    fn single_replace() {
+        let (dir, sb) = sandbox();
+        fs::write(dir.join("e.txt"), b"alpha beta gamma").unwrap();
+        let stats = replace(&sb, Path::new("e.txt"), "beta", "BETA", None).unwrap();
+        assert_eq!(stats.replacements, 1);
+        assert_eq!(fs::read(dir.join("e.txt")).unwrap(), b"alpha BETA gamma");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn missing_match_errors() {
+        let (dir, sb) = sandbox();
+        fs::write(dir.join("e.txt"), b"alpha").unwrap();
+        assert!(matches!(
+            replace(&sb, Path::new("e.txt"), "zzz", "Z", None),
+            Err(EditError::Missing)
+        ));
+        // File untouched.
+        assert_eq!(fs::read(dir.join("e.txt")).unwrap(), b"alpha");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn ambiguous_match_errors_without_change() {
+        let (dir, sb) = sandbox();
+        fs::write(dir.join("e.txt"), b"a a a").unwrap();
+        match replace(&sb, Path::new("e.txt"), "a", "b", None) {
+            Err(EditError::Ambiguous { count }) => assert_eq!(count, 3),
+            other => panic!("want Ambiguous, got {other:?}"),
+        }
+        assert_eq!(fs::read(dir.join("e.txt")).unwrap(), b"a a a");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn empty_pattern_rejected() {
+        let (dir, sb) = sandbox();
+        fs::write(dir.join("e.txt"), b"alpha").unwrap();
+        assert!(matches!(
+            replace(&sb, Path::new("e.txt"), "", "b", None),
+            Err(EditError::EmptyPattern)
+        ));
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn conflict_on_changed_content() {
+        let (dir, sb) = sandbox();
+        fs::write(dir.join("e.txt"), b"v1").unwrap();
+        let stale = b"v0".to_vec();
+        assert!(matches!(
+            replace(&sb, Path::new("e.txt"), "v1", "v2", Some(&stale)),
+            Err(EditError::Conflict)
+        ));
+        assert_eq!(fs::read(dir.join("e.txt")).unwrap(), b"v1");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn expected_matching_bytes_edit() {
+        let (dir, sb) = sandbox();
+        fs::write(dir.join("e.txt"), b"v1").unwrap();
+        let current = b"v1".to_vec();
+        replace(&sb, Path::new("e.txt"), "v1", "v2", Some(&current)).unwrap();
+        assert_eq!(fs::read(dir.join("e.txt")).unwrap(), b"v2");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn binary_refused() {
+        let (dir, sb) = sandbox();
+        fs::write(dir.join("b.bin"), [0u8, 1, 2]).unwrap();
+        assert!(matches!(
+            replace(&sb, Path::new("b.bin"), "x", "y", None),
+            Err(EditError::Binary(_))
+        ));
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn outside_sandbox_denied() {
+        let (dir, sb) = sandbox();
+        assert!(matches!(
+            replace(&sb, Path::new("/etc/hosts"), "a", "b", None),
+            Err(EditError::Guard(_))
+        ));
+        fs::remove_dir_all(&dir).ok();
+    }
+}

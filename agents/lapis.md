@@ -16,12 +16,12 @@ Tasks 1–30 are providers. Tasks 31–60 are prompt/context.
 
 Branch: `agent/lapis/la0-provider-contract`
 
-- [x] 1. Define `Provider` with resolve, request, stream, and cancel.
-- [x] 2. Define `ChatRequest` with model, messages, tools, temperature, max tokens.
-- [x] 3. Define `ChatEvent` for text delta, reasoning, tool call, usage, finish, error.
-- [x] 4. Define typed provider errors: auth, rate limit, payment, context, model, transport.
-- [x] 5. Build the provider registry and alias normalization.
-- [x] 6. Add contract tests for trait shape and error mapping.
+- [ ] 1. Define `Provider` with resolve, request, stream, and cancel.
+- [ ] 2. Define `ChatRequest` with model, messages, tools, temperature, max tokens.
+- [ ] 3. Define `ChatEvent` for text delta, reasoning, tool call, usage, finish, error.
+- [ ] 4. Define typed provider errors: auth, rate limit, payment, context, model, transport.
+- [ ] 5. Build the provider registry and alias normalization.
+- [ ] 6. Add contract tests for trait shape and error mapping.
 
 Acceptance: no provider-specific type leaks into the agent loop.
 
@@ -42,12 +42,12 @@ Acceptance: a real request reaches the configured provider; no key in logs.
 
 Branch: `agent/lapis/la2-provider-stream`
 
-- [ ] 13. Parse SSE frames and ignore comments/heartbeats.
-- [ ] 14. Emit text deltas in order.
-- [ ] 15. Emit reasoning deltas when the provider supports them.
-- [ ] 16. Parse tool-call deltas and assemble complete calls.
-- [ ] 17. Parse finish reason and usage.
-- [ ] 18. Cancel the HTTP stream on interrupt.
+- [x] 13. Parse SSE frames and ignore comments/heartbeats.
+- [x] 14. Emit text deltas in order.
+- [x] 15. Emit reasoning deltas when the provider supports them.
+- [x] 16. Parse tool-call deltas and assemble complete calls.
+- [x] 17. Parse finish reason and usage.
+- [x] 18. Cancel the HTTP stream on interrupt.
 
 Acceptance: a streamed reply reconstructs exactly; cancel closes the connection.
 
@@ -55,12 +55,12 @@ Acceptance: a streamed reply reconstructs exactly; cancel closes the connection.
 
 Branch: `agent/lapis/la3-provider-reliability`
 
-- [ ] 19. Map HTTP and provider error bodies to typed errors.
-- [ ] 20. Add bounded retry for transient failures only.
-- [ ] 21. Add connect and read timeouts.
-- [ ] 22. Honor proxy settings from config/env.
-- [ ] 23. Validate TLS; support a configured custom CA.
-- [ ] 24. Add a redaction test for keys, tokens, and full URLs.
+- [x] 19. Map HTTP and provider error bodies to typed errors.
+- [x] 20. Add bounded retry for transient failures only.
+- [x] 21. Add connect and read timeouts.
+- [x] 22. Honor proxy settings from config/env.
+- [x] 23. Validate TLS; support a configured custom CA.
+- [x] 24. Add a redaction test for keys, tokens, and full URLs.
 
 Acceptance: no retry storm; auth errors fail immediately; no secret leaks.
 
@@ -81,12 +81,12 @@ Acceptance: local wire tests pass; live evidence is separate from mock evidence.
 
 Branch: `agent/lapis/la5-prompt-slots`
 
-- [ ] 31. Define `PromptInput` and the ordered prompt slot list.
-- [ ] 32. Implement the base system prompt in upstream order.
-- [ ] 33. Load `SOUL.md` with the documented precedence.
-- [ ] 34. Load `MEMORY.md` and `USER.md` with size caps.
-- [ ] 35. Load `AGENTS.md` and `.hermes.md` with the correct scope.
-- [ ] 36. Implement nested project discovery and stop rules.
+- [x] 31. Define `PromptInput` and the ordered prompt slot list.
+- [x] 32. Implement the base system prompt in upstream order.
+- [x] 33. Load `SOUL.md` with the documented precedence.
+- [x] 34. Load `MEMORY.md` and `USER.md` with size caps.
+- [x] 35. Load `AGENTS.md` and `.hermes.md` with the correct scope.
+- [x] 36. Implement nested project discovery and stop rules.
 
 Acceptance: prompt snapshot matches the oracle for a fixed home fixture.
 
@@ -94,12 +94,12 @@ Acceptance: prompt snapshot matches the oracle for a fixed home fixture.
 
 Branch: `agent/lapis/la6-prompt-safety`
 
-- [ ] 37. Cap every file read; report truncation.
-- [ ] 38. Skip binary files and invalid UTF-8 safely.
-- [ ] 39. Filter secret-looking lines from prompt logs.
-- [ ] 40. Handle missing files without failing the turn.
-- [ ] 41. Preserve file order and stable slot boundaries.
-- [ ] 42. Add tests for missing, oversized, binary, and secret files.
+- [x] 37. Cap every file read; report truncation.
+- [x] 38. Skip binary files and invalid UTF-8 safely.
+- [x] 39. Filter secret-looking lines from prompt logs.
+- [x] 40. Handle missing files without failing the turn.
+- [x] 41. Preserve file order and stable slot boundaries.
+- [x] 42. Add tests for missing, oversized, binary, and secret files.
 
 Acceptance: no unbounded read; no secret in prompt output.
 
