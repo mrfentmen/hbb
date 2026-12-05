@@ -18,7 +18,9 @@ use std::path::PathBuf;
 use thiserror::Error;
 
 pub mod runner;
+pub mod trajectories;
 pub use runner::{run_batch, CancelToken, ItemExecutor, RunConfig, RunReport, RunnerError};
+pub use trajectories::{Trajectory, TrajectoryError, TrajectoryEvent, TRAJECTORY_FORMAT_VERSION};
 
 /// Maximum number of items a batch may hold (vibe.md V0 task 8).
 pub const MAX_ITEMS: usize = 10_000;
