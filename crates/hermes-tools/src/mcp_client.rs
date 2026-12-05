@@ -6,7 +6,9 @@
 //! tools/list and tools/call round-trip. This fills exactly that gap:
 //! newline-delimited JSON-RPC over spawned stdio, or plain HTTP POST.
 //! Each call spawns a fresh process or request; persistent sessions land
-//! later. Discovered tools register into the base ToolRegistry through
+//! later. Stdio servers run in their own process group so shutdown signals
+//! the whole tree (killpg), not just the direct child. Discovered tools
+//! register into the base ToolRegistry through
 //! ToolHandler, and MCP failures map by numeric code only.
 
 use std::io::{BufRead, BufReader, Write};
@@ -172,13 +174,18 @@ impl McpClient {
         method: &str,
         params: Value,
     ) -> Result<Value, McpError> {
-        let mut child = Command::new(command)
-            .args(args)
+        let mut cmd = Command::new(command);
+        cmd.args(args)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
-            .stderr(Stdio::null())
-            .spawn()
-            .map_err(|e| McpError::Spawn(e.to_string()))?;
+            .stderr(Stdio::null());
+        #[cfg(unix)]
+        {
+            use std::os::unix::process::CommandExt as _;
+            // Own process group so shutdown signals the whole server tree.
+            cmd.process_group(0);
+        }
+        let mut child = cmd.spawn().map_err(|e| McpError::Spawn(e.to_string()))?;
         let mut stdin = child
             .stdin
             .take()
@@ -200,10 +207,15 @@ impl McpClient {
             .map_err(|e| McpError::Io(e.to_string()))?;
         drop(stdin);
         let lines = read_lines_timeout(stdout, timeout, 2);
-        let lines = lines.inspect_err(|_| {
-            let _ = child.kill();
-        })?;
-        let _ = child.wait();
+        let lines = lines.inspect_err(|_| shutdown_stdio_child(&mut child))?;
+        // Reap the group even on success: the server should have exited on
+        // stdin EOF, and anything it spawned must not outlive the call.
+        shutdown_stdio_child(&mut child);
+        if lines.len() < 2 {
+            return Err(McpError::Io(
+                "mcp stdio server exited before replying".to_string(),
+            ));
+        }
         let last = lines
             .into_iter()
             .last()
@@ -247,6 +259,33 @@ impl McpClient {
 
     fn id(&self) -> u64 {
         self.next_id.fetch_add(1, Ordering::SeqCst)
+    }
+}
+
+/// Kill a stdio server and anything it spawned, then reap it.
+///
+/// The server runs in its own process group (see `stdio_roundtrip`), so
+/// signaling the group reaches grandchildren that outlived the direct
+/// child. Unix-only; other platforms fall back to killing the child.
+fn shutdown_stdio_child(child: &mut std::process::Child) {
+    #[cfg(unix)]
+    {
+        // Already reaped: signaling the group could hit a reused PID.
+        if matches!(child.try_wait(), Ok(Some(_))) {
+            return;
+        }
+        // SAFETY: the child is live and was made a group leader at spawn,
+        // so killpg targets exactly this server's group.
+        unsafe {
+            libc::killpg(child.id() as libc::pid_t, libc::SIGKILL);
+        }
+        let _ = child.kill();
+        let _ = child.wait();
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = child.kill();
+        let _ = child.wait();
     }
 }
 

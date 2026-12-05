@@ -23,7 +23,7 @@ fn tool_schema(description: &str) -> Value {
     })
 }
 
-fn answer(req: &Value) -> Result<Value, (i64, String)> {
+fn answer(req: &Value, crash_on_call: bool) -> Result<Value, (i64, String)> {
     match req.get("method").and_then(Value::as_str) {
         Some("initialize") => Ok(json!({
             "protocolVersion": "2024-11-05",
@@ -34,6 +34,9 @@ fn answer(req: &Value) -> Result<Value, (i64, String)> {
             "tools": [tool_schema("Echo text back (fixture)")],
         })),
         Some("tools/call") => {
+            if crash_on_call {
+                std::process::exit(1);
+            }
             let name = req
                 .pointer("/params/name")
                 .and_then(Value::as_str)
@@ -68,11 +71,11 @@ fn response(id: &Value, result: Option<Value>, error: Option<(i64, String)>) -> 
     }
 }
 
-fn reply_for_line(line: &str) -> Value {
+fn reply_for_line(line: &str, crash_on_call: bool) -> Value {
     match serde_json::from_str::<Value>(line) {
         Ok(req) => {
             let id = req.get("id").cloned().unwrap_or(Value::Null);
-            match answer(&req) {
+            match answer(&req, crash_on_call) {
                 Ok(result) => response(&id, Some(result), None),
                 Err((code, message)) => response(&id, None, Some((code, message))),
             }
@@ -85,7 +88,7 @@ fn reply_for_line(line: &str) -> Value {
     }
 }
 
-fn serve_stdio() {
+fn serve_stdio(crash_on_call: bool) {
     let stdin = std::io::stdin();
     let mut stdout = std::io::stdout();
     for line in stdin.lock().lines() {
@@ -96,7 +99,7 @@ fn serve_stdio() {
         if line.is_empty() {
             continue;
         }
-        let payload = reply_for_line(line).to_string();
+        let payload = reply_for_line(line, crash_on_call).to_string();
         if writeln!(stdout, "{payload}").is_err() || stdout.flush().is_err() {
             break;
         }
@@ -140,7 +143,7 @@ fn handle_http(stream: &mut TcpStream) {
     let payload = match serde_json::from_slice::<Value>(&body) {
         Ok(req) => {
             let id = req.get("id").cloned().unwrap_or(Value::Null);
-            match answer(&req) {
+            match answer(&req, false) {
                 Ok(result) => response(&id, Some(result), None),
                 Err((code, message)) => response(&id, None, Some((code, message))),
             }
@@ -176,8 +179,9 @@ fn serve_http(port: u16) {
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    let crash_on_call = args.iter().any(|arg| arg == "--crash-on-call");
     match args.first().map(String::as_str) {
-        Some("stdio") => serve_stdio(),
+        Some("stdio") => serve_stdio(crash_on_call),
         Some("http") => {
             let port = args
                 .get(1)
