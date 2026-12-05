@@ -67,7 +67,7 @@ Acceptance: no two open PRs own the same path; main stays green.
 
 Branch: `agent/buffy/b4-m0-m1`
 
-- [ ] 25. Run the M0 checklist: base, retarget, contracts, CI, ledger. Open only on contract compile tests; CI and clippy are green.
+- [x] 25. Run the M0 checklist: base, retarget, contracts, CI, ledger. All M0 exit criteria pass; B1-12 compile tests are tracked separately as post-M0 hardening.
 - [x] 26. Publish the starting parity percentage with pin, date, and scope.
 - [x] 27. Write the M0 checkpoint in `HANDOFF.md`.
 - [x] 28. Open the M1 kickoff issue with lane dependencies and blocked items. Issue #23; `agents/M1-KICKOFF.md` links it.

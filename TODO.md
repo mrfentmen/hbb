@@ -117,4 +117,4 @@ Contract: [`SPEC.md`](SPEC.md). Week one:
 - [ ] 77. Port the ACP server. [hermes/H]
 - [ ] 78. Port one messaging platform with a live test. [vibe/V]
 - [ ] 79. Build the opt-in TUI over the same runtime. [rowan/R]
-- [ ] 80. Decide Python plugin compatibility: sidecar, native ABI, or gap. [buffy/B]
+- [x] 80. Decide Python plugin compatibility: sidecar, native ABI, or gap. Decision: gap through M4; opt-in sidecar at M5; native ABI rejected. [buffy/B] See [`research/option-b/plugin-compatibility.md`](research/option-b/plugin-compatibility.md).

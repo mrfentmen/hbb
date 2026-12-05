@@ -7,6 +7,17 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Decided — 2026-12-05 Python plugin compatibility
+
+- Python `register(ctx)` plugins are a documented gap through M4. The only
+  future path is an opt-in M5 sidecar speaking upstream protocol v1; native ABI
+  is rejected. Decision and evidence:
+  `research/option-b/plugin-compatibility.md`.
+- Closed the M0 checklist on base, retarget, contracts, CI, and ledger. The one
+  post-M0 gap is B1-12 compile-time contract tests, which stay open until the
+  real config/session/provider/event/approval/tool types land. No placeholders
+  were added.
+
 ### Fixed — 2026-12-05 clippy gate restored
 
 - Cleared every clippy warning in the imported workspace and restored

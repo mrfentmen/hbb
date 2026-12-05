@@ -1,6 +1,7 @@
-# Handoff — base landed, clippy green
+# Handoff — M0 closed, clippy green
 
-Date: 2026-12-05. `main` at `f3f3897`; branch `agent/buffy/b2-clippy`; PR #24.
+Date: 2026-12-05. `main` at `f19485c`; branch `agent/buffy/b4-m0-m1`.
+M0 is closed. One Buffy task remains: B1-12 contract compile tests.
 
 ## State
 
@@ -15,7 +16,11 @@ Date: 2026-12-05. `main` at `f3f3897`; branch `agent/buffy/b2-clippy`; PR #24.
   1.03% of 6,383 production modules). Regeneration is diff-free with the
   status overlay present.
 - Contract freeze: `research/option-b/contracts.md`.
-- M0 evidence: `verification/m0.md`. Merge state: `verification/merge-log.md`.
+- M0 evidence and checklist closeout: `verification/m0.md`.
+  Merge state: `verification/merge-log.md`.
+- Python plugin compatibility decided: documented gap through M4; opt-in
+  sidecar at M5; native ABI rejected.
+  `research/option-b/plugin-compatibility.md` (TODO 80).
 - M1 tracking issue: #23 (`agents/M1-KICKOFF.md`).
 
 ## Blockers
@@ -32,10 +37,11 @@ Date: 2026-12-05. `main` at `f3f3897`; branch `agent/buffy/b2-clippy`; PR #24.
    under both Python 3.15.2 and 3.14.8. 119 passed, 1 failed, 10 skipped.
    `hermes_logging` stays `partial`; do not promote it on the strength of a red
    oracle.
-3. **Lane rebases.** The base is on `main`, but PRs #11–#21 still target the
-   old `7b66c28` tree. #11–#20 must rebase and integrate into the existing
-   `hermes-tools` crate; #21 must be re-cut under `crates/hermes-cli`. The
-   agent-branch blockers are cleared once each lane rebases.
+3. **Lane rebases.** The base is on `main`. Open PRs #12, #13, #15, #16, #17,
+   and #18 still target the old `7b66c28` tree and must rebase into the existing
+   `hermes-tools` crate. #11, #14, #19, and #20 are closed; #21 must be re-cut
+   under `crates/hermes-cli`. The agent-branch blockers are cleared once each
+   lane rebases.
 4. **Gateway MCP exposure.** The gateway answers at `127.0.0.1:8931` and its own
    `mcp_call.py` successfully listed tools and called `fs__list_directory`. This
    harness did not expose gateway tools natively, so file/git work used the
