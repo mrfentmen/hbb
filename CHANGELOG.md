@@ -7,6 +7,17 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — 2026-12-05 merge train, active lanes
+
+- Merged 9 PRs into `main`: Codex #64; OpenCode-2 #77 and #79;
+  OpenCode-1 #76, #78, #80, and #83; Hermes #81 and #82. Every merged PR had
+  green repo-gate, macOS, and Ubuntu checks.
+- Left Codex #69, #71, #72, #73, and #75 open: all touch
+  `hermes-agent/src/event.rs` and conflict with merged #64, so the owner
+  must rebase. Left Rowan #66 and Lapis #74 open but unmerged: those lanes
+  are cut and their paths are frozen. Buffy PR #70 stays open: the
+  integrator does not merge its own PR.
+
 ### Removed — 2026-12-05 Lyra, Rowan, and Lapis cut from the active roster
 
 - Cut Lyra (30 tasks), Rowan (30), and Lapis (60) from active coordination.
