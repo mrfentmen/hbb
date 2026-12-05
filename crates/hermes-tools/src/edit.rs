@@ -18,6 +18,15 @@
 //!   atomic write underneath.
 //! - Concurrent writers are detected with `expected`, not prevented: the
 //!   last writer wins only when it edits current content.
+//!
+//! ## Limits
+//!
+//! One call replaces one span: no ranges, no regex, no multi-file edits.
+//! Overlapping changes compose as sequential calls, each re-reading the
+//! file; a call whose basis went stale fails with [`EditError::Conflict`]
+//! (or [`EditError::Missing`] when the old text is gone) instead of
+//! merging. There is no dry-run flag: the only side-effect-free calls
+//! are the ones that fail closed or match `old == new` exactly.
 
 use std::fmt;
 use std::path::Path;

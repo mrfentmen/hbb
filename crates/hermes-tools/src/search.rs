@@ -20,6 +20,15 @@
 //! - Files with invalid UTF-8 are decoded lossily per line (a bad line
 //!   never drops the whole file); files with NUL bytes are skipped as
 //!   binary and counted, never rendered.
+//!
+//! ## Residual limits
+//!
+//! Per-directory collection stops at `max_per_dir` (sorted prefix kept):
+//! files past the per-dir cap never reach matching and are not counted
+//! in `files_skipped`, which covers only unreadable, truncated, and
+//! binary files. Directory walk holds one open handle at a time, so
+//! peak memory is bounded by the largest single directory listing,
+//! not by the size of the tree.
 
 use std::fmt;
 use std::path::{Path, PathBuf};
