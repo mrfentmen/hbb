@@ -607,6 +607,34 @@ pub struct RequestPermissionResult {
     pub extra: Extra,
 }
 
+/// Default for building `session/update` payloads field by field (server
+/// modules): every field empty/None, `extra` empty.
+impl Default for SessionUpdate {
+    fn default() -> Self {
+        SessionUpdate {
+            tag: SessionUpdateTag::Unknown(String::new()),
+            tool_call_id: None,
+            title: None,
+            kind: None,
+            status: None,
+            content: None,
+            raw_input: None,
+            extra: Extra::default(),
+        }
+    }
+}
+
+/// Default `PromptResult` (end_turn, no usage) for server envelope helpers.
+impl Default for PromptResult {
+    fn default() -> Self {
+        PromptResult {
+            stop_reason: StopReason::EndTurn,
+            usage: None,
+            extra: Extra::default(),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

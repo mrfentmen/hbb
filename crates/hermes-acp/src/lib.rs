@@ -7,7 +7,14 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use thiserror::Error;
 
+pub mod server;
 pub mod types;
+
+/// Transport-agnostic ACP server state machine (tasks 72–77): initialize
+/// negotiation, session registry, prompt streaming, tool-call
+/// notifications, fail-closed permissions, cancel/close. Re-exports the
+/// server surface for `hermes_acp::server::...` users.
+pub use server::{permission, turn, Outbound, Server};
 
 pub use types::{
     AgentCapabilities, AuthMethod, AuthenticateParams, AuthenticateResult, CancelParams,
