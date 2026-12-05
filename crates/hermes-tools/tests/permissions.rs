@@ -27,6 +27,38 @@ fn rendered_output_has_no_ansi_or_controls() {
 }
 
 #[test]
+fn text_error_and_json_render_distinctly() {
+    use hermes_tools::tool::{ToolError, ToolResult};
+    use hermes_tools::{render_output, RenderCaps};
+    let caps = RenderCaps::default();
+    // Text passes through sanitized: no controls, content kept.
+    let dirty = "hello\x00world\nok";
+    let rendered = render_output(&ToolResult::text(dirty.to_string()), &caps);
+    assert!(!rendered.contains('\x00'));
+    assert!(rendered.contains("hello") && rendered.contains("world"));
+    assert!(sanitize_display_text(dirty).contains("hello"));
+    // Error is human-readable and not JSON.
+    let err = ToolError::Transport("boom".to_string()).to_string();
+    assert!(err.contains("boom"));
+    assert!(serde_json::from_str::<serde_json::Value>(&err).is_err());
+    // Raw JSON is never emitted as-is: data stays out of model text.
+    let raw = serde_json::json!({"k": 1, "nested": {"a": [1, 2]}});
+    let raw_str = raw.to_string();
+    let model = ToolResult {
+        text: "human summary".to_string(),
+        data: raw,
+        truncated: false,
+    };
+    let model_text = render_output(&model, &caps);
+    assert_eq!(model_text, "human summary");
+    assert_ne!(model_text, raw_str);
+    // Three-way distinction.
+    assert_ne!(rendered, err);
+    assert_ne!(rendered, raw_str);
+    assert_ne!(err, raw_str);
+}
+
+#[test]
 fn mcp_and_write_tools_require_approval() {
     // Contract from PERMISSIONS.md: remote execution and writes prompt.
     // MCP entries report NeedsApproval; read-only tools do not.
