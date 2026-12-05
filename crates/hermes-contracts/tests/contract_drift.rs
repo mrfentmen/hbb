@@ -70,24 +70,32 @@ fn home_profile_paths_match_the_frozen_layout() {
 // B1-8: state/session contract — rows, inputs, and the CRUD signatures.
 #[test]
 fn session_rows_inputs_and_crud_signatures() {
-    let mut row = SessionRow::default();
-    row.id = "s1".to_string();
-    row.message_count = 3;
-    row.archived = false;
+    let row = SessionRow {
+        id: "s1".to_string(),
+        message_count: 3,
+        archived: false,
+        ..Default::default()
+    };
     assert_eq!(row.id, "s1");
 
-    let mut input = MessageInput::default();
-    input.role = "user".to_string();
-    input.observed = true;
+    let input = MessageInput {
+        role: "user".to_string(),
+        observed: true,
+        ..Default::default()
+    };
     assert!(input.observed);
 
-    let mut opts = NewSession::default();
-    opts.model = Some("m".to_string());
+    let opts = NewSession {
+        model: Some("m".to_string()),
+        ..Default::default()
+    };
     assert_eq!(opts.model.as_deref(), Some("m"));
 
-    let mut stored = StoredMessage::default();
-    stored.session_id = "s1".to_string();
-    stored.role = "assistant".to_string();
+    let stored = StoredMessage {
+        session_id: "s1".to_string(),
+        role: "assistant".to_string(),
+        ..Default::default()
+    };
     assert_eq!(stored.session_id, "s1");
 
     // CRUD entry points keep their exact signatures.
