@@ -286,6 +286,52 @@ mod tests {
     }
 
     #[test]
+    fn adapter_covers_mcp_entry_verbatim() {
+        use crate::mcp_client::{entry_for, McpClient, McpTool, McpTransport, ServerConfig};
+        use crate::registry::ToolHandler;
+        // Dummy client never connects: `new` stores config only. Stdio with
+        // a missing binary fails at spawn with no network or side effects;
+        // the entry surfaces it as text per the infallible contract.
+        let client = Arc::new(McpClient::new(ServerConfig::new(
+            "probe-server",
+            McpTransport::Stdio {
+                command: "/nonexistent-hermes-mcp-probe".to_string(),
+                args: Vec::new(),
+            },
+        )));
+        let tool = McpTool {
+            name: "probe".to_string(),
+            description: "p".to_string(),
+            schema: serde_json::json!({"type": "object"}),
+        };
+        let entry = entry_for(&client, &tool);
+        let args = serde_json::json!({"ping": 1});
+        let direct = entry.call(args.clone(), None, None);
+        let direct_text = match direct {
+            crate::registry::ToolResult::Text(s) => s,
+            crate::registry::ToolResult::Multimodal(v) => v.to_string(),
+        };
+        assert!(
+            direct_text.starts_with("MCP error:"),
+            "dummy entry must take the real failure path, got: {direct_text}"
+        );
+        let adapter = HandlerAdapter::new(
+            "probe",
+            "p",
+            serde_json::json!({"type": "object"}),
+            Capability::Network,
+            Arc::new(entry),
+        );
+        assert_eq!(adapter.name(), "probe");
+        assert_eq!(adapter.description(), "p");
+        assert_eq!(adapter.schema(), serde_json::json!({"type": "object"}));
+        let out = adapter
+            .execute(&ToolCall::new("probe", args))
+            .expect("adapter executes");
+        assert_eq!(out.text, direct_text);
+    }
+
+    #[test]
     fn capability_maps_approval_fail_closed() {
         assert_eq!(Capability::Read.default_approval(), Approval::Auto);
         for c in [
