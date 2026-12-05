@@ -30,6 +30,8 @@ pub struct WriteStats {
 pub enum WriteError {
     /// Path or parent failed sandbox resolution.
     Guard(GuardError),
+    /// Refusing to overwrite a directory.
+    IsDirectory(PathBuf),
     /// Underlying I/O failure (kind only).
     Io(String),
 }
@@ -38,6 +40,9 @@ impl fmt::Display for WriteError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             WriteError::Guard(e) => write!(f, "write: denied: {e}"),
+            WriteError::IsDirectory(p) => {
+                write!(f, "write: is a directory: {}", p.display())
+            }
             WriteError::Io(e) => write!(f, "write: i/o failed: {e}"),
         }
     }
@@ -68,6 +73,9 @@ pub fn write(sandbox: &Sandbox, path: &Path, bytes: &[u8]) -> Result<WriteStats,
         // TOCTOU guard: the target must not have become a link or special
         // file between resolve and write.
         sandbox.recheck(&target).map_err(WriteError::Guard)?;
+        if target.is_dir() {
+            return Err(WriteError::IsDirectory(target));
+        }
     }
     let parent = target
         .parent()
@@ -215,6 +223,18 @@ mod tests {
             write(&sb, &PathBuf::from(".env"), b"KEY=x"),
             Err(WriteError::Guard(_))
         ));
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn overwrite_directory_refused() {
+        let (dir, sb) = sandbox();
+        fs::create_dir_all(dir.join("sub")).unwrap();
+        assert!(matches!(
+            write(&sb, &PathBuf::from("sub"), b"x"),
+            Err(WriteError::IsDirectory(_))
+        ));
+        assert!(dir.join("sub").is_dir());
         fs::remove_dir_all(&dir).ok();
     }
 

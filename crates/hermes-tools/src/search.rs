@@ -151,6 +151,7 @@ pub fn grep(
             path: abs,
             start_line: 1,
             limit: None,
+            end_line: None,
             max_bytes: DEFAULT_MAX_FILE_BYTES,
         };
         let content = match crate::read::read(sandbox, &req) {
