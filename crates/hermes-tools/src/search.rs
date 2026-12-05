@@ -15,6 +15,9 @@ pub use crate::read::DEFAULT_MAX_BYTES as DEFAULT_MAX_FILE_BYTES;
 /// Default cap on returned hits/names.
 pub const DEFAULT_MAX_RESULTS: usize = 200;
 
+/// Default cap on matches kept per file.
+pub const DEFAULT_MAX_PER_FILE: usize = 50;
+
 /// Directory names never descended into.
 const IGNORED_DIRS: [&str; 5] = ["target", ".git", "node_modules", ".hg", ".svn"];
 
@@ -117,12 +120,17 @@ pub fn glob_names(
 }
 
 /// Search file contents under `dir` for `query` in `mode`.
+///
+/// At most `max_per_file` matches are kept per file and `max_results` in
+/// total; hitting either cap sets `truncated`. Hit text is redacted the
+/// same way as terminal output before it is returned.
 pub fn grep(
     sandbox: &Sandbox,
     dir: &Path,
     query: &str,
     mode: Mode,
     max_results: usize,
+    max_per_file: usize,
 ) -> Result<Outcome, SearchError> {
     if query.is_empty() {
         return Err(SearchError::BadPattern);
@@ -166,13 +174,19 @@ pub fn grep(
             continue;
         }
         outcome.files_scanned += 1;
+        let mut kept_in_file = 0;
         for line in content.lines {
+            if kept_in_file >= max_per_file {
+                outcome.truncated = true;
+                break;
+            }
             if matcher.is_match(&line.text) {
                 outcome.hits.push(Hit {
                     path: rel.clone(),
                     line: line.number,
-                    text: line.text,
+                    text: crate::guard::redact_secrets(&line.text),
                 });
+                kept_in_file += 1;
                 if outcome.hits.len() >= max_results {
                     outcome.truncated = true;
                     break;
@@ -371,7 +385,15 @@ mod tests {
     fn grep_literal() {
         let (dir, sb) = sandbox();
         tree(&dir);
-        let out = grep(&sb, Path::new("."), "hello", Mode::Literal, 100).unwrap();
+        let out = grep(
+            &sb,
+            Path::new("."),
+            "hello",
+            Mode::Literal,
+            100,
+            DEFAULT_MAX_PER_FILE,
+        )
+        .unwrap();
         assert_eq!(out.hits.len(), 1);
         assert_eq!(out.hits[0].line, 1);
         assert_eq!(out.hits[0].path, PathBuf::from("a.txt"));
@@ -382,7 +404,15 @@ mod tests {
     fn grep_regex() {
         let (dir, sb) = sandbox();
         tree(&dir);
-        let out = grep(&sb, Path::new("."), "err[0-9]+", Mode::Regex, 100).unwrap();
+        let out = grep(
+            &sb,
+            Path::new("."),
+            "err[0-9]+",
+            Mode::Regex,
+            100,
+            DEFAULT_MAX_PER_FILE,
+        )
+        .unwrap();
         assert_eq!(out.hits.len(), 1);
         assert_eq!(out.hits[0].path, PathBuf::from("sub/b.rs"));
         fs::remove_dir_all(&dir).ok();
@@ -393,7 +423,14 @@ mod tests {
         let (dir, sb) = sandbox();
         tree(&dir);
         assert!(matches!(
-            grep(&sb, Path::new("."), "(unclosed", Mode::Regex, 100),
+            grep(
+                &sb,
+                Path::new("."),
+                "(unclosed",
+                Mode::Regex,
+                100,
+                DEFAULT_MAX_PER_FILE
+            ),
             Err(SearchError::BadRegex(_))
         ));
         fs::remove_dir_all(&dir).ok();
@@ -403,7 +440,15 @@ mod tests {
     fn grep_skips_binary_and_git() {
         let (dir, sb) = sandbox();
         tree(&dir);
-        let out = grep(&sb, Path::new("."), "secret-ish", Mode::Literal, 100).unwrap();
+        let out = grep(
+            &sb,
+            Path::new("."),
+            "secret-ish",
+            Mode::Literal,
+            100,
+            DEFAULT_MAX_PER_FILE,
+        )
+        .unwrap();
         assert!(out.hits.is_empty());
         assert!(out.files_skipped >= 1);
         fs::remove_dir_all(&dir).ok();
@@ -413,9 +458,72 @@ mod tests {
     fn deterministic_order() {
         let (dir, sb) = sandbox();
         tree(&dir);
-        let first = grep(&sb, Path::new("."), "e", Mode::Literal, 100).unwrap();
-        let second = grep(&sb, Path::new("."), "e", Mode::Literal, 100).unwrap();
+        let first = grep(
+            &sb,
+            Path::new("."),
+            "e",
+            Mode::Literal,
+            100,
+            DEFAULT_MAX_PER_FILE,
+        )
+        .unwrap();
+        let second = grep(
+            &sb,
+            Path::new("."),
+            "e",
+            Mode::Literal,
+            100,
+            DEFAULT_MAX_PER_FILE,
+        )
+        .unwrap();
         assert_eq!(first.hits, second.hits);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn outside_workspace_denied() {
+        let (_dir, sb) = sandbox();
+        assert!(matches!(
+            glob_names(&sb, Path::new("/etc"), "*.txt", 10),
+            Err(SearchError::Guard(_))
+        ));
+        assert!(matches!(
+            grep(&sb, Path::new("/etc"), "x", Mode::Literal, 10, 10),
+            Err(SearchError::Guard(_))
+        ));
+    }
+
+    #[test]
+    fn per_file_cap_truncates() {
+        let (dir, sb) = sandbox();
+        let mut many = String::new();
+        for i in 0..20 {
+            many.push_str(&format!("hit {i}\n"));
+        }
+        fs::write(dir.join("many.txt"), &many).unwrap();
+        let out = grep(&sb, Path::new("."), "hit", Mode::Literal, 1000, 5).unwrap();
+        assert_eq!(out.hits.len(), 5);
+        assert!(out.truncated);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn secret_matches_redacted() {
+        let (dir, sb) = sandbox();
+        // secret-scan: allow — fake credential fixture below.
+        fs::write(dir.join("c.txt"), b"token=AKIAIOSFODNN7EXAMPLE\n").unwrap(); // secret-scan: allow
+        let out = grep(
+            &sb,
+            Path::new("."),
+            "token",
+            Mode::Literal,
+            100,
+            DEFAULT_MAX_PER_FILE,
+        )
+        .unwrap();
+        assert_eq!(out.hits.len(), 1);
+        assert!(!out.hits[0].text.contains("AKIAIOSFODNN7EXAMPLE")); // secret-scan: allow
+        assert!(out.hits[0].text.contains("[REDACTED]"));
         fs::remove_dir_all(&dir).ok();
     }
 }
