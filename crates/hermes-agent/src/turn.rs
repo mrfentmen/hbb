@@ -80,6 +80,9 @@ pub enum TurnOutcome {
     ProviderTransportFailed,
     Interrupted,
     Unknown,
+    /// Tool execution failed.
+    ToolFailed,
+    /// A tool approval request was denied.
     ApprovalDenied,
     BudgetExceeded(TurnStopReason),
 }
