@@ -36,6 +36,15 @@
 //! Output is capped per stream before sanitizing, so memory stays bounded
 //! no matter how much the child writes. The environment block passed to
 //! the child is capped separately at [`MAX_ENV_BYTES`].
+//!
+//! ## Concurrency limits
+//!
+//! There is no session multiplexing: every call spawns exactly one process
+//! group and reaps it before returning. Concurrent calls are independent
+//! OS processes with no shared state, no session ids, and no redraw or
+//! resize protocol — a caller that needs ordering runs the calls in order.
+//! Two calls writing one file race like any two processes; use
+//! [`crate::write::write_expected`] when the second write must be stale-checked.
 
 use std::fmt;
 use std::io::Read;
