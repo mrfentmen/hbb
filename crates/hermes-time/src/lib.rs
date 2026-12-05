@@ -267,9 +267,10 @@ mod tests {
         assert!(tz.is_none());
         // now() must still be tz-aware (server local)
         let r = now();
-        assert_ne!(
+        let local_offset = chrono::Local::now().offset().local_minus_utc();
+        assert_eq!(
             r.offset().local_minus_utc(),
-            0,
+            local_offset,
             "server-local offset should be applied"
         );
         reset_cache();

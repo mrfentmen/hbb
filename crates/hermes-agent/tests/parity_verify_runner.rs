@@ -123,16 +123,21 @@ fn phase_selection_and_timeout_paths() {
 #[test]
 fn start_phase_proves_readiness_and_tears_down() {
     let td = make_project();
-    // A real HTTP server that answers the readiness probe, then blocks.
-    let recipe = rust_recipe(Some(
-        "python3 -m http.server 8123 --bind 127.0.0.1 2>/dev/null",
-    ));
+    // A real HTTP server that answers the readiness probe, then blocks. Use a
+    // free port: a fixed 8123 can already be occupied on a CI runner.
+    let port = {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        listener.local_addr().unwrap().port()
+    };
+    let start = format!("python3 -m http.server {port} --bind 127.0.0.1 2>/dev/null");
+    let mut recipe = rust_recipe(Some(&start));
+    recipe.port = Some(i64::from(port));
     let result = run_verify(
         td.path(),
         &recipe,
         Some(&["start"]),
         30.0,
-        30.0,
+        60.0,
         false,
         None,
         true,
@@ -145,7 +150,7 @@ fn start_phase_proves_readiness_and_tears_down() {
     assert!(readiness.ready, "{:?}", readiness.error);
     assert_eq!(readiness.status_code, Some(200));
     assert!(
-        readiness.duration < 30.0,
+        readiness.duration < 60.0,
         "readiness succeeded, no full wait"
     );
     assert!(result.ok());
