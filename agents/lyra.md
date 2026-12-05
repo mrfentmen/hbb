@@ -7,7 +7,8 @@ Owned paths: `crates/hb-core/**`, `crates/hb-protocol/**`, `crates/hb-rpc/**`,
 
 Source of truth: [`research/cli-rewrite-requirements.md`](../research/cli-rewrite-requirements.md).
 No mock code. Real gateway calls in production; recorded frames in tests only.
-Do not edit `TODO.md`, `SPEC.md`, `PLAN.md`, or Rowan's crates.
+Do not edit `TODO.md`, `SPEC.md`, `PLAN.md`, `CHANGELOG.md`, or Rowan's
+crates. Buffy owns shared docs; report changelog text in the PR.
 
 ## L1 — Foundation, errors, exit codes
 

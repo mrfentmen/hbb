@@ -8,7 +8,8 @@ Owned paths: `crates/hb-cli/**`, `crates/hb-tui/**`, `crates/hb-compat/**`,
 Consume Lyra's `hb-core` / `hb-protocol` / `hb-rpc` APIs from `main`. Do not
 edit those crates or root `Cargo.toml`. No mock code: real commands, real
 gateway, real terminal. Fixtures only in tests.
-Do not edit `TODO.md`, `SPEC.md`, `PLAN.md`, or `RULES.md`.
+Do not edit `TODO.md`, `SPEC.md`, `PLAN.md`, `RULES.md`, or `CHANGELOG.md`.
+Buffy owns shared docs; report changelog text in the PR.
 
 ## R1 — CI, license, contributor docs
 
@@ -151,7 +152,8 @@ Branch: `agent/rowan/r7-release` · TODO 6, 44, 48, 49, 50
 - [ ] Packaging: cargo install and Homebrew recipe, version from the workspace.
 - [ ] Release checklist: full gate, `cargo build --release` once, artifact
       size, `cargo clean`, Python `hermes` fallback documented.
-- [ ] Update `README.md` and `CHANGELOG.md` for the released behavior only.
+- [ ] Update `README.md` for released behavior only; report changelog text to
+      Buffy, who edits `CHANGELOG.md`.
 
 Acceptance: PTY suite passes; benchmark numbers recorded with machine and
 command; no build artifacts committed.

@@ -1,7 +1,11 @@
-# Agent coordination — Lyra and Rowan
+# Agent coordination — Buffy, Lyra, and Rowan
 
-Two agents build `hbb` in parallel. Read [`RULES.md`](../RULES.md), then this
-file, then your work order: [`lyra.md`](lyra.md) or [`rowan.md`](rowan.md).
+Three agents build `hbb`. Read [`RULES.md`](../RULES.md), then this file, then
+your work order:
+
+- [`buffy.md`](buffy.md) — integrator: spec, review, conformance, release.
+- [`lyra.md`](lyra.md) — backend: core, protocol, RPC.
+- [`rowan.md`](rowan.md) — CLI, TUI, release tooling.
 
 ## Ownership
 
@@ -16,18 +20,19 @@ file, then your work order: [`lyra.md`](lyra.md) or [`rowan.md`](rowan.md).
 | `crates/hb-cli/**` | Rowan |
 | `crates/hb-tui/**` | Rowan |
 | `crates/hb-compat/**` | Rowan |
-| `.github/**` | Rowan |
+| `.github/**` | Rowan (Buffy verifies settings) |
 | `LICENSE`, `README.md`, `CONTRIBUTING.md` | Rowan |
-| `SPEC.md`, `PLAN.md`, `TODO.md`, `RULES.md`, `agents/**` | integrator; do not edit |
-| `CHANGELOG.md` | both; append only under `Unreleased`, keep both entries on conflict |
+| `SPEC.md`, `PLAN.md`, `TODO.md`, `RULES.md`, `agents/**` | Buffy; no other agent edits |
+| `verification/**` | Buffy |
+| `CHANGELOG.md` | Buffy; package owners report entries in the PR |
 
-Never edit the other agent's paths. If you need a change there, describe the
+Never edit another agent's paths. If you need a change there, describe the
 exact change in your pull request; do not touch the file.
 
 ## Branches
 
-- Name: `agent/lyra/<package-id>-<slug>` or
-  `agent/rowan/<package-id>-<slug>`.
+- Name: `agent/<name>/<package-id>-<slug>`, for example
+  `agent/lyra/l3-attach-transport` or `agent/rowan/r4-tui-foundation`.
 - Cut from `origin/main`. One work package per branch.
 - Commit only to your own branch. Never commit, merge, or push to `main`.
 - Never switch to, rebase, reset, amend, or force-push another agent's branch.
@@ -45,7 +50,7 @@ exact change in your pull request; do not touch the file.
   gh pr create --base main --head <branch>
   ```
 
-- Do not merge your own pull request unless the integrator asks.
+- Do not merge your own pull request. Buffy merges in dependency order.
 
 ## No mock code
 
@@ -59,13 +64,15 @@ exact change in your pull request; do not touch the file.
 
 ## Integration order
 
-1. Lyra L1 (errors/foundation) → L2 (config core) → L3/L4 (attach/RPC).
-2. Rowan R1 (CI/docs), R2 (CLI shell after L1), and R4 (TUI shell) start
+1. Buffy B1 (spec/backlog) and B8 (repo hygiene) can run immediately.
+2. Lyra L1 (errors/foundation) → L2 (config core) → L3/L4 (attach/RPC).
+3. Rowan R1 (CI/docs), R2 (CLI shell after L1), and R4 (TUI shell) start
    immediately.
-3. Rowan R5/R6 wait until Lyra L4/L6 are merged into `main`.
-4. Lyra L5/L6 and Rowan R4 run in parallel.
-5. Rebase your own clean branch on `main` before the pull request. Only the
-   integrator merges.
+4. Rowan R5/R6 wait until Lyra L4/L6 are merged into `main`.
+5. Lyra L5/L6 and Rowan R4 run in parallel.
+6. Buffy B2 (PR gate) runs continuously; B3–B6 after M3; B7 after M5.
+7. Rebase your own clean branch on `main` before the pull request. Only Buffy
+   merges.
 
 ## Definition of done (per package)
 
@@ -76,5 +83,5 @@ exact change in your pull request; do not touch the file.
 - [ ] Branch pushed to `origin`, pull request open against `main`, not merged.
 - [ ] Pull request body lists the package ID, task IDs, commands run, exact
       results, and known gaps.
-- [ ] `TODO.md` is not edited; completed task IDs are reported in the pull
-      request.
+- [ ] Buffy updates `TODO.md` and `CHANGELOG.md` after merge; package owners do
+      not edit them.

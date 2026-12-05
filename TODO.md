@@ -1,6 +1,8 @@
 # Backlog — 50 tasks
 
 Status: `[x]` done, `[ ]` open. Ordered by dependency.
+Owner tags: `[lyra/Lx]`, `[rowan/Rx]`; mixed tasks state the exact split.
+Integrator tasks: `agents/buffy.md`. Ownership map: `SPEC.md` §18.
 Verified client contract: `research/cli-rewrite-requirements.md`.
 
 ## A. Research and contracts (1–8)
@@ -10,69 +12,69 @@ Verified client contract: `research/cli-rewrite-requirements.md`.
 - [x] 3. Document exact profile + config precedence, including sticky `active_profile`.
 - [x] 4. Document gateway attach handshake and `hermes-gateway-v1` requirements.
 - [x] 5. Document ACP method surface and its feature gaps vs the TUI gateway.
-- [ ] 6. Record baseline startup, RSS, and session-open latency on this machine.
+- [ ] 6. Record baseline startup, RSS, and session-open latency on this machine. [rowan/R7]
 - [x] 7. Catalog slash commands, keybindings, and approval/clarify UX.
 - [x] 8. Write the architecture and parity plan in `PLAN.md`.
 
 ## B. Workspace foundation (9–14)
 
 - [x] 9. Create the Cargo workspace and `hb-cli` binary (scaffold started).
-- [ ] 10. Define the error enum and exit-code mapping (0/1/2/3/75/130).
-- [ ] 11. Add tracing/logging with `tracing` and a `--log-file` flag.
-- [ ] 12. Add CI: `cargo fmt --check`, `clippy -D warnings`, `cargo test`.
+- [ ] 10. Define the error enum and exit-code mapping (0/1/2/3/75/130). [lyra/L1]
+- [ ] 11. Add tracing/logging with `tracing` and a `--log-file` flag. [rowan/R2]
+- [ ] 12. Add CI: `cargo fmt --check`, `clippy -D warnings`, `cargo test`. [rowan/R1]
 - [x] 13. Configure release profile: LTO, strip, panic=abort, reproducible build.
-- [ ] 14. Add license, README, and `CONTRIBUTING.md` for the new binary.
+- [ ] 14. Add license, README, and `CONTRIBUTING.md` for the new binary. [rowan/R1]
 
 ## C. Config and profiles (15–20)
 
-- [ ] 15. Implement `HERMES_HOME` / `--profile` / sticky-profile resolution.
-- [ ] 16. Parse `config.yaml` with serde and mirror defaults for required keys.
-- [ ] 17. Load `.env` with substitution and never log secret values.
-- [ ] 18. Implement `hb config path|get|set|unset|show|edit`.
-- [ ] 19. Implement `hb doctor` config validation and missing-credential checks.
-- [ ] 20. Add config migration/backup guard before any write.
+- [ ] 15. Implement `HERMES_HOME` / `--profile` / sticky-profile resolution. [lyra/L2]
+- [ ] 16. Parse `config.yaml` with serde and mirror defaults for required keys. [lyra/L2]
+- [ ] 17. Load `.env` with substitution and never log secret values. [lyra/L2]
+- [ ] 18. Implement `hb config path|get|set|unset|show|edit`. [rowan/R3]
+- [ ] 19. Implement `hb doctor` config validation and missing-credential checks. [rowan/R3]
+- [ ] 20. Add config migration/backup guard before any write. [lyra/L2]
 
 ## D. Gateway client (21–28)
 
-- [ ] 21. Implement `hermes gateway attach --json [--start] [--recover]` discovery.
-- [ ] 22. WebSocket connect with the single-use ticket and protocol negotiation.
-- [ ] 23. Implement JSON-RPC request/response/notification framing with ids.
-- [ ] 24. Reconnect with backoff, fresh tickets, and bounded retries.
-- [ ] 25. Send `client.capabilities {server_requests:true}` and handle approvals.
-- [ ] 26. Handle `runtime.describe` feature detection and `-32601`.
-- [ ] 27. Demux `message.delta`, `message.complete`, `tool.*`, lifecycle events.
-- [ ] 28. Map JSON-RPC errors into typed user-facing errors.
+- [ ] 21. Implement `hermes gateway attach --json [--start] [--recover]` discovery. [lyra/L3]
+- [ ] 22. WebSocket connect with the single-use ticket and protocol negotiation. [lyra/L3]
+- [ ] 23. Implement JSON-RPC request/response/notification framing with ids. [lyra/L4]
+- [ ] 24. Reconnect with backoff, fresh tickets, and bounded retries. [lyra/L5]
+- [ ] 25. Send `client.capabilities {server_requests:true}` and handle approvals. [lyra/L4]
+- [ ] 26. Handle `runtime.describe` feature detection and `-32601`. [lyra/L4]
+- [ ] 27. Demux `message.delta`, `message.complete`, `tool.*`, lifecycle events. [lyra/L5]
+- [ ] 28. Map JSON-RPC errors into typed user-facing errors. [lyra/L4]
 
 ## E. Chat MVP (29–35)
 
-- [ ] 29. Implement interactive `hb` / `hb chat` REPL against the gateway.
-- [ ] 30. Implement `hb -z` and `--format stream-json` output contracts.
-- [ ] 31. Implement session create/resume/list/transcript RPC calls.
-- [ ] 32. Implement `--model`, `--provider`, `--reasoning`, `--toolsets` overrides.
-- [ ] 33. Render tool start/progress/complete with name, args, duration, result.
-- [ ] 34. Implement cancel, interrupt, queue, and steer.
-- [ ] 35. Implement native approval and clarify prompts with safe defaults.
+- [ ] 29. Implement interactive `hb` / `hb chat` REPL against the gateway. [rowan/R5]
+- [ ] 30. Implement `hb -z` and `--format stream-json` output contracts. [rowan/R5]
+- [ ] 31. Implement session create/resume/list/transcript RPC calls. [lyra/L6]
+- [ ] 32. Implement `--model`, `--provider`, `--reasoning`, `--toolsets` overrides. [lyra/L6 wire; rowan/R5 flags]
+- [ ] 33. Render tool start/progress/complete with name, args, duration, result. [rowan/R5]
+- [ ] 34. Implement cancel, interrupt, queue, and steer. [lyra/L6 wire; rowan/R5 keys]
+- [ ] 35. Implement native approval and clarify prompts with safe defaults. [lyra/L6 wire; rowan/R5 overlays]
 
 ## F. Terminal UI (36–40)
 
-- [ ] 36. Build the ratatui layout: transcript, composer, status line, overlays.
-- [ ] 37. Render markdown, code blocks, and unified diffs.
-- [ ] 38. Add multiline editor, history, paste, and slash autocomplete.
-- [ ] 39. Match keybindings: Ctrl+C, Ctrl+D, Ctrl+G, Ctrl+T, Esc Esc, Tab.
-- [ ] 40. Implement skins/themes from `config.yaml` and `~/.hermes/skins`.
+- [ ] 36. Build the ratatui layout: transcript, composer, status line, overlays. [rowan/R4]
+- [ ] 37. Render markdown, code blocks, and unified diffs. [rowan/R4]
+- [ ] 38. Add multiline editor, history, paste, and slash autocomplete. [rowan/R4]
+- [ ] 39. Match keybindings: Ctrl+C, Ctrl+D, Ctrl+G, Ctrl+T, Esc Esc, Tab. [rowan/R4]
+- [ ] 40. Implement skins/themes from `config.yaml` and `~/.hermes/skins`. [rowan/R4]
 
 ## G. Command parity (41–46)
 
-- [ ] 41. Port `model`, `config`, `profile` command families.
-- [ ] 42. Port `sessions`, `skills`, `tools`, `mcp` read/write commands.
-- [ ] 43. Port `status`, `doctor`, `logs`, `gateway`, `cron`.
-- [ ] 44. Port `auth`, `secrets`, and `setup` with delegated credential flows.
-- [ ] 45. Add shell completion and man pages generated from clap.
-- [ ] 46. Implement explicit passthrough to `hermes <cmd>` for unimplemented commands.
+- [ ] 41. Port `model`, `config`, `profile` command families. [rowan/R3]
+- [ ] 42. Port `sessions`, `skills`, `tools`, `mcp` read/write commands. [rowan/R6]
+- [ ] 43. Port `status`, `doctor`, `logs`, `gateway`, `cron`. [rowan/R6]
+- [ ] 44. Port `auth`, `secrets`, and `setup` with delegated credential flows. [rowan/R7]
+- [ ] 45. Add shell completion and man pages generated from clap. [rowan/R2]
+- [ ] 46. Implement explicit passthrough to `hermes <cmd>` for unimplemented commands. [rowan/R2]
 
 ## H. Verification and release (47–50)
 
-- [ ] 47. Record and replay gateway contract fixtures in tests.
-- [ ] 48. Add PTY/e2e tests for chat, approval, cancel, and resize.
-- [ ] 49. Benchmark startup, RSS, binary size, and render latency against targets.
-- [ ] 50. Package for Homebrew/cargo, document rollout, keep Python fallback.
+- [ ] 47. Record and replay gateway contract fixtures in tests. [lyra/L7]
+- [ ] 48. Add PTY/e2e tests for chat, approval, cancel, and resize. [rowan/R7]
+- [ ] 49. Benchmark startup, RSS, binary size, and render latency against targets. [rowan/R7]
+- [ ] 50. Package for Homebrew/cargo, document rollout, keep Python fallback. [rowan/R7]

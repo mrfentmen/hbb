@@ -4,6 +4,7 @@ A native Rust terminal client for an existing [Hermes Agent](https://hermes-agen
 
 - Specification: [`SPEC.md`](SPEC.md)
 - Engineering rules: [`RULES.md`](RULES.md)
+- Agent work orders: [`agents/README.md`](agents/README.md)
 - Changelog: [`CHANGELOG.md`](CHANGELOG.md)
 - Full plan: [`PLAN.md`](PLAN.md)
 - 50-task backlog: [`TODO.md`](TODO.md)

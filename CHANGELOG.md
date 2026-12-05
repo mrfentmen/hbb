@@ -9,6 +9,13 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Deep `SPEC.md` product contract: requirement IDs, lifecycle flows, protocol
+  obligations, command surface, UI states, testing matrix, milestones, and
+  per-task ownership.
+- Integrator work order `agents/buffy.md` for spec control, PR gating, live
+  conformance, security, performance, release, and acceptance sign-off.
+- `verification/` workspace for reproducible merge, security, performance, and
+  acceptance evidence.
 - `SPEC.md` product contract for the native Rust terminal client.
 - `RULES.md` engineering rules, including the no-constant-Rust-rebuild and
   build-storage hygiene policy.
@@ -29,6 +36,10 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- `agents/README.md` now assigns shared docs and `verification/**` to Buffy and
+  adds the integrator merge gate.
+- `TODO.md` tags every open task with its single owner and package.
+- The repository is public.
 - `RULES.md` bans mock code in production paths and defines a package as done
   only after its branch is pushed and a pull request is open.
 - `RULES.md` now requires every agent to create its own `agent/<agent>/<slug>`
