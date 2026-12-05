@@ -545,13 +545,13 @@ mod tests {
         let proj = td.path().join("proj");
         write(
             &proj.join("AGENTS.md"),
-            "Keep changes small.\nOPENAI_API_KEY=sk-fakefakefakefake0000\nRun the tests before pushing.\ndeploy_password = hunter2-is-fake\n",
+            "Keep changes small.\nOPENAI_API_KEY=sk-fakefakefakefake0000\nRun the tests before pushing.\ndeploy_password = hunter2-is-fake\n", // secret-scan: allow
         );
         fs::create_dir_all(proj.join(".git")).unwrap();
         let out = build_system_prompt(&input(td.path(), &proj));
         assert!(out.text.contains("Keep changes small."));
         assert!(out.text.contains("Run the tests before pushing."));
-        assert!(!out.text.contains("sk-fakefakefakefake0000"));
+        assert!(!out.text.contains("sk-fakefakefakefake0000")); // secret-scan: allow
         assert!(!out.text.contains("hunter2-is-fake"));
         let slot = out
             .slots
@@ -568,7 +568,7 @@ mod tests {
         let proj = td.path().join("proj");
         write(
             &proj.join("AGENTS.md"),
-            "Before the key.\n-----BEGIN RSA PRIVATE KEY-----\nFAKEBASE64LINEONE\nFAKEBASE64LINETWO\n-----END RSA PRIVATE KEY-----\nAfter the key.\n",
+            "Before the key.\n-----BEGIN RSA PRIVATE KEY-----\nFAKEBASE64LINEONE\nFAKEBASE64LINETWO\n-----END RSA PRIVATE KEY-----\nAfter the key.\n", // secret-scan: allow
         );
         fs::create_dir_all(proj.join(".git")).unwrap();
         let out = build_system_prompt(&input(td.path(), &proj));
@@ -708,7 +708,7 @@ mod tests {
         // and one before it.
         let mut agents = String::from("Root rules.\nAWS_SECRET_ACCESS_KEY=fakefakefakefake0000\n");
         agents.push_str(&"x".repeat(3_000));
-        agents.push_str("\nOPENAI_API_KEY=sk-neverseenneversee0000\n");
+        agents.push_str("\nOPENAI_API_KEY=sk-neverseenneversee0000\n"); // secret-scan: allow
         write(&proj.join("AGENTS.md"), &agents);
         // Nested project file is invalid UTF-8.
         let nested_file = nested.join(".hermes.md");
@@ -725,8 +725,8 @@ mod tests {
 
         // No secret reaches the prompt, in either position.
         assert!(!out.text.contains("fakefakefakefake0000"));
-        assert!(!out.text.contains("sk-neverseenneversee0000"));
-        // Caps hold on the project slot.
+        assert!(!out.text.contains("sk-neverseenneversee0000")); // secret-scan: allow
+                                                                 // Caps hold on the project slot.
         let root = out
             .slots
             .iter()
