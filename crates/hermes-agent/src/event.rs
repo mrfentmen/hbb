@@ -1,7 +1,7 @@
 //! Stable event contract and non-blocking event channel for agent turns.
 
 use crate::turn::TurnId;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -42,7 +42,7 @@ struct TurnEventSequence {
 }
 
 /// Events emitted while an agent turn runs.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type")]
 pub enum AgentEvent {
     #[serde(rename = "turn.start")]
