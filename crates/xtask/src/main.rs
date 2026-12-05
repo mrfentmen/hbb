@@ -90,14 +90,14 @@ fn docs() -> i32 {
     }
 
     // Active lanes only. Lyra, Rowan, and Lapis are cut/inactive and are
-    // intentionally excluded from the active 1150-task gate.
+    // intentionally excluded from the active 1410-task gate.
     let task_counts = [
-        ("agents/buffy.md", 50usize),
-        ("agents/codex.md", 200),
-        ("agents/opencode-1.md", 250),
-        ("agents/opencode-2.md", 250),
-        ("agents/hermes.md", 150),
-        ("agents/vibe.md", 250),
+        ("agents/buffy.md", 60usize),
+        ("agents/codex.md", 250),
+        ("agents/opencode-1.md", 300),
+        ("agents/opencode-2.md", 300),
+        ("agents/hermes.md", 200),
+        ("agents/vibe.md", 300),
     ];
     for (rel, expected) in task_counts {
         let count = fs::read_to_string(root.join(rel))
