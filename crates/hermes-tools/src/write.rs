@@ -32,7 +32,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use crate::guard::{ApprovalMeta, GuardError, Risk, Sandbox};
+use crate::guard::{display_path, ApprovalMeta, GuardError, Risk, Sandbox};
 
 static SEQ: AtomicU64 = AtomicU64::new(0);
 
@@ -63,7 +63,7 @@ impl fmt::Display for WriteError {
         match self {
             WriteError::Guard(e) => write!(f, "write: denied: {e}"),
             WriteError::IsDirectory(p) => {
-                write!(f, "write: is a directory: {}", p.display())
+                write!(f, "write: is a directory: {}", display_path(p))
             }
             WriteError::Io(e) => write!(f, "write: i/o failed: {e}"),
         }
@@ -152,14 +152,17 @@ pub fn write(sandbox: &Sandbox, path: &Path, bytes: &[u8]) -> Result<WriteStats,
         .map(|p| p.to_path_buf())
         .unwrap_or_else(|| sandbox.root().to_path_buf());
     std::fs::create_dir_all(&parent).map_err(|e| WriteError::Io(format!("{:?}", e.kind())))?;
-    // The created parents must still sit inside the root (a planted symlink
-    // would redirect them outside).
+    // The created parents must still sit inside the sandbox (a planted
+    // symlink would redirect them outside). Extra roots count as inside.
     let canon_parent = parent
         .canonicalize()
         .map_err(|e| WriteError::Io(format!("{:?}", e.kind())))?;
-    if !canon_parent.starts_with(sandbox.root()) {
+    if !sandbox.is_within(&canon_parent) {
         return Err(WriteError::Guard(GuardError::Escape(canon_parent)));
     }
+    // On a case-insensitive filesystem, creating a name that differs from
+    // an existing sibling only by case would silently collide with it.
+    deny_case_collision(&canon_parent, &target, path.file_name()).map_err(WriteError::Guard)?;
     // Snapshot the mode before replacing the file. New files keep the
     // platform default; existing files keep their mode.
     #[cfg(unix)]
@@ -193,6 +196,48 @@ pub fn write(sandbox: &Sandbox, path: &Path, bytes: &[u8]) -> Result<WriteStats,
         bytes: bytes.len() as u64,
         created: !existed,
     })
+}
+
+/// Deny creating `target` when its name collides with an existing sibling
+/// except for ASCII case. On a case-insensitive filesystem such a create
+/// would silently land in the other file; on a case-sensitive one the
+/// check passes everything through.
+///
+/// `requested` is the caller-supplied leaf name (pre-canonicalization).
+/// When the resolved target already exists under a byte-identical name,
+/// the write proceeds; when the filesystem folded the name to a different
+/// on-disk spelling, the write is denied.
+fn deny_case_collision(
+    canon_parent: &Path,
+    target: &Path,
+    requested: Option<&std::ffi::OsStr>,
+) -> Result<(), GuardError> {
+    let want = match requested {
+        Some(n) => n.to_string_lossy(),
+        None => return Ok(()),
+    };
+    if target.exists() {
+        // The resolved target exists: allow it only when the on-disk name
+        // matches the request byte-for-byte. A case-folded match means the
+        // filesystem silently substituted a different file.
+        if let Some(actual) = target.file_name().map(|n| n.to_string_lossy()) {
+            if actual != want && actual.to_ascii_lowercase() == want.to_ascii_lowercase() {
+                return Err(GuardError::Escape(target.to_path_buf()));
+            }
+        }
+        return Ok(());
+    }
+    let entries = match std::fs::read_dir(canon_parent) {
+        Ok(e) => e,
+        Err(_) => return Ok(()),
+    };
+    for entry in entries.flatten() {
+        let have = entry.file_name().to_string_lossy().into_owned();
+        if have != want && have.to_ascii_lowercase() == want.to_ascii_lowercase() {
+            return Err(GuardError::Escape(target.to_path_buf()));
+        }
+    }
+    Ok(())
 }
 
 /// Write the temp file, fsync it, apply the mode, and rename over the target.
@@ -399,6 +444,74 @@ mod tests {
         ));
         // Neither name changed.
         assert_eq!(fs::read(dir.join("orig.txt")).unwrap(), b"v1");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn trailing_slash_on_file_rejected() {
+        let (dir, sb) = sandbox();
+        fs::write(dir.join("note.txt"), b"hi").unwrap();
+        // Trailing slashes address directories; a file there is refused.
+        assert!(matches!(
+            write(&sb, &PathBuf::from("note.txt/"), b"x"),
+            Err(WriteError::Guard(_))
+        ));
+        assert!(matches!(
+            write(&sb, &PathBuf::from("missing.txt/"), b"x"),
+            Err(WriteError::Guard(_))
+        ));
+        // ...while a real directory with a trailing slash resolves fine.
+        fs::create_dir_all(dir.join("sub")).unwrap();
+        assert!(sb.resolve(&PathBuf::from("sub/")).is_ok());
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn case_variant_create_denied() {
+        let (dir, sb) = sandbox();
+        write(&sb, &PathBuf::from("a.txt"), b"lower").unwrap();
+        // A differently-cased name would collide on case-insensitive
+        // filesystems, so creation is denied everywhere for uniformity.
+        assert!(matches!(
+            write(&sb, &PathBuf::from("A.TXT"), b"upper"),
+            Err(WriteError::Guard(_))
+        ));
+        assert_eq!(fs::read(dir.join("a.txt")).unwrap(), b"lower");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn very_long_names_fail_closed() {
+        let (dir, sb) = sandbox();
+        // 200 chars is fine on every common filesystem.
+        let ok_name = "n".repeat(200);
+        write(&sb, &PathBuf::from(ok_name), b"x").unwrap();
+        // 300 chars exceeds NAME_MAX (255); must be a typed error, never a panic.
+        let long_name = "n".repeat(300);
+        assert!(write(&sb, &PathBuf::from(long_name), b"x").is_err());
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn home_dir_redacted_in_errors() {
+        let (dir, sb) = sandbox();
+        // Point HOME at the canonical sandbox dir so error text must
+        // collapse it to ~ instead of leaking the username-bearing path.
+        let canon = dir.canonicalize().unwrap();
+        let old_home = std::env::var_os("HOME");
+        std::env::set_var("HOME", &canon);
+        fs::create_dir_all(dir.join("sub")).unwrap();
+        let err = write(&sb, &PathBuf::from("sub"), b"x").expect_err("dir write must fail");
+        let text = format!("{err}");
+        assert!(text.contains('~'), "home not redacted: {text}");
+        assert!(
+            !text.contains(&canon.to_string_lossy().into_owned()),
+            "raw home leaked: {text}"
+        );
+        match old_home {
+            Some(v) => std::env::set_var("HOME", v),
+            None => std::env::remove_var("HOME"),
+        }
         fs::remove_dir_all(&dir).ok();
     }
 }

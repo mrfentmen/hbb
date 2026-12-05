@@ -43,7 +43,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
-use crate::guard::{ApprovalMeta, GuardError, Risk, Sandbox};
+use crate::guard::{display_path, ApprovalMeta, GuardError, Risk, Sandbox};
 
 /// Binaries whose normal purpose is network I/O. Invoking one classifies
 /// the call as [`Risk::Network`]; anything else a terminal can run is
@@ -151,7 +151,7 @@ impl fmt::Display for TerminalError {
             TerminalError::EmptyArgv => write!(f, "terminal: empty argv"),
             TerminalError::Cwd(e) => write!(f, "terminal: bad cwd: {e}"),
             TerminalError::BadBinary(p) => {
-                write!(f, "terminal: binary not found: {}", p.display())
+                write!(f, "terminal: binary not found: {}", display_path(p))
             }
             TerminalError::Spawn(e) => write!(f, "terminal: spawn failed: {e}"),
             TerminalError::Timeout { argv0, elapsed } => write!(
