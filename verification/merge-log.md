@@ -115,6 +115,9 @@ Merged, in order:
 | #104 | Hermes | H9 per-surface status matrix and known gaps (tasks 92-93) | `e7135a7` |
 | #105 | Hermes | H6 cron contract freeze, fixtures, evidence | `57fd34c` |
 | #107 | Hermes | H4 gateway protocol contract, fixtures, pytest | `e9c4bb9` |
+| #109 | Codex | C1.16 turn phase transition validation | `bef0139` |
+| #110 | Codex | C1.17 provider transport failure outcome | `3dfcc71` |
+| #111 | Codex | C1.18 tool failure vs approval denial | `7847d93` |
 
 Blocked, not merged:
 
