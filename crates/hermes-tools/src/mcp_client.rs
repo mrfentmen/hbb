@@ -20,6 +20,7 @@ use std::time::Duration;
 use serde_json::Value;
 
 use crate::registry::{ToolHandler, ToolRegistry, ToolResult};
+use crate::tool::ToolError;
 
 /// How to reach one MCP server.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -115,6 +116,26 @@ impl McpError {
             McpError::Transport(_) | McpError::HttpStatus(_) => McpErrorKind::Internal,
             _ => McpErrorKind::Internal,
         }
+    }
+
+    /// Map into the loop's typed error by kind, never message text.
+    /// `InvalidArgs` stays invalid-args; execution failures and local or
+    /// protocol failures become transport errors with the message preserved.
+    /// Future loop code calls this; `McpToolEntry` stays infallible by the
+    /// base contract and keeps surfacing failures as text.
+    pub fn to_tool_error(&self) -> ToolError {
+        match self.kind() {
+            McpErrorKind::InvalidArgs => ToolError::InvalidArgs(self.to_string()),
+            McpErrorKind::ExecutionFailed | McpErrorKind::Internal => {
+                ToolError::Transport(self.to_string())
+            }
+        }
+    }
+}
+
+impl From<McpError> for ToolError {
+    fn from(err: McpError) -> Self {
+        err.to_tool_error()
     }
 }
 
@@ -535,6 +556,74 @@ mod tests {
             McpErrorKind::ExecutionFailed
         );
         assert_eq!(McpError::Timeout.kind(), McpErrorKind::Internal);
+    }
+
+    #[test]
+    fn error_mapping_covers_every_variant() {
+        use crate::tool::ToolError;
+
+        // Spawn / Io / Timeout / Transport / HttpStatus are Internal → Transport.
+        for err in [
+            McpError::Spawn("nope".to_string()),
+            McpError::Io("pipe broke".to_string()),
+            McpError::Timeout,
+            McpError::Transport("conn reset".to_string()),
+            McpError::HttpStatus(500),
+        ] {
+            assert_eq!(err.kind(), McpErrorKind::Internal, "{err:?}");
+            let mapped = err.to_tool_error();
+            assert!(
+                matches!(mapped, ToolError::Transport(_)),
+                "Internal must map to Transport, got: {mapped:?}"
+            );
+            assert!(
+                mapped.to_string().contains("mcp"),
+                "message preserved, got: {mapped:?}"
+            );
+        }
+
+        // Invalid-request and invalid-params codes → InvalidArgs.
+        for code in [-32600, -32602] {
+            let err = McpError::Rpc {
+                code,
+                message: "bad args".to_string(),
+            };
+            assert_eq!(err.kind(), McpErrorKind::InvalidArgs);
+            let mapped = err.to_tool_error();
+            assert!(
+                matches!(mapped, ToolError::InvalidArgs(ref m) if m.contains("bad args")),
+                "InvalidArgs must keep the message, got: {mapped:?}"
+            );
+            // From impl agrees with the method.
+            let via_from: ToolError = err.clone().into();
+            assert_eq!(via_from, mapped);
+        }
+
+        // Server range -32099..=-32000 → ExecutionFailed → Transport.
+        for code in [-32000, -32050, -32099] {
+            let err = McpError::Rpc {
+                code,
+                message: "tool blew up".to_string(),
+            };
+            assert_eq!(err.kind(), McpErrorKind::ExecutionFailed);
+            let mapped = err.to_tool_error();
+            assert!(
+                matches!(mapped, ToolError::Transport(ref m) if m.contains("tool blew up")),
+                "ExecutionFailed must keep the message, got: {mapped:?}"
+            );
+            let via_from: ToolError = err.clone().into();
+            assert_eq!(via_from, mapped);
+        }
+
+        // Other RPC codes → Internal → Transport.
+        for code in [-32601, -32603, 0, 42] {
+            let err = McpError::Rpc {
+                code,
+                message: "weird".to_string(),
+            };
+            assert_eq!(err.kind(), McpErrorKind::Internal);
+            assert!(matches!(err.to_tool_error(), ToolError::Transport(_)));
+        }
     }
 
     #[test]
