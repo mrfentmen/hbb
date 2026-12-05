@@ -11,8 +11,10 @@ use hermes_tools::browser_dialog_tool::{
 };
 use hermes_tools::registry::registry;
 
+type DialogCall = (String, Option<String>, Option<String>);
+
 struct FakeSupervisor {
-    calls: Mutex<Vec<(String, Option<String>, Option<String>)>>,
+    calls: Mutex<Vec<DialogCall>>,
     fail_with: Option<String>,
 }
 

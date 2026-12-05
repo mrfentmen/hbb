@@ -127,8 +127,9 @@ impl StreamingThinkScrubber {
                 // Priority 2 — unterminated open tag at a block boundary.
                 let (open_idx, open_len) = self.find_open_at_boundary(&buf, &out);
 
-                if pair.is_some() && (open_idx.is_none() || pair.unwrap().0 <= open_idx.unwrap()) {
-                    let (start_idx, end_idx) = pair.unwrap();
+                if let Some((start_idx, end_idx)) =
+                    pair.filter(|(start_idx, _)| open_idx.is_none_or(|open| *start_idx <= open))
+                {
                     let preceding = &buf[..start_idx];
                     if !preceding.is_empty() {
                         let preceding = strip_orphan_close_tags(preceding);
@@ -278,10 +279,7 @@ impl StreamingThinkScrubber {
         for tag in open_tags() {
             let tag_lower = tag.to_lowercase();
             let mut search_start = 0;
-            loop {
-                let Some(idx) = buf_lower[search_start..].find(&tag_lower) else {
-                    break;
-                };
+            while let Some(idx) = buf_lower[search_start..].find(&tag_lower) {
                 let idx = search_start + idx;
                 if self.is_block_boundary(buf, idx, already_emitted) {
                     if best_idx.map(|b| idx < b).unwrap_or(true) {

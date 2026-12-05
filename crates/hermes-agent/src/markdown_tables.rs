@@ -86,7 +86,7 @@ pub fn looks_like_table_row(row: &str) -> bool {
 }
 
 /// PARITY: `_render_block` (upstream lines 73-118).
-fn render_block(rows: &mut Vec<Vec<String>>, available_width: Option<usize>) -> Vec<String> {
+fn render_block(rows: &mut [Vec<String>], available_width: Option<usize>) -> Vec<String> {
     let ncols = rows.iter().map(Vec::len).max().unwrap_or(0);
     for row in rows.iter_mut() {
         row.resize(ncols, String::new());
@@ -256,8 +256,7 @@ fn render_vertical(rows: &[Vec<String>], ncols: usize, available_width: usize) -
         if ri > 0 {
             out.push(separator.clone());
         }
-        for ci in 0..ncols {
-            let label = &labels[ci];
+        for (ci, label) in labels.iter().take(ncols).enumerate() {
             let value = row.get(ci).cloned().unwrap_or_default();
             let label_w = disp_width(label);
             let first_budget = (available_width.saturating_sub(label_w + 2)).max(10);

@@ -45,7 +45,6 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use base64::Engine;
 use once_cell::sync::Lazy;
 use serde_json::Value;
 

@@ -112,10 +112,11 @@ fn transaction_rollback_still_closes() {
     .unwrap();
     let closed_probe = Arc::new(Mutex::new(false));
     // Move conn in; after transaction returns the binding is consumed.
-    transaction(conn, true, |conn| {
+    let result = transaction(conn, true, |conn| {
         conn.execute_batch("CREATE TABLE t (x)").unwrap();
         Err::<(), _>(rusqlite::Error::InvalidQuery)
     });
+    assert!(result.is_err(), "rollback path returns the body error");
     let _ = closed_probe;
     let conn2 = Connection::open(&path).unwrap();
     let count: i64 = conn2

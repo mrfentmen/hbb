@@ -90,9 +90,11 @@ fn fetch_resolves_references_and_caches_complete_pulls() {
         DEFAULT_TOKEN_ENV,
         Some(std::path::Path::new(&binary_path)),
         "",
-        true,
-        300.0,
-        Some(home),
+        hermes_agent::secret_sources::onepassword::OnePasswordCacheOptions {
+            use_cache: true,
+            ttl_seconds: 300.0,
+            home_path: Some(home),
+        },
     )
     .unwrap();
     assert_eq!(secrets.len(), 2);
@@ -109,9 +111,11 @@ fn fetch_resolves_references_and_caches_complete_pulls() {
         DEFAULT_TOKEN_ENV,
         Some(std::path::Path::new(&binary_path)),
         "",
-        true,
-        300.0,
-        Some(home),
+        hermes_agent::secret_sources::onepassword::OnePasswordCacheOptions {
+            use_cache: true,
+            ttl_seconds: 300.0,
+            home_path: Some(home),
+        },
     )
     .unwrap();
     assert_eq!(secrets2, secrets);
@@ -129,9 +133,11 @@ fn fetch_resolves_references_and_caches_complete_pulls() {
         DEFAULT_TOKEN_ENV,
         Some(std::path::Path::new(&binary_path)),
         "",
-        true,
-        300.0,
-        Some(home),
+        hermes_agent::secret_sources::onepassword::OnePasswordCacheOptions {
+            use_cache: true,
+            ttl_seconds: 300.0,
+            home_path: Some(home),
+        },
     );
     assert!(result.is_ok());
 }
@@ -157,9 +163,11 @@ fn per_reference_failures_become_warnings() {
         DEFAULT_TOKEN_ENV,
         Some(std::path::Path::new(&binary_path)),
         "",
-        true,
-        300.0,
-        Some(home),
+        hermes_agent::secret_sources::onepassword::OnePasswordCacheOptions {
+            use_cache: true,
+            ttl_seconds: 300.0,
+            home_path: Some(home),
+        },
     )
     .unwrap();
     // One bad reference never sinks the rest.
@@ -179,9 +187,11 @@ fn missing_op_binary_is_a_fatal_fetch_error() {
         DEFAULT_TOKEN_ENV,
         None,
         "/definitely/not/op",
-        true,
-        300.0,
-        Some(td.path()),
+        hermes_agent::secret_sources::onepassword::OnePasswordCacheOptions {
+            use_cache: true,
+            ttl_seconds: 300.0,
+            home_path: Some(td.path()),
+        },
     )
     .unwrap_err();
     assert!(err.contains("op CLI not found"), "{err}");

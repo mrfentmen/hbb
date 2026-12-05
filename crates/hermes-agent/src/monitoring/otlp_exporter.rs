@@ -223,6 +223,9 @@ use std::sync::{Arc, Mutex};
 
 use super::emitter::{get_emitter, Subscriber};
 
+/// Event filter shared by the streamer lifecycle helpers.
+pub type EventFilter = Arc<dyn Fn(&Value) -> bool + Send + Sync>;
+
 /// A live subscriber that pushes each emitter batch to the sink as
 /// spans. Register with `emitter.subscribe(streamer.as_subscriber())`.
 /// Fail-isolated by the emitter; `exported` counts spans created.
@@ -231,16 +234,13 @@ use super::emitter::{get_emitter, Subscriber};
 /// The OTel provider/processor pair IS the caller-wired sink here.
 pub struct OtlpStreamer {
     sink: Arc<SpanSink>,
-    filter: Option<Arc<dyn Fn(&Value) -> bool + Send + Sync>>,
+    filter: Option<EventFilter>,
     exported: Mutex<usize>,
     subscription: Mutex<Option<Subscriber>>,
 }
 
 impl OtlpStreamer {
-    pub fn new(
-        sink: Arc<SpanSink>,
-        filter: Option<Arc<dyn Fn(&Value) -> bool + Send + Sync>>,
-    ) -> Arc<Self> {
+    pub fn new(sink: Arc<SpanSink>, filter: Option<EventFilter>) -> Arc<Self> {
         Arc::new(Self {
             sink,
             filter,
@@ -302,7 +302,7 @@ impl OtlpStreamer {
 pub fn start_streaming(
     config: Option<&Value>,
     sink: Option<Arc<SpanSink>>,
-    filter: Option<Arc<dyn Fn(&Value) -> bool + Send + Sync>>,
+    filter: Option<EventFilter>,
 ) -> Option<Arc<OtlpStreamer>> {
     if !is_enabled(config) {
         return None;

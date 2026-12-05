@@ -15,6 +15,13 @@ use crate::compression_prefix;
 
 use super::state::{SessionDB, WriteError};
 
+/// Source, excluded-source, and role filters for the LIKE fallback.
+type SearchFilterSet<'a> = (
+    Option<&'a [String]>,
+    Option<&'a [String]>,
+    Option<&'a [String]>,
+);
+
 pub const FTS_MERGE_MAX_PAGES_PER_INDEX: i64 = 500;
 const FTS_MERGE_COMMANDS_PER_PASS: usize = 4;
 const FTS_REBUILD_CHUNK_ROWS: i64 = 500;
@@ -1426,9 +1433,7 @@ impl SessionDB {
                 offset,
                 sort,
                 include_inactive,
-                source_filter,
-                exclude_sources,
-                role_filter,
+                (source_filter, exclude_sources, role_filter),
             )?;
             return self._finalize_search_matches(matches, &result_fields, query, started);
         }
@@ -1686,10 +1691,9 @@ impl SessionDB {
         offset: i64,
         sort: Option<&str>,
         include_inactive: bool,
-        source_filter: Option<&[String]>,
-        exclude_sources: Option<&[String]>,
-        role_filter: Option<&[String]>,
+        filters: SearchFilterSet<'_>,
     ) -> Result<Vec<Value>, WriteError> {
+        let (source_filter, exclude_sources, role_filter) = filters;
         let (predicate, mut params, snippet_term) = compile_like_boolean_query(query);
         if predicate.is_empty() {
             return Ok(vec![]);

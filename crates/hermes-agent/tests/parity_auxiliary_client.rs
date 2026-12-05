@@ -445,8 +445,10 @@ fn resolve_task_provider_preserves_known_provider_with_explicit_endpoint() {
             Some("test-model"),
             Some("https://provider.example/v1"),
             Some("resolved-token"),
-            None,
-            KNOWN_PROVIDER_IDS,
+            hermes_agent::auxiliary_client::AuxiliaryRouting {
+                moa_aggregator: None,
+                known_provider_ids: KNOWN_PROVIDER_IDS,
+            },
         );
 
         assert_eq!(resolved.provider, *provider);
@@ -477,8 +479,10 @@ fn resolve_task_provider_adopts_matching_configured_endpoint_and_key() {
         Some("meta/llama-3.2-11b-vision-instruct"),
         None,
         None,
-        None,
-        &[],
+        hermes_agent::auxiliary_client::AuxiliaryRouting {
+            moa_aggregator: None,
+            known_provider_ids: &[],
+        },
     );
 
     assert_eq!(resolved.provider, "custom");
@@ -503,8 +507,10 @@ fn resolve_task_provider_unwraps_explicit_moa_and_drops_virtual_credentials() {
         Some("opus-gpt"),
         Some("moa://local"),
         Some("moa-virtual-provider"),
-        Some(("openrouter", "anthropic/claude-opus-4.8")),
-        &[],
+        hermes_agent::auxiliary_client::AuxiliaryRouting {
+            moa_aggregator: Some(("openrouter", "anthropic/claude-opus-4.8")),
+            known_provider_ids: &[],
+        },
     );
 
     assert_eq!(resolved.provider, "openrouter");
@@ -528,8 +534,10 @@ fn resolve_task_provider_unwraps_configured_moa() {
         None,
         None,
         None,
-        Some(("anthropic", "claude-opus-4.8")),
-        &[],
+        hermes_agent::auxiliary_client::AuxiliaryRouting {
+            moa_aggregator: Some(("anthropic", "claude-opus-4.8")),
+            known_provider_ids: &[],
+        },
     );
 
     assert_eq!(resolved.provider, "anthropic");
@@ -547,8 +555,10 @@ fn resolve_task_provider_keeps_literal_moa_when_preset_is_unresolved() {
         Some("gone-preset"),
         None,
         None,
-        None,
-        &[],
+        hermes_agent::auxiliary_client::AuxiliaryRouting {
+            moa_aggregator: None,
+            known_provider_ids: &[],
+        },
     );
 
     assert_eq!(resolved.provider, "moa");
@@ -564,8 +574,10 @@ fn resolve_task_provider_normalizes_explicit_auto_model_to_none() {
         Some("auto"),
         None,
         None,
-        None,
-        &[],
+        hermes_agent::auxiliary_client::AuxiliaryRouting {
+            moa_aggregator: None,
+            known_provider_ids: &[],
+        },
     );
 
     assert_eq!(resolved.provider, "anthropic");
@@ -581,8 +593,10 @@ fn resolve_task_provider_expands_direct_openai_alias() {
         Some("gpt-5.4"),
         None,
         None,
-        None,
-        &[],
+        hermes_agent::auxiliary_client::AuxiliaryRouting {
+            moa_aggregator: None,
+            known_provider_ids: &[],
+        },
     );
 
     assert_eq!(resolved.provider, "custom");

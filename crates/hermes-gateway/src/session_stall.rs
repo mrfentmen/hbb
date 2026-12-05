@@ -120,9 +120,7 @@ pub fn resolve_session_idle_seconds_from_activity(
         .get("last_activity_at")
         .filter(|v| !v.is_null())
         .or_else(|| activity.get("last_activity_ts").filter(|v| !v.is_null()));
-    let Some(ts) = ts else {
-        return None;
-    };
+    let ts = ts?;
     // try: float(ts) — a failure here returns None outright.
     let when = match json_number_like(ts) {
         Some(when) if when.is_finite() => when,

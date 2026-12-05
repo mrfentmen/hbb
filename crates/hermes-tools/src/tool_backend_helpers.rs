@@ -380,9 +380,7 @@ pub const NOUS_MANAGED_PROVIDER: &str = "nous";
 /// Test seam: `CONFIG_OVERRIDE` stands in for `read_raw_config_readonly`.
 fn raw_section(section: &str) -> Option<Value> {
     let config = CONFIG_OVERRIDE.with(|slot| slot.borrow().clone());
-    let Some(config) = config else {
-        return None;
-    };
+    let config = config?;
     match config.get(section) {
         Some(Value::Object(_)) => config.get(section).cloned(),
         _ => None,

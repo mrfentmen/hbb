@@ -372,6 +372,13 @@ fn run_op_read(
 /// and the reference is dropped. Only a complete, error-free pull is
 /// cached, so a transient auth failure isn't frozen in for the TTL window.
 ///
+/// In-process and on-disk cache inputs for a 1Password fetch.
+pub struct OnePasswordCacheOptions<'a> {
+    pub use_cache: bool,
+    pub ttl_seconds: f64,
+    pub home_path: Option<&'a Path>,
+}
+
 /// PARITY: `fetch_onepassword_secrets` (upstream lines 321-391).
 pub fn fetch_onepassword_secrets(
     references: &BTreeMap<String, String>,
@@ -379,10 +386,13 @@ pub fn fetch_onepassword_secrets(
     token_env: &str,
     binary: Option<&Path>,
     binary_path: &str,
-    use_cache: bool,
-    cache_ttl_seconds: f64,
-    home_path: Option<&Path>,
+    cache: OnePasswordCacheOptions<'_>,
 ) -> Result<(BTreeMap<String, String>, Vec<String>), String> {
+    let OnePasswordCacheOptions {
+        use_cache,
+        ttl_seconds: cache_ttl_seconds,
+        home_path,
+    } = cache;
     let (valid, mut warnings) = validate_references(Some(
         &serde_json::to_value(references).unwrap_or(Value::Null),
     ));
@@ -626,9 +636,11 @@ impl SecretSource for OnePasswordSource {
             &token_env,
             Some(&binary),
             &binary_path,
-            true,
-            ttl,
-            Some(home_path),
+            OnePasswordCacheOptions {
+                use_cache: true,
+                ttl_seconds: ttl,
+                home_path: Some(home_path),
+            },
         ) {
             Ok((secrets, mut fetch_warnings)) => {
                 result.secrets = secrets.into_iter().collect();
@@ -754,9 +766,11 @@ pub fn apply_onepassword_secrets(
         service_account_token_env,
         Some(&binary),
         binary_path,
-        true,
-        cache_ttl_seconds,
-        home_path,
+        OnePasswordCacheOptions {
+            use_cache: true,
+            ttl_seconds: cache_ttl_seconds,
+            home_path,
+        },
     ) {
         Err(err) => {
             result.error = Some(err);

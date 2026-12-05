@@ -589,12 +589,14 @@ fn init_normalizes_queue_url() {
 
 /// A client whose seam slots are recording closures. The default retry body
 /// is `ok_response()` and the default handle factory builds a plain handle.
+type HandleCall = (String, String, String, String);
+
 struct RecordingClient {
     client: ManagedFalSyncClient,
     http: Arc<FakeHttpClient>,
     retry_calls: Arc<Mutex<Vec<FalSubmitRequest>>>,
     raise_calls: Arc<Mutex<usize>>,
-    handle_calls: Arc<Mutex<Vec<(String, String, String, String)>>>,
+    handle_calls: Arc<Mutex<Vec<HandleCall>>>,
     hint_calls: Arc<Mutex<Vec<Value>>>,
     priority_calls: Arc<Mutex<Vec<Value>>>,
     timeout_calls: Arc<Mutex<Vec<Value>>>,

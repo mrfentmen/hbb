@@ -896,7 +896,8 @@ mod tests {
     #[test]
     fn ended_by_compression_matches_golden() {
         let g = golden();
-        let cases: Vec<(Option<(Option<f64>, Option<String>)>, bool)> = vec![
+        type CompressionCase = (Option<(Option<f64>, Option<String>)>, bool);
+        let cases: Vec<CompressionCase> = vec![
             (None, g["ended_by_compression"][0].as_bool().unwrap()),
             (
                 Some((None, Some("compression".into()))),

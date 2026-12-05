@@ -24,7 +24,6 @@ struct TestSource {
     name: String,
     label: String,
     shape: String,
-    scheme: Option<String>,
     enabled: bool,
     secrets: HashMap<String, String>,
     error: Option<(String, ErrorKind)>,
@@ -40,7 +39,6 @@ impl TestSource {
             name: name.to_string(),
             label: name.to_string(),
             shape: shape.to_string(),
-            scheme: None,
             enabled,
             secrets: HashMap::new(),
             error: None,
@@ -49,11 +47,6 @@ impl TestSource {
             fetch_timeout_seconds_for_test: None,
             override_existing: false,
         }
-    }
-
-    fn with_secret(mut self, var: &str, value: &str) -> Self {
-        self.secrets.insert(var.to_string(), value.to_string());
-        self
     }
 }
 
@@ -76,13 +69,16 @@ impl SecretSource for TestSource {
     fn fetch(&self, _cfg: &serde_json::Value, _home: &std::path::Path) -> FetchResult {
         self.fetches.fetch_add(1, Ordering::SeqCst);
         std::thread::sleep(std::time::Duration::from_millis(self.sleep_ms));
-        let mut result = FetchResult::default();
-        result.secrets = self.secrets.clone();
-        if let Some((msg, kind)) = &self.error {
-            result.error = Some(msg.clone());
-            result.error_kind = Some(*kind);
+        let (error, error_kind) = match &self.error {
+            Some((msg, kind)) => (Some(msg.clone()), Some(*kind)),
+            None => (None, None),
+        };
+        FetchResult {
+            secrets: self.secrets.clone(),
+            error,
+            error_kind,
+            ..Default::default()
         }
-        result
     }
 }
 
@@ -245,9 +241,10 @@ fn override_existing_beats_env_but_not_other_sources() {
             "overrider"
         }
         fn fetch(&self, _: &serde_json::Value, _: &std::path::Path) -> FetchResult {
-            let mut r = FetchResult::default();
-            r.secrets = self.secrets.clone();
-            r
+            FetchResult {
+                secrets: self.secrets.clone(),
+                ..Default::default()
+            }
         }
         fn override_existing(&self, _cfg: &serde_json::Value) -> bool {
             true

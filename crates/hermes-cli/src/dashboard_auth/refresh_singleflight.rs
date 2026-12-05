@@ -72,10 +72,13 @@ struct Flight {
     owned: bool,
 }
 
+type FlightKey = (ProviderId, TokenDigest);
+type FlightSlot = Arc<(Mutex<Flight>, Condvar)>;
+
 #[derive(Default)]
 struct State {
-    cache: HashMap<(ProviderId, TokenDigest), CacheEntry>,
-    flights: HashMap<(ProviderId, TokenDigest), Arc<(Mutex<Flight>, Condvar)>>,
+    cache: HashMap<FlightKey, CacheEntry>,
+    flights: HashMap<FlightKey, FlightSlot>,
 }
 
 static STATE: OnceLock<Mutex<State>> = OnceLock::new();

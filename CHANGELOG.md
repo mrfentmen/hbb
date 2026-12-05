@@ -7,6 +7,18 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed — 2026-12-05 clippy gate restored
+
+- Cleared every clippy warning in the imported workspace and restored
+  `cargo clippy --workspace --all-targets -- -D warnings` in CI for macOS and
+  Ubuntu.
+- Grouped oversized public signatures into `CookieAttrs`, `SearchFilterSet`,
+  `AuxiliaryRouting`, `OnePasswordCacheOptions`, and `EventFilter`; removed two
+  dead encrypted-cache parameters from the Bitwarden fetch path. All callers and
+  tests were updated.
+- Removed dead test helpers, unused imports/constants, and field-reassignment
+  patterns. No blanket allow was added. Evidence: `verification/b2-clippy.md`.
+
 ### Fixed — 2026-12-05 CI portability and merge-train audit
 
 - Made the UTC fallback test assert the host's actual local offset instead of

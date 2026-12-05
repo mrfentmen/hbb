@@ -17,7 +17,7 @@ Contract: [`SPEC.md`](SPEC.md). Week one:
 - [x] 4. Define non-overlapping agent lanes and branches. [buffy/B]
 - [x] 5. Import the parity base at a pinned commit; preserve MIT/NOTICE. [buffy/B]
 - [x] 6. Retarget the oracle from `5d59366` to local `a6d60ed`; regenerate the ledger. [buffy/B]
-- [ ] 7. Add `rust-toolchain.toml` and a macOS/Linux CI matrix. CI is green on macOS and Ubuntu; clippy `-D warnings` remains blocked on 28 unique lane-owned sites. [buffy/B]
+- [x] 7. Add `rust-toolchain.toml` and a macOS/Linux CI matrix. CI runs fmt, clippy `-D warnings`, and tests on macOS and Ubuntu. [buffy/B]
 - [ ] 8. Freeze and merge the eight interfaces in `research/option-b/week-one.md`. Shapes frozen; compile-time drift tests remain blocked because the real types do not exist. [buffy/B]
 
 ## B. Foundation and config (9–16)

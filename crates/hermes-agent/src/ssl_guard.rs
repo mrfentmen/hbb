@@ -7,9 +7,9 @@
 //!
 //! TRANSLATION NOTE: upstream's certifi leg (`ssl.create_default_context`
 //! + `get_ca_certs()`) becomes a PEM block-presence check — a bundle with
-//! zero `BEGIN CERTIFICATE` blocks "did not load any certificates". True
-//! x509 parsing is left to the TLS stack at client-construction time; this
-//! guard's contract is catching missing/empty/truncated bundles early.
+//!   zero `BEGIN CERTIFICATE` blocks "did not load any certificates". True
+//!   x509 parsing is left to the TLS stack at client-construction time; this
+//!   guard's contract is catching missing/empty/truncated bundles early.
 
 use std::path::Path;
 
