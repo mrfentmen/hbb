@@ -826,7 +826,10 @@ mod tests {
             vec![" echo".to_string(), "Echo".to_string(), "echo".to_string()]
         );
         assert_eq!(r.get_schema("Echo").unwrap()["description"], json!("Echo"));
-        assert_eq!(r.get_schema(" echo").unwrap()["description"], json!(" echo"));
+        assert_eq!(
+            r.get_schema(" echo").unwrap()["description"],
+            json!(" echo")
+        );
         assert_eq!(r.get_schema("echo").unwrap()["description"], json!("echo"));
         // Unregistered case/whitespace variants are unknown, not aliases.
         assert!(r.get_schema("ECHO").is_none());
