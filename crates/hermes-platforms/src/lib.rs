@@ -53,5 +53,6 @@ pub use adapter::{
     OutboundMessage, PlatformAdapter, PlatformError, RateLimitMeta, ReplyRef, ThreadRef,
 };
 pub mod adapter;
+pub mod discord;
 pub mod platforms;
 pub mod telegram;

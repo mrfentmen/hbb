@@ -51,11 +51,7 @@ impl DiscordAdapter {
         req.header("Authorization", format!("Bot {}", self.token))
     }
 
-    fn post_json<T: DeserializeOwned>(
-        &self,
-        path: &str,
-        body: &str,
-    ) -> Result<T, PlatformError> {
+    fn post_json<T: DeserializeOwned>(&self, path: &str, body: &str) -> Result<T, PlatformError> {
         let resp = self
             .authed(self.client.post(self.url(path)))
             .header("Content-Type", "application/json")
@@ -65,11 +61,7 @@ impl DiscordAdapter {
         parse_response(path, resp)
     }
 
-    fn patch_json<T: DeserializeOwned>(
-        &self,
-        path: &str,
-        body: &str,
-    ) -> Result<T, PlatformError> {
+    fn patch_json<T: DeserializeOwned>(&self, path: &str, body: &str) -> Result<T, PlatformError> {
         let resp = self
             .authed(self.client.patch(self.url(path)))
             .header("Content-Type", "application/json")
@@ -114,10 +106,14 @@ pub fn error_from_response(status: u16, body: &str) -> PlatformError {
     });
     match status {
         401 | 403 => PlatformError::Auth(
-            parsed.message.unwrap_or_else(|| format!("discord: {status}")),
+            parsed
+                .message
+                .unwrap_or_else(|| format!("discord: {status}")),
         ),
         404 => PlatformError::NotFound(
-            parsed.message.unwrap_or_else(|| format!("discord: {status}")),
+            parsed
+                .message
+                .unwrap_or_else(|| format!("discord: {status}")),
         ),
         429 => PlatformError::RateLimited {
             retry_after_secs: parsed.retry_after.unwrap_or(1.0).ceil() as u64,
@@ -181,7 +177,11 @@ impl DiscordMessage {
             platform: NAME.into(),
             chat: chat.to_string(),
             message_id: self.id.clone(),
-            from: self.author.as_ref().map(|a| a.id.clone()).unwrap_or_default(),
+            from: self
+                .author
+                .as_ref()
+                .map(|a| a.id.clone())
+                .unwrap_or_default(),
             text: self.content.clone().unwrap_or_default(),
             media: self
                 .attachments
@@ -220,7 +220,7 @@ impl PlatformAdapter for DiscordAdapter {
     fn send(&self, msg: &OutboundMessage) -> Result<MessageRef, PlatformError> {
         if !msg.media.is_empty() {
             return Err(PlatformError::InvalidInput(
-                "discord: media upload needs the multipart path; not wired yet",
+                "discord: media upload needs the multipart path; not wired yet".into(),
             ));
         }
         let mut body = serde_json::json!({ "content": msg.text });
@@ -241,7 +241,11 @@ impl PlatformAdapter for DiscordAdapter {
         })
     }
 
-    fn edit(&self, target: &MessageRef, msg: &OutboundMessage) -> Result<MessageRef, PlatformError> {
+    fn edit(
+        &self,
+        target: &MessageRef,
+        msg: &OutboundMessage,
+    ) -> Result<MessageRef, PlatformError> {
         let body = serde_json::json!({ "content": msg.text });
         let sent: DiscordMessage = self.patch_json(
             &format!("/channels/{}/messages/{}", target.chat, target.message_id),
@@ -274,7 +278,7 @@ impl PlatformAdapter for DiscordAdapter {
         // Named blocker: Discord inbound is gateway-websocket only. Wiring
         // a ws dependency is Buffy's lane (workspace policy).
         Err(PlatformError::Transport(
-            "discord: gateway websocket not wired; needs a ws dependency (workspace-policy decision)",
+            "discord: gateway websocket not wired; needs a ws dependency (workspace-policy decision)".into(),
         ))
     }
 
@@ -284,18 +288,14 @@ impl PlatformAdapter for DiscordAdapter {
         // workspace-policy decision as the gateway; named, not faked.
         let _ = media;
         Err(PlatformError::Transport(
-            "discord: multipart upload not wired yet",
+            "discord: multipart upload not wired yet".into(),
         ))
     }
 
     fn download_media(&self, id: &MediaId) -> Result<Vec<u8>, PlatformError> {
         // Attachments download by URL; the id here is the attachment URL
         // captured at receive time.
-        let resp = self
-            .client
-            .get(&id.0)
-            .send()
-            .map_err(transport)?;
+        let resp = self.client.get(&id.0).send().map_err(transport)?;
         let status = resp.status().as_u16();
         if !(200..300).contains(&status) {
             let body = resp.text().unwrap_or_default();
@@ -345,9 +345,15 @@ mod tests {
 
     #[test]
     fn maps_rate_limit_with_retry_after() {
-        let e = error_from_response(429, r#"{"message": "You are being rate limited.", "retry_after": 1.23}"#);
+        let e = error_from_response(
+            429,
+            r#"{"message": "You are being rate limited.", "retry_after": 1.23}"#,
+        );
         match e {
-            PlatformError::RateLimited { retry_after_secs, meta } => {
+            PlatformError::RateLimited {
+                retry_after_secs,
+                meta,
+            } => {
                 assert_eq!(retry_after_secs, 2); // 1.23 ceil
                 assert_eq!(meta.reset_in_secs, Some(2));
             }
@@ -357,8 +363,14 @@ mod tests {
 
     #[test]
     fn maps_not_found_and_invalid() {
-        assert!(matches!(error_from_response(404, "{}"), PlatformError::NotFound(_)));
-        assert!(matches!(error_from_response(500, r#"{"message": "boom"}"#), PlatformError::InvalidInput(_)));
+        assert!(matches!(
+            error_from_response(404, "{}"),
+            PlatformError::NotFound(_)
+        ));
+        assert!(matches!(
+            error_from_response(500, r#"{"message": "boom"}"#),
+            PlatformError::InvalidInput(_)
+        ));
     }
 
     #[test]
@@ -373,7 +385,10 @@ mod tests {
                     chat: "555".into(),
                     message_id: "77".into(),
                 }),
-                thread: Some(ThreadRef { chat: "555".into(), thread_id: "t1".into() }),
+                thread: Some(ThreadRef {
+                    chat: "555".into(),
+                    thread_id: "t1".into(),
+                }),
             },
         };
         let mut body = serde_json::json!({ "content": msg.text });
@@ -398,7 +413,10 @@ mod tests {
                 data: vec![1, 2, 3],
                 filename: "x.png".into(),
             }],
-            reply: ReplyRef { reply_to: None, thread: None },
+            reply: ReplyRef {
+                reply_to: None,
+                thread: None,
+            },
         };
         assert!(matches!(
             adapter.send(&msg),
@@ -410,7 +428,9 @@ mod tests {
     fn receive_names_gateway_blocker() {
         let adapter = DiscordAdapter::new("tok");
         let e = adapter.receive(Duration::from_secs(1));
-        assert!(matches!(e, Err(PlatformError::Transport(msg)) if msg.contains("gateway websocket")));
+        assert!(
+            matches!(e, Err(PlatformError::Transport(msg)) if msg.contains("gateway websocket"))
+        );
     }
 
     #[test]
