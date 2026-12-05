@@ -267,6 +267,37 @@ impl ApprovalMeta {
     }
 }
 
+/// Redact secret-looking values in model-facing text.
+///
+/// Covers `key = value` credentials, bearer tokens, and well-known token
+/// formats (AWS keys, GitHub tokens, Slack tokens, `sk-` secrets).
+/// Plain words like "secret" alone are left intact; only shaped values
+/// are replaced, with `[REDACTED]`.
+pub fn redact_secrets(text: &str) -> String {
+    use std::sync::OnceLock;
+    struct Rules {
+        kv: regex::Regex,
+        bearer: regex::Regex,
+        token: regex::Regex,
+    }
+    static RULES: OnceLock<Rules> = OnceLock::new();
+    let rules = RULES.get_or_init(|| Rules {
+        kv: regex::Regex::new(
+            r#"(?i)\b(api[_-]?key|secret|token|passwd|password|auth[_-]?token|access[_-]?key)\s*([:=])\s*("[^"]*"|'[^']*'|\S+)"#,
+        )
+        .expect("key=value redaction"),
+        bearer: regex::Regex::new(r#"(?i)\bBearer\s+[A-Za-z0-9\-._~+/=]+"#)
+            .expect("bearer redaction"),
+        token: regex::Regex::new(
+            r#"\b(AKIA[0-9A-Z]{16}|gh[po]_[A-Za-z0-9]{36}|xox[baprs]-[A-Za-z0-9-]{10,}|sk-[A-Za-z0-9]{20,})\b"#,
+        )
+        .expect("token redaction"),
+    });
+    let text = rules.kv.replace_all(text, "$1$2[REDACTED]");
+    let text = rules.bearer.replace_all(&text, "Bearer [REDACTED]");
+    rules.token.replace_all(&text, "[REDACTED]").into_owned()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -417,5 +448,16 @@ mod tests {
             crate::terminal::approval(&["/bin/echo".to_owned(), "s3cret-payload".to_owned()]);
         assert!(!meta.summary.contains("s3cret-payload"));
         assert_eq!(meta.risk, Risk::Execute);
+    }
+
+    #[test]
+    fn secrets_redacted_key_values_and_tokens() {
+        // secret-scan: allow — fake credential fixtures below.
+        let out = redact_secrets("api_key=AKIAIOSFODNN7EXAMPLE then Bearer abc123 ok"); // secret-scan: allow
+        assert!(!out.contains("AKIAIOSFODNN7EXAMPLE")); // secret-scan: allow
+        assert!(!out.contains("abc123"));
+        assert!(out.contains("[REDACTED]"));
+        // Plain words are untouched.
+        assert_eq!(redact_secrets("no secret here"), "no secret here");
     }
 }
