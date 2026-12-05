@@ -15,6 +15,21 @@ use std::time::{Duration, Instant};
 
 use crate::guard::{ApprovalMeta, GuardError, Risk, Sandbox};
 
+/// Binaries whose normal purpose is network I/O. Invoking one classifies
+/// the call as [`Risk::Network`]; anything else a terminal can run is
+/// [`Risk::Destructive`], fail-closed.
+const NETWORK_BINARIES: [&str; 8] = ["ssh", "scp", "sftp", "curl", "wget", "nc", "telnet", "ftp"];
+
+/// Classify argv[0] by binary basename.
+pub fn classify(argv0: &str) -> Risk {
+    let base = argv0.rsplit('/').next().unwrap_or(argv0);
+    if NETWORK_BINARIES.contains(&base) {
+        Risk::Network
+    } else {
+        Risk::Destructive
+    }
+}
+
 /// Default per-stream output cap (256 KiB). Reports truncation past it.
 pub const DEFAULT_MAX_BYTES: u64 = 256 * 1024;
 
@@ -140,11 +155,17 @@ fn redacted_cmd(argv: &[String]) -> String {
     }
 }
 
-/// Approval metadata: redacted command, Execute risk, deny default.
+/// Approval metadata: redacted command, Network or Destructive risk,
+/// deny default. Network binaries (ssh, curl, …) classify as Network;
+/// every other subprocess is Destructive, fail-closed.
 pub fn approval(argv: &[String]) -> ApprovalMeta {
+    let risk = argv
+        .first()
+        .map(|a| classify(a))
+        .unwrap_or(Risk::Destructive);
     ApprovalMeta {
         summary: format!("run {}", redacted_cmd(argv)),
-        risk: Risk::Execute,
+        risk,
     }
 }
 

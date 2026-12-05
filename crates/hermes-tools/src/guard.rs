@@ -1,9 +1,21 @@
 //! Filesystem sandbox guards for local tools.
 //!
 //! Every local tool resolves caller-supplied paths through [`Sandbox`].
-//! Denials are fail-closed: traversal, symlink escape, device files,
-//! FIFOs, sockets, and secret-store paths all return an error and the
-//! tool must not touch the path.
+//! Denials are fail-closed: traversal, symlink escape, hard-link escape,
+//! device files, FIFOs, sockets, and secret-store paths all return an error
+//! and the tool must not touch the path.
+//!
+//! # Approval contract (for the agent loop)
+//!
+//! Every tool exposes `approval(...)` returning [`ApprovalMeta`]:
+//!
+//! - `summary` is a redacted one-line description. It never contains
+//!   argument bytes, file contents, or environment values.
+//! - `risk` is one of [`Risk`]: `Read`, `Write`, `Network`, `Destructive`.
+//! - `choices` offers `allow-once`, `allow-session`, `deny`, in that order.
+//! - `default_choice` is always `deny`. Destructive actions must never be
+//!   auto-allowed; `allow-session` only covers repeated identical calls
+//!   within one session. Enforcement lives in the loop, not here.
 
 use std::fmt;
 use std::path::{Component, Path, PathBuf};
@@ -296,14 +308,17 @@ fn is_special(ft: &std::fs::FileType) -> bool {
 }
 
 /// Risk class for approval prompts. Deny is the default decision.
+/// The loop must never auto-allow [`Risk::Destructive`] actions.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Risk {
     /// Reads nothing sensitive, changes nothing.
     Read,
     /// Creates, modifies, or deletes data.
     Write,
-    /// Runs a subprocess.
-    Execute,
+    /// Talks to the network (remote shell, download, upload).
+    Network,
+    /// Runs an arbitrary subprocess with the caller's privileges.
+    Destructive,
 }
 
 /// Approval metadata attached to a tool call: a redacted one-line summary
@@ -319,11 +334,13 @@ pub struct ApprovalMeta {
 
 impl ApprovalMeta {
     /// Choices offered, in order. The last one is the default.
-    pub fn choices(&self) -> [&'static str; 2] {
-        ["allow-once", "deny"]
+    /// `allow-session` covers repeated identical calls within one session;
+    /// enforcement lives in the agent loop, not here.
+    pub fn choices(&self) -> [&'static str; 3] {
+        ["allow-once", "allow-session", "deny"]
     }
 
-    /// Default decision: deny.
+    /// Default decision: deny. Destructive actions are never auto-allowed.
     pub fn default_choice(&self) -> &'static str {
         "deny"
     }
@@ -495,13 +512,18 @@ mod tests {
 
     #[test]
     fn deny_is_default_and_offered() {
-        let meta = ApprovalMeta {
-            summary: "run /bin/echo (1 args)".to_owned(),
-            risk: Risk::Execute,
-        };
-        assert_eq!(meta.default_choice(), "deny");
-        assert!(meta.choices().contains(&"deny"));
-        assert_eq!(*meta.choices().last().unwrap(), meta.default_choice());
+        for risk in [Risk::Read, Risk::Write, Risk::Network, Risk::Destructive] {
+            let meta = ApprovalMeta {
+                summary: "run /bin/echo (1 args)".to_owned(),
+                risk,
+            };
+            assert_eq!(meta.default_choice(), "deny");
+            assert!(meta.choices().contains(&"deny"));
+            assert_eq!(*meta.choices().last().unwrap(), "deny");
+            // Destructive actions are never auto-allowed.
+            assert_ne!(meta.default_choice(), "allow-once");
+            assert_ne!(meta.default_choice(), "allow-session");
+        }
     }
 
     #[test]
@@ -509,7 +531,46 @@ mod tests {
         let meta =
             crate::terminal::approval(&["/bin/echo".to_owned(), "s3cret-payload".to_owned()]);
         assert!(!meta.summary.contains("s3cret-payload"));
-        assert_eq!(meta.risk, Risk::Execute);
+        assert_eq!(meta.risk, Risk::Destructive);
+    }
+
+    #[test]
+    fn terminal_risk_classifies_network_binaries() {
+        assert_eq!(crate::terminal::classify("/usr/bin/ssh"), Risk::Network);
+        assert_eq!(crate::terminal::classify("curl"), Risk::Network);
+        assert_eq!(crate::terminal::classify("/bin/ls"), Risk::Destructive);
+        let meta = crate::terminal::approval(&["ssh".to_owned(), "host".to_owned()]);
+        assert_eq!(meta.risk, Risk::Network);
+        assert_eq!(meta.summary, "run ssh (1 args)");
+    }
+
+    #[test]
+    fn approval_summaries_hold_no_env_values() {
+        std::env::set_var("HERMES_TEST_APPROVAL_SECRET", "s3cret-approval");
+        let meta = crate::terminal::approval(&["/usr/bin/env".to_owned()]);
+        assert!(!meta.summary.contains("s3cret-approval"));
+        let read_meta = crate::read::approval(&crate::read::ReadRequest::whole(
+            std::path::PathBuf::from("a.txt"),
+        ));
+        assert!(!read_meta.summary.contains("s3cret-approval"));
+        assert_eq!(read_meta.summary, "read a.txt");
+        std::env::remove_var("HERMES_TEST_APPROVAL_SECRET");
+    }
+
+    #[test]
+    fn todo_approval_summary_format_locked() {
+        let meta = crate::todo::approval(3, 2);
+        assert_eq!(meta.summary, "todo list: 3 open, 2 done");
+        assert_eq!(meta.risk, Risk::Write);
+    }
+
+    #[test]
+    fn choices_offer_session_allow() {
+        let meta = ApprovalMeta {
+            summary: "x".to_owned(),
+            risk: Risk::Read,
+        };
+        assert_eq!(meta.choices(), ["allow-once", "allow-session", "deny"]);
     }
 
     #[test]
