@@ -16,17 +16,20 @@ pub use zai::{
 };
 pub(crate) mod profiles;
 pub mod registry;
+/// Bounded retry for transient provider failures.
+pub mod retry;
 /// First transport: OpenAI-compatible chat completions.
 pub mod transport;
 
 pub use base::{FixedTemperature, ModelsFetchMode, ProviderProfile, OMIT_TEMPERATURE};
 pub use contract::{
-    stream_chat, ChatEvent, ChatMessage, ChatRequest, ChatResponse, FinishReason, Provider,
-    ProviderError, Role, ToolCall, ToolSpec, Usage,
+    parse_retry_after, stream_chat, ChatEvent, ChatMessage, ChatRequest, ChatResponse,
+    FinishReason, Provider, ProviderError, Role, ToolCall, ToolSpec, Usage,
 };
 pub use registry::{
     create_provider, discover_with_loader, get_provider_profile, list_providers,
     normalize_provider_name, plugin_module_name, register_provider, register_provider_factory,
     user_plugins_dir, ProviderFactory, ProviderSource,
 };
+pub use retry::{run_with_retry, RetryPolicy};
 pub use transport::{register_chat_completions_transport, ChatCompletionsProvider};

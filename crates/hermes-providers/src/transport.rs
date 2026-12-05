@@ -14,22 +14,122 @@
 //! config at all. Until then, values resolve from the profile and the
 //! environment variables the profile names, and a caller that has
 //! config passes base URL and key in explicitly.
+//!
+//! Reliability (LA3): requests retry transient failures on the
+//! bounded schedule in `retry.rs`; the client carries a connect
+//! timeout and non-streaming requests a read bound, honors the
+//! proxy named by the environment, and validates TLS (rustls),
+//! with a custom CA bundle taken from `SSL_CERT_FILE` when that
+//! variable is set — the configuration channel this crate has
+//! until `hermes-config` exists.
 
 use std::collections::BTreeMap;
 use std::fmt;
 use std::io::{BufRead, BufReader, Read};
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+use std::time::Duration;
 
 use reqwest::blocking::{Client, Response};
+use reqwest::Certificate;
 use serde_json::{json, Map, Value};
 
 use crate::base::{profile_user_agent, FixedTemperature, ProviderProfile};
 use crate::contract::{
-    ChatEvent, ChatMessage, ChatRequest, ChatResponse, FinishReason, Provider, ProviderError, Role,
-    ToolCall, ToolSpec, Usage,
+    parse_retry_after, ChatEvent, ChatMessage, ChatRequest, ChatResponse, FinishReason, Provider,
+    ProviderError, Role, ToolCall, ToolSpec, Usage,
 };
 use crate::registry::{list_providers, register_provider_factory};
+use crate::retry::{run_with_retry, RetryPolicy};
+
+/// Time to establish a connection before the attempt fails.
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
+/// Bound on one non-streaming request, send through body read.
+/// shortcut: blocking reqwest 0.12 exposes no per-read timeout, so
+/// streaming reads are bounded by cancellation, not this value;
+/// revisit when the transport goes async or reqwest exposes one.
+const READ_TIMEOUT: Duration = Duration::from_secs(120);
+
+/// Resolve the proxy URL from the environment: the first non-empty
+/// of `HTTPS_PROXY`, `https_proxy`, `ALL_PROXY`, `all_proxy`,
+/// `HTTP_PROXY`, `http_proxy`. The getter is injected so the order
+/// is testable without mutating the process environment.
+pub fn proxy_url_from_env(get: impl Fn(&str) -> Option<String>) -> Option<String> {
+    [
+        "HTTPS_PROXY",
+        "https_proxy",
+        "ALL_PROXY",
+        "all_proxy",
+        "HTTP_PROXY",
+        "http_proxy",
+    ]
+    .iter()
+    .find_map(|name| get(name).filter(|value| !value.trim().is_empty()))
+}
+
+/// Add every certificate in a PEM bundle to the client builder.
+/// Error text names the source, never the bundle contents.
+fn add_pem_certificates(
+    provider: &str,
+    mut builder: reqwest::blocking::ClientBuilder,
+    pem: &[u8],
+) -> Result<reqwest::blocking::ClientBuilder, ProviderError> {
+    let transport = |message: &str| ProviderError::Transport {
+        provider: provider.to_string(),
+        message: message.to_string(),
+    };
+    let text = String::from_utf8_lossy(pem);
+    let mut found = false;
+    for block in text.split("-----BEGIN CERTIFICATE-----").skip(1) {
+        let Some(end) = block.find("-----END CERTIFICATE-----") else {
+            return Err(transport("invalid CA bundle named by SSL_CERT_FILE"));
+        };
+        let pem_block = format!(
+            "-----BEGIN CERTIFICATE-----{}-----END CERTIFICATE-----",
+            &block[..end]
+        );
+        let certificate = Certificate::from_pem(pem_block.as_bytes())
+            .map_err(|_| transport("invalid CA bundle named by SSL_CERT_FILE"))?;
+        builder = builder.add_root_certificate(certificate);
+        found = true;
+    }
+    if !found {
+        return Err(transport("invalid CA bundle named by SSL_CERT_FILE"));
+    }
+    Ok(builder)
+}
+
+/// Build the HTTP client: a connect timeout, TLS validation on,
+/// the given proxy when one is configured (with `NO_PROXY`
+/// honored), and the custom CA bundle at `ca_bundle` when one is
+/// configured. A proxy URL may embed credentials, so
+/// configuration errors never echo it.
+pub fn build_client(
+    provider: &str,
+    proxy_url: Option<&str>,
+    ca_bundle: Option<&Path>,
+) -> Result<Client, ProviderError> {
+    let transport = |message: &str| ProviderError::Transport {
+        provider: provider.to_string(),
+        message: message.to_string(),
+    };
+    let mut builder = Client::builder().connect_timeout(CONNECT_TIMEOUT);
+    if let Some(url) = proxy_url {
+        let proxy = reqwest::Proxy::all(url)
+            .map_err(|_| transport("invalid proxy configuration in the environment"))?
+            .no_proxy(reqwest::NoProxy::from_env());
+        builder = builder.proxy(proxy);
+    }
+    if let Some(path) = ca_bundle {
+        let pem = std::fs::read(path)
+            .map_err(|_| transport("could not read the CA bundle named by SSL_CERT_FILE"))?;
+        builder = add_pem_certificates(provider, builder, &pem)?;
+    }
+    builder
+        .build()
+        .map_err(|error| transport(&error.without_url().to_string()))
+}
 
 /// Convert one Hermes message to the chat-completions wire shape.
 pub fn message_to_wire(message: &ChatMessage) -> Value {
@@ -427,6 +527,7 @@ pub struct ChatCompletionsProvider {
     credential: Option<String>,
     headers: Vec<(String, String)>,
     reasoning_config: Option<Map<String, Value>>,
+    retry_policy: RetryPolicy,
     client: Client,
     cancelled: Arc<AtomicBool>,
 }
@@ -473,18 +574,30 @@ impl ChatCompletionsProvider {
             .map(|(key, value)| (key.clone(), value.clone()))
             .collect();
         headers.push(("User-Agent".into(), profile_user_agent()));
-        let client = Client::builder()
-            .build()
-            .map_err(|error| transport(&error.to_string()))?;
+        let proxy = proxy_url_from_env(|var| std::env::var(var).ok());
+        let ca_bundle = std::env::var("SSL_CERT_FILE")
+            .ok()
+            .filter(|value| !value.is_empty())
+            .map(PathBuf::from);
+        let client = build_client(&name, proxy.as_deref(), ca_bundle.as_deref())?;
         Ok(Self {
             profile,
             base_url,
             credential,
             headers,
             reasoning_config: None,
+            retry_policy: RetryPolicy::default(),
             client,
             cancelled: Arc::new(AtomicBool::new(false)),
         })
+    }
+
+    /// Set the retry policy for transient failures. Callers that
+    /// must not wait (tests, one-shot probes) pass a policy with
+    /// `max_attempts: 1`.
+    pub fn with_retry_policy(mut self, retry_policy: RetryPolicy) -> Self {
+        self.retry_policy = retry_policy;
+        self
     }
 
     /// Set the reasoning configuration the profile's hooks translate
@@ -496,7 +609,9 @@ impl ChatCompletionsProvider {
 
     /// POST a serialized body to the chat-completions endpoint with
     /// the profile headers and the Bearer credential, when one is set.
-    fn send(&self, body: &Value) -> Result<Response, ProviderError> {
+    /// Non-streaming sends carry the read bound; streaming sends do
+    /// not (a stream's length is the caller's, via cancellation).
+    fn send(&self, body: &Value, stream: bool) -> Result<Response, ProviderError> {
         let transport = |message: String| ProviderError::Transport {
             provider: self.profile.name.clone(),
             message,
@@ -511,13 +626,34 @@ impl ChatCompletionsProvider {
             .post(&url)
             .header("Content-Type", "application/json")
             .body(body_bytes);
+        if !stream {
+            builder = builder.timeout(READ_TIMEOUT);
+        }
         for (key, value) in &self.headers {
             builder = builder.header(key.as_str(), value.as_str());
         }
         if let Some(credential) = &self.credential {
             builder = builder.bearer_auth(credential);
         }
-        builder.send().map_err(|error| transport(error.to_string()))
+        // `without_url`: a reqwest error's text carries the full
+        // request URL, which must never reach an error or a log.
+        builder
+            .send()
+            .map_err(|error| transport(error.without_url().to_string()))
+    }
+
+    /// Classify a non-success response: status, `Retry-After`
+    /// header, and error body into a typed error.
+    fn classify_failure(&self, response: Response, model: &str) -> ProviderError {
+        let status = response.status();
+        let retry_after = response
+            .headers()
+            .get("retry-after")
+            .and_then(|value| value.to_str().ok())
+            .and_then(parse_retry_after);
+        let text = response.text().unwrap_or_default();
+        ProviderError::from_http_status(&self.profile.name, model, status.as_u16(), Some(&text))
+            .with_retry_after(retry_after)
     }
 }
 
@@ -562,26 +698,22 @@ impl Provider for ChatCompletionsProvider {
             self.reasoning_config.as_ref(),
             false,
         );
-        let response = self.send(&body)?;
-        let status = response.status();
-        let text = response.text().map_err(|error| ProviderError::Transport {
-            provider: self.profile.name.clone(),
-            message: error.to_string(),
-        })?;
-        if !status.is_success() {
-            return Err(ProviderError::from_http_status(
-                &self.profile.name,
-                &request.model,
-                status.as_u16(),
-                Some(&text),
-            ));
-        }
-        let wire: Value =
-            serde_json::from_str(&text).map_err(|error| ProviderError::Transport {
+        run_with_retry(&self.retry_policy, || {
+            let response = self.send(&body, false)?;
+            if !response.status().is_success() {
+                return Err(self.classify_failure(response, &request.model));
+            }
+            let text = response.text().map_err(|error| ProviderError::Transport {
                 provider: self.profile.name.clone(),
-                message: format!("invalid JSON response: {error}"),
+                message: error.without_url().to_string(),
             })?;
-        parse_response(&self.profile.name, &wire)
+            let wire: Value =
+                serde_json::from_str(&text).map_err(|error| ProviderError::Transport {
+                    provider: self.profile.name.clone(),
+                    message: format!("invalid JSON response: {error}"),
+                })?;
+            parse_response(&self.profile.name, &wire)
+        })
     }
 
     fn stream(
@@ -599,25 +731,23 @@ impl Provider for ChatCompletionsProvider {
         }
         self.resolve(&request.model)?;
         let body = build_request_body(&self.profile, request, self.reasoning_config.as_ref(), true);
-        let response = match self.send(&body) {
+        // Retry covers the send only: once a successful response is
+        // streaming, its events have reached the caller and the
+        // stream is consumed exactly once.
+        let response = match run_with_retry(&self.retry_policy, || {
+            let response = self.send(&body, true)?;
+            if response.status().is_success() {
+                Ok(response)
+            } else {
+                Err(self.classify_failure(response, &request.model))
+            }
+        }) {
             Ok(response) => response,
             Err(error) => {
                 emit(ChatEvent::Error(error.clone()));
                 return Err(error);
             }
         };
-        let status = response.status();
-        if !status.is_success() {
-            let text = response.text().unwrap_or_default();
-            let error = ProviderError::from_http_status(
-                &self.profile.name,
-                &request.model,
-                status.as_u16(),
-                Some(&text),
-            );
-            emit(ChatEvent::Error(error.clone()));
-            return Err(error);
-        }
         // Dropping the response at the end of consume_sse_stream (or
         // on cancellation) closes the connection.
         consume_sse_stream(&self.profile.name, response, &self.cancelled, emit)
