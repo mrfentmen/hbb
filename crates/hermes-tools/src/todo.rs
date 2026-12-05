@@ -7,10 +7,10 @@
 //! ## Store format version 1
 //!
 //! Plain JSON written and read by this module only (no serde dependency):
-//! `{"next_id":N,"todos":[{"id":I,"text":"…","done":B},…]}`.
-//! Unknown fields are rejected; a file that does not parse is reported as
-//! corrupt rather than repaired. Version 1 has no migration path yet: a
-//! future version must bump the shape and document the upgrade here.
+//! `{"v":1,"next_id":N,"todos":[{"id":I,"text":"…","done":B},…]}`.
+//! Files without a `v` field read as version 1 for backward compatibility;
+//! anything newer is rejected rather than guessed at. Unknown shapes,
+//! duplicate ids, and trailing data are corrupt, never repaired.
 
 use std::fmt;
 use std::path::{Path, PathBuf};
@@ -217,9 +217,9 @@ impl Store {
 }
 
 /// Encode the store as JSON. Only this module writes the format, and only
-/// [`decode_store`] reads it back.
+/// [`decode_store`] reads it back. Format version 1.
 fn encode_store(next_id: u64, todos: &[Todo]) -> String {
-    let mut out = String::from("{\"next_id\":");
+    let mut out = String::from("{\"v\":1,\"next_id\":");
     out.push_str(&next_id.to_string());
     out.push_str(",\"todos\":[");
     for (i, t) in todos.iter().enumerate() {
@@ -275,6 +275,23 @@ struct Parser<'a> {
 impl<'a> Parser<'a> {
     fn parse_store(&mut self) -> Result<(u64, Vec<Todo>), String> {
         self.expect(b'{')?;
+        // Format version: files written before versioning lack `v` and read
+        // as version 1. Anything newer is rejected, never guessed at.
+        // Peek at the upcoming key without consuming it on mismatch.
+        let start = self.pos;
+        let mut has_version = false;
+        if self.expect_key("v").is_ok() {
+            self.expect(b':')?;
+            let v = self.number()?;
+            if v != 1 {
+                return Err(format!("unsupported todo format version {v}"));
+            }
+            self.expect(b',')?;
+            has_version = true;
+        }
+        if !has_version {
+            self.pos = start;
+        }
         self.expect_key("next_id")?;
         self.expect(b':')?;
         let next_id = self.number()?;
@@ -282,6 +299,12 @@ impl<'a> Parser<'a> {
         self.expect_key("todos")?;
         self.expect(b':')?;
         let todos = self.array()?;
+        let mut seen = std::collections::HashSet::new();
+        for t in &todos {
+            if !seen.insert(t.id) {
+                return Err(format!("duplicate todo id {}", t.id));
+            }
+        }
         self.expect(b'}')?;
         self.ws();
         if self.pos != self.chars.len() {
@@ -777,5 +800,68 @@ mod tests {
         b.create("in b").unwrap();
         assert_eq!(a.list().len(), 1);
         assert_eq!(b.list().len(), 1);
+    }
+
+    #[test]
+    fn golden_bytes_match_format_v1() {
+        // The on-disk format is versioned; this golden test locks it.
+        let todos = vec![Todo {
+            id: 1,
+            text: "a\"b".to_owned(),
+            done: false,
+        }];
+        assert_eq!(
+            encode_store(2, &todos),
+            "{\"v\":1,\"next_id\":2,\"todos\":[{\"id\":1,\"text\":\"a\\\"b\",\"done\":false}]}"
+        );
+    }
+
+    #[test]
+    fn newer_version_rejected() {
+        assert!(decode_store("{\"v\":2,\"next_id\":1,\"todos\":[]}").is_err());
+        // Missing `v` reads as version 1 for backward compatibility.
+        let (next, todos) = decode_store("{\"next_id\":7,\"todos\":[]}").unwrap();
+        assert_eq!((next, todos.len() as u64), (7, 0));
+    }
+
+    #[test]
+    fn duplicate_ids_rejected() {
+        assert!(decode_store("{\"v\":1,\"next_id\":3,\"todos\":[{\"id\":1,\"text\":\"a\",\"done\":false},{\"id\":1,\"text\":\"b\",\"done\":false}]}").is_err());
+    }
+
+    #[test]
+    fn transitions_cover_every_state() {
+        let (_dir, sb) = sandbox();
+        let mut st = Store::open(&sb, Path::new("t.json")).unwrap();
+        let t = st.create("task").unwrap();
+        // Completing twice is idempotent, not an error.
+        assert!(st.complete(t.id).unwrap().done);
+        assert!(st.complete(t.id).unwrap().done);
+        assert!(!st.reopen(t.id).unwrap().done);
+        st.delete(t.id).unwrap();
+        // Operating on a deleted id reports unknown, never panics.
+        assert!(matches!(st.complete(t.id), Err(TodoError::UnknownId(_))));
+        assert!(matches!(st.update(t.id, "x"), Err(TodoError::UnknownId(_))));
+        assert!(matches!(st.delete(t.id), Err(TodoError::UnknownId(_))));
+    }
+
+    #[test]
+    fn string_id_rejected_as_typed_error() {
+        use crate::guard::fixtures;
+        use crate::registry::ToolHandler;
+        let (_tmp, sb) = fixtures::sandbox("todo-str-id");
+        let tool = TodoTool {
+            sandbox: sb,
+            path: std::path::PathBuf::from("t.json"),
+        };
+        let out = tool.call(
+            serde_json::json!({"op": "complete", "id": "not-a-number"}),
+            None,
+            None,
+        );
+        match out {
+            crate::registry::ToolResult::Text(t) => assert!(t.starts_with("error:"), "{t}"),
+            _ => panic!("expected text error"),
+        }
     }
 }
