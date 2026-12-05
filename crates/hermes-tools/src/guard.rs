@@ -29,7 +29,8 @@
 //! | Symlink whose target leaves the root | `SymlinkEscape` |
 //! | Hard link with more than one name | `Hardlink` |
 //! | Device, FIFO, or socket | `SpecialFile` |
-//! | Secret-store name (`.env`, `auth.json`, …) | `SecretPath` |
+//! | Secret-store name (`.env`, `.env.*`, `auth.json`, `secrets*`, `.ssh`,
+//! | `id_rsa`, `id_ed25519`, `*.pem`, …; case-insensitive) | `SecretPath` |
 //! | Hermes credential file under the configured home | `SecretPath` |
 //! | Windows drive-letter or UNC prefix | `Escape` |
 //! | NUL or control character in the path | `Escape` |
@@ -311,9 +312,13 @@ impl Sandbox {
                 _ => continue,
             };
             if name == ".env"
+                || name.starts_with(".env.")
                 || name == "auth.json"
                 || name == "secrets"
+                || name.starts_with("secrets.")
                 || name == ".ssh"
+                || name == "id_rsa"
+                || name == "id_ed25519"
                 || name.ends_with(".pem")
                 || name.ends_with(".key")
                 || name.ends_with(".p12")
@@ -685,7 +690,18 @@ mod tests {
     #[test]
     fn secret_paths_denied() {
         let (_tmp, sb) = sandbox();
-        for name in ["auth.json", ".env", "id_rsa.pem", "tls.key"] {
+        for name in [
+            "auth.json",
+            ".env",
+            "id_rsa.pem",
+            "tls.key",
+            ".env.local",
+            ".env.production",
+            "secrets.json",
+            "secrets.yaml",
+            "id_rsa",
+            "id_ed25519",
+        ] {
             assert!(
                 matches!(
                     sb.resolve(Path::new(name)),
@@ -1215,6 +1231,9 @@ mod tests {
             (PathBuf::from("sub/%2e%2e/x"), "Escape"),
             (PathBuf::from(".env"), "SecretPath"),
             (PathBuf::from("AUTH.JSON"), "SecretPath"),
+            (PathBuf::from(".env.local"), "SecretPath"),
+            (PathBuf::from("secrets.json"), "SecretPath"),
+            (PathBuf::from("id_rsa"), "SecretPath"),
             (PathBuf::from("sub"), "OkDir"),
             (PathBuf::from("sub/ok.txt"), "OkFile"),
         ];
