@@ -989,4 +989,120 @@ mod tests {
         assert_eq!(files[0], PathBuf::from("wide/f00.txt"));
         fs::remove_dir_all(&dir).ok();
     }
+
+    #[test]
+    fn ten_thousand_files_exact_count() {
+        // Task 281: scale is bounded by result caps, not by wall-clock hope.
+        // No timing assertion: CI machines vary, so elapsed time proves
+        // nothing. Exact counts prove the walk terminates and caps hold.
+        let (dir, sb) = sandbox();
+        for d in 0..20 {
+            let sub = dir.join(format!("d{d:02}"));
+            fs::create_dir_all(&sub).unwrap();
+            for i in 0..500 {
+                fs::write(sub.join(format!("f{i:03}.txt")), b"needle\n").unwrap();
+            }
+        }
+        let out = grep(
+            &sb,
+            Path::new("."),
+            "needle",
+            Mode::Literal,
+            20_000,
+            DEFAULT_MAX_PER_FILE,
+            2000,
+        )
+        .unwrap();
+        assert_eq!(out.hits.len(), 10_000);
+        assert_eq!(out.files_scanned, 10_000);
+        assert_eq!(out.files_skipped, 0);
+        assert!(!out.truncated);
+        // A result cap stops the same corpus early and says so.
+        let capped = grep(
+            &sb,
+            Path::new("."),
+            "needle",
+            Mode::Literal,
+            100,
+            DEFAULT_MAX_PER_FILE,
+            2000,
+        )
+        .unwrap();
+        assert_eq!(capped.hits.len(), 100);
+        assert!(capped.truncated);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn skip_counts_are_exact() {
+        // Task 282: every skipped file is counted, by cause, in one number.
+        let (dir, sb) = sandbox();
+        fs::write(dir.join("ok-match.txt"), b"needle here\n").unwrap();
+        fs::write(dir.join("ok-clean.txt"), b"nothing\n").unwrap();
+        let mut blob = b"needle ".to_vec();
+        blob.extend_from_slice(&[0u8, 1, 2]);
+        fs::write(dir.join("img.bin"), &blob).unwrap();
+        // An unreadable file counts too, except as root (permission checks
+        // are bypassed, which would make the row vacuous).
+        #[cfg(unix)]
+        let locked_applies = unsafe { libc::geteuid() } != 0;
+        #[cfg(not(unix))]
+        let locked_applies = false;
+        if locked_applies {
+            use std::os::unix::fs::PermissionsExt;
+            let locked = dir.join("locked.txt");
+            fs::write(&locked, b"needle\n").unwrap();
+            fs::set_permissions(&locked, fs::Permissions::from_mode(0o000)).unwrap();
+        }
+        let out = grep(
+            &sb,
+            Path::new("."),
+            "needle",
+            Mode::Literal,
+            100,
+            DEFAULT_MAX_PER_FILE,
+            DEFAULT_MAX_PER_DIR,
+        )
+        .unwrap();
+        #[cfg(unix)]
+        if locked_applies {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(dir.join("locked.txt"), fs::Permissions::from_mode(0o644)).unwrap();
+        }
+        assert_eq!(out.hits.len(), 1);
+        assert_eq!(out.files_skipped, if locked_applies { 2 } else { 1 });
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn ranking_snapshot() {
+        // Task 285: the ranking rule (sorted path, then line order) pinned
+        // to an exact hit sequence on a fixed fixture.
+        let (dir, sb) = sandbox();
+        fs::write(dir.join("b.txt"), b"no\nneedle one\nneedle two\n").unwrap();
+        fs::write(dir.join("a.txt"), b"no\nno\nneedle three\n").unwrap();
+        fs::create_dir_all(dir.join("sub")).unwrap();
+        fs::write(dir.join("sub/c.txt"), b"needle four\n").unwrap();
+        let out = grep(
+            &sb,
+            Path::new("."),
+            "needle",
+            Mode::Literal,
+            100,
+            DEFAULT_MAX_PER_FILE,
+            DEFAULT_MAX_PER_DIR,
+        )
+        .unwrap();
+        let seq: Vec<(PathBuf, u64)> = out.hits.iter().map(|h| (h.path.clone(), h.line)).collect();
+        assert_eq!(
+            seq,
+            vec![
+                (PathBuf::from("a.txt"), 3),
+                (PathBuf::from("b.txt"), 2),
+                (PathBuf::from("b.txt"), 3),
+                (PathBuf::from("sub/c.txt"), 1),
+            ]
+        );
+        fs::remove_dir_all(&dir).ok();
+    }
 }
