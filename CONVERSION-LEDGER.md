@@ -1,7 +1,7 @@
 # Hermes Agent → Hermes Agent Rust Conversion Ledger
 
-**Current strict completion: 0.37% of all tracked upstream modules (67/18093).**
-Production-only strict completion: **1.05%** (67/6383 production modules).
+**Current strict completion: 0.38% of all tracked upstream modules (68/18093).**
+Production-only strict completion: **1.07%** (68/6383 production modules).
 
 > This file is generated from `tools/inventory.json`; update the source ledger in `tools/port_status.json`, regenerate the inventory, then run `cargo run -q -p xtask -- ledger`. Only `done` counts toward the percentage. `partial` is intentionally zero credit until its stated parity seams are closed. AGENTS: generated-only — query JSON summaries per AGENTS.md §2; never read this file whole.
 
@@ -9,10 +9,10 @@ Production-only strict completion: **1.05%** (67/6383 production modules).
 
 | Scope | Done | Partial | Missing | Strict completion | Lines |
 |---|---:|---:|---:|---:|---:|
-| All tracked modules | 67 | 105 | 17921 | 0.37% | 3,354/4,158,815 done LOC |
-| Production modules | 67 | 105 | 6211 | 1.05% | 3,354/1,791,438 done LOC |
+| All tracked modules | 68 | 105 | 17920 | 0.38% | 3,393/4,158,815 done LOC |
+| Production modules | 68 | 105 | 6210 | 1.07% | 3,393/1,791,438 done LOC |
 
-Inventory source: `/Users/test/Desktop/hermes but better/.upstream-pin/a6d60ed` at `2026-12-05T09:26:16`.
+Inventory source: `/Users/test/Desktop/hermes but better/.upstream-pin/a6d60ed` at `2026-12-05T09:57:05`.
 
 ## Definition of 100.00%
 
@@ -147,20 +147,20 @@ Work bottom-up by phase. The list is regenerated from missing production rows, w
 | 4 | `utils.__init__` | P1 | 104 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
 | 5 | `utils.spill_safety` | P1 | 92 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
 | 6 | `utils.urls` | P1 | 70 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 7 | `utils.git` | P1 | 39 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 8 | `utils.path_safety` | P1 | 30 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 9 | `agent.context_compressor` | P2 | 5,104 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 10 | `agent.conversation_compression` | P2 | 4,189 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 11 | `agent.chat_completion_helpers` | P2 | 3,922 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 12 | `agent.agent_runtime_helpers` | P2 | 3,258 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 13 | `agent.model_metadata` | P2 | 2,606 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 14 | `terminal_backends.process_registry` | P2 | 2,190 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 15 | `agent.agent_init` | P2 | 2,179 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 16 | `scripts.releases.authors_legacy` | P2 | 2,043 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 17 | `agent.tool_executor` | P2 | 2,000 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 18 | `agent.conversation_loop` | P2 | 1,994 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 19 | `agent.turn_recovery` | P2 | 1,993 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 20 | `persistence.sqlite._schema` | P2 | 1,982 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 7 | `utils.path_safety` | P1 | 30 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 8 | `agent.context_compressor` | P2 | 5,104 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 9 | `agent.conversation_compression` | P2 | 4,189 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 10 | `agent.chat_completion_helpers` | P2 | 3,922 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 11 | `agent.agent_runtime_helpers` | P2 | 3,258 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 12 | `agent.model_metadata` | P2 | 2,606 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 13 | `terminal_backends.process_registry` | P2 | 2,190 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 14 | `agent.agent_init` | P2 | 2,179 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 15 | `scripts.releases.authors_legacy` | P2 | 2,043 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 16 | `agent.tool_executor` | P2 | 2,000 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 17 | `agent.conversation_loop` | P2 | 1,994 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 18 | `agent.turn_recovery` | P2 | 1,993 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 19 | `persistence.sqlite._schema` | P2 | 1,982 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 20 | `persistence.sqlite.conversation._store.messages` | P2 | 1,981 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
 
 ## Operating protocol
 
@@ -18264,7 +18264,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `utils.__init__` | production | P1 | 104 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `utils.env` | production | P1 | 115 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `utils.files` | production | P1 | 728 | ✅ done | Maintain parity evidence; no remaining task in this row. |
-| `utils.git` | production | P1 | 39 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `utils.git` | production | P1 | 39 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `utils.path_safety` | production | P1 | 30 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `utils.spill_safety` | production | P1 | 92 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `utils.text` | production | P1 | 111 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |

@@ -7,9 +7,9 @@
 //! `hermes-agent`.
 //!
 //! Port status: atomic/JSON/YAML/proxy/truthy/urls carried from 5d59366;
-//! `utils.files` re-certified @ a6d60ed on 2026-12-05. The remaining
-//! `utils/*` rows (env, text, git, path_safety, spill_safety, url_safety)
-//! are tracked in `CONVERSION-LEDGER.md`. PARITY notes in each module
+//! `utils.files` and `utils.git` re-certified @ a6d60ed on 2026-12-05. The
+//! remaining `utils/*` rows (env, text, path_safety, spill_safety,
+//! url_safety) are tracked in `CONVERSION-LEDGER.md`. PARITY notes in each module
 //! (PORT SEAMS). Key documented divergences (PLAN.md §5):
 //! - YAML emission uses this crate's IndentDuzzer-shaped renderer, not
 //!   PyYAML/ruamel; value schema, 2-space sequences (#31999) and
@@ -26,6 +26,7 @@
 
 pub mod atomic;
 pub mod files;
+pub mod git;
 pub mod json;
 pub mod proxy;
 pub mod truthy;
@@ -46,6 +47,7 @@ pub use files::{
     publish_new_file, racy_content_digest, rmtree_readonly, unlink_files_older_than, FileVersion,
     RACY_MTIME_WINDOW_NS,
 };
+pub use git::{run_git, GitError, GitOutput, DEFAULT_GIT};
 pub use json::{read_json_or_empty, safe_json_loads, safe_json_loads_typed};
 pub use proxy::{normalize_proxy_env_vars, normalize_proxy_url, PROXY_ENV_KEYS};
 pub use truthy::{

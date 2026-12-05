@@ -18,6 +18,13 @@ Versions follow [Semantic Versioning](https://semver.org/).
   reused, not duplicated.
 - Ledger: **67 of 18,093 rows done** (0.37% strict; 1.05% production).
 
+### Added — 2026-12-05 utils.git
+
+- Ported `utils.git::run_git`: timeout-bounded argv execution, closed stdin,
+  lossy UTF-8 capture, environment replacement, and non-zero exits returned
+  as data. Five tests.
+- Ledger: **68 of 18,093 rows done** (0.38% strict; 1.07% production).
+
 ### Changed — 2026-12-05 remaining Python/shell tooling ported to Rust
 
 - Ported inventory, ledger, oracle runner, fixture redaction, leak scan, and

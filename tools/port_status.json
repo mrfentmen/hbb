@@ -807,6 +807,10 @@
   "retarget_note": "retarget a6d60ed: upstream LOC 58 -> 62; re-certify line-by-line before promoting",
   "status": "partial"
  },
+ "utils.git": {
+  "retarget_note": "ported and re-certified @ a6d60ed 2026-12-05: timeout-bounded argv runner, stdin closed, lossy UTF-8 capture, environment replacement; 5 tests",
+  "status": "done"
+ },
  "utils.files": {
   "retarget_note": "ported and re-certified @ a6d60ed 2026-12-05: atomic/JSON/YAML writers reused; added cache digests, exclusive publish, age sweep, read-only rmtree, cached YAML reader; 7 new tests",
   "status": "done"

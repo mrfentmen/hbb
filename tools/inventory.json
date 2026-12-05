@@ -1,20 +1,20 @@
 {
  "generated_from": "/Users/test/Desktop/hermes but better/.upstream-pin/a6d60ed",
- "generated_at": "2026-12-05T09:26:16",
+ "generated_at": "2026-12-05T09:57:05",
  "summary": {
   "modules": 18093,
   "total_lines": 4158815,
   "production_modules": 6383,
   "production_lines": 1791438,
   "status_counts": {
-   "done": 67,
+   "done": 68,
    "partial": 105,
-   "missing": 17921
+   "missing": 17920
   },
   "prod_status_counts": {
-   "done": 67,
+   "done": 68,
    "partial": 105,
-   "missing": 6211
+   "missing": 6210
   },
   "packages": {
    "tests.tui_gateway": {
@@ -3443,7 +3443,8 @@
     "lines": 39,
     "modules": 1,
     "status": {
-     "missing": 1
+     "missing": 0,
+     "done": 1
     }
    },
    "session_rules.activity": {
@@ -107876,7 +107877,7 @@
   "utils.git": {
    "lines": 39,
    "imports": [],
-   "port_status": "missing",
+   "port_status": "done",
    "is_test": false
   },
   "agent.redaction.cdp_path": {
