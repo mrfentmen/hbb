@@ -168,7 +168,10 @@ fn fetch_redirect_loop_fails_at_client_cap() {
     let url = format!("http://{address}/loop");
     match WebFetch::fetch_with_gates(&url, &enabled_gates()) {
         Err(WebError::Http(message)) => {
-            assert!(!message.contains("127.0.0.1"), "error text must not carry the URL");
+            assert!(
+                !message.contains("127.0.0.1"),
+                "error text must not carry the URL"
+            );
         }
         other => panic!("redirect loop should fail Http at the cap, got {other:?}"),
     }
