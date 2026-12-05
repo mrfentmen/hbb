@@ -61,6 +61,16 @@ pub enum TurnStopReason {
     Timeout,
 }
 
+/// Current phase of a turn.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TurnPhase {
+    Queued,
+    Prompting,
+    Streaming,
+    Tools,
+    Done,
+}
+
 /// Current turn outcome.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TurnOutcome {
