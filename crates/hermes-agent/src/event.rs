@@ -26,10 +26,25 @@ impl EventId {
     }
 }
 
+/// Non-sensitive retry category exposed by the event wire.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RetryReasonClass {
+    RateLimit,
+    Transport,
+}
+
 /// Events emitted while an agent turn runs.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(tag = "type")]
 pub enum AgentEvent {
+    #[serde(rename = "retry")]
+    Retry {
+        turn_id: TurnId,
+        attempt: u32,
+        delay_ms: u64,
+        reason_class: RetryReasonClass,
+    },
     #[serde(rename = "message.start")]
     MessageStart { turn_id: TurnId },
     #[serde(rename = "message.delta")]
@@ -72,7 +87,8 @@ impl AgentEvent {
     /// Turn that owns this event.
     pub fn turn_id(&self) -> &TurnId {
         match self {
-            Self::MessageStart { turn_id }
+            Self::Retry { turn_id, .. }
+            | Self::MessageStart { turn_id }
             | Self::MessageDelta { turn_id, .. }
             | Self::MessageComplete { turn_id, .. }
             | Self::ReasoningDelta { turn_id, .. }
@@ -88,6 +104,7 @@ impl AgentEvent {
     /// Stable protocol name for this event.
     pub fn event_type(&self) -> &'static str {
         match self {
+            Self::Retry { .. } => "retry",
             Self::MessageStart { .. } => "message.start",
             Self::MessageDelta { .. } => "message.delta",
             Self::MessageComplete { .. } => "message.complete",
@@ -245,6 +262,15 @@ mod tests {
                 "usage",
             ),
             (
+                AgentEvent::Retry {
+                    turn_id: turn_id.clone(),
+                    attempt: 2,
+                    delay_ms: 500,
+                    reason_class: RetryReasonClass::RateLimit,
+                },
+                "retry",
+            ),
+            (
                 AgentEvent::Status {
                     turn_id: turn_id.clone(),
                     message: "running".into(),
@@ -273,6 +299,11 @@ mod tests {
             assert_eq!(wire["turn_id"], id);
             assert_eq!(wire["sequence"], index as u64 + 1);
             assert_eq!(wire["event_id"], envelope.event_id.get());
+            if expected_type == "retry" {
+                assert_eq!(wire["attempt"], 2);
+                assert_eq!(wire["delay_ms"], 500);
+                assert_eq!(wire["reason_class"], "rate_limit");
+            }
             event_ids.push(envelope.event_id);
         }
         event_ids.sort_by_key(|event_id| event_id.get());
