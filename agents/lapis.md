@@ -94,12 +94,12 @@ Acceptance: prompt snapshot matches the oracle for a fixed home fixture.
 
 Branch: `agent/lapis/la6-prompt-safety`
 
-- [ ] 37. Cap every file read; report truncation.
-- [ ] 38. Skip binary files and invalid UTF-8 safely.
-- [ ] 39. Filter secret-looking lines from prompt logs.
-- [ ] 40. Handle missing files without failing the turn.
-- [ ] 41. Preserve file order and stable slot boundaries.
-- [ ] 42. Add tests for missing, oversized, binary, and secret files.
+- [x] 37. Cap every file read; report truncation.
+- [x] 38. Skip binary files and invalid UTF-8 safely.
+- [x] 39. Filter secret-looking lines from prompt logs.
+- [x] 40. Handle missing files without failing the turn.
+- [x] 41. Preserve file order and stable slot boundaries.
+- [x] 42. Add tests for missing, oversized, binary, and secret files.
 
 Acceptance: no unbounded read; no secret in prompt output.
 

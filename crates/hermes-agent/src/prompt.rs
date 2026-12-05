@@ -40,6 +40,12 @@
 //! on a character boundary and the slot record reports it. A missing or
 //! invalid-UTF-8 file never fails the build; its slot is omitted and the
 //! slot record says why.
+//!
+//! Safety (LA6): before capping, lines that look like secrets are dropped
+//! and counted in the slot record (see [`filter_secret_lines`]); a file
+//! whose bytes contain a NUL is treated as binary and skipped the same
+//! way as invalid UTF-8. Skips are also logged as warnings (path and
+//! reason only, never content).
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -109,6 +115,9 @@ pub enum SlotStatus {
     Empty,
     /// File is not valid UTF-8; content skipped.
     InvalidUtf8,
+    /// File decodes as UTF-8 but contains a NUL byte; treated as binary
+    /// and skipped.
+    Binary,
     /// File exists but could not be read.
     Unreadable,
 }
@@ -126,6 +135,8 @@ pub struct PromptSlot {
     pub included_chars: usize,
     /// True when the cap cut content.
     pub truncated: bool,
+    /// Lines dropped by the secret filter before capping.
+    pub filtered_lines: usize,
 }
 
 /// The built system prompt plus the record of every slot slot 1–5
@@ -141,6 +152,46 @@ struct LoadedFile {
     original_chars: usize,
     text: String,
     truncated: bool,
+    filtered_lines: usize,
+}
+
+/// Drop lines that look like secrets; returns the kept text and the
+/// number of dropped lines.
+///
+/// A line is secret-like when the workspace's single redaction pattern
+/// source (`hermes_logging::redact_sensitive_text`) would change it:
+/// known token prefixes, `key = value` assignments with secret-shaped
+/// names, bearer headers, and the like. No second pattern set is
+/// invented here. The full pattern set applies (not code-file mode,
+/// which skips the ENV/JSON assignment patterns): included prompt files
+/// are prose and config text, not source code. A private-key block is
+/// dropped whole: the redactor's block pattern only matches a complete
+/// block in one string, so the BEGIN line starts the drop and the END
+/// line finishes it, using the same markers.
+fn filter_secret_lines(text: &str) -> (String, usize) {
+    let mut kept: Vec<&str> = Vec::new();
+    let mut dropped = 0usize;
+    let mut in_key_block = false;
+    for line in text.lines() {
+        if in_key_block {
+            dropped += 1;
+            if line.contains("-----END") && line.contains("PRIVATE KEY-----") {
+                in_key_block = false;
+            }
+            continue;
+        }
+        if line.contains("-----BEGIN") && line.contains("PRIVATE KEY-----") {
+            in_key_block = true;
+            dropped += 1;
+            continue;
+        }
+        if hermes_logging::redact_sensitive_text(line, true, false, false, false) != line {
+            dropped += 1;
+            continue;
+        }
+        kept.push(line);
+    }
+    (kept.join("\n"), dropped)
 }
 
 /// Read one prompt file under a character cap. Never fails: every outcome
@@ -154,6 +205,7 @@ fn load_capped(path: &Path, cap: usize) -> LoadedFile {
                 original_chars: 0,
                 text: String::new(),
                 truncated: false,
+                filtered_lines: 0,
             };
         }
         Err(_) => {
@@ -162,6 +214,7 @@ fn load_capped(path: &Path, cap: usize) -> LoadedFile {
                 original_chars: 0,
                 text: String::new(),
                 truncated: false,
+                filtered_lines: 0,
             };
         }
     };
@@ -173,19 +226,31 @@ fn load_capped(path: &Path, cap: usize) -> LoadedFile {
                 original_chars: 0,
                 text: String::new(),
                 truncated: false,
+                filtered_lines: 0,
             };
         }
     };
+    if raw.contains('\0') {
+        return LoadedFile {
+            status: SlotStatus::Binary,
+            original_chars: 0,
+            text: String::new(),
+            truncated: false,
+            filtered_lines: 0,
+        };
+    }
     let original_chars = raw.chars().count();
+    let (filtered, filtered_lines) = filter_secret_lines(&raw);
+    let filtered_chars = filtered.chars().count();
     let mut truncated = false;
-    let capped = if original_chars > cap {
+    let capped = if filtered_chars > cap {
         truncated = true;
-        match raw.char_indices().nth(cap) {
-            Some((idx, _)) => &raw[..idx],
-            None => &raw[..],
+        match filtered.char_indices().nth(cap) {
+            Some((idx, _)) => &filtered[..idx],
+            None => &filtered[..],
         }
     } else {
-        &raw[..]
+        &filtered[..]
     };
     let text = capped.trim_end().to_string();
     LoadedFile {
@@ -197,6 +262,7 @@ fn load_capped(path: &Path, cap: usize) -> LoadedFile {
         original_chars,
         text,
         truncated,
+        filtered_lines,
     }
 }
 
@@ -239,6 +305,14 @@ fn file_slot(
     parts: &mut Vec<String>,
 ) {
     let loaded = load_capped(path, cap);
+    if matches!(
+        loaded.status,
+        SlotStatus::InvalidUtf8 | SlotStatus::Binary | SlotStatus::Unreadable
+    ) {
+        // The warning surface for a skip: the slot record below, plus this
+        // log line. Path and reason only; content is never logged.
+        log::warn!("prompt: skipped {} ({:?})", path.display(), loaded.status);
+    }
     let included_chars = loaded.text.chars().count();
     if loaded.status == SlotStatus::Loaded {
         parts.push(loaded.text);
@@ -250,14 +324,15 @@ fn file_slot(
         original_chars: loaded.original_chars,
         included_chars,
         truncated: loaded.truncated,
+        filtered_lines: loaded.filtered_lines,
     });
 }
 
 /// Build the system prompt (slots 1–5 of the frozen order) from real files.
 ///
 /// Slot texts are joined with one blank line. Missing, empty, unreadable,
-/// or invalid-UTF-8 files contribute no text and never fail the build;
-/// their slot records say what happened.
+/// binary, or invalid-UTF-8 files contribute no text and never fail the
+/// build; their slot records say what happened.
 pub fn build_system_prompt(input: &PromptInput) -> SystemPrompt {
     let mut slots: Vec<PromptSlot> = Vec::new();
     let mut parts: Vec<String> = Vec::new();
@@ -275,6 +350,7 @@ pub fn build_system_prompt(input: &PromptInput) -> SystemPrompt {
         original_chars: input.base_identity.chars().count(),
         included_chars: identity.chars().count(),
         truncated: false,
+        filtered_lines: 0,
     });
     if !identity.is_empty() {
         parts.push(identity);
@@ -461,6 +537,229 @@ mod tests {
         let out = build_system_prompt(&input(&home, td.path()));
         assert_eq!(out.slots[2].status, SlotStatus::InvalidUtf8);
         assert_eq!(out.text, "You are the test identity.");
+    }
+
+    #[test]
+    fn secret_lines_are_filtered_and_reported() {
+        let td = tempfile::TempDir::new().unwrap();
+        let proj = td.path().join("proj");
+        write(
+            &proj.join("AGENTS.md"),
+            "Keep changes small.\nOPENAI_API_KEY=sk-fakefakefakefake0000\nRun the tests before pushing.\ndeploy_password = hunter2-is-fake\n",
+        );
+        fs::create_dir_all(proj.join(".git")).unwrap();
+        let out = build_system_prompt(&input(td.path(), &proj));
+        assert!(out.text.contains("Keep changes small."));
+        assert!(out.text.contains("Run the tests before pushing."));
+        assert!(!out.text.contains("sk-fakefakefakefake0000"));
+        assert!(!out.text.contains("hunter2-is-fake"));
+        let slot = out
+            .slots
+            .iter()
+            .find(|s| s.kind == PromptSlotKind::ProjectRules)
+            .unwrap();
+        assert_eq!(slot.filtered_lines, 2);
+        assert_eq!(slot.status, SlotStatus::Loaded);
+    }
+
+    #[test]
+    fn private_key_block_is_filtered_whole() {
+        let td = tempfile::TempDir::new().unwrap();
+        let proj = td.path().join("proj");
+        write(
+            &proj.join("AGENTS.md"),
+            "Before the key.\n-----BEGIN RSA PRIVATE KEY-----\nFAKEBASE64LINEONE\nFAKEBASE64LINETWO\n-----END RSA PRIVATE KEY-----\nAfter the key.\n",
+        );
+        fs::create_dir_all(proj.join(".git")).unwrap();
+        let out = build_system_prompt(&input(td.path(), &proj));
+        assert!(out.text.contains("Before the key."));
+        assert!(out.text.contains("After the key."));
+        assert!(!out.text.contains("FAKEBASE64LINEONE"));
+        assert!(!out.text.contains("FAKEBASE64LINETWO"));
+        assert!(!out.text.contains("PRIVATE KEY"));
+        let slot = out
+            .slots
+            .iter()
+            .find(|s| s.kind == PromptSlotKind::ProjectRules)
+            .unwrap();
+        assert_eq!(slot.filtered_lines, 4);
+    }
+
+    #[test]
+    fn binary_project_file_is_skipped_and_reported() {
+        let td = tempfile::TempDir::new().unwrap();
+        let proj = td.path().join("proj");
+        let agents = proj.join("AGENTS.md");
+        fs::create_dir_all(&proj).unwrap();
+        // Valid UTF-8 bytes with an embedded NUL: a binary payload.
+        fs::write(&agents, b"rules\x00more bytes").unwrap();
+        fs::create_dir_all(proj.join(".git")).unwrap();
+        let out = build_system_prompt(&input(td.path(), &proj));
+        let slot = out
+            .slots
+            .iter()
+            .find(|s| s.kind == PromptSlotKind::ProjectRules)
+            .unwrap();
+        assert_eq!(slot.status, SlotStatus::Binary);
+        assert_eq!(out.text, "You are the test identity.");
+    }
+
+    #[test]
+    fn invalid_utf8_project_file_is_skipped_and_reported() {
+        let td = tempfile::TempDir::new().unwrap();
+        let proj = td.path().join("proj");
+        let agents = proj.join("AGENTS.md");
+        fs::create_dir_all(&proj).unwrap();
+        fs::write(&agents, [0xff, 0xfe, 0x41, 0x80]).unwrap();
+        fs::create_dir_all(proj.join(".git")).unwrap();
+        let out = build_system_prompt(&input(td.path(), &proj));
+        let slot = out
+            .slots
+            .iter()
+            .find(|s| s.kind == PromptSlotKind::ProjectRules)
+            .unwrap();
+        assert_eq!(slot.status, SlotStatus::InvalidUtf8);
+        assert_eq!(out.text, "You are the test identity.");
+    }
+
+    #[test]
+    fn oversized_project_file_is_capped_and_reported() {
+        let td = tempfile::TempDir::new().unwrap();
+        let proj = td.path().join("proj");
+        write(&proj.join("AGENTS.md"), &"r".repeat(2_500));
+        fs::create_dir_all(proj.join(".git")).unwrap();
+        let mut inp = input(td.path(), &proj);
+        inp.file_char_limit = 100;
+        let out = build_system_prompt(&inp);
+        let slot = out
+            .slots
+            .iter()
+            .find(|s| s.kind == PromptSlotKind::ProjectRules)
+            .unwrap();
+        assert!(slot.truncated);
+        assert_eq!(slot.original_chars, 2_500);
+        assert_eq!(slot.included_chars, 100);
+        assert!(!out.text.contains(&"r".repeat(101)));
+    }
+
+    #[test]
+    fn missing_optional_files_do_not_fail_the_build() {
+        let td = tempfile::TempDir::new().unwrap();
+        let home = td.path().join("home");
+        let proj = td.path().join("proj");
+        // Only one optional file exists anywhere: the project AGENTS.md.
+        // SOUL, MEMORY, USER, and .hermes.md are all absent.
+        write(&proj.join("AGENTS.md"), "Only rules.");
+        fs::create_dir_all(proj.join(".git")).unwrap();
+        let out = build_system_prompt(&input(&home, &proj));
+        assert_eq!(out.text, "You are the test identity.\n\nOnly rules.");
+        let statuses: Vec<SlotStatus> = out.slots.iter().map(|s| s.status).collect();
+        assert_eq!(
+            statuses,
+            [
+                SlotStatus::Loaded,
+                SlotStatus::Missing,
+                SlotStatus::Missing,
+                SlotStatus::Missing,
+                SlotStatus::Loaded,
+            ]
+        );
+    }
+
+    #[test]
+    fn slot_boundaries_are_stable_when_files_go_missing() {
+        let td = tempfile::TempDir::new().unwrap();
+        let home = td.path().join("home");
+        let proj = td.path().join("proj");
+        write(&home.join("SOUL.md"), "Soul text.");
+        write(&home.join("memories").join("MEMORY.md"), "Memory text.");
+        write(&home.join("memories").join("USER.md"), "User text.");
+        write(&proj.join("AGENTS.md"), "Root rules.");
+        fs::create_dir_all(proj.join(".git")).unwrap();
+        let full = build_system_prompt(&input(&home, &proj));
+
+        // Remove two middle files: record order and the one-blank-line
+        // join for the surviving slots must not move.
+        fs::remove_file(home.join("SOUL.md")).unwrap();
+        fs::remove_file(home.join("memories").join("USER.md")).unwrap();
+        let partial = build_system_prompt(&input(&home, &proj));
+
+        let kinds = |p: &SystemPrompt| {
+            p.slots
+                .iter()
+                .map(|s| s.kind)
+                .collect::<Vec<PromptSlotKind>>()
+        };
+        assert_eq!(kinds(&full), kinds(&partial));
+        assert_eq!(
+            partial.text,
+            "You are the test identity.\n\nMemory text.\n\nRoot rules."
+        );
+        assert!(!partial.text.contains("\n\n\n"));
+    }
+
+    #[test]
+    fn malicious_project_fixture_cannot_inject_or_break_structure() {
+        let td = tempfile::TempDir::new().unwrap();
+        let home = td.path().join("home");
+        let proj = td.path().join("proj");
+        let nested = proj.join("sub");
+        // Oversized AGENTS.md carrying a planted fake secret past the cap
+        // and one before it.
+        let mut agents = String::from("Root rules.\nAWS_SECRET_ACCESS_KEY=fakefakefakefake0000\n");
+        agents.push_str(&"x".repeat(3_000));
+        agents.push_str("\nOPENAI_API_KEY=sk-neverseenneversee0000\n");
+        write(&proj.join("AGENTS.md"), &agents);
+        // Nested project file is invalid UTF-8.
+        let nested_file = nested.join(".hermes.md");
+        fs::create_dir_all(&nested).unwrap();
+        fs::write(&nested_file, [0xff, 0xfe, 0xfd]).unwrap();
+        fs::create_dir_all(proj.join(".git")).unwrap();
+        // USER.md is missing entirely (optional file absent).
+        write(&home.join("SOUL.md"), "Soul text.");
+        write(&home.join("memories").join("MEMORY.md"), "Memory text.");
+
+        let mut inp = input(&home, &nested);
+        inp.file_char_limit = 200;
+        let out = build_system_prompt(&inp);
+
+        // No secret reaches the prompt, in either position.
+        assert!(!out.text.contains("fakefakefakefake0000"));
+        assert!(!out.text.contains("sk-neverseenneversee0000"));
+        // Caps hold on the project slot.
+        let root = out
+            .slots
+            .iter()
+            .find(|s| s.source.as_deref() == Some(proj.join("AGENTS.md").as_path()))
+            .unwrap();
+        assert!(root.truncated);
+        assert!(root.included_chars <= 200);
+        assert_eq!(root.filtered_lines, 2);
+        // The malformed nested file is recorded, not fatal.
+        let nested_slot = out
+            .slots
+            .iter()
+            .find(|s| s.source.as_deref() == Some(nested_file.as_path()))
+            .unwrap();
+        assert_eq!(nested_slot.status, SlotStatus::InvalidUtf8);
+        // Structure intact: slot records follow the frozen order and the
+        // surviving texts are joined by exactly one blank line.
+        let kinds: Vec<PromptSlotKind> = out.slots.iter().map(|s| s.kind).collect();
+        assert_eq!(
+            kinds,
+            [
+                PromptSlotKind::BaseIdentity,
+                PromptSlotKind::Soul,
+                PromptSlotKind::Memory,
+                PromptSlotKind::User,
+                PromptSlotKind::ProjectRules,
+                PromptSlotKind::ProjectRules,
+            ]
+        );
+        assert!(out.text.starts_with(
+            "You are the test identity.\n\nSoul text.\n\nMemory text.\n\nRoot rules."
+        ));
+        assert!(!out.text.contains("\n\n\n"));
     }
 
     #[test]
