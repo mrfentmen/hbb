@@ -1,12 +1,23 @@
 //! Persistent MCP tool-schema cache for lazy server startup.
 //!
-//! PARITY: tools/mcp_schema_cache.py @ 5d59366 (whole module, incl. TTL
-//! expiry). Stores per-server tool manifests on disk so MCP tools can be
+//! PARITY: tools/mcp/schema_cache.py @ a6d60ed (formerly
+//! tools/mcp_schema_cache.py @ 5d59366; the module moved upstream, the logic
+//! was re-verified entry-for-entry against the pin and is unchanged). Stores
+//! per-server tool manifests on disk so MCP tools can be
 //! registered into the agent snapshot without spawning the stdio child at
 //! idle dashboard startup. Entries are keyed by server name + a fingerprint
 //! of the connection config. SEP-2549 `ttlMs` entries expire (`written_at`
 //! anchor); TTL-less entries never expire; `cacheScope` is stored but
 //! irrelevant (per-user local disk).
+//!
+//! Eviction (task 218): upstream has NO disk eviction — an expired entry
+//! stays on disk and is only a read-time miss (`get_cached_entry`,
+//! tools/mcp/schema_cache.py:59-72); the only removals are `clear_cache_entry`
+//! and overwrites. The parity test pins TTL expiry, TTL-less permanence,
+//! clear, fingerprint mismatch, and the TTL-rewrite `written_at` advance
+//! (upstream tests/tools/mcp/test_mcp_schema_cache_ttl.py). No generation
+//! seam exists in this module, so there is nothing to invalidate by
+//! generation.
 
 use std::path::PathBuf;
 use std::sync::Mutex;
