@@ -1,100 +1,27 @@
-use std::path::PathBuf;
+//! `hbb` binary entry point: parse, dispatch, map errors to exit codes.
+//!
+//! Thin by design (FILEMAP): argument parsing lives in `cli`, routing in
+//! `dispatch`, behavior in the command modules, and exit codes in `exit`.
+//! Errors print one actionable line on stderr (`hbb: <message>`) and exit
+//! with the code from SPEC §14.3. Nothing here opens config or state.
 
-use anyhow::{Context, Result};
-use clap::{Parser, Subcommand};
+mod cli;
+mod config_cmd;
+mod dispatch;
+mod doctor;
+mod exit;
 
-#[derive(Parser)]
-#[command(name = "hb", version, about = "Native Rust CLI for Hermes Agent")]
-struct Cli {
-    /// Profile name. Resolves to ~/.hermes/profiles/<name>.
-    #[arg(short = 'p', long, global = true, env = "HERMES_PROFILE")]
-    profile: Option<String>,
+use std::process::ExitCode;
 
-    #[command(subcommand)]
-    command: Option<Command>,
-}
+use clap::Parser;
 
-#[derive(Subcommand)]
-enum Command {
-    /// Check paths, config, and gateway state.
-    Doctor,
-    /// Inspect Hermes configuration.
-    Config {
-        #[command(subcommand)]
-        command: ConfigCommand,
-    },
-}
-
-#[derive(Subcommand)]
-enum ConfigCommand {
-    /// Print the config path for the selected profile.
-    Path,
-}
-
-fn hermes_home(profile: Option<&str>) -> Result<PathBuf> {
-    if let Some(name) = profile {
-        let home = std::env::var_os("HOME")
-            .or_else(|| std::env::var_os("USERPROFILE"))
-            .context("HOME is not set")?;
-        return Ok(PathBuf::from(home).join(".hermes/profiles").join(name));
-    }
-
-    if let Some(home) = std::env::var_os("HERMES_HOME") {
-        return Ok(PathBuf::from(home));
-    }
-
-    let home = std::env::var_os("HOME")
-        .or_else(|| std::env::var_os("USERPROFILE"))
-        .context("HOME is not set")?;
-    Ok(PathBuf::from(home).join(".hermes"))
-}
-
-fn doctor(profile: Option<&str>) -> Result<()> {
-    let home = hermes_home(profile)?;
-    let config = home.join("config.yaml");
-    let gateway_pid = home.join("gateway.pid");
-    let gateway_sock = home.join("gateway.sock");
-
-    println!("Hermes home: {}", home.display());
-    println!("Profile:     {}", profile.unwrap_or("default"));
-    println!(
-        "Config:      {}",
-        if config.is_file() { "ok" } else { "missing" }
-    );
-    println!(
-        "Gateway:     {}",
-        if gateway_pid.is_file() || gateway_sock.exists() {
-            "running or installed"
-        } else {
-            "not detected"
-        }
-    );
-    println!("hb version:  {}", env!("CARGO_PKG_VERSION"));
-
-    if !config.is_file() {
-        anyhow::bail!("config.yaml not found at {}", config.display());
-    }
-    Ok(())
-}
-
-fn main() -> Result<()> {
-    let cli = Cli::parse();
-
-    match cli.command {
-        None => {
-            println!(
-                "hb {} — chat is not implemented yet.",
-                env!("CARGO_PKG_VERSION")
-            );
-            println!("Run `hb doctor` or `hb config path`. See PLAN.md.");
-        }
-        Some(Command::Doctor) => doctor(cli.profile.as_deref())?,
-        Some(Command::Config {
-            command: ConfigCommand::Path,
-        }) => {
-            let path = hermes_home(cli.profile.as_deref())?.join("config.yaml");
-            println!("{}", path.display());
+fn main() -> ExitCode {
+    let parsed = cli::Cli::parse();
+    match dispatch::dispatch(parsed) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(err) => {
+            eprintln!("hbb: {err}");
+            err.exit_code()
         }
     }
-    Ok(())
 }
