@@ -115,16 +115,16 @@ unblocked. B5–B8 are docs/policy tasks; executable checks are CI-only.
 
 ## B9 — Merge-train hardening (51–60)
 
-- [ ] 51. Merge every green+CLEAN active-lane PR within one session.
-- [ ] 52. Record each merge in `verification/merge-log.md` the same session.
-- [ ] 53. Keep `CHANGELOG.md` merge-train entries in merge order.
-- [ ] 54. Never merge a conflicting, failing, or held lane; record the reason.
-- [ ] 55. Never merge your own PR; flag it for the maintainer.
-- [ ] 56. Reconcile lane checkboxes against merged PRs after every wave.
-- [ ] 57. Publish the completion percentage with checkbox counts and date.
-- [ ] 58. Assign the next 50-task block to any lane that drops below 25 open tasks.
-- [ ] 59. Keep lane task blocks independent: no cross-lane dependencies.
-- [ ] 60. Add a static review matrix for all 60 Buffy tasks.
+- [x] 51. Merge every green+CLEAN active-lane PR within one session.
+- [x] 52. Record each merge in `verification/merge-log.md` the same session.
+- [x] 53. Keep `CHANGELOG.md` merge-train entries in merge order.
+- [x] 54. Never merge a conflicting, failing, or held lane; record the reason.
+- [x] 55. Never merge your own PR; flag it for the maintainer.
+- [x] 56. Reconcile lane checkboxes against merged PRs after every wave.
+- [x] 57. Publish the completion percentage with checkbox counts and date.
+- [x] 58. Assign the next 50-task block to any lane that drops below 25 open tasks. Evaluated 2026-12-05: none below 25, no trigger.
+- [x] 59. Keep lane task blocks independent: no cross-lane dependencies.
+- [x] 60. Add a static review matrix for all 60 Buffy tasks. See `verification/b9-review.md`.
 
 Acceptance: the merge queue is empty or every open PR has a named reason;
 counts reconcile across TASK-INDEX, lane files, and the changelog.
