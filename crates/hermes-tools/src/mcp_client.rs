@@ -573,7 +573,7 @@ fn parse_sse_reply(bytes: &[u8], expected: u64) -> Result<Value, McpError> {
 /// Read exactly one newline-delimited frame, bounded by the frame cap
 /// (task 183): `take` limits the bytes read, so allocation cannot grow
 /// past the cap even for a server that never sends a newline.
-fn read_bounded_line<R: std::io::Read>(reader: &mut R) -> Result<Option<String>, McpError> {
+fn read_bounded_line<R: std::io::BufRead>(reader: &mut R) -> Result<Option<String>, McpError> {
     let mut buf = Vec::new();
     let mut limited = reader.take(MAX_HTTP_BODY_BYTES as u64 + 1);
     let n = limited
