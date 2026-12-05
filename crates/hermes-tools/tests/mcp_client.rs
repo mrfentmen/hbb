@@ -7,7 +7,9 @@ use std::process::{Child, Command};
 use std::sync::Arc;
 use std::time::Duration;
 
-use hermes_tools::mcp_client::{register_mcp_tools, McpClient, McpTransport, ServerConfig};
+use hermes_tools::mcp_client::{
+    register_mcp_tools, McpClient, McpError, McpTransport, ServerConfig,
+};
 use hermes_tools::registry::{ToolRegistry, ToolResult};
 
 fn fixture_bin() -> String {
@@ -34,6 +36,32 @@ fn stdio_lists_and_executes_one_tool() {
         .call_tool("fixture_echo", serde_json::json!({"text": "hi"}))
         .expect("call tool");
     assert!(matches!(out, ToolResult::Text(ref s) if s == "echo:hi"));
+}
+
+#[test]
+fn stdio_crash_returns_typed_error_and_restart_works() {
+    let mut crashing = ServerConfig::new(
+        "fixture-crash",
+        McpTransport::Stdio {
+            command: fixture_bin(),
+            args: vec!["stdio".to_string(), "--crash-on-call".to_string()],
+        },
+    );
+    crashing.timeout_ms = 5_000;
+    let client = McpClient::new(crashing);
+    // Must be a typed McpError: no panic, and the timeout bounds any hang.
+    let err = client
+        .call_tool("fixture_echo", serde_json::json!({"text": "boom"}))
+        .expect_err("crashed server must not succeed");
+    assert!(
+        matches!(err, McpError::Io(_) | McpError::Timeout),
+        "typed McpError, got: {err:?}"
+    );
+    // A fresh client spawns a fresh server and works afterwards.
+    let out = stdio_client()
+        .call_tool("fixture_echo", serde_json::json!({"text": "again"}))
+        .expect("fresh client after crash");
+    assert!(matches!(out, ToolResult::Text(ref s) if s == "echo:again"));
 }
 
 #[test]
