@@ -1,12 +1,16 @@
-# Rowan — 30 tasks
+# Rowan — 60 tasks
 
 Owner: Rowan. Branch prefix: `agent/rowan/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
 and [`research/option-b/week-one.md`](../research/option-b/week-one.md) first.
 
-Owned paths: `crates/hermes-cli/**`, `crates/hermes-tui/**` (TUI only after M1).
+Owned paths: `crates/hermes-cli/**`, `crates/hermes-tui/**` (TUI only after M1),
+`crates/hermes-agent/src/prompt*`, `context*`, `compression*`.
 
-No TUI in week one. No fake command output. No Python passthrough in production.
+No agent loop or tool code. No TUI in week one. No fake command output. No
+Python passthrough in production.
+
+Tasks 31–60 are the prompt/context lane.
 
 ## R0 — Binary and shell (1–6)
 
@@ -72,3 +76,68 @@ Branch: `agent/rowan/r4-cli-tests`
 - [ ] 30. Publish week-one CLI evidence with exact commands and output.
 
 Acceptance: PTY suite passes; no command claims an unimplemented feature.
+
+## R5 — Prompt slots (31–36)
+
+Branch: `agent/rowan/r5-prompt-slots`
+
+- [ ] 31. Define `PromptInput` and the ordered prompt slot list.
+- [ ] 32. Implement the base system prompt in upstream order.
+- [ ] 33. Load `SOUL.md` with the documented precedence.
+- [ ] 34. Load `MEMORY.md` and `USER.md` with size caps.
+- [ ] 35. Load `AGENTS.md` and `.hermes.md` with the correct scope.
+- [ ] 36. Implement nested project discovery and stop rules.
+
+Acceptance: prompt snapshot matches the oracle for a fixed home fixture.
+
+## R6 — Prompt safety (37–42)
+
+Branch: `agent/rowan/r6-prompt-safety`
+
+- [ ] 37. Cap every file read; report truncation.
+- [ ] 38. Skip binary files and invalid UTF-8 safely.
+- [ ] 39. Filter secret-looking lines from prompt logs.
+- [ ] 40. Handle missing files without failing the turn.
+- [ ] 41. Preserve file order and stable slot boundaries.
+- [ ] 42. Add tests for missing, oversized, binary, and secret files.
+
+Acceptance: no unbounded read; no secret in prompt output.
+
+## R7 — Tools and history (43–48)
+
+Branch: `agent/rowan/r7-context`
+
+- [ ] 43. Inject real tool schemas from the registry.
+- [ ] 44. Inject toolset descriptions from the real distribution.
+- [ ] 45. Add skills/memory injection only when the oracle includes it.
+- [ ] 46. Assemble conversation history with correct roles.
+- [ ] 47. Preserve tool-call/tool-result pairing.
+- [ ] 48. Build a deterministic system-prompt snapshot for tests.
+
+Acceptance: the loop receives a complete, ordered context; no orphan tool result.
+
+## R8 — Budget and truncation (49–54)
+
+Branch: `agent/rowan/r8-budget`
+
+- [ ] 49. Implement a real token counter for the selected model.
+- [ ] 50. Enforce the context budget before the provider call.
+- [ ] 51. Implement deterministic truncation from the oldest eligible messages.
+- [ ] 52. Report what was truncated and why.
+- [ ] 53. Research the upstream compression contract; do not fake it.
+- [ ] 54. Add a compression feature flag that is off until the real port lands.
+
+Acceptance: no over-budget request; truncation is visible and reproducible.
+
+## R9 — Prompt tests and evidence (55–60)
+
+Branch: `agent/rowan/r9-prompt-tests`
+
+- [ ] 55. Add prompt unit tests for every slot.
+- [ ] 56. Add oversized-file and nested-AGENTS tests.
+- [ ] 57. Add redaction tests for prompt and debug output.
+- [ ] 58. Compare the Rust prompt to the Python oracle for the same fixture.
+- [ ] 59. Research prompt caching behavior; record, do not implement blind.
+- [ ] 60. Publish prompt/context evidence and known gaps.
+
+Acceptance: oracle comparison passes or the diff is documented.

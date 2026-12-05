@@ -22,12 +22,14 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - Added `research/option-b/week-one.md`: one real no-Python vertical slice,
   the critical path, and the realistic limits of a week of parallel work.
 - Added `agents/ASSIGNMENTS.md`: non-overlapping lanes for Buffy, Lyra, Rowan,
-  two Muse agents, Codex, OpenCode, Hermes, and Vibe.
+  Codex, two OpenCode agents, Hermes, and Vibe.
 - Marked the old client-only work orders and CLI requirements as historical
   references.
 - Added granular 30-task work orders for all ten lanes in `agents/`, split
   OpenCode into local tools and registry/toolsets/MCP, and indexed 300 tasks in
   `agents/TASK-INDEX.md`.
+- Merged the provider lane into Lyra and the prompt/context lane into Rowan.
+  Eight lanes, 300 tasks; Lyra and Rowan each carry 60.
 
 ### Added
 

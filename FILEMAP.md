@@ -93,7 +93,7 @@ one owner. Do not create a file outside your lane.
 | `src/mask.rs` | planned | Masked display and redaction |
 | `tests/` | planned | Precedence and redaction tests |
 
-## `crates/hermes-providers/` — Muse-A
+## `crates/hermes-providers/` — Lyra
 
 | Path | State | Purpose |
 |---|---|---|
@@ -105,14 +105,14 @@ one owner. Do not create a file outside your lane.
 | `src/catalog.rs` | planned | Model catalog |
 | `tests/` | planned | Local HTTP and wire tests |
 
-## `crates/hermes-agent/` — Muse-B + Codex
+## `crates/hermes-agent/` — Rowan + Codex
 
 | Path | State | Owner | Purpose |
 |---|---|---|---|
 | `src/lib.rs` | base | Codex | Runtime facade |
-| `src/prompt.rs` | planned | Muse-B | System prompt slots |
-| `src/context.rs` | planned | Muse-B | History and token budget |
-| `src/compression.rs` | planned | Muse-B | Real compression, later |
+| `src/prompt.rs` | planned | Rowan | System prompt slots |
+| `src/context.rs` | planned | Rowan | History and token budget |
+| `src/compression.rs` | planned | Rowan | Real compression, later |
 | `src/loop.rs` | planned | Codex | Turn loop |
 | `src/turn.rs` | planned | Codex | Turn state and finalization |
 | `src/event.rs` | planned | Codex | `AgentEvent` stream |
@@ -120,7 +120,7 @@ one owner. Do not create a file outside your lane.
 | `src/dispatch.rs` | planned | Codex | Provider/tool dispatch |
 | `tests/` | planned | both | Loop, prompt, approval tests |
 
-## `crates/hermes-toolsets/` — OpenCode
+## `crates/hermes-toolsets/` — OpenCode-2
 
 | Path | State | Purpose |
 |---|---|---|
