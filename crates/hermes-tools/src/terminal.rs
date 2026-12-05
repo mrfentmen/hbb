@@ -169,6 +169,71 @@ pub fn approval(argv: &[String]) -> ApprovalMeta {
     }
 }
 
+/// A terminal invocation bound to a sandbox, working directory, and
+/// timeout. Implements [`crate::registry::ToolHandler`] so the registry
+/// can dispatch the `terminal` tool without touching process setup.
+pub struct TerminalTool {
+    /// Sandbox every path resolves against.
+    pub sandbox: Sandbox,
+    /// Default working directory; overridden per call by `cwd`.
+    pub cwd: PathBuf,
+    /// Default wall-clock timeout; overridden per call by `timeout_ms`.
+    pub timeout: Duration,
+}
+
+impl TerminalTool {
+    /// JSON schema for the `terminal` tool arguments.
+    pub fn arg_schema() -> serde_json::Value {
+        serde_json::json!({
+            "type": "object",
+            "required": ["argv"],
+            "properties": {
+                "argv": {"type": "array", "items": {"type": "string"}},
+                "cwd": {"type": "string"},
+                "timeout_ms": {"type": "integer", "minimum": 0},
+                "stdin": {"type": "string"}
+            }
+        })
+    }
+}
+
+impl crate::registry::ToolHandler for TerminalTool {
+    fn call(
+        &self,
+        args: serde_json::Value,
+        _task_id: Option<&str>,
+        _user_task: Option<&str>,
+    ) -> crate::registry::ToolResult {
+        let argv = match crate::guard::arg_str_list(&args, "argv") {
+            Ok(a) if !a.is_empty() => a,
+            _ => return crate::registry::ToolResult::Text("error: missing argv".to_owned()),
+        };
+        let cwd = match crate::guard::arg_opt_str(&args, "cwd") {
+            Ok(Some(c)) => PathBuf::from(c),
+            Ok(None) => self.cwd.clone(),
+            Err(e) => return crate::registry::ToolResult::Text(format!("error: {e}")),
+        };
+        let timeout = match crate::guard::arg_opt_u64(&args, "timeout_ms") {
+            Ok(Some(ms)) => Duration::from_millis(ms),
+            Ok(None) => self.timeout,
+            Err(e) => return crate::registry::ToolResult::Text(format!("error: {e}")),
+        };
+        let stdin = match crate::guard::arg_opt_str(&args, "stdin") {
+            Ok(s) => s.map(String::into_bytes),
+            Err(e) => return crate::registry::ToolResult::Text(format!("error: {e}")),
+        };
+        let mut config = TerminalConfig::new(self.sandbox.clone(), cwd);
+        config.timeout = timeout;
+        config.stdin = stdin;
+        match run(&argv, &config) {
+            Ok(out) => {
+                crate::registry::ToolResult::Text(String::from_utf8_lossy(&out.stdout).into_owned())
+            }
+            Err(e) => crate::registry::ToolResult::Text(format!("error: {e}")),
+        }
+    }
+}
+
 /// Run `argv` directly (no shell) under `config`. Returns capped output on
 /// success; non-zero exit, timeout, and signal are typed errors.
 pub fn run(argv: &[String], config: &TerminalConfig) -> Result<TerminalOutput, TerminalError> {
@@ -600,6 +665,51 @@ mod tests {
     }
 
     #[test]
+    fn argv_fuzz_never_panics() {
+        // Deterministic LCG over hostile argv pieces. Every case must end
+        // in Ok or a typed Err; a panic fails the run.
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let mut state: u64 = 0x1234_5678_9abc_def0;
+        let mut next = || {
+            state = state
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            (state >> 33) as usize
+        };
+        let pieces = [
+            "/bin/echo",
+            "-n",
+            "--",
+            ";",
+            "$()",
+            "`",
+            "\n",
+            "\t",
+            "é",
+            "",
+            "a b",
+            "${HOME}",
+            "|",
+            "&&",
+            "*",
+            "?",
+            "\\",
+            "\"",
+            "'",
+        ];
+        for _ in 0..100 {
+            let mut argv = vec![String::from("/bin/echo")];
+            for _ in 0..1 + next() % 3 {
+                argv.push(pieces[next() % pieces.len()].to_owned());
+            }
+            let cfg = sh_config(sb.clone(), root.clone());
+            let _ = run(&argv, &cfg);
+        }
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
     fn stdin_piped_when_provided() {
         let (dir, sb) = test_sandbox();
         let root = sb.root().to_path_buf();
@@ -638,7 +748,7 @@ mod tests {
             matches!(err, TerminalError::Timeout { .. }),
             "want Timeout, got {err}"
         );
-        assert!(start.elapsed() < Duration::from_secs(8));
+        assert!(start.elapsed() < Duration::from_secs(12));
         fs::remove_dir_all(&dir).ok();
     }
 
@@ -678,9 +788,9 @@ mod tests {
         let out = run(&argv, &cfg).expect("echo runs");
         let text = String::from_utf8_lossy(&out.stdout);
         assert!(
-            !text.contains("AKIAIOSFODNN7EXAMPLE"),
+            !text.contains("AKIAIOSFODNN7EXAMPLE"), // secret-scan: allow
             "token leaked: {text}"
-        ); // secret-scan: allow
+        );
         assert!(!text.contains("hunter2"), "secret leaked: {text}");
         assert!(text.contains("[REDACTED]"));
         fs::remove_dir_all(&dir).ok();

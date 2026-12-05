@@ -377,6 +377,97 @@ pub fn redact_secrets(text: &str) -> String {
     rules.token.replace_all(&text, "[REDACTED]").into_owned()
 }
 
+/// Read a required string field from tool arguments.
+pub fn arg_str(args: &serde_json::Value, key: &str) -> Result<String, String> {
+    args.get(key)
+        .and_then(|v| v.as_str())
+        .map(str::to_owned)
+        .ok_or_else(|| format!("missing string argument: {key}"))
+}
+
+/// Read an optional string field from tool arguments.
+pub fn arg_opt_str(args: &serde_json::Value, key: &str) -> Result<Option<String>, String> {
+    match args.get(key) {
+        None | Some(serde_json::Value::Null) => Ok(None),
+        Some(v) => v
+            .as_str()
+            .map(str::to_owned)
+            .map(Some)
+            .ok_or_else(|| format!("argument {key} must be a string")),
+    }
+}
+
+/// Read an optional non-negative integer field from tool arguments.
+pub fn arg_opt_u64(args: &serde_json::Value, key: &str) -> Result<Option<u64>, String> {
+    match args.get(key) {
+        None | Some(serde_json::Value::Null) => Ok(None),
+        Some(v) => v
+            .as_u64()
+            .map(Some)
+            .ok_or_else(|| format!("argument {key} must be a non-negative integer")),
+    }
+}
+
+/// Read a required string array field from tool arguments.
+pub fn arg_str_list(args: &serde_json::Value, key: &str) -> Result<Vec<String>, String> {
+    let list = args
+        .get(key)
+        .and_then(|v| v.as_array())
+        .ok_or_else(|| format!("missing string array argument: {key}"))?;
+    list.iter()
+        .map(|v| {
+            v.as_str()
+                .map(str::to_owned)
+                .ok_or_else(|| format!("argument {key} must hold strings only"))
+        })
+        .collect()
+}
+
+/// Shared temp-directory sandbox for unit tests. Prefer this over
+/// per-module helpers; the older copies remain until their modules adopt it.
+#[cfg(test)]
+pub mod fixtures {
+    use super::*;
+    use std::path::PathBuf;
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    static SEQ: AtomicU64 = AtomicU64::new(0);
+
+    /// Unique temp dir, removed on drop.
+    pub struct TempDir {
+        path: PathBuf,
+    }
+
+    impl TempDir {
+        /// Create a uniquely named temp dir tagged for debugging.
+        pub fn new(tag: &str) -> Self {
+            let id = SEQ.fetch_add(1, Ordering::SeqCst);
+            let path = std::env::temp_dir()
+                .join(format!("hermes-tools-{tag}-{}-{id}", std::process::id()));
+            std::fs::create_dir_all(&path).expect("tempdir");
+            TempDir { path }
+        }
+
+        /// Temp dir path.
+        pub fn path(&self) -> &Path {
+            &self.path
+        }
+    }
+
+    impl Drop for TempDir {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.path);
+        }
+    }
+
+    /// A sandbox rooted in a fresh temp dir.
+    pub fn sandbox(tag: &str) -> (TempDir, Sandbox) {
+        let tmp = TempDir::new(tag);
+        let sb = Sandbox::new(tmp.path()).expect("sandbox");
+        (tmp, sb)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -574,6 +665,126 @@ mod tests {
     }
 
     #[test]
+    fn registry_dispatches_every_owned_tool() {
+        use std::sync::Arc;
+        let (_tmp, sb) = fixtures::sandbox("dispatch");
+        let root = sb.root().to_path_buf();
+        std::fs::write(root.join("note.txt"), b"hello dispatch\n").unwrap();
+        let registry = crate::registry::ToolRegistry::new();
+        let reg = |name: &str,
+                   schema: serde_json::Value,
+                   handler: Arc<dyn crate::registry::ToolHandler>| {
+            registry
+                .register(
+                    name,
+                    "local",
+                    schema,
+                    handler,
+                    None,
+                    None,
+                    vec![],
+                    Some(name.to_owned()),
+                    None,
+                    None,
+                    None,
+                    None,
+                    false,
+                )
+                .expect("register");
+        };
+        reg(
+            "terminal",
+            crate::terminal::TerminalTool::arg_schema(),
+            Arc::new(crate::terminal::TerminalTool {
+                sandbox: sb.clone(),
+                cwd: root.clone(),
+                timeout: std::time::Duration::from_secs(10),
+            }),
+        );
+        reg(
+            "read",
+            crate::read::ReadTool::arg_schema(),
+            Arc::new(crate::read::ReadTool {
+                sandbox: sb.clone(),
+            }),
+        );
+        reg(
+            "write",
+            crate::write::WriteTool::arg_schema(),
+            Arc::new(crate::write::WriteTool {
+                sandbox: sb.clone(),
+            }),
+        );
+        reg(
+            "edit",
+            crate::edit::EditTool::arg_schema(),
+            Arc::new(crate::edit::EditTool {
+                sandbox: sb.clone(),
+            }),
+        );
+        reg(
+            "search",
+            crate::search::SearchTool::arg_schema(),
+            Arc::new(crate::search::SearchTool {
+                sandbox: sb.clone(),
+            }),
+        );
+        reg(
+            "todo",
+            crate::todo::TodoTool::arg_schema(),
+            Arc::new(crate::todo::TodoTool {
+                sandbox: sb.clone(),
+                path: std::path::PathBuf::from("todos.json"),
+            }),
+        );
+        let out = registry.dispatch(
+            "terminal",
+            serde_json::json!({"argv": ["/bin/echo", "hi"]}),
+            None,
+            None,
+        );
+        assert_eq!(out, serde_json::json!("hi\n"));
+        let out = registry.dispatch("read", serde_json::json!({"path": "note.txt"}), None, None);
+        assert!(out.as_str().unwrap_or("").contains("hello dispatch"));
+        let out = registry.dispatch(
+            "write",
+            serde_json::json!({"path": "w.txt", "text": "x"}),
+            None,
+            None,
+        );
+        assert!(out.as_str().unwrap_or("").contains("wrote 1 bytes"));
+        let out = registry.dispatch(
+            "edit",
+            serde_json::json!({"path": "note.txt", "old": "hello", "new": "bye"}),
+            None,
+            None,
+        );
+        assert!(out.as_str().unwrap_or("").contains("edited"));
+        let out = registry.dispatch(
+            "search",
+            serde_json::json!({"query": "bye", "mode": "literal"}),
+            None,
+            None,
+        );
+        assert!(out.as_str().unwrap_or("").contains("note.txt"));
+        let out = registry.dispatch(
+            "todo",
+            serde_json::json!({"op": "create", "text": "task one"}),
+            None,
+            None,
+        );
+        assert!(out.as_str().unwrap_or("").contains("created todo 1"));
+        let out = registry.dispatch("todo", serde_json::json!({"op": "list"}), None, None);
+        assert!(out.as_str().unwrap_or("").contains("task one"));
+        // Unknown names fail closed through the registry, not a panic.
+        let out = registry.dispatch("nope", serde_json::json!({}), None, None);
+        assert!(out.to_string().contains("Unknown tool"));
+        // Bad args are typed text, not a panic.
+        let out = registry.dispatch("terminal", serde_json::json!({"argv": []}), None, None);
+        assert!(out.as_str().unwrap_or("").contains("error"));
+    }
+
+    #[test]
     fn secrets_redacted_key_values_and_tokens() {
         // secret-scan: allow — fake credential fixtures below.
         let out = redact_secrets("api_key=AKIAIOSFODNN7EXAMPLE then Bearer abc123 ok"); // secret-scan: allow
@@ -582,6 +793,45 @@ mod tests {
         assert!(out.contains("[REDACTED]"));
         // Plain words are untouched.
         assert_eq!(redact_secrets("no secret here"), "no secret here");
+    }
+
+    #[test]
+    fn path_fuzz_never_panics() {
+        // Deterministic LCG over hostile path pieces. Every resolve must
+        // end in Ok or a typed GuardError; a panic fails the run.
+        let (_tmp, sb) = sandbox();
+        let mut state: u64 = 0x0bad_f00d_dead_beef;
+        let mut next = || {
+            state = state
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            (state >> 33) as usize
+        };
+        let pieces = [
+            "a",
+            "..",
+            ".",
+            "",
+            "/",
+            "x",
+            ".env",
+            "auth.json",
+            ".ssh",
+            "é",
+            "a/b",
+            "../..",
+            "~",
+            "sub",
+            ".hidden",
+            "a..b",
+        ];
+        for _ in 0..200 {
+            let mut rel = std::path::PathBuf::new();
+            for _ in 0..1 + next() % 3 {
+                rel.push(pieces[next() % pieces.len()]);
+            }
+            let _ = sb.resolve(&rel);
+        }
     }
 
     #[test]

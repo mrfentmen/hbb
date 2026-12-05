@@ -96,6 +96,90 @@ pub fn approval(dir: &Path, query: &str) -> ApprovalMeta {
     }
 }
 
+/// File search bound to a sandbox. Implements [`crate::registry::ToolHandler`].
+pub struct SearchTool {
+    /// Sandbox every path resolves against.
+    pub sandbox: Sandbox,
+}
+
+impl SearchTool {
+    /// JSON schema for the `search` tool arguments.
+    pub fn arg_schema() -> serde_json::Value {
+        serde_json::json!({
+            "type": "object",
+            "required": ["query"],
+            "properties": {
+                "dir": {"type": "string"},
+                "query": {"type": "string"},
+                "mode": {"type": "string", "enum": ["names", "literal", "regex"]},
+                "max_results": {"type": "integer", "minimum": 1},
+                "max_per_file": {"type": "integer", "minimum": 1}
+            }
+        })
+    }
+}
+
+impl crate::registry::ToolHandler for SearchTool {
+    fn call(
+        &self,
+        args: serde_json::Value,
+        _task_id: Option<&str>,
+        _user_task: Option<&str>,
+    ) -> crate::registry::ToolResult {
+        let query = match crate::guard::arg_str(&args, "query") {
+            Ok(q) => q,
+            Err(e) => return crate::registry::ToolResult::Text(format!("error: {e}")),
+        };
+        let dir = match crate::guard::arg_opt_str(&args, "dir") {
+            Ok(Some(d)) => PathBuf::from(d),
+            Ok(None) => PathBuf::from("."),
+            Err(e) => return crate::registry::ToolResult::Text(format!("error: {e}")),
+        };
+        let mode_name = crate::guard::arg_opt_str(&args, "mode")
+            .unwrap_or(None)
+            .unwrap_or_else(|| "literal".to_owned());
+        let max_results = crate::guard::arg_opt_u64(&args, "max_results")
+            .unwrap_or(None)
+            .unwrap_or(DEFAULT_MAX_RESULTS as u64) as usize;
+        let max_per_file = crate::guard::arg_opt_u64(&args, "max_per_file")
+            .unwrap_or(None)
+            .unwrap_or(DEFAULT_MAX_PER_FILE as u64) as usize;
+        if mode_name == "names" {
+            return match glob_names(&self.sandbox, &dir, &query, max_results) {
+                Ok((names, truncated)) => {
+                    let mut out = String::new();
+                    for n in names {
+                        out.push_str(&format!("{}\n", n.display()));
+                    }
+                    if truncated {
+                        out.push_str("[truncated]\n");
+                    }
+                    crate::registry::ToolResult::Text(out)
+                }
+                Err(e) => crate::registry::ToolResult::Text(format!("error: {e}")),
+            };
+        }
+        let mode = if mode_name == "regex" {
+            Mode::Regex
+        } else {
+            Mode::Literal
+        };
+        match grep(&self.sandbox, &dir, &query, mode, max_results, max_per_file) {
+            Ok(o) => {
+                let mut out = String::new();
+                for h in o.hits {
+                    out.push_str(&format!("{}:{}: {}\n", h.path.display(), h.line, h.text));
+                }
+                if o.truncated {
+                    out.push_str("[truncated]\n");
+                }
+                crate::registry::ToolResult::Text(out)
+            }
+            Err(e) => crate::registry::ToolResult::Text(format!("error: {e}")),
+        }
+    }
+}
+
 /// List file names under `dir` matching `pattern`, relative to the sandbox
 /// root, sorted. `*` spans within one segment, `?` one character, `**`
 /// zero or more whole segments.

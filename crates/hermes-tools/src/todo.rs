@@ -435,6 +435,109 @@ pub fn approval(open_count: u64, done_count: u64) -> ApprovalMeta {
     }
 }
 
+/// Session todos bound to a sandbox and a store file.
+/// Implements [`crate::registry::ToolHandler`].
+pub struct TodoTool {
+    /// Sandbox every path resolves against.
+    pub sandbox: Sandbox,
+    /// Store file (absolute or sandbox-relative).
+    pub path: PathBuf,
+}
+
+impl TodoTool {
+    /// JSON schema for the `todo` tool arguments.
+    pub fn arg_schema() -> serde_json::Value {
+        serde_json::json!({
+            "type": "object",
+            "required": ["op"],
+            "properties": {
+                "op": {"type": "string", "enum": ["create", "update", "complete", "reopen", "delete", "list"]},
+                "id": {"type": "integer", "minimum": 1},
+                "text": {"type": "string"}
+            }
+        })
+    }
+}
+
+impl crate::registry::ToolHandler for TodoTool {
+    fn call(
+        &self,
+        args: serde_json::Value,
+        _task_id: Option<&str>,
+        _user_task: Option<&str>,
+    ) -> crate::registry::ToolResult {
+        let op = match crate::guard::arg_str(&args, "op") {
+            Ok(o) => o,
+            Err(e) => return crate::registry::ToolResult::Text(format!("error: {e}")),
+        };
+        let mut store = match Store::open(&self.sandbox, &self.path) {
+            Ok(s) => s,
+            Err(e) => return crate::registry::ToolResult::Text(format!("error: {e}")),
+        };
+        let id = crate::guard::arg_opt_u64(&args, "id").unwrap_or(None);
+        let done = |store: &Store| -> crate::registry::ToolResult {
+            let (open, done) = counts(store.list());
+            crate::registry::ToolResult::Text(format!("todo list: {open} open, {done} done"))
+        };
+        match op.as_str() {
+            "list" => {
+                let mut out = String::new();
+                for t in store.list() {
+                    let mark = if t.done { "x" } else { " " };
+                    out.push_str(&format!("[{mark}] {} {}\n", t.id, t.text));
+                }
+                crate::registry::ToolResult::Text(out)
+            }
+            "create" => {
+                let text = match crate::guard::arg_str(&args, "text") {
+                    Ok(t) => t,
+                    Err(e) => return crate::registry::ToolResult::Text(format!("error: {e}")),
+                };
+                match store.create(&text) {
+                    Ok(t) => crate::registry::ToolResult::Text(format!("created todo {}", t.id)),
+                    Err(e) => crate::registry::ToolResult::Text(format!("error: {e}")),
+                }
+            }
+            "update" => {
+                let (id, text) = match (id, crate::guard::arg_str(&args, "text")) {
+                    (Some(id), Ok(text)) => (id, text),
+                    _ => {
+                        return crate::registry::ToolResult::Text(
+                            "error: update needs id and text".to_owned(),
+                        )
+                    }
+                };
+                match store.update(id, &text) {
+                    Ok(_) => done(&store),
+                    Err(e) => crate::registry::ToolResult::Text(format!("error: {e}")),
+                }
+            }
+            "complete" => match id {
+                Some(id) => match store.complete(id) {
+                    Ok(_) => done(&store),
+                    Err(e) => crate::registry::ToolResult::Text(format!("error: {e}")),
+                },
+                None => crate::registry::ToolResult::Text("error: complete needs id".to_owned()),
+            },
+            "reopen" => match id {
+                Some(id) => match store.reopen(id) {
+                    Ok(_) => done(&store),
+                    Err(e) => crate::registry::ToolResult::Text(format!("error: {e}")),
+                },
+                None => crate::registry::ToolResult::Text("error: reopen needs id".to_owned()),
+            },
+            "delete" => match id {
+                Some(id) => match store.delete(id) {
+                    Ok(()) => done(&store),
+                    Err(e) => crate::registry::ToolResult::Text(format!("error: {e}")),
+                },
+                None => crate::registry::ToolResult::Text("error: delete needs id".to_owned()),
+            },
+            other => crate::registry::ToolResult::Text(format!("error: unknown op: {other}")),
+        }
+    }
+}
+
 /// Count open and done items in a slice.
 pub fn counts(todos: &[Todo]) -> (u64, u64) {
     let done = todos.iter().filter(|t| t.done).count() as u64;

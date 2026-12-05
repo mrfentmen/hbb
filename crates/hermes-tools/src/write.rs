@@ -65,6 +65,53 @@ pub fn approval(path: &Path, bytes: usize) -> ApprovalMeta {
     }
 }
 
+/// Atomic file writes bound to a sandbox.
+/// Implements [`crate::registry::ToolHandler`].
+pub struct WriteTool {
+    /// Sandbox every path resolves against.
+    pub sandbox: Sandbox,
+}
+
+impl WriteTool {
+    /// JSON schema for the `write` tool arguments.
+    pub fn arg_schema() -> serde_json::Value {
+        serde_json::json!({
+            "type": "object",
+            "required": ["path", "text"],
+            "properties": {
+                "path": {"type": "string"},
+                "text": {"type": "string"}
+            }
+        })
+    }
+}
+
+impl crate::registry::ToolHandler for WriteTool {
+    fn call(
+        &self,
+        args: serde_json::Value,
+        _task_id: Option<&str>,
+        _user_task: Option<&str>,
+    ) -> crate::registry::ToolResult {
+        let path = match crate::guard::arg_str(&args, "path") {
+            Ok(p) => PathBuf::from(p),
+            Err(e) => return crate::registry::ToolResult::Text(format!("error: {e}")),
+        };
+        let text = match crate::guard::arg_str(&args, "text") {
+            Ok(t) => t,
+            Err(e) => return crate::registry::ToolResult::Text(format!("error: {e}")),
+        };
+        match write(&self.sandbox, &path, text.as_bytes()) {
+            Ok(s) => crate::registry::ToolResult::Text(format!(
+                "wrote {} bytes to {}",
+                s.bytes,
+                s.path.display()
+            )),
+            Err(e) => crate::registry::ToolResult::Text(format!("error: {e}")),
+        }
+    }
+}
+
 /// Atomically write `bytes` to `path` through `sandbox`.
 pub fn write(sandbox: &Sandbox, path: &Path, bytes: &[u8]) -> Result<WriteStats, WriteError> {
     let target = sandbox.resolve(path).map_err(WriteError::Guard)?;

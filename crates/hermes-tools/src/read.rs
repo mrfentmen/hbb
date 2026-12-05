@@ -139,6 +139,64 @@ pub fn approval(request: &ReadRequest) -> ApprovalMeta {
     }
 }
 
+/// File reads bound to a sandbox. Implements [`crate::registry::ToolHandler`].
+pub struct ReadTool {
+    /// Sandbox every path resolves against.
+    pub sandbox: Sandbox,
+}
+
+impl ReadTool {
+    /// JSON schema for the `read` tool arguments.
+    pub fn arg_schema() -> serde_json::Value {
+        serde_json::json!({
+            "type": "object",
+            "required": ["path"],
+            "properties": {
+                "path": {"type": "string"},
+                "start_line": {"type": "integer", "minimum": 1},
+                "limit": {"type": "integer", "minimum": 1},
+                "end_line": {"type": "integer", "minimum": 1},
+                "max_bytes": {"type": "integer", "minimum": 1}
+            }
+        })
+    }
+}
+
+impl crate::registry::ToolHandler for ReadTool {
+    fn call(
+        &self,
+        args: serde_json::Value,
+        _task_id: Option<&str>,
+        _user_task: Option<&str>,
+    ) -> crate::registry::ToolResult {
+        let text = || -> Result<String, String> {
+            let path = crate::guard::arg_str(&args, "path")?;
+            let mut req = ReadRequest::whole(PathBuf::from(path));
+            if let Some(n) = crate::guard::arg_opt_u64(&args, "start_line")? {
+                req.start_line = n.max(1);
+            }
+            req.limit = crate::guard::arg_opt_u64(&args, "limit")?;
+            req.end_line = crate::guard::arg_opt_u64(&args, "end_line")?;
+            if let Some(n) = crate::guard::arg_opt_u64(&args, "max_bytes")? {
+                req.max_bytes = n.max(1);
+            }
+            let res = read(&self.sandbox, &req).map_err(|e| format!("error: {e}"))?;
+            let mut out = String::new();
+            for line in &res.lines {
+                out.push_str(&format!("{}: {}\n", line.number, line.text));
+            }
+            if res.truncated {
+                out.push_str(&format!("[truncated after {} lines]\n", res.lines.len()));
+            }
+            Ok(out)
+        };
+        match text() {
+            Ok(t) => crate::registry::ToolResult::Text(t),
+            Err(e) => crate::registry::ToolResult::Text(e),
+        }
+    }
+}
+
 /// Read `request` through `sandbox`.
 pub fn read(sandbox: &Sandbox, request: &ReadRequest) -> Result<ReadResult, ReadError> {
     if request.start_line == 0 {
