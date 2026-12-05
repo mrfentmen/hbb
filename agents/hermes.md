@@ -53,7 +53,7 @@ No production code in the M1 lanes.
 - [x] 26. Compare terminal argv, cwd, output, and truncation.
 - [x] 27. Compare read ranges, binary detection, and caps.
 - [x] 28. Compare todo write/read-back and ordering.
-- [ ] 29. Compare CLI stdout, stderr, and exit codes where the binary exists.
+- [x] 29. Compare CLI stdout, stderr, and exit codes where the binary exists.
 - [x] 30. Report the first differing field without patching either side.
 
 ## H3 — Live evidence (31–40)
