@@ -131,6 +131,7 @@ Merged, in order:
 | #123 | Codex | C2.27-30 reject incomplete provider streams | `50a7115` |
 | #124 | OpenCode-1 | O1R edit conflict edges | `e16a1dd` |
 | #125 | OpenCode-1 | O1Q read consistency edges | `17af104` |
+| #127 | OpenCode-1 | O1Q write conflict edge | `7feca35` |
 
 Blocked, not merged:
 

@@ -84,6 +84,8 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - Merged OpenCode-1 #125 (O1Q read consistency): 47 lane PRs merged
   total. OpenCode-1 #126 (O1S scale) hit the known macOS `wire.rs`
   localhost flake; owner re-run will confirm.
+- Merged OpenCode-1 #127 (O1Q write conflict edge): 48 lane PRs merged
+  total.
 - Left Codex #69, #71, #73, and #75 open: all touch
   `hermes-agent/src/event.rs` and conflict with merged #64/#72, so the owner
   must rebase. Left Rowan #66 and Lapis #74 open but unmerged: those lanes
