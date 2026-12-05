@@ -32,8 +32,10 @@ Versions follow [Semantic Versioning](https://semver.org/).
   Ubuntu checks.
 - Merged Codex #90 (event wire docs) and OpenCode-2 #91 (dispatch
   validation) once their CI went green: 18 lane PRs merged total.
-- OpenCode-2 #92 and #93 were still in CI at check time; they merge once
-green.
+- Merged OpenCode-2 #92 and #93, Hermes #95, and OpenCode-1 #98: 22 lane
+  PRs merged total.
+- OpenCode-1 #94 has a failing macOS check and stays open for an owner fix.
+  #96, #97, #99, #100, and #101 were still in CI at check time.
 - Left Codex #69, #71, #73, and #75 open: all touch
   `hermes-agent/src/event.rs` and conflict with merged #64/#72, so the owner
   must rebase. Left Rowan #66 and Lapis #74 open but unmerged: those lanes
