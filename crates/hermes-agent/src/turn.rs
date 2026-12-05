@@ -77,6 +77,7 @@ pub enum TurnOutcome {
     Running,
     Completed,
     Failed,
+    ProviderTransportFailed,
     Interrupted,
     Unknown,
     ApprovalDenied,
