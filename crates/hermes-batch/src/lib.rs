@@ -291,6 +291,16 @@ mod tests {
     }
 
     #[test]
+    fn loads_shipped_fixture() {
+        // Task 30: the shipped fixture parses and carries the exact ids.
+        let p = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures/sample_batch.jsonl");
+        let b = Batch::load(&p).unwrap();
+        let ids: Vec<&str> = b.items().iter().map(|i| i.id.as_str()).collect();
+        assert_eq!(ids, vec!["job-001", "job-002", "job-003"]);
+    }
+
+    #[test]
     fn loads_file_path() {
         let dir = tempfile::tempdir().unwrap();
         let p = dir.path().join("run.jsonl");
