@@ -2,8 +2,10 @@
 
 Status: Option B pivot. The parity base is merged to `main` at `09c3003`, the
 oracle is retargeted to `a6d60ed`, and CI is green on macOS and Ubuntu with
-clippy `-D warnings` enforced. M0 stays open only on contract compile tests.
-Open lane PRs need rebases onto the merged tree.
+clippy `-D warnings` enforced. M0 is closed on base, retarget, contracts, CI,
+and ledger. One post-M0 hardening task (B1-12, compile-time contract tests)
+stays open until the lane types exist. Open lane PRs need rebases onto the
+merged tree.
 Date: 2026-12-05.
 
 ## 0. Decision
@@ -202,7 +204,7 @@ Do not mix the old pin and the new pin in one ledger.
 | Agent loop missing | No real turn | Freeze provider/prompt/tool contracts first |
 | Linux desktop code | macOS build failures | Exclude desktop from the M1 workspace if needed |
 | State schema drift | Data loss | Read-only gate, backup, refuse newer schema |
-| Python plugins | Not full parity | Decide sidecar vs native ABI before claiming parity |
+| Python plugins | Not full parity | Gap through M4; opt-in sidecar at M5; native ABI rejected. See [`research/option-b/plugin-compatibility.md`](research/option-b/plugin-compatibility.md) |
 | Parallel overlap | Conflicts and fake APIs | One owner per path; contract PR before implementation |
 | Scope creep | M1 never ships | CLI slice first; TUI/gateway later |
 

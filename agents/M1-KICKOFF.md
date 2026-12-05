@@ -12,19 +12,19 @@ tool + approval → CLI, then one disposable-DB session. It is not command parit
 |---|---|---|---|
 | Lyra | `HermesHome`/`Profile`/`Config`, read-only state open, `SessionStore`, session list/get/create/append on a disposable DB | `agent/lyra/l1-config-state` | Types absent; branch empty |
 | Lapis | provider request/stream/error, real transport, prompt slots and history pairing | `agent/lapis/la0-provider-contract`, `agent/lapis/la5-prompt-slots` | Branches empty; only `ProviderProfile` exists |
-| OpenCode-2 | `Tool` trait, schema validation, registry, deny-by-default enablement | `agent/opencode-2/o20-registry` | PR #11 open; rebase onto `main` |
+| OpenCode-2 | `Tool` trait, schema validation, registry, deny-by-default enablement | `agent/opencode-2/o20-registry` | PR #11 closed; re-cut after rebase |
 | OpenCode-1 | terminal argv, read/write/edit, guards, approval metadata | `agent/opencode-1/o10-terminal` | PR #12 open; rebase onto `main` |
 | Codex | turn lifecycle, `AgentEvent`, tool dispatch, interrupt, approval handoff | `agent/codex/c1-loop` | Types absent; branch empty |
-| Rowan | thin `hbb`, offline commands, `-z`, line chat, exit codes | `agent/rowan/r0-cli-shell` | PR #21 targets removed `hb-cli` scaffold |
+| Rowan | thin `hbb`, offline commands, `-z`, line chat, exit codes | `agent/rowan/r0-cli-shell` | PR #21 closed; re-cut under `crates/hermes-cli` |
 | Hermes | oracle extraction and redacted fixtures for the M1 modules | `agent/hermes/h1-oracle` | Branch empty |
 
 ## Blockers to clear
 
-1. **Merge train.** PR #22 is merged at `f3f3897`. PRs #11–#21 still target the
-   old `7b66c28` tree. #11–#20 add a detached `hermes-tools` crate that already
-   exists on `main`; #21 adds the removed `hb-cli` scaffold. Every lane must
-   rebase; #21 must be re-cut under `hermes-cli`.
-2. **Contract compile tests.** No real `HermesHome`, `Profile`, `Config`,
+1. **Merge train.** M0 is closed; `main` is at `f19485c`. Open PRs #12, #13,
+   #15, #16, #17, and #18 target the old `7b66c28` tree and add a detached
+   `hermes-tools` crate that already exists on `main`. Every lane must rebase.
+   #11, #14, #19, and #20 are closed; #21 must be re-cut under `hermes-cli`.
+2. **Contract compile tests (post-M0, B1-12).** No real `HermesHome`, `Profile`, `Config`,
    `SessionStore`, `AgentEvent`, `ApprovalDecision`, `Tool`, `ToolCall`,
    `ToolError`, `Provider`, `ChatRequest`, `ChatEvent`, or provider
    `ProviderError` exists. Adding placeholders to make the tests compile would
