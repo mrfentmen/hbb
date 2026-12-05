@@ -8,14 +8,17 @@ not a runtime dependency.
 
 ## Status
 
-Option B pivot. Specification and coordination only; the runtime base has not
-been imported into this repository yet. The existing `hb-*` crates are the old
-client scaffold and will be replaced by the parity base. Do not build on them.
+Option B pivot. The parity base is imported at `09c3003`; the old `hb-*` client
+scaffold is removed. The Rust workspace builds and its 2,398 tests pass. There
+is no `hbb` binary yet: the CLI slice is Rowan's M1 package.
 
 - Parity target: Hermes Agent **v0.23.6** (2026.9.24), commit
   `a6d60eda2aa6d0bf59189a79647ca8e35600a141`.
 - Base: [`1deat0r/hermes-agent-rust`](https://github.com/1deat0r/hermes-agent-rust),
-  MIT, pinned upstream `5d59366`, retargeted to the local install.
+  MIT, commit `09c3003d752259d860d6c975c53c11e7b8f71021`.
+- Ledger: **66 of 18,093 rows done** (0.36% strict; 1.03% of production
+  modules) after retargeting from `5d59366` to `a6d60ed`. A done row means a
+  reviewed port with oracle evidence, not a compiling crate.
 - Target binary: `hbb`; a `hermes` compatibility alias is added after the
   command surface is stable.
 - 1:1 is measured by the parity ledger and oracle tests, never by a claim.
@@ -54,16 +57,16 @@ agent loop, terminal/file tools, approval, session persistence, CLI. It is not
 
 ## Build
 
-The current workspace still builds the old scaffold:
+The workspace is the imported parity base:
 
 ```bash
-cargo check
-cargo run -p hb -- doctor
+cargo build --workspace
+cargo fmt --all --check
+cargo test --workspace --no-fail-fast -- --test-threads=1
 ```
 
-After the base import, the workspace becomes the parity workspace and the
-`hbb` binary is the entry point. Build artifacts stay ignored and are cleaned
-per [`RULES.md`](RULES.md).
+The `hbb` binary is the M1 entry point and does not exist yet. Build artifacts
+stay ignored and are cleaned per [`RULES.md`](RULES.md).
 
 ## History
 

@@ -7,6 +7,20 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — 2026-12-05 base import and retarget
+
+- Imported `1deat0r/hermes-agent-rust` at `09c3003` with its MIT license,
+  `NOTICE`, provenance, 14 crates, inventory tooling, and oracle fixtures.
+- Pinned upstream Hermes Agent v0.23.6 at `a6d60ed` in `upstream/PINNED` and
+  exported that exact git tree for inventory generation.
+- Retargeted the ledger: 18,093 modules, 4,158,815 lines, 66 done (0.36% strict;
+  1.03% production). 126 done rows were demoted: 96 LOC drifts and 30 modules
+  absent at the new pin. `hermes_logging` stays partial on a red oracle test.
+- Added `rust-toolchain.toml`, macOS/Linux CI for fmt and tests, a secret scan,
+  a no-mock scan, a docs gate, and a PR evidence template.
+- Added `research/option-b/retarget.md`, `research/option-b/contracts.md`,
+  `HANDOFF.md`, `verification/m0.md`, and `verification/merge-log.md`.
+
 ### Changed — 2026-12-05 Option B pivot
 
 - Product scope changed from a Rust gateway client to a full Rust Hermes Agent

@@ -1,0 +1,7 @@
+[toolchain]
+# The base declares rust-version = 1.97. This host's rustup stable resolves to
+# 1.99.1, so "stable" is the exact installed compiler here without triggering
+# a toolchain download. Raise the floor only with a measured build.
+channel = "stable"
+profile = "minimal"
+components = ["rustfmt", "clippy"]

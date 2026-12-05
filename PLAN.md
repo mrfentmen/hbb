@@ -1,7 +1,8 @@
 # hbb — architecture and delivery plan
 
-Status: Option B pivot. Specification and coordination only; the parity base is
-not imported yet.
+Status: Option B pivot. The parity base is imported at `09c3003` and the oracle
+is retargeted to `a6d60ed`. M0 stays open on contract compile tests and
+lane-owned clippy cleanup.
 Date: 2026-12-05.
 
 ## 0. Decision
@@ -16,11 +17,15 @@ for the CLI and gateway protocol, but it is no longer the product.
 
 Use [`1deat0r/hermes-agent-rust`](https://github.com/1deat0r/hermes-agent-rust)
 as the parity base. It is MIT, has a per-module conversion ledger, upstream
-oracle tests, and a documented fidelity model. It is not runnable yet.
+oracle tests, and a documented fidelity model. It is imported at `09c3003` and
+is not a runnable agent yet.
 
-Retarget the oracle from its pin `5d59366` (Hermes v0.21.3) to the locally
-installed Hermes v0.23.6 at `a6d60ed`. Expect some “done” rows to reopen after
-retarget; regenerate the ledger before trusting any percentage.
+Retargeted the oracle from its pin `5d59366` (Hermes v0.21.3) to the locally
+installed Hermes v0.23.6 at `a6d60ed` on 2026-12-05. 126 done rows reopened:
+96 line-count drifts and 30 modules absent at the new pin. After regeneration:
+66 / 18,093 rows done (0.36% strict; 1.03% of production modules). See
+[`research/option-b/retarget.md`](research/option-b/retarget.md) and
+[`verification/m0.md`](verification/m0.md).
 
 Full analysis: [`research/option-b/base-decision.md`](research/option-b/base-decision.md).
 

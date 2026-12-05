@@ -1,0 +1,35 @@
+[package]
+name = "hermes-tools"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dev-dependencies]
+base64.workspace = true
+parking_lot.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+
+[dependencies]
+chrono = { workspace = true }
+fancy-regex.workspace = true
+hermes-constants = { path = "../hermes-constants" }
+indexmap = "2"
+log.workspace = true
+libc = { version = "0.2", default-features = false }
+parking_lot = { workspace = true, features = ["arc_lock"] }
+shellexpand = "3"
+roxmltree = "0.20"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+regex.workspace = true
+rusqlite = { version = "0.37", features = ["bundled"] }
+hermes-state = { path = "../hermes-state" }
+serde_json = { workspace = true }
+thiserror.workspace = true
+once_cell = { workspace = true }
+hermes-utils = { version = "0.1.0", path = "../hermes-utils" }
+
+sha1 = "0.10"
+sha2.workspace = true
+tempfile.workspace = true

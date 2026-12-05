@@ -1,8 +1,8 @@
 # hbb — planned file map
 
-Status: Option B pivot. The parity base is not imported yet. `exists` means the
-file is in this repo today; `base` means it comes from the pinned parity base;
-`planned` means an agent creates it.
+Status: parity base imported at `09c3003`; oracle retargeted to `a6d60ed`.
+`exists` means the file is in this repo today; `base` means it came from the
+pinned parity base; `planned` means an agent creates it.
 
 Ownership follows [`agents/ASSIGNMENTS.md`](agents/ASSIGNMENTS.md). One file,
 one owner. Do not create a file outside your lane.
@@ -13,22 +13,24 @@ one owner. Do not create a file outside your lane.
 |---|---|---|---|
 | `Cargo.toml` | exists | Buffy | Workspace membership and dependency policy |
 | `Cargo.lock` | exists | generated | Locked graph; never hand-edit |
-| `rust-toolchain.toml` | planned | Buffy | Pin the compiler for the parity base |
+| `rust-toolchain.toml` | exists | Buffy | Toolchain channel and components |
 | `SPEC.md` | exists | Buffy | Product contract |
 | `PLAN.md` | exists | Buffy | Architecture and parity process |
 | `TODO.md` | exists | Buffy | 80-task backlog |
 | `RULES.md` | exists | Buffy | Engineering and branch rules |
 | `FILEMAP.md` | exists | Buffy | This map |
 | `AGENTS.md` | exists | Buffy | Agent entry point |
-| `README.md`, `LICENSE`, `NOTICE` | README exists; rest planned | Buffy | Public docs and attribution |
-| `.github/workflows/ci.yml` | planned | Buffy | fmt, clippy, test, secret scan |
-| `.github/pull_request_template.md` | planned | Buffy | Gate evidence template |
-| `upstream/PINNED` | planned | Buffy | Upstream commit and base commit |
+| `README.md`, `LICENSE`, `NOTICE` | exists | Buffy | Public docs and attribution |
+| `.github/workflows/ci.yml` | exists | Buffy | fmt, test, secret scan, docs/no-mock gates |
+| `.github/pull_request_template.md` | exists | Buffy | Gate evidence template |
+| `upstream/PINNED` | exists | Buffy | Base and upstream commits |
+| `upstream/PROVENANCE.md` | exists | Buffy | Import provenance |
+| `research/option-b/contracts.md` | exists | Buffy | Frozen interfaces |
+| `research/option-b/retarget.md` | exists | Buffy | Retarget delta and demotions |
 | `tools/inventory.sh` | base | Buffy | Regenerate the module inventory |
 | `tools/port_status.json` | base | Buffy | Per-module status ledger |
 | `CONVERSION-LEDGER.md` | base | generated | Strict parity ledger |
-| `GATES.md` | base | Buffy | Executable parity gates |
-| `HANDOFF.md` | base | Buffy | Checkpoint and next unit |
+| `HANDOFF.md` | exists | Buffy | Checkpoint and next unit |
 | `verification/**` | exists | Buffy | Merge, security, performance, acceptance |
 | `research/option-b/**` | exists | Buffy | Base decision and week-one plan |
 | `research/frontend/**` | exists | Buffy | TUI survey, later |
@@ -177,13 +179,8 @@ one owner. Do not create a file outside your lane.
 | `crates/hermes-acp/**` | planned | Hermes | ACP server, M4 |
 | `crates/hermes-desktop/**` | planned | unassigned | Desktop, last |
 
-## Old scaffold
+## Removed scaffold
 
-| Path | State | Action |
-|---|---|---|
-| `crates/hb-cli/**` | exists | Remove after `hermes-cli` imports |
-| `crates/hb-core/**` | exists | Remove or replace with `hermes-config`/`hermes-state` |
-| `crates/hb-protocol/**` | exists | Keep only if the CLI/gateway protocol needs it; rename later |
-| `crates/hb-rpc/**` | exists | Keep only for the gateway client tests; not the runtime |
-| `crates/hb-tui/**` | exists | Remove; TUI is later and uses ratatui |
-| `crates/hb-compat/**` | exists | Remove; no Python passthrough in production |
+The old `crates/hb-cli`, `hb-core`, `hb-protocol`, `hb-rpc`, `hb-tui`, and
+`hb-compat` crates were removed in the base import. `hermes-cli` is the base's
+library of ported leaf modules; Rowan adds the real `hbb` binary later.
