@@ -1,9 +1,11 @@
 # Agent assignments — Option B
 
 Status: authoritative for path ownership. Granular work orders live in
-[`TASK-INDEX.md`](TASK-INDEX.md): 1020 tasks, with 200 each for OpenCode-1,
-OpenCode-2, and Vibe, 150 for Codex, and 100 for Hermes. The expanded lanes are
-independent: no task waits on another lane's unmerged branch.
+[`TASK-INDEX.md`](TASK-INDEX.md): 900 active tasks — Buffy 50, Codex 150,
+Hermes 100, and 200 each for OpenCode-1, OpenCode-2, and Vibe. The expanded
+lanes are independent: no task waits on another active lane's unmerged branch.
+Lyra, Rowan, and Lapis are cut; their 120 tasks are archived and excluded from
+the active 100% target.
 
 **Execution disabled:** read/edit files and use git only on your own branch.
 Do not run `cargo`, tests, scripts, binaries, package managers, or project
@@ -16,8 +18,10 @@ Read [`RULES.md`](../RULES.md), [`SPEC.md`](../SPEC.md),
 
 ## Ownership map
 
-One path, one owner. Do not edit another lane's files. If an interface must
-change, propose it in a PR comment; Buffy merges the contract change first.
+One active path, one active owner. Do not edit another lane's files. Lyra,
+Rowan, and Lapis paths are INACTIVE and frozen. If an interface must change
+there, propose it in a PR comment; Buffy reassigns or merges the contract
+change first. No active lane may stub an inactive path.
 
 | Path | Owner | Scope |
 |---|---|---|
@@ -25,21 +29,21 @@ change, propose it in a PR comment; Buffy merges the contract change first.
 | `SPEC.md`, `PLAN.md`, `TODO.md`, `RULES.md`, `FILEMAP.md`, `AGENTS.md` | Buffy | Product contract, backlog, rules |
 | `agents/**`, `verification/**`, `research/**`, `upstream/**`, `tools/**` | Buffy | Coordination, evidence, pin, parity scripts |
 | `.github/**` | Buffy | CI, PR template, branch protection |
-| `crates/hermes-constants/**` | Lyra | Paths, platform values, reasoning constants |
-| `crates/hermes-time/**` | Lyra | Time and timezone behavior |
-| `crates/hermes-utils/**` | Lyra | Atomic writes, YAML/JSON, env, paths |
-| `crates/hermes-logging/**` | Lyra | Logging, rotation, redaction |
-| `crates/hermes-state/**` | Lyra | SQLite schema, sessions, messages, FTS, portability |
-| `crates/hermes-config/**` | Lyra | `HERMES_HOME`, profiles, config, `.env`, auth presence |
-| `crates/hermes-providers/**` | Lapis | Provider registry, transport, model catalog, streaming |
-| `crates/hermes-agent/src/prompt*`, `context*`, `compression*` | Lapis | Prompt slots, context assembly, safe truncation/compression |
+| `crates/hermes-constants/**` | INACTIVE | Paths, platform values, reasoning constants |
+| `crates/hermes-time/**` | INACTIVE | Time and timezone behavior |
+| `crates/hermes-utils/**` | INACTIVE | Atomic writes, YAML/JSON, env, paths |
+| `crates/hermes-logging/**` | INACTIVE | Logging, rotation, redaction |
+| `crates/hermes-state/**` | INACTIVE | SQLite schema, sessions, messages, FTS, portability |
+| `crates/hermes-config/**` | INACTIVE | `HERMES_HOME`, profiles, config, `.env`, auth presence |
+| `crates/hermes-providers/**` | INACTIVE | Provider registry, transport, model catalog, streaming |
+| `crates/hermes-agent/src/prompt*`, `context*`, `compression*` | INACTIVE | Prompt slots, context assembly, safe truncation/compression |
 | `crates/hermes-agent/src/loop*`, `turn*`, `event*`, `approval*`, `dispatch*` | Codex | Agent loop, turn lifecycle, event bus, approval handoff |
 | `crates/hermes-tools/src/terminal.rs`, `read.rs`, `write.rs`, `edit.rs`, `search.rs`, `todo.rs`, `guard.rs`; local tool tests | OpenCode-1 | Local tool implementations and guards |
 | `crates/hermes-tools/src/lib.rs`, `registry.rs`, `schema.rs`, `mcp.rs`, `web.rs`, `browser.rs`, `skill.rs`; `crates/hermes-toolsets/**`; registry/MCP tests | OpenCode-2 | Registry, schemas, toolsets, MCP, later tools |
 | `crates/hermes-batch/**` | Vibe | Batch/trajectory helpers |
 | `crates/hermes-platforms/**` | Vibe | Messaging platform adapters, later |
-| `crates/hermes-cli/**` | Rowan | `hbb` binary, command tree, output, CLI chat |
-| `crates/hermes-tui/**` | Rowan | TUI, later; not week one |
+| `crates/hermes-cli/**` | INACTIVE | `hbb` binary, command tree, output, CLI chat |
+| `crates/hermes-tui/**` | INACTIVE | TUI, later; not week one |
 | `crates/hermes-gateway/**` | Hermes | Gateway server and protocol, later |
 | `crates/hermes-cron/**` | Hermes | Scheduler, later |
 | `crates/hermes-acp/**` | Hermes | ACP server, later |
@@ -80,56 +84,25 @@ Tasks: `buffy.md` 1–50 (B0–B8).
 
 Acceptance: base builds; ledger regenerates; contracts merged; CI green.
 
-### Lyra — foundation, config, state
+### Lyra — CUT (inactive)
 
-Branch: `agent/lyra/l1-config-state`
-Tasks: `lyra.md` 1–30 (L0–L4).
+Former branch: `agent/lyra/l1-config-state`. Former tasks: `lyra.md` 1–30.
+No active owner. Foundation/config/state paths are frozen; do not claim or
+edit them unless Buffy reactivates the lane.
 
-- Keep `hermes-constants`, `hermes-time`, `hermes-utils`, `hermes-logging`,
-  and `hermes-state` green after retarget.
-- Add `hermes-config` if the base does not have it.
-- Resolve `HERMES_HOME`, profiles, `active_profile`, `config.yaml`, `.env`, and
-  auth presence.
-- Open `state.db` read-only for week one; writes go to a disposable DB.
-- Implement `sessions list`, `sessions get`, and session creation behind a
-  compatibility gate.
-- Never log secrets or full config values.
+### Rowan — CUT (inactive)
 
-Acceptance: `cargo test -p hermes-config -p hermes-state`; a real read-only
-session list against a copy of the local DB.
+Former branch: `agent/rowan/r1-cli-slice`. Former tasks: `rowan.md` 1–30.
+No active owner. CLI/TUI paths are frozen; do not claim or edit them unless
+Buffy reactivates the lane.
 
-### Rowan — CLI
+### Lapis — CUT (inactive)
 
-Branch: `agent/rowan/r1-cli-slice`
-Tasks: `rowan.md` 1–30 (R0–R4).
-
-- Add a real `hbb` binary; `hermes` compatibility is a later alias.
-- Command tree: `--version`, `doctor`, `config path|show`, `sessions list`,
-  `-z`, `chat`.
-- Output: assistant text on stdout, prompt/status/tool/errors on stderr.
-- `-z` final text only; no banner, spinner, or tool noise.
-- Line chat loop, history, paste, interrupt, exit codes.
-- Do not implement the TUI in week one.
-
-Acceptance: `cargo test -p hermes-cli`; PTY test passes; a real one-shot turn
-works once the loop merges.
-
-### Lapis — providers and prompt/context
-
-Branch: `agent/lapis/la0-provider-contract` (providers),
-`agent/lapis/la5-prompt-slots` (prompt/context)
-Tasks: `lapis.md` 1–60 (LA0–LA9).
-
-- Provider registry, real transport, streaming, model catalog.
-- Typed provider errors; bounded retry, timeout, cancellation, redaction.
-- Prompt slots, `SOUL.md`, `MEMORY.md`, `USER.md`, `AGENTS.md` discovery.
-- History assembly, tool-call/result pairing, token budget, real truncation.
-- Own `hermes-providers` and `hermes-agent/src/prompt*`, `context*`,
-  `compression*`.
-- Do not edit the loop, tools, CLI, state, or config.
-
-Acceptance: provider wire tests pass; prompt snapshot matches the oracle; live
-evidence is separate from local test evidence.
+Former branches: `agent/lapis/la0-provider-contract` and
+`agent/lapis/la5-prompt-slots`. Former tasks: `lapis.md` 1–60, including the
+50 already-checked provider/prompt tasks. No active owner. Provider and
+prompt/context paths are frozen; do not claim or edit them unless Buffy
+reactivates the lane.
 
 ### Codex — agent loop
 
@@ -203,16 +176,17 @@ Acceptance: no work merged without a real caller and test.
 ## Integration order
 
 1. Buffy B0–B2: base import, retarget, contracts, CI.
-2. Lyra L0–L2 and Rowan R0–R1 can start after contracts.
-3. Lapis LA0 and LA5 start after config contracts.
-4. Codex C0–C9 starts now: provider and prompt contracts are merged; use
-   `ToolHandler` until the new `Tool` adapter lands in OpenCode-2.
-5. OpenCode-2 O20–O29 and OpenCode-1 O10–O19 proceed independently; both
+2. Codex C0–C9 starts now: provider and prompt contracts needed by the active
+   lanes are merged; use `ToolHandler` until the new `Tool` adapter lands in
+   OpenCode-2.
+3. OpenCode-2 O20–O29 and OpenCode-1 O10–O19 proceed independently; both
    target the merged `ToolHandler` contract.
-6. Rowan R2–R4 integrates the loop; Hermes H0–H3 writes oracle evidence and
-   CI/Buffy executes it (agents do not run the oracle).
-7. Hermes H4–H9 and Vibe V0–V14 own their crates and start independently.
-8. Buffy merges in this order; no lane waits by stubbing another lane.
+4. Hermes H0–H3 writes oracle evidence and CI/Buffy executes it (agents do
+   not run the oracle).
+5. Hermes H4–H9 and Vibe V0–V14 own their crates and start independently.
+6. Buffy merges in this order; no lane waits by stubbing another lane.
+7. Lyra, Rowan, and Lapis are out of the active order; their paths stay
+   frozen unless Buffy reassigns them.
 
 ## Definition of done per package
 

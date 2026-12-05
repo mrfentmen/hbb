@@ -1,9 +1,9 @@
 # Agent coordination
 
-Nine parallel lanes build `hbb`. Read [`RULES.md`](../RULES.md), then
+Six active lanes build `hbb`. Read [`RULES.md`](../RULES.md), then
 [`ASSIGNMENTS.md`](ASSIGNMENTS.md), then [`TASK-INDEX.md`](TASK-INDEX.md).
 
-Each lane has a 30-, 50-, 60-, 100-, 150-, or 200-task work order. The expanded
+Each active lane has a 50-, 100-, 150-, or 200-task work order. The expanded
 lanes (Codex, OpenCode-1, OpenCode-2, Hermes, Vibe) are independent: their
 tasks use contracts already on `main` and never wait on another lane's
 unmerged branch.
@@ -18,9 +18,6 @@ the start of every task.
 | Agent | Lane | Paths |
 |---|---|---|
 | Buffy | Base, retarget, contracts, CI, merge | root manifests, `SPEC.md`, `PLAN.md`, `TODO.md`, `RULES.md`, `FILEMAP.md`, `agents/**`, `research/**`, `upstream/**`, `tools/**`, `.github/**` |
-| Lyra | Foundation, config, state | `crates/hermes-constants`, `hermes-time`, `hermes-utils`, `hermes-logging`, `hermes-state`, `hermes-config` |
-| Rowan | CLI, later TUI | `crates/hermes-cli`, `hermes-tui` |
-| Lapis | Providers, prompt/context | `crates/hermes-providers`, `hermes-agent/src/prompt*`, `context*`, `compression*` |
 | Codex | Agent loop, events, approvals | `crates/hermes-agent/src/loop*`, `turn*`, `event*`, `approval*`, `dispatch*` |
 | OpenCode-1 | Local tools | `hermes-tools` terminal/read/write/edit/search/todo/guard |
 | OpenCode-2 | Registry, toolsets, MCP | `hermes-tools` lib/registry/schema/mcp; `hermes-toolsets` |
@@ -29,12 +26,16 @@ the start of every task.
 
 Task files:
 
-- [`buffy.md`](buffy.md), [`lyra.md`](lyra.md), [`rowan.md`](rowan.md), [`lapis.md`](lapis.md)
-- [`codex.md`](codex.md), [`opencode-1.md`](opencode-1.md), [`opencode-2.md`](opencode-2.md)
+- [`buffy.md`](buffy.md), [`codex.md`](codex.md)
+- [`opencode-1.md`](opencode-1.md), [`opencode-2.md`](opencode-2.md)
 - [`hermes.md`](hermes.md), [`vibe.md`](vibe.md)
 
-One file, one owner. Never edit another lane's paths. If an interface must
-change, comment on the PR; Buffy merges the contract first.
+Inactive, preserved for history only: [`lyra.md`](lyra.md),
+[`rowan.md`](rowan.md), [`lapis.md`](lapis.md).
+
+One active file, one active owner. Never edit another lane's paths. Inactive
+Lyra, Rowan, and Lapis paths are frozen. If an interface must change there,
+comment on the PR; Buffy reassigns or merges the contract change first.
 
 ## Branches
 
@@ -74,9 +75,7 @@ change, comment on the PR; Buffy merges the contract first.
 ## Integration order
 
 1. Buffy B0–B2: base import, retarget, CI, contracts.
-2. Lyra L0–L2 and Rowan R0–R1 after contracts.
-3. Lapis LA0 and LA5 after config contracts.
-4. Codex C0–C2 after provider and prompt interfaces.
+2. Codex C0–C2 after provider and prompt interfaces.
 5. OpenCode-2 O20 and OpenCode-1 O10 proceed independently; both target the
    merged `ToolHandler` contract.
 6. Codex C0–C9 proceeds against the merged provider and prompt contracts.
