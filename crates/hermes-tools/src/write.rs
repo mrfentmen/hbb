@@ -139,13 +139,13 @@ pub fn write(sandbox: &Sandbox, path: &Path, bytes: &[u8]) -> Result<WriteStats,
     let target = sandbox.resolve(path).map_err(WriteError::Guard)?;
     let existed = target.exists();
     if existed {
-        // TOCTOU guard: the target must not have become a link or special
-        // file between resolve and write.
+        // TOCTOU guard: the target must not have become a link, a special
+        // file, or a hard link between resolve and write. Multi-link files
+        // are denied by the guard's hardlink check.
         sandbox.recheck(&target).map_err(WriteError::Guard)?;
         if target.is_dir() {
             return Err(WriteError::IsDirectory(target));
         }
-        deny_hardlink(&target)?;
     }
     let parent = target
         .parent()
@@ -193,26 +193,6 @@ pub fn write(sandbox: &Sandbox, path: &Path, bytes: &[u8]) -> Result<WriteStats,
         bytes: bytes.len() as u64,
         created: !existed,
     })
-}
-
-/// Refuse to write a file with more than one hard link: the write would
-/// change a file the caller did not address. Where the platform cannot
-/// report link counts, the check passes.
-fn deny_hardlink(target: &std::path::Path) -> Result<(), WriteError> {
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::MetadataExt;
-        if let Ok(meta) = std::fs::symlink_metadata(target) {
-            if meta.nlink() > 1 {
-                return Err(WriteError::Guard(crate::guard::GuardError::Hardlink(
-                    target.to_path_buf(),
-                )));
-            }
-        }
-    }
-    #[cfg(not(unix))]
-    let _ = target;
-    Ok(())
 }
 
 /// Write the temp file, fsync it, apply the mode, and rename over the target.

@@ -27,7 +27,7 @@
 //! | Leading `..` | Deny without touching the filesystem. |
 //! | Escapes the root (after canonicalization) | `Escape` |
 //! | Symlink whose target leaves the root | `SymlinkEscape` |
-//! | Hard link with more than one name (writes) | `Hardlink` |
+//! | Hard link with more than one name | `Hardlink` |
 //! | Device, FIFO, or socket | `SpecialFile` |
 //! | Secret-store name (`.env`, `auth.json`, …) | `SecretPath` |
 //! | Hermes credential file under the configured home | `SecretPath` |
@@ -165,6 +165,7 @@ impl Sandbox {
     /// verified.
     pub fn resolve(&self, path: &Path) -> Result<PathBuf, GuardError> {
         reject_bare_dotdot(path)?;
+        reject_reserved_syntax(path)?;
         let joined = if path.is_absolute() {
             path.to_path_buf()
         } else {
@@ -190,6 +191,7 @@ impl Sandbox {
                 self.check_within(&canon)?;
                 self.check_secret(&canon)?;
                 self.check_special(&canon)?;
+                self.check_hardlink(&canon)?;
                 Ok(canon)
             }
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => self.resolve_new(&joined),
@@ -248,11 +250,13 @@ impl Sandbox {
             self.check_within(&target)?;
             self.check_secret(&target)?;
             self.check_special(&target)?;
+            self.check_hardlink(&target)?;
             return Ok(());
         }
         self.check_within(resolved)?;
         self.check_secret(resolved)?;
         self.check_special(resolved)?;
+        self.check_hardlink(resolved)?;
         Ok(())
     }
     fn check_within(&self, canon: &Path) -> Result<(), GuardError> {
@@ -304,6 +308,50 @@ impl Sandbox {
         }
         Ok(())
     }
+
+    /// Deny files with more than one hard link. A second name for the same
+    /// inode can smuggle a secret past the name-based checks (read) or
+    /// change a file the caller did not address (write), so every access
+    /// through the sandbox refuses them. Symlinks are skipped here; their
+    /// targets are checked on their own.
+    fn check_hardlink(&self, canon: &Path) -> Result<(), GuardError> {
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::MetadataExt;
+            if let Ok(meta) = std::fs::symlink_metadata(canon) {
+                // Directories always carry extra links (. and child entries),
+                // and symlinks are checked via their targets instead.
+                if !meta.file_type().is_symlink() && !meta.file_type().is_dir() && meta.nlink() > 1
+                {
+                    return Err(GuardError::Hardlink(canon.to_path_buf()));
+                }
+            }
+        }
+        #[cfg(not(unix))]
+        let _ = canon;
+        Ok(())
+    }
+}
+
+/// Reject Windows drive-letter prefixes (`C:`), UNC prefixes (`\\`),
+/// and NUL/control characters before any filesystem access. These forms
+/// never denote a workspace path; denying them keeps handling identical
+/// on every platform.
+fn reject_reserved_syntax(path: &Path) -> Result<(), GuardError> {
+    // Lossy text is enough here: ASCII markers survive, and anything that
+    // is not valid UTF-8 fails closed later at canonicalization.
+    let text = path.as_os_str().to_string_lossy();
+    let raw = text.as_bytes();
+    if raw.len() >= 2 && raw[0].is_ascii_alphabetic() && raw[1] == b':' {
+        return Err(GuardError::Escape(path.to_path_buf()));
+    }
+    if raw.starts_with(b"\\\\") {
+        return Err(GuardError::Escape(path.to_path_buf()));
+    }
+    if raw.iter().any(|b| *b < 0x20 || *b == 0x7f) {
+        return Err(GuardError::Escape(path.to_path_buf()));
+    }
+    Ok(())
 }
 
 /// Reject paths that start with `..` before joining. Absolute escapes are
@@ -926,5 +974,98 @@ mod tests {
         // Without the home configured, config.yaml is an ordinary file.
         assert!(sb.resolve(&home.join("config.yaml")).is_ok());
         let _ = tmp;
+    }
+
+    #[test]
+    fn drive_letter_paths_rejected() {
+        let (_tmp, sb) = sandbox();
+        for p in ["C:/Windows/x", "c:relative", "D:\\data", "Z:"] {
+            assert!(
+                matches!(sb.resolve(Path::new(p)), Err(GuardError::Escape(_))),
+                "{p} must be denied"
+            );
+        }
+    }
+
+    #[test]
+    fn unc_paths_rejected() {
+        let (_tmp, sb) = sandbox();
+        for p in ["\\\\server\\share", "\\\\?\\C:\\x"] {
+            assert!(
+                matches!(sb.resolve(Path::new(p)), Err(GuardError::Escape(_))),
+                "{p} must be denied"
+            );
+        }
+    }
+
+    #[test]
+    fn nul_and_control_paths_rejected() {
+        let (_tmp, sb) = sandbox();
+        assert!(matches!(
+            sb.resolve(&PathBuf::from("a\0b")),
+            Err(GuardError::Escape(_)) | Err(GuardError::Io(_))
+        ));
+        assert!(matches!(
+            sb.resolve(&PathBuf::from("a\x07b")),
+            Err(GuardError::Escape(_)) | Err(GuardError::Io(_))
+        ));
+    }
+
+    #[test]
+    fn hardlink_to_secret_denied() {
+        let (_tmp, sb) = sandbox();
+        let dir = _tmp.path();
+        fs::write(dir.join("auth.json"), b"secret").unwrap();
+        #[cfg(unix)]
+        std::fs::hard_link(dir.join("auth.json"), dir.join("plain.txt")).unwrap();
+        // Any multi-link file is denied at resolve, whatever its name is,
+        // so a link can never smuggle a secret past the name checks.
+        #[cfg(unix)]
+        assert!(matches!(
+            sb.resolve(&PathBuf::from("plain.txt")),
+            Err(GuardError::Hardlink(_))
+        ));
+    }
+
+    #[test]
+    fn symlink_loop_fails_closed() {
+        let (tmp, sb) = sandbox();
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(tmp.path().join("b"), tmp.path().join("a")).unwrap();
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(tmp.path().join("a"), tmp.path().join("b")).unwrap();
+        #[cfg(unix)]
+        {
+            // Returns an error promptly; never hangs, never Ok.
+            let r = sb.resolve(&PathBuf::from("a/x.txt"));
+            assert!(r.is_err(), "loop must not resolve");
+            let r = sb.resolve(&PathBuf::from("a"));
+            assert!(r.is_err(), "loop itself must not resolve");
+        }
+        let _ = tmp;
+    }
+
+    #[test]
+    fn root_itself_is_valid() {
+        let (_tmp, sb) = sandbox();
+        assert_eq!(sb.resolve(Path::new(".")).unwrap(), sb.root().to_path_buf());
+        assert_eq!(sb.resolve(sb.root()).unwrap(), sb.root().to_path_buf());
+    }
+
+    #[test]
+    fn allowlist_prefix_confusion_denied() {
+        let (tmp, sb) = sandbox();
+        let wide = sb
+            .with_extra_roots(&[tmp.path().to_path_buf()])
+            .expect("allowlist");
+        // A sibling whose name merely starts with the root name is outside.
+        let evil = tmp.path().parent().unwrap().join(format!(
+            "{}-evil",
+            tmp.path().file_name().unwrap().to_string_lossy()
+        ));
+        assert!(
+            matches!(wide.resolve(&evil), Err(GuardError::Escape(_))),
+            "prefix confusion must fail closed"
+        );
     }
 }
