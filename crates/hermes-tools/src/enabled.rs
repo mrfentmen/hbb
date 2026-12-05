@@ -12,6 +12,7 @@ use serde_json::Value;
 
 use crate::registry::{ToolRegistry, ToolResult};
 use crate::tool::ToolError;
+use crate::validate::validate_args;
 
 /// Provider tool-name cap (Anthropic/OpenAI: 64 characters).
 pub const MAX_TOOL_NAME_LEN: usize = 64;
@@ -76,14 +77,15 @@ pub fn dispatch_enabled(
     user_task: Option<&str>,
 ) -> Result<ToolResult, ToolError> {
     validate_name(name)?;
-    if registry.get_entry(name).is_none() {
+    let Some(entry) = registry.get_entry(name) else {
         return Err(ToolError::NotFound(name.to_string()));
-    }
+    };
     if !enabled.is_enabled(name) {
         return Err(ToolError::Denied(format!(
             "tool is not enabled for this session: {name}"
         )));
     }
+    validate_args(&entry.schema, &args)?;
     let out = registry.dispatch(name, args, task_id, user_task);
     Ok(match out {
         Value::String(s) => ToolResult::Text(s),
@@ -139,6 +141,92 @@ mod tests {
             dispatch_enabled(&registry, &enabled, "", Value::Null, None, None),
             Err(ToolError::InvalidArgs(_))
         ));
+    }
+
+    #[test]
+    fn invalid_args_never_execute() {
+        use serde_json::json;
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        use std::sync::Arc;
+
+        use crate::registry::ToolHandler;
+
+        struct Counting {
+            runs: Arc<AtomicUsize>,
+        }
+
+        impl ToolHandler for Counting {
+            fn call(
+                &self,
+                _args: Value,
+                _task_id: Option<&str>,
+                _user_task: Option<&str>,
+            ) -> ToolResult {
+                self.runs.fetch_add(1, Ordering::SeqCst);
+                ToolResult::Text("ran".to_string())
+            }
+        }
+
+        let registry = ToolRegistry::new();
+        let runs = Arc::new(AtomicUsize::new(0));
+        registry
+            .register(
+                "probe",
+                "test",
+                json!({
+                    "type": "object",
+                    "properties": {"path": {"type": "string"}},
+                    "required": ["path"],
+                    "additionalProperties": false
+                }),
+                Arc::new(Counting {
+                    runs: Arc::clone(&runs),
+                }),
+                None,
+                None,
+                Vec::new(),
+                None,
+                None,
+                None,
+                None,
+                None,
+                false,
+            )
+            .expect("register probe");
+        let mut enabled = EnabledSet::new();
+        enabled.enable("probe").unwrap();
+
+        let err = dispatch_enabled(&registry, &enabled, "probe", json!({}), None, None)
+            .expect_err("missing required field must fail");
+        assert!(
+            matches!(err, ToolError::InvalidArgs(_)),
+            "typed InvalidArgs, got: {err:?}"
+        );
+        assert_eq!(runs.load(Ordering::SeqCst), 0, "handler must not run");
+
+        let err = dispatch_enabled(
+            &registry,
+            &enabled,
+            "probe",
+            json!({"path": "a", "zzz": 1}),
+            None,
+            None,
+        )
+        .expect_err("forbidden field must fail");
+        assert!(matches!(err, ToolError::InvalidArgs(_)));
+        assert_eq!(runs.load(Ordering::SeqCst), 0, "handler must not run");
+
+        let out = dispatch_enabled(
+            &registry,
+            &enabled,
+            "probe",
+            json!({"path": "a"}),
+            None,
+            None,
+        )
+        .expect("valid call runs");
+        assert!(matches!(out, ToolResult::Text(ref s) if s == "ran"));
+        assert_eq!(runs.load(Ordering::SeqCst), 1);
     }
 
     #[test]
