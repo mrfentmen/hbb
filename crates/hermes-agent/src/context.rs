@@ -44,6 +44,14 @@
 //! names sorted, messages in order, newlines escaped — with no
 //! timestamps or randomness, so tests (and LA9's oracle diff) can
 //! compare contexts byte for byte.
+//!
+//! Budget and truncation (LA8, tasks 49–52): [`TokenCounter`] counts a
+//! context's tokens, [`enforce_budget`] drops the oldest eligible
+//! history groups until the count fits the selected model's context
+//! budget, and [`TruncationReport`] records exactly what was dropped
+//! and why. Truncation moves in whole groups, so the pairing invariant
+//! above survives it: a tool call and its results drop together or not
+//! at all.
 
 use serde_json::{json, Value};
 
@@ -496,6 +504,338 @@ pub fn context_snapshot(context: &AssembledContext) -> String {
     out
 }
 
+/// Token counter for the selected model (task 49).
+///
+/// The workspace carries no model tokenizer (no BPE crate exists in
+/// `Cargo.toml`/`Cargo.lock`), so counting uses the one estimator the
+/// repo documents: `hermes_jev::compaction::estimate_tokens`, the
+/// tokenizer-free estimate ported from upstream's fast-jev-compaction.
+/// It prices a word at one token plus one per six extra letters, a
+/// digit at half a token, and any other symbol at 0.9, and its own doc
+/// states it errs high. What it counts here is message *content*: text
+/// bodies, tool-call names and argument strings, and tool-result
+/// bodies. What it does not count: role names, tool-call ids, and wire
+/// JSON framing. A provider's own BPE count for the same text can
+/// differ in either direction for symbol-dense content; for prose the
+/// estimate runs high, which is the safe side for a budget gate. When a
+/// real per-model tokenizer lands in the workspace, it replaces
+/// [`TokenCounter::count_text`] and every caller keeps its shape.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TokenCounter {
+    model: String,
+}
+
+impl TokenCounter {
+    pub fn new(model: impl Into<String>) -> Self {
+        TokenCounter {
+            model: model.into(),
+        }
+    }
+
+    /// The model this counter was selected for.
+    pub fn model(&self) -> &str {
+        &self.model
+    }
+
+    /// Estimated tokens in one text body.
+    pub fn count_text(&self, text: &str) -> usize {
+        hermes_jev::compaction::estimate_tokens(text)
+    }
+
+    /// Estimated tokens in one message's content.
+    pub fn count_message(&self, message: &HistoryMessage) -> usize {
+        match message {
+            HistoryMessage::Text { content, .. } => self.count_text(content),
+            HistoryMessage::ToolCalls { content, calls } => {
+                self.count_text(content.as_deref().unwrap_or(""))
+                    + calls
+                        .iter()
+                        .map(|c| self.count_text(&c.name) + self.count_text(&c.arguments))
+                        .sum::<usize>()
+            }
+            HistoryMessage::ToolResult { content, .. } => self.count_text(content),
+        }
+    }
+
+    /// Estimated tokens in a message list's content.
+    pub fn count_messages(&self, messages: &[HistoryMessage]) -> usize {
+        messages.iter().map(|m| self.count_message(m)).sum()
+    }
+
+    /// Estimated tokens for a whole assembled context, split by part.
+    pub fn count_context(&self, context: &AssembledContext) -> ContextTokenCount {
+        let system = self.count_text(&context.system.text);
+        let tools = context
+            .toolsets
+            .iter()
+            .map(|t| self.count_text(&t.description))
+            .sum::<usize>()
+            + context
+                .tools
+                .iter()
+                .map(|t| self.count_text(&t.to_string()))
+                .sum::<usize>();
+        let messages = self.count_messages(&context.messages);
+        ContextTokenCount {
+            system,
+            tools,
+            messages,
+            total: system + tools + messages,
+        }
+    }
+}
+
+/// A [`TokenCounter::count_context`] result, split by context part.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ContextTokenCount {
+    pub system: usize,
+    pub tools: usize,
+    pub messages: usize,
+    pub total: usize,
+}
+
+/// The context budget for one provider call (task 50).
+///
+/// `context_length` is the selected model's context length in tokens,
+/// as the caller resolved it from config (`model.context_length`) or
+/// the provider catalog; `reserved_output` is the output allowance the
+/// caller plans to request (the profile's max-token value). Neither
+/// number is invented here: with no known context length there is no
+/// budget to enforce, and the caller must not call
+/// [`enforce_budget`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ContextBudget {
+    pub context_length: usize,
+    pub reserved_output: usize,
+}
+
+impl ContextBudget {
+    pub fn new(context_length: usize, reserved_output: usize) -> Self {
+        ContextBudget {
+            context_length,
+            reserved_output,
+        }
+    }
+
+    /// Tokens available to the input (system, tools, and messages).
+    pub fn input_limit(&self) -> usize {
+        self.context_length.saturating_sub(self.reserved_output)
+    }
+}
+
+/// Why one history group was truncated (task 52).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TruncationReason {
+    /// The context was over the input budget; groups drop oldest
+    /// first until it fits.
+    OverBudget,
+}
+
+impl std::fmt::Display for TruncationReason {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            TruncationReason::OverBudget => write!(f, "over context budget"),
+        }
+    }
+}
+
+/// One dropped history group in a [`TruncationReport`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TruncatedGroup {
+    /// Index of the group's first message in the original list.
+    pub first_index: usize,
+    /// Messages in the group (a tool-call group counts its results).
+    pub message_count: usize,
+    /// Estimated tokens the group carried.
+    pub tokens: usize,
+    pub reason: TruncationReason,
+}
+
+/// The truncation record (task 52): the budget applied, the token
+/// totals before and after, and every dropped group with its reason.
+/// Deterministic for a given input: same context, counter, and budget
+/// always produce the same report.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TruncationReport {
+    /// The model the counter was selected for.
+    pub model: String,
+    /// The input limit enforced (see [`ContextBudget::input_limit`]).
+    pub input_limit: usize,
+    /// Total estimated tokens before truncation (fixed + messages).
+    pub tokens_before: usize,
+    /// Total estimated tokens after truncation.
+    pub tokens_after: usize,
+    /// Dropped groups, oldest first.
+    pub dropped_groups: Vec<TruncatedGroup>,
+}
+
+impl TruncationReport {
+    pub fn truncated(&self) -> bool {
+        !self.dropped_groups.is_empty()
+    }
+
+    pub fn dropped_messages(&self) -> usize {
+        self.dropped_groups.iter().map(|g| g.message_count).sum()
+    }
+
+    pub fn dropped_tokens(&self) -> usize {
+        self.dropped_groups.iter().map(|g| g.tokens).sum()
+    }
+}
+
+/// The result of [`enforce_budget`]: the surviving messages plus the
+/// report of what was dropped.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BudgetOutcome {
+    pub messages: Vec<HistoryMessage>,
+    pub report: TruncationReport,
+}
+
+/// Budget enforcement failure (task 50): even after every eligible
+/// history group was dropped, the context is still over the input
+/// limit. The caller must not send the request.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum BudgetError {
+    OverBudget {
+        /// Estimated tokens remaining after all eligible drops.
+        tokens: usize,
+        /// The input limit that had to be met.
+        limit: usize,
+        /// Tokens in fixed content (system prompt and tools) that
+        /// truncation can never drop.
+        fixed_tokens: usize,
+    },
+}
+
+impl std::fmt::Display for BudgetError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            BudgetError::OverBudget {
+                tokens,
+                limit,
+                fixed_tokens,
+            } => write!(
+                f,
+                "context needs {tokens} tokens after dropping all eligible history, \
+                 over the {limit} token input limit ({fixed_tokens} tokens are fixed \
+                 system/tool content)"
+            ),
+        }
+    }
+}
+
+impl std::error::Error for BudgetError {}
+
+/// Split messages into truncation groups: a text message alone, or a
+/// tool-call message plus the run of tool results after it — the same
+/// grouping [`assemble_history`] enforces. Returns (first index,
+/// message count) per group.
+fn message_groups(messages: &[HistoryMessage]) -> Vec<(usize, usize)> {
+    let mut groups = Vec::new();
+    let mut i = 0;
+    while i < messages.len() {
+        if matches!(messages[i], HistoryMessage::ToolCalls { .. }) {
+            let mut end = i + 1;
+            while end < messages.len() && matches!(messages[end], HistoryMessage::ToolResult { .. })
+            {
+                end += 1;
+            }
+            groups.push((i, end - i));
+            i = end;
+        } else {
+            groups.push((i, 1));
+            i += 1;
+        }
+    }
+    groups
+}
+
+/// Enforce the context budget before the provider call (tasks 50–51).
+///
+/// `fixed_tokens` is the estimated cost of content truncation may
+/// never drop (system prompt plus tools, from
+/// [`TokenCounter::count_context`]); `messages` is the assembled
+/// message list (history plus the current input last). Groups drop
+/// from the oldest eligible end until fixed + surviving messages fit
+/// [`ContextBudget::input_limit`]. Never eligible: a leading system
+/// text message, and the final group, which carries the current input.
+/// A tool-call group drops whole or not at all, so no tool result is
+/// ever orphaned. If the protected content alone is over the limit,
+/// this returns [`BudgetError::OverBudget`] and nothing is sent.
+pub fn enforce_budget(
+    messages: &[HistoryMessage],
+    fixed_tokens: usize,
+    counter: &TokenCounter,
+    budget: &ContextBudget,
+) -> Result<BudgetOutcome, BudgetError> {
+    let limit = budget.input_limit();
+    let groups = message_groups(messages);
+    let group_tokens: Vec<usize> = groups
+        .iter()
+        .map(|&(start, len)| counter.count_messages(&messages[start..start + len]))
+        .collect();
+    let tokens_before = fixed_tokens + group_tokens.iter().sum::<usize>();
+
+    let protected = |group_idx: usize| -> bool {
+        if group_idx + 1 == groups.len() {
+            return true; // the final group carries the current input
+        }
+        let (start, _) = groups[group_idx];
+        group_idx == 0
+            && matches!(
+                messages[start],
+                HistoryMessage::Text {
+                    role: TextRole::System,
+                    ..
+                }
+            )
+    };
+
+    let mut total = tokens_before;
+    let mut dropped: Vec<bool> = vec![false; groups.len()];
+    let mut dropped_groups: Vec<TruncatedGroup> = Vec::new();
+    for (idx, &(start, len)) in groups.iter().enumerate() {
+        if total <= limit {
+            break;
+        }
+        if protected(idx) {
+            continue;
+        }
+        dropped[idx] = true;
+        total -= group_tokens[idx];
+        dropped_groups.push(TruncatedGroup {
+            first_index: start,
+            message_count: len,
+            tokens: group_tokens[idx],
+            reason: TruncationReason::OverBudget,
+        });
+    }
+    if total > limit {
+        return Err(BudgetError::OverBudget {
+            tokens: total,
+            limit,
+            fixed_tokens,
+        });
+    }
+
+    let mut surviving: Vec<HistoryMessage> = Vec::new();
+    for (idx, &(start, len)) in groups.iter().enumerate() {
+        if !dropped[idx] {
+            surviving.extend_from_slice(&messages[start..start + len]);
+        }
+    }
+    Ok(BudgetOutcome {
+        messages: surviving,
+        report: TruncationReport {
+            model: counter.model().to_string(),
+            input_limit: limit,
+            tokens_before,
+            tokens_after: total,
+            dropped_groups,
+        },
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -887,5 +1227,188 @@ messages:
 [3] user: What changed?
 ";
         assert_eq!(snap, expected);
+    }
+
+    /// `n` one-token words: the repo estimator prices each short word
+    /// at one token and whitespace at zero.
+    fn words(n: usize) -> String {
+        vec!["word"; n].join(" ")
+    }
+
+    fn counter() -> TokenCounter {
+        TokenCounter::new("test-model")
+    }
+
+    #[test]
+    fn counter_uses_the_repo_estimator() {
+        let c = counter();
+        assert_eq!(c.model(), "test-model");
+        // Same values the hermes-jev parity tests pin for the
+        // estimator this counter delegates to.
+        assert_eq!(c.count_text("abcdefg"), 2);
+        assert_eq!(c.count_text(""), 0);
+        assert_eq!(c.count_text(&words(10)), 10);
+    }
+
+    #[test]
+    fn counter_counts_tool_call_names_arguments_and_results() {
+        let c = counter();
+        let calls = HistoryMessage::ToolCalls {
+            content: None,
+            calls: vec![ToolCallRef {
+                id: "c1".to_string(),
+                name: words(2),
+                arguments: words(3),
+            }],
+        };
+        assert_eq!(c.count_message(&calls), 5);
+        assert_eq!(c.count_message(&result("c1", &words(4))), 4);
+    }
+
+    #[test]
+    fn count_context_splits_system_tools_and_messages() {
+        let td = tempfile::TempDir::new().unwrap();
+        let mut inp = input(td.path(), td.path());
+        inp.tool_schemas = vec![schema("read_file")];
+        let ctx = assemble_context(&inp);
+        let count = counter().count_context(&ctx);
+        assert_eq!(count.system, counter().count_text(&ctx.system.text));
+        assert!(count.tools > 0);
+        assert_eq!(count.messages, counter().count_messages(&ctx.messages));
+        assert_eq!(count.total, count.system + count.tools + count.messages);
+    }
+
+    #[test]
+    fn budget_under_limit_keeps_everything_and_reports_no_truncation() {
+        let messages = vec![
+            text(TextRole::User, &words(5)),
+            text(TextRole::Assistant, &words(5)),
+            text(TextRole::User, &words(5)),
+        ];
+        let budget = ContextBudget::new(1_000, 100);
+        let out = enforce_budget(&messages, 10, &counter(), &budget).unwrap();
+        assert_eq!(out.messages, messages);
+        assert!(!out.report.truncated());
+        assert_eq!(out.report.input_limit, 900);
+        assert_eq!(out.report.tokens_before, 25);
+        assert_eq!(out.report.tokens_after, 25);
+    }
+
+    #[test]
+    fn truncation_drops_oldest_groups_first_and_keeps_the_current_input() {
+        // 4 groups of 10 tokens each; limit fits fixed 0 + 2 groups.
+        let messages = vec![
+            text(TextRole::User, &words(10)),
+            text(TextRole::Assistant, &words(10)),
+            text(TextRole::User, &words(10)),
+            text(TextRole::User, &words(10)),
+        ];
+        let budget = ContextBudget::new(20, 0);
+        let out = enforce_budget(&messages, 0, &counter(), &budget).unwrap();
+        assert_eq!(out.messages, messages[2..]);
+        assert_eq!(out.report.tokens_before, 40);
+        assert_eq!(out.report.tokens_after, 20);
+        assert_eq!(out.report.dropped_messages(), 2);
+        assert_eq!(out.report.dropped_tokens(), 20);
+        let dropped: Vec<usize> = out
+            .report
+            .dropped_groups
+            .iter()
+            .map(|g| g.first_index)
+            .collect();
+        assert_eq!(dropped, [0, 1]);
+        assert!(out
+            .report
+            .dropped_groups
+            .iter()
+            .all(|g| g.reason == TruncationReason::OverBudget));
+    }
+
+    #[test]
+    fn truncation_never_splits_a_tool_group() {
+        let pair = vec![
+            HistoryMessage::ToolCalls {
+                content: None,
+                // Name priced at 2 tokens by the estimator, empty
+                // arguments at 0: the pair costs 2 + 10 = 12 total.
+                calls: vec![ToolCallRef {
+                    id: "c1".to_string(),
+                    name: "readfile".to_string(),
+                    arguments: String::new(),
+                }],
+            },
+            result("c1", &words(10)),
+        ];
+        let mut messages = vec![text(TextRole::User, &words(10))];
+        messages.extend(pair.iter().cloned());
+        messages.push(text(TextRole::User, &words(5)));
+        // Total 10 + (0 + 2 + 10) + 5 = 27; limit 17 fits the pair and
+        // the current input only if the oldest text drops.
+        let out = enforce_budget(&messages, 0, &counter(), &ContextBudget::new(17, 0)).unwrap();
+        let mut expected = pair.clone();
+        expected.push(text(TextRole::User, &words(5)));
+        assert_eq!(out.messages, expected);
+        // Tighten to 5: only the current input can stay; the pair must
+        // drop whole, leaving no orphan result behind.
+        let out = enforce_budget(&messages, 0, &counter(), &ContextBudget::new(5, 0)).unwrap();
+        assert_eq!(out.messages, [text(TextRole::User, &words(5))]);
+        assert_eq!(out.report.dropped_messages(), 3);
+    }
+
+    #[test]
+    fn truncation_protects_a_leading_system_message() {
+        let messages = vec![
+            text(TextRole::System, &words(10)),
+            text(TextRole::User, &words(10)),
+            text(TextRole::User, &words(10)),
+        ];
+        let out = enforce_budget(&messages, 0, &counter(), &ContextBudget::new(20, 0)).unwrap();
+        assert_eq!(out.messages, [messages[0].clone(), messages[2].clone()]);
+        assert_eq!(out.report.dropped_groups[0].first_index, 1);
+    }
+
+    #[test]
+    fn protected_content_alone_over_budget_is_an_error_not_a_send() {
+        let messages = vec![
+            text(TextRole::System, &words(10)),
+            text(TextRole::User, &words(10)),
+        ];
+        let err = enforce_budget(&messages, 0, &counter(), &ContextBudget::new(15, 0)).unwrap_err();
+        assert_eq!(
+            err,
+            BudgetError::OverBudget {
+                tokens: 20,
+                limit: 15,
+                fixed_tokens: 0,
+            }
+        );
+    }
+
+    #[test]
+    fn fixed_content_alone_over_budget_is_an_error() {
+        let messages = vec![text(TextRole::User, &words(5))];
+        let err =
+            enforce_budget(&messages, 50, &counter(), &ContextBudget::new(40, 0)).unwrap_err();
+        assert_eq!(
+            err,
+            BudgetError::OverBudget {
+                tokens: 55,
+                limit: 40,
+                fixed_tokens: 50,
+            }
+        );
+    }
+
+    #[test]
+    fn truncation_is_deterministic() {
+        let messages = vec![
+            text(TextRole::User, &words(10)),
+            text(TextRole::Assistant, &words(10)),
+            text(TextRole::User, &words(10)),
+        ];
+        let budget = ContextBudget::new(10, 0);
+        let a = enforce_budget(&messages, 0, &counter(), &budget).unwrap();
+        let b = enforce_budget(&messages, 0, &counter(), &budget).unwrap();
+        assert_eq!(a, b);
     }
 }
