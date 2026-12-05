@@ -11,7 +11,8 @@ use std::time::Duration;
 use hermes_agent::event::{AgentEvent, EventEnvelope};
 use hermes_agent::prompt::PromptInput;
 use hermes_agent::turn::TurnId;
-use hermes_config::{resolve_home_from, Config, HermesHome, Profile};
+use hermes_config::home::resolve_home_from;
+use hermes_config::{Config, HermesHome, Profile};
 use hermes_providers::contract::{
     stream_chat, ChatEvent, ChatMessage, ChatRequest, ChatResponse, FinishReason, Provider,
     ProviderError, Role, ToolSpec, Usage,
