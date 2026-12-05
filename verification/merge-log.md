@@ -10,7 +10,7 @@ test run first.
 
 | PR | Package | Branch | Paths | Ownership check | Evidence reviewed | Decision |
 |---:|---|---|---|---|---|---|
-| #22 | B0 base | `agent/buffy/b0-base-retarget` | base import, docs, gates | Buffy | 2,398 tests locally; CI pending | Merge first |
+| #22 | B0 base | `agent/buffy/b0-base-retarget` | base import, docs, gates | Buffy | 2,398 tests; CI run 47511810499 green | Merge first |
 | #11 | O20 registry | `agent/opencode-2/o20-registry` | `crates/hermes-tools/{Cargo.toml,src/lib.rs,src/registry.rs,src/schema.rs}` | OpenCode-2 | 11 tests claimed | Blocked: rebase and integrate into existing crate |
 | #12 | O10 terminal | `agent/opencode-1/o10-terminal` | `hermes-tools/src/{terminal.rs,guard.rs,lib.rs}`, manifest | `lib.rs` is OpenCode-2-owned | 16 tests claimed | Blocked: rebase, split `lib.rs` change |
 | #13 | O11 files | `agent/opencode-1/o11-files` | `read.rs`, `write.rs`, `guard.rs`, `lib.rs`, `terminal.rs` | `lib.rs` is OpenCode-2-owned | 31 tests claimed | Blocked: stacked on #12 |
@@ -59,12 +59,13 @@ PR #21's branch name is valid; its base architecture is not.
 ## Gate status
 
 - fmt: pass locally.
-- tests: 2,398 passed before the two CI portability test changes; both changed
-  tests pass under local time and UTC. Full workspace rerun and CI in progress.
+- tests: 2,398 passed, 0 failed, 6 ignored, 222 suites on the final tree.
+- CI: macOS, Ubuntu, and repo gates pass on run `47511810499` at `fabda6c`.
+  The final docs-only commit re-runs the same three jobs.
 - secret/no-mock/docs gates: pass.
 - clippy `-D warnings`: blocked on 28 unique sites, all lane-owned:
   `hermes-agent` 19, `hermes-cli` 6, `hermes-state` 3. No Buffy-owned source is
   involved and no blanket allow was added.
-- Linux CI: configured; current run pending.
+- Linux CI: GitHub Ubuntu job passes on run `47511810499`.
 - Oracle: still red under Python 3.14.8, same routing case. See
   `verification/m0.md`.
