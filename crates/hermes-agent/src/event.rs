@@ -1,4 +1,9 @@
 //! Stable event contract and non-blocking event channel for agent turns.
+//!
+//! Stable wire names are `turn.start`, `turn.end`, `message.start`,
+//! `message.delta`, `message.complete`, `reasoning.delta`, `tool.start`,
+//! `tool.complete`, `tool.error`, `usage`, `status`, and `error`.
+//! [`AgentEvent::event_type`] returns each event's name.
 
 use crate::turn::TurnId;
 use serde::{Deserialize, Serialize};
