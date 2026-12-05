@@ -22,6 +22,17 @@ do not proceed without it.
 Both skills stay active for the whole session. They end only when the user says
 “stop ponytail”, “stop caveman”, or “normal mode”.
 
+### Gateway MCP
+
+**Use the tool-capable gateway MCP.** In this repo, “gateway MCP” means the
+configured MCP server named `gateway` (`mcp_servers.gateway`), not the later
+`hermes-gateway-v1` server mode. Call its tools for file, search, git,
+terminal, and research work when it exposes the capability.
+
+If the gateway MCP is not attached, or the needed tool is missing, stop and
+report the blocker. Do not substitute a different MCP server, an ad-hoc shell
+script, or mock output.
+
 ## No mock code
 
 **Production code must be real.** A mock, stub, placeholder, or fixture-backed
