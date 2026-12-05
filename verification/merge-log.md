@@ -94,12 +94,19 @@ Merged, in order:
 | #81 | Hermes | H7 freeze ACP method surface (contract only) | `84427d8` |
 | #82 | Hermes | H9 compatibility notes + release checklist | `faf2f29` |
 | #72 | Codex | C0.5 turn boundary event pair (`hermes-agent/src/event.rs`) | `cda074f` |
+| #84 | Hermes | H8 gateway log secret-leakage audit | `62ebdb5` |
+| #85 | Codex | C0.8 usage validation | `9fada62` |
+| #86 | Hermes | H2 CLI observe comparison | `b727483` |
+| #87 | Vibe | V1 bounded-parallel batch runner | `ead052f` |
+| #88 | Hermes | H3 live-evidence rerun checklist | `8999624` |
+| #89 | Codex | C0.9 serde event round-trip | `2c7ffee` |
 
 Blocked, not merged:
 
 | PR | Lane | Reason |
 |---:|---|---|
 | #69, #71, #73, #75 | Codex | All touch `hermes-agent/src/event.rs` and conflict with merged #64/#72. Owner must rebase; Buffy never rebases another lane's branch. |
+| #90, #91 | Codex / OpenCode-2 | CI (macOS) still pending at check time. Merge once green; re-check mergeability after the train moves. |
 | #66 | Rowan | Lane cut/inactive; CLI paths frozen. Left open, not merged. |
 | #74 | Lapis | Lane cut/inactive; provider paths frozen. Left open, not merged. |
 | #70 | Buffy | Integrator's own roster branch; Buffy does not merge its own PR. |
