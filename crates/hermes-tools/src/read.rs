@@ -552,6 +552,23 @@ mod tests {
     }
 
     #[test]
+    fn lossy_read_survives_invalid_utf8() {
+        let (dir, sb) = sandbox();
+        let mut bytes = b"ok line\nbad \xff\xfe line\nlast line\n".to_vec();
+        write_fixture(&dir, "u.bin", &bytes);
+        bytes.pop();
+        let req = ReadRequest::whole(PathBuf::from("u.bin"));
+        // Strict read still reports non-UTF8 as binary.
+        assert!(matches!(read(&sb, &req), Err(ReadError::Binary(_))));
+        // Lossy read recovers all three lines with replacements.
+        let res = read_lossy(&sb, &req).unwrap();
+        assert!(!res.truncated);
+        assert_eq!(res.total_lines, 3);
+        assert!(res.lines[1].text.contains('\u{fffd}'));
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
     fn missing_is_not_found() {
         let (dir, sb) = sandbox();
         assert!(matches!(
