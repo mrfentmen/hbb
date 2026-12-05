@@ -48,7 +48,10 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - Merged Codex #109 (C1.16 turn transitions), #110 (C1.17 provider
   failure), and #111 (C1.18 tool failure): 34 lane PRs merged total.
 - Merged OpenCode-2 #112 (O29 evidence) and OpenCode-1 #106 (O1N guards):
-  36 lane PRs merged total. Codex #113 (C1.19 snapshot) awaits CI.
+  36 lane PRs merged total.
+- Merged Codex #113 (C1.19 redacted turn snapshot): 37 lane PRs merged
+  total. Codex #114 (C1.20 lifecycle) awaits CI; Buffy #108 (B12 drift
+  tests) has Ubuntu green, macOS pending.
 - Left Codex #69, #71, #73, and #75 open: all touch
   `hermes-agent/src/event.rs` and conflict with merged #64/#72, so the owner
   must rebase. Left Rowan #66 and Lapis #74 open but unmerged: those lanes
