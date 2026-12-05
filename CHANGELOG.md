@@ -43,6 +43,8 @@ Versions follow [Semantic Versioning](https://semver.org/).
   lane PRs merged total. Codex #102 and #103 stay green-but-conflicting and
   need owner rebases; OpenCode-1 #106 reports no checks and needs a CI +
   rebase check.
+- Merged Hermes #107 (H4 gateway protocol contract from pinned OpenRPC,
+  fixtures, pytest): 31 lane PRs merged total.
 - Left Codex #69, #71, #73, and #75 open: all touch
   `hermes-agent/src/event.rs` and conflict with merged #64/#72, so the owner
   must rebase. Left Rowan #66 and Lapis #74 open but unmerged: those lanes
