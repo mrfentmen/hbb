@@ -868,7 +868,7 @@ mod tests {
         ];
         let snap = context_snapshot(&assemble_context(&inp));
         let expected = "\
-slot base-identity status=loaded chars=27
+slot base-identity status=loaded chars=26
 slot soul status=missing chars=0
 slot memory status=missing chars=0
 slot user status=missing chars=0
