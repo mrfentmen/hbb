@@ -6,7 +6,7 @@
 //! snapshots that cross lane boundaries as plain data. No base behavior
 //! changes; unknown tools and disabled tools are typed errors.
 
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 use serde_json::Value;
 
@@ -32,9 +32,12 @@ pub fn validate_name(name: &str) -> Result<(), ToolError> {
 
 /// Per-session enabled set. Deny by default: dispatch runs only names in
 /// the set; everything else is `Denied`. Stable order via BTreeSet.
+/// Tool-name aliases map a short name to its canonical tool; enablement
+/// is always decided on the canonical name.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct EnabledSet {
     names: BTreeSet<String>,
+    aliases: BTreeMap<String, String>,
 }
 
 impl EnabledSet {
@@ -54,14 +57,45 @@ impl EnabledSet {
         self.names.remove(name)
     }
 
-    /// True only when the name is enabled.
+    /// True only when the canonical name is enabled.
     pub fn is_enabled(&self, name: &str) -> bool {
-        self.names.contains(name)
+        self.names.contains(self.canonical(name))
     }
 
-    /// Enabled names in stable order.
+    /// Enabled names in stable order (aliases excluded).
     pub fn list(&self) -> Vec<String> {
         self.names.iter().cloned().collect()
+    }
+
+    /// Resolve a tool-name alias to its canonical tool. Unknown names
+    /// resolve to themselves so the registry can reject them typed.
+    pub fn canonical<'a>(&'a self, name: &'a str) -> &'a str {
+        self.aliases.get(name).map(String::as_str).unwrap_or(name)
+    }
+
+    /// Register `alias` for an already-known name or tool. Both sides are
+    /// validated; an alias may not shadow an enabled name, another alias,
+    /// or itself, and may not chain through another alias.
+    pub fn register_alias(&mut self, alias: &str, target: &str) -> Result<(), ToolError> {
+        validate_name(alias)?;
+        validate_name(target)?;
+        if alias == target {
+            return Err(ToolError::InvalidArgs(
+                "alias must differ from target".to_string(),
+            ));
+        }
+        if self.names.contains(alias) || self.aliases.contains_key(alias) {
+            return Err(ToolError::InvalidArgs(format!(
+                "alias already in use: {alias}"
+            )));
+        }
+        if self.aliases.contains_key(target) {
+            return Err(ToolError::InvalidArgs(
+                "alias target must be a canonical name".to_string(),
+            ));
+        }
+        self.aliases.insert(alias.to_string(), target.to_string());
+        Ok(())
     }
 }
 
@@ -77,16 +111,17 @@ pub fn dispatch_enabled(
     user_task: Option<&str>,
 ) -> Result<ToolResult, ToolError> {
     validate_name(name)?;
-    let Some(entry) = registry.get_entry(name) else {
-        return Err(ToolError::NotFound(name.to_string()));
+    let canonical = enabled.canonical(name).to_string();
+    let Some(entry) = registry.get_entry(&canonical) else {
+        return Err(ToolError::NotFound(canonical));
     };
-    if !enabled.is_enabled(name) {
+    if !enabled.is_enabled(&canonical) {
         return Err(ToolError::Denied(format!(
-            "tool is not enabled for this session: {name}"
+            "tool is not enabled for this session: {canonical}"
         )));
     }
     validate_args(&entry.schema, &args)?;
-    let out = registry.dispatch(name, args, task_id, user_task);
+    let out = registry.dispatch(&canonical, args, task_id, user_task);
     Ok(match out {
         Value::String(s) => ToolResult::Text(s),
         other => ToolResult::Text(other.to_string()),
@@ -234,5 +269,74 @@ mod tests {
         let registry = ToolRegistry::new();
         let out = schema_snapshots(&registry, &HashSet::new());
         assert!(out.is_empty());
+    }
+
+    #[test]
+    fn aliases_resolve_to_canonical() {
+        use serde_json::json;
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        use std::sync::Arc;
+
+        use crate::registry::ToolHandler;
+
+        struct Counting {
+            runs: Arc<AtomicUsize>,
+        }
+
+        impl ToolHandler for Counting {
+            fn call(
+                &self,
+                _args: Value,
+                _task_id: Option<&str>,
+                _user_task: Option<&str>,
+            ) -> ToolResult {
+                self.runs.fetch_add(1, Ordering::SeqCst);
+                ToolResult::Text("ran".to_string())
+            }
+        }
+
+        let registry = ToolRegistry::new();
+        let runs = Arc::new(AtomicUsize::new(0));
+        registry
+            .register(
+                "probe",
+                "test",
+                json!({"type": "object", "properties": {}}),
+                Arc::new(Counting {
+                    runs: Arc::clone(&runs),
+                }),
+                None,
+                None,
+                Vec::new(),
+                None,
+                None,
+                None,
+                None,
+                None,
+                false,
+            )
+            .expect("register probe");
+        let mut enabled = EnabledSet::new();
+        enabled.enable("probe").unwrap();
+        enabled.register_alias("p", "probe").unwrap();
+        assert_eq!(enabled.canonical("p"), "probe");
+        assert_eq!(enabled.canonical("probe"), "probe");
+        assert_eq!(enabled.canonical("missing"), "missing");
+        // Alias of the enabled tool runs; enablement is decided canonically.
+        let out = dispatch_enabled(&registry, &enabled, "p", json!({}), None, None)
+            .expect("alias call runs");
+        assert!(matches!(out, ToolResult::Text(ref s) if s == "ran"));
+        assert_eq!(runs.load(Ordering::SeqCst), 1);
+        // Unknown target through an alias is still typed NotFound.
+        enabled.register_alias("q", "ghost").unwrap();
+        assert!(matches!(
+            dispatch_enabled(&registry, &enabled, "q", json!({}), None, None),
+            Err(ToolError::NotFound(_))
+        ));
+        assert_eq!(runs.load(Ordering::SeqCst), 1, "handler must not run");
+        // Alias rules: no self-alias, no shadowing, no chains.
+        assert!(enabled.register_alias("probe", "probe").is_err());
+        assert!(enabled.register_alias("probe", "other").is_err());
+        assert!(enabled.register_alias("p2", "p").is_err());
     }
 }
