@@ -9,43 +9,40 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- Deep `SPEC.md` product contract: requirement IDs, lifecycle flows, protocol
-  obligations, command surface, UI states, testing matrix, milestones, and
-  per-task ownership.
+- Deep `SPEC.md` product contract for a shared backend with a default CLI and
+  an opt-in TUI: requirement IDs, lifecycle flows, protocol obligations,
+  interface switching, command surface, UI states, testing matrix, milestones,
+  and per-task ownership.
+- `FILEMAP.md` with every planned source file, owner, purpose, and package.
+- `research/frontend/harness-survey.md`: Codex, Claude Code, Gemini CLI,
+  OpenCode, Crush, and Hermes frontend survey with sources.
+- `research/frontend/gaps.md`: adopt/match/research/reject triage.
+- `research/frontend/investigation-backlog.md`: I1–I20 open frontend questions.
 - Integrator work order `agents/buffy.md` for spec control, PR gating, live
-  conformance, security, performance, release, and acceptance sign-off.
+  conformance, security, performance, release, harness research, frontend
+  parity, and acceptance sign-off.
 - `verification/` workspace for reproducible merge, security, performance, and
   acceptance evidence.
-- `SPEC.md` product contract for the native Rust terminal client.
-- `RULES.md` engineering rules, including the no-constant-Rust-rebuild and
-  build-storage hygiene policy.
-- `CHANGELOG.md` update log.
-- Verified client requirements in
-  `research/cli-rewrite-requirements.md`: attach handshake, profile/config
-  precedence, P0 RPC methods, events, server requests, replay, approvals, and
-  exit codes.
-- Corrected sticky profile selection to `<root>/active_profile`; documented
-  `profile.yaml` as per-profile metadata, not the selector.
-- Corrected the transcript method to `session.history` (`session.transcript`
-  does not exist).
-- Parallel work orders for Lyra (backend/protocol/config) and Rowan
-  (CLI/TUI/ops/release), with no overlapping file ownership.
+- Parallel work orders for Lyra (backend/protocol/config), Rowan
+  (CLI/TUI/ops/release), and Buffy (integrator), with no overlapping file
+  ownership.
 - Crate skeletons for `hb-core`, `hb-protocol`, `hb-rpc`, `hb-tui`, and
   `hb-compat` so each agent has an exclusive workspace path.
 - Root `AGENTS.md` entry point for repository agents.
 
 ### Changed
 
-- `agents/README.md` now assigns shared docs and `verification/**` to Buffy and
-  adds the integrator merge gate.
-- `TODO.md` tags every open task with its single owner and package.
-- The repository is public.
-- `RULES.md` bans mock code in production paths and defines a package as done
-  only after its branch is pushed and a pull request is open.
-- `RULES.md` now requires every agent to create its own `agent/<agent>/<slug>`
-  branch and commit only there; `main` moves only through pull requests.
+- Product scope: CLI is the default; TUI is an opt-in second frontend selected
+  by `--tui`, `HB_INTERFACE`, or `display.interface`, with `--cli` as the
+  override. Both share one session and protocol client.
+- `TODO.md` expanded to 70 tasks, including TUI shell, rendering, overlays,
+  productivity, switching, and frontend research.
+- `RULES.md` now covers both interfaces: CLI no alternate screen; TUI opt-in,
+  TTY-only, and always restores the terminal.
+- `agents/README.md` assigns `research/frontend/**`, `FILEMAP.md`, and shared
+  docs to Buffy, and adds the frontend integration order.
 - `PLAN.md` profile and session notes now match the verified contract.
-- `TODO.md` marks research and scaffold tasks 3, 9, and 13 complete.
+- The repository is public.
 
 ## [0.1.0] - 2026-12-05
 
@@ -62,5 +59,6 @@ Versions follow [Semantic Versioning](https://semver.org/).
 ### Known limitations
 
 - `hb chat` and the gateway client are not implemented.
+- Neither CLI nor TUI chat exists.
 - No model call, live chat, approval flow, or reconnect test has run.
 - Remote gateway auth/TLS and performance baselines are unverified.

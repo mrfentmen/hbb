@@ -6,8 +6,9 @@ repository.
 
 ## 1. Scope
 
-- Rewrite the terminal front-end only. The Hermes Python runtime, gateway,
-  tools, providers, storage, and messaging adapters are out of scope.
+- Rewrite the terminal front-end as a shared backend with two frontends: a
+  line-oriented CLI (default) and an opt-in TUI. The Hermes Python runtime,
+  gateway, tools, providers, storage, and messaging adapters are out of scope.
 - Treat the installed `hermes` tree as a read-only black-box reference. Never
   edit, patch, copy, or vendor its files.
 - Do not add features, options, dependencies, or abstractions nobody asked for.
@@ -84,14 +85,24 @@ cargo test
 - Replay from `session.events.since`, deduplicate by `(session_id, seq)`, and
   refetch history on `truncated` or epoch change.
 
-## 6. TUI rules
+## 6. Interface rules
 
-- Raw mode and alternate screen only when stdin and stdout are TTYs.
-- Restore the terminal on normal exit, error, panic, and signal.
-- Approval defaults to deny. No auto-allow path.
-- No secrets in the transcript, logs, or panic output.
+**CLI is the default. TUI is opt-in. Both share the same backend and session.**
+
+- CLI: line-oriented, no alternate screen, no raw mode, no mouse capture.
+  Assistant text streams to stdout; prompt, status, tool progress, and
+  diagnostics go to stderr.
+- TUI: alternate screen and raw mode only when stdin/stdout are TTYs. Restore
+  the terminal on normal exit, error, panic, and signal. Disable mouse capture
+  on exit.
+- Interface selection is flag → `HB_INTERFACE` → `display.interface` → CLI.
+  `-z`/stream-json never launch the TUI. Non-TTY TUI falls back with a
+  diagnostic and prints the session id on fatal error.
+- Approvals and clarify default to deny; EOF, empty input, timeout, and
+  interrupt deny in both interfaces.
+- No ANSI when stdout is not a TTY. Honor `NO_COLOR` and `TERM=dumb`.
 - Render tool results compactly; no raw JSON wall by default.
-- Keep keyboard behavior consistent with the documented keymap.
+- Keep key behavior consistent with the documented CLI or TUI key table.
 
 ## 7. Documentation rules
 
