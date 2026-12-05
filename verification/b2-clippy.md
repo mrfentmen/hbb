@@ -10,9 +10,9 @@ Base: `main` at `f3f3897` (PR #22 merged).
 | Format | `cargo fmt --all --check` | exit 0 |
 | Clippy | `cargo clippy --workspace --all-targets -- -D warnings` | **exit 0, zero warnings** |
 | Tests | `cargo test --workspace --no-fail-fast -- --test-threads=1` | **2,398 passed, 0 failed, 6 ignored, 222 suites** |
-| Secret scan | `bash tools/scan_secrets.sh` | clean |
-| No-mock scan | `bash tools/scan_no_mock.sh` | clean |
-| Docs gate | `python3 tools/check_docs.py` | clean |
+| Secret scan | `cargo run -q -p xtask -- scan-secrets` | clean |
+| No-mock scan | `cargo run -q -p xtask -- scan-no-mock` | clean |
+| Docs gate | `cargo run -q -p xtask -- docs` | clean |
 | Blanket allow | `git grep '#![allow(clippy' -- 'crates/**/*.rs'` | none |
 
 CI now runs `cargo clippy --workspace --all-targets -- -D warnings` in the

@@ -7,6 +7,26 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — 2026-12-05 remaining Python/shell tooling ported to Rust
+
+- Ported inventory, ledger, oracle runner, fixture redaction, leak scan, and
+  the three fixture captures to `crates/xtask`; the MCP stdio/HTTP fixtures are
+  now the Rust `mcp_fixture` test binary.
+- Removed every tracked `.py`/`.sh` file. The oracle capture still executes the
+  pinned upstream Python tree by design (that tree is the reference under
+  test); the harness invoking it is Rust.
+
+### Changed — 2026-12-05 Rust gates and 650-task lanes
+
+- Replaced the Python/shell repo gates with `crates/xtask`: `docs`,
+  `scan-secrets`, and `scan-no-mock`. CI now runs the Rust gates.
+- Removed one-off Python generators and the legacy hook/GitHub-metadata
+  scripts; their generated artifacts remain committed.
+- Expanded Codex, OpenCode-1, OpenCode-2, Hermes, and Vibe to 100 independent
+  tasks each. Total work orders: 650. Expanded lanes use contracts already on
+  `main` and do not block each other.
+- `tools/README.md` records the Rust tooling surface and the oracle boundary.
+
 ### Changed — 2026-12-05 Sub-agent delegation
 
 - Start prompts and rules now limit sub-agents to the OpenCode-1, OpenCode-2,

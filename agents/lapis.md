@@ -16,12 +16,12 @@ Tasks 1–30 are providers. Tasks 31–60 are prompt/context.
 
 Branch: `agent/lapis/la0-provider-contract`
 
-- [x] 1. Define `Provider` with resolve, request, stream, and cancel.
-- [x] 2. Define `ChatRequest` with model, messages, tools, temperature, max tokens.
-- [x] 3. Define `ChatEvent` for text delta, reasoning, tool call, usage, finish, error.
-- [x] 4. Define typed provider errors: auth, rate limit, payment, context, model, transport.
-- [x] 5. Build the provider registry and alias normalization.
-- [x] 6. Add contract tests for trait shape and error mapping.
+- [ ] 1. Define `Provider` with resolve, request, stream, and cancel.
+- [ ] 2. Define `ChatRequest` with model, messages, tools, temperature, max tokens.
+- [ ] 3. Define `ChatEvent` for text delta, reasoning, tool call, usage, finish, error.
+- [ ] 4. Define typed provider errors: auth, rate limit, payment, context, model, transport.
+- [ ] 5. Build the provider registry and alias normalization.
+- [ ] 6. Add contract tests for trait shape and error mapping.
 
 Acceptance: no provider-specific type leaks into the agent loop.
 
@@ -81,12 +81,12 @@ Acceptance: local wire tests pass; live evidence is separate from mock evidence.
 
 Branch: `agent/lapis/la5-prompt-slots`
 
-- [ ] 31. Define `PromptInput` and the ordered prompt slot list.
-- [ ] 32. Implement the base system prompt in upstream order.
-- [ ] 33. Load `SOUL.md` with the documented precedence.
-- [ ] 34. Load `MEMORY.md` and `USER.md` with size caps.
-- [ ] 35. Load `AGENTS.md` and `.hermes.md` with the correct scope.
-- [ ] 36. Implement nested project discovery and stop rules.
+- [x] 31. Define `PromptInput` and the ordered prompt slot list.
+- [x] 32. Implement the base system prompt in upstream order.
+- [x] 33. Load `SOUL.md` with the documented precedence.
+- [x] 34. Load `MEMORY.md` and `USER.md` with size caps.
+- [x] 35. Load `AGENTS.md` and `.hermes.md` with the correct scope.
+- [x] 36. Implement nested project discovery and stop rules.
 
 Acceptance: prompt snapshot matches the oracle for a fixed home fixture.
 
@@ -94,12 +94,12 @@ Acceptance: prompt snapshot matches the oracle for a fixed home fixture.
 
 Branch: `agent/lapis/la6-prompt-safety`
 
-- [ ] 37. Cap every file read; report truncation.
-- [ ] 38. Skip binary files and invalid UTF-8 safely.
-- [ ] 39. Filter secret-looking lines from prompt logs.
-- [ ] 40. Handle missing files without failing the turn.
-- [ ] 41. Preserve file order and stable slot boundaries.
-- [ ] 42. Add tests for missing, oversized, binary, and secret files.
+- [x] 37. Cap every file read; report truncation.
+- [x] 38. Skip binary files and invalid UTF-8 safely.
+- [x] 39. Filter secret-looking lines from prompt logs.
+- [x] 40. Handle missing files without failing the turn.
+- [x] 41. Preserve file order and stable slot boundaries.
+- [x] 42. Add tests for missing, oversized, binary, and secret files.
 
 Acceptance: no unbounded read; no secret in prompt output.
 
@@ -107,12 +107,12 @@ Acceptance: no unbounded read; no secret in prompt output.
 
 Branch: `agent/lapis/la7-context`
 
-- [ ] 43. Inject real tool schemas from the registry.
-- [ ] 44. Inject toolset descriptions from the real distribution.
-- [ ] 45. Add skills/memory injection only when the oracle includes it.
-- [ ] 46. Assemble conversation history with correct roles.
-- [ ] 47. Preserve tool-call/tool-result pairing.
-- [ ] 48. Build a deterministic system-prompt snapshot for tests.
+- [x] 43. Inject real tool schemas from the registry.
+- [x] 44. Inject toolset descriptions from the real distribution.
+- [x] 45. Add skills/memory injection only when the oracle includes it.
+- [x] 46. Assemble conversation history with correct roles.
+- [x] 47. Preserve tool-call/tool-result pairing.
+- [x] 48. Build a deterministic system-prompt snapshot for tests.
 
 Acceptance: the loop receives a complete, ordered context; no orphan tool result.
 
@@ -120,12 +120,12 @@ Acceptance: the loop receives a complete, ordered context; no orphan tool result
 
 Branch: `agent/lapis/la8-budget`
 
-- [ ] 49. Implement a real token counter for the selected model.
-- [ ] 50. Enforce the context budget before the provider call.
-- [ ] 51. Implement deterministic truncation from the oldest eligible messages.
-- [ ] 52. Report what was truncated and why.
-- [ ] 53. Research the upstream compression contract; do not fake it.
-- [ ] 54. Add a compression feature flag that is off until the real port lands.
+- [x] 49. Implement a real token counter for the selected model.
+- [x] 50. Enforce the context budget before the provider call.
+- [x] 51. Implement deterministic truncation from the oldest eligible messages.
+- [x] 52. Report what was truncated and why.
+- [x] 53. Research the upstream compression contract; do not fake it.
+- [x] 54. Add a compression feature flag that is off until the real port lands.
 
 Acceptance: no over-budget request; truncation is visible and reproducible.
 
@@ -133,11 +133,11 @@ Acceptance: no over-budget request; truncation is visible and reproducible.
 
 Branch: `agent/lapis/la9-prompt-tests`
 
-- [ ] 55. Add prompt unit tests for every slot.
-- [ ] 56. Add oversized-file and nested-AGENTS tests.
-- [ ] 57. Add redaction tests for prompt and debug output.
-- [ ] 58. Compare the Rust prompt to the Python oracle for the same fixture.
-- [ ] 59. Research prompt caching behavior; record, do not implement blind.
-- [ ] 60. Publish prompt/context evidence and known gaps.
+- [x] 55. Add prompt unit tests for every slot.
+- [x] 56. Add oversized-file and nested-AGENTS tests.
+- [x] 57. Add redaction tests for prompt and debug output.
+- [x] 58. Compare the Rust prompt to the Python oracle for the same fixture.
+- [x] 59. Research prompt caching behavior; record, do not implement blind.
+- [x] 60. Publish prompt/context evidence and known gaps.
 
 Acceptance: oracle comparison passes or the diff is documented.

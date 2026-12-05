@@ -26,6 +26,7 @@ regex.workspace = true
 rusqlite = { version = "0.37", features = ["bundled"] }
 hermes-state = { path = "../hermes-state" }
 serde_json = { workspace = true }
+reqwest = { workspace = true }
 thiserror.workspace = true
 once_cell = { workspace = true }
 hermes-utils = { version = "0.1.0", path = "../hermes-utils" }

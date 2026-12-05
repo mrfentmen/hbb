@@ -31,9 +31,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
       - name: Secret scan
-        run: bash tools/scan_secrets.sh
+        run: cargo run -q -p xtask -- scan-secrets
       - name: No-mock scan
-        run: bash tools/scan_no_mock.sh
+        run: cargo run -q -p xtask -- scan-no-mock
       - name: Docs gate
-        run: python3 tools/check_docs.py
+        run: cargo run -q -p xtask -- docs

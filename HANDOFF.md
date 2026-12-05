@@ -1,7 +1,11 @@
 # Handoff — M0 closed, clippy green
 
-Date: 2026-12-05. `main` at `fdded0d`; M0 closeout merged in PR #25.
+Date: 2026-12-05. `main` at `48dddac`; M0 closed; 650 task work orders.
 One Buffy task remains: B1-12 contract compile tests.
+
+Repo gates are Rust (`cargo run -p xtask -- docs|scan-secrets|scan-no-mock`).
+No Python or shell file is tracked; the oracle runs the pinned upstream Python
+tree through `xtask`; see `tools/README.md`.
 
 ## State
 
@@ -61,15 +65,15 @@ One Buffy task remains: B1-12 contract compile tests.
 ```bash
 git -C ~/.hermes/hermes-agent archive a6d60eda2aa6d0bf59189a79647ca8e35600a141 \
   | tar -x -C .upstream-pin/a6d60ed
-python3 tools/inventory.py .upstream-pin/a6d60ed --out tools/inventory.json
-python3 tools/conversion_ledger.py
+cargo run -q -p xtask -- inventory .upstream-pin/a6d60ed --out tools/inventory.json
+cargo run -q -p xtask -- ledger
 cargo build --workspace
 cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace --no-fail-fast -- --test-threads=1
-bash tools/scan_secrets.sh
-bash tools/scan_no_mock.sh
-python3 tools/check_docs.py
+cargo run -q -p xtask -- scan-secrets
+cargo run -q -p xtask -- scan-no-mock
+cargo run -q -p xtask -- docs
 ```
 
 The inventory output must stay under `tools/`: the generator resolves
