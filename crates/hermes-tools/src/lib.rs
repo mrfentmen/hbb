@@ -108,6 +108,46 @@ impl ApprovalLevel {
     }
 }
 
+/// Byte cap for rendered tool output. The loop and CLIs share it so model
+/// context stays bounded. stdout/stderr split and ANSI policy live in the
+/// CLI crate; this only bounds and sanitizes the model-facing text.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RenderCaps {
+    /// Maximum bytes of rendered text. Truncation marks the cut.
+    pub max_bytes: usize,
+}
+
+impl Default for RenderCaps {
+    fn default() -> Self {
+        Self { max_bytes: 4096 }
+    }
+}
+
+/// Render a tool result for the model: strip control characters except
+/// newline and tab, then cap to max_bytes. Never returns raw JSON.
+pub fn render_output(result: &ToolResult, caps: &RenderCaps) -> String {
+    let mut clean = String::with_capacity(result.output.len().min(caps.max_bytes));
+    for ch in result.output.chars() {
+        if ch.is_control() && ch != '\n' && ch != '\t' {
+            clean.push('\u{FFFD}');
+        } else {
+            clean.push(ch);
+        }
+        if clean.len() >= caps.max_bytes {
+            break;
+        }
+    }
+    let mut end = caps.max_bytes.min(clean.len());
+    while !clean.is_char_boundary(end) {
+        end -= 1;
+    }
+    let mut out: String = clean[..end].to_string();
+    if result.output.len() > out.len() || result.truncated {
+        out.push_str("\n[truncated]");
+    }
+    out
+}
+
 /// Tool implemented by OpenCode-1 (local) or MCP (O22). Sync to keep the
 /// contract dependency-free; the loop wraps blocking runs as needed.
 pub trait Tool: Send + Sync {
