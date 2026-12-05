@@ -690,4 +690,93 @@ mod tests {
         ));
         fs::remove_dir_all(&dir).ok();
     }
+
+    #[test]
+    fn write_then_read_sees_bytes() {
+        // Task 261: a write through the tool is visible to a read in the
+        // same session; no stale cache sits between them.
+        let (dir, sb) = sandbox();
+        crate::write::write(&sb, std::path::Path::new("w.txt"), b"one\ntwo\n").unwrap();
+        let res = read(&sb, &ReadRequest::whole(PathBuf::from("w.txt"))).unwrap();
+        assert_eq!(res.total_lines, 2);
+        assert_eq!(res.lines[1].text, "two");
+        assert!(!res.truncated);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn symlink_swap_between_resolve_and_read_fails() {
+        // Task 266: a link swapped to the outside world after listing is
+        // denied on the fresh read, never followed out.
+        let (dir, sb) = sandbox();
+        write_fixture(&dir, "inside.txt", b"v1");
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(dir.join("inside.txt"), dir.join("link.txt")).unwrap();
+        #[cfg(unix)]
+        {
+            assert!(read(&sb, &ReadRequest::whole(PathBuf::from("link.txt"))).is_ok());
+            std::fs::remove_file(dir.join("link.txt")).unwrap();
+            std::os::unix::fs::symlink("/etc/hosts", dir.join("link.txt")).unwrap();
+            assert!(matches!(
+                read(&sb, &ReadRequest::whole(PathBuf::from("link.txt"))),
+                Err(ReadError::Guard(_))
+            ));
+        }
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn error_table() {
+        // Task 267: every failure class, one row each.
+        let (dir, sb) = sandbox();
+        write_fixture(&dir, "ok.txt", b"alpha\n");
+        write_fixture(&dir, "bin.dat", [0u8, 1].as_slice());
+        fs::create_dir_all(dir.join("sub")).unwrap();
+        let rows: Vec<(PathBuf, &str)> = vec![
+            (PathBuf::from("../../etc/passwd"), "Guard"),
+            (PathBuf::from("ghost.txt"), "NotFound"),
+            (PathBuf::from("sub"), "IsDirectory"),
+            (PathBuf::from("bin.dat"), "Binary"),
+        ];
+        for (path, want) in rows {
+            let got = match read(&sb, &ReadRequest::whole(path)) {
+                Err(ReadError::Guard(_)) => "Guard",
+                Err(ReadError::NotFound(_)) => "NotFound",
+                Err(ReadError::IsDirectory(_)) => "IsDirectory",
+                Err(ReadError::Binary(_)) => "Binary",
+                Err(ReadError::Range { .. }) => "Range",
+                Err(ReadError::Io(_)) => "Io",
+                Ok(_) => "Ok",
+            };
+            assert_eq!(got, want);
+        }
+        // Range errors need a successful open first: start past EOF.
+        assert!(matches!(
+            read(
+                &sb,
+                &ReadRequest {
+                    path: PathBuf::from("ok.txt"),
+                    start_line: 9,
+                    limit: None,
+                    end_line: None,
+                    max_bytes: DEFAULT_MAX_BYTES,
+                }
+            ),
+            Err(ReadError::Range { .. })
+        ));
+        // Io errors need a permission failure: unreadable file, skipped for root.
+        if unsafe { libc::geteuid() } != 0 {
+            use std::os::unix::fs::PermissionsExt;
+            let locked = dir.join("locked.txt");
+            fs::write(&locked, b"x").unwrap();
+            fs::set_permissions(&locked, fs::Permissions::from_mode(0o000)).unwrap();
+            let denied = matches!(
+                read(&sb, &ReadRequest::whole(PathBuf::from("locked.txt"))),
+                Err(ReadError::Io(_))
+            );
+            fs::set_permissions(&locked, fs::Permissions::from_mode(0o644)).unwrap();
+            assert!(denied, "unreadable file must surface Io");
+        }
+        fs::remove_dir_all(&dir).ok();
+    }
 }
