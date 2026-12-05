@@ -86,6 +86,9 @@ Versions follow [Semantic Versioning](https://semver.org/).
   localhost flake; owner re-run will confirm.
 - Merged OpenCode-1 #127 (O1Q write conflict edge): 48 lane PRs merged
   total.
+- Merged Codex #128 (C4 turn budgets): 49 lane PRs merged total.
+  OpenCode-2 #129 fails the fmt gate (long assert lines); owner runs
+  `rustfmt` and pushes.
 - Left Codex #69, #71, #73, and #75 open: all touch
   `hermes-agent/src/event.rs` and conflict with merged #64/#72, so the owner
   must rebase. Left Rowan #66 and Lapis #74 open but unmerged: those lanes

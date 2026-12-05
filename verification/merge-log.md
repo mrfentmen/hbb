@@ -132,6 +132,7 @@ Merged, in order:
 | #124 | OpenCode-1 | O1R edit conflict edges | `e16a1dd` |
 | #125 | OpenCode-1 | O1Q read consistency edges | `17af104` |
 | #127 | OpenCode-1 | O1Q write conflict edge | `7feca35` |
+| #128 | Codex | C4 turn budgets and stop reasons | `b80067a` |
 
 Blocked, not merged:
 
