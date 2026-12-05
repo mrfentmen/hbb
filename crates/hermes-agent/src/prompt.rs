@@ -627,6 +627,143 @@ mod tests {
     }
 
     #[test]
+    fn oversized_project_file_is_capped_and_reported() {
+        let td = tempfile::TempDir::new().unwrap();
+        let proj = td.path().join("proj");
+        write(&proj.join("AGENTS.md"), &"r".repeat(2_500));
+        fs::create_dir_all(proj.join(".git")).unwrap();
+        let mut inp = input(td.path(), &proj);
+        inp.file_char_limit = 100;
+        let out = build_system_prompt(&inp);
+        let slot = out
+            .slots
+            .iter()
+            .find(|s| s.kind == PromptSlotKind::ProjectRules)
+            .unwrap();
+        assert!(slot.truncated);
+        assert_eq!(slot.original_chars, 2_500);
+        assert_eq!(slot.included_chars, 100);
+        assert!(!out.text.contains(&"r".repeat(101)));
+    }
+
+    #[test]
+    fn missing_optional_files_do_not_fail_the_build() {
+        let td = tempfile::TempDir::new().unwrap();
+        let home = td.path().join("home");
+        let proj = td.path().join("proj");
+        // Only one optional file exists anywhere: the project AGENTS.md.
+        // SOUL, MEMORY, USER, and .hermes.md are all absent.
+        write(&proj.join("AGENTS.md"), "Only rules.");
+        fs::create_dir_all(proj.join(".git")).unwrap();
+        let out = build_system_prompt(&input(&home, &proj));
+        assert_eq!(out.text, "You are the test identity.\n\nOnly rules.");
+        let statuses: Vec<SlotStatus> = out.slots.iter().map(|s| s.status).collect();
+        assert_eq!(
+            statuses,
+            [
+                SlotStatus::Loaded,
+                SlotStatus::Missing,
+                SlotStatus::Missing,
+                SlotStatus::Missing,
+                SlotStatus::Loaded,
+            ]
+        );
+    }
+
+    #[test]
+    fn slot_boundaries_are_stable_when_files_go_missing() {
+        let td = tempfile::TempDir::new().unwrap();
+        let home = td.path().join("home");
+        let proj = td.path().join("proj");
+        write(&home.join("SOUL.md"), "Soul text.");
+        write(&home.join("memories").join("MEMORY.md"), "Memory text.");
+        write(&home.join("memories").join("USER.md"), "User text.");
+        write(&proj.join("AGENTS.md"), "Root rules.");
+        fs::create_dir_all(proj.join(".git")).unwrap();
+        let full = build_system_prompt(&input(&home, &proj));
+
+        // Remove two middle files: record order and the one-blank-line
+        // join for the surviving slots must not move.
+        fs::remove_file(home.join("SOUL.md")).unwrap();
+        fs::remove_file(home.join("memories").join("USER.md")).unwrap();
+        let partial = build_system_prompt(&input(&home, &proj));
+
+        let kinds = |p: &SystemPrompt| {
+            p.slots.iter().map(|s| s.kind).collect::<Vec<PromptSlotKind>>()
+        };
+        assert_eq!(kinds(&full), kinds(&partial));
+        assert_eq!(
+            partial.text,
+            "You are the test identity.\n\nMemory text.\n\nRoot rules."
+        );
+        assert!(!partial.text.contains("\n\n\n"));
+    }
+
+    #[test]
+    fn malicious_project_fixture_cannot_inject_or_break_structure() {
+        let td = tempfile::TempDir::new().unwrap();
+        let home = td.path().join("home");
+        let proj = td.path().join("proj");
+        let nested = proj.join("sub");
+        // Oversized AGENTS.md carrying a planted fake secret past the cap
+        // and one before it.
+        let mut agents = String::from("Root rules.\nAWS_SECRET_ACCESS_KEY=fakefakefakefake0000\n");
+        agents.push_str(&"x".repeat(3_000));
+        agents.push_str("\nOPENAI_API_KEY=sk-neverseenneversee0000\n");
+        write(&proj.join("AGENTS.md"), &agents);
+        // Nested project file is invalid UTF-8.
+        let nested_file = nested.join(".hermes.md");
+        fs::create_dir_all(&nested).unwrap();
+        fs::write(&nested_file, [0xff, 0xfe, 0xfd]).unwrap();
+        fs::create_dir_all(proj.join(".git")).unwrap();
+        // USER.md is missing entirely (optional file absent).
+        write(&home.join("SOUL.md"), "Soul text.");
+        write(&home.join("memories").join("MEMORY.md"), "Memory text.");
+
+        let mut inp = input(&home, &nested);
+        inp.file_char_limit = 200;
+        let out = build_system_prompt(&inp);
+
+        // No secret reaches the prompt, in either position.
+        assert!(!out.text.contains("fakefakefakefake0000"));
+        assert!(!out.text.contains("sk-neverseenneversee0000"));
+        // Caps hold on the project slot.
+        let root = out
+            .slots
+            .iter()
+            .find(|s| s.source.as_deref() == Some(proj.join("AGENTS.md").as_path()))
+            .unwrap();
+        assert!(root.truncated);
+        assert!(root.included_chars <= 200);
+        assert_eq!(root.filtered_lines, 2);
+        // The malformed nested file is recorded, not fatal.
+        let nested_slot = out
+            .slots
+            .iter()
+            .find(|s| s.source.as_deref() == Some(nested_file.as_path()))
+            .unwrap();
+        assert_eq!(nested_slot.status, SlotStatus::InvalidUtf8);
+        // Structure intact: slot records follow the frozen order and the
+        // surviving texts are joined by exactly one blank line.
+        let kinds: Vec<PromptSlotKind> = out.slots.iter().map(|s| s.kind).collect();
+        assert_eq!(
+            kinds,
+            [
+                PromptSlotKind::BaseIdentity,
+                PromptSlotKind::Soul,
+                PromptSlotKind::Memory,
+                PromptSlotKind::User,
+                PromptSlotKind::ProjectRules,
+                PromptSlotKind::ProjectRules,
+            ]
+        );
+        assert!(out.text.starts_with(
+            "You are the test identity.\n\nSoul text.\n\nMemory text.\n\nRoot rules."
+        ));
+        assert!(!out.text.contains("\n\n\n"));
+    }
+
+    #[test]
     fn soul_loads_from_home_only_not_cwd() {
         let td = tempfile::TempDir::new().unwrap();
         let home = td.path().join("home");
