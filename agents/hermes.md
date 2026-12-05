@@ -140,7 +140,7 @@ No production code in the M1 lanes.
 - [x] 92. Publish a pass/blocked/fail matrix per surface.
 - [x] 93. Record known gaps without promoting partial work.
 - [x] 94. Add compatibility notes for clients and adapters.
-- [ ] 95. Add a changelog entry for each shipped surface.
+- [x] 95. Add a changelog entry for each shipped surface.
 - [x] 96. Add a release checklist for gateway, cron, and ACP.
 - [ ] 97. Verify clean-clone reproduction of the oracle.
 - [ ] 98. Verify fixture scans on a clean checkout.
