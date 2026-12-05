@@ -142,8 +142,22 @@ cargo test
   ```
 
   If free space is under 10 GB, stop and run `cargo clean` before building.
-- Run `cargo clean` after a build session, or when `target/` exceeds 2 GB and
-  no immediate next step needs the artifacts.
+- **Delete disposable caches at the end of every session.** Leave no
+  `target/` behind unless the user explicitly asks to keep it. Run
+  `cargo clean` in the active tree, then remove `target/` from every stale or
+  retired worktree.
+- Remove Python/pytest leftovers from the oracle tree:
+
+  ```bash
+  find . -type d \( -name __pycache__ -o -name .pytest_cache \) -prune -exec rm -rf -- {} +
+  ```
+
+- Never delete source, `.git/`, `.upstream-pin/`, docs, fixtures, or evidence
+  while cleaning. Caches only.
+- Before handoff, confirm `target/` is absent (or empty) and report the free
+  space from `df -h /`.
+- If a build is currently running, or the user asked to keep artifacts, defer
+  the clean and say so explicitly.
 - Do not vendor Rust crates, prebuilt binaries, or generated build output.
 - Do not commit large research dumps or captured logs without a reason.
 
