@@ -63,8 +63,12 @@ Versions follow [Semantic Versioning](https://semver.org/).
   total.
 - Merged Codex #114 (C1.20 lifecycle), Hermes #116 (H9 #95 changelog
   drafts), and Codex #117 (C2.21 chat request builder): 40 lane PRs merged
-  total. Vibe #115 (V3 platform) has a macOS failure for the owner to fix;
-  Buffy #108 (B12 drift tests) is fully green and awaits maintainer merge.
+  total.
+- Merged Vibe #115 (V3 platform contract, macOS fixed by owner),
+  OpenCode-1 #118 (O1N guard follow-up), OpenCode-2 #120 (O22 snapshots),
+  and Codex #121 (C2.22-26 stream events): 44 lane PRs merged total.
+  Buffy #70 (roster expansion) and #108 (B12 drift tests) are fully green
+  and await maintainer merge.
 - Left Codex #69, #71, #73, and #75 open: all touch
   `hermes-agent/src/event.rs` and conflict with merged #64/#72, so the owner
   must rebase. Left Rowan #66 and Lapis #74 open but unmerged: those lanes

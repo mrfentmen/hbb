@@ -124,6 +124,10 @@ Merged, in order:
 | #114 | Codex | C1.20 turn lifecycle outcomes | `bcd09fe` |
 | #116 | Hermes | H9 #95 changelog drafts per shipped surface | `fc0b0a7` |
 | #117 | Codex | C2.21 provider chat request builder | `318a21d` |
+| #115 | Vibe | V3 platform adapter contract (tasks 31-40) | `2eb0bac` |
+| #118 | OpenCode-1 | O1N guard hardening follow-up | `5574635` |
+| #120 | OpenCode-2 | O22 M1 schema snapshots + dead module wiring | `9694093` |
+| #121 | Codex | C2.22-26 provider request and stream events | `476bb35` |
 
 Blocked, not merged:
 
