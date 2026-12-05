@@ -2,7 +2,9 @@
 
 use hermes_providers::{ChatMessage, Role};
 use serde::{Deserialize, Serialize};
+use std::collections::HashSet;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Mutex;
 
 static NEXT_TURN_ID: AtomicU64 = AtomicU64::new(1);
 
@@ -31,6 +33,57 @@ impl TurnId {
 impl Default for TurnId {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+/// Track active turns for callers that share a runtime across sessions.
+#[derive(Debug, Default)]
+pub struct ActiveTurnSessions {
+    active: Mutex<HashSet<String>>,
+}
+
+impl ActiveTurnSessions {
+    /// Start one turn for a session, rejecting a second until its guard drops.
+    pub fn try_start(
+        &self,
+        session_id: impl Into<String>,
+    ) -> Result<ActiveSessionTurn<'_>, ActiveTurnError> {
+        let session_id = session_id.into();
+        let mut active = self
+            .active
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if !active.insert(session_id.clone()) {
+            return Err(ActiveTurnError::AlreadyActive);
+        }
+        Ok(ActiveSessionTurn {
+            sessions: self,
+            session_id,
+        })
+    }
+}
+
+/// Error returned when a session already has an active turn.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+pub enum ActiveTurnError {
+    #[error("a turn is already active for this session")]
+    AlreadyActive,
+}
+
+/// Releases its session when the active turn ends or is cancelled.
+#[derive(Debug)]
+pub struct ActiveSessionTurn<'a> {
+    sessions: &'a ActiveTurnSessions,
+    session_id: String,
+}
+
+impl Drop for ActiveSessionTurn<'_> {
+    fn drop(&mut self) {
+        self.sessions
+            .active
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .remove(&self.session_id);
     }
 }
 
