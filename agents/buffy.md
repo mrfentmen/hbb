@@ -88,27 +88,27 @@ Branch: `agent/buffy/b4-m0-m1`
 
 ## B6 — Ledger and module audit (36–40)
 
-- [ ] 36. Document the `utils` alias-to-package mapping.
-- [ ] 37. Keep `utils.files` and `utils.git` evidence linked from the ledger.
-- [ ] 38. Queue `utils.path_safety`, `env`, `text`, `spill_safety`, and `url_safety`.
-- [ ] 39. Keep README ledger counts in sync with regenerated output.
-- [ ] 40. Add changelog entries for each promoted module.
+- [x] 36. Document the `utils` alias-to-package mapping.
+- [x] 37. Keep `utils.files` and `utils.git` evidence linked from the ledger.
+- [x] 38. Queue `utils.path_safety`, `env`, `text`, `spill_safety`, and `url_safety`.
+- [x] 39. Keep README ledger counts in sync with regenerated output.
+- [x] 40. Add changelog entries for each promoted module.
 
 ## B7 — Merge queue (41–45)
 
-- [ ] 41. Write the one-PR-at-a-time merge queue policy.
-- [ ] 42. Audit open PRs against the current `main`.
-- [ ] 43. Close superseded PRs with a link to the replacement.
-- [ ] 44. Define branch cleanup after a merge.
-- [ ] 45. Define worktree cleanup: remove caches, never unmerged work.
+- [x] 41. Write the one-PR-at-a-time merge queue policy.
+- [x] 42. Audit open PRs against the current `main`.
+- [x] 43. Close superseded PRs with a link to the replacement; none were superseded.
+- [x] 44. Define branch cleanup after a merge.
+- [x] 45. Define worktree cleanup: remove caches, never unmerged work.
 
 ## B8 — Release and verification (46–50)
 
 - [x] 46. Update `TODO.md` task counts to 870.
 - [x] 47. Update `TASK-INDEX.md` and lane headers to the new totals.
-- [ ] 48. Publish cache-cleanup evidence with exact sizes.
-- [ ] 49. Record the no-execution limitation in verification docs.
-- [ ] 50. Publish M1 status with pin, date, and ledger percentage.
+- [x] 48. Publish cache-cleanup evidence with exact sizes.
+- [x] 49. Record the no-execution limitation in verification docs.
+- [x] 50. Publish M1 status with pin, date, and ledger percentage.
 
 Acceptance: M0 evidence is reproducible from a clean clone; M1 lanes are
 unblocked. B5–B8 are docs/policy tasks; executable checks are CI-only.

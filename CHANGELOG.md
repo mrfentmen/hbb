@@ -7,6 +7,24 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — 2026-12-05 verification closeout
+
+- Added `verification/utils-alias-map.md`: the `utils` ledger key is a
+  historical package alias for `hermes-utils`, not a module; `utils.files` and
+  `utils.git` evidence is linked from the ledger source, and the next queue is
+  `path_safety`, `env`, `text`, `spill_safety`, `url_safety`.
+- Added `verification/merge-queue.md`: audited open PRs #70, #66, #64, and #69;
+  all three required checks are green and all are mergeable. #64 and #69 are
+  independent, so neither is superseded; they merge sequentially. Added
+  branch-cleanup and cache-only worktree-cleanup policy.
+- Added `verification/cache-cleanup.md`: main tree is 383 MB with no `target/`
+  or Python caches and 551 GiB free. Two worktree `target/` caches total 4.1 GB
+  and were left in place because a cargo test was active; no source removed.
+- Added `verification/m1-status.md`: M1 is not complete; pin `a6d60ed`, ledger
+  68/18,093 (0.38% strict; 1.07% production), and no live no-Python turn yet.
+- `verification/README.md` now records the no-execution evidence limitation:
+  agents write the test and mark it deferred; CI or Buffy runs it.
+
 ### Changed — 2026-12-05 870-task lanes and execution-disabled agents
 
 - Added 220 independent tasks: 50 each to Codex, OpenCode-1, OpenCode-2, and
@@ -26,14 +44,14 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - Ported the remaining `utils.files` surface to `hermes-utils::files`: BLAKE2b
   cache digests, racy-mtime keys, exclusive publish, age-based sweeps,
   read-only tree removal, and the cached YAML reader. Atomic writers are
-  reused, not duplicated.
+  reused, not duplicated. Evidence: `verification/utils-alias-map.md`.
 - Ledger: **67 of 18,093 rows done** (0.37% strict; 1.05% production).
 
 ### Added — 2026-12-05 utils.git
 
 - Ported `utils.git::run_git`: timeout-bounded argv execution, closed stdin,
   lossy UTF-8 capture, environment replacement, and non-zero exits returned
-  as data. Five tests.
+  as data. Five tests. Evidence: `verification/utils-alias-map.md`.
 - Ledger: **68 of 18,093 rows done** (0.38% strict; 1.07% production).
 
 ### Changed — 2026-12-05 remaining Python/shell tooling ported to Rust
