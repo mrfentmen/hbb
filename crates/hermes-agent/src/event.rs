@@ -2,9 +2,11 @@
 //!
 //! Stable wire names are `turn.start`, `turn.end`, `message.start`,
 //! `message.delta`, `message.complete`, `reasoning.delta`, `tool.start`,
-//! `tool.complete`, `tool.error`, `usage`, `status`, and `error`.
+//! `tool.complete`, `tool.error`, `approval.requested`,
+//! `approval.resolved`, `usage`, `status`, and `error`.
 //! [`AgentEvent::event_type`] returns each event's name.
 
+use crate::approval::{ApprovalDecision, ApprovalRequest};
 use crate::turn::TurnId;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -88,6 +90,17 @@ pub enum AgentEvent {
     },
     #[serde(rename = "status")]
     Status { turn_id: TurnId, message: String },
+    #[serde(rename = "approval.requested")]
+    ApprovalRequested {
+        turn_id: TurnId,
+        request: ApprovalRequest,
+    },
+    #[serde(rename = "approval.resolved")]
+    ApprovalResolved {
+        turn_id: TurnId,
+        call_id: String,
+        decision: ApprovalDecision,
+    },
     #[serde(rename = "error")]
     Error { turn_id: TurnId, message: String },
 }
@@ -107,6 +120,8 @@ impl AgentEvent {
             | Self::ToolError { turn_id, .. }
             | Self::Usage { turn_id, .. }
             | Self::Status { turn_id, .. }
+            | Self::ApprovalRequested { turn_id, .. }
+            | Self::ApprovalResolved { turn_id, .. }
             | Self::Error { turn_id, .. } => turn_id,
         }
     }
@@ -125,6 +140,8 @@ impl AgentEvent {
             Self::ToolError { .. } => "tool.error",
             Self::Usage { .. } => "usage",
             Self::Status { .. } => "status",
+            Self::ApprovalRequested { .. } => "approval.requested",
+            Self::ApprovalResolved { .. } => "approval.resolved",
             Self::Error { .. } => "error",
         }
     }
@@ -316,6 +333,26 @@ mod tests {
                     message: "running".into(),
                 },
                 "status",
+            ),
+            (
+                AgentEvent::ApprovalRequested {
+                    turn_id: turn_id.clone(),
+                    request: crate::approval::ApprovalRequest::new(
+                        "c",
+                        "tool",
+                        crate::approval::ApprovalRisk::Write,
+                        &Value::Null,
+                    ),
+                },
+                "approval.requested",
+            ),
+            (
+                AgentEvent::ApprovalResolved {
+                    turn_id: turn_id.clone(),
+                    call_id: "c".into(),
+                    decision: crate::approval::ApprovalDecision::Deny,
+                },
+                "approval.resolved",
             ),
             (
                 AgentEvent::Error {
