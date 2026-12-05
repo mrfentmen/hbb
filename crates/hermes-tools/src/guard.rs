@@ -15,6 +15,9 @@ pub enum GuardError {
     Escape(PathBuf),
     /// A symlink inside the resolved path points outside the root.
     SymlinkEscape { link: PathBuf, target: PathBuf },
+    /// A hard link with more than one name: writing would change a file
+    /// the caller did not address.
+    Hardlink(PathBuf),
     /// Device file, FIFO, or socket.
     SpecialFile(PathBuf),
     /// Secret-store path (credentials, keys, auth state).
@@ -33,6 +36,11 @@ impl fmt::Display for GuardError {
                 link.display(),
                 target.display()
             ),
+            GuardError::Hardlink(p) => write!(
+                f,
+                "refused hard-linked file (multiple names): {}",
+                p.display()
+            ),
             GuardError::SpecialFile(p) => write!(f, "refused special file: {}", p.display()),
             GuardError::SecretPath(p) => write!(f, "refused secret-store path: {}", p.display()),
             GuardError::Io(e) => write!(f, "path resolution failed: {e}"),
@@ -49,10 +57,20 @@ impl std::error::Error for GuardError {
     }
 }
 
+/// Credential file names that are never written through a tool when they
+/// sit under the configured Hermes home directory.
+const HERMES_CREDENTIAL_FILES: [&str; 4] = ["auth.json", ".env", "config.yaml", "state.db"];
+
 /// A canonicalized workspace root that every tool path must stay inside.
+///
+/// Optional extra roots widen the sandbox for approved backends, and an
+/// optional Hermes home adds credential-file protection. Resolution is
+/// fail-closed: any canonicalization failure denies the path.
 #[derive(Debug, Clone)]
 pub struct Sandbox {
     root: PathBuf,
+    extra_roots: Vec<PathBuf>,
+    hermes_home: Option<PathBuf>,
 }
 
 impl Sandbox {
@@ -63,12 +81,46 @@ impl Sandbox {
         if !root.is_dir() {
             return Err(GuardError::Escape(root));
         }
-        Ok(Sandbox { root })
+        Ok(Sandbox {
+            root,
+            extra_roots: Vec::new(),
+            hermes_home: None,
+        })
+    }
+
+    /// Adopt additional approved roots. Every extra root is canonicalized
+    /// and must be a directory; a bad one fails the whole call.
+    pub fn with_extra_roots(mut self, extras: &[PathBuf]) -> Result<Self, GuardError> {
+        for extra in extras {
+            let canon = extra.canonicalize().map_err(GuardError::Io)?;
+            if !canon.is_dir() {
+                return Err(GuardError::Escape(canon));
+            }
+            self.extra_roots.push(canon);
+        }
+        Ok(self)
+    }
+
+    /// Protect Hermes credential files under `home` (for example
+    /// `~/.hermes`): `auth.json`, `.env`, `config.yaml`, and `state.db`
+    /// below it are denied even when they sit inside the workspace.
+    pub fn with_hermes_home(mut self, home: &Path) -> Result<Self, GuardError> {
+        let canon = home.canonicalize().map_err(GuardError::Io)?;
+        self.hermes_home = Some(canon);
+        Ok(self)
     }
 
     /// Workspace root (canonicalized).
     pub fn root(&self) -> &Path {
         &self.root
+    }
+
+    /// True when `canon` sits inside the root or any extra root.
+    fn is_within(&self, canon: &Path) -> bool {
+        if canon.starts_with(&self.root) {
+            return true;
+        }
+        self.extra_roots.iter().any(|r| canon.starts_with(r))
     }
 
     /// Resolve a caller-supplied path against the root.
@@ -91,7 +143,7 @@ impl Sandbox {
             .unwrap_or(false)
         {
             if let Ok(target) = joined.canonicalize() {
-                if !target.starts_with(&self.root) {
+                if !self.is_within(&target) {
                     return Err(GuardError::SymlinkEscape {
                         link: joined,
                         target,
@@ -171,7 +223,7 @@ impl Sandbox {
         Ok(())
     }
     fn check_within(&self, canon: &Path) -> Result<(), GuardError> {
-        if canon.starts_with(&self.root) {
+        if self.is_within(canon) {
             Ok(())
         } else {
             Err(GuardError::Escape(canon.to_path_buf()))
@@ -194,6 +246,16 @@ impl Sandbox {
                 || name.ends_with(".pfx")
             {
                 return Err(GuardError::SecretPath(canon.to_path_buf()));
+            }
+        }
+        // Hermes home credential files are denied even inside the workspace.
+        if let Some(home) = &self.hermes_home {
+            if canon.starts_with(home) {
+                if let Some(name) = canon.file_name().map(|n| n.to_string_lossy()) {
+                    if HERMES_CREDENTIAL_FILES.contains(&name.as_ref()) {
+                        return Err(GuardError::SecretPath(canon.to_path_buf()));
+                    }
+                }
             }
         }
         Ok(())
@@ -459,5 +521,60 @@ mod tests {
         assert!(out.contains("[REDACTED]"));
         // Plain words are untouched.
         assert_eq!(redact_secrets("no secret here"), "no secret here");
+    }
+
+    #[test]
+    fn bad_root_fails_closed() {
+        // Nonexistent root and file-as-root both fail; nothing resolves.
+        let missing = std::env::temp_dir().join("hermes-no-such-root-dir");
+        assert!(Sandbox::new(&missing).is_err());
+        let file = std::env::temp_dir().join("hermes-root-is-file");
+        std::fs::write(&file, b"x").ok();
+        assert!(Sandbox::new(&file).is_err());
+        let _ = std::fs::remove_file(&file);
+    }
+
+    #[test]
+    fn extra_roots_widen_sandbox() {
+        let (tmp, sb) = sandbox();
+        let other = TempDir::new();
+        fs::write(other.path().join("o.txt"), b"hi").unwrap();
+        // Without the allowlist the second root is outside.
+        assert!(matches!(
+            sb.resolve(&other.path().join("o.txt")),
+            Err(GuardError::Escape(_))
+        ));
+        let wide = sb
+            .with_extra_roots(&[other.path().to_path_buf()])
+            .expect("allowlist");
+        let got = wide.resolve(&other.path().join("o.txt")).expect("allowed");
+        let canon_other = other.path().canonicalize().expect("canon");
+        assert!(got.starts_with(&canon_other));
+        // A bad extra root fails the whole call.
+        assert!(wide
+            .with_extra_roots(&[PathBuf::from("/no-such-dir-anywhere")])
+            .is_err());
+        let _ = tmp;
+    }
+
+    #[test]
+    fn hermes_home_credentials_denied() {
+        let (tmp, sb) = sandbox();
+        // Simulate a Hermes home nested in the workspace.
+        let home = sb.root().join("hermes-home");
+        fs::create_dir_all(&home).unwrap();
+        fs::write(home.join("config.yaml"), b"key: x").unwrap();
+        fs::write(home.join("notes.txt"), b"plain").unwrap();
+        let guarded = sb.clone().with_hermes_home(&home).expect("home");
+        // Credential files are denied even though they are in-workspace.
+        assert!(matches!(
+            guarded.resolve(&home.join("config.yaml")),
+            Err(GuardError::SecretPath(_))
+        ));
+        // Non-credential files still resolve.
+        assert!(guarded.resolve(&home.join("notes.txt")).is_ok());
+        // Without the home configured, config.yaml is an ordinary file.
+        assert!(sb.resolve(&home.join("config.yaml")).is_ok());
+        let _ = tmp;
     }
 }

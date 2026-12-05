@@ -76,6 +76,7 @@ pub fn write(sandbox: &Sandbox, path: &Path, bytes: &[u8]) -> Result<WriteStats,
         if target.is_dir() {
             return Err(WriteError::IsDirectory(target));
         }
+        deny_hardlink(&target)?;
     }
     let parent = target
         .parent()
@@ -123,6 +124,26 @@ pub fn write(sandbox: &Sandbox, path: &Path, bytes: &[u8]) -> Result<WriteStats,
         bytes: bytes.len() as u64,
         created: !existed,
     })
+}
+
+/// Refuse to write a file with more than one hard link: the write would
+/// change a file the caller did not address. Where the platform cannot
+/// report link counts, the check passes.
+fn deny_hardlink(target: &std::path::Path) -> Result<(), WriteError> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        if let Ok(meta) = std::fs::symlink_metadata(target) {
+            if meta.nlink() > 1 {
+                return Err(WriteError::Guard(crate::guard::GuardError::Hardlink(
+                    target.to_path_buf(),
+                )));
+            }
+        }
+    }
+    #[cfg(not(unix))]
+    let _ = target;
+    Ok(())
 }
 
 /// Write the temp file, fsync it, apply the mode, and rename over the target.
@@ -252,6 +273,21 @@ mod tests {
             .permissions()
             .mode();
         assert_eq!(mode & 0o777, 0o600);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn hardlink_write_denied() {
+        let (dir, sb) = sandbox();
+        write(&sb, &PathBuf::from("orig.txt"), b"v1").unwrap();
+        fs::hard_link(dir.join("orig.txt"), dir.join("alias.txt")).unwrap();
+        assert!(matches!(
+            write(&sb, &PathBuf::from("orig.txt"), b"v2"),
+            Err(WriteError::Guard(crate::guard::GuardError::Hardlink(_)))
+        ));
+        // Neither name changed.
+        assert_eq!(fs::read(dir.join("orig.txt")).unwrap(), b"v1");
         fs::remove_dir_all(&dir).ok();
     }
 }
