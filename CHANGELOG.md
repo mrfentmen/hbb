@@ -21,9 +21,16 @@ Versions follow [Semantic Versioning](https://semver.org/).
   `profile.yaml` as per-profile metadata, not the selector.
 - Corrected the transcript method to `session.history` (`session.transcript`
   does not exist).
+- Parallel work orders for Lyra (backend/protocol/config) and Rowan
+  (CLI/TUI/ops/release), with no overlapping file ownership.
+- Crate skeletons for `hb-core`, `hb-protocol`, `hb-rpc`, `hb-tui`, and
+  `hb-compat` so each agent has an exclusive workspace path.
+- Root `AGENTS.md` entry point for repository agents.
 
 ### Changed
 
+- `RULES.md` bans mock code in production paths and defines a package as done
+  only after its branch is pushed and a pull request is open.
 - `RULES.md` now requires every agent to create its own `agent/<agent>/<slug>`
   branch and commit only there; `main` moves only through pull requests.
 - `PLAN.md` profile and session notes now match the verified contract.

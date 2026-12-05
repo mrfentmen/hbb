@@ -113,6 +113,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "hb-compat"
+version = "0.1.0"
+
+[[package]]
+name = "hb-core"
+version = "0.1.0"
+
+[[package]]
+name = "hb-protocol"
+version = "0.1.0"
+
+[[package]]
+name = "hb-rpc"
+version = "0.1.0"
+
+[[package]]
+name = "hb-tui"
+version = "0.1.0"
+
+[[package]]
 name = "heck"
 version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

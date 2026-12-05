@@ -1,5 +1,12 @@
 [workspace]
-members = ["crates/hb-cli"]
+members = [
+    "crates/hb-cli",
+    "crates/hb-core",
+    "crates/hb-protocol",
+    "crates/hb-rpc",
+    "crates/hb-tui",
+    "crates/hb-compat",
+]
 resolver = "2"
 
 [workspace.package]

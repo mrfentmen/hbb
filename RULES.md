@@ -11,6 +11,9 @@ repository.
 - Treat the installed `hermes` tree as a read-only black-box reference. Never
   edit, patch, copy, or vendor its files.
 - Do not add features, options, dependencies, or abstractions nobody asked for.
+- No mock code: no fake success, hard-coded output, placeholder module,
+  `todo!()`, `unimplemented!()`, or production path that reads a test fixture.
+  Tests may use recorded fixtures and local test doubles only.
 - Take the smallest complete change that works and finish its callers, tests,
   fixtures, and docs.
 
@@ -130,6 +133,8 @@ cargo test
   request (`git rebase main`) only when the branch is yours alone.
 - Push your branch with `git push -u origin <branch>`, then open a pull request
   into `main`. Do not merge your own pull request unless the user asks.
+- A package is done only when its branch is pushed to `origin` and a pull
+  request is open. Unpushed commits are not done.
 - Commit small, coherent changes with a descriptive message.
 - Do not commit `.env`, credentials, `target/`, logs, or `.DS_Store`.
 - Never rewrite or force-push shared history, including `main` and any branch

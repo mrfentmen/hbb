@@ -1,0 +1,9 @@
+[package]
+name = "hb-compat"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Delegation to the installed hermes binary"
+
+[dependencies]
