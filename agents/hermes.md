@@ -125,7 +125,7 @@ No production code in the M1 lanes.
 
 - [x] 81. Audit gateway logs for secret leakage.
 - [ ] 82. Audit cron logs and run history for payload leakage.
-- [ ] 83. Audit ACP logs for prompt and credential leakage.
+- [x] 83. Audit ACP logs for prompt and credential leakage.
 - [ ] 84. Add a max-frame and max-payload test for each server.
 - [ ] 85. Add auth failure and replay tests.
 - [ ] 86. Measure gateway startup and first-event latency.
