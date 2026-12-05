@@ -16,12 +16,12 @@ Tasks 1–30 are providers. Tasks 31–60 are prompt/context.
 
 Branch: `agent/lapis/la0-provider-contract`
 
-- [ ] 1. Define `Provider` with resolve, request, stream, and cancel.
-- [ ] 2. Define `ChatRequest` with model, messages, tools, temperature, max tokens.
-- [ ] 3. Define `ChatEvent` for text delta, reasoning, tool call, usage, finish, error.
-- [ ] 4. Define typed provider errors: auth, rate limit, payment, context, model, transport.
-- [ ] 5. Build the provider registry and alias normalization.
-- [ ] 6. Add contract tests for trait shape and error mapping.
+- [x] 1. Define `Provider` with resolve, request, stream, and cancel.
+- [x] 2. Define `ChatRequest` with model, messages, tools, temperature, max tokens.
+- [x] 3. Define `ChatEvent` for text delta, reasoning, tool call, usage, finish, error.
+- [x] 4. Define typed provider errors: auth, rate limit, payment, context, model, transport.
+- [x] 5. Build the provider registry and alias normalization.
+- [x] 6. Add contract tests for trait shape and error mapping.
 
 Acceptance: no provider-specific type leaks into the agent loop.
 
