@@ -120,6 +120,7 @@ Merged, in order:
 | #111 | Codex | C1.18 tool failure vs approval denial | `7847d93` |
 | #112 | OpenCode-2 | O29 registry/toolset/MCP evidence, commands, gaps | `fcd86cc` |
 | #106 | OpenCode-1 | O1N guard deep edges + adversarial-audit fixes | `78e929d` |
+| #113 | Codex | C1.19 redacted turn snapshot | `769e9bd` |
 
 Blocked, not merged:
 
