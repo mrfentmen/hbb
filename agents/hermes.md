@@ -53,7 +53,7 @@ No production code in the M1 lanes.
 - [x] 26. Compare terminal argv, cwd, output, and truncation.
 - [x] 27. Compare read ranges, binary detection, and caps.
 - [x] 28. Compare todo write/read-back and ordering.
-- [ ] 29. Compare CLI stdout, stderr, and exit codes where the binary exists.
+- [x] 29. Compare CLI stdout, stderr, and exit codes where the binary exists.
 - [x] 30. Report the first differing field without patching either side.
 
 ## H3 — Live evidence (31–40)
@@ -67,7 +67,7 @@ No production code in the M1 lanes.
 - [ ] 37. Exercise auth, rate-limit, timeout, and cancel error mapping.
 - [ ] 38. Publish `verification/week-one.md` with pass/blocked/fail.
 - [ ] 39. Mark missing credentials as blocked, never passed.
-- [ ] 40. Add a rerun checklist for the live evidence.
+- [x] 40. Add a rerun checklist for the live evidence.
 
 ## H4 — Gateway contract (41–50)
 
@@ -123,9 +123,9 @@ No production code in the M1 lanes.
 
 ## H8 — Security and performance (81–90)
 
-- [ ] 81. Audit gateway logs for secret leakage.
-- [ ] 82. Audit cron logs and run history for payload leakage.
-- [ ] 83. Audit ACP logs for prompt and credential leakage.
+- [x] 81. Audit gateway logs for secret leakage.
+- [x] 82. Audit cron logs and run history for payload leakage.
+- [x] 83. Audit ACP logs for prompt and credential leakage.
 - [ ] 84. Add a max-frame and max-payload test for each server.
 - [ ] 85. Add auth failure and replay tests.
 - [ ] 86. Measure gateway startup and first-event latency.

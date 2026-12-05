@@ -1,13 +1,13 @@
 //! Turn input, budget, and outcome for the agent runtime.
 
 use hermes_providers::{ChatMessage, Role};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 static NEXT_TURN_ID: AtomicU64 = AtomicU64::new(1);
 
 /// Opaque identifier for one in-process turn.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct TurnId(String);
 

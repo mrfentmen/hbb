@@ -17,6 +17,9 @@ use std::path::Path;
 use std::path::PathBuf;
 use thiserror::Error;
 
+pub mod runner;
+pub use runner::{run_batch, CancelToken, ItemExecutor, RunConfig, RunReport, RunnerError};
+
 /// Maximum number of items a batch may hold (vibe.md V0 task 8).
 pub const MAX_ITEMS: usize = 10_000;
 
@@ -67,6 +70,13 @@ pub enum JobState {
     Cancelled,
 }
 
+/// Token usage reported for one item (vibe.md V0 task 3).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct Usage {
+    pub input_tokens: u64,
+    pub output_tokens: u64,
+}
+
 /// Per-item outcome recorded by a runner (vibe.md V0 task 3).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ItemResult {
@@ -74,6 +84,8 @@ pub struct ItemResult {
     pub state: JobState,
     /// Failure reason when [`JobState::Failed`], `None` otherwise.
     pub error: Option<String>,
+    /// Usage when the item ran to completion, `None` otherwise.
+    pub usage: Option<Usage>,
 }
 
 /// Typed batch errors (vibe.md V0 task 4).
