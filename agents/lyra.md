@@ -10,6 +10,10 @@ Owned paths: `crates/hermes-constants/**`, `crates/hermes-time/**`,
 
 No provider, prompt, loop, tool, or CLI code. No live-DB writes in M1.
 
+> **Execution disabled:** re-read `RULES.md` §0.1 before every task. Do not run
+> `cargo`, tests, scripts, binaries, package managers, or project code. Write
+> code and tests; CI or Buffy runs verification.
+
 ## L0 — Foundation retarget (1–6)
 
 Branch: `agent/lyra/l0-foundation`

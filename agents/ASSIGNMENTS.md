@@ -1,9 +1,14 @@
 # Agent assignments — Option B
 
 Status: authoritative for path ownership. Granular work orders live in
-[`TASK-INDEX.md`](TASK-INDEX.md): 650 tasks, with 100 each for Codex,
-OpenCode-1, OpenCode-2, Hermes, and Vibe. The expanded lanes are independent:
-no task waits on another lane's unmerged branch.
+[`TASK-INDEX.md`](TASK-INDEX.md): 870 tasks, with 150 each for Codex,
+OpenCode-1, OpenCode-2, and Vibe, and 100 for Hermes. The expanded lanes are
+independent: no task waits on another lane's unmerged branch.
+
+**Execution disabled:** read/edit files and use git only on your own branch.
+Do not run `cargo`, tests, scripts, binaries, package managers, or project
+code (RULES §0.1). CI or Buffy runs verification. Read `RULES.md` in full at
+the start of every task.
 
 Read [`RULES.md`](../RULES.md), [`SPEC.md`](../SPEC.md),
 [`TASK-INDEX.md`](TASK-INDEX.md), and
@@ -64,7 +69,7 @@ merges.
 ### Buffy — base, contracts, integration
 
 Branch: `agent/buffy/b0-base-retarget`
-Tasks: `buffy.md` 1–30 (B0–B4).
+Tasks: `buffy.md` 1–50 (B0–B8).
 
 - Import the parity base at a pinned commit; keep MIT notices.
 - Pin upstream `a6d60ed` and regenerate the ledger.
@@ -129,7 +134,7 @@ evidence is separate from local test evidence.
 ### Codex — agent loop
 
 Branch: `agent/codex/c1-loop`
-Tasks: `codex.md` 1–100.
+Tasks: `codex.md` 1–150 (C0–C14).
 
 - Turn lifecycle: accept prompt, build context, call provider, stream, tool
   calls, finalize, persist.
@@ -147,7 +152,7 @@ interrupt test passes; approval-denied turn stops safely.
 ### OpenCode-1 — local tools
 
 Branch: `agent/opencode-1/o10-terminal`
-Tasks: `opencode-1.md` 1–100.
+Tasks: `opencode-1.md` 1–150 (O10–O19, O1A–O1E).
 
 - Terminal argv, cwd, environment allowlist, timeout, output cap.
 - Read/write/edit, search, todo.
@@ -159,7 +164,7 @@ Acceptance: local tool tests pass; no shell string, path escape, or unbounded ou
 ### OpenCode-2 — registry, toolsets, MCP
 
 Branch: `agent/opencode-2/o20-registry`
-Tasks: `opencode-2.md` 1–100.
+Tasks: `opencode-2.md` 1–150 (O20–O29, O2A–O2E).
 
 - Tool trait, schema validation, and registry.
 - Toolsets and per-session enable/disable.
@@ -187,7 +192,7 @@ cannot be oracle-tested.
 ### Vibe — batch and platforms
 
 Branch: `agent/vibe/v1-batch`
-Tasks: `vibe.md` 1–100.
+Tasks: `vibe.md` 1–150 (V0–V9, V10–V14).
 
 - Week one: idle unless `hermes-batch` is needed for fixture generation.
 - Next: batch/trajectory helpers, then messaging platform adapters.
@@ -204,16 +209,19 @@ Acceptance: no work merged without a real caller and test.
    `ToolHandler` until the new `Tool` adapter lands in OpenCode-2.
 5. OpenCode-2 O20–O29 and OpenCode-1 O10–O19 proceed independently; both
    target the merged `ToolHandler` contract.
-6. Rowan R2–R4 integrates the loop; Hermes H0–H3 verifies.
-7. Hermes H4–H9 and Vibe V0–V9 own their crates and start independently.
+6. Rowan R2–R4 integrates the loop; Hermes H0–H3 writes oracle evidence and
+   CI/Buffy executes it (agents do not run the oracle).
+7. Hermes H4–H9 and Vibe V0–V14 own their crates and start independently.
 8. Buffy merges in this order; no lane waits by stubbing another lane.
 
 ## Definition of done per package
 
 - Changes only in owned paths.
-- `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and the
-  relevant `cargo test` pass.
+- Code and tests are written; CI or Buffy runs `cargo fmt --check`,
+  `cargo clippy --all-targets -- -D warnings`, and the relevant `cargo test`.
+  The agent does not execute them (RULES §0.1).
 - No mock code in production; test doubles only in tests.
 - Real provider, real filesystem, real config, or a documented blocker.
-- Branch pushed, PR open, body lists task IDs, commands, exact results, gaps.
+- Branch pushed, PR open, body lists task IDs, checks expected, explicit
+  “not run (agent execution disabled)”, and gaps.
 - Buffy updates `TODO.md` and `CHANGELOG.md` after merge.

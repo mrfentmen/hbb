@@ -1,4 +1,4 @@
-# OpenCode-1 — 100 tasks
+# OpenCode-1 — 150 tasks
 
 Owner: OpenCode-1. Branch prefix: `agent/opencode-1/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -6,6 +6,10 @@ and [`research/option-b/week-one.md`](../research/option-b/week-one.md) first.
 
 Owned paths: `crates/hermes-tools/src/terminal.rs`, `read.rs`, `write.rs`,
 `edit.rs`, `search.rs`, `todo.rs`, `guard.rs`; local tool tests.
+
+> **Execution disabled:** Do not run `cargo`, tests, scripts, binaries, package
+> managers, or project code (RULES §0.1). Write code and tests, then open a PR;
+> CI or Buffy runs verification. Any task step that says “run” is deferred.
 
 ## Independence rule
 
@@ -146,5 +150,71 @@ OpenCode-2 owns `lib.rs`, `registry.rs`, `schema.rs`, `mcp.rs`, `web.rs`,
 - [ ] 99. Re-run workspace fmt and clippy for owned files.
 - [ ] 100. Verify the tool registry dispatches every owned tool.
 
-Acceptance per task: its test passes. Package acceptance: no shell string, no
-path escape, no unbounded output, and every denial is tested.
+## O1A — Terminal process tree (101–110)
+
+- [ ] 101. Add an argv test with spaces and shell metacharacters; no shell parsing.
+- [ ] 102. Canonicalize cwd before spawn and reject an escaped path.
+- [ ] 103. Test the environment allowlist does not inherit secrets.
+- [ ] 104. Test process-group kill on timeout with a grandchild.
+- [ ] 105. Escalate a SIGTERM-resistant child to SIGKILL.
+- [ ] 106. Test interleaved stdout/stderr without deadlock.
+- [ ] 107. Test a child that closes stdin early.
+- [ ] 108. Test non-zero exit metadata without treating it as spawn failure.
+- [ ] 109. Test signal exit metadata.
+- [ ] 110. Document the terminal failure taxonomy.
+
+## O1B — Read, write, and edit edges (111–120)
+
+- [ ] 111. Add inclusive line-range boundary tests.
+- [ ] 112. Preserve CRLF and trailing-newline behavior.
+- [ ] 113. Return a safe summary for invalid UTF-8.
+- [ ] 114. Detect binary content before formatting it.
+- [ ] 115. Clean up the temp file after a failed atomic write.
+- [ ] 116. Preserve a symlink when writing its target.
+- [ ] 117. Preserve file mode across a replace.
+- [ ] 118. Reject an ambiguous exact-match edit.
+- [ ] 119. Reject an edit when the file changed since read.
+- [ ] 120. Document write/edit invariants.
+
+## O1C — Search and todo edges (121–130)
+
+- [ ] 121. Test glob metacharacters without escaping the workspace.
+- [ ] 122. Skip ignored directories deterministically.
+- [ ] 123. Reject a symlink that escapes the search root.
+- [ ] 124. Test result caps and stable ordering.
+- [ ] 125. Return a typed error for an invalid content regex.
+- [ ] 126. Redact secret-looking matches from output.
+- [ ] 127. Reject duplicate todo ids.
+- [ ] 128. Reload a todo list across a session.
+- [ ] 129. Enforce the maximum todo count.
+- [ ] 130. Document search and todo caps.
+
+## O1D — Guards and approval (131–140)
+
+- [ ] 131. Test traversal after canonicalization.
+- [ ] 132. Deny a symlink escape.
+- [ ] 133. Deny devices, FIFOs, and sockets.
+- [ ] 134. Deny secret-store and `.env` paths.
+- [ ] 135. Test an explicit extra-root allowlist.
+- [ ] 136. Fail closed when canonicalization errors.
+- [ ] 137. Redact approval metadata environment values.
+- [ ] 138. Classify destructive risk without auto-allow.
+- [ ] 139. Test no-auto-allow for every destructive tool.
+- [ ] 140. Document the guard matrix.
+
+## O1E — Evidence and docs (141–150)
+
+- [ ] 141. Add a temp-directory sandbox fixture helper.
+- [ ] 142. Add a fuzz-style path-input test.
+- [ ] 143. Add a tool-output redaction test.
+- [ ] 144. Add a no-mock audit for owned files.
+- [ ] 145. Add a package evidence template.
+- [ ] 146. List known gaps without promoting partial work.
+- [ ] 147. Add a changelog entry for local-tool edges.
+- [ ] 148. Add a static review checklist for local-tool PRs.
+- [ ] 149. Add registry dispatch coverage for every owned tool.
+- [ ] 150. Add a package acceptance matrix.
+
+Acceptance per task: its code and test are complete. Executable checks are
+deferred to CI/Buffy because agent execution is disabled. Package acceptance: no
+shell string, no path escape, no unbounded output, and every denial is tested.

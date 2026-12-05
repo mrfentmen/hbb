@@ -17,6 +17,10 @@ record `blocked`, never a fake pass.
 
 No production code in the M1 lanes.
 
+> **Execution disabled:** re-read `RULES.md` §0.1 before every task. Do not run
+> `cargo`, tests, scripts, binaries, package managers, the oracle, fixture
+> servers, or project code. Write fixtures and evidence; CI or Buffy runs them.
+
 ## H0 — Oracle harness (1–10)
 
 - [x] 1. Keep one documented oracle command for tests, capture, and all.

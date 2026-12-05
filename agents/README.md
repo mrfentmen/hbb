@@ -3,9 +3,15 @@
 Nine parallel lanes build `hbb`. Read [`RULES.md`](../RULES.md), then
 [`ASSIGNMENTS.md`](ASSIGNMENTS.md), then [`TASK-INDEX.md`](TASK-INDEX.md).
 
-Each lane has a 30-, 60-, or 100-task work order. The five expanded lanes
-(Codex, OpenCode-1, OpenCode-2, Hermes, Vibe) are independent: their tasks use
-contracts already on `main` and never wait on another lane's unmerged branch.
+Each lane has a 30-, 50-, 60-, 100-, or 150-task work order. The expanded
+lanes (Codex, OpenCode-1, OpenCode-2, Hermes, Vibe) are independent: their
+tasks use contracts already on `main` and never wait on another lane's
+unmerged branch.
+
+**Execution disabled:** read/edit files and use git only on your own branch.
+Do not run `cargo`, tests, scripts, binaries, package managers, or project
+code (RULES §0.1). CI or Buffy runs the executable gate. Re-read `RULES.md` at
+the start of every task.
 
 ## Lanes
 
@@ -79,10 +85,11 @@ change, comment on the PR; Buffy merges the contract first.
 ## Definition of done
 
 - [ ] Changes only in owned paths.
-- [ ] `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and the
-      relevant `cargo test` pass.
+- [ ] Code and tests are written; CI or Buffy runs `cargo fmt --check`,
+      clippy, and the relevant tests. The agent does not execute them.
 - [ ] No mock code; every production path is real or a documented blocker.
 - [ ] Branch pushed to `origin`, PR open against `main`, not merged.
-- [ ] PR body lists package ID, task IDs, commands run, exact results, gaps.
+- [ ] PR body lists package ID, task IDs, checks expected, “not run (agent
+      execution disabled)”, and gaps.
 - [ ] Buffy updates `TODO.md` and `CHANGELOG.md` after merge; package owners do
       not edit them.
