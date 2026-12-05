@@ -3,9 +3,13 @@
 Three agents build `hbb`. Read [`RULES.md`](../RULES.md), then this file, then
 your work order:
 
-- [`buffy.md`](buffy.md) — integrator: spec, review, conformance, release.
+- [`buffy.md`](buffy.md) — integrator: research, spec, review, conformance,
+  release, frontend parity sign-off.
 - [`lyra.md`](lyra.md) — backend: core, protocol, RPC.
-- [`rowan.md`](rowan.md) — CLI, TUI, release tooling.
+- [`rowan.md`](rowan.md) — CLI, TUI, and release tooling.
+
+Planned files and owners are in [`FILEMAP.md`](../FILEMAP.md). One file, one
+owner. The backlog is [`TODO.md`](../TODO.md), 70 tasks.
 
 ## Ownership
 
@@ -16,28 +20,28 @@ your work order:
 | `crates/hb-core/**` | Lyra |
 | `crates/hb-protocol/**` | Lyra |
 | `crates/hb-rpc/**` | Lyra |
-| `research/**` | Lyra |
+| `research/**` (protocol, Hermes inventories) | Lyra |
 | `crates/hb-cli/**` | Rowan |
 | `crates/hb-tui/**` | Rowan |
 | `crates/hb-compat/**` | Rowan |
 | `.github/**` | Rowan (Buffy verifies settings) |
 | `LICENSE`, `README.md`, `CONTRIBUTING.md` | Rowan |
-| `SPEC.md`, `PLAN.md`, `TODO.md`, `RULES.md`, `agents/**` | Buffy; no other agent edits |
-| `verification/**` | Buffy |
+| `SPEC.md`, `PLAN.md`, `TODO.md`, `RULES.md`, `FILEMAP.md`, `AGENTS.md` | Buffy |
+| `agents/**`, `verification/**`, `research/frontend/**` | Buffy |
 | `CHANGELOG.md` | Buffy; package owners report entries in the PR |
 
-Never edit another agent's paths. If you need a change there, describe the
-exact change in your pull request; do not touch the file.
+Never edit another agent's paths. If you need a change there, describe the exact
+change in your pull request; do not touch the file.
 
 ## Branches
 
 - Name: `agent/<name>/<package-id>-<slug>`, for example
-  `agent/lyra/l3-attach-transport` or `agent/rowan/r4-tui-foundation`.
+  `agent/lyra/l3-attach-transport`, `agent/rowan/r8-tui-shell`, or
+  `agent/buffy/b11-harness-survey`.
 - Cut from `origin/main`. One work package per branch.
 - Commit only to your own branch. Never commit, merge, or push to `main`.
 - Never switch to, rebase, reset, amend, or force-push another agent's branch.
-- If another agent holds the worktree, do not switch it. Use a separate
-  worktree:
+- If another agent holds the worktree, use a separate worktree:
 
   ```bash
   git worktree add ../hbb-<agent> -b <branch> origin/main
@@ -61,16 +65,19 @@ exact change in your pull request; do not touch the file.
   only as test doubles. Production code must never select a fixture.
 - If a package needs an API the other agent has not merged yet, take a
   different independent package. Do not stub the API.
+- Frontend patterns from other harnesses are clean-room: no copied code,
+  assets, themes, or licensed text.
 
 ## Integration order
 
-1. Buffy B1 (spec/backlog) and B8 (repo hygiene) can run immediately.
-2. Lyra L1 (errors/foundation) → L2 (config core) → L3/L4 (attach/RPC).
-3. Rowan R1 (CI/docs), R2 (CLI shell after L1), and R4 (TUI shell) start
+1. Buffy B1 (spec/backlog), B11 (survey/file map), B8 (repo hygiene) start
    immediately.
-4. Rowan R5/R6 wait until Lyra L4/L6 are merged into `main`.
-5. Lyra L5/L6 and Rowan R4 run in parallel.
-6. Buffy B2 (PR gate) runs continuously; B3–B6 after M3; B7 after M5.
+2. Lyra L1 (errors/foundation) → L2 (config core) → L3/L4 (attach/RPC).
+3. Rowan R1 (CI/docs), R2 (CLI shell after L1), and R4 (CLI interaction) start
+   immediately.
+4. Rowan R5/R6 wait for Lyra L4/L6. R8 (TUI shell) waits for L4.
+5. R9–R11 follow R8; Lyra L8 resolves switch/remote/`@` decisions in parallel.
+6. Buffy B2 (PR gate) runs continuously; B3–B6 after M3; B12 after M5.
 7. Rebase your own clean branch on `main` before the pull request. Only Buffy
    merges.
 

@@ -2,15 +2,32 @@
 
 A native Rust terminal client for an existing [Hermes Agent](https://hermes-agent.nousresearch.com/) installation.
 
+It ships two frontends over one shared gateway client:
+
+- **CLI** (default): line-oriented, normal scrollback, stdin/stdout, line prompts.
+- **TUI** (opt-in): full-screen transcript, composer, overlays, session tabs, and
+  agent view. Built in Rust, no Node.js runtime.
+
+```bash
+hb                 # CLI
+hb --tui           # TUI
+hb --cli           # force CLI when config says TUI
+HB_INTERFACE=tui hb
+```
+
+Both use the same session, tools, approvals, and protocol.
+
 - Specification: [`SPEC.md`](SPEC.md)
 - Engineering rules: [`RULES.md`](RULES.md)
+- Planned file map: [`FILEMAP.md`](FILEMAP.md)
 - Agent work orders: [`agents/README.md`](agents/README.md)
 - Changelog: [`CHANGELOG.md`](CHANGELOG.md)
 - Full plan: [`PLAN.md`](PLAN.md)
-- 50-task backlog: [`TODO.md`](TODO.md)
+- 70-task backlog: [`TODO.md`](TODO.md)
+- Harness survey: [`research/frontend/harness-survey.md`](research/frontend/harness-survey.md)
+- Frontend gaps: [`research/frontend/gaps.md`](research/frontend/gaps.md)
 - Verified client contract: [`research/cli-rewrite-requirements.md`](research/cli-rewrite-requirements.md)
 - Captured CLI contracts: [`research/cli-help.txt`](research/cli-help.txt)
-- Research notes: [`research/notes.md`](research/notes.md)
 
 ## What this is
 
@@ -22,7 +39,9 @@ attach and for any command `hb` has not ported yet.
 
 ## Status
 
-Research and scaffold only. `hb doctor` and `hb config path` work; chat is not implemented. Build output is ignored and cleaned per [`RULES.md`](RULES.md).
+Research and scaffold only. `hb doctor` and `hb config path` work; neither chat
+interface is implemented. Build output is ignored and cleaned per
+[`RULES.md`](RULES.md).
 
 ```bash
 cargo run -p hb -- doctor

@@ -9,6 +9,11 @@ This document covers the whole system, not only the CLI. Every subsystem below w
 found by scanning the installed tree, its documentation, its config, its database,
 and its live command surface. Raw inventories are in `research/`.
 
+> Scope (2026-12-05): `hb` ships a default line-oriented CLI and an opt-in
+> full-screen TUI over one shared backend. `--tui`/`--cli`, `HB_INTERFACE`, and
+> `display.interface` select the frontend. "TUI gateway" below is Hermes'
+> transport name, not the `hb` interface.
+
 ---
 
 ## 0. Decision
@@ -602,13 +607,14 @@ hermes but better/
 │   ├── hb-config/     # HERMES_HOME, profiles, YAML, .env, precedence
 │   ├── hb-proto/      # JSON-RPC framing, gateway/ACP types, errors
 │   ├── hb-gateway/    # attach, WebSocket, tickets, reconnect, event demux
-│   ├── hb-tui/        # ratatui, editor, markdown, diff, status line
-│   └── hb-render/     # tool cards, diffs, syntax, themes (optional split)
+│   ├── hb-tui/        # ratatui app, transcript, overlays, tabs, agent view
+│   └── hb-compat/     # `hermes` subprocess delegation
 ├── research/
 └── docs/
 ```
 
-Start with `hb-cli` only; split when a second binary or the TUI needs the library.
+Start with `hb-cli` only; split when a second binary or another library consumer
+needs it.
 
 ### Boot sequence
 
@@ -649,16 +655,15 @@ JSON-RPC errors map to typed variants (`Unavailable`, `Busy`, `TruncateRejected`
 
 ### Rendering and UX
 
-- Transcript rows: user, assistant, reasoning, tool call, tool result, diff,
-  approval, clarify, error, status.
-- Markdown, code fences, syntax highlighting, unified diffs, inline images where
-  the terminal supports them.
-- Status line: model, context %, cost, branch, gateway, queue, background work,
-  YOLO badge.
-- Approvals: command, risk reason, once/always/deny/deny-and-steer, fail-closed.
-- Rewind/backtrack, fork, transcript browser, session switcher.
-- Skins from config and `~/.hermes/skins`.
-- Accessibility: no color-only meaning, screen-reader-safe plain mode.
+- CLI: line-oriented output, normal scrollback, assistant text on stdout,
+  prompt/status/tool progress on stderr, line approvals. No alternate screen.
+- TUI: transcript, session tabs, composer, status line, overlays, model/session
+  pickers, rewind/fork, agent view, command palette, transcript search.
+- Markdown, code fences, unified diffs, LaTeX where supported; plain fallback.
+- Approvals and clarify default to deny in both interfaces.
+- Skins, light/dark detection, inline images, voice, auto-resume in the TUI.
+- Accessibility: no color-only meaning, `NO_COLOR`, `TERM=dumb`, keyboard-only
+  path for every TUI action.
 
 ### Security requirements for the client
 
@@ -678,7 +683,7 @@ JSON-RPC errors map to typed variants (`Unavailable`, `Busy`, `TruncateRejected`
 | M1 | Attach, handshake, session create, prompt, stream, cancel, `hb -z` | real one-shot works |
 | M2 | Interactive REPL + approvals + transcript | daily chat usable |
 | M3 | P0 commands: config, profile, sessions, model, doctor, status, logs | no Python CLI for P0 |
-| M4 | TUI: editor, diffs, markdown, keybindings, skins | TUI parity |
+| M4 | TUI + CLI parity: shell, overlays, tabs, agent view, palette, search | both interfaces usable |
 | M5 | P1/P2 commands and passthrough | 70-command matrix covered |
 | M6 | Contract tests, PTY tests, benchmarks, packaging | release candidate |
 
