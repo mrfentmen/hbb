@@ -56,15 +56,46 @@ def pin_commit() -> str:
     return "unknown"
 
 
+class PinMissingError(RuntimeError):
+    """Pin tree absent: exit code 2 with a fix hint, never a traceback."""
+
+
 def pin_dir() -> str:
     # Checkout dir uses the short hash; match by prefix.
     want = pin_commit()
     base = os.path.join(REPO, ".upstream-pin")
+    if not os.path.isdir(base):
+        raise PinMissingError(
+            f"pin tree missing: {base}/<pin> absent (gitignored; symlink it "
+            f"from the main worktree or re-clone pin {want})")
     for entry in sorted(os.listdir(base)):
         full = os.path.join(base, entry)
         if os.path.isdir(full) and (entry == want or want.startswith(entry)):
             return full
-    raise RuntimeError(f"pin tree for {want} not found under {base}")
+    raise PinMissingError(
+        f"pin tree missing: no dir under {base} matches pin {want} "
+        f"(symlink .upstream-pin/<short-hash> -> main worktree checkout)")
+
+
+def preflight() -> int:
+    """Task 3: fail fast when the pin tree or venv python is wrong."""
+    if sys.version_info < (3, 14):
+        print(f"need python >=3.14, have {sys.version.split()[0]} "
+              f"(use the scratch venv)", file=sys.stderr)
+        return 2
+    try:
+        pin_dir()
+    except PinMissingError as exc:
+        print(exc, file=sys.stderr)
+        return 2
+    return 0
+
+
+def stamp() -> str:
+    # HBB_FROZEN_CLOCK pins the log timestamp so reruns are byte-identical.
+    return os.environ.get(
+        "HBB_FROZEN_CLOCK",
+        datetime.datetime.now(datetime.timezone.utc).isoformat())
 
 
 def run(cmd: list[str], log: str, env_extra: dict[str, str] | None = None) -> int:
@@ -75,7 +106,7 @@ def run(cmd: list[str], log: str, env_extra: dict[str, str] | None = None) -> in
         env.update(env_extra)
     header = (
         f"# command: {' '.join(cmd)}\n"
-        f"# date: {datetime.datetime.now(datetime.timezone.utc).isoformat()}\n"
+        f"# date: {stamp()}\n"
         f"# python: {sys.version.split()[0]}\n"
         f"# pin: {pin_commit()}\n"
     )
@@ -108,10 +139,8 @@ def main() -> int:
     ap.add_argument("what", choices=["tests", "capture", "all"],
                     help="which oracle step to run")
     args = ap.parse_args()
-    if not os.path.isdir(pin_dir()):
-        print(f"pin tree missing: {pin_dir()} (symlink .upstream-pin/<pin>)",
-              file=sys.stderr)
-        return 2
+    if (rc := preflight()) != 0:
+        return rc
     if args.what == "tests":
         return cmd_tests()
     if args.what == "capture":

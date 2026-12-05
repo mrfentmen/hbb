@@ -51,8 +51,13 @@ def main() -> int:
         with open(os.path.join(RESULTS, name)) as f:
             raw = f.read()
         clean = redact_text(raw)
-        # Round-trip check: redaction must keep valid JSON.
-        json.loads(clean)
+        # Round-trip check: invalid JSON fails here with exit 2, never
+        # a committed corrupt fixture.
+        try:
+            json.loads(clean)
+        except json.JSONDecodeError as exc:
+            print(f"{name}: redaction broke JSON: {exc}", file=sys.stderr)
+            return 2
         with open(os.path.join(FIXTURES, name), "w") as f:
             f.write(clean)
         changed = sum(1 for a, b in zip(raw.splitlines(), clean.splitlines()) if a != b)

@@ -33,3 +33,6 @@ Rules: never write into `.upstream-pin/` (read-only symlink);
 `HERMES_HOME` is per-run temp inside capture scripts, never preset for
 pytest (conftest manages homes); dummy key lives in env only, never in a
 file; no network calls anywhere in this harness.
+Run `bash verification/oracle/scan_fixtures.sh` before every commit that
+touches `verification/fixtures/`; `HBB_FROZEN_CLOCK=<iso>` pins log
+timestamps so reruns are byte-identical.

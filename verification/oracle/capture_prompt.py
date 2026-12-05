@@ -60,6 +60,8 @@ def main() -> int:
     parts = build_system_prompt_parts(agent)
     assert set(parts) == {"stable", "context", "volatile"}, set(parts)
     assert parts["stable"] and parts["volatile"], "identity/volatile slots empty"
+    # Match the upstream runtime join: filter empty tiers (system_prompt.py
+    # builds "\n\n".join(p for p in ... if p)).
 
     fixture = {
         "provenance": {
@@ -74,7 +76,7 @@ def main() -> int:
             "home": "fresh temp dir (oracle seeds default SOUL.md)",
         },
         "parts": parts,
-        "system_prompt": "\n\n".join([parts["stable"], parts["context"], parts["volatile"]]),
+        "system_prompt": "\n\n".join(p for p in [parts["stable"], parts["context"], parts["volatile"]] if p),
     }
     os.makedirs(RESULTS, exist_ok=True)
     out = os.path.join(RESULTS, "prompt.json")
