@@ -465,8 +465,8 @@ Branch: `agent/buffy/b31-verification`
 
 Branch: `agent/buffy/b32-hrollup`
 
-- [ ] 281. Verify H-wave boxes tick only on merged Hermes PRs.
-- [ ] 282. Cross-check Hermes checkbox state against `verification/` evidence.
+- [x] 281. Verify H-wave boxes tick only on merged Hermes PRs.
+- [x] 282. Cross-check Hermes checkbox state against `verification/` evidence.
 - [ ] 283. Record H33 failure-mode matrix merge when #191 lands.
 - [ ] 284. Record H13 cross-surface merge when #192 lands.
 - [ ] 285. Verify Hermes tasks stay verification-only (no production Rust).
@@ -480,26 +480,26 @@ Branch: `agent/buffy/b32-hrollup`
 
 Branch: `agent/buffy/b33-orollup`
 
-- [ ] 291. Verify O1 boxes tick only on merged OpenCode-1 PRs.
-- [ ] 292. Verify O2 boxes tick only on merged OpenCode-2 PRs.
+- [x] 291. Verify O1 boxes tick only on merged OpenCode-1 PRs.
+- [x] 292. Verify O2 boxes tick only on merged OpenCode-2 PRs.
 - [ ] 293. Record O26 skill-schema pins when #193 lands (61–63).
 - [ ] 294. Record O24 MCP-contract pins when #194 lands (41–43).
-- [ ] 295. Verify O1/O2 PRs stay within registry/local-tool owned paths.
+- [ ] 295. Verify O1/O2 PRs stay within registry/local-tool owned paths. Violation: `tool.rs`, `validate.rs`, `browser_dialog_tool.rs` are unowned in ASSIGNMENTS. See `verification/b32-b35-review.md` G7.
 - [ ] 296. Flag any O1/O2 PR touching `agents/` or `verification/` for the maintainer.
 - [ ] 297. Verify O-wave boxes target contracts already on `main`.
 - [ ] 298. Keep the O-wave merge order (pins → edges → matrices).
 - [ ] 299. Date-stamp O-rollup ticks with merge commit.
-- [ ] 300. Add a static review matrix for tasks 291–300.
+- [x] 300. Add a static review matrix for tasks 291–300. `verification/b32-b35-review.md`.
 
 ## B34 — V/W-series rollup support (301–310)
 
 Branch: `agent/buffy/b34-vwrollup`
 
-- [ ] 301. Verify Vibe-1 boxes tick only on merged Vibe PRs.
+- [x] 301. Verify Vibe-1 boxes tick only on merged Vibe PRs.
 - [ ] 302. Verify Vibe-2 boxes tick only on merged Vibe-2 PRs.
 - [ ] 303. Record W17 provider-failure edges when #195 lands (171–180).
 - [ ] 304. Verify Vibe-2 re-cuts supersede (not duplicate) Codex boxes.
-- [ ] 305. Verify V/W PRs stay within loop/turn/event/approval/dispatch paths.
+- [ ] 305. Verify V/W PRs stay within loop/turn/event/approval/dispatch paths. Violation: #217 wrote `verification/**`. See `verification/b32-b35-review.md` G8.
 - [ ] 306. Flag any V/W PR touching provider/prompt paths for the maintainer.
 - [ ] 307. Verify V/W boxes target contracts already on `main`.
 - [ ] 308. Keep the V/W merge order (events → turns → approval → dispatch).
@@ -510,16 +510,16 @@ Branch: `agent/buffy/b34-vwrollup`
 
 Branch: `agent/buffy/b35-archive`
 
-- [ ] 311. Verify `codex.md` stays superseded and Lyra/Rowan/Lapis stay active under Buffy.
-- [ ] 312. Verify archived counts are zero and the superseded Codex 300 is not counted twice.
+- [x] 311. Verify `codex.md` stays superseded and Lyra/Rowan/Lapis stay active under Buffy.
+- [x] 312. Verify archived counts are zero and the superseded Codex 300 is not counted twice.
 - [ ] 313. Record maintainer closes of Codex PRs when superseded.
 - [ ] 314. Record the Lapis #74 frozen-path decision each triage.
-- [ ] 315. Verify no two lanes own the same path after adoption.
+- [ ] 315. Verify no two lanes own the same path after adoption. Partial: unique rows, but three `hermes-tools` files unowned and a non-Buffy `verification/**` write. See G7/G8.
 - [ ] 316. Verify `crates/hermes-config` PRs are Buffy-owned (adopted Lyra path).
 - [ ] 317. Verify `crates/hermes-cli` PRs are Buffy-owned (adopted Rowan path).
 - [ ] 318. Verify no active PR touches prompt/context files (Lapis-frozen).
 - [ ] 319. Document the reactivation procedure if a cut lane returns.
-- [ ] 320. Add a static review matrix for tasks 311–320.
+- [x] 320. Add a static review matrix for tasks 311–320. `verification/b32-b35-review.md`.
 
 ## B36 — Percentage reporting (321–330)
 
