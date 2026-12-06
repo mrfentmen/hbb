@@ -14,6 +14,21 @@ Date: 2026-12-05. Integrator: Buffy.
   merge `fdded0d`. CI run `47515636609` green: macOS 3m20s, Ubuntu 2m27s,
   repo gates 4s. Evidence: `verification/m0.md`,
   `research/option-b/plugin-compatibility.md`.
+- PR #126, O1S search scale edges (`6680940`).
+- PR #127, O1Q write conflict edge (`7feca35`).
+- PR #128, turn budgets (`b80067a`).
+- PR #129, O2G/O2M registry + toolset edges (`b5d0c32`).
+- PR #130, C5 approval contract (`ea6290c`).
+- PR #131, ACP contract-types crate (`0a6859b`).
+- PR #133, O2D/O2L web-fetch pins (`78994a4`).
+- PR #135, O1S todo reorder (`a103d37`).
+- PR #139, O1P terminal limits doc (`70125a0`).
+- PR #140, H9 gates re-run, 39 flipped (`47daf93`).
+- PR #143, O1R/O1S limits docs (`6bcf354`).
+- PR #70, six-lane roster 1820 tasks, rebased post-#143 with merged
+  O1/O2 boxes ticked (`5c784d9`).
+- PR #144, O2 evidence aggregation (`41e1d66`).
+- PR #145, Hermes ACP server core, tasks 72–77 (`07e33f3`).
 
 ## Open pull requests
 

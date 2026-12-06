@@ -182,6 +182,19 @@ Tasks: `vibe.md` 1–350 (V0–V9, V10–V34).
 
 Acceptance: no work merged without a real caller and test.
 
+## Next open ranges (after #70 — start here, max 3 boxes per PR)
+
+- OpenCode-1: lowest open box from 1 up (O10–O19 first). Already merged,
+  do not redo: 260, 262, 280–282, 284, 285, 290.
+- OpenCode-2: lowest open box from 1 up. Already merged, do not redo:
+  131, 136, 162, 166, 170, 192, 198, 218, 226, 262–264.
+- Hermes: H3 live evidence (31–38) stays blocked except 39/40 (done).
+  Next verifiable: H5 gateway server (51–60), H7 remainder (80),
+  H8 remainder (84–90). ACP 72–77 merged, do not redo.
+- Vibe-1: start at box 1 (V0 batch contract).
+- Vibe-2: start at box 1 (W0); W0–W5 overlap open PRs #136/#137 —
+  coordinate there first, do not duplicate those branches.
+
 ## Integration order
 
 1. Buffy B0–B2: base import, retarget, contracts, CI.

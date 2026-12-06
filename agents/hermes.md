@@ -127,12 +127,12 @@ No production code in the M1 lanes.
 ## H7 — ACP (71–80)
 
 - [x] 71. Freeze the ACP method surface from the installed adapter.
-- [ ] 72. Implement initialize and capability negotiation.
-- [ ] 73. Implement new session and load session.
-- [ ] 74. Implement prompt submit and streamed updates.
-- [ ] 75. Implement tool-call notifications and results.
-- [ ] 76. Implement permission request and denial defaults.
-- [ ] 77. Implement cancel and session close.
+- [x] 72. Implement initialize and capability negotiation.
+- [x] 73. Implement new session and load session.
+- [x] 74. Implement prompt submit and streamed updates.
+- [x] 75. Implement tool-call notifications and results.
+- [x] 76. Implement permission request and denial defaults.
+- [x] 77. Implement cancel and session close.
 - [x] 78. Add an IDE-style client fixture test.
 - [x] 79. Add a permission-denied test.
 - [ ] 80. Publish ACP evidence with a real session.
