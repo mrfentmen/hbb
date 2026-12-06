@@ -134,7 +134,7 @@ and clean baselines are tasks 146–147 (`:112-134`:
 ```bash
 git push -u origin agent/hermes/h42-cron-verify2
 gh pr create --title 'H42 cron verification two: restart/budgets/DST/replay (tasks 421-430)' \
-  --body 'Verification only: verification/h42-cron-verify2.md. No crate edits. 53/53 hermes-cron tests green.'
+  --body 'Verification only: verification/h42-cron-verify2.md. No crate edits. Suite cited, not run (§0.1; CI decides).'
 ```
 
 No merge (lane rule).
