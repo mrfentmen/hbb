@@ -716,3 +716,113 @@ fn probe_star_alias_safe_statics_and_member_whitespace() {
     assert_eq!(set, expected, "members trim whitespace");
     remove_distribution("_probe_ws");
 }
+
+// =====================================================================
+// O2H task 171 parity pin: duplicate toolset members are NEVER rejected
+// upstream. `create_custom_toolset` stores `list(tools)` / `list(includes)`
+// verbatim (tools/toolsets.py:526-528), the static `get_toolset` view
+// copies both lists verbatim (line 311), the merged view dedupes tools only
+// (`sorted(set | set)`, lines 318-325) while includes pass through
+// untouched (`{**toolset, ...}`), and resolution collapses duplicates
+// silently via `set(toolset["tools"])` (line 424) and the include loop's
+// `visited` guard (lines 415-418, 425-426). Rejecting duplicates would
+// break 1:1 behavior; see the PORT SEAMS note in toolsets.rs.
+#[test]
+fn duplicate_toolset_members_are_never_rejected() {
+    let _guard = REGISTRY_TEST_LOCK.lock().unwrap();
+    create_custom_toolset(
+        "_dup_members_o2h_171",
+        "duplicate members tolerated",
+        vec!["t1".to_string(), "t1".to_string(), "web_search".to_string()],
+        vec!["web".to_string(), "web".to_string()],
+    );
+    assert!(
+        validate_toolset("_dup_members_o2h_171"),
+        "creation is silent and the name is a first-class toolset"
+    );
+    // Static view: the raw definition keeps duplicates verbatim.
+    let static_def = toolset_of("_dup_members_o2h_171");
+    assert_eq!(
+        static_def["tools"],
+        serde_json::json!(["t1", "t1", "web_search"])
+    );
+    assert_eq!(static_def["includes"], serde_json::json!(["web", "web"]));
+    // Merged view: tools collapse to the sorted unique set; includes still
+    // pass through verbatim (upstream touches `tools` only).
+    let merged = get_toolset("_dup_members_o2h_171", true).expect("merged");
+    assert_eq!(merged["tools"], serde_json::json!(["t1", "web_search"]));
+    assert_eq!(merged["includes"], serde_json::json!(["web", "web"]));
+    // Resolution: every duplicate collapses (set + visited guard).
+    assert_eq!(
+        resolve_toolset("_dup_members_o2h_171", None, true),
+        vec!["t1".to_string(), "web_search".to_string(), "web_extract".to_string()]
+    );
+    remove_custom_toolset("_dup_members_o2h_171");
+}
+
+// =====================================================================
+// O2H task 172 parity pin: upstream keeps unknown members visible instead
+// of recording explicit blocked entries. An unregistered tool name in
+// `tools` resolves verbatim (availability is filtered LATER —
+// `_select_tool_names` returns names "before check_fn filtering",
+// tools/toolsets.py:614-615), and an include naming an unknown toolset
+// silently contributes nothing (`get_toolset` -> None ->
+// `_plugin_platform_bundle` fail-open `[]`, lines 420-422). No error and
+// no blocked-entry record exists anywhere upstream; adding one would break
+// 1:1 behavior (the distribution layer's explicit warning for invalid
+// members is the only unknown-name record and is already pinned by
+// `oracle_invalid_member_skips_whole_entry_with_warning`).
+#[test]
+fn unknown_members_pass_through_without_blocked_record() {
+    let _guard = REGISTRY_TEST_LOCK.lock().unwrap();
+    create_custom_toolset(
+        "_unknown_members_o2h_172",
+        "unknown members pass through",
+        vec!["web_search".to_string(), "__not_a_registered_tool__".to_string()],
+        vec!["__not_a_toolset__".to_string(), "vision".to_string()],
+    );
+    assert!(validate_toolset("_unknown_members_o2h_172"));
+    let resolved = resolve_toolset("_unknown_members_o2h_172", None, true);
+    // Unknown tool name: kept verbatim, never blocked and never an error.
+    assert!(resolved.contains(&"__not_a_registered_tool__".to_string()));
+    assert!(resolved.contains(&"web_search".to_string()));
+    // Unknown include: silent [] (the fail-open arm); the valid sibling
+    // include still resolves.
+    assert!(resolved.contains(&"vision_analyze".to_string()));
+    // get_toolset_info counts the kept unknown name (upstream
+    // toolsets.py:536-540 resolves with no availability filter).
+    let info = get_toolset_info("_unknown_members_o2h_172").expect("info");
+    assert_eq!(info["tool_count"].as_i64().unwrap(), resolved.len() as i64);
+    remove_custom_toolset("_unknown_members_o2h_172");
+}
+
+// =====================================================================
+// O2H task 173 parity pin: upstream never rejects an empty distribution.
+// `sample_toolsets_from_distribution`'s fallback arm is guarded by
+// `dist["toolsets"]` truthiness (toolset_distributions.py:88 — it exists
+// so `max()` never runs on an empty dict), so an entry-less distribution
+// samples to `[]` with no error and no warning, while
+// `validate_distribution` (lines 58-59) and `get_distribution` still
+// accept the name. distributions.rs mirrors this; see the PORT SEAMS note
+// in toolsets.rs.
+#[test]
+fn empty_distribution_samples_empty_silently() {
+    inject_distribution("_empty_dist_o2h_173", "entry-less distribution", vec![]);
+    assert!(
+        validate_distribution("_empty_dist_o2h_173"),
+        "an entry-less distribution is still a valid distribution"
+    );
+    let dist = get_distribution("_empty_dist_o2h_173").expect("dist");
+    assert_eq!(dist["description"].as_str(), Some("entry-less distribution"));
+    assert_eq!(dist["toolsets"], serde_json::json!({}));
+    let (selected, warnings) =
+        sample_toolsets_from_distribution_verbose("_empty_dist_o2h_173", Some(&mut || 0.0))
+            .expect("empty distribution must not error");
+    assert!(selected.is_empty());
+    assert!(warnings.is_empty(), "nothing to warn about: {warnings:?}");
+    // The parity path (warnings printed to stdout) is equally silent.
+    let selected = sample_toolsets_from_distribution("_empty_dist_o2h_173", Some(&mut || 0.99))
+        .expect("parity path must not error");
+    assert!(selected.is_empty());
+    remove_distribution("_empty_dist_o2h_173");
+}
