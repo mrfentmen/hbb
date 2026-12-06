@@ -10,7 +10,7 @@ use std::time::Duration;
 use hermes_tools::mcp_client::{
     register_mcp_tools, McpClient, McpError, McpTransport, ServerConfig,
 };
-use hermes_tools::registry::{ToolRegistry, ToolResult};
+use hermes_tools::registry::{ToolHandler, ToolRegistry, ToolResult};
 
 fn fixture_bin() -> String {
     env!("CARGO_BIN_EXE_mcp_fixture").to_string()
@@ -22,6 +22,16 @@ fn stdio_client() -> McpClient {
         McpTransport::Stdio {
             command: fixture_bin(),
             args: vec!["stdio".to_string()],
+        },
+    ))
+}
+
+fn stdio_client_args(args: &[&str]) -> McpClient {
+    McpClient::new(ServerConfig::new(
+        "fixture-stdio",
+        McpTransport::Stdio {
+            command: fixture_bin(),
+            args: args.iter().map(|s| s.to_string()).collect(),
         },
     ))
 }
@@ -77,6 +87,129 @@ fn registry_registers_and_dispatches() {
         None,
     );
     assert_eq!(out.as_str(), Some("echo:yo"), "dispatch output: {out}");
+}
+
+#[test]
+fn stdio_partial_write_framing_reassembles() {
+    // Task 181: a reply written in two partial writes must still frame
+    // into one line and parse.
+    let client = stdio_client_args(&["stdio", "--split-write"]);
+    let out = client
+        .call_tool("fixture_echo", serde_json::json!({"text": "split"}))
+        .expect("split-write reply reassembles");
+    assert!(matches!(out, ToolResult::Text(ref s) if s == "echo:split"));
+}
+
+#[test]
+fn stdio_half_frame_at_eof_is_typed() {
+    // Task 182: a frame cut off mid-line at EOF is a typed error, no
+    // hang (the test completing proves the timeout never trips).
+    let client = stdio_client_args(&["stdio", "--half-frame"]);
+    let err = client
+        .call_tool("fixture_echo", serde_json::json!({"text": "torn"}))
+        .expect_err("torn frame must not succeed");
+    assert!(matches!(err, McpError::Io(_)), "got {err:?}");
+}
+
+#[test]
+fn stdio_id_mismatch_is_typed() {
+    // Task 184: a reply for another request id is never delivered.
+    let client = stdio_client_args(&["stdio", "--wrong-id"]);
+    let err = client
+        .call_tool("fixture_echo", serde_json::json!({"text": "hi"}))
+        .expect_err("id mismatch must not succeed");
+    assert!(matches!(err, McpError::IdMismatch { .. }), "got {err:?}");
+    assert!(err.to_string().contains("999"), "got {err}");
+}
+
+#[test]
+fn stdio_unsupported_protocol_version_is_rejected() {
+    // Task 121: an initialize reply negotiating another version.
+    let client = stdio_client_args(&["stdio", "--bad-version"]);
+    let err = client
+        .call_tool("fixture_echo", serde_json::json!({"text": "hi"}))
+        .expect_err("unsupported protocol version must be rejected");
+    assert!(
+        matches!(err, McpError::Protocol(ref v) if v.contains("1999-01-01")),
+        "got {err:?}"
+    );
+}
+
+#[test]
+fn stdio_notification_is_skipped_before_reply() {
+    // Task 185: a notification without a pending call is ignored; the
+    // reply after it is still matched by id.
+    let client = stdio_client_args(&["stdio", "--notify"]);
+    let out = client
+        .call_tool("fixture_echo", serde_json::json!({"text": "notify"}))
+        .expect("notification must not swallow the reply");
+    assert!(matches!(out, ToolResult::Text(ref s) if s == "echo:notify"));
+}
+
+#[test]
+fn stdio_notification_only_is_typed() {
+    // Task 185: a notification with no reply behind it is a typed
+    // error, never a panic or a hang.
+    let client = stdio_client_args(&["stdio", "--notify-only"]);
+    let err = client
+        .call_tool("fixture_echo", serde_json::json!({"text": "hi"}))
+        .expect_err("notification-only stream must not succeed");
+    assert!(matches!(err, McpError::Io(_)), "got {err:?}");
+}
+
+/// Handler for a pre-existing registry tool in the collision tests.
+struct BuiltinTool;
+
+impl ToolHandler for BuiltinTool {
+    fn call(&self, _: serde_json::Value, _: Option<&str>, _: Option<&str>) -> ToolResult {
+        ToolResult::Text("builtin".to_string())
+    }
+}
+
+#[test]
+fn registry_collision_keeps_existing_tool() {
+    // Task 129, cross-toolset: registry parity says the existing tool
+    // wins a name collision, so the MCP tool is neither registered nor
+    // reported, and dispatch still reaches the original handler.
+    let client = Arc::new(stdio_client());
+    let registry = ToolRegistry::new();
+    registry
+        .register(
+            "fixture_echo",
+            "builtin",
+            serde_json::json!({"type": "object"}),
+            Arc::new(BuiltinTool),
+            None,
+            None,
+            Vec::new(),
+            None,
+            None,
+            None,
+            None,
+            None,
+            false,
+        )
+        .expect("seed builtin tool");
+    let names = register_mcp_tools(&registry, "mcp-fixture", &client).expect("no hard failure");
+    assert!(
+        names.is_empty(),
+        "shadowed MCP tool must not be reported as registered: {names:?}"
+    );
+    let out = registry.dispatch("fixture_echo", serde_json::json!({}), None, None);
+    assert_eq!(out.as_str(), Some("builtin"));
+}
+
+#[test]
+fn registry_duplicate_advertised_tool_rejected() {
+    // Task 129, within one server: the same name twice is a typed
+    // error instead of a silent last-wins shadow.
+    let client = Arc::new(stdio_client_args(&["stdio", "--duplicate-tool"]));
+    let registry = ToolRegistry::new();
+    let err = register_mcp_tools(&registry, "mcp-fixture", &client).unwrap_err();
+    assert!(
+        matches!(err, McpError::Io(ref m) if m.contains("twice")),
+        "got {err:?}"
+    );
 }
 
 fn spawn_http_fixture(port: u16) -> Child {

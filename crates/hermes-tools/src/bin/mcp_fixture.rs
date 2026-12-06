@@ -1,8 +1,19 @@
 //! Test-only MCP fixture server for `mcp_client` integration tests.
 //!
-//! `mcp_fixture stdio` answers newline-delimited JSON-RPC on stdin/stdout.
-//! `mcp_fixture http <port>` answers POST /mcp on loopback. Both expose one
-//! tool, `fixture_echo`. Production code never selects this binary.
+//! `mcp_fixture stdio [flags]` answers newline-delimited JSON-RPC on
+//! stdin/stdout. `mcp_fixture http <port>` answers POST /mcp on loopback.
+//! Both expose one tool, `fixture_echo`. Production code never selects
+//! this binary.
+//!
+//! stdio flags, one transport edge each:
+//! `--crash-on-call`  exit(1) on tools/call (crash mid-request)
+//! `--split-write`    reply written in two partial writes (181)
+//! `--half-frame`     half a reply, no newline, then EOF (182)
+//! `--wrong-id`       reply carries id 999 instead of the request id (184)
+//! `--bad-version`    initialize reply negotiates 1999-01-01 (121)
+//! `--notify`         notification line before the call reply (185)
+//! `--notify-only`    notification line, then EOF without a reply (185)
+//! `--duplicate-tool` tools/list advertises fixture_echo twice (129)
 
 use std::io::{BufRead, Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -23,18 +34,36 @@ fn tool_schema(description: &str) -> Value {
     })
 }
 
-fn answer(req: &Value, crash_on_call: bool) -> Result<Value, (i64, String)> {
+/// Which stdio edge the current run exercises. Default is the plain
+/// echo server the base tests use.
+#[derive(Default)]
+struct Modes {
+    crash_on_call: bool,
+    split_write: bool,
+    half_frame: bool,
+    wrong_id: bool,
+    bad_version: bool,
+    notify: bool,
+    notify_only: bool,
+    duplicate_tool: bool,
+}
+
+fn answer(req: &Value, modes: &Modes) -> Result<Value, (i64, String)> {
     match req.get("method").and_then(Value::as_str) {
         Some("initialize") => Ok(json!({
-            "protocolVersion": "2024-11-05",
+            "protocolVersion": if modes.bad_version { "1999-01-01" } else { "2024-11-05" },
             "capabilities": {"tools": {}},
             "serverInfo": {"name": "fixture", "version": "0.1.0"},
         })),
-        Some("tools/list") => Ok(json!({
-            "tools": [tool_schema("Echo text back (fixture)")],
-        })),
+        Some("tools/list") => {
+            let mut tools = vec![tool_schema("Echo text back (fixture)")];
+            if modes.duplicate_tool {
+                tools.push(tool_schema("Echo text back (fixture) again"));
+            }
+            Ok(json!({ "tools": tools }))
+        }
         Some("tools/call") => {
-            if crash_on_call {
+            if modes.crash_on_call {
                 std::process::exit(1);
             }
             let name = req
@@ -71,11 +100,14 @@ fn response(id: &Value, result: Option<Value>, error: Option<(i64, String)>) -> 
     }
 }
 
-fn reply_for_line(line: &str, crash_on_call: bool) -> Value {
+fn reply_for_line(line: &str, modes: &Modes) -> Value {
     match serde_json::from_str::<Value>(line) {
         Ok(req) => {
-            let id = req.get("id").cloned().unwrap_or(Value::Null);
-            match answer(&req, crash_on_call) {
+            let mut id = req.get("id").cloned().unwrap_or(Value::Null);
+            if modes.wrong_id && req.get("method").and_then(Value::as_str) == Some("tools/call") {
+                id = json!(999);
+            }
+            match answer(&req, modes) {
                 Ok(result) => response(&id, Some(result), None),
                 Err((code, message)) => response(&id, None, Some((code, message))),
             }
@@ -88,7 +120,16 @@ fn reply_for_line(line: &str, crash_on_call: bool) -> Value {
     }
 }
 
-fn serve_stdio(crash_on_call: bool) {
+/// Byte offset near the middle of `s` that never splits a UTF-8 char.
+fn char_safe_mid(s: &str) -> usize {
+    let mut mid = s.len() / 2;
+    while mid < s.len() && !s.is_char_boundary(mid) {
+        mid += 1;
+    }
+    mid
+}
+
+fn serve_stdio(modes: &Modes) {
     let stdin = std::io::stdin();
     let mut stdout = std::io::stdout();
     for line in stdin.lock().lines() {
@@ -99,7 +140,50 @@ fn serve_stdio(crash_on_call: bool) {
         if line.is_empty() {
             continue;
         }
-        let payload = reply_for_line(line, crash_on_call).to_string();
+        let method = serde_json::from_str::<Value>(line)
+            .ok()
+            .and_then(|req| {
+                req.get("method")
+                    .and_then(Value::as_str)
+                    .map(str::to_string)
+            })
+            .unwrap_or_default();
+        let is_call = method == "tools/call";
+        // 185: a notification (no id) right before the call reply, or
+        // alone before EOF.
+        if is_call && (modes.notify || modes.notify_only) {
+            let _ = writeln!(
+                stdout,
+                "{{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}}"
+            );
+            let _ = stdout.flush();
+            if modes.notify_only {
+                break;
+            }
+        }
+        let payload = reply_for_line(line, modes).to_string();
+        if is_call && modes.half_frame {
+            // 182: half a reply, no newline, then EOF.
+            let bytes = payload.as_bytes();
+            let _ = stdout.write_all(&bytes[..char_safe_mid(&payload)]);
+            let _ = stdout.flush();
+            break;
+        }
+        if is_call && modes.split_write {
+            // 181: one reply delivered as two partial writes.
+            let bytes = payload.as_bytes();
+            let mid = char_safe_mid(&payload);
+            if stdout.write_all(&bytes[..mid]).is_err() || stdout.flush().is_err() {
+                break;
+            }
+            if stdout.write_all(&bytes[mid..]).is_err()
+                || writeln!(stdout).is_err()
+                || stdout.flush().is_err()
+            {
+                break;
+            }
+            continue;
+        }
         if writeln!(stdout, "{payload}").is_err() || stdout.flush().is_err() {
             break;
         }
@@ -143,7 +227,7 @@ fn handle_http(stream: &mut TcpStream) {
     let payload = match serde_json::from_slice::<Value>(&body) {
         Ok(req) => {
             let id = req.get("id").cloned().unwrap_or(Value::Null);
-            match answer(&req, false) {
+            match answer(&req, &Modes::default()) {
                 Ok(result) => response(&id, Some(result), None),
                 Err((code, message)) => response(&id, None, Some((code, message))),
             }
@@ -179,9 +263,19 @@ fn serve_http(port: u16) {
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let crash_on_call = args.iter().any(|arg| arg == "--crash-on-call");
+    let has = |name: &str| args.iter().any(|arg| arg == name);
+    let modes = Modes {
+        crash_on_call: has("--crash-on-call"),
+        split_write: has("--split-write"),
+        half_frame: has("--half-frame"),
+        wrong_id: has("--wrong-id"),
+        bad_version: has("--bad-version"),
+        notify: has("--notify"),
+        notify_only: has("--notify-only"),
+        duplicate_tool: has("--duplicate-tool"),
+    };
     match args.first().map(String::as_str) {
-        Some("stdio") => serve_stdio(crash_on_call),
+        Some("stdio") => serve_stdio(&modes),
         Some("http") => {
             let port = args
                 .get(1)
@@ -190,7 +284,7 @@ fn main() {
             serve_http(port);
         }
         _ => {
-            eprintln!("usage: mcp_fixture <stdio|http <port>>");
+            eprintln!("usage: mcp_fixture <stdio [flags]|http <port>>");
             std::process::exit(2);
         }
     }
