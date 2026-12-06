@@ -15,22 +15,25 @@ Verdict vocabulary:
   no provisioned credentials.
 - FAIL — none known.
 
-Open PRs referenced (2026-12-06, 54 open, `origin/main` `383ed62`; Vibe-2
-merge-desk refresh): Hermes verification queue green + CLEAN: #179
-(live-model env), #182 (evidence tick wave), #186 (gateway replay cap),
-#187 (H17 ACP evidence), #188 (H16 cron evidence), #189 (H32 harness),
-#190 (H19 rollup), #191 (H33 failure modes), #192 (H13 cross-surface),
-#201 (H23 fixture lifecycle), #202 (H22 ACP probes), #203 (H20 gateway
-probes), #204 (H21 cron probes), #205 (H34 rollup), #210 (H37 cron
-edges), #211 (H36 gateway edges), #212 (H38 ACP edges). No Hermes PR is
-UNSTABLE. Codex conflicts #69, #71, #73, #75, #102, #103 stay superseded
-by Vibe-2 re-cuts #136/#137 (both UNSTABLE, rust FAILURE both OS —
-maintainer closes the superseded six only after the re-cuts land green).
-Buffy #108 (B12 drift) + #185 (roster, own PR) green + CLEAN; cut lanes:
-#74 Lapis (DIRTY + red, left open), #66 Rowan merged closeout. H3 tasks
-31–37 stay BLOCKED (§0.1); no open PR carries new live-run evidence.
-Full per-PR triage: `verification/merge-log.md` (Vibe-2 merge desk,
-2026-12-06).
+Open PRs referenced (2026-12-06 second wave, 59 open, `origin/main`
+`383ed62`; Vibe-2 merge-desk refresh): Hermes verification queue green +
+CLEAN: #179 (live-model env), #182 (evidence tick wave), #186 (gateway
+replay cap), #187 (H17 ACP evidence), #188 (H16 cron evidence), #189
+(H32 harness), #190 (H19 rollup), #191 (H33 failure modes), #192 (H13
+cross-surface), #201 (H23 fixture lifecycle), #202 (H22 ACP probes),
+#203 (H20 gateway probes), #204 (H21 cron probes), #205 (H34 rollup),
+#213 (H39 fifth rollup), #214 (H43 ACP verification two), #215 (H42
+cron verification two), #216 (H41 gateway verification two), #210 (H37
+cron edges), #211 (H36 gateway edges), #212 (H38 ACP edges). No Hermes
+PR is UNSTABLE. Codex conflicts #69, #71, #73, #75, #102, #103 stay
+superseded by Vibe-2 re-cuts #136/#137 (both UNSTABLE, rust FAILURE
+both OS — maintainer closes the superseded six only after the re-cuts
+land green). Buffy #185 (roster, own PR) went UNSTABLE on its new head
+`9cd6511`: repo-gates FAILURE, Buffy fixes; #108 (B12 drift) green +
+CLEAN; cut lanes: #74 Lapis (DIRTY + red, left open), #66 Rowan merged
+closeout. H3 tasks 31–37 stay BLOCKED (§0.1); no open PR carries new
+live-run evidence. Full per-PR triage: `verification/merge-log.md`
+(Vibe-2 merge desk, 2026-12-06, first + second wave).
 
 ## Sources
 

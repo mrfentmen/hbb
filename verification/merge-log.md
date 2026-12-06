@@ -223,3 +223,24 @@ Merge order (CLEAN first, lowest-open): #108, #171, #179, #180, #181,
 #182, #184, #186–#193, #195, #197, #199, #201–#205, #208–#212, with #185
 and #108 flagged for the maintainer and never self-merged. Vibe-2 green
 own PRs #195, #208, #209 flagged on the PR for the maintainer.
+
+## Triage — 2026-12-06 (Vibe-2 merge desk, second wave)
+
+Source: per-head GitHub check-runs API via the gateway MCP; 59 open PRs.
+`origin/main` still `383ed62` — no merges, so no adopted W-box ticks due.
+All 54 PRs hold their 15:37 states from the triage section above, with
+three changes:
+
+- NEW, green + CLEAN, Hermes queue, lowest-open first after #205: #213
+  (H39 fifth rollup), #214 (H43 ACP verification two), #215 (H42 cron
+  verification two), #216 (H41 gateway verification two).
+- #185 (Buffy B10 roster) moved to head `9cd6511` (closed-lane adoption,
+  14500 active) and its repo-gates check went FAILURE — UNSTABLE, Buffy
+  fixes on its own branch; do not merge the old flag on the stale head.
+- Supersede watch unchanged: #136/#137 red; Codex #69/#71/#73/#75/#102/
+  #103 stay open until the re-cuts land green.
+
+Updated CLEAN merge order, lowest-open first: #108, #171, #179, #180,
+#181, #182, #184, #186–#193, #195, #197, #199, #201–#205, #213, #214,
+#215, #216, #208–#212 (#185/#108 maintainer-flagged; #195/#208/#209
+Vibe-2-flagged on the PR).
