@@ -15,7 +15,7 @@ merge commits + the #108 squash) — named here: #171, #180, #181, #183, #184,
 | OpenCode-2 | #163 | DIRTY | Owner rebase on `5ec601e`. |
 | OpenCode-1 | #226 | DIRTY | Owner rebase; #219–#222 already merged, so composition edges rebase on new `main`. |
 | Cut lane | #74 (Lapis) | DIRTY | Left open; no merge while the lane is cut. |
-| Buffy own | #227 (this doc wave) | CLEAN at `51079ec`; B10-close commit re-triggers CI | Flagged; author does not merge. |
+| Buffy own | #227 (this doc wave) | CLEAN at `7c0356e2` | Flagged; author does not merge. |
 
 Merged this wave: **#108** (B12 `hermes-contracts` drift tests) squash-landed
 at `5ec601e`; repo gates, rust macOS, and rust Ubuntu all passed on the head
@@ -30,6 +30,13 @@ Wave-nine re-check (2026-12-06): #227 reached CLEAN at `51079ec` with repo
 gates, rust Ubuntu, and rust macOS green; the author flags it and does not
 merge. The other 21 open PRs remain 18 DIRTY + 3 UNSTABLE (#137, #142, #207),
 so no other merge is due. The B10-close commit re-triggers #227's CI.
+
+Wave-ten re-check (2026-12-06): #227 is CLEAN at `7c0356e2`; the other 21 are
+18 DIRTY + 3 UNSTABLE. Exact failures: Clippy on #136/#168; Format on
+#137/#141/#142/#151/#166/#169/#178/#206/#207/#74; conflicts only on
+#69/#71/#73/#75/#102/#103/#163/#209; #226 has conflicts plus a pending macOS
+job. Main `5ec601e` hit the known wire flake; the failed macOS job reran
+green on the same head. No merge until an owner rebase lands.
 
 ## Gate rule
 

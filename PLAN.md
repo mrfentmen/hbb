@@ -1,12 +1,14 @@
 # hbb — architecture and delivery plan
 
 Status: Option B pivot. The parity base is merged to `main` at `09c3003`, the
-oracle is retargeted to `a6d60ed`, and CI is green on macOS and Ubuntu with
-clippy `-D warnings` enforced. M0 is closed on base, retarget, contracts, CI,
-and ledger. The eight interfaces are frozen and drift-tested (#108 at
-`5ec601e`), but the real runtime types still do not exist, so compile parity
-against them stays blocked. 3570 active tasks; 22 open PRs need rebases onto
-the merged tree.
+oracle is retargeted to `a6d60ed`, and CI is green on Ubuntu and repo gates;
+the known wire flake recovered on a macOS rerun, with clippy `-D warnings`
+enforced.
+M0 is closed on base, retarget, contracts, CI, and ledger. The eight
+interfaces are frozen and drift-tested (#108 at `5ec601e`), but the real
+runtime types still do not exist, so compile parity against them stays
+blocked. 3570 active tasks; 21 stale open PRs need rebases onto the merged
+tree (#227 is CLEAN).
 Date: 2026-12-06.
 
 ## 0. Decision

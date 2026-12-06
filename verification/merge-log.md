@@ -391,3 +391,43 @@ Re-checked all 22 open PRs after #108 landed. No merge was due:
   Environmental, not a code regression.
 - Gate-claim scan extended to the newer merged bodies: still 0 of 192 merged
   PR bodies claims a locally executed gate.
+
+## Triage — 2026-12-06 (Buffy, wave ten)
+
+- **Main is red at `5ec601e`.** Run 47688519436 failed the macOS `Tests` step;
+  Ubuntu and repo gates passed. The failure is the known wire flake:
+  `chat_request_and_response_cross_the_wire` at
+  `crates/hermes-providers/tests/wire.rs:67:56` with
+  `Transport { provider: "alpha", message: "error sending request" }`
+  (`2 passed; 1 failed`). The failed job reran green on the same head;
+  main is green.
+- #227 (Buffy B10 docs) is CLEAN at `7c0356e2`: repo gates, rust Ubuntu, and
+  rust macOS all passed. Author does not merge; flagged for the maintainer.
+- The other 21 open PRs are 18 DIRTY and 3 UNSTABLE. Exact blockers:
+
+| PR | Head | State | Failed step / blocker |
+|---|---|---|---|
+| #69 | `428eabb9` | DIRTY | conflicts only; checks pass |
+| #71 | `d2ab7abc` | DIRTY | conflicts only; checks pass |
+| #73 | `5b967630` | DIRTY | conflicts only; checks pass |
+| #75 | `bfab6a9a` | DIRTY | conflicts only; checks pass |
+| #102 | `512a6824` | DIRTY | conflicts only; checks pass |
+| #103 | `f8296b1d` | DIRTY | conflicts only; checks pass |
+| #136 | `472b0b3e` | DIRTY | rust Clippy fails |
+| #137 | `5f53f2e6` | UNSTABLE | rust Format fails |
+| #141 | `2c113370` | DIRTY | rust Format fails |
+| #142 | `1a6d834b` | UNSTABLE | rust Format fails |
+| #151 | `d3c9e463` | DIRTY | rust Format fails |
+| #163 | `a7cf6ad8` | DIRTY | conflicts only; checks pass |
+| #166 | `c42d90a2` | DIRTY | rust Format fails |
+| #168 | `f17072e1` | DIRTY | rust Clippy fails |
+| #169 | `19c4b891` | DIRTY | rust Format fails |
+| #178 | `a6ee6e8c` | DIRTY | rust Format fails |
+| #206 | `af48730c` | DIRTY | rust Format fails |
+| #207 | `c722cd66` | UNSTABLE | rust Format fails |
+| #209 | `b2cb9660` | DIRTY | conflicts only; checks pass |
+| #226 | `1669e98a` | DIRTY | conflicts; rust macOS pending |
+| #74 | `4cfa477c` | DIRTY | rust Format fails |
+
+- No other PR is CLEAN; no merge is due. The Codex six remain superseded by
+  the Vibe-2 re-cuts; #74 stays held as a cut-lane PR.
