@@ -286,6 +286,20 @@ pub struct ToolRegistry {
     pub check_fn_cache: CheckFnCache,
 }
 
+/// Operator opt-in for a plugin owner: exact match, else the longest
+/// registered namespace that is the owner itself or a parent module of it
+/// (`hermes_plugins.evil` covers `hermes_plugins.evil.handlers`).
+/// Mirrors upstream `_plugin_namespace_of_module` (exact or
+/// `startswith(namespace + ".")` over registered namespaces).
+fn override_allowed_for(policy: &HashMap<String, bool>, owner: &str) -> bool {
+    if policy.get(owner).copied().unwrap_or(false) {
+        return true;
+    }
+    policy.iter().any(|(ns, allowed)| {
+        *allowed && (owner == ns.as_str() || owner.starts_with(&format!("{ns}.")))
+    })
+}
+
 struct RegistryInner {
     tools: HashMap<String, Arc<ToolEntry>>,
     // toolset -> first-registered check_fn identity (classification only).
@@ -362,11 +376,7 @@ impl ToolRegistry {
                     // Plugin ownership opt-in gate (same policy upstream).
                     if let Some(owner) = &owner_module {
                         if owner.starts_with("hermes_plugins.")
-                            && !inner
-                                .plugin_override_policy
-                                .get(owner)
-                                .copied()
-                                .unwrap_or(false)
+                            && !override_allowed_for(&inner.plugin_override_policy, owner)
                             && existing
                                 .owner_module
                                 .as_deref()
