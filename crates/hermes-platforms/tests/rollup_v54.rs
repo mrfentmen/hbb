@@ -956,9 +956,9 @@ fn task_542_reconciliation_holds_in_rollup_v34() {
 
     // Its task-349 pins, as the integrator bumped them for V45–V55.
     for marker in [
-        "one row per shipped wave V0–V63",
-        "the last wave is V63",
-        "the window ends at task 640",
+        "one row per shipped wave V0–V64",
+        "the last wave is V64",
+        "the window ends at task 650",
     ] {
         assert!(
             r34.contains(marker),

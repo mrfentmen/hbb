@@ -7,6 +7,27 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — 2026-12-06 Vibe wave-six hardening (V60–V63) and the ninth rollup (641–650)
+
+- Added the ninth rollup `crates/hermes-platforms/tests/rollup_v64.rs`
+  (tasks 641–650) — the rollup record for the four wave-seven evidence
+  entries recorded below (batch hardening 7, platform hardening 6,
+  messaging hardening 6, the adapter matrix), each with its fixture
+  directory (`crates/hermes-batch/tests/fixtures/wave7/`,
+  `crates/hermes-platforms/tests/fixtures/wave7_platforms/`,
+  `crates/hermes-platforms/tests/fixtures/wave7_messaging/`,
+  `crates/hermes-platforms/tests/fixtures/wave7_adapter/`): the V60–V63
+  evidence inventory with exact test counts (40 across the four files),
+  the V55–V59 reconciliation pin (`tests/rollup_v34.rs` at its 60-row V63
+  state with its 48-entry evidence table, `tests/rollup_v54.rs`'s task-542
+  markers, `tests/rollup_v59.rs`'s re-pinned task-592 snapshots), the
+  deferred-check ledger with owners, the no-test-double audit over the
+  wave-seven sources, the secret scan over the wave-seven fixture dirs,
+  the adapter-support census re-run, the live-credentials audit, this
+  changelog pin, the 601–650 review matrix, and the wave-six acceptance
+  matrix (executable gate deferred, blockers Buffy-owned). All gaps pinned
+  with owners; no network beyond 127.0.0.1; no environment reads.
+
 ### Added — 2026-12-06 Vibe batch hardening 7 (V60, tasks 601–610)
 
 - Added the batch hardening 7 evidence, test-only, no production Rust:

@@ -1082,11 +1082,11 @@ fn task_592_reconcile_v50_v54_rollups_with_v55_v58() {
     // and forces the conscious re-pin of this assertion.
     let (count, first, last) = wave_matrix_bounds(&r34);
     assert_eq!(
-        count, 60,
+        count, 61,
         "task 592: rollup_v34's WAVE_MATRIX row count drifted"
     );
     assert_eq!(first, "V0", "task 592: the matrix must start at V0");
-    assert_eq!(last, "V63", "task 592: the matrix's last wave drifted");
+    assert_eq!(last, "V64", "task 592: the matrix's last wave drifted");
     let block_start = r34
         .find("const WAVE_MATRIX")
         .expect("task 592: the WAVE_MATRIX block");
@@ -1097,8 +1097,8 @@ fn task_592_reconcile_v50_v54_rollups_with_v55_v58() {
         .expect("task 592: the last row")
         + block_start;
     assert!(
-        r34[last_pos..block_end].contains("631–640"),
-        "task 592: the last matrix row must carry the 631–640 window"
+        r34[last_pos..block_end].contains("641–650"),
+        "task 592: the last matrix row must carry the 641–650 window"
     );
 
     // (2) The V54–V58 rows map to their evidence keys.
@@ -1131,8 +1131,8 @@ fn task_592_reconcile_v50_v54_rollups_with_v55_v58() {
     let claimed = evidence_file_paths(&r34);
     assert_eq!(
         claimed.len(),
-        43,
-        "task 592: rollup_v34's evidence-file table drifted (44 entries incl. \
+        44,
+        "task 592: rollup_v34's evidence-file table drifted (45 entries incl. \
          the 5 src pins)"
     );
     for key in [
@@ -1169,9 +1169,9 @@ fn task_592_reconcile_v50_v54_rollups_with_v55_v58() {
         "task 592: rollup_v54's task-542 reconciliation test moved"
     );
     for marker in [
-        "one row per shipped wave V0–V63",
-        "the last wave is V63",
-        "the window ends at task 640",
+        "one row per shipped wave V0–V64",
+        "the last wave is V64",
+        "the window ends at task 650",
         "fn task342_reconcile_earlier_rollups_with_v30_v33_via_the_inventory_table",
         "fn task349_static_review_matrix_for_the_first_350_tasks",
     ] {
@@ -2074,7 +2074,12 @@ fn task_597_no_platform_test_uses_live_credentials() {
         "task 597: the two parity install hints moved — re-pin the exception"
     );
     let r34 = fs::read_to_string(resolve("rollup_v34")).expect("task 597: rollup_v34.rs");
-    let stripper_sample = concat!("let u = \"htt", "ps://host/x\";");
+    // rollup_v34's stripper sample grew the raw-string form; the pin
+    // follows the sample's current text.
+    let stripper_sample = concat!(
+        "strip_line_comments(r#\"let u = \"ht",
+        "tps://host/x\";\"#)"
+    );
     assert!(
         r34.contains(stripper_sample),
         "task 597: the prior rollup's stripper sample moved — re-pin the exception"
