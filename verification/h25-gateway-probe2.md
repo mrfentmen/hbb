@@ -1,7 +1,7 @@
-# H25 gateway probe wave two — tasks 251-256 (Hermes lane)
+# H25 gateway probe wave two — tasks 251-259 (Hermes lane)
 
-Date: 2026-12-06. Lane: Hermes. Branch: `agent/buffy/h25-254-256`, cut
-from `origin/main` `ccd6145`. Machine: Darwin arm64 (macOS 27.0.1).
+Date: 2026-12-06. Lane: Hermes. Branch: `agent/buffy/h25-257-259`, cut
+from `origin/main` `c7491f7`. Machine: Darwin arm64 (macOS 27.0.1).
 Upstream pin: `a6d60eda2aa6d0bf59189a79647ca8e35600a141` per
 `gateway-contract.md` and the gateway fixtures.
 
@@ -133,6 +133,54 @@ These are not passed by H25 and must not be counted as coverage:
 `prompt.submit` queued while busy is also not re-probed by H25; it is
 covered by H15 probe 153, not claimed as new H25 coverage.
 
+## Task 257 — no-mock audit for probe code
+
+Added `verification/probes/probe_no_mock_audit.py` (stdlib only). It scans
+every `verification/probes/*.py` except itself for mock frameworks
+(`unittest.mock`, `MagicMock`, `monkeypatch`, `httpretty`, `requests_mock`,
+`responses.*`, `mock.patch`) and placeholder markers (`TODO`, `FIXME`,
+`NotImplementedError`). The fixture server is a contract-shaped test double,
+not a mock of the Rust gateway; the Rust probe tests use real loopback TCP and
+remain covered by `xtask scan-no-mock`.
+
+```bash
+python3 -m py_compile verification/probes/probe_no_mock_audit.py
+python3 verification/probes/probe_no_mock_audit.py
+```
+
+Result: `clean mock framework`, `clean placeholder marker`,
+`probe no-mock audit: 19 files scanned, exit 0`. Rust side:
+`no-mock scan: clean`, `NO_MOCK_EXIT=0`.
+
+## Task 258 — secret scan for probe fixtures
+
+```bash
+python3 verification/probes/redaction-audit.py
+cargo run --locked -q -p xtask -- scan-secrets
+```
+
+Result: `redaction audit: 23 files scanned, exit 0`; all hard classes
+(`api_key`, `bearer`, `jwt`, `cookie`, `query_cred`, `password`,
+`private_key`) clean. Three soft path hits are the committed synthetic values:
+`fixtures/gateway/session.json:20,34` (`/tmp/hbb-fixture`) and
+`fixtures/acp/ide-client-session.json:38` (`/home/dev`); none are credentials.
+`secret scan: clean`, `SECRETS_EXIT=0`.
+
+## Task 259 — probe pin and upstream paths cited
+
+Base for this package: `c7491f7` (PR #235 merge). Upstream pin:
+`a6d60eda2aa6d0bf59189a79647ca8e35600a141` (same pin as
+`gateway-contract.md` and `fixtures/gateway/PROVENANCE.md`).
+
+| Artifact | Path | Upstream/contract cite |
+|---|---|---|
+| H25 wire tests | `crates/hermes-gateway/tests/h25_probe_edges.rs` | contract §41–§45, §49; `rpc_dispatch.py:15,23,27-40`; `event_replay.py:26-53`; `server.py:575-578` |
+| Reconnect fixture | `verification/fixtures/gateway/h25_reconnect.json` | contract §41/§45; `event_replay.py:26-53`; `handshake.json`, `error.json` |
+| Probe no-mock audit | `verification/probes/probe_no_mock_audit.py` | RULES §0.1; H20 §0.1 deferred-run convention |
+| Fixture redaction audit | `verification/probes/redaction-audit.py` | H30 §301–§308; RULES §8 |
+| Rust probe path under test | `crates/hermes-gateway/src/server/{mod.rs,tcp.rs}` | contract §45; `tui_gateway/event_replay.py`, `tui_gateway/server.py` |
+| Python contract reference | `verification/probes/gw_probe_server.py` | contract §41–§49; `REPLAY_BUFFER_MAX = 512` |
+
 ## Test pins
 
 - `crates/hermes-gateway/tests/h25_probe_edges.rs::recorded_error_codes_are_probed_or_blocked`
@@ -148,6 +196,10 @@ cargo test -p hermes-gateway --test h25_probe_edges
 cargo test -p hermes-gateway --test h25_probe_edges per_method_latency_is_recorded -- --nocapture --test-threads=1
 cargo test -p hermes-gateway
 cargo clippy -p hermes-gateway --all-targets -- -D warnings
+python3 verification/probes/probe_no_mock_audit.py
+python3 verification/probes/redaction-audit.py
+cargo run --locked -q -p xtask -- scan-no-mock
+cargo run --locked -q -p xtask -- scan-secrets
 ```
 
 Buffy runs these locally as integrator; CI re-runs them on the PR.
@@ -173,3 +225,8 @@ fix needed for the package gate to be deterministic.
   the parallel-run outlier is recorded rather than discarded.
 - The coverage table's PARTIAL and BLOCKED rows are deliberately not counted
   as passes (task 256).
+- The no-mock audit is a static text scan of probe scripts; it cannot prove a
+  script has no hidden mock behavior, only that it names no mock framework or
+  placeholder marker.
+- Fixture redaction audits the committed synthetic values; soft path hits are
+  classified, not removed.
