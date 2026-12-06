@@ -17,6 +17,14 @@
 //!   rejected (`Ok(())`; upstream logs and returns, registry.py:838-843).
 //!   A plugin override of a built-in requires the operator opt-in gate and
 //!   fails with `Err` (upstream raises PermissionError).
+//! - `register` rejects a malformed schema before any duplicate/shadow
+//!   logic: object-type checks only — the schema must be an object, and
+//!   `schema["parameters"]`, when present and not JSON null, must be an
+//!   object (`Err`; upstream ValueError, registry.py:789-799 @ a6d60ed).
+//!   These are upstream's ONLY registration-time schema checks; deep
+//!   JSON-Schema validation stays at call time (tools/arg_validation.py
+//!   lineage, ported as `validate.rs`), so stricter registration gating
+//!   is a divergence (PORT SEAMS).
 //! - `deregister` of an unknown name is a no-op `Ok(())`; removing the last
 //!   tool of a toolset drops its check/alias bookkeeping
 //!   (registry.py:855-909).
@@ -219,6 +227,49 @@ fn monotonic() -> f64 {
     epoch.elapsed().as_secs_f64()
 }
 
+/// Registration-time schema gate. PARITY: tools/registry.py register @
+/// a6d60ed (789-799): object-type checks only, never deep JSON-Schema
+/// validation — everything deeper is call-time (tools/arg_validation.py).
+fn registration_schema_error(name: &str, schema: &Value) -> Option<String> {
+    if !schema.is_object() {
+        return Some(format!(
+            "Tool '{}': schema must be a dict, got {}",
+            name,
+            python_type_name(schema)
+        ));
+    }
+    // JSON null maps to Python None; upstream skips the check
+    // (`params is not None`).
+    if let Some(params) = schema.get("parameters") {
+        if !params.is_null() && !params.is_object() {
+            return Some(format!(
+                "Tool '{}': schema['parameters'] must be an object (JSON Schema dict), got {}",
+                name,
+                python_type_name(params)
+            ));
+        }
+    }
+    None
+}
+
+/// `type(value).__name__` for the JSON types Python would decode.
+fn python_type_name(value: &Value) -> &'static str {
+    match value {
+        Value::Null => "NoneType",
+        Value::Bool(_) => "bool",
+        Value::Number(n) => {
+            if n.is_f64() {
+                "float"
+            } else {
+                "int"
+            }
+        }
+        Value::String(_) => "str",
+        Value::Array(_) => "list",
+        Value::Object(_) => "dict",
+    }
+}
+
 /// The singleton registry.
 pub struct ToolRegistry {
     inner: RwLock<RegistryInner>,
@@ -286,6 +337,12 @@ impl ToolRegistry {
         owner_module: Option<String>,
         override_allowed: bool,
     ) -> Result<(), String> {
+        // PARITY: tools/registry.py register @ a6d60ed (789-799). The schema
+        // gate precedes the duplicate/shadow checks: a malformed schema names
+        // its culprit here instead of failing far away at request time.
+        if let Some(msg) = registration_schema_error(name, &schema) {
+            return Err(msg);
+        }
         let mut inner = self.inner.write().expect("lock");
         let existing = inner.tools.get(name).cloned();
         let mut raised: Option<String> = None;
@@ -848,5 +905,90 @@ mod tests {
             (Vec::<String>::new(), Vec::<Value>::new())
         );
         assert!(r.get_definitions(&HashSet::new(), false).is_empty());
+    }
+
+    fn try_register(
+        r: &ToolRegistry,
+        name: &str,
+        toolset: &str,
+        schema: Value,
+    ) -> Result<(), String> {
+        r.register(
+            name,
+            toolset,
+            schema,
+            Arc::new(EchoHandler),
+            None,
+            None,
+            vec![],
+            None,
+            None,
+            None,
+            None,
+            None,
+            false,
+        )
+    }
+
+    // Task 104 parity pin: upstream rejects a malformed schema at
+    // registration with object-type checks only (tools/registry.py:789-799
+    // @ a6d60ed) — the schema must be a dict, and schema["parameters"],
+    // when present and not None, must be a dict. Nothing deeper: a schema
+    // with an unknown "type" (or no "type" at all) stays legal here; deep
+    // argument validation is call-time (tools/arg_validation.py lineage).
+    #[test]
+    fn register_rejects_non_object_schema_before_registration() {
+        let r = ToolRegistry::new();
+        let err = try_register(&r, "bad", "web", json!(["not", "a", "schema"]))
+            .expect_err("non-object schema must be rejected");
+        assert_eq!(err, "Tool 'bad': schema must be a dict, got list");
+        // The rejection precedes registration: nothing was stored.
+        assert!(r.get_schema("bad").is_none());
+        assert!(r.get_all_tool_names().is_empty());
+        // The schema gate also precedes the duplicate/shadow logic: a
+        // malformed schema on a would-be cross-toolset shadow raises
+        // instead of the silent `Ok(())` rejection.
+        try_register(&r, "echo", "web", json!({"parameters": {"type": "object"}}))
+            .expect("register");
+        let err = try_register(&r, "echo", "other", json!("string schema"))
+            .expect_err("schema gate precedes the shadow rejection");
+        assert_eq!(err, "Tool 'echo': schema must be a dict, got str");
+    }
+
+    // Task 104: the parameters half of the gate, plus the boundary pins —
+    // JSON-null parameters (Python None) skip the check, and deep JSON-
+    // Schema validation never happens at registration.
+    #[test]
+    fn register_rejects_non_object_parameters_keeps_null_and_deep_parity() {
+        let r = ToolRegistry::new();
+        let err = try_register(&r, "bad", "web", json!({"parameters": []}))
+            .expect_err("non-object parameters must be rejected");
+        assert_eq!(
+            err,
+            "Tool 'bad': schema['parameters'] must be an object (JSON Schema dict), got list"
+        );
+        let err = try_register(&r, "bad2", "web", json!({"parameters": "nope"}))
+            .expect_err("non-object parameters must be rejected");
+        assert!(err.ends_with("got str"), "{err}");
+        // Parity: null parameters skip the check; a nonsense "type" inside a
+        // parameters object and a missing "parameters" key stay legal.
+        try_register(&r, "null_params", "web", json!({"parameters": null}))
+            .expect("null parameters skip the check upstream");
+        try_register(
+            &r,
+            "loose_params",
+            "web",
+            json!({"parameters": {"type": "banana"}}),
+        )
+        .expect("deep schema validation is not registration-time");
+        try_register(&r, "no_params", "web", json!({})).expect("no parameters key is fine");
+        assert_eq!(
+            r.get_all_tool_names(),
+            vec![
+                "loose_params".to_string(),
+                "no_params".to_string(),
+                "null_params".to_string()
+            ]
+        );
     }
 }
