@@ -1,5 +1,10 @@
 # H36 gateway edge verification — tasks 361–370 (Hermes lane)
 
+> **Executed confirmation (2026-12-06):**
+> `verification/h33-h38-execution.md` supersedes every DEFERRED and
+> test-gap verdict below with real run output. The 4000/4001 test gap is
+> closed by `typed_contract_violation_and_session_not_found_codes`.
+
 Date: 2026-12-06. Branch: `agent/hermes/h36-gw-edges`, worktree
 `/Users/test/hbb-h36`, cut from `origin/main` `383ed62` (PR #177 merge).
 Static reads only — no test rerun (per brief). All `file:line` cites resolve

@@ -1,5 +1,10 @@
 # H39 fifth verification rollup — H35–H38 index, reconciliation, matrices (tasks 391–400)
 
+> **Executed correction (2026-12-06):** H35 now has an executed evidence
+> file and the H35–H38 rows below are superseded by
+> `verification/h39-h43-execution.md` plus the addendum at the end of this
+> file. Lane after tasks 383–432: **299 checked / 401 unchecked**.
+
 Date: 2026-12-06. Lane: Hermes. Branch: `agent/hermes/h39-rollup` (from
 `origin/main` at `383ed62`). Machine: macOS arm64 (macOS 27.0.1).
 Static index only: no gate, probe, or oracle command executed in this
@@ -386,6 +391,42 @@ evidence, every deferral names its PR.
   re-resolve against the tree before treating any as load-bearing
   (provenance rule).
 - CHANGELOG.md untouched (Buffy); entry proposed in Task 398 above.
-- `cargo fmt`/`clippy`/`test` Rust gates: not run — no Rust changes
-  in this branch (one `.md` file). xtask scans DEFERRED per work
-  order (§396/§397).
+- `cargo fmt`/`clippy`/`test` Rust gates: not run in this branch's
+  original static session. The executed correction below ran the
+  affected suites and scans.
+
+## Executed correction (2026-12-06)
+
+This section supersedes the static H35 row and every DEFERRED/test-gap
+claim above. Machine: macOS 27.0.1 arm64; pin `a6d60ed`; oracle venv
+Python 3.14.8 / pytest 9.2.0.
+
+| Package | Original row | Executed result |
+|---|---|---|
+| H35 oracle compat (351–360) | NOT APPLICABLE (no file) | **MET**: `h35-oracle-compat.md` executed; 525/6, 26 JSON / 111 cases, scans clean |
+| H36 gateway edges (361–370) | evidence-in-PR | **MET**: gateway `server_core` 19/19; typed 4000/4001 tests; replay cap 512 asserted |
+| H37 cron edges (371–380) | evidence-in-PR | **MET**: 57/57 from a clean checkout; edge fixture cases pass |
+| H38 ACP edges (381–390) | evidence-in-PR | **MET**: 72/72; 383/384/385 pass; 381 permissive-version finding stands |
+
+Task-level corrections:
+
+- **391** H35–H38 rollup is real, not a missing file.
+- **392** reconciliation: replace the static H35 row with the MET row
+  above; H36–H38 are executed.
+- **393** deferred owner table stands; clean-clone oracle is no longer
+  blocked when the 329M pin is copied into the clone.
+- **394** clean clone **PASS**: clone at `1f69000` (status clean), copied
+  `.upstream-pin/a6d60ed`, `oracle tests` 525 passed, 6 skipped, exit 0.
+  A bare clone without the pin still exits 2 with the typed missing-pin
+  error.
+- **395** fixture inventory 26 JSON / 111 cases; parse 26/26, exit 0.
+- **396/397** `scan-no-mock` and `scan-secrets` both exit 0; `oracle-scan`
+  and the 28-file redaction audit also exit 0.
+- **398** changelog entry added (not a proposal).
+- **399** matrix covers all 700 rows; after this block the lane is
+  **299 checked / 401 unchecked**, with **267 checked in tasks 1–400**
+  (401–700 has 32, of which 431–432 are H43). Per block: H38 10/10, H39 10/10, H40
+  10/10, H41 10/10, H42 10/10, H43 2/10.
+- **400** acceptance matrix stands, but headline acceptance is still
+  **NOT MET**: gateway live-attach, ACP task 80, and cron live-fire are
+  open. H35 is MET, not "not applicable".

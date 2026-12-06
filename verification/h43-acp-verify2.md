@@ -1,5 +1,11 @@
 # H43 ACP verification two — isolation/ordering/redaction/replay (tasks 431–440)
 
+> **Executed confirmation (2026-12-06):**
+> `verification/h39-h43-execution.md` supersedes the static rows below for
+> 431–432. `cargo test -p hermes-acp` is 72/72; session isolation and
+> tool-call ordering pass. Task 433 remains **NOT VERIFIED** (the
+> permission wire carries the full command); 434–440 remain open.
+
 Date: 2026-12-06. Lane: Hermes. Branch: `agent/hermes/h43-acp-verify2`
 (from `origin/main` @ `383ed62`). Worktree: `/Users/test/hbb-h43`.
 Static evidence only — no process run, no test re-run (committed tests are

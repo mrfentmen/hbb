@@ -1,5 +1,9 @@
 # H33 failure-mode records — tasks 331–340
 
+> **Executed confirmation (2026-12-06):**
+> `verification/h33-h38-execution.md` supersedes every DEFERRED and
+> test-gap verdict below with real run output.
+
 Date: 2026-12-06. Lane: Hermes. Branch: `agent/hermes/h33-failure-modes`
 (worktree `/Users/test/hbb-h33`, from `origin/main` @ `383ed62`).
 Machine: macOS 27.0.1, arm64. Upstream pin: `a6d60ed`

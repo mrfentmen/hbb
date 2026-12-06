@@ -1,7 +1,8 @@
-# H25 gateway probe wave two — tasks 251-259 (Hermes lane)
+# H25 gateway probe wave two — tasks 251-260 (Hermes lane)
 
-Date: 2026-12-06. Lane: Hermes. Branch: `agent/buffy/h25-257-259`, cut
-from `origin/main` `c7491f7`. Machine: Darwin arm64 (macOS 27.0.1).
+Date: 2026-12-06. Lane: Hermes. Branch:
+`agent/buffy/h25-260-h26-261-262`, cut from `origin/main` `5c06c48`.
+Machine: Darwin arm64 (macOS 27.0.1).
 Upstream pin: `a6d60eda2aa6d0bf59189a79647ca8e35600a141` per
 `gateway-contract.md` and the gateway fixtures.
 
@@ -180,6 +181,27 @@ Base for this package: `c7491f7` (PR #235 merge). Upstream pin:
 | Fixture redaction audit | `verification/probes/redaction-audit.py` | H30 §301–§308; RULES §8 |
 | Rust probe path under test | `crates/hermes-gateway/src/server/{mod.rs,tcp.rs}` | contract §45; `tui_gateway/event_replay.py`, `tui_gateway/server.py` |
 | Python contract reference | `verification/probes/gw_probe_server.py` | contract §41–§49; `REPLAY_BUFFER_MAX = 512` |
+
+## Task 260 — second gateway probe rollup
+
+| Task | Verdict | Evidence |
+|---|---|---|
+| 251 error-code paths | PASS with blocks | 5 wire paths probed (`-32700`, `-32600`, `-32601`, `4000`, `4001`, `-32001`); `4064`/`5035` fixture-only |
+| 252 reconnect ordering | PASS | watermark replay 3→4, no duplicates/backwards seq, stable epoch, full 1–4 replay |
+| 253 capability re-advertisement | PASS | fixture equality on first connection and after reconnect |
+| 254 per-method latency | PASS (recorded sample) | 13 implemented methods, isolated loopback 150–332 µs, machine/date recorded |
+| 255 extended coverage table | PASS | every method/path classified PASS/PARTIAL/BLOCKED with other evidence named |
+| 256 still-unprobed blocked | PASS | 7 blocked paths named, not counted as coverage |
+| 257 probe no-mock audit | PASS | `probe_no_mock_audit.py`, 19 files, clean; xtask Rust scan clean |
+| 258 probe-fixture secret scan | PASS | redaction audit 23 files, hard classes clean; `scan-secrets` clean |
+| 259 pin and paths | PASS | upstream pin + six artifact/path citations recorded |
+| 260 rollup | PASS | this table |
+
+Package verdict: 10/10 tasks complete; 7 named BLOCKED paths remain
+(`4064`, `5035`, running interrupt, non-empty history, active clarify on-wire,
+live approval round trip, server-pushed capabilities, wire replay truncation).
+The first PR (#234) covered 251–253, #235 covered 254–256, #236 covered
+257–259, and this PR closes 260.
 
 ## Test pins
 

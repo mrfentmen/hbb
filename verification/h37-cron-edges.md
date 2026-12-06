@@ -1,5 +1,9 @@
 # H37 cron edge verification (tasks 371–380)
 
+> **Executed confirmation (2026-12-06):**
+> `verification/h33-h38-execution.md` supersedes every DEFERRED and
+> test-gap verdict below with real run output.
+
 Date: 2026-12-06. Branch: `agent/hermes/h37-cron-edges` (from `origin/main`).
 Workdir: `/Users/test/hbb-h37`. Scope: `verification/h37-cron-edges.md` only.
 

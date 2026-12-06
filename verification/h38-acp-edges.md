@@ -1,5 +1,11 @@
 # H38 ACP edge verification — version/close/cancel/deny/replay (tasks 381–390)
 
+> **Executed confirmation (2026-12-06):**
+> `verification/h33-h38-execution.md` supersedes every DEFERRED and
+> test-gap verdict below with real run output for 381–382;
+> `verification/h39-h43-execution.md` does the same for 383–390. Task 381
+> remains a permissive-version finding; tasks 382–385 pass 72/72.
+
 Date: 2026-12-06. Lane: Hermes. Branch: `agent/hermes/h38-acp-edges`,
 worktree `/Users/test/hbb-h38`, cut from `origin/main` `383ed62`.
 Method: static read only (no `cargo`, no probe run, no live client — §0.1).
