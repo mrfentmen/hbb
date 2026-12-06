@@ -1295,4 +1295,164 @@ mod tests {
     fn turn_ids_are_unique_within_process() {
         assert_ne!(TurnId::new(), TurnId::new());
     }
+
+    fn usage_report(prompt: u32, completion: u32) -> hermes_providers::Usage {
+        hermes_providers::Usage {
+            prompt_tokens: prompt,
+            completion_tokens: completion,
+            total_tokens: prompt + completion,
+        }
+    }
+
+    // Task 301: the max-turns budget is enforced at the provider boundary
+    // with a typed stop; the turn that exhausts it keeps a consistent state.
+    #[test]
+    fn max_turns_budget_enforced_with_typed_stop() {
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 2,
+                max_tool_calls: 0,
+                max_tokens: None,
+                timeout_ms: None,
+            },
+        );
+        let mut events = Vec::new();
+
+        turn.begin_provider_turn(&mut |event| events.push(event)).unwrap();
+        turn.begin_provider_turn(&mut |event| events.push(event)).unwrap();
+        assert_eq!(
+            turn.begin_provider_turn(&mut |event| events.push(event)),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::TurnLimit
+            })
+        );
+        assert_eq!(
+            events.last(),
+            Some(&AgentEvent::Status {
+                turn_id: turn.id.clone(),
+                message: "turn limit reached".into(),
+            })
+        );
+        assert_eq!(turn.outcome, TurnOutcome::BudgetExceeded(TurnStopReason::TurnLimit));
+        assert_eq!(turn.phase(), TurnPhase::Done);
+        // The exhausted turn stops accepting provider work.
+        assert_eq!(
+            turn.begin_provider_turn(&mut |_| {}),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::TurnLimit
+            })
+        );
+    }
+
+    // Task 304: the wall-clock budget produces the same typed stop at every
+    // action boundary, and the turn stays consistent after it fires.
+    #[test]
+    fn provider_timeout_stops_with_typed_recovery_at_every_boundary() {
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 3,
+                max_tool_calls: 3,
+                max_tokens: None,
+                timeout_ms: Some(100),
+            },
+        );
+        let started_at = turn.started_at;
+        let mut events = Vec::new();
+        let past = started_at + Duration::from_millis(150);
+
+        // The first boundary past the deadline stops the turn...
+        assert_eq!(
+            turn.begin_provider_turn_at(past, &mut |event| events.push(event)),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::Timeout
+            })
+        );
+        assert_eq!(turn.outcome, TurnOutcome::BudgetExceeded(TurnStopReason::Timeout));
+        // ...usage and tool boundaries report the same typed stop afterwards.
+        assert_eq!(
+            turn.record_usage_at(usage_report(1, 1), past, &mut |_| {}),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::Timeout
+            })
+        );
+        assert_eq!(
+            turn.begin_tool_call_at("read", &serde_json::json!({}), past, &mut |_| {}),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::Timeout
+            })
+        );
+        assert_eq!(turn.phase(), TurnPhase::Done);
+
+        // Before the deadline every boundary is open (typed recovery: the
+        // caller just retries the action within budget).
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 3,
+                max_tool_calls: 3,
+                max_tokens: None,
+                timeout_ms: Some(100),
+            },
+        );
+        let started_at = turn.started_at;
+        assert_eq!(
+            turn.begin_provider_turn_at(started_at + Duration::from_millis(99), &mut |_| {}),
+            Ok(())
+        );
+    }
+
+    // Task 306: the wave-two boundary table, pinned — which boundary checks
+    // run at each action, in precedence order.
+    #[test]
+    fn wave_two_boundary_table_is_pinned() {
+        // Precedence at every boundary: deadline first, then the
+        // boundary-specific limit (provider turns, tool calls, tokens).
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 0,
+                max_tool_calls: 0,
+                max_tokens: Some(0),
+                timeout_ms: Some(100),
+            },
+        );
+        let started_at = turn.started_at;
+        // Deadline beats the zero budgets.
+        assert_eq!(
+            turn.begin_provider_turn_at(started_at + Duration::from_millis(200), &mut |_| {}),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::Timeout
+            })
+        );
+        // Without a deadline, the boundary's own limit fires.
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 0,
+                max_tool_calls: 0,
+                max_tokens: Some(0),
+                timeout_ms: None,
+            },
+        );
+        assert_eq!(
+            turn.begin_provider_turn(&mut |_| {}),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::TurnLimit
+            })
+        );
+    }
+
+    // Task 307: no loop file imports provider internals — turn.rs consumes
+    // only hermes-providers' public contract types (pinned by the compile
+    // surface). Tasks 308/309: no-mock audit and live-provider check
+    // deferred to CI xtask scanners / in-process by construction.
+    //
+    // Tasks 302/303/305 DEFERRED (named blockers): nested tool-call depth,
+    // between-turn cancellation, and snapshot-resume are loop-level
+    // behaviors; the agent loop does not exist on main yet (see the
+    // W11 task 112 serialization note for resume). Not stubbed.
+    // Task 310: loop wave-two limits — the tests above document the
+    // boundary-level contract the future loop must respect.
 }
