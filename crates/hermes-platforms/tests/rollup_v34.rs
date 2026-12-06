@@ -143,6 +143,13 @@
 //! | V38 | 381–390 | messaging wave two | platforms: tests/wave2_messaging.rs | integration |
 //! | V40 | 401–410 | batch hardening 3 | batch: tests/wave3_batch.rs | integration |
 //! | V42 | 421–430 | platform hardening 3 | platforms: tests/wave3_platforms.rs | integration |
+//! | V45 | 451–460 | batch hardening 4 | batch: tests/wave4_batch.rs | integration |
+//! | V46 | 461–470 | trajectory hardening 4 | batch: tests/wave4_trajectory.rs | integration |
+//! | V47 | 471–480 | platform hardening 4 | platforms: tests/wave4_platforms.rs + tests/wave4_platforms_b.rs | integration |
+//! | V48 | 481–490 | messaging hardening 4 | platforms: tests/wave4_messaging.rs | integration |
+//! | V49 | 491–500 | sixth rollup | — | docs-only rollup (vibe.md) |
+//! | V50 | 501–510 | batch hardening 5 | batch: tests/wave5_batch.rs | integration |
+//! | V51 | 511–520 | trajectory hardening 5 | batch: tests/wave5_trajectory.rs | integration |
 //!
 //! ## Task 350 — the package acceptance matrix
 //!
@@ -340,6 +347,41 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "wave3_platforms",
         "hermes-platforms",
         "tests/wave3_platforms.rs",
+    ),
+    (
+        "wave4_batch",
+        "hermes-batch",
+        "tests/wave4_batch.rs",
+    ),
+    (
+        "wave4_trajectory",
+        "hermes-batch",
+        "tests/wave4_trajectory.rs",
+    ),
+    (
+        "wave4_messaging",
+        "hermes-platforms",
+        "tests/wave4_messaging.rs",
+    ),
+    (
+        "wave4_platforms",
+        "hermes-platforms",
+        "tests/wave4_platforms.rs",
+    ),
+    (
+        "wave4_platforms_b",
+        "hermes-platforms",
+        "tests/wave4_platforms_b.rs",
+    ),
+    (
+        "wave5_batch",
+        "hermes-batch",
+        "tests/wave5_batch.rs",
+    ),
+    (
+        "wave5_trajectory",
+        "hermes-batch",
+        "tests/wave5_trajectory.rs",
     ),
 ];
 
@@ -634,6 +676,55 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "platform hardening 3",
         "integration",
         &["wave3_platforms"],
+    ),
+    (
+        "V45",
+        "451–460",
+        "batch hardening 4",
+        "integration",
+        &["wave4_batch"],
+    ),
+    (
+        "V46",
+        "461–470",
+        "trajectory hardening 4",
+        "integration",
+        &["wave4_trajectory"],
+    ),
+    (
+        "V47",
+        "471–480",
+        "platform hardening 4",
+        "integration",
+        &["wave4_platforms", "wave4_platforms_b"],
+    ),
+    (
+        "V48",
+        "481–490",
+        "messaging hardening 4",
+        "integration",
+        &["wave4_messaging"],
+    ),
+    (
+        "V49",
+        "491–500",
+        "sixth rollup",
+        "docs-only rollup (vibe.md)",
+        &[],
+    ),
+    (
+        "V50",
+        "501–510",
+        "batch hardening 5",
+        "integration",
+        &["wave5_batch"],
+    ),
+    (
+        "V51",
+        "511–520",
+        "trajectory hardening 5",
+        "integration",
+        &["wave5_trajectory"],
     ),
 ];
 
@@ -1781,16 +1872,16 @@ fn task348_changelog_exists_at_workspace_root() {
 fn task349_static_review_matrix_for_the_first_350_tasks() {
     let this = include_str!("rollup_v34.rs");
 
-    // The matrix spans exactly the first 350 tasks: 35 waves.
+    // The matrix spans the shipped waves V0–V51.
     assert_eq!(
         WAVE_MATRIX.len(),
-        41,
-        "task 349: one row per wave V0–V37 (the matrix covers the shipped waves)"
+        48,
+        "task 349: one row per shipped wave V0–V51"
     );
     assert_eq!(WAVE_MATRIX[0].0, "V0");
     let last = &WAVE_MATRIX[WAVE_MATRIX.len() - 1];
-    assert_eq!(last.0, "V42", "task 349: the last wave is V42");
-    assert_eq!(last.1, "421–430", "task 349: the window ends at task 430");
+    assert_eq!(last.0, "V51", "task 349: the last wave is V51");
+    assert_eq!(last.1, "511–520", "task 349: the window ends at task 520");
 
     // vibe.md carries all 35 wave headers (the documentation being
     // reviewed) and this file implements the final window.
