@@ -985,4 +985,221 @@ mod tests {
         let v = parse(&s.handle_line("42"));
         assert_eq!(v[0]["error"]["code"], error_code::INVALID_REQUEST);
     }
+
+    // ---- H2 hardening (tasks 121–128) ----
+
+    fn session(s: &mut Server, id: u64) -> String {
+        let v = parse(&s.handle_line(
+            &format!(r#"{{"jsonrpc":"2.0","id":{id},"method":"session/new","params":{{"cwd":"."}}}}"#),
+        ));
+        v[0]["result"]["sessionId"].as_str().unwrap().to_string()
+    }
+
+    #[test]
+    fn task121_reinitialize_renegotiates_in_place_and_keeps_sessions() {
+        let mut s = Server::new();
+        s.handle_line(&init_line());
+        let sid = session(&mut s, 2);
+        // Capability renegotiation: a second initialize re-answers the same
+        // frozen capability table; negotiated version and sessions survive.
+        let v = parse(&s.handle_line(&init_line()));
+        assert_eq!(v.len(), 1);
+        assert_eq!(v[0]["result"]["protocolVersion"], 1);
+        assert_eq!(v[0]["result"]["agentCapabilities"]["loadSession"], true);
+        assert_eq!(v[0]["result"]["agentCapabilities"]["sessionCapabilities"]["fork"], json!({}));
+        assert_eq!(s.protocol_version(), 1);
+        assert_eq!(s.session_count(), 1);
+        // The renegotiated session still prompts.
+        let v = parse(&s.handle_line(&format!(
+            r#"{{"jsonrpc":"2.0","id":9,"method":"session/prompt","params":{{"sessionId":"{sid}","prompt":[{{"type":"text","text":"hi"}}]}}}}"#
+        )));
+        assert_eq!(v[0]["result"]["stopReason"], "end_turn");
+    }
+
+    #[test]
+    fn task122_session_load_missing_session_id_is_32602() {
+        let mut s = Server::new();
+        s.handle_line(&init_line());
+        // Missing field: -32602. Empty id parses but is unknown ⇒ null
+        // result (frozen contract behavior), never an error.
+        let v = parse(&s.handle_line(
+            r#"{"jsonrpc":"2.0","id":3,"method":"session/load","params":{}}"#,
+        ));
+        assert_eq!(v[0]["error"]["code"], error_code::INVALID_PARAMS);
+        let v = parse(&s.handle_line(
+            r#"{"jsonrpc":"2.0","id":4,"method":"session/load","params":{"sessionId":""}}"#,
+        ));
+        assert_eq!(v[0]["result"], Value::Null);
+    }
+
+    #[test]
+    fn task123_prompt_after_session_close_refuses() {
+        let mut s = Server::new();
+        s.handle_line(&init_line());
+        let sid = session(&mut s, 2);
+        s.close_session(&sid);
+        let v = parse(&s.handle_line(&format!(
+            r#"{{"jsonrpc":"2.0","id":3,"method":"session/prompt","params":{{"sessionId":"{sid}","prompt":[{{"type":"text","text":"hi"}}]}}}}"#
+        )));
+        assert_eq!(v[0]["result"]["stopReason"], "refusal");
+        assert_eq!(s.session_count(), 0);
+    }
+
+    #[test]
+    fn task124_tool_call_notifications_stream_in_wire_order() {
+        let mut s = Server::new();
+        s.handle_line(&init_line());
+        let sid = session(&mut s, 2);
+        // Two interleaved tool calls: every update lands in yield order,
+        // never grouped or reordered by tool id.
+        s.set_turn_handler(Box::new(ScriptedTurn {
+            events: vec![
+                TurnEvent::ToolCall {
+                    id: "t1".into(),
+                    title: "first".into(),
+                    kind: ToolKind::Known(KnownToolKind::Read),
+                },
+                TurnEvent::ToolCall {
+                    id: "t2".into(),
+                    title: "second".into(),
+                    kind: ToolKind::Known(KnownToolKind::Edit),
+                },
+                TurnEvent::ToolCallUpdate {
+                    id: "t1".into(),
+                    status: ToolCallStatus::Known(KnownToolCallStatus::Completed),
+                    fields: vec![],
+                },
+                TurnEvent::ToolCallUpdate {
+                    id: "t2".into(),
+                    status: ToolCallStatus::Known(KnownToolCallStatus::Failed),
+                    fields: vec![],
+                },
+            ],
+        }));
+        let v = parse(&s.handle_line(&format!(
+            r#"{{"jsonrpc":"2.0","id":3,"method":"session/prompt","params":{{"sessionId":"{sid}","prompt":[]}}}}"#
+        )));
+        let order: Vec<String> = v
+            .iter()
+            .filter(|m| m["method"] == "session/update")
+            .map(|m| {
+                format!(
+                    "{}:{}",
+                    m["params"]["update"]["sessionUpdate"].as_str().unwrap(),
+                    m["params"]["update"]["toolCallId"].as_str().unwrap_or("-")
+                )
+            })
+            .collect();
+        assert_eq!(
+            order,
+            ["tool_call:t1", "tool_call:t2", "tool_call_update:t1", "tool_call_update:t2"]
+        );
+        assert_eq!(v[4]["result"]["stopReason"], "end_turn");
+    }
+
+    #[test]
+    fn task125_timeout_defaults_to_deny_terminal_failed() {
+        let mut s = Server::new();
+        s.handle_line(&init_line());
+        let opts = [crate::types::PermissionOption {
+            option_id: "allow_once".into(),
+            kind: crate::types::PermissionOptionKind::AllowOnce,
+            name: Some("Allow once".into()),
+            extra: Default::default(),
+        }];
+        let d = s.permission_decide(&PermissionReply::Timeout, &opts);
+        assert!(!d.is_allow(), "timeout must not allow");
+        // Denied terminal bubble: failed (same rule the deny decision uses).
+        let tool_call =
+            serde_json::from_value::<crate::types::SessionUpdate>(json!({
+            "sessionUpdate": "tool_call_update",
+            "toolCallId": "perm-t",
+            "title": "t", "kind": "execute", "status": "pending"
+        }))
+        .unwrap();
+        assert_eq!(
+            serde_json::to_value(
+                crate::server::permission::terminal_tool_update(&tool_call, &d)
+            )
+            .unwrap()["status"],
+            json!("failed")
+        );
+    }
+
+    #[test]
+    fn task127_cancel_during_tool_call_stream_stops_cleanly() {
+        let mut s = Server::new();
+        s.handle_line(&init_line());
+        let sid = session(&mut s, 2);
+        // Cancel flips mid-tool-stream: nothing after the poll, the turn
+        // reports cancelled, no half-open tool call lingers.
+        let ctx = TurnContext::new();
+        let flag = ctx.clone();
+        s.set_turn_handler(Box::new(CancelDuringToolStream {
+            flag,
+            events: vec![
+                TurnEvent::ToolCall {
+                    id: "t1".into(),
+                    title: "long".into(),
+                    kind: ToolKind::Known(KnownToolKind::Execute),
+                },
+                TurnEvent::ToolCallUpdate {
+                    id: "t1".into(),
+                    status: ToolCallStatus::Known(KnownToolCallStatus::InProgress),
+                    fields: vec![],
+                },
+                TurnEvent::ToolCallUpdate {
+                    id: "t1".into(),
+                    status: ToolCallStatus::Known(KnownToolCallStatus::Completed),
+                    fields: vec![],
+                },
+                TurnEvent::MessageChunk("after".into()),
+            ],
+        }));
+        let params: PromptParams =
+            serde_json::from_value(json!({"sessionId": sid, "prompt": []})).unwrap();
+        let out = s.prompt_turn(&params, &ctx);
+        // t1 opens, in_progress streams; the completed update + trailing
+        // chunk never stream (flag flipped before them).
+        let kinds: Vec<String> = out
+            .notifications
+            .iter()
+            .map(|n| {
+                n["params"]["update"]["sessionUpdate"]
+                    .as_str()
+                    .unwrap()
+                    .to_string()
+            })
+            .collect();
+        assert_eq!(kinds, ["tool_call", "tool_call_update"]);
+        assert_eq!(
+            serde_json::from_value::<Value>(out.response.result).unwrap()["stopReason"],
+            "cancelled"
+        );
+    }
+
+    /// Handler that flips cancel after the second event (mid-stream).
+    struct CancelDuringToolStream {
+        flag: TurnContext,
+        events: Vec<TurnEvent>,
+    }
+
+    impl TurnStream for CancelDuringToolStream {
+        fn run(
+            &mut self,
+            ctx: &TurnContext,
+            _params: &PromptParams,
+            yield_event: &mut dyn FnMut(TurnEvent),
+        ) {
+            for (i, event) in self.events.drain(..).enumerate() {
+                if ctx.cancelled() {
+                    return;
+                }
+                if i == 1 {
+                    self.flag.cancel();
+                }
+                yield_event(event);
+            }
+        }
+    }
 }

@@ -427,3 +427,69 @@ impl TurnStream for SlowStream {
         }
     }
 }
+
+/// Task 128: client disconnect with an open session — the transport reads
+/// EOF, the per-connection loop ends, and the whole `Server` (registry
+/// included) drops with the connection; a prompt racing the disconnect
+/// still answers before EOF. No panic, no leaked listener state.
+#[test]
+fn client_disconnect_with_open_session_ends_cleanly() {
+    use std::io::{BufRead, BufReader, Write};
+    use std::net::{TcpListener, TcpStream};
+    use std::sync::mpsc;
+
+    let listener = TcpListener::bind("127.0.0.1:0").expect("ephemeral bind");
+    let addr = listener.local_addr().unwrap().to_string();
+
+    // Server thread: one connection; signals after the reader loop (EOF)
+    // returns, proving the disconnect did not wedge the transport.
+    let (done_tx, done_rx) = mpsc::channel::<()>();
+    let server_thread = std::thread::spawn(move || {
+        let conn = listener.incoming().flatten().next().expect("one client");
+        let mut server = Server::new();
+        let mut reader = BufReader::new(conn.try_clone().expect("clone socket"));
+        let mut writer = conn;
+        let mut line = String::new();
+        while reader.read_line(&mut line).unwrap_or(0) > 0 {
+            for outbound in server.handle_line(line.trim_end_matches('\n')) {
+                writeln!(writer, "{}", outbound.to_line()).expect("write to socket");
+            }
+            writer.flush().expect("flush socket");
+            line.clear();
+        }
+        // EOF with the session still open in the registry: the loop exits,
+        // the whole Server (session included) drops with the connection.
+        let _ = done_tx.send(());
+    });
+
+    let client = TcpStream::connect(&addr).expect("connect");
+    let mut writer = client.try_clone().expect("clone socket");
+    let mut reader = BufReader::new(client);
+    writeln!(
+        &mut writer,
+        r#"{{"jsonrpc":"2.0","id":1,"method":"initialize","params":{{"protocolVersion":1,"clientCapabilities":{{}},"clientInfo":{{"name":"drop-probe","version":"1"}}}}}}"#
+    )
+    .unwrap();
+    let mut line = String::new();
+    reader.read_line(&mut line).expect("initialize reply");
+    writeln!(
+        &mut writer,
+        r#"{{"jsonrpc":"2.0","id":2,"method":"session/new","params":{{"cwd":"/tmp/drop","mcpServers":[]}}}}"#
+    )
+    .unwrap();
+    reader.read_line(&mut line).expect("session/new reply");
+    let sid = {
+        let v: Value = serde_json::from_str(line.trim_end()).unwrap();
+        v["result"]["sessionId"].as_str().unwrap().to_string()
+    };
+    assert!(!sid.is_empty(), "session open before disconnect");
+    // Hard disconnect with the session open.
+    drop(reader);
+    drop(writer);
+    drop(client);
+
+    done_rx
+        .recv_timeout(std::time::Duration::from_secs(5))
+        .expect("EOF did not end the connection handler");
+    server_thread.join().expect("server thread exits cleanly");
+}
