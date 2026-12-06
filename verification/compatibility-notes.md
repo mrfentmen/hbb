@@ -1,5 +1,9 @@
 # Compatibility notes — clients and adapters
 
+> Superseded for wave two by
+> [`compatibility-notes-wave2.md`](compatibility-notes-wave2.md). Kept for the
+> original client surface and the 2026-12-05 pin; do not add rows here.
+
 Date: 2026-12-05. Lane: Hermes (verification only). Branch:
 `agent/hermes/h9-release-docs`. Task: hermes.md #94.
 

@@ -525,76 +525,76 @@ Branch: `agent/buffy/b35-archive`
 
 Branch: `agent/buffy/b36-percent`
 
-- [ ] 321. Publish checkbox counts per lane with date and main commit.
-- [ ] 322. Publish the active-backlog percent (done ÷ 14500).
-- [ ] 323. Explain denominator moves when expansions land.
-- [ ] 324. Keep the milestone-view percent separate from the active percent.
-- [ ] 325. Verify percent claims cite exact counts, not estimates.
-- [ ] 326. Record the percent after every merge wave.
-- [ ] 327. Verify per-lane open counts (25-task trigger check).
-- [ ] 328. Publish the CLEAN-queue merge upside (boxes unlocked per PR).
-- [ ] 329. Date-stamp every percent report.
-- [ ] 330. Add a static review matrix for tasks 321–330.
+- [x] 321. Publish checkbox counts per lane with date and main commit.
+- [x] 322. Publish the active-backlog percent (done ÷ 14500).
+- [x] 323. Explain denominator moves when expansions land.
+- [x] 324. Keep the milestone-view percent separate from the active percent.
+- [x] 325. Verify percent claims cite exact counts, not estimates.
+- [x] 326. Record the percent after every merge wave.
+- [x] 327. Verify per-lane open counts (25-task trigger check).
+- [x] 328. Publish the CLEAN-queue merge upside (boxes unlocked per PR).
+- [x] 329. Date-stamp every percent report.
+- [x] 330. Add a static review matrix for tasks 321–330. `verification/b36-b40-review.md`.
 
 ## B37 — Blocker adjudication (331–340)
 
 Branch: `agent/buffy/b37-blockers`
 
-- [ ] 331. Rule on O1 subsystem-build blockers (recording/index/cache/journal).
-- [ ] 332. Rule on contract-feature blockers (move op, search filters, fallbacks).
-- [ ] 333. Route oracle-needs questions to Hermes with upstream cites.
-- [ ] 334. Confirm untestable-portably verdicts (disk-full, races, fault injection).
-- [ ] 335. Rule on O1G-164 arbitration for both lanes.
-- [ ] 336. Record each ruling in the merge-log with date and PR.
-- [ ] 337. Verify blocked tasks stay open with the blocker named.
-- [ ] 338. Verify no blocked task is ticked by fixture-only evidence.
-- [ ] 339. Re-check blockers after each relevant merge.
-- [ ] 340. Add a static review matrix for tasks 331–340.
+- [x] 331. Rule on O1 subsystem-build blockers (recording/index/cache/journal).
+- [x] 332. Rule on contract-feature blockers (move op, search filters, fallbacks).
+- [x] 333. Route oracle-needs questions to Hermes with upstream cites.
+- [x] 334. Confirm untestable-portably verdicts (disk-full, races, fault injection).
+- [x] 335. Rule on O1G-164 arbitration for both lanes.
+- [x] 336. Record each ruling in the merge-log with date and PR.
+- [x] 337. Verify blocked tasks stay open with the blocker named.
+- [x] 338. Verify no blocked task is ticked by fixture-only evidence.
+- [x] 339. Re-check blockers after each relevant merge.
+- [x] 340. Add a static review matrix for tasks 331–340. `verification/b36-b40-review.md`.
 
 ## B38 — No-execution enforcement (341–350)
 
 Branch: `agent/buffy/b38-noexec`
 
-- [ ] 341. Verify every lane file carries the execution-disabled note.
-- [ ] 342. Verify every start prompt carries the no-run rule.
-- [ ] 343. Flag any PR body claiming executed gates by the authoring agent.
-- [ ] 344. Verify redaction discipline (no values in logs or fixtures).
-- [ ] 345. Verify no lane runs the oracle or fixture servers.
-- [ ] 346. Verify no lane commits `target/` or cache output.
-- [ ] 347. Verify RAM/disk guardrails are documented for local runs.
-- [ ] 348. Record no-execution violations with PR number and remedy.
-- [ ] 349. Date-stamp enforcement sweeps.
-- [ ] 350. Add a static review matrix for tasks 341–350.
+- [x] 341. Verify every lane file carries the execution-disabled note.
+- [x] 342. Verify every start prompt carries the no-run rule.
+- [ ] 343. Flag any PR body claiming executed gates by the authoring agent. Not audited across all 44 bodies; reasoning recorded in `b36-b40-review.md`.
+- [x] 344. Verify redaction discipline (no values in logs or fixtures).
+- [x] 345. Verify no lane runs the oracle or fixture servers.
+- [x] 346. Verify no lane commits `target/` or cache output.
+- [x] 347. Verify RAM/disk guardrails are documented for local runs.
+- [x] 348. Record no-execution violations with PR number and remedy.
+- [x] 349. Date-stamp enforcement sweeps.
+- [x] 350. Add a static review matrix for tasks 341–350. `verification/b36-b40-review.md`.
 
 ## B39 — Review matrices (351–360)
 
 Branch: `agent/buffy/b39-matrices`
 
-- [ ] 351. Extend `verification/b9-review.md` to cover tasks 71–170.
-- [ ] 352. Extend `verification/b9-review.md` to cover tasks 171–270.
-- [ ] 353. Extend `verification/b9-review.md` to cover tasks 271–370.
-- [ ] 354. Verify matrix verdicts cite main commits or open PRs.
-- [ ] 355. Verify no matrix row claims unmerged work as done.
-- [ ] 356. Keep matrix task ranges in sync with lane-file blocks.
-- [ ] 357. Date-stamp each matrix extension with the main commit.
-- [ ] 358. Cross-link matrix rows to merge-log entries.
-- [ ] 359. Verify matrix totals reconcile (done/pending/open).
-- [ ] 360. Add a static review matrix for tasks 351–360.
+- [x] 351. Extend `verification/b9-review.md` to cover tasks 71–170.
+- [x] 352. Extend `verification/b9-review.md` to cover tasks 171–270.
+- [x] 353. Extend `verification/b9-review.md` to cover tasks 271–370.
+- [x] 354. Verify matrix verdicts cite main commits or open PRs.
+- [x] 355. Verify no matrix row claims unmerged work as done.
+- [x] 356. Keep matrix task ranges in sync with lane-file blocks.
+- [x] 357. Date-stamp each matrix extension with the main commit.
+- [x] 358. Cross-link matrix rows to merge-log entries.
+- [x] 359. Verify matrix totals reconcile (done/pending/open).
+- [x] 360. Add a static review matrix for tasks 351–360. `verification/b36-b40-review.md`.
 
 ## B40 — Release support (361–370)
 
 Branch: `agent/buffy/b40-release`
 
-- [ ] 361. Verify `HANDOFF.md` checkpoint matches current main.
-- [ ] 362. Verify `PLAN.md` reflects the auto-merge workflow.
-- [ ] 363. Verify `FILEMAP.md` covers new crates and paths.
-- [ ] 364. Verify `README.md` ledger counts match regenerated output.
-- [ ] 365. Verify `AGENTS.md` entry contract matches RULES.
-- [ ] 366. Verify `.github/` workflows cover fmt/clippy/tests/docs/scans.
-- [ ] 367. Record the M1 exit-criteria status with evidence pointers.
-- [ ] 368. Draft the M2 kickoff pointer when M1 closes.
-- [ ] 369. Date-stamp release-support refreshes with the main commit.
-- [ ] 370. Add a static review matrix for tasks 361–370.
+- [ ] 361. Verify `HANDOFF.md` checkpoint matches current main. STALE: says `48dddac` and 650 boxes; current is `e46df33` with 14500. Gap G10.
+- [ ] 362. Verify `PLAN.md` reflects the auto-merge workflow. MISSING: no auto-merge/merge-queue text. Gap G11.
+- [ ] 363. Verify `FILEMAP.md` covers new crates and paths. PARTIAL: crates named, no rows for `tool.rs`/`validate.rs`/`browser_dialog_tool.rs`. Gap G12.
+- [x] 364. Verify `README.md` ledger counts match regenerated output.
+- [x] 365. Verify `AGENTS.md` entry contract matches RULES.
+- [x] 366. Verify `.github/` workflows cover fmt/clippy/tests/docs/scans.
+- [x] 367. Record the M1 exit-criteria status with evidence pointers.
+- [ ] 368. Draft the M2 kickoff pointer when M1 closes. M1 not closed (B12 tests, #108).
+- [x] 369. Date-stamp release-support refreshes with the main commit.
+- [x] 370. Add a static review matrix for tasks 361–370. `verification/b36-b40-review.md`.
 
 ## B41 — Absorbed closed-lane blocks (371–490)
 

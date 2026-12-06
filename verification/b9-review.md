@@ -131,3 +131,23 @@ PRs with green CI. Status values: done (evidence on `main`), pending
 | 70 | open | this file (B10 extension) |
 
 Totals: 59 done, 1 pending (#108), 10 open (61–70).
+
+## Range index — tasks 1–370 (B39, 2026-12-06)
+
+Detail lives in the per-block matrices; this index keeps the ranges in sync
+with `agents/buffy.md`.
+
+| Range | Matrix | Base |
+|---|---|---|
+| 1–60 | this file (B0–B9) | `3b044eb` |
+| 61–70 | `b10-review.md` | `3b044eb` |
+| 71–110 | `b11-b14-review.md` | `3b044eb` |
+| 111–160 | `b15-b19-review.md` | `3b044eb` |
+| 161–210 | `b20-b24-review.md` | `3b044eb` |
+| 211–260 | `b25-b29-review.md` | `3b044eb` |
+| 261–270 | `b30-review.md` | `3b044eb` |
+| 271–280 | `b31-review.md` | `3b044eb` |
+| 281–320 | `b32-b35-review.md` | `3b044eb` |
+| 321–370 | `b36-b40-review.md` | `e46df33` |
+
+Totals at `e46df33`: 443 lane boxes done, 14057 open, 14500 total.

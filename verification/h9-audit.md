@@ -1,5 +1,8 @@
 # H9 secret + no-mock audit — Hermes crates
 
+> Historical audit at `cda074f` (2026-12-05). Superseded for current
+> enforcement by [`b38-review.md`](b38-review.md); kept as the H9 record.
+
 Audit type: static code review mimicking the xtask gates; no gate was
 executed. Date: 2026-12-05. Commit audited: `cda074f` (origin/main HEAD,
 post-dates the prompt's `0b11f15` pin).

@@ -52,6 +52,30 @@ the wave verdict.
 | #221 | OpenCode-1 | O1X search filters | `b32f3c9` |
 | #222 | OpenCode-1 | O1X todo export | `3b044eb` |
 
+#### Train addendum — 6 more (2026-12-06)
+
+| PR | Lane | Change | Merge commit |
+|---:|---|---|---|
+| #194 | OpenCode-2 | O24 MCP client contract pins 41–43 | `3a8ca15` |
+| #196 | OpenCode-2 | O27 web-fetch schema pins 71–73 | `2bc80ea` |
+| #197 | OpenCode-2 | O28 render contract pins 81–83 | `860c808` |
+| #198 | OpenCode-2 | O25 Streamable HTTP pins 51–53 | `404f872` |
+| #199 | OpenCode-2 | O28 CSI neutralization pins 84–86 | `49007ec` |
+| #200 | OpenCode-2 | O24 list/call mapping pins 44–46 | `e46df33` |
+
+#### Rulings — B37 adjudication (2026-12-06)
+
+- **331 subsystem-build blockers.** Transcript recording is no longer a build
+  blocker (O1W, #220). Index/cache/journal subsystems do not exist; BLOCKED,
+  no stub.
+- **332 contract-feature blockers.** Search filters unblocked (#221). Move-op
+  and fallback contracts still absent; BLOCKED until a real contract lands.
+- **335 O1G-164 arbitration.** Local execution semantics → OpenCode-1; registry
+  and schema pinning → OpenCode-2. One behaviour test plus one schema pin, no
+  duplicate branch.
+- **337/338.** Blocked boxes stay open with named blockers; fixture-only
+  evidence never ticks a runtime task.
+
 #### Blocked in this wave
 
 | PR | Lane | State | Reason |

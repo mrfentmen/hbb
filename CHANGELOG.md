@@ -7,6 +7,14 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — 2026-12-06 merge train addendum: 6 OpenCode-2 pins
+
+- O24 MCP client contract (#194, #200), O25 Streamable HTTP (#198), O27
+  web-fetch schema (#196), O28 render contract (#197), O28 CSI
+  neutralization (#199).
+- Rulings for B37 blockers recorded in
+  [verification/merge-log.md](verification/merge-log.md).
+
 ### Changed — 2026-12-06 merge train: 38 lane PRs
 
 - Hermes verification wave merged: H13/H16/H17/H19–H23/H32–H34/H36–H39/H41–H48
