@@ -422,4 +422,22 @@ mod tests {
         assert_eq!(counting.seen.lock().expect("lock")[1], args2);
         assert_eq!(out2.text, args2.to_string());
     }
+
+    #[test]
+    fn toolcall_ids_unique_and_fields_paired() {
+        let a = ToolCall::new("probe", serde_json::json!({"k": 1}));
+        let b = ToolCall::new("probe", serde_json::json!({"k": 1}));
+        assert_ne!(a.id, b.id);
+        assert!(a.id.starts_with("call-"));
+        assert_eq!(a.name, "probe");
+        assert_eq!(a.arguments, serde_json::json!({"k": 1}));
+    }
+
+    #[test]
+    fn toolresult_text_defaults_null_untruncated() {
+        let r = ToolResult::text("hi".to_string());
+        assert_eq!(r.text, "hi");
+        assert_eq!(r.data, Value::Null);
+        assert!(!r.truncated);
+    }
 }
