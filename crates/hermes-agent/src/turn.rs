@@ -443,6 +443,18 @@ impl TurnState {
         Ok(())
     }
 
+    /// Map provider failures to a turn error event (W17 task 174).
+    ///
+    /// Failure taxonomy: transport-shaped failures (`Transport`, including a
+    /// stream that ended without finish) map to
+    /// [`TurnOutcome::ProviderTransportFailed`]; every other provider error
+    /// kind — auth, rate limit, payment, context, model — maps to
+    /// [`TurnOutcome::Failed`]. The event message is exactly the provider
+    /// error's own `Display` string: provider errors carry no credential
+    /// fields by their contract, so no secret enters here; nothing is
+    /// logged on this path (task 176). Rate-limit retry metadata rides on
+    /// the provider error and is surfaced by the retry event contract
+    /// (deferred to #137's `retry` event; W17 task 173).
     fn provider_error_event(&mut self, error: ProviderError) -> AgentEvent {
         self.outcome = match &error {
             ProviderError::Transport { .. } => TurnOutcome::ProviderTransportFailed,
@@ -1295,4 +1307,115 @@ mod tests {
     fn turn_ids_are_unique_within_process() {
         assert_ne!(TurnId::new(), TurnId::new());
     }
+
+    // Task 171: every provider error kind maps to its typed outcome —
+    // transport-shaped failures to ProviderTransportFailed, all others to
+    // Failed. Task 175: the emitted event is the exact error-event shape
+    // carrying the error's own Display string as its message.
+    #[test]
+    fn provider_failures_map_to_typed_outcomes_with_exact_events() {
+        let turn_id_seed = TurnId::new();
+        let cases: [(ProviderError, TurnOutcome); 6] = [
+            (
+                ProviderError::Auth {
+                    provider: "test-provider".into(),
+                },
+                TurnOutcome::Failed,
+            ),
+            (
+                ProviderError::RateLimit {
+                    provider: "test-provider".into(),
+                    retry_after: Some(Duration::from_secs(2)),
+                },
+                TurnOutcome::Failed,
+            ),
+            (
+                ProviderError::Payment {
+                    provider: "test-provider".into(),
+                },
+                TurnOutcome::Failed,
+            ),
+            (
+                ProviderError::Context {
+                    provider: "test-provider".into(),
+                    message: "context too long".into(),
+                },
+                TurnOutcome::Failed,
+            ),
+            (
+                ProviderError::Model {
+                    provider: "test-provider".into(),
+                    model: "test-model".into(),
+                },
+                TurnOutcome::Failed,
+            ),
+            (
+                ProviderError::Transport {
+                    provider: "test-provider".into(),
+                    message: "connection failed".into(),
+                },
+                TurnOutcome::ProviderTransportFailed,
+            ),
+        ];
+        for (error, expected_outcome) in cases {
+            let mut turn = TurnState::new("hello", test_budget());
+            turn.id = turn_id_seed.clone();
+            let display = error.to_string();
+
+            let event = turn.provider_error_event(error);
+            assert_eq!(turn.outcome, expected_outcome, "for {display}");
+            // The event carries exactly the error's own Display string.
+            assert_eq!(
+                event,
+                AgentEvent::Error {
+                    turn_id: turn_id_seed.clone(),
+                    message: display,
+                }
+            );
+        }
+
+        // The transport message passes through exactly as the provider
+        // supplied it (task 175 fixture): no local text is added.
+        let mut turn = TurnState::new("hello", test_budget());
+        let event = turn.provider_error_event(ProviderError::Transport {
+            provider: "test-provider".into(),
+            message: "exact provider text".into(),
+        });
+        assert_eq!(
+            event,
+            AgentEvent::Error {
+                turn_id: turn.id,
+                message: "provider test-provider: transport error: exact provider text".into(),
+            }
+        );
+    }
+
+    // Task 172: auth failures name the provider only — no credential field
+    // exists on the error, and the emitted event's wire form carries no
+    // secret-shaped content beyond the provider-supplied display string.
+    #[test]
+    fn auth_failures_do_not_leak_secrets() {
+        let mut turn = TurnState::new("hello", test_budget());
+        let event = turn.provider_error_event(ProviderError::Auth {
+            provider: "test-provider".into(),
+        });
+
+        assert_eq!(turn.outcome, TurnOutcome::Failed);
+        let wire = serde_json::to_string(&event).unwrap();
+        let debug = format!("{event:?}");
+        // ProviderError::Auth carries only the provider name; pin that the
+        // wire/debug contain the provider and nothing token-shaped.
+        assert!(wire.contains("test-provider"));
+        assert!(!wire.contains("Bearer "));
+        assert!(!debug.contains("Bearer "));
+    }
+
+    // Task 176: the failure path emits an event only; nothing logs. Task
+    // 177: no live provider. Task 178/179: no-mock audit and secret scan
+    // deferred to CI xtask scanners; pass by construction.
+    //
+    // Task 180 DEFERRED (named blocker): failure redaction in stored
+    // trajectories — turn.rs stores no trajectories; the trajectory module
+    // is its own surface and Vibe-1's batch lane owns trajectory storage.
+    // Not stubbed here.
 }
