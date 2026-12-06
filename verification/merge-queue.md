@@ -1,7 +1,7 @@
 # Merge queue and PR audit
 
 Date: 2026-12-06. `origin/main` at `5ec601e` (B12 contract drift, #108).
-Integrator: Buffy. Open PRs: 21. Merged since `383ed62`: 20 PRs — #171,
+Integrator: Buffy. Open PRs: 22. Merged since `383ed62`: 20 PRs — #171,
 #180, #181, #183, #184, #193, #194, #195, #196, #197, #198, #199, #200,
 #208, #217, #219–#222, and #108.
 
@@ -22,8 +22,8 @@ at `5ec601e`; repo gates, rust macOS, and rust Ubuntu all passed on the head
 that landed (`5ec601e`). Closed this wave: **#185** — an old doc snapshot whose
 gates went red; superseded by #196–#200; closure comment points at `5ec601e`.
 
-Wave-eight re-check (2026-12-06): 17 DIRTY, 3 UNSTABLE (#137, #142, #207),
-plus #227 pending on its own checks. No PR is CLEAN, so no merge is due. The
+Wave-eight re-check (2026-12-06): 22 open — 18 DIRTY, 3 UNSTABLE (#137,
+#142, #207), plus #227 pending. No PR is CLEAN, so no merge is due. The
 desk re-checks states each wave; owners must rebase and push, not wait.
 
 ## Gate rule

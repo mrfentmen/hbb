@@ -14,8 +14,8 @@ cargo fmt --check
 echo "== cargo clippy --all-targets -- -D warnings"
 cargo clippy --all-targets -- -D warnings
 
-echo "== cargo test"
-cargo test
+echo "== cargo test --workspace"
+cargo test --workspace --no-fail-fast -- --test-threads=1
 
 echo "== xtask docs"
 cargo run -q -p xtask -- docs
@@ -25,6 +25,9 @@ cargo run -q -p xtask -- scan-secrets
 
 echo "== xtask scan-no-mock"
 cargo run -q -p xtask -- scan-no-mock
+
+echo "== xtask oracle-scan"
+cargo run -q -p xtask -- oracle-scan
 
 echo "== hermes gate summary"
 echo "hermes task checkboxes vs verification evidence:"

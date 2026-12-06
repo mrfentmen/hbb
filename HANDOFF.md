@@ -1,7 +1,9 @@
 # Handoff — contracts frozen, merge desk live
 
 Date: 2026-12-06. `main` at `5ec601e` (B12 contract drift tests, #108).
-3570 active tasks across six lanes; 21 open PRs; 192 merged PRs.
+3570 active tasks across six lanes; 22 open PRs; 192 merged PRs.
+CI repo gates now also run `xtask oracle-scan` (fixture scan); it passed on
+PR #227 head `b661d3c`.
 
 Repo gates are Rust (`cargo run -p xtask -- docs|scan-secrets|scan-no-mock`).
 No Python or shell file is tracked; the oracle runs the pinned upstream Python
@@ -22,8 +24,9 @@ tree through `xtask`; see `tools/README.md`.
 - 21 PRs remain open; every one reports `mergeStateStatus: UNKNOWN` and needs
   an owner rebase on `5ec601e`. #185 (old B10 roster snapshot) was closed as
   superseded after its gate went red.
-- Buffy B10 review matrix and the seventh-wave merge audit are in PR #227
-  (open, awaiting maintainer; author does not merge it).
+- Buffy B10 review matrix, seventh/eighth-wave merge audit, and the stale-doc
+  reconciliation are in PR #227 (head `b661d3c`, open; author does not merge
+  it).
 - Ledger last recorded at the retarget: **66 / 18,093 rows** (0.36% strict;
   1.03% of 6,383 production modules). Not regenerated since; treat as the last
   recorded figure, not a fresh measurement.

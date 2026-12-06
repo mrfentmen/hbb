@@ -358,9 +358,9 @@ landed since `383ed62`: #171, #180, #181, #183, #184, #193–#200, #208, #217,
 
 ## Triage — 2026-12-06 (Buffy, wave eight)
 
-Re-checked all 21 open PRs after #108 landed. No merge was due:
+Re-checked all 22 open PRs after #108 landed. No merge was due:
 
-- 17 DIRTY: #69, #71, #73, #74, #75, #102, #103, #136, #141, #151, #163,
+- 18 DIRTY: #69, #71, #73, #74, #75, #102, #103, #136, #141, #151, #163,
   #166, #168, #169, #178, #206, #209, #226 (count includes the six
   superseded Codex PRs and the cut Lapis #74).
 - 3 UNSTABLE: #137 (re-cut events), #142 (dispatch seam), #207 (turn/event
