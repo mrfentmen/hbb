@@ -1336,6 +1336,41 @@ mod tests {
     }
 
     #[test]
+    fn overlapping_extra_root_resolves() {
+        // Task 523: an extra root nested inside (or equal to) the workspace
+        // root merges instead of conflicting; files under it resolve.
+        let (tmp, sb) = sandbox();
+        let sub = tmp.path().join("sub");
+        std::fs::create_dir_all(&sub).unwrap();
+        std::fs::write(sub.join("f.txt"), b"x").unwrap();
+        let sb = sb
+            .with_extra_roots(std::slice::from_ref(&sub))
+            .expect("nested extra root");
+        assert!(sb.resolve(&PathBuf::from("sub/f.txt")).is_ok());
+        let sb2 = Sandbox::new(tmp.path()).expect("sandbox");
+        let sb2 = sb2
+            .with_extra_roots(&[tmp.path().to_path_buf()])
+            .expect("root-equal extra root");
+        assert!(sb2.resolve(&PathBuf::from("sub/f.txt")).is_ok());
+        let _ = tmp;
+    }
+
+    #[test]
+    fn secret_name_wins_over_device() {
+        // Task 524: precedence is escape > secret > device. A FIFO wearing
+        // a secret name is denied as SecretPath, never probed as special.
+        let (tmp, sb) = sandbox();
+        let fifo = tmp.path().join(".env");
+        let c = std::ffi::CString::new(fifo.to_str().unwrap()).unwrap();
+        assert_eq!(unsafe { libc::mkfifo(c.as_ptr(), 0o600) }, 0);
+        assert!(matches!(
+            sb.resolve(&PathBuf::from(".env")),
+            Err(GuardError::SecretPath(_))
+        ));
+        let _ = tmp;
+    }
+
+    #[test]
     fn nested_symlink_chain_denied() {
         // Task 312: link -> link -> outside is denied; canonicalization
         // follows the whole chain, so depth does not smuggle a target in.
