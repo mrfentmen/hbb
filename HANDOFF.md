@@ -44,7 +44,7 @@ tree through `xtask`; see `tools/README.md`.
 
 ## Blockers
 
-1. **Open PR rebases.** All 21 open PRs are UNKNOWN on state. The Vibe-2
+1. **Open PR rebases.** All 22 open PRs are UNKNOWN or DIRTY on state. The Vibe-2
    event/turn PRs moved under #195/#208/#217; the Codex six (#69, #71, #73,
    #75, #102, #103) stay superseded until #136/#137 land green.
 2. **Oracle failure.** `tests/test_hermes_logging.py` at the pin fails one case,
@@ -62,7 +62,7 @@ tree through `xtask`; see `tools/README.md`.
 
 ## Next unit
 
-1. Owners rebase the 21 open PRs on `5ec601e` and re-push; the desk merges
+1. Owners rebase the 22 open PRs on `5ec601e` and re-push; the desk merges
    lowest-open first only when a head is CLEAN and green.
 2. Maintainer merges or rejects #227 (B10 matrix + wave-seven audit).
 3. Land the `hermes-config`/session-store slice, then resume the real-type
