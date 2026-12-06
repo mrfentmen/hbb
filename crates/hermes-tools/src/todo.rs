@@ -136,6 +136,14 @@ impl Store {
         &self.todos
     }
 
+    /// Serialize the whole store to the same JSON [`Store::open`] reads
+    /// back: `next_id` plus every todo in listing order. Stable across
+    /// calls as long as the store is untouched; reorder first to export
+    /// a priority order.
+    pub fn export(&self) -> String {
+        encode_store(self.next_id, &self.todos)
+    }
+
     /// Append a task. Empty text is rejected, as is a full store.
     pub fn create(&mut self, text: &str) -> Result<Todo, TodoError> {
         let text = text.trim();
@@ -1059,6 +1067,35 @@ mod tests {
         st.reposition(a.id, 1).unwrap();
         let ids: Vec<u64> = st.list().iter().map(|t| t.id).collect();
         assert_eq!(ids, vec![b.id, a.id]);
+    }
+
+    #[test]
+    fn export_keeps_stable_ordering() {
+        // Task 512: the export is the store's JSON with todos in listing
+        // order, so a reorder is visible in the export.
+        let (_dir, sb) = sandbox();
+        let mut st = Store::open(&sb, Path::new("t.json")).unwrap();
+        let a = st.create("first").unwrap();
+        let b = st.create("second").unwrap();
+        st.reposition(b.id, 0).unwrap();
+        let v: serde_json::Value = serde_json::from_str(&st.export()).unwrap();
+        assert_eq!(v["next_id"], 3);
+        let ids: Vec<u64> = v["todos"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|t| t["id"].as_u64().unwrap())
+            .collect();
+        assert_eq!(ids, vec![b.id, a.id]);
+        let texts: Vec<&str> = v["todos"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|t| t["text"].as_str().unwrap())
+            .collect();
+        assert_eq!(texts, vec!["second", "first"]);
+        // Untouched store, stable export: same bytes twice.
+        assert_eq!(st.export(), st.export());
     }
 
     #[test]
