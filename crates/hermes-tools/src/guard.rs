@@ -1231,6 +1231,10 @@ mod tests {
         let fifo = dir.join("p.fifo");
         let c = std::ffi::CString::new(fifo.to_str().unwrap()).unwrap();
         assert_eq!(unsafe { libc::mkfifo(c.as_ptr(), 0o600) }, 0);
+        // Composed-denial fixtures: traversal shaped like a secret name
+        // (first deny wins) and a two-hop link chain to the outside.
+        std::os::unix::fs::symlink("/etc/passwd", dir.join("chain1")).unwrap();
+        std::os::unix::fs::symlink(dir.join("chain1"), dir.join("chain2")).unwrap();
         let cases: Vec<(PathBuf, &str)> = vec![
             (PathBuf::from("../../etc/passwd"), "Escape"),
             (PathBuf::from("/etc/passwd"), "Escape"),
@@ -1244,6 +1248,8 @@ mod tests {
             (PathBuf::from("secrets.json"), "SecretPath"),
             (PathBuf::from("id_rsa"), "SecretPath"),
             (PathBuf::from("link-out"), "SymlinkEscape"),
+            (PathBuf::from("chain2"), "SymlinkEscape"),
+            (PathBuf::from("../.env"), "Escape"),
             (PathBuf::from("plain-alias.txt"), "Hardlink"),
             (PathBuf::from("p.fifo"), "SpecialFile"),
             (PathBuf::from("sub"), "OkDir"),
@@ -1304,6 +1310,58 @@ mod tests {
             sb.resolve(&PathBuf::from("link-null")),
             Err(GuardError::Escape(_)) | Err(GuardError::SymlinkEscape { .. })
         ));
+        let _ = tmp;
+    }
+
+    #[test]
+    fn traversal_deny_wins_over_secret_names() {
+        // Task 311: stacked guards are ordered — a traversal that also
+        // looks like a secret name is denied as an escape, never probed
+        // as a secret path.
+        let (tmp, sb) = sandbox();
+        fs::write(tmp.path().join(".env"), b"x").unwrap();
+        assert!(matches!(
+            sb.resolve(&PathBuf::from(".env")),
+            Err(GuardError::SecretPath(_))
+        ));
+        assert!(matches!(
+            sb.resolve(&PathBuf::from("../.env")),
+            Err(GuardError::Escape(_))
+        ));
+        assert!(matches!(
+            sb.resolve(&PathBuf::from("/definitely-outside-x/.env")),
+            Err(GuardError::Escape(_)) | Err(GuardError::Io(_))
+        ));
+        let _ = tmp;
+    }
+
+    #[test]
+    fn nested_symlink_chain_denied() {
+        // Task 312: link -> link -> outside is denied; canonicalization
+        // follows the whole chain, so depth does not smuggle a target in.
+        let (tmp, sb) = sandbox();
+        std::os::unix::fs::symlink("/etc/passwd", tmp.path().join("link1")).unwrap();
+        std::os::unix::fs::symlink(tmp.path().join("link1"), tmp.path().join("link2")).unwrap();
+        assert!(matches!(
+            sb.resolve(&PathBuf::from("link2")),
+            Err(GuardError::Escape(_)) | Err(GuardError::SymlinkEscape { .. })
+        ));
+        let _ = tmp;
+    }
+
+    #[test]
+    fn denial_text_carries_no_secret_content() {
+        // Task 313: denials name the path but never echo file contents.
+        // The guard never opens the file, so secret bytes cannot leak
+        // through Display, and this pins that property.
+        let (tmp, sb) = sandbox();
+        fs::write(tmp.path().join(".env"), b"sk-live-SECRETVALUE-12345").unwrap();
+        let err = sb
+            .resolve(&PathBuf::from(".env"))
+            .expect_err("secret path must be denied");
+        let text = format!("{err}");
+        assert!(!text.contains("sk-live"), "denial leaked content: {text}");
+        assert!(text.contains(".env"), "denial must still name the path");
         let _ = tmp;
     }
 
