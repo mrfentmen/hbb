@@ -668,10 +668,10 @@ fn v254_cancel_keeps_partial_results_done_items_keep_usage() {
 
     assert!(report.cancelled);
     // The items that resolved before the pause keep their exact usage.
-    for idx in 0..2 {
-        assert_eq!(report.results[idx].state, JobState::Done, "item j{idx}");
+    for (idx, result) in report.results.iter().take(2).enumerate() {
+        assert_eq!(result.state, JobState::Done, "item j{idx}");
         assert_eq!(
-            report.results[idx].usage,
+            result.usage,
             Some(usage_for(&format!("j{idx}"))),
             "Done items keep usage"
         );
