@@ -986,7 +986,7 @@ fn task_356_wave_two_table_snapshot_is_pinned() {
     );
     for id in 351..=360u16 {
         assert!(
-            docs.contains(&format!("- {id}.")),
+            docs.contains(&format!("Task {id} —")),
             "the docs table is missing task {id}"
         );
     }
