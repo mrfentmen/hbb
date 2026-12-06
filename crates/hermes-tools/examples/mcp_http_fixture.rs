@@ -175,7 +175,10 @@ fn handle(
             let rid = id_of(&req);
             let accept = headers.get("accept").cloned().unwrap_or_default();
             let ctype = headers.get("content-type").cloned().unwrap_or_default();
-            let proto = headers.get("mcp-protocol-version").cloned().unwrap_or_default();
+            let proto = headers
+                .get("mcp-protocol-version")
+                .cloned()
+                .unwrap_or_default();
             let sid = if session.is_empty() || !valid {
                 let mut c = counter.lock().expect("lock");
                 *c += 1;
