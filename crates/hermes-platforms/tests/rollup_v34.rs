@@ -157,6 +157,7 @@
 //! | V56 | 561–570 | webhook hardening 1 | platforms: tests/wave6_webhooks.rs | integration |
 //! | V57 | 571–580 | receipts hardening 1 | platforms: tests/wave6_receipts.rs | integration |
 //! | V58 | 581–590 | multiplatform hardening 1 | platforms: tests/wave6_multiplatform.rs | integration |
+//! | V59 | 591–600 | eighth rollup | platforms: tests/rollup_v59.rs | integration (rollup_v59) |
 //!
 //! ## Task 350 — the package acceptance matrix
 //!
@@ -409,6 +410,7 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "hermes-platforms",
         "tests/wave6_multiplatform.rs",
     ),
+    ("rollup_v59", "hermes-platforms", "tests/rollup_v59.rs"),
 ];
 
 /// One row per shipped wave: (wave, tasks, package, status, evidence file
@@ -800,6 +802,13 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "multiplatform hardening 1",
         "integration",
         &["wave6_multiplatform"],
+    ),
+    (
+        "V59",
+        "591–600",
+        "eighth rollup",
+        "integration (rollup_v59)",
+        &["rollup_v59"],
     ),
 ];
 
@@ -1956,13 +1965,13 @@ fn task349_static_review_matrix_for_the_first_350_tasks() {
     // The matrix spans the shipped waves V0–V51.
     assert_eq!(
         WAVE_MATRIX.len(),
-        55,
-        "task 349: one row per shipped wave V0–V58 (gap waves have no row)"
+        56,
+        "task 349: one row per shipped wave V0–V59 (gap waves have no row)"
     );
     assert_eq!(WAVE_MATRIX[0].0, "V0");
     let last = &WAVE_MATRIX[WAVE_MATRIX.len() - 1];
-    assert_eq!(last.0, "V58", "task 349: the last wave is V58");
-    assert_eq!(last.1, "581–590", "task 349: the window ends at task 590");
+    assert_eq!(last.0, "V59", "task 349: the last wave is V59");
+    assert_eq!(last.1, "591–600", "task 349: the window ends at task 600");
 
     // vibe.md carries all 35 wave headers (the documentation being
     // reviewed) and this file implements the final window.

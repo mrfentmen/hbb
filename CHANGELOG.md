@@ -7,6 +7,38 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — 2026-12-06 Vibe wave-five-b hardening (V55–V58) and the eighth rollup (591–600)
+
+- Added the wave-six platform hardening evidence, test-only, no production
+  Rust: webhook hardening 1
+  (`crates/hermes-platforms/tests/wave6_webhooks.rs` +
+  `crates/hermes-platforms/tests/fixtures/wave6_webhooks/`: webhook
+  registration rotates the signing secret by hard cutover, delivery retries
+  follow the real RetryPolicy curve into the bounded dead letter, signature
+  verification is enforced on every webhook path, replay attacks are
+  rejected by both layers, three recorded deliveries replay offline);
+  receipts hardening 1 (`crates/hermes-platforms/tests/wave6_receipts.rs` +
+  `crates/hermes-platforms/tests/fixtures/wave6/`: no per-message receipt
+  surface exists — pinned; send receipts, metrics, the webhook gate and
+  dead-letter accounting driven caller-side; out-of-order and gap detection
+  over the real paths); multiplatform hardening 1
+  (`crates/hermes-platforms/tests/wave6_multiplatform.rs` +
+  `crates/hermes-platforms/tests/fixtures/wave6_multiplatform/`: a
+  caller-side router over two real adapters, cross-platform forwarding
+  redacted through the real scrub, independent per-platform caps from real
+  429 bodies, outage isolation). All gaps pinned with owners; no network
+  beyond 127.0.0.1.
+- Added the eighth rollup `crates/hermes-platforms/tests/rollup_v59.rs`
+  (tasks 591–600): the V55–V58 evidence inventory with test counts and the
+  four wave-six fixture dirs, the V50–V54 reconciliation pin
+  (`tests/rollup_v34.rs` at its 55-row V58 state, `tests/rollup_v54.rs`'s
+  task-542 markers), the deferred-check ledger with owners, the
+  no-test-double audit over the wave-six sources, the secret scan over the
+  wave-five-b fixtures, the adapter-support census re-run, the
+  live-credentials audit, the changelog pin, the 551–600 review matrix, and
+  the wave-five-b acceptance matrix (executable gate deferred, blockers
+  Buffy-owned).
+
 ### Added — 2026-12-06 Vibe wave five hardening (V50–V53) and the seventh rollup (541–550)
 
 - Added the wave-five hardening evidence, test-only, no production Rust:
