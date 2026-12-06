@@ -370,9 +370,9 @@ surface has a real-client or real-job test.
 - [x] 254. Record per-method latency with machine and date.
 - [x] 255. Snapshot the extended probe coverage table.
 - [x] 256. Mark every still-unprobed method blocked, not passed.
-- [ ] 257. Add a no-mock audit for probe code.
-- [ ] 258. Add a secret scan for all probe fixtures.
-- [ ] 259. Record probe pin and upstream paths cited.
+- [x] 257. Add a no-mock audit for probe code.
+- [x] 258. Add a secret scan for all probe fixtures.
+- [x] 259. Record probe pin and upstream paths cited.
 - [ ] 260. Publish the second gateway probe rollup.
 
 ## H26 — Second cron probe wave (261–270)
