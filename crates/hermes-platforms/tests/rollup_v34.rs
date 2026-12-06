@@ -154,6 +154,9 @@
 //! | V53 | 531–540 | messaging hardening 5 | platforms: tests/wave5_messaging.rs | integration |
 //! | V54 | 541–550 | seventh rollup | platforms: tests/rollup_v54.rs | integration (rollup_v54) |
 //! | V55 | 551–560 | batch hardening 6 | batch: tests/wave6_batch.rs | integration |
+//! | V56 | 561–570 | webhook hardening 1 | platforms: tests/wave6_webhooks.rs | integration |
+//! | V57 | 571–580 | receipts hardening 1 | platforms: tests/wave6_receipts.rs | integration |
+//! | V58 | 581–590 | multiplatform hardening 1 | platforms: tests/wave6_multiplatform.rs | integration |
 //!
 //! ## Task 350 — the package acceptance matrix
 //!
@@ -391,6 +394,21 @@ const EVIDENCE_FILES: &[FileRef] = &[
     ),
     ("wave6_batch", "hermes-batch", "tests/wave6_batch.rs"),
     ("rollup_v54", "hermes-platforms", "tests/rollup_v54.rs"),
+    (
+        "wave6_webhooks",
+        "hermes-platforms",
+        "tests/wave6_webhooks.rs",
+    ),
+    (
+        "wave6_receipts",
+        "hermes-platforms",
+        "tests/wave6_receipts.rs",
+    ),
+    (
+        "wave6_multiplatform",
+        "hermes-platforms",
+        "tests/wave6_multiplatform.rs",
+    ),
 ];
 
 /// One row per shipped wave: (wave, tasks, package, status, evidence file
@@ -761,6 +779,27 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "batch hardening 6",
         "integration",
         &["wave6_batch"],
+    ),
+    (
+        "V56",
+        "561–570",
+        "webhook hardening 1",
+        "integration",
+        &["wave6_webhooks"],
+    ),
+    (
+        "V57",
+        "571–580",
+        "receipts hardening 1",
+        "integration",
+        &["wave6_receipts"],
+    ),
+    (
+        "V58",
+        "581–590",
+        "multiplatform hardening 1",
+        "integration",
+        &["wave6_multiplatform"],
     ),
 ];
 
@@ -1859,9 +1898,15 @@ fn task347_no_platform_test_uses_live_credentials() {
     for path in &fixture_files {
         let text = fs::read_to_string(path)
             .unwrap_or_else(|e| panic!("task 347: cannot read {}: {e}", path.display()));
+        assert_scan_clean(&text, "task 347 fixtures");
+        // The batch-6 fixture convention puts a human-readable commands
+        // markdown beside the JSON corpus: only `.json` files are parsed,
+        // and every file is still scanner-clean above.
+        if path.extension().and_then(|e| e.to_str()) != Some("json") {
+            continue;
+        }
         let value: serde_json::Value = serde_json::from_str(&text)
             .unwrap_or_else(|e| panic!("task 347: {} must be real JSON: {e}", path.display()));
-        assert_scan_clean(&text, "task 347 fixtures");
         let mut keys = Vec::new();
         walk_json_keys(&value, &mut keys);
         for key in &keys {
@@ -1911,13 +1956,13 @@ fn task349_static_review_matrix_for_the_first_350_tasks() {
     // The matrix spans the shipped waves V0–V51.
     assert_eq!(
         WAVE_MATRIX.len(),
-        52,
-        "task 349: one row per shipped wave V0–V55 (gap waves have no row)"
+        55,
+        "task 349: one row per shipped wave V0–V58 (gap waves have no row)"
     );
     assert_eq!(WAVE_MATRIX[0].0, "V0");
     let last = &WAVE_MATRIX[WAVE_MATRIX.len() - 1];
-    assert_eq!(last.0, "V55", "task 349: the last wave is V55");
-    assert_eq!(last.1, "551–560", "task 349: the window ends at task 560");
+    assert_eq!(last.0, "V58", "task 349: the last wave is V58");
+    assert_eq!(last.1, "581–590", "task 349: the window ends at task 590");
 
     // vibe.md carries all 35 wave headers (the documentation being
     // reviewed) and this file implements the final window.
