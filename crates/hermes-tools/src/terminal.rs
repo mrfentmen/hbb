@@ -1229,4 +1229,73 @@ mod tests {
         assert!(matches!(run(&argv, &cfg), Err(TerminalError::Spawn(_))));
         fs::remove_dir_all(&dir).ok();
     }
+
+    #[test]
+    fn error_table() {
+        // Task 456: every failure class, one row each.
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let run_with = |argv: Vec<String>, cwd: PathBuf, timeout: Duration| {
+            let mut cfg = sh_config(sb.clone(), cwd);
+            cfg.timeout = timeout;
+            run(&argv, &cfg)
+        };
+        let rows: Vec<(Vec<String>, PathBuf, Duration, &str)> = vec![
+            (vec![], root.clone(), Duration::from_secs(5), "EmptyArgv"),
+            (
+                vec![String::from("/bin/echo")],
+                PathBuf::from("/etc"),
+                Duration::from_secs(5),
+                "Cwd",
+            ),
+            (
+                vec![String::from("/nonexistent-binary-xyz")],
+                root.clone(),
+                Duration::from_secs(5),
+                "BadBinary",
+            ),
+            (
+                vec![String::from("/bin/echo"), "a\0b".to_owned()],
+                root.clone(),
+                Duration::from_secs(5),
+                "Spawn",
+            ),
+            (
+                vec![String::from("/bin/sleep"), String::from("30")],
+                root.clone(),
+                Duration::from_millis(200),
+                "Timeout",
+            ),
+            (
+                vec![
+                    String::from("/bin/sh"),
+                    String::from("-c"),
+                    String::from("kill -TERM $$"),
+                ],
+                root.clone(),
+                Duration::from_secs(5),
+                "Signal",
+            ),
+            (
+                vec![String::from("/usr/bin/false")],
+                root.clone(),
+                Duration::from_secs(5),
+                "NonZero",
+            ),
+        ];
+        for (argv, cwd, timeout, want) in rows {
+            let got = match run_with(argv, cwd, timeout) {
+                Err(TerminalError::EmptyArgv) => "EmptyArgv",
+                Err(TerminalError::Cwd(_)) => "Cwd",
+                Err(TerminalError::BadBinary(_)) => "BadBinary",
+                Err(TerminalError::Spawn(_)) => "Spawn",
+                Err(TerminalError::Timeout { .. }) => "Timeout",
+                Err(TerminalError::Signal { .. }) => "Signal",
+                Err(TerminalError::NonZero { .. }) => "NonZero",
+                Ok(_) => "Ok",
+            };
+            assert_eq!(got, want);
+        }
+        fs::remove_dir_all(&dir).ok();
+    }
 }
