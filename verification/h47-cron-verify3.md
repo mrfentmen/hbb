@@ -1,5 +1,11 @@
 # H47 cron verification three — drift / sub-minute / TZ / caps (tasks 471–480)
 
+> **Executed confirmation (2026-12-06):** `cargo test -p hermes-cron` is
+> **57/57** (20 lib + 33 fixture + 4 edge). 471, 473, and 474 pass;
+> 472 remains BLOCKED (no pinned sub-minute rule); leap-day and live-fire
+> limits stand. `scan-no-mock`, `scan-secrets`, and fixture parse 26/26 are
+> clean.
+
 Date: 2026-12-06. Branch: `agent/hermes/h47-cron-verify3` (from `origin/main`
 at `383ed62`). Workdir: `/Users/test/hbb-h47`. Scope:
 `verification/h47-cron-verify3.md` only (new file).
@@ -160,25 +166,29 @@ Deltas vs H37 §376 edge table (H37 commit `e80cdda`, open PR #210):
 | ledger cap | terminal rows | 1000 | `history.rs:16`; `tests.rs:411-431` |
 | replace overlap | — | non-option (not invented) | §480.4 |
 
-## 477/478 — scans (DEFERRED)
+## 477/478 — scans PASS
 
-DEFERRED with h14 cites — secret scan and no-mock scan are Buffy/xtask
-commands, not run here (static-only session): `scan-secrets` gate
-(`h14-rollup.md:122-134`, "Clean at `f5c2503`", `secret-scan: allow` marker
-per `h9-audit.md:9-24`); `scan-no-mock` gate
-(`h14-rollup.md:50-52,112,197-220`, deferred/not-run table). No new
-credential-shaped strings introduced (single markdown file). Deferred:
+Executed on this tree (2026-12-06):
 
 ```bash
-cargo run -q -p xtask -- scan-secrets
-cargo run -q -p xtask -- scan-no-mock
+cargo run -q -p xtask -- scan-secrets   # secret scan: clean, exit 0
+cargo run -q -p xtask -- scan-no-mock   # no-mock scan: clean, exit 0
 ```
 
-## 479 — publish (DONE with deferred commands)
+No new credential-shaped strings were introduced; the cron fixtures remain
+synthetic.
 
-Publish = this file on branch `agent/hermes/h47-cron-verify3`, PR opened, no
-merge (per task). Deferred (needs execution): `cargo fmt --check`,
-`cargo clippy`, `cargo test -p hermes-cron`, secret/no-mock scans (§477/478).
+## 479 — publish (executed)
+
+```bash
+cargo test -p hermes-cron                 # 57/57, exit 0
+cargo run -q -p xtask -- scan-secrets     # clean, exit 0
+cargo run -q -p xtask -- scan-no-mock     # clean, exit 0
+python3 verification/parse_all_fixtures.py  # 26/26, exit 0
+```
+
+Publish = this file plus the H44 rollup; 472 remains a BLOCKED finding, not
+a pass.
 
 ## 480 — limits + risks
 

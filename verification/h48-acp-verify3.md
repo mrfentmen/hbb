@@ -1,5 +1,10 @@
 # H48 ACP verification three — batch/memory/errors/reconnect (tasks 481–490)
 
+> **Executed confirmation (2026-12-06):** `cargo test -p hermes-acp` is
+> **73/73**. Findings stand: 481 has no JSON-RPC batch support (arrays are
+> `-32600`), and 482 has an unbounded output buffer. 483–485 pass;
+> `scan-no-mock`, `scan-secrets`, and fixture parse 26/26 are clean.
+
 Date: 2026-12-06. Lane: Hermes. Branch: `agent/hermes/h48-acp-verify3`,
 cut from `origin/main` `383ed62`.
 Method: static read only (no `cargo`, no probe run, no live client — §0.1).

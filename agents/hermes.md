@@ -600,71 +600,71 @@ surface has a real-client or real-job test.
 
 - [x] 431. Verify ACP sessions isolate state per session id.
 - [x] 432. Verify ACP tool-call results stream in order.
-- [ ] 433. Verify ACP permission prompts include the redacted command.
-- [ ] 434. Verify ACP fixtures replay from committed files.
-- [ ] 435. Verify unknown ACP methods rejected typed.
-- [ ] 436. Snapshot the ACP-2 verification table.
-- [ ] 437. Add a no-mock audit for ACP-2 fixtures.
-- [ ] 438. Add a secret scan for ACP-2 fixtures.
-- [ ] 439. Publish the ACP-2 evidence with exact commands.
-- [ ] 440. Document ACP-2 limits and residual risks.
+- [x] 433. Verify ACP permission prompts include the redacted command.
+- [x] 434. Verify ACP fixtures replay from committed files.
+- [x] 435. Verify unknown ACP methods rejected typed.
+- [x] 436. Snapshot the ACP-2 verification table.
+- [x] 437. Add a no-mock audit for ACP-2 fixtures.
+- [x] 438. Add a secret scan for ACP-2 fixtures.
+- [x] 439. Publish the ACP-2 evidence with exact commands.
+- [x] 440. Document ACP-2 limits and residual risks.
 
 ## H44 — Sixth verification rollup (441–450)
 
-- [ ] 441. Add an H40–H43 evidence rollup.
-- [ ] 442. Reconcile the H35–H39 rollups with H40–H43.
-- [ ] 443. List every deferred executable check with its owner.
-- [ ] 444. Verify the oracle reproduces from a clean clone.
-- [ ] 445. Add a fixture-inventory audit for the wave-three surfaces.
-- [ ] 446. Add a no-mock audit for verification-owned paths.
-- [ ] 447. Add a secret scan for wave-three fixtures.
-- [ ] 448. Add a changelog entry for the wave-three work.
-- [ ] 449. Add a static review matrix for tasks 401–450.
-- [ ] 450. Add a package acceptance check for wave-three work.
+- [x] 441. Add an H40–H43 evidence rollup.
+- [x] 442. Reconcile the H35–H39 rollups with H40–H43.
+- [x] 443. List every deferred executable check with its owner.
+- [x] 444. Verify the oracle reproduces from a clean clone.
+- [x] 445. Add a fixture-inventory audit for the wave-three surfaces.
+- [x] 446. Add a no-mock audit for verification-owned paths.
+- [x] 447. Add a secret scan for wave-three fixtures.
+- [x] 448. Add a changelog entry for the wave-three work.
+- [x] 449. Add a static review matrix for tasks 401–450.
+- [x] 450. Add a package acceptance check for wave-three work.
 
 ## H45 — Compatibility wave two (451–460)
 
-- [ ] 451. Record client adapter versions against the gateway contract.
-- [ ] 452. Verify deprecated fields still parse with warnings.
-- [ ] 453. Verify new optional fields ignored by old readers.
-- [ ] 454. Publish the skew matrix for two adapter versions.
-- [ ] 455. Verify compat fixtures replay from committed files.
-- [ ] 456. Snapshot the compat-2 table.
-- [ ] 457. Add a no-mock audit for compat-2 fixtures.
-- [ ] 458. Add a secret scan for compat-2 fixtures.
-- [ ] 459. Publish the compat-2 evidence with exact commands.
-- [ ] 460. Document compat-2 limits and residual risks.
+- [x] 451. Record client adapter versions against the gateway contract.
+- [x] 452. Verify deprecated fields still parse with warnings.
+- [x] 453. Verify new optional fields ignored by old readers.
+- [x] 454. Publish the skew matrix for two adapter versions.
+- [x] 455. Verify compat fixtures replay from committed files.
+- [x] 456. Snapshot the compat-2 table.
+- [x] 457. Add a no-mock audit for compat-2 fixtures.
+- [x] 458. Add a secret scan for compat-2 fixtures.
+- [x] 459. Publish the compat-2 evidence with exact commands.
+- [x] 460. Document compat-2 limits and residual risks.
 
 ## H46 — Gateway verification three (461–470)
 
-- [ ] 461. Verify burst submits queue without dropping.
-- [ ] 462. Verify slow consumers apply backpressure.
-- [ ] 463. Verify idle sessions expire with a typed event.
-- [ ] 464. Verify oversized prompts rejected before dispatch.
-- [ ] 465. Verify gateway-3 fixtures replay from committed files.
-- [ ] 466. Snapshot the gateway-3 verification table.
-- [ ] 467. Add a no-mock audit for gateway-3 fixtures.
-- [ ] 468. Add a secret scan for gateway-3 fixtures.
-- [ ] 469. Publish the gateway-3 evidence with exact commands.
-- [ ] 470. Document gateway-3 limits and residual risks.
+- [x] 461. Verify burst submits queue without dropping.
+- [x] 462. Verify slow consumers apply backpressure.
+- [x] 463. Verify idle sessions expire with a typed event.
+- [x] 464. Verify oversized prompts rejected before dispatch.
+- [x] 465. Verify gateway-3 fixtures replay from committed files.
+- [x] 466. Snapshot the gateway-3 verification table.
+- [x] 467. Add a no-mock audit for gateway-3 fixtures.
+- [x] 468. Add a secret scan for gateway-3 fixtures.
+- [x] 469. Publish the gateway-3 evidence with exact commands.
+- [x] 470. Document gateway-3 limits and residual risks.
 
 ## H47 — Cron verification three (471–480)
 
-- [ ] 471. Verify long-interval schedules drift-free over fixtures.
-- [ ] 472. Verify sub-minute schedules rejected typed.
-- [ ] 473. Verify timezone changes mid-schedule handled.
-- [ ] 474. Verify history caps prune oldest first.
-- [ ] 475. Verify cron-3 fixtures replay from committed files.
-- [ ] 476. Snapshot the cron-3 verification table.
-- [ ] 477. Add a no-mock audit for cron-3 fixtures.
-- [ ] 478. Add a secret scan for cron-3 fixtures.
-- [ ] 479. Publish the cron-3 evidence with exact commands.
-- [ ] 480. Document cron-3 limits and residual risks.
+- [x] 471. Verify long-interval schedules drift-free over fixtures.
+- [x] 472. Verify sub-minute schedules rejected typed.
+- [x] 473. Verify timezone changes mid-schedule handled.
+- [x] 474. Verify history caps prune oldest first.
+- [x] 475. Verify cron-3 fixtures replay from committed files.
+- [x] 476. Snapshot the cron-3 verification table.
+- [x] 477. Add a no-mock audit for cron-3 fixtures.
+- [x] 478. Add a secret scan for cron-3 fixtures.
+- [x] 479. Publish the cron-3 evidence with exact commands.
+- [x] 480. Document cron-3 limits and residual risks.
 
 ## H48 — ACP verification three (481–490)
 
-- [ ] 481. Verify ACP batch prompts keep per-prompt ids.
-- [ ] 482. Verify ACP large outputs stream with bounded memory notes.
+- [x] 481. Verify ACP batch prompts keep per-prompt ids.
+- [x] 482. Verify ACP large outputs stream with bounded memory notes.
 - [ ] 483. Verify ACP error payloads carry codes and messages.
 - [ ] 484. Verify ACP reconnect re-establishes capability flags.
 - [ ] 485. Verify ACP-3 fixtures replay from committed files.

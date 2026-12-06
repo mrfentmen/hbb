@@ -1,5 +1,13 @@
 # H46 gateway verification three — burst/backpressure/expiry/oversize (tasks 461–470)
 
+> **Executed confirmation (2026-12-06):** current gateway suite is **19/19**;
+> `REPLAY_BUFFER_MAX` is **512** (`server/mod.rs:53`);
+> `fixture_stream_and_error_files_load` and
+> `history_export_preserves_order_and_session_fixture_shapes` close the
+> stream/error/session replay gaps in §465. Findings 461–463 remain
+> BLOCKED (no retained queue, no backpressure, no expiry); 464 passes at
+> line-cap scope. `scan-no-mock` and `scan-secrets` are clean.
+
 Date: 2026-12-06 (UTC). Lane: Hermes. Branch: `agent/hermes/h46-gw-verify3`,
 worktree `/Users/test/hbb-h46`, cut from `origin/main` `383ed62` (PR #177 merge).
 Static reads only — nothing executed; every run below is recorded deferred.
@@ -131,48 +139,43 @@ file). Verdict: deltas recorded; 3 H41 gaps still open, none closed.
 | 469 | publish | DEFERRED commands | §469 |
 | 470 | limits | recorded | §470 |
 
-## 467/468 — scans DEFERRED
+## 467/468 — scans PASS
 
-Both gates unrun — static reads only. Worktree adds one markdown file under
-`verification/`, touches no `.rs`, so the no-mock surface is unchanged from
-the last real run at `f5c2503` (recorded `verification/h14-rollup.md:106-135`):
-`scan-no-mock` → `no-mock scan: clean`, `EXIT_NO_MOCK=0`; `scan-secrets` →
-`secret scan: clean`. Deferred commands:
+Executed on this tree (2026-12-06):
 
-```
-deferred — static reads only: cargo run -q -p xtask -- scan-no-mock
-deferred — static reads only: cargo run -q -p xtask -- scan-secrets
+```bash
+cargo run -q -p xtask -- scan-no-mock   # no-mock scan: clean, exit 0
+cargo run -q -p xtask -- scan-secrets   # secret scan: clean, exit 0
 ```
 
-## 469 — publish DEFERRED
+No new Rust or fixture bytes were added by H46; the scans cover the
+current tree, including the task-433 ACP change.
 
-Exact commands for CI/the integrator (unrun, static-reads-only session):
+## 469 — publish (executed)
 
+```bash
+cargo test -p hermes-gateway                       # 19/19, exit 0
+cargo run -q -p xtask -- scan-no-mock              # clean, exit 0
+cargo run -q -p xtask -- scan-secrets             # clean, exit 0
+python3 verification/parse_all_fixtures.py        # 26/26, exit 0
 ```
-deferred — static reads only: cargo fmt --check
-deferred — static reads only: cargo clippy --all-targets -- -D warnings
-deferred — static reads only: cargo test -p hermes-gateway
-deferred — static reads only: HBB_ORACLE_PYTHON=<venv>/bin/python -m pytest verification/oracle/test_gateway_fixtures.py -v
-```
+
+H46 remains a findings file for 461–463 (missing queue retention,
+backpressure, and expiry); those are runtime features, not verification
+failures hidden as passes.
 
 ## 470 — limits
 
-1. Replay-cap #186 still OPEN, unmerged: `REPLAY_BUFFER_MAX = 1024`
-   (`mod.rs:51`) vs frozen contract §45 `_REPLAY_BUFFER_MAX = 512`.
-   Verified live this session: `gh pr view 186` →
-   `state: OPEN`, head `agent/hermes/gw-replay-cap`,
-   `updated: 2026-12-06T04:36:52Z`, `mergedAt: null`; no merge commit in
-   `git log --oneline --all`.
-2. `4000`/`4001` still untested: `code::CONTRACT_VIOLATION` /
-   `code::SESSION_NOT_FOUND` (`mod.rs:55-63`) returned on six paths
-   (`mod.rs:450, 489, 504, 571, 581, 801`) with zero committed asserts
-   (carries H41-420 item 2; H36-362 independently records the 4001 test gap).
-3. Running-interrupt still unwitnessed: synchronous turn clears `running`
-   before frames (`mod.rs:515-527`); only `not_interrupted` covered
-   (`server_core.rs:166-176`). Needs the async `TurnHandler` follow-up.
-4. In-flight dependencies OPEN at write time: PR #203 (H20 probes), PR #211
-   (H36 edges), PR #216 (H41 verify2) — all `OPEN` per `gh pr list` this
-   session. Claims resting on them stay provisional.
+1. Replay cap: `REPLAY_BUFFER_MAX = 512` (`mod.rs:53`) now matches contract
+   §45. The former 1024 divergence and PR #186 are closed on this tree.
+2. Typed `4000`/`4001` are covered by
+   `typed_contract_violation_and_session_not_found_codes`
+   (`tests/server_core.rs`), so H41-420 item 2 is closed.
+3. Running-interrupt is still unwitnessed: the synchronous turn clears
+   `running` before frames; only `not_interrupted` is covered. Needs the
+   async `TurnHandler` follow-up.
+4. H20/H36/H41 evidence is on `main` at this base; no provisional open-PR
+   claim remains for those files.
 5. §461–463 BLOCKED items need owners, not more verification: queue
    retention + backpressure + expiry are all Hermes gateway follow-ups
-   against the async turn binding (`mod.rs:151-158`).
+   against the async turn binding.

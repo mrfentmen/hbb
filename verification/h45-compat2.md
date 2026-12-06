@@ -1,5 +1,12 @@
 # H45 compatibility wave two: adapter versions, skew matrix (tasks 451–460)
 
+> **Executed confirmation (2026-12-06):** the replay cap is **512** on the
+> current tree (`crates/hermes-gateway/src/server/mod.rs:53`), matching
+> contract §45; wave-two finding 1 is closed. Gateway `server_core` is
+> 19/19, ACP is 73/73, cron is 57/57. `scan-no-mock`, `scan-secrets`, and
+> `parse_all_fixtures.py` (26/26) are clean. The static rows below marked
+> DEFERRED or naming 1024 are superseded by this note.
+
 Date: 2026-12-06. Lane: Hermes (verification only). Branch:
 `agent/hermes/h45-compat2`, base `origin/main` @ `383ed62`.
 Work dir: `/Users/test/hbb-h45`. One new file; no crate code touched.
@@ -20,7 +27,7 @@ Contract pins: gateway OpenRPC 1.3.2, 265 methods, 922 schemas @ upstream
 | In-tree adapter / client | Version identifier | Contract methods used | Source |
 |---|---|---|---|
 | `hermes-gateway/src/qqbot/` (constants, crypto, keyboards, utils) | parity pin `b9aa928` (`gateway/platforms/qqbot/`); adapter/onboard transport PENDING | NONE — parity leaf only, not a gateway client; speaks no `session.*`/`prompt.*`/`approval.*` methods | `qqbot/mod.rs:1-10` doc comment; compatibility-notes.md:48-51 |
-| `hermes-gateway/src/server/` (Rust server core + TCP) | workspace `0.1.0`; replay-bound finding vs contract 512 (wave2 §316 finding 1) | `ping`, `gateway.capabilities`, `client.capabilities`, `session.create/resume/list/history`, `prompt.submit`, `session.interrupt`, `approval.pending/respond`, `clarify.lock`, `session.events.since` (dispatch `server/mod.rs:376-411`, cited wave2 §311) | `server/mod.rs:376-411`; wave2 §311 |
+| `hermes-gateway/src/server/` (Rust server core + TCP) | workspace `0.1.0`; replay bound 512 matches contract §45 | `ping`, `gateway.capabilities`, `client.capabilities`, `session.create/resume/list/history`, `prompt.submit`, `session.interrupt`, `approval.pending/respond`, `clarify.lock`, `session.events.since` (dispatch `server/mod.rs:376-411`, cited wave2 §311) | `server/mod.rs:376-411`; wave2 §311 |
 | `hermes-acp/src/server/` (Rust ACP server) | workspace `0.1.0`; `agentInfo {name: "hermes-agent", version: <crate version>}` (wave2 §311) | `initialize`, `authenticate` (fail-closed -32001), `session/new/load/resume/fork/list/prompt/cancel/set_model/set_mode`, `set_config_option` | acp-contract.md:32-48; `server/mod.rs:259-290,363-472` (via wave2 §311) |
 | Upstream Python ACP adapter (reference, not in-tree) | pin `a6d60ed`, ACP SDK `0.9.0` | same 13-method surface as frozen in acp-contract.md:32-48 | acp-contract.md:6-10, 32-48 |
 | No other platform adapters in-tree | — | — | `hermes-gateway/src/lib.rs:9-18` lists all modules; only `qqbot/` is platform-shaped |
@@ -77,7 +84,7 @@ run (RULES §0.1); anything beyond these two columns is BLOCKED, not guessed.
 
 | Direction | New-field reader vs old writer | Old reader vs new-field writer | Unknown method |
 |---|---|---|---|
-| Gateway fixtures ↔ Rust `ServerCore::dispatch` | Fixture `extra` keys (e.g. `open_requests` entries) ignored by `Value`-based handlers; MATCH on `session.events.since` shape (wave2 §316) | `latest_seq` semantics finding (next-seq vs last-assigned, wave2 §316 finding 2) + replay bound 1024 vs contract 512 (finding 1): adapters must not hard-code watermarks | -32601 exact contract text, MATCH (wave2 §316) |
+| Gateway fixtures ↔ Rust `ServerCore::dispatch` | Fixture `extra` keys (e.g. `open_requests` entries) ignored by `Value`-based handlers; MATCH on `session.events.since` shape (wave2 §316) | `latest_seq` semantics finding (next-seq vs last-assigned, wave2 §316 finding 2) still open; replay bound 512 now matches contract §45 (finding 1 closed). Adapters must not hard-code watermarks | -32601 exact contract text, MATCH (wave2 §316) |
 | ACP fixtures ↔ Rust `Server::handle_line` | `#[serde(flatten)] extra` round-trips unknown fields; `#[serde(default)]` fills absent optionals | Fixture `agentInfo.version 0.23.6` (pin) vs crate `0.1.0`: shape is the contract, values differ by build (wave2 §312 ex.1 note); `session/load` known-id shape finding (wave2 §316 finding 4) | -32601 incl. probes, connection kept, MATCH (wave2 §316) |
 | Rust server vN vs vN+1 (either surface) | BLOCKED — only one crate version (`0.1.0`) exists; no second build to skew against | BLOCKED — same | BLOCKED — rule (§453) states the shock absorber, but no pair observed |
 | Real-client sessions (Zed/Codex/Claude Code/OpenCode/Pi; desktop/TUI) | BLOCKED — acp-contract.md:78-80 + wave2 §315: no live ACP client process run | BLOCKED — gateway live-attach open (wave2 §315) | BLOCKED — probes answered in unit tests only (`mod.rs:660-663`) |
@@ -89,10 +96,10 @@ run (RULES §0.1); anything beyond these two columns is BLOCKED, not guessed.
 | `fixtures/gateway/handshake.json` | capability exchange incl. epoch identity | `parse_all_fixtures.py`; gateway `server_core.rs` (handshake/capabilities cases) |
 | `fixtures/gateway/session.json` | create/resume/list/history rows | `parse_all_fixtures.py`; gateway `server_core.rs` |
 | `fixtures/gateway/prompt.json` | submit admission + interrupt | `parse_all_fixtures.py`; gateway `server_core.rs` |
-| `fixtures/gateway/stream.json` | `event` frames, seq + turn stamps | `parse_all_fixtures.py` |
+| `fixtures/gateway/stream.json` | `event` frames, seq + turn stamps | `parse_all_fixtures.py`; `fixture_stream_and_error_files_load` (`server_core.rs`) |
 | `fixtures/gateway/approval.json` | choices default + redaction | `parse_all_fixtures.py`; gateway `server_core.rs` |
 | `fixtures/gateway/clarify.json` | lock + `request.answer` | `parse_all_fixtures.py` |
-| `fixtures/gateway/error.json` | -32601/4000/4001/5035 + `reconnect_epoch_mismatch` trap (wave2 §312 ex.4) | `parse_all_fixtures.py`; `unknown_method.json` covers the -32601 negative case |
+| `fixtures/gateway/error.json` | -32601/4000/4001/5035 + `reconnect_epoch_mismatch` trap (wave2 §312 ex.4) | `parse_all_fixtures.py`; `fixture_stream_and_error_files_load` + `fixture_error_and_reconnect_shapes` (`server_core.rs`) |
 | `fixtures/gateway/unknown_method.json` | -32601 rejection text | `parse_all_fixtures.py`; dispatch fallthrough test (`server/mod.rs:406-409`) |
 | `fixtures/acp/ide-client-session.json` | initialize negotiation + prompt streaming incl. image block (wave2 §312 ex.1-2) | `crates/hermes-acp/tests/fixtures.rs`; oracle `test_acp_fixtures.py` (ready, execution deferred — acp-fixture-tests.md:46) |
 | `fixtures/acp/permission-denied.json` | fail-closed deny mapping, `id: 42` (wave2 §312 ex.3) | `crates/hermes-acp/tests/fixtures.rs`; permission tests (`permission.rs:70-114` paths) |
@@ -108,7 +115,7 @@ halves stay BLOCKED (§454).
 | Surface | Wire-real? | Contract frozen? | Adapter actions required | Change since wave2 (`07c0288`) |
 |---|---|---|---|---|
 | ACP | YES — server core + `tests/{server_core,fixtures}.rs` | YES — acp-contract.md + error catalog | §451 method column; §453 serde rules; fail-closed permission ids; -32601 probes | None observed — wave2 claims re-cited, not re-derived |
-| Gateway | YES — server core + TCP + `tests/server_core.rs` | YES — gateway-contract.md (H4) | Bearer first line; `session.events.since` epoch reset; 4001/4000/-32601 typed errors; findings 1-2 still open (wave2 §316) | None observed |
+| Gateway | YES — server core + TCP + `tests/server_core.rs` | YES — gateway-contract.md (H4) | Bearer first line; `session.events.since` epoch reset; 4001/4000/-32601 typed errors; replay bound 512; latest_seq finding open (wave2 §316) | Replay cap fixed to 512 |
 | Cron | YES — core + history caps | YES — cron-contract.md | None — no external clients; schema unchanged | None |
 | Adapters (qqbot) | Parity leaf only — no wire surface | N/A (not a client) | None — transport PENDING, no contract methods spoken | None |
 | Deprecations | — | NONE-DECLARED (§452) | None | None |
@@ -118,36 +125,40 @@ Open PR #175 ("Compatibility notes wave two", tasks 311–320): **MERGED**
 `verification/compatibility-notes-wave2.md` only). Wave2 is baseline, not a
 competitor.
 
-## 457 — no-mock audit: DEFERRED
+## 457 — no-mock audit: PASS
 
-DEFERRED — no Rust added or changed in this lane (this file only), so the
-workspace-wide scanner outcome cannot move. Last real runs: `cargo run -q -p
-xtask -- scan-no-mock` → `no-mock scan: clean`, exit 0, recorded wave2 §317
-at `07c0288`; scanner scope `crates/**/*.rs` per `verification/h14-rollup.md`
-task 146 (`h14-rollup.md:107-127`). Re-run belongs to the next lane that
-touches `crates/`.
+```bash
+cargo run -q -p xtask -- scan-no-mock   # no-mock scan: clean, exit 0
+```
 
-## 458 — secret scan: DEFERRED
+This lane changes no Rust; the scan covers the current tree, including the
+task-433 ACP change.
 
-DEFERRED — same scope argument as §457. Last real run: `cargo run -q -p
-xtask -- scan-secrets` → `secret scan: clean`, exit 0, recorded wave2 §318
-(RULES §3; no secrets touched — all fixture values synthetic per
-`fixtures/{gateway,acp}/PROVENANCE.md`). Re-run belongs to the next lane
-that touches `crates/` or adds fixtures.
+## 458 — secret scan: PASS
+
+```bash
+cargo run -q -p xtask -- scan-secrets   # secret scan: clean, exit 0
+python3 verification/probes/redaction-audit.py  # 28 files, exit 0
+```
+
+All fixture values remain synthetic per
+`fixtures/{gateway,acp}/PROVENANCE.md`; the three soft path hits are the
+pre-existing synthetic `/tmp/hbb-fixture` and `/home/dev` values.
 
 ## 459 — publish
 
-Deferred commands (for the lane that next changes code or fixtures):
+Executed commands on this tree:
 
 ```sh
-cargo run -q -p xtask -- scan-no-mock   # h14-rollup.md:112
-cargo run -q -p xtask -- scan-secrets   # h14-rollup.md:127
-cargo test -p hermes-acp -p hermes-gateway  # fixture + server-core replay (§455)
-python3 verification/parse_all_fixtures.py  # fixture well-formedness
+cargo test -p hermes-gateway -p hermes-cron  # gateway 19/19, cron 57/57
+cargo test -p hermes-acp                     # 73/73
+cargo run -q -p xtask -- scan-no-mock        # clean, exit 0
+cargo run -q -p xtask -- scan-secrets        # clean, exit 0
+python3 verification/parse_all_fixtures.py   # 26/26, exit 0
 ```
 
-This lane's publish = this file, committed on `agent/hermes/h45-compat2`,
-PR opened, not merged (RULES §10).
+Publish = this file plus the H44 rollup entry; no crate code is changed by
+this compatibility lane.
 
 ## 460 — limits
 
@@ -157,8 +168,8 @@ PR opened, not merged (RULES §10).
 - Real-client sessions open: ACP task 80, gateway live-attach, cron
   live-fire — all still BLOCKED per wave2 §315 / §319; inherited, not
   re-litigated.
-- Wave2 findings 1–4 (§316) still stand; this file reconciles nothing (not
-  this lane's call — gateway/ACP lanes own the contract-vs-constant calls).
+- Wave2 findings 2–4 (§316) still stand; finding 1 (replay bound 1024 vs
+  contract 512) is closed on the current tree at 512.
 - PR #175 cited as MERGED via `gh pr view 175`; wave-one notes
   (`compatibility-notes.md`) and wave2 file left untouched.
 
