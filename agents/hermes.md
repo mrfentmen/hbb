@@ -373,12 +373,12 @@ surface has a real-client or real-job test.
 - [x] 257. Add a no-mock audit for probe code.
 - [x] 258. Add a secret scan for all probe fixtures.
 - [x] 259. Record probe pin and upstream paths cited.
-- [ ] 260. Publish the second gateway probe rollup.
+- [x] 260. Publish the second gateway probe rollup.
 
 ## H26 — Second cron probe wave (261–270)
 
-- [ ] 261. Probe retry-ladder exhaustion with fixtures.
-- [ ] 262. Probe run-history pagination with fixtures.
+- [x] 261. Probe retry-ladder exhaustion with fixtures.
+- [x] 262. Probe run-history pagination with fixtures.
 - [ ] 263. Probe overlapping-job policies with fixtures.
 - [ ] 264. Record cron probe latency with machine and date.
 - [ ] 265. Snapshot the extended cron coverage table.
