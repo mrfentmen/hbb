@@ -7,6 +7,21 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — 2026-12-06 merge train: 38 lane PRs
+
+- Hermes verification wave merged: H13/H16/H17/H19–H23/H32–H34/H36–H39/H41–H48
+  evidence, probes, edge matrices, and rollups (#182, #187–#192, #201–#205,
+  #210–#216, #218, #223–#225), plus the gateway replay cap at 512 frames
+  (#186) and the live-model smoke test (#179).
+- OpenCode-1/O2 pins and edges merged: edit dry-run, error decision tables,
+  Tool/registry/validate/skill contracts, terminal recording, search filters,
+  todo export, and dialog pins (#171, #180, #181, #183, #184, #193, #219–#222).
+- Vibe-2 loop edges merged: W17 provider failures, W32 approval/dispatch
+  wave two, and the 2026-12-06 merge-desk triage (#195, #208, #217).
+- Merge rows and the blocked set:
+  [verification/merge-log.md](verification/merge-log.md). Own PRs #108/#185
+  remain for the maintainer; #209 needs an owner rebase.
+
 ### Changed — 2026-12-06 Buffy to 2000 boxes, six-lane roster
 
 - Buffy's ledger is 2000 boxes: B0–B40 (370), B41 (371–490, the folded Lyra,
