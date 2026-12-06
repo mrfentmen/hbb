@@ -38,6 +38,10 @@ Date: 2026-12-05. Integrator: Buffy.
   ticked).
 - PR #150, O2A pinning tests for 101/103/106 (`1bd9829`, tasks 101/103/106
   ticked).
+- Wave-three roster: +300 boxes per active lane (+1500), 2070 → 3570.
+  O1 750 (O1AJ–O1BM), O2 700 (O2AE–O2BH), Hermes 700 (H40–H69),
+  Vibe-1 700 (V40–V69), Vibe-2 650 (W35–W64). Numbering verified
+  1..N per file; gate counts match.
 
 ## Open pull requests
 

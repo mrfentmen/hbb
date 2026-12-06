@@ -1,4 +1,4 @@
-# OpenCode-1 — 450 tasks
+# OpenCode-1 — 750 tasks
 
 Owner: OpenCode-1. Branch prefix: `agent/opencode-1/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -620,3 +620,393 @@ shell string, no path escape, no unbounded output, and every denial is tested.
 - [ ] 448. Add a changelog entry for the O1AE–O1AH edges.
 - [ ] 449. Add a static review matrix for all 450 tasks.
 - [ ] 450. Add a package acceptance matrix for local tools.
+
+## O1AJ — Terminal hardening 3 (451–460)
+
+- [ ] 451. Test spawn with empty argv rejected typed before exec.
+- [ ] 452. Test cwd deleted between check and spawn with a typed error.
+- [ ] 453. Test the env allowlist drops unlisted keys and logs the count.
+- [ ] 454. Test stdin close mid-write reports truncated bytes.
+- [ ] 455. Test cancel signals the whole process group first.
+- [ ] 456. Snapshot the terminal-3 decision table.
+- [ ] 457. Verify no terminal file imports registry or MCP code.
+- [ ] 458. Add a no-mock audit for terminal-3 code.
+- [ ] 459. Add a secret scan for terminal-3 fixtures.
+- [ ] 460. Document terminal-3 limits and residual risks.
+
+## O1AK — Read hardening 3 (461–470)
+
+- [ ] 461. Test read with a max line count cap and truncation marker.
+- [ ] 462. Test read of size-zero pseudo files with a safe summary.
+- [ ] 463. Test a range starting past EOF with a typed error.
+- [ ] 464. Test read with concurrent truncation mid-read.
+- [ ] 465. Test trailing-newline variants preserved byte-exact.
+- [ ] 466. Snapshot the read-3 decision table.
+- [ ] 467. Verify no read file imports registry or MCP code.
+- [ ] 468. Add a no-mock audit for read-3 code.
+- [ ] 469. Add a secret scan for read-3 fixtures.
+- [ ] 470. Document read-3 limits and residual risks.
+
+## O1AL — Write hardening 3 (471–480)
+
+- [ ] 471. Test write with a read-only parent dir and typed error.
+- [ ] 472. Test write of empty content creates an empty file.
+- [ ] 473. Test write with an overlong filename and typed error.
+- [ ] 474. Test rename fallback when a cross-device move is detected.
+- [ ] 475. Test write retries on transient fsync failure with a cap.
+- [ ] 476. Snapshot the write-3 decision table.
+- [ ] 477. Verify no write file imports registry or MCP code.
+- [ ] 478. Add a no-mock audit for write-3 code.
+- [ ] 479. Add a secret scan for write-3 fixtures.
+- [ ] 480. Document write-3 limits and residual risks.
+
+## O1AM — Edit hardening 3 (481–490)
+
+- [ ] 481. Test edit with mixed line endings normalized once.
+- [ ] 482. Test edit replacing the entire file content.
+- [ ] 483. Test edit with regex-special characters treated literally.
+- [ ] 484. Test edit dry-run reporting match counts only.
+- [ ] 485. Test edit on a read-only file with a typed error.
+- [ ] 486. Snapshot the edit-3 decision table.
+- [ ] 487. Verify no edit file imports registry or MCP code.
+- [ ] 488. Add a no-mock audit for edit-3 code.
+- [ ] 489. Add a secret scan for edit-3 fixtures.
+- [ ] 490. Document edit-3 limits and residual risks.
+
+## O1AN — Sixth rollup (491–500)
+
+- [ ] 491. Add an O1AJ–O1AM evidence rollup.
+- [ ] 492. Reconcile the O1AE–O1AI rollups with O1AJ–O1AM.
+- [ ] 493. List every deferred executable check with its owner.
+- [ ] 494. Add a no-mock audit for terminal/read/write/edit-3 code.
+- [ ] 495. Add a secret scan for wave-three fixtures.
+- [ ] 496. Verify no wave-three file imports registry or MCP code.
+- [ ] 497. Verify no wave-three test uses a live service.
+- [ ] 498. Add a changelog entry for the wave-three edges.
+- [ ] 499. Add a static review matrix for tasks 451–500.
+- [ ] 500. Add a package acceptance check for wave-three work.
+
+## O1AO — Search hardening 3 (501–510)
+
+- [ ] 501. Test literal search with leading-dash patterns.
+- [ ] 502. Test search with a max depth cap and counted skips.
+- [ ] 503. Test search excluding hidden directories by default.
+- [ ] 504. Test permission-denied dirs counted, not failed.
+- [ ] 505. Test case-insensitive mode with documented folding.
+- [ ] 506. Snapshot the search-3 decision table.
+- [ ] 507. Verify no search file imports registry or MCP code.
+- [ ] 508. Add a no-mock audit for search-3 code.
+- [ ] 509. Add a secret scan for search-3 fixtures.
+- [ ] 510. Document search-3 limits and residual risks.
+
+## O1AP — Todo hardening 3 (511–520)
+
+- [ ] 511. Test todo text with unicode preserved exactly.
+- [ ] 512. Test todo list export with stable ordering.
+- [ ] 513. Test todo delete of an unknown id with a typed error.
+- [ ] 514. Test todo update with empty text rejected typed.
+- [ ] 515. Test the todo cap boundary at exactly max items.
+- [ ] 516. Snapshot the todo-3 decision table.
+- [ ] 517. Verify no todo file imports registry or MCP code.
+- [ ] 518. Add a no-mock audit for todo-3 code.
+- [ ] 519. Add a secret scan for todo-3 fixtures.
+- [ ] 520. Document todo-3 limits and residual risks.
+
+## O1AQ — Guard hardening 3 (521–530)
+
+- [ ] 521. Test guard with unicode-confusable path segments.
+- [ ] 522. Test guard with overlong paths rejected typed.
+- [ ] 523. Test guard allowlists with overlapping roots merged.
+- [ ] 524. Pin the denial precedence table: escape over secret over device.
+- [ ] 525. Test guard against racing symlink swaps.
+- [ ] 526. Snapshot the guard-3 decision table.
+- [ ] 527. Verify no guard file imports registry or MCP code.
+- [ ] 528. Add a no-mock audit for guard-3 code.
+- [ ] 529. Add a secret scan for guard-3 fixtures.
+- [ ] 530. Document guard-3 limits and residual risks.
+
+## O1AR — Approval hardening 3 (531–540)
+
+- [ ] 531. Test approval metadata redacts nested secret fields.
+- [ ] 532. Test destructive classification for recursive deletes.
+- [ ] 533. Test network classification for fetch-capable tools.
+- [ ] 534. Test allow-session expiry after session end.
+- [ ] 535. Test deny precedence over stale allow rules.
+- [ ] 536. Snapshot the approval-3 decision table.
+- [ ] 537. Verify no approval file imports registry or MCP code.
+- [ ] 538. Add a no-mock audit for approval-3 code.
+- [ ] 539. Add a secret scan for approval-3 fixtures.
+- [ ] 540. Document approval-3 limits and residual risks.
+
+## O1AS — Seventh rollup (541–550)
+
+- [ ] 541. Add an O1AO–O1AR evidence rollup.
+- [ ] 542. Reconcile the O1AJ–O1AN rollups with O1AO–O1AR.
+- [ ] 543. List every deferred executable check with its owner.
+- [ ] 544. Add a no-mock audit for search/todo/guard/approval-3 code.
+- [ ] 545. Add a secret scan for wave-three-b fixtures.
+- [ ] 546. Verify no wave-three-b file imports registry or MCP code.
+- [ ] 547. Verify no wave-three-b test uses a live service.
+- [ ] 548. Add a changelog entry for the wave-three-b edges.
+- [ ] 549. Add a static review matrix for tasks 501–550.
+- [ ] 550. Add a package acceptance check for wave-three-b work.
+
+## O1AT — Terminal hardening 4 (551–560)
+
+- [ ] 551. Test argv with embedded newlines rejected typed.
+- [ ] 552. Test cwd with trailing slash normalized once.
+- [ ] 553. Test env values with secrets redacted in error paths.
+- [ ] 554. Test timeout of zero rejected typed before spawn.
+- [ ] 555. Test output cap of zero yields empty with truncation set.
+- [ ] 556. Snapshot the terminal-4 decision table.
+- [ ] 557. Verify no terminal file imports registry or MCP code.
+- [ ] 558. Add a no-mock audit for terminal-4 code.
+- [ ] 559. Add a secret scan for terminal-4 fixtures.
+- [ ] 560. Document terminal-4 limits and residual risks.
+
+## O1AU — Read hardening 4 (561–570)
+
+- [ ] 561. Test read with BOM stripped once and reported.
+- [ ] 562. Test read of a file that grows mid-read capped.
+- [ ] 563. Test line numbers stable across capped reads.
+- [ ] 564. Test read with negative offsets rejected typed.
+- [ ] 565. Test concurrent reads of one file consistent.
+- [ ] 566. Snapshot the read-4 decision table.
+- [ ] 567. Verify no read file imports registry or MCP code.
+- [ ] 568. Add a no-mock audit for read-4 code.
+- [ ] 569. Add a secret scan for read-4 fixtures.
+- [ ] 570. Document read-4 limits and residual risks.
+
+## O1AV — Write hardening 4 (571–580)
+
+- [ ] 571. Test write with fsync errors surfaced typed.
+- [ ] 572. Test write mode preserved on replace across umasks.
+- [ ] 573. Test write with advisory locking on contention.
+- [ ] 574. Test write to a symlink re-validated after resolution.
+- [ ] 575. Test partial writes rolled back on failure.
+- [ ] 576. Snapshot the write-4 decision table.
+- [ ] 577. Verify no write file imports registry or MCP code.
+- [ ] 578. Add a no-mock audit for write-4 code.
+- [ ] 579. Add a secret scan for write-4 fixtures.
+- [ ] 580. Document write-4 limits and residual risks.
+
+## O1AW — Edit hardening 4 (581–590)
+
+- [ ] 581. Test edit with overlapping matches rejected ambiguous.
+- [ ] 582. Test edit preserving file ownership on replace.
+- [ ] 583. Test edit with a match at EOF without trailing newline.
+- [ ] 584. Test edit undo restores the exact prior bytes.
+- [ ] 585. Test edit with a binary match rejected typed.
+- [ ] 586. Snapshot the edit-4 decision table.
+- [ ] 587. Verify no edit file imports registry or MCP code.
+- [ ] 588. Add a no-mock audit for edit-4 code.
+- [ ] 589. Add a secret scan for edit-4 fixtures.
+- [ ] 590. Document edit-4 limits and residual risks.
+
+## O1AX — Eighth rollup (591–600)
+
+- [ ] 591. Add an O1AT–O1AW evidence rollup.
+- [ ] 592. Reconcile the O1AJ–O1AS rollups with O1AT–O1AW.
+- [ ] 593. List every deferred executable check with its owner.
+- [ ] 594. Add a no-mock audit for terminal/read/write/edit-4 code.
+- [ ] 595. Add a secret scan for wave-four fixtures.
+- [ ] 596. Verify no wave-four file imports registry or MCP code.
+- [ ] 597. Verify no wave-four test uses a live service.
+- [ ] 598. Add a changelog entry for the wave-four edges.
+- [ ] 599. Add a static review matrix for tasks 551–600.
+- [ ] 600. Add a package acceptance check for wave-four work.
+
+## O1AY — Search hardening 4 (601–610)
+
+- [ ] 601. Test search with include and exclude globs combined.
+- [ ] 602. Test search result streaming with bounded memory.
+- [ ] 603. Test search with a start-path file as well as dir.
+- [ ] 604. Test search cancellation latency under a cap.
+- [ ] 605. Test search with symlink loops detected and skipped.
+- [ ] 606. Snapshot the search-4 decision table.
+- [ ] 607. Verify no search file imports registry or MCP code.
+- [ ] 608. Add a no-mock audit for search-4 code.
+- [ ] 609. Add a secret scan for search-4 fixtures.
+- [ ] 610. Document search-4 limits and residual risks.
+
+## O1AZ — Todo hardening 4 (611–620)
+
+- [ ] 611. Test todo search by prefix with stable order.
+- [ ] 612. Test todo timestamps monotonic across reload.
+- [ ] 613. Test todo with concurrent complete calls idempotent.
+- [ ] 614. Test todo archive and restore round-trip.
+- [ ] 615. Test todo import with mixed valid and invalid rejected all.
+- [ ] 616. Snapshot the todo-4 decision table.
+- [ ] 617. Verify no todo file imports registry or MCP code.
+- [ ] 618. Add a no-mock audit for todo-4 code.
+- [ ] 619. Add a secret scan for todo-4 fixtures.
+- [ ] 620. Document todo-4 limits and residual risks.
+
+## O1BA — Guard hardening 4 (621–630)
+
+- [ ] 621. Test guard with mount-point escapes rejected.
+- [ ] 622. Test guard with Windows-style separators on unix rejected.
+- [ ] 623. Test guard config reload without restart.
+- [ ] 624. Test guard with unreadable parent dirs fail closed.
+- [ ] 625. Test guard audit entries include the rule id.
+- [ ] 626. Snapshot the guard-4 decision table.
+- [ ] 627. Verify no guard file imports registry or MCP code.
+- [ ] 628. Add a no-mock audit for guard-4 code.
+- [ ] 629. Add a secret scan for guard-4 fixtures.
+- [ ] 630. Document guard-4 limits and residual risks.
+
+## O1BB — Approval hardening 4 (631–640)
+
+- [ ] 631. Test approval with expired sessions denied.
+- [ ] 632. Test approval delegation chains resolved without loops.
+- [ ] 633. Test approval for multi-file edits lists each path.
+- [ ] 634. Test approval revocation mid-session enforced.
+- [ ] 635. Test approval-4 fixtures replay without services.
+- [ ] 636. Snapshot the approval-4 decision table.
+- [ ] 637. Verify no approval file imports registry or MCP code.
+- [ ] 638. Add a no-mock audit for approval-4 code.
+- [ ] 639. Add a secret scan for approval-4 fixtures.
+- [ ] 640. Document approval-4 limits and residual risks.
+
+## O1BC — Ninth rollup (641–650)
+
+- [ ] 641. Add an O1AY–O1BB evidence rollup.
+- [ ] 642. Reconcile the O1AT–O1AX rollups with O1AY–O1BB.
+- [ ] 643. List every deferred executable check with its owner.
+- [ ] 644. Add a no-mock audit for search/todo/guard/approval-4 code.
+- [ ] 645. Add a secret scan for wave-four-b fixtures.
+- [ ] 646. Verify no wave-four-b file imports registry or MCP code.
+- [ ] 647. Verify no wave-four-b test uses a live service.
+- [ ] 648. Add a changelog entry for the wave-four-b edges.
+- [ ] 649. Add a static review matrix for tasks 601–650.
+- [ ] 650. Add a package acceptance check for wave-four-b work.
+
+## O1BD — Search hardening 5 (651–660)
+
+- [ ] 651. Test search with content hashes for change detection.
+- [ ] 652. Test search index invalidation on file change.
+- [ ] 653. Test search with stemming disabled by default.
+- [ ] 654. Test search ranking ties broken deterministically.
+- [ ] 655. Test search-5 fixtures replay without services.
+- [ ] 656. Snapshot the search-5 decision table.
+- [ ] 657. Verify no search file imports registry or MCP code.
+- [ ] 658. Add a no-mock audit for search-5 code.
+- [ ] 659. Add a secret scan for search-5 fixtures.
+- [ ] 660. Document search-5 limits and residual risks.
+
+## O1BE — Todo hardening 5 (661–670)
+
+- [ ] 661. Test todo with priorities rebalanced on insert.
+- [ ] 662. Test todo with overdue flags computed, not stored.
+- [ ] 663. Test todo bulk complete with partial failure typed.
+- [ ] 664. Test todo with attachments rejected typed.
+- [ ] 665. Test todo-5 fixtures replay without services.
+- [ ] 666. Snapshot the todo-5 decision table.
+- [ ] 667. Verify no todo file imports registry or MCP code.
+- [ ] 668. Add a no-mock audit for todo-5 code.
+- [ ] 669. Add a secret scan for todo-5 fixtures.
+- [ ] 670. Document todo-5 limits and residual risks.
+
+## O1BF — Guard hardening 5 (671–680)
+
+- [ ] 671. Test guard with policy versioning enforced.
+- [ ] 672. Test guard with dry-run evaluation mode.
+- [ ] 673. Test guard with per-tool policy overrides.
+- [ ] 674. Test guard with deny-message localization keys.
+- [ ] 675. Test guard-5 fixtures replay without services.
+- [ ] 676. Snapshot the guard-5 decision table.
+- [ ] 677. Verify no guard file imports registry or MCP code.
+- [ ] 678. Add a no-mock audit for guard-5 code.
+- [ ] 679. Add a secret scan for guard-5 fixtures.
+- [ ] 680. Document guard-5 limits and residual risks.
+
+## O1BG — Approval hardening 5 (681–690)
+
+- [ ] 681. Test approval with risk scores attached.
+- [ ] 682. Test approval with auto-allow lists versioned.
+- [ ] 683. Test approval with break-glass override audited.
+- [ ] 684. Test approval with multi-party sign-off.
+- [ ] 685. Test approval-5 fixtures replay without services.
+- [ ] 686. Snapshot the approval-5 decision table.
+- [ ] 687. Verify no approval file imports registry or MCP code.
+- [ ] 688. Add a no-mock audit for approval-5 code.
+- [ ] 689. Add a secret scan for approval-5 fixtures.
+- [ ] 690. Document approval-5 limits and residual risks.
+
+## O1BH — Tenth rollup (691–700)
+
+- [ ] 691. Add an O1BD–O1BG evidence rollup.
+- [ ] 692. Reconcile the O1AY–O1BC rollups with O1BD–O1BG.
+- [ ] 693. List every deferred executable check with its owner.
+- [ ] 694. Add a no-mock audit for search/todo/guard/approval-5 code.
+- [ ] 695. Add a secret scan for wave-five fixtures.
+- [ ] 696. Verify no wave-five file imports registry or MCP code.
+- [ ] 697. Verify no wave-five test uses a live service.
+- [ ] 698. Add a changelog entry for the wave-five edges.
+- [ ] 699. Add a static review matrix for tasks 651–700.
+- [ ] 700. Add a package acceptance check for wave-five work.
+
+## O1BI — Terminal hardening 5 (701–710)
+
+- [ ] 701. Test pty resize mid-stream with redraw caps.
+- [ ] 702. Test terminal with locale env pinned.
+- [ ] 703. Test terminal with controlling-tty denial.
+- [ ] 704. Test terminal-5 fixtures replay without services.
+- [ ] 705. Snapshot the terminal-5 decision table.
+- [ ] 706. Verify no terminal file imports registry or MCP code.
+- [ ] 707. Add a no-mock audit for terminal-5 code.
+- [ ] 708. Add a secret scan for terminal-5 fixtures.
+- [ ] 709. Document terminal-5 limits and residual risks.
+- [ ] 710. Add a changelog entry for the terminal-5 edges.
+
+## O1BJ — Read/write hardening 5 (711–720)
+
+- [ ] 711. Test read/write with advisory lock contention typed.
+- [ ] 712. Test write with quota exceeded surfaced typed.
+- [ ] 713. Test read of sparse files with hole accounting.
+- [ ] 714. Test read/write-5 fixtures replay without services.
+- [ ] 715. Snapshot the read/write-5 decision table.
+- [ ] 716. Verify no read/write file imports registry or MCP code.
+- [ ] 717. Add a no-mock audit for read/write-5 code.
+- [ ] 718. Add a secret scan for read/write-5 fixtures.
+- [ ] 719. Document read/write-5 limits and residual risks.
+- [ ] 720. Add a changelog entry for the read/write-5 edges.
+
+## O1BK — Composition hardening 2 (721–730)
+
+- [ ] 721. Test terminal plus guard composed: denied spawns never run.
+- [ ] 722. Test search plus read composed: capped matches with content.
+- [ ] 723. Test todo plus approval composed: counts, never contents.
+- [ ] 724. Test composition-2 fixtures replay without services.
+- [ ] 725. Snapshot the composition-2 decision table.
+- [ ] 726. Verify no composition file imports registry or MCP code.
+- [ ] 727. Add a no-mock audit for composition-2 code.
+- [ ] 728. Add a secret scan for composition-2 fixtures.
+- [ ] 729. Document composition-2 limits and residual risks.
+- [ ] 730. Add a changelog entry for the composition-2 edges.
+
+## O1BL — Audit sweep (731–740)
+
+- [ ] 731. Audit all local-tool error types for typed completeness.
+- [ ] 732. Audit all truncation paths report counts.
+- [ ] 733. Audit all redaction paths cover nested values.
+- [ ] 734. Audit all cap constants documented in one table.
+- [ ] 735. Audit all fixtures for secret leakage.
+- [ ] 736. Snapshot the audit-sweep table.
+- [ ] 737. Verify no audit target imports registry or MCP code.
+- [ ] 738. Add a no-mock audit for the audit-sweep itself.
+- [ ] 739. Publish the audit-sweep evidence with exact commands.
+- [ ] 740. Document audit-sweep limits and residual risks.
+
+## O1BM — Lane completion rollup (741–750)
+
+- [ ] 741. Add an O1BH–O1BL evidence rollup.
+- [ ] 742. Reconcile all O1 rollups 1–750.
+- [ ] 743. List every deferred executable check with its owner.
+- [ ] 744. Add a no-mock audit for all local-tool code.
+- [ ] 745. Add a secret scan for all local-tool fixtures.
+- [ ] 746. Verify no local-tool file imports registry or MCP code.
+- [ ] 747. Verify no local-tool test uses a live service.
+- [ ] 748. Add a changelog entry for the completion wave.
+- [ ] 749. Add a static review matrix for all 750 tasks.
+- [ ] 750. Publish the lane completion report for local tools.
