@@ -1172,7 +1172,7 @@ mod tests {
             .notifications
             .iter()
             .map(|n| {
-                n["params"]["update"]["sessionUpdate"]
+                serde_json::to_value(n).unwrap()["params"]["update"]["sessionUpdate"]
                     .as_str()
                     .unwrap()
                     .to_string()
@@ -1185,7 +1185,7 @@ mod tests {
         );
     }
 
-    /// Handler that flips cancel after the second event (mid-stream).
+    /// Handler that flips cancel after two streamed events (mid-stream).
     struct CancelDuringToolStream {
         flag: TurnContext,
         events: Vec<TurnEvent>,
@@ -1202,7 +1202,7 @@ mod tests {
                 if ctx.cancelled() {
                     return;
                 }
-                if i == 1 {
+                if i == 2 {
                     self.flag.cancel();
                 }
                 yield_event(event);
