@@ -337,6 +337,23 @@ fn later_schemas_exist_only_as_constructors() {
 }
 
 #[test]
+fn web_fetch_schema_shape_pinned() {
+    // Task 71: pin the full fetch schema shape (structural, not exact
+    // strings, so description wording can evolve without breaking the pin).
+    let schema = web_fetch_schema();
+    assert_eq!(schema["name"], "web_fetch");
+    let description = schema["description"]
+        .as_str()
+        .expect("web_fetch schema carries a description");
+    assert!(!description.is_empty());
+    let params = &schema["parameters"];
+    assert_eq!(params["type"], "object");
+    assert_eq!(params["properties"]["url"]["type"], "string");
+    assert_eq!(params["required"], serde_json::json!(["url"]));
+    assert_eq!(params["additionalProperties"], false);
+}
+
+#[test]
 fn permission_matrix_covers_fetch_and_browser() {
     let fetch = LATER_TOOL_PERMISSIONS
         .iter()
