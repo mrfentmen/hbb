@@ -93,11 +93,11 @@ fn docs() -> i32 {
     // are intentionally excluded from the active 1820-task gate.
     let task_counts = [
         ("agents/buffy.md", 70usize),
-        ("agents/vibe-2.md", 300),
-        ("agents/opencode-1.md", 400),
-        ("agents/opencode-2.md", 350),
-        ("agents/hermes.md", 350),
-        ("agents/vibe.md", 350),
+        ("agents/vibe-2.md", 350),
+        ("agents/opencode-1.md", 450),
+        ("agents/opencode-2.md", 400),
+        ("agents/hermes.md", 400),
+        ("agents/vibe.md", 400),
     ];
     for (rel, expected) in task_counts {
         let count = fs::read_to_string(root.join(rel))

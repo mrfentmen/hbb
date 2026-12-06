@@ -29,6 +29,13 @@ Date: 2026-12-05. Integrator: Buffy.
   O1/O2 boxes ticked (`5c784d9`).
 - PR #144, O2 evidence aggregation (`41e1d66`).
 - PR #145, Hermes ACP server core, tasks 72–77 (`07e33f3`).
+- PR #148, O1V guard composition (`077ab0a`, tasks 311–314/320 ticked).
+- PR #147, O1U todo workflow (`f49b777`, tasks 301–305/310 ticked).
+- PR #138, Hermes cron core (`75c27ae`, task 69 ticked).
+- PR #134, O2C/O2I MCP transport (`b3f92a0`, tasks 121/181–187/232/234
+  ticked; Buffy-supplied one-line last-wins fix applied by O2).
+- PR #132, O2F/O2L schema hardening (tasks 102/151–154/157–158/212–214/216
+  ticked).
 
 ## Open pull requests
 

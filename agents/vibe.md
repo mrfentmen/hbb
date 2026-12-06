@@ -1,4 +1,4 @@
-# Vibe — 350 tasks
+# Vibe — 400 tasks
 
 Owner: Vibe. Branch prefix: `agent/vibe/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -488,3 +488,68 @@ other adapter is explicitly blocked, not passed.
 - [ ] 348. Add a changelog entry for the V30–V33 edges.
 - [ ] 349. Add a static review matrix for all 350 tasks.
 - [ ] 350. Add a package acceptance matrix for batch and platforms.
+
+## V35 — Batch wave two (351–360)
+
+- [ ] 351. Freeze the batch retry policy and backoff caps.
+- [ ] 352. Freeze per-item timeout and cancellation semantics.
+- [ ] 353. Test batches with partial failures and typed per-item errors.
+- [ ] 354. Test batch cancellation mid-run with a typed outcome.
+- [ ] 355. Cap batch size and reject overflow with a typed error.
+- [ ] 356. Snapshot the batch wave-two table.
+- [ ] 357. Verify no batch code imports gateway server code.
+- [ ] 358. Add a no-mock audit for batch wave-two code.
+- [ ] 359. Add a secret scan for batch wave-two fixtures.
+- [ ] 360. Document batch wave-two limits and residual risks.
+
+## V36 — Trajectory wave two (361–370)
+
+- [ ] 361. Freeze the trajectory event schema for batch runs.
+- [ ] 362. Test trajectory replay from committed fixtures.
+- [ ] 363. Test trajectory truncation with a cap and a marker.
+- [ ] 364. Test redacted fields never leak into trajectory output.
+- [ ] 365. Cap trajectory size and report truncation.
+- [ ] 366. Snapshot the trajectory wave-two table.
+- [ ] 367. Verify no trajectory test uses live credentials.
+- [ ] 368. Add a no-mock audit for trajectory wave-two code.
+- [ ] 369. Add a secret scan for trajectory wave-two fixtures.
+- [ ] 370. Document trajectory wave-two limits and residual risks.
+
+## V37 — Platform adapter wave two (371–380)
+
+- [ ] 371. Re-check the platform adapter trait: send, receive, receipt.
+- [ ] 372. Test adapters with a fixture transport and no network.
+- [ ] 373. Test adapter reconnect with bounded retries.
+- [ ] 374. Test adapter rate-limit handling with a typed outcome.
+- [ ] 375. Test adapter message-size caps with a typed error.
+- [ ] 376. Snapshot the platform wave-two table.
+- [ ] 377. Verify no adapter claims support without a real caller.
+- [ ] 378. Add a no-mock audit for platform wave-two code.
+- [ ] 379. Add a secret scan for platform wave-two fixtures.
+- [ ] 380. Document platform wave-two limits and residual risks.
+
+## V38 — Messaging wave two (381–390)
+
+- [ ] 381. Test inbound parsing with malformed payloads typed.
+- [ ] 382. Test outbound retry with idempotency keys.
+- [ ] 383. Test webhook signature checks with mismatch typed.
+- [ ] 384. Test platform auth refresh without leaking tokens to logs.
+- [ ] 385. Test platform evidence replays from committed fixtures.
+- [ ] 386. Snapshot the messaging wave-two table.
+- [ ] 387. Verify no platform test touches the live network.
+- [ ] 388. Add a no-mock audit for messaging wave-two code.
+- [ ] 389. Add a secret scan for messaging wave-two fixtures.
+- [ ] 390. Document messaging wave-two limits and residual risks.
+
+## V39 — Fourth rollup (391–400)
+
+- [ ] 391. Add a V35–V38 evidence rollup.
+- [ ] 392. Reconcile the V0–V34 rollups with V35–V38.
+- [ ] 393. List every deferred executable check with its owner.
+- [ ] 394. Add a no-mock audit for batch and platform wave-two code.
+- [ ] 395. Add a secret scan for all batch and platform wave-two fixtures.
+- [ ] 396. Verify no adapter claims support without a real caller.
+- [ ] 397. Verify no platform test uses live credentials.
+- [ ] 398. Add a changelog entry for the V35–V38 edges.
+- [ ] 399. Add a static review matrix for all 400 tasks.
+- [ ] 400. Add a package acceptance matrix for batch and platforms.

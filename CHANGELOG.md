@@ -361,3 +361,13 @@ each for OpenCode-1, OpenCode-2, and Vibe.
 - Neither CLI nor TUI chat exists.
 - No model call, live chat, approval flow, or reconnect test has run.
 - Remote gateway auth/TLS and performance baselines are unverified.
+
+## Wave-two expansion — 2070 active tasks
+
+- Merged #132 (O2F/O2L schema hardening), #134 (O2C/O2I MCP transport),
+  #138 (Hermes cron core), #147 (O1U todo workflow), #148 (O1V guard
+  composition); ticked 32 proven boxes (O1 301–305/310–314/320,
+  O2 102/151–154/157–158/181–187/212–214/216/232/234, H69).
+- +250 open boxes: O1 O1AE–O1AI (401–450), O2 O2Z–O2AD (351–400),
+  Hermes H35–H39 (351–400), Vibe-1 V35–V39 (351–400), Vibe-2 W30–W34
+  (301–350). All independent, same-file batchable, max 3 per PR.

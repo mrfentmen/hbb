@@ -1,4 +1,4 @@
-# Hermes — 350 tasks
+# Hermes — 400 tasks
 
 Owner: Hermes. Branch prefix: `agent/hermes/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -121,7 +121,7 @@ No production code in the M1 lanes.
 - [x] 66. Implement failure retry with a bounded budget.
 - [x] 67. Add tests for DST, leap day, and timezone changes.
 - [x] 68. Add tests for overlap and missed-run recovery.
-- [ ] 69. Add a real local job that fires on a short schedule.
+- [x] 69. Add a real local job that fires on a short schedule.
 - [x] 70. Publish cron evidence with exact commands.
 
 ## H7 — ACP (71–80)
@@ -491,3 +491,68 @@ surface has a real-client or real-job test.
 - [ ] 348. Add a changelog entry for the verification work.
 - [ ] 349. Add a static review matrix for all 350 tasks.
 - [ ] 350. Add a package acceptance matrix for verification.
+
+## H35 — Oracle compatibility wave (351–360)
+
+- [ ] 351. Record oracle pass/fail on the newest pinned module set.
+- [ ] 352. Diff fixture inventory against the previous pin; document deltas.
+- [ ] 353. Add a compatibility note for version-skewed clients.
+- [ ] 354. Verify redaction covers the new fixture fields.
+- [ ] 355. Snapshot the oracle compat table.
+- [ ] 356. Verify no oracle fixture contains a secret.
+- [ ] 357. Add a no-mock audit for oracle wave-two fixtures.
+- [ ] 358. Publish the compat evidence with exact commands.
+- [ ] 359. Document oracle wave-two limits and residual risks.
+- [ ] 360. Add a changelog entry for the oracle compat wave.
+
+## H36 — Gateway edge verification (361–370)
+
+- [ ] 361. Verify handshake rejects unknown protocol versions typed.
+- [ ] 362. Verify session resume with an unknown id returns typed.
+- [ ] 363. Verify interrupt mid-stream leaves no orphaned turn.
+- [ ] 364. Verify approval-denied prompts never reach the provider.
+- [ ] 365. Verify error codes match the frozen contract for five modes.
+- [ ] 366. Snapshot the gateway edge table.
+- [ ] 367. Add a no-mock audit for gateway edge fixtures.
+- [ ] 368. Add a secret scan for gateway edge fixtures.
+- [ ] 369. Publish the gateway edge evidence with exact commands.
+- [ ] 370. Document gateway edge limits and residual risks.
+
+## H37 — Cron edge verification (371–380)
+
+- [ ] 371. Verify schedule parse rejects five malformed inputs typed.
+- [ ] 372. Verify next-fire across a DST fold with fixture timestamps.
+- [ ] 373. Verify overlap skip/queue/replace with fixture histories.
+- [ ] 374. Verify missed-run recovery classifies on_time/late/catch_up.
+- [ ] 375. Verify cron evidence commands reproduce on a clean checkout.
+- [ ] 376. Snapshot the cron edge table.
+- [ ] 377. Add a no-mock audit for cron edge fixtures.
+- [ ] 378. Add a secret scan for cron edge fixtures.
+- [ ] 379. Publish the cron edge evidence with exact commands.
+- [ ] 380. Document cron edge limits and residual risks.
+
+## H38 — ACP edge verification (381–390)
+
+- [ ] 381. Verify initialize rejects an unknown client version typed.
+- [ ] 382. Verify session close releases resources with no leak.
+- [ ] 383. Verify cancel mid-prompt stops streaming.
+- [ ] 384. Verify permission-denied defaults for five destructive actions.
+- [ ] 385. Verify the ACP evidence session replays from fixtures.
+- [ ] 386. Snapshot the ACP edge table.
+- [ ] 387. Add a no-mock audit for ACP edge fixtures.
+- [ ] 388. Add a secret scan for ACP edge fixtures.
+- [ ] 389. Publish the ACP edge evidence with exact commands.
+- [ ] 390. Document ACP edge limits and residual risks.
+
+## H39 — Fifth verification rollup (391–400)
+
+- [ ] 391. Add an H35–H38 evidence rollup.
+- [ ] 392. Reconcile the H0–H34 rollups with H35–H38.
+- [ ] 393. List every deferred executable check with its owner.
+- [ ] 394. Verify the oracle reproduces from a clean clone.
+- [ ] 395. Add a fixture-inventory audit for the new surfaces.
+- [ ] 396. Add a no-mock audit for verification-owned paths.
+- [ ] 397. Add a secret scan for all verification fixtures.
+- [ ] 398. Add a changelog entry for the verification work.
+- [ ] 399. Add a static review matrix for all 400 tasks.
+- [ ] 400. Add a package acceptance matrix for verification.
