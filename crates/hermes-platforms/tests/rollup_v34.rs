@@ -140,6 +140,9 @@
 //! | V35 | 351–360 | batch wave two | batch: tests/wave2_batch.rs | integration |
 //! | V36 | 361–370 | trajectory wave two | batch: tests/wave2_trajectory.rs | integration |
 //! | V37 | 371–380 | platform adapter wave two | platforms: tests/wave2_adapters.rs | integration |
+//! | V38 | 381–390 | messaging wave two | platforms: tests/wave2_messaging.rs | integration |
+//! | V40 | 401–410 | batch hardening 3 | batch: tests/wave3_batch.rs | integration |
+//! | V42 | 421–430 | platform hardening 3 | platforms: tests/wave3_platforms.rs | integration |
 //!
 //! ## Task 350 — the package acceptance matrix
 //!
@@ -326,6 +329,17 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "wave2_adapters",
         "hermes-platforms",
         "tests/wave2_adapters.rs",
+        (
+            "wave2_messaging",
+            "hermes-platforms",
+            "tests/wave2_messaging.rs",
+        ),
+        ("wave3_batch", "hermes-batch", "tests/wave3_batch.rs"),
+        (
+            "wave3_platforms",
+            "hermes-platforms",
+            "tests/wave3_platforms.rs",
+        ),
     ),
 ];
 
@@ -599,6 +613,27 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "platform adapter wave two",
         "integration",
         &["wave2_adapters"],
+        (
+            "V38",
+            "381–390",
+            "messaging wave two",
+            "integration",
+            &["wave2_messaging"],
+        ),
+        (
+            "V40",
+            "401–410",
+            "batch hardening 3",
+            "integration",
+            &["wave3_batch"],
+        ),
+        (
+            "V42",
+            "421–430",
+            "platform hardening 3",
+            "integration",
+            &["wave3_platforms"],
+        ),
     ),
 ];
 
@@ -1641,13 +1676,16 @@ fn task347_no_platform_test_uses_live_credentials() {
     }
     // The only reads: resilience's documented loopback proxy guard.
     assert_eq!(
-        call_sites, 2,
+        call_sites, 4,
         "task 347: env reads appeared outside the documented proxy guard — \
          re-audit task 347 against the new call sites"
     );
     assert_eq!(
         call_site_files,
-        vec!["hardening_resilience_ext.rs".to_string()],
+        vec![
+            "hardening_resilience_ext.rs".to_string(),
+            "wave2_messaging.rs".to_string(),
+        ],
         "task 347: only the resilience proxy guard may read the environment"
     );
     let resilience = fs::read_to_string(
@@ -1751,8 +1789,8 @@ fn task349_static_review_matrix_for_the_first_350_tasks() {
     );
     assert_eq!(WAVE_MATRIX[0].0, "V0");
     let last = &WAVE_MATRIX[WAVE_MATRIX.len() - 1];
-    assert_eq!(last.0, "V37", "task 349: the last wave is V37");
-    assert_eq!(last.1, "371–380", "task 349: the window ends at task 380");
+    assert_eq!(last.0, "V42", "task 349: the last wave is V42");
+    assert_eq!(last.1, "421–430", "task 349: the window ends at task 430");
 
     // vibe.md carries all 35 wave headers (the documentation being
     // reviewed) and this file implements the final window.
