@@ -16,7 +16,7 @@ PRs with green CI. Status values: done (evidence on `main`), pending
 | 5 | done | ledger retarget rows (`CONVERSION-LEDGER.md`) |
 | 6 | done | oracle rerun pass/fail recorded |
 
-## B1 — Contracts (7–12): done (12 pending merge)
+## B1 — Contracts (7–12): done
 
 | Task | Status | Evidence |
 |---|---|---|
@@ -25,7 +25,7 @@ PRs with green CI. Status values: done (evidence on `main`), pending
 | 9 | done | provider contract on `main` |
 | 10 | done | `PromptInput` contract on `main` |
 | 11 | done | tool/approval/event contracts on `main` |
-| 12 | pending | `crates/hermes-contracts/tests/contract_drift.rs`, PR #108 green+CLEAN, awaiting maintainer merge |
+| 12 | done | `crates/hermes-contracts/tests/contract_drift.rs`, merged #108 at `5ec601e` (repo gates + both rust jobs green) |
 
 ## B2 — CI and guardrails (13–18): done
 
@@ -115,4 +115,4 @@ PRs with green CI. Status values: done (evidence on `main`), pending
 | 59 | done | third expansion (260 tasks) independent, contracts on `main` |
 | 60 | done | this file |
 
-Totals: 59 done, 1 pending (#108), 0 open.
+Totals: 60 done, 0 pending, 0 open.

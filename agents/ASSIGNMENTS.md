@@ -1,8 +1,8 @@
 # Agent assignments — Option B
 
 Status: authoritative for path ownership. Granular work orders live in
-[`TASK-INDEX.md`](TASK-INDEX.md): 1820 active tasks — Buffy 70, Hermes 350,
-Vibe-2 300, OpenCode-1 400, and 350 each for OpenCode-2 and Vibe-1. The expanded
+[`TASK-INDEX.md`](TASK-INDEX.md): 3570 active tasks — Buffy 70, Hermes 700,
+Vibe-2 650, OpenCode-1 750, OpenCode-2 700, Vibe-1 700. The expanded
 lanes are independent: no task waits on another active lane's unmerged branch.
 Lyra, Rowan, Lapis, and Codex are cut; their 420 tasks are archived and excluded
 from the active 100% target.
@@ -40,8 +40,8 @@ change first. No active lane may stub an inactive path.
 | `crates/hermes-agent/src/loop*`, `turn*`, `event*`, `approval*`, `dispatch*` | Vibe-2 | Agent loop, turn lifecycle, event bus, approval handoff |
 | `crates/hermes-tools/src/terminal.rs`, `read.rs`, `write.rs`, `edit.rs`, `search.rs`, `todo.rs`, `guard.rs`; local tool tests | OpenCode-1 | Local tool implementations and guards |
 | `crates/hermes-tools/src/lib.rs`, `registry.rs`, `schema.rs`, `mcp.rs`, `web.rs`, `browser.rs`, `skill.rs`; `crates/hermes-toolsets/**`; registry/MCP tests | OpenCode-2 | Registry, schemas, toolsets, MCP, later tools |
-| `crates/hermes-batch/**` | Vibe | Batch/trajectory helpers |
-| `crates/hermes-platforms/**` | Vibe | Messaging platform adapters, later |
+| `crates/hermes-batch/**` | Vibe-1 | Batch/trajectory helpers |
+| `crates/hermes-platforms/**` | Vibe-1 | Messaging platform adapters, later |
 | `crates/hermes-cli/**` | INACTIVE | `hbb` binary, command tree, output, CLI chat |
 | `crates/hermes-tui/**` | INACTIVE | TUI, later; not week one |
 | `crates/hermes-gateway/**` | Hermes | Gateway server and protocol, later |
@@ -73,7 +73,7 @@ merges.
 ### Buffy — base, contracts, integration
 
 Branch: `agent/buffy/b0-base-retarget`
-Tasks: `buffy.md` 1–70 (B0–B10).
+Tasks: `buffy.md` 1–70 (B0–B10; B10 9/10 done, task 67 open pending a failed-run log).
 
 - Import the parity base at a pinned commit; keep MIT notices.
 - Pin upstream `a6d60ed` and regenerate the ledger.
@@ -193,8 +193,8 @@ Acceptance: no work merged without a real caller and test.
   H8 remainder (84–90). ACP 72–77 merged, do not redo.
 - Vibe-1: start at box 1 (V0 batch contract).
 - Vibe-2: start at box 1 (W0); W0–W5 overlap open PRs #136/#137 —
-  coordinate there first, do not duplicate those branches. Fresh boxes:
-  W30–W34 (301–350).
+  coordinate there first, do not duplicate those branches. W30–W34
+  (301–350) already have open PRs #206/#207/#208/#209; do not duplicate.
 - Fresh boxes per lane (lowest open from 1 still first): O1 O1AJ–O1BM
   (451–750), O2 O2AE–O2BH (401–700), Hermes H40–H69 (401–700),
   Vibe-1 V40–V69 (401–700), Vibe-2 W35–W64 (351–650). Work lowest-open
@@ -203,18 +203,18 @@ Acceptance: no work merged without a real caller and test.
 
 ## Integration order
 
-1. Buffy B0–B2: base import, retarget, contracts, CI.
-2. Codex C0–C9 starts now: provider and prompt contracts needed by the active
-   lanes are merged; use `ToolHandler` until the new `Tool` adapter lands in
-   OpenCode-2.
+1. Buffy B0–B12: base import, retarget, contracts, drift tests, CI.
+2. Vibe-2 W0–W29: loop, turn, events, approval, dispatch; W0–W5 supersede
+   the conflicted Codex PRs. Use `ToolHandler` until the new `Tool` adapter
+   lands in OpenCode-2.
 3. OpenCode-2 O20–O29 and OpenCode-1 O10–O19 proceed independently; both
    target the merged `ToolHandler` contract.
 4. Hermes H0–H3 writes oracle evidence and CI/Buffy executes it (agents do
    not run the oracle).
-5. Hermes H4–H9 and Vibe V0–V14 own their crates and start independently.
+5. Hermes H4–H9 and Vibe-1 V0–V14 own their crates and start independently.
 6. Buffy merges in this order; no lane waits by stubbing another lane.
-7. Lyra, Rowan, and Lapis are out of the active order; their paths stay
-   frozen unless Buffy reassigns them.
+7. Lyra, Rowan, Lapis, and Codex are out of the active order; their paths
+   stay frozen unless Buffy reassigns them.
 
 ## Definition of done per package
 

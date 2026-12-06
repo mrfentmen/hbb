@@ -16,7 +16,8 @@ Six active lanes. One owner per lane, one branch per package.
 
 Active total: **3570 concrete tasks**. OpenCode-2, Hermes, and Vibe-1 carry
 700 each (waves through O2BH, H69, V69). OpenCode-1 carries 750 (through
-O1BM). Vibe-2 carries 650 (through W64). Buffy carries 70, including B10.
+O1BM). Vibe-2 carries 650 (through W64). Buffy carries 70 (B10 9/10 done;
+task 67 stays open pending a failed-run log).
 
 Inactive/cut, preserved for history and excluded from the active 100% target:
 Lyra 30, Rowan 30, Lapis 60, Codex 300 — **420 tasks**. Those lane files are

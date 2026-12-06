@@ -3,10 +3,11 @@
 Status: Option B pivot. The parity base is merged to `main` at `09c3003`, the
 oracle is retargeted to `a6d60ed`, and CI is green on macOS and Ubuntu with
 clippy `-D warnings` enforced. M0 is closed on base, retarget, contracts, CI,
-and ledger. One post-M0 hardening task (B1-12, compile-time contract tests)
-stays open until the lane types exist. Open lane PRs need rebases onto the
-merged tree.
-Date: 2026-12-05.
+and ledger. The eight interfaces are frozen and drift-tested (#108 at
+`5ec601e`), but the real runtime types still do not exist, so compile parity
+against them stays blocked. 3570 active tasks; 21 open PRs need rebases onto
+the merged tree.
+Date: 2026-12-06.
 
 ## 0. Decision
 
@@ -150,14 +151,15 @@ non-overlapping paths. The active week-one lanes:
 
 | Lane | Owner | Package |
 |---|---|---|
-| Base, contracts, CI | Buffy | import, retarget, interfaces, merge train |
-| Foundation, config, state | Lyra | constants/time/utils/logging/state/config |
-| CLI | Rowan | `hbb` binary, command tree, output, chat |
-| Providers, prompt/context | Lapis | transport, streaming, catalog, prompt slots, history, truncation |
-| Agent loop | Codex | turn lifecycle, events, tools, approvals |
-| Tools | OpenCode | terminal, file, search, todo, schemas |
-| Oracle | Hermes | upstream tests, fixtures, verification |
-| Batch/platforms | Vibe | later; do not start before contracts |
+| Base, contracts, CI | Buffy | import, retarget, interfaces, drift tests, merge train |
+| Agent loop | Vibe-2 | turn, events, approvals, dispatch (W0–W5 supersede the Codex PRs) |
+| Local tools | OpenCode-1 | terminal, read, write, edit, search, todo, guards |
+| Registry/toolsets | OpenCode-2 | schemas, registry, MCP, toolsets |
+| Oracle/verification | Hermes | upstream tests, fixtures, gateway/cron/ACP verification |
+| Batch/platforms | Vibe-1 | later; do not start before contracts |
+
+Lyra, Rowan, Lapis, and Codex are cut; their paths are frozen and their
+task files are inactive history. Active path ownership: `agents/ASSIGNMENTS.md`.
 
 Parallelism only works after the interface freeze. Before that, agents write
 tests and fixtures, not competing APIs.

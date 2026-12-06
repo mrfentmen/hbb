@@ -1,29 +1,23 @@
 # Verification evidence
 
-Integrator-owned. One file per gate, written from real runs only:
+Integrator-owned. One file per gate, written from real runs only. The full set
+is whatever `ls verification` shows; the table below is the map, not a promise
+that every gate has landed.
 
-| File | Gate |
+| Files | Gate |
 |---|---|
-| `merge-log.md` | PRs, gate results, merge order |
-| `merge-queue.md` | open-PR audit, one-PR merge order, branch/worktree cleanup |
-| `utils-alias-map.md` | `utils` package mapping, completed rows, next-module queue |
-| `cache-cleanup.md` | cache sizes and cleanup status |
-| `m1-status.md` | M1 status with pin, date, ledger percentage |
-| `live-gateway.md` | real attach, handshake, methods, events, replay |
-| `integration.md` | cross-crate chat path and dead-end audit |
-| `security.md` | secret scan, redaction, write-path, approval audit |
-| `performance.md` | startup, RSS, binary, render, session latency |
-| `acceptance.md` | first-slice and command-matrix sign-off |
-| `repo.md` | public readiness and settings audit |
-| `decisions.md` | scope and interface decisions |
-| `status-matrix.md` | H9 pass/blocked/fail per Hermes surface |
-| `week-one.md` | week-one slice pass/blocked/fail summary |
-| `known-gaps.md` | named gaps by surface |
-| `compatibility-notes.md`, `compatibility-notes-wave2.md` | client/adapter contract notes and wave-two addenda |
-| `h9-audit.md` | H9 static audit of owned paths |
-| `b9-review.md`, `b10-review.md`, `b36-b40-review.md` | Buffy static review matrices (1–60, 61–70, 36–40) |
-| `auto-merge-policy.md` | auto-merge eligibility and holds |
-| `oracle/README.md`, `fixtures/PROVENANCE.md` | oracle capture commands and fixture provenance |
+| `merge-log.md`, `merge-queue.md` | PRs, gate results, merge order, open-PR audit |
+| `b9-review.md`, `b10-review.md` | Buffy static task matrices (1–60, 61–70) |
+| `status-matrix.md`, `week-one.md`, `known-gaps.md` | Hermes pass/blocked/fail, week-one status, named gaps |
+| `h0-h1.md`, `h2.md`, `m0.md`, `m1-status.md` | oracle harness, Rust-vs-oracle, M0/M1 milestones |
+| `h8-gateway-log-audit.md`, `h8-cron-log-audit.md`, `h8-acp-log-audit.md` | secret-leakage audits per surface |
+| `h9-audit.md`, `h9-gates-rerun.md`, `release-checklist.md` | H9 static audit, gate rerun record, release checklist |
+| `acp-contract.md`, `cron-contract.md`, `gateway-contract.md` | frozen surface contracts |
+| `acp-*.md`, `h11`–`h48` files | ACP hardening and Hermes probe waves 11–48 |
+| `compatibility-notes.md`, `compatibility-notes-wave2.md`, `redaction-wave2.md` | client/adapter notes and wave-two audits |
+| `live-*.md`, `run_gates.sh` | live evidence checklists and the one-command gate script |
+| `b2-clippy.md`, `cache-cleanup.md`, `utils-alias-map.md` | build/clippy record, cache state, utils mapping |
+| `oracle/`, `fixtures/`, `probes/` | oracle captures, redacted fixtures, probe outputs |
 
 Rules:
 

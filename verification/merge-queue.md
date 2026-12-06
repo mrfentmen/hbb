@@ -2,7 +2,8 @@
 
 Date: 2026-12-06. `origin/main` at `5ec601e` (B12 contract drift, #108).
 Integrator: Buffy. Open PRs: 21. Merged since `383ed62`: 20 PRs — #171,
-#180, #181, #183, #184, #193–#200, #208, #217, #219–#222, and #108.
+#180, #181, #183, #184, #193, #194, #195, #196, #197, #198, #199, #200,
+#208, #217, #219–#222, and #108.
 
 ## Current open PR audit
 

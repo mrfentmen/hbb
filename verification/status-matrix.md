@@ -1,6 +1,6 @@
 # H9 status matrix — pass/blocked/fail per surface (task 92)
 
-Date: 2026-12-05. Commit: origin/main `476bb35` (Merge PR #121). Lane:
+Date: 2026-12-06. Commit: origin/main `5ec601e` (B12 drift tests, #108). Lane:
 Hermes (verification only). No gate command was executed by the authoring
 agent (RULES §0.1); verdicts are sourced from committed evidence on main,
 the `agents/hermes.md` checkbox state on the same commit, and open pull
@@ -29,6 +29,24 @@ live-run evidence. Full per-PR triage:
 `verification/merge-log.md` (Vibe-2 merge desk, 2026-12-06, waves one
 to seven).
 
+## Status update — 2026-12-06
+
+This table is the 2026-12-05 snapshot. Since it was written, the following
+merged on `main` and supersede the "absent/blocked" basis of those rows:
+
+- `#138` cron scheduling core, `#152` cron hardening (H6, H11)
+- `#145` ACP server core, `#162` ACP hardening (H7 72–79, H12)
+- `#160` gateway server core: listener, sessions, streaming, replay, auth
+  (H5 51–59 partial)
+- `#164` real provider turn-handler seam (gateway/ACP turn binding)
+
+Rows below that say "crate absent" or "no server" describe the snapshot, not
+today's tree. Their **live/perf halves stay BLOCKED**: no real ACP client
+session (80), no gateway latency/reconnect measurement (84–86, 89–90), no
+cron firing record (69), no live provider turn (31–38). `known-gaps.md`
+carries the current gap text; `execution-provenance-audit.md` records which
+executed-gate claims name no executor.
+
 ## Sources
 
 - `verification/h0-h1.md` (H0/H1), `verification/h2.md` (H2),
@@ -46,8 +64,8 @@ to seven).
   `verification/changelog-drafts.md` (H9 task 95, merged via PR #116),
   `verification/release-checklist.md`, `verification/compatibility-notes.md`,
   `verification/run_gates.sh` (H9, merged via PR #82).
-- Checkbox state: `git show 476bb35:agents/hermes.md` — 100 checkboxes, 63
-  checked (1–30, 40–50, 61–68, 70, 71, 78, 79, 81–83, 91–96, 99).
+- Checkbox state: `agents/hermes.md` on `5ec601e` — 700 boxes, 124 checked
+  (measured 2026-12-06; H9 covers tasks 1–100, whose verdicts are below).
 
 ## H0 — Oracle harness (tasks 1–10)
 
@@ -210,7 +228,8 @@ Contract frozen and merged via PR #105. Task 69 needs a live runtime.
 | H9 release evidence | 7 (91–96, 99) | 3 (97, 98, 100) | 0 |
 | Total | 64 | 36 | 0 |
 
-Totals count tasks 1–100 by the verdicts above and match the 63 checked
-boxes plus task 39 (PASS as rule, checkbox still open). Every BLOCKED row
-names its blocker; no FAIL is invented and no blocked task is recorded as
-passed.
+Totals count tasks 1–100 by the verdicts above (64 PASS / 36 BLOCKED / 0
+FAIL). Task 39 is PASS-as-rule but its checkbox remains open. The lane file
+now carries 124 checked of 700 boxes across H0–H69, so this 100-task rollup
+does not describe the whole lane. Every BLOCKED row names its blocker; no
+FAIL is invented and no blocked task is recorded as passed.

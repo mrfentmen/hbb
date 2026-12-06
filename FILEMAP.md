@@ -5,7 +5,9 @@ Status: parity base imported at `09c3003`; oracle retargeted to `a6d60ed`.
 pinned parity base; `planned` means an agent creates it.
 
 Ownership follows [`agents/ASSIGNMENTS.md`](agents/ASSIGNMENTS.md). One file,
-one owner. Do not create a file outside your lane.
+one owner. Do not create a file outside your lane. Section owners for Lyra,
+Lapis, Rowan, and Codex are historical: those lanes are cut and their paths
+are frozen; the active owner map is authoritative.
 
 ## Root
 
@@ -16,7 +18,7 @@ one owner. Do not create a file outside your lane.
 | `rust-toolchain.toml` | exists | Buffy | Toolchain channel and components |
 | `SPEC.md` | exists | Buffy | Product contract |
 | `PLAN.md` | exists | Buffy | Architecture and parity process |
-| `TODO.md` | exists | Buffy | 80-task backlog |
+| `TODO.md` | exists | Buffy | Milestone backlog (39 active lines) |
 | `RULES.md` | exists | Buffy | Engineering and branch rules |
 | `FILEMAP.md` | exists | Buffy | This map |
 | `AGENTS.md` | exists | Buffy | Agent entry point |
@@ -89,11 +91,11 @@ one owner. Do not create a file outside your lane.
 
 | Path | State | Purpose |
 |---|---|---|
-| `src/lib.rs` | planned | Public config API |
-| `src/home.rs` | planned | Root/profile/sticky resolution |
-| `src/load.rs` | planned | YAML, `.env`, auth presence |
-| `src/write.rs` | planned | Backup and atomic write guard |
-| `src/mask.rs` | planned | Masked display and redaction |
+| `src/lib.rs` | exists | Public config API |
+| `src/home.rs` | exists | Root/profile/sticky resolution |
+| `src/load.rs` | exists | YAML, `.env`, auth presence |
+| `src/write.rs` | exists | Backup and atomic write guard |
+| `src/mask.rs` | exists | Masked display and redaction |
 | `tests/` | planned | Precedence and redaction tests |
 
 ## `crates/hermes-providers/` — Lapis
@@ -102,25 +104,25 @@ one owner. Do not create a file outside your lane.
 |---|---|---|
 | `src/lib.rs` | base | Registry and public provider API |
 | `src/base.rs` | base | Provider profile base |
-| `src/transport.rs` | planned | Real HTTP/SSE transport |
+| `src/transport.rs` | exists | Real HTTP/SSE transport |
 | `src/openai_compat.rs` | planned | OpenAI-compatible wire |
 | `src/anthropic.rs` | planned | Anthropic wire, later |
-| `src/catalog.rs` | planned | Model catalog |
+| `src/catalog.rs` | exists | Model catalog |
 | `tests/` | planned | Local HTTP and wire tests |
 
 ## `crates/hermes-agent/` — Lapis + Codex
 
 | Path | State | Owner | Purpose |
 |---|---|---|---|
-| `src/lib.rs` | base | Codex | Runtime facade |
-| `src/prompt.rs` | planned | Lapis | System prompt slots |
-| `src/context.rs` | planned | Lapis | History and token budget |
-| `src/compression.rs` | planned | Lapis | Real compression, later |
-| `src/loop.rs` | planned | Codex | Turn loop |
-| `src/turn.rs` | planned | Codex | Turn state and finalization |
-| `src/event.rs` | planned | Codex | `AgentEvent` stream |
-| `src/approval.rs` | planned | Codex | Approval request/decision |
-| `src/dispatch.rs` | planned | Codex | Provider/tool dispatch |
+| `src/lib.rs` | base | Vibe-2 | Runtime facade |
+| `src/prompt.rs` | base | INACTIVE | System prompt slots |
+| `src/context.rs` | base | INACTIVE | History and token budget |
+| `src/compression.rs` | planned | INACTIVE | Real compression, later |
+| `src/loop.rs` | planned | Vibe-2 | Turn loop |
+| `src/turn.rs` | exists | Vibe-2 | Turn state and finalization |
+| `src/event.rs` | exists | Vibe-2 | `AgentEvent` stream |
+| `src/approval.rs` | exists | Vibe-2 | Approval request/decision |
+| `src/dispatch.rs` | planned | Vibe-2 | Provider/tool dispatch |
 | `tests/` | planned | both | Loop, prompt, approval tests |
 
 ## `crates/hermes-toolsets/` — OpenCode-2
@@ -136,21 +138,21 @@ one owner. Do not create a file outside your lane.
 | Path | State | Purpose |
 |---|---|---|
 | `src/lib.rs` | base | Tool registry and trait |
-| `src/terminal.rs` | planned | argv, cwd, env, timeout, cap |
-| `src/read.rs` | planned | File read and binary detection |
-| `src/write.rs` | planned | Atomic write |
-| `src/edit.rs` | planned | Exact-match edit |
-| `src/search.rs` | planned | Name/content search |
-| `src/todo.rs` | planned | Session-scoped todo |
-| `src/guard.rs` | planned | Path/symlink/secret guards |
-| `tests/` | planned | Tool behavior and guards |
+| `src/terminal.rs` | exists | argv, cwd, env, timeout, cap |
+| `src/read.rs` | exists | File read and binary detection |
+| `src/write.rs` | exists | Atomic write |
+| `src/edit.rs` | exists | Exact-match edit |
+| `src/search.rs` | exists | Name/content search |
+| `src/todo.rs` | exists | Session-scoped todo |
+| `src/guard.rs` | exists | Path/symlink/secret guards |
+| `tests/` | exists | Tool behavior and guards |
 
 ## `crates/hermes-cli/` — Rowan
 
 | Path | State | Purpose |
 |---|---|---|
 | `Cargo.toml` | base | Manifest; add `[[bin]] name = "hbb"` |
-| `src/main.rs` | planned | Thin entry point and exit mapping |
+| `src/main.rs` | exists | Thin entry point and exit mapping |
 | `src/cli.rs` | planned | clap root and command tree |
 | `src/dispatch.rs` | planned | Route version/doctor/config/sessions/chat |
 | `src/doctor.rs` | planned | Read-only diagnostics |
@@ -166,7 +168,7 @@ one owner. Do not create a file outside your lane.
 
 | Path | State | Purpose |
 |---|---|---|
-| `src/lib.rs` | planned | Batch/trajectory helpers, later |
+| `src/lib.rs` | exists | Batch/trajectory helpers, later |
 | `tests/` | planned | Fixture and resume tests |
 
 ## Later crates
@@ -174,10 +176,10 @@ one owner. Do not create a file outside your lane.
 | Path | State | Owner | Purpose |
 |---|---|---|---|
 | `crates/hermes-tui/**` | planned | Rowan | TUI over the runtime, M6 |
-| `crates/hermes-gateway/**` | planned | Hermes | Gateway server, M4 |
-| `crates/hermes-platforms/**` | planned | Vibe | Messaging adapters, M5 |
-| `crates/hermes-cron/**` | planned | Hermes | Scheduler, M4 |
-| `crates/hermes-acp/**` | planned | Hermes | ACP server, M4 |
+| `crates/hermes-gateway/**` | exists | Hermes | Gateway server, M4 |
+| `crates/hermes-platforms/**` | planned | Vibe-1 | Messaging adapters, M5 |
+| `crates/hermes-cron/**` | exists | Hermes | Scheduler, M4 |
+| `crates/hermes-acp/**` | exists | Hermes | ACP server, M4 |
 | `crates/hermes-desktop/**` | planned | unassigned | Desktop, last |
 
 ## Removed scaffold
