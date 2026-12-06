@@ -383,9 +383,9 @@ hidden tool.
 - [x] 265. Snapshot the composition rules with fixtures.
 - [x] 266. Verify no toolset file imports local-tool internals.
 - [x] 267. Verify no toolset test uses a live service.
-- [ ] 268. Add a no-mock audit for toolset code.
-- [ ] 269. Add a secret scan for toolset fixtures.
-- [ ] 270. Document composition limits and residual risks.
+- [x] 268. Add a no-mock audit for toolset code.
+- [x] 269. Add a secret scan for toolset fixtures.
+- [x] 270. Document composition limits and residual risks.
 
 ## O2R — MCP auth edges (271–280)
 
