@@ -240,3 +240,31 @@ Blocked, not merged:
 | #74 | Lapis | Lane cut/inactive; red rust. Left open, not merged. |
 | #74 | Lapis | Lane cut/inactive; provider paths frozen. Left open, not merged. |
 | #70 | Buffy | Integrator's own roster branch; Buffy does not merge its own PR. |
+
+## Triage — 2026-12-06 (Buffy, agent execution disabled)
+
+Source: `gh pr view` mergeStateStatus + statusCheckRollup per open PR.
+Buffy does not push `main` from this session; green+CLEAN lane PRs are
+flagged for the maintainer. Own PRs (#185, #108) are never self-merged.
+
+Green + CLEAN, ready for maintainer (lowest-open first): #108 (Buffy own,
+flag only), #171, #179, #180, #181, #182, #184, #185 (Buffy own, flag
+only), #186, #187, #188, #189, #190, #191, #192, #193, #195, #197, #199,
+#201, #202, #203, #204, #205, #208, #209, #210, #211, #212.
+
+UNSTABLE (checks FAILURE, owner fixes, no merge): #136, #137, #141, #142,
+#151, #166, #168, #169, #174, #178, #183, #194, #196, #198, #200, #206,
+#207.
+
+CONFLICTING / DIRTY (owner rebases; Buffy never rebases another lane):
+#163 (DIRTY, checks SUCCESS), Codex superseded #69, #71, #73, #75, #102,
+#103 (all DIRTY; close after green re-cuts #136/#137 land), Lapis #74
+(DIRTY + red; lane cut, left open, never merged).
+
+Supersede watch: Vibe-2 re-cuts #136 (W0–W1, supersedes #102/#103) and
+#137 (W2–W5, supersedes #69/#71/#73/#75) are both UNSTABLE; maintainer
+closes the superseded Codex PRs only after the re-cut lands green.
+
+Own-PR flags: #185 (`agent/buffy/m9-merge-queue`, CLEAN + all SUCCESS)
+and #108 (`agent/buffy/b1-contract-tests`, CLEAN + SUCCESS) are green and
+await maintainer merge; Buffy does not merge its own PRs.
