@@ -152,6 +152,7 @@
 //! | V51 | 511–520 | trajectory hardening 5 | batch: tests/wave5_trajectory.rs | integration |
 //! | V52 | 521–530 | platform hardening 5 | platforms: tests/wave5_platforms.rs | integration |
 //! | V53 | 531–540 | messaging hardening 5 | platforms: tests/wave5_messaging.rs | integration |
+//! | V54 | 541–550 | seventh rollup | platforms: tests/rollup_v54.rs | integration (rollup_v54) |
 //! | V55 | 551–560 | batch hardening 6 | batch: tests/wave6_batch.rs | integration |
 //!
 //! ## Task 350 — the package acceptance matrix
@@ -389,6 +390,7 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/wave5_messaging.rs",
     ),
     ("wave6_batch", "hermes-batch", "tests/wave6_batch.rs"),
+    ("rollup_v54", "hermes-platforms", "tests/rollup_v54.rs"),
 ];
 
 /// One row per shipped wave: (wave, tasks, package, status, evidence file
@@ -745,6 +747,13 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "messaging hardening 5",
         "integration",
         &["wave5_messaging"],
+    ),
+    (
+        "V54",
+        "541–550",
+        "seventh rollup",
+        "integration (rollup_v54)",
+        &["rollup_v54"],
     ),
     (
         "V55",
@@ -1902,7 +1911,7 @@ fn task349_static_review_matrix_for_the_first_350_tasks() {
     // The matrix spans the shipped waves V0–V51.
     assert_eq!(
         WAVE_MATRIX.len(),
-        51,
+        52,
         "task 349: one row per shipped wave V0–V55 (gap waves have no row)"
     );
     assert_eq!(WAVE_MATRIX[0].0, "V0");

@@ -7,6 +7,37 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — 2026-12-06 Vibe wave five hardening (V50–V53) and the seventh rollup (541–550)
+
+- Added the wave-five hardening evidence, test-only, no production Rust:
+  `hermes-batch` batch hardening 5 (`crates/hermes-batch/tests/wave5_batch.rs`,
+  dependency order, transactional groups, per-item retry policies, and
+  dry-run pinned caller-side over the real runner, four gaps owned with
+  build instructions) and trajectory hardening 5
+  (`crates/hermes-batch/tests/wave5_trajectory.rs`, per-item cost
+  attribution, streaming, redacted diffs, age-and-count retention);
+  `hermes-platforms` platform hardening 5
+  (`crates/hermes-platforms/tests/wave5_platforms.rs`, broadcast,
+  edits, deletes, and reaction drops over the four real adapters) and
+  messaging hardening 5 (`crates/hermes-platforms/tests/wave5_messaging.rs`,
+  quoted-reply anchors, scan-hook boundaries, scheduled sends, quiet
+  hours). All gaps pinned with owners; no network beyond 127.0.0.1.
+- Added the wave-six batch evidence shipped in the same push
+  (`crates/hermes-batch/tests/wave6_batch.rs` +
+  `crates/hermes-batch/tests/fixtures/wave6/`: cron/webhook/approval
+  triggers and SLA alerts caller-side over the runner's real deadlines,
+  with the gap ledger).
+- Added the seventh rollup `crates/hermes-platforms/tests/rollup_v54.rs`
+  (tasks 541–550): the V50–V53 evidence inventory with test counts, the
+  V45–V49 reconciliation pin against `tests/rollup_v34.rs`, the
+  deferred-check ledger with owners, the no-test-double and secret scans
+  over the wave sources and fixtures, the adapter-support census re-run,
+  the changelog pin, the 501–550 review matrix, and the wave-five
+  acceptance matrix (executable gate deferred, blockers Buffy-owned).
+- Reconciled `crates/hermes-platforms/tests/rollup_v34.rs` with the
+  V45–V55 evidence files (task-342/349 pins, docs table, V49 docs-only
+  row).
+
 ### Added — 2026-12-05 Hermes fifth block (301–350)
 
 - Added 50 verification-only tasks to Hermes (H30 redaction audit wave
