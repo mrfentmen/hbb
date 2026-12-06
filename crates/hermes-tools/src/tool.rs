@@ -222,7 +222,13 @@ impl Tool for HandlerAdapter {
 // A signature or trait-impl drift that breaks the wrap stops compiling.
 #[allow(dead_code)]
 fn _adapter_covers_every_tool_handler<T: ToolHandler + 'static>(handler: Arc<T>) -> Box<dyn Tool> {
-    Box::new(HandlerAdapter::new("probe", "probe", Value::Null, Capability::Read, handler))
+    Box::new(HandlerAdapter::new(
+        "probe",
+        "probe",
+        Value::Null,
+        Capability::Read,
+        handler,
+    ))
 }
 
 #[cfg(test)]
