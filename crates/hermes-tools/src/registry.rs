@@ -1139,7 +1139,10 @@ mod tests {
             false,
         )
         .expect("re-register with a different schema shape must not error");
-        assert_eq!(r.get_schema("same_name").unwrap()["description"], json!("v2 shape"));
+        assert_eq!(
+            r.get_schema("same_name").unwrap()["description"],
+            json!("v2 shape")
+        );
         // Same name + different toolset with the other shape: silent
         // rejection, still no typed error.
         r.register(
@@ -1158,7 +1161,10 @@ mod tests {
             false,
         )
         .expect("cross-toolset shadow returns Ok");
-        assert_eq!(r.get_schema("same_name").unwrap()["description"], json!("v2 shape"));
+        assert_eq!(
+            r.get_schema("same_name").unwrap()["description"],
+            json!("v2 shape")
+        );
     }
 
     // Task 202 parity pin: no internal-name reservation exists upstream —
@@ -1251,7 +1257,11 @@ mod tests {
         }
         done.store(true, Ordering::SeqCst);
         reader.join().expect("reader thread");
-        assert_eq!(r.get_all_tool_names().len(), 200, "every registration lands");
+        assert_eq!(
+            r.get_all_tool_names().len(),
+            200,
+            "every registration lands"
+        );
         assert_eq!(r.generation_public(), 200, "one bump per registration");
     }
 
@@ -1282,7 +1292,10 @@ mod tests {
         let held = r.get_entry("victim").expect("entry");
         r.deregister("victim", None).expect("deregister");
         // The in-flight call: the held entry still executes to completion.
-        match held.handler.call(json!({"value": "mid-flight"}), None, None) {
+        match held
+            .handler
+            .call(json!({"value": "mid-flight"}), None, None)
+        {
             ToolResult::Text(s) => assert_eq!(s, "mid-flight"),
             other => panic!("held entry must stay callable, got {other:?}"),
         }
@@ -1347,7 +1360,10 @@ mod tests {
             false,
         )
         .expect("register entry");
-        assert_eq!(r.dispatch("entry", json!({}), None, None), json!("reentered"));
+        assert_eq!(
+            r.dispatch("entry", json!({}), None, None),
+            json!("reentered")
+        );
         assert_eq!(
             r.get_all_tool_names(),
             vec!["entry".to_string(), "reentered".to_string()],
@@ -1404,7 +1420,10 @@ mod tests {
                 registered: MAX_REGISTRY_TOOLS
             }
         );
-        assert_eq!(err.to_string(), "registry holds 1000 tools, at the cap of 1000");
+        assert_eq!(
+            err.to_string(),
+            "registry holds 1000 tools, at the cap of 1000"
+        );
         assert!(
             !r.get_all_tool_names().contains(&"one_over".to_string()),
             "the capped rejection must not register"
@@ -1565,15 +1584,24 @@ mod tests {
             false,
         )
         .expect("shape b registers");
-        assert_eq!(r.get_all_tool_names(), vec!["shape_a".to_string(), "shape_b".to_string()]);
+        assert_eq!(
+            r.get_all_tool_names(),
+            vec!["shape_a".to_string(), "shape_b".to_string()]
+        );
         // Each definition serves its own schema verbatim (plus the name key).
         let defs = r.get_definitions(
             &HashSet::from(["shape_a".to_string(), "shape_b".to_string()]),
             false,
         );
         assert_eq!(defs.len(), 2);
-        assert_eq!(defs[0]["function"]["description"], json!("parameters-shaped schema"));
-        assert_eq!(defs[1]["function"]["description"], json!("input_schema-shaped schema"));
+        assert_eq!(
+            defs[0]["function"]["description"],
+            json!("parameters-shaped schema")
+        );
+        assert_eq!(
+            defs[1]["function"]["description"],
+            json!("input_schema-shaped schema")
+        );
         assert!(defs[0]["function"].get("input_schema").is_none());
         assert!(defs[1]["function"].get("parameters").is_none());
         // Raw schemas round-trip verbatim.

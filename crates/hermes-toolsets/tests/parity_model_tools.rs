@@ -484,7 +484,11 @@ fn disabled_unknown_toolset_is_silent_no_op() {
 fn enabled_flips_take_effect_mid_turn() {
     // Synthetic toolsets keep the flip assertions exact despite the shared
     // process registry (same isolation rule as the sibling tests).
-    register("flip_web_tool", "flip_web_ts", make_schema(json!({"q": {"type": "string"}})));
+    register(
+        "flip_web_tool",
+        "flip_web_ts",
+        make_schema(json!({"q": {"type": "string"}})),
+    );
     register(
         "flip_term_tool",
         "flip_term_ts",
