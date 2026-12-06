@@ -19,46 +19,46 @@
 //! The snapshot of what wave three pins, and the test that pins it (the
 //! pinning test asserts this table against this file's own source):
 //!
-//! - 401. FIFO ordering under load — results come back in input order and
+//! Task 401 — FIFO ordering under load — results come back in input order and
 //!   the dispatch order (the recorder's start order) is the input order at
 //!   parallelism 4.
 //!   Test: `task_401_fifo_order_under_load_starts_and_results_follow_input_order`.
-//! - 402. Priority lanes — the runner has ONE queue (FIFO); the priority
+//! Task 402 — Priority lanes — the runner has ONE queue (FIFO); the priority
 //!   lane is a separate run_batch call the caller submits and drains
 //!   first; within one batch nothing overtakes; the runner-side lane
 //!   mechanism is the documented gap.
 //!   Tests: `task_402_priority_lane_submitted_first_drains_before_default`,
 //!   `task_402_single_fifo_queue_no_overtaking_within_one_batch`,
 //!   `task_402_named_gap_runner_side_priority_lanes`.
-//! - 403. Deduplication by idempotency key — duplicate ids are rejected at
+//! Task 403 — Deduplication by idempotency key — duplicate ids are rejected at
 //!   validation (`DuplicateJobId`); cross-batch dedup is the caller's
 //!   resume list; an empty resume list re-executes everything.
 //!   Tests: `task_403_duplicate_ids_rejected_at_validation`,
 //!   `task_403_cross_batch_dedup_is_the_callers_resume_list`.
-//! - 404. Poison quarantine — the poison item fails identically on the
+//! Task 404 — Poison quarantine — the poison item fails identically on the
 //!   resume retry; the caller's typed dead-letter vec quarantines it and
 //!   the living batch excludes it; a shared typed store is the documented
 //!   gap.
 //!   Tests: `task_404_poison_item_fails_again_on_resume_retry`,
 //!   `task_404_dead_letter_quarantine_flow`,
 //!   `task_404_named_gap_shared_typed_dead_letter_store`.
-//! - 405. Progress callbacks fire in order — (resolved, total) with the
+//! Task 405 — Progress callbacks fire in order — (resolved, total) with the
 //!   resolved sequence exactly 1..=N; resumed items are counted too; the
 //!   sequence stays strictly increasing under parallelism.
 //!   Tests: `task_405_progress_sequence_is_exactly_1_to_n_single_threaded`,
 //!   `task_405_progress_counts_resumed_items_and_stays_ordered`,
 //!   `task_405_progress_sequence_strictly_increasing_under_parallelism`.
-//! - 406. This table, pinned by `task_406_wave_three_table_snapshot_is_pinned`.
-//! - 407. No batch source imports the edge server crate — the crate's
+//! Task 406 — This table, pinned by `task_406_wave_three_table_snapshot_is_pinned`.
+//! Task 407 — No batch source imports the edge server crate — the crate's
 //!   name is assembled in the scan so this file stays self-avoiding.
 //!   Test: `task_407_no_batch_source_imports_the_edge_server_crate`.
-//! - 408. No-stand-in audit of the runner, lib and trajectories code —
+//! Task 408 — No-stand-in audit of the runner, lib and trajectories code —
 //!   comment lines are dropped before the scan.
 //!   Test: `task_408_no_stand_in_audit_of_batch_sources`.
-//! - 409. Secret scan over the batch fixtures dir and this file's planted
+//! Task 409 — Secret scan over the batch fixtures dir and this file's planted
 //!   fixtures (marked where planted).
 //!   Test: `task_409_secret_scan_for_batch_fixtures`.
-//! - 410. Limits and residual risks, documented below and pinned against
+//! Task 410 — Limits and residual risks, documented below and pinned against
 //!   the constants the tests use.
 //!   Test: `task_410_limits_and_residual_risks_are_documented_and_pinned`.
 //!
@@ -1271,7 +1271,7 @@ fn task_406_wave_three_table_snapshot_is_pinned() {
     );
     for id in 401..=410u16 {
         assert!(
-            docs.contains(&format!("- {id}.")),
+            docs.contains(&format!("Task {id} —")),
             "the docs table is missing task {id}"
         );
     }
