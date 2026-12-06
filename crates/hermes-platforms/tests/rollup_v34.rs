@@ -348,11 +348,7 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "hermes-platforms",
         "tests/wave3_platforms.rs",
     ),
-    (
-        "wave4_batch",
-        "hermes-batch",
-        "tests/wave4_batch.rs",
-    ),
+    ("wave4_batch", "hermes-batch", "tests/wave4_batch.rs"),
     (
         "wave4_trajectory",
         "hermes-batch",
@@ -373,11 +369,7 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "hermes-platforms",
         "tests/wave4_platforms_b.rs",
     ),
-    (
-        "wave5_batch",
-        "hermes-batch",
-        "tests/wave5_batch.rs",
-    ),
+    ("wave5_batch", "hermes-batch", "tests/wave5_batch.rs"),
     (
         "wave5_trajectory",
         "hermes-batch",
