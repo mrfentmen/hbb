@@ -1,6 +1,10 @@
 # Frozen interfaces — M0
 
-Date: 2026-12-05. Owner: Buffy. Implementations belong to the lane named below.
+Date: 2026-12-05. Refreshed 2026-12-06 against `main` `383ed62` + this
+branch. Owner: Buffy. Implementations belong to the lane named below.
+
+Plugin compatibility: documented gap through M4, opt-in sidecar revisit at
+M5. See [`plugin-compatibility.md`](plugin-compatibility.md).
 
 These eight shapes are the contract. A lane may not invent a parallel type. The
 base's existing public types are the starting point; where a type is absent, the
@@ -9,14 +13,14 @@ helpers, but a rename or a shape change needs a contract PR first.
 
 | Contract | Required shape | Owner | State |
 |---|---|---|---|
-| Config/profile | `HermesHome`, `Profile`, `Config`, `resolve_home`, `load`, `masked_view` | Lyra | planned |
-| State read/write | open read-only and writable; `list`, `get`, `create`, `append`; no schema fork | Lyra | planned |
-| Provider | `Provider`, `ChatRequest`, `ChatEvent`, `ProviderError`, `stream_chat`; real HTTP in production | Lapis | partial base |
-| Prompt | `PromptInput`, `build_system_prompt`, stable slot order | Lapis | planned |
-| Tool | `Tool`, `ToolCall`, `ToolResult`, `ToolError`, JSON schema | OpenCode-2 | partial base |
-| Approval | `ApprovalRequest`, `ApprovalDecision`, deny by default | Codex | planned |
-| Events | `AgentEvent` for `message.start`, `message.delta`, `message.complete`, `tool.*`, `usage`, `error`, `status` | Codex | planned |
-| Session | `SessionStore` used by the loop and CLI | Lyra | planned |
+| Config/profile | `HermesHome`, `Profile`, `Config`, `resolve_home`, `load`, `masked_view` | Buffy | landed (`hermes-config`) |
+| State read/write | open read-only and writable; `list`, `get`, `create`, `append`; no schema fork | Buffy | landed (`SessionDB`; see deviation 1) |
+| Provider | `Provider`, `ChatRequest`, `ChatEvent`, `ProviderError`, `stream_chat`; real HTTP in production | Buffy | landed (`contract.rs`) |
+| Prompt | `PromptInput`, `build_system_prompt`, stable slot order | Buffy | landed (`prompt.rs`) |
+| Tool | `Tool`, `ToolCall`, `ToolResult`, `ToolError`, JSON schema | OpenCode-2 | landed; duplicate `ToolResult` (deviation 2) |
+| Approval | `ApprovalRequest`, `ApprovalDecision`, deny by default | OpenCode-2 (W83–W165) | landed (`approval.rs`) |
+| Events | `AgentEvent` for `message.start`, `message.delta`, `message.complete`, `tool.*`, `usage`, `error`, `status` | OpenCode-1 (W0–W82) | landed (`event.rs`) |
+| Session | `SessionStore` used by the loop and CLI | Buffy | deviation 1: `SessionDB` seam, no trait |
 
 ## Rules
 
@@ -56,25 +60,29 @@ Discovery scope and precedence are Lapis's; the order above is frozen.
 4. Event, loop, and approval interfaces (Codex).
 5. CLI consumes the runtime (Rowan).
 
-## Compile-test blocker
+## Compile-test status
 
-Task B1-12 asks for compile-time drift tests. As of 2026-12-05 the imported
-tree has none of the frozen config, state/session, provider, event, approval, or
-full tool types. Adding placeholders to make the tests compile would be mock
-code, so the tests stay open until each owning lane lands the real type.
+Task B1-12 compile-time drift tests remain open in PR #108. The frozen types
+now exist; the open work is assert-based drift tests, not placeholder types:
 
-Exact inventory:
+| Contract | Type location |
+|---|---|
+| Config/profile | `crates/hermes-config/src/{home,load,mask}.rs` |
+| State/session | `crates/hermes-state/src/{state,crud}.rs` (`SessionDB`) |
+| Provider | `crates/hermes-providers/src/contract.rs` |
+| Prompt | `crates/hermes-agent/src/prompt.rs` |
+| Tool | `crates/hermes-tools/src/tool.rs`, `registry.rs` |
+| Approval | `crates/hermes-agent/src/approval.rs` |
+| Events | `crates/hermes-agent/src/event.rs` |
 
-| Contract | Present? | What exists instead |
-|---|---|---|
-| Config/profile | No | No `HermesHome`, `Profile`, or `Config`; there is no `hermes-config` crate |
-| Session | No | No `SessionStore` or session trait |
-| Provider | No | `ProviderProfile` and registry helpers only; no `Provider`, `ChatRequest`, `ChatEvent`, or provider `ProviderError` |
-| Prompt | No | No `PromptInput` or `build_system_prompt` |
-| Tool | Partial | `ToolHandler`, `ToolResult`, `CheckFn`, `ToolEntry`, `ToolRegistry`; no `Tool`, `ToolCall`, or `ToolError` |
-| Approval | No | `ApprovalRequest` exists only in `hermes-gateway` QQ bot keyboards and is unrelated |
-| Events | No | No `AgentEvent`; monitoring event structs are not the loop contract |
+## Contract deviations (2026-12-06)
 
-The existing provider and tool types can be pinned only after their owners
-confirm they are the contract, not a base-era parallel type. The freeze above
-is documentation plus review, not a substitute for the compile tests.
+1. **No `SessionStore` trait.** The loop and CLI use the `SessionDB` methods in
+   `hermes-state`; the frozen name is absent. Follow-up: B1-12 either pins
+   `SessionDB` as the seam or introduces the trait with a real caller.
+2. **Two `ToolResult` types.** `hermes-tools/src/tool.rs` defines a struct and
+   `registry.rs` defines an enum with the same name. Follow-up: OpenCode-2
+   collapses callers onto the single contract type; no alias-only fix.
+
+Neither deviation is a pass. They are recorded so the drift tests cannot
+silently pin two shapes.

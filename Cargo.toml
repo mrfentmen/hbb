@@ -21,6 +21,7 @@ members = [
     "crates/hermes-cron",
     "crates/xtask",
 ]
+exclude = [".upstream-pin"]
 
 [workspace.package]
 version = "0.1.0"

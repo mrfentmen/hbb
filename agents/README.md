@@ -4,7 +4,7 @@ Six active lanes build `hbb`. Read [`RULES.md`](../RULES.md), then
 [`ASSIGNMENTS.md`](ASSIGNMENTS.md), then [`TASK-INDEX.md`](TASK-INDEX.md).
 
 Every lane carries a fixed work order: Buffy 2000, OpenCode-1 2500,
-OpenCode-2 2500, Hermes 2500, Vibe-1 2500, Vibe-2 2500 (shared loop ledger).
+OpenCode-2 2500, Hermes 2500, Vibe-1 2500, Vibe-2 2500 (merge desk; shared loop ledger adopted out).
 Lanes are independent: their tasks use contracts already on `main` and never
 wait on another lane's unmerged branch.
 

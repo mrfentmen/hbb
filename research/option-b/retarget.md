@@ -1,6 +1,7 @@
 # Retarget — upstream 5d59366 → a6d60ed
 
-Date: 2026-12-05. Base: `09c3003`. Oracle: Hermes Agent v0.23.6
+Date: 2026-12-05. Refreshed 2026-12-06 against `main` `383ed62` + this
+branch. Base: `09c3003`. Oracle: Hermes Agent v0.23.6
 (`a6d60eda2aa6d0bf59189a79647ca8e35600a141`).
 
 ## Method
@@ -11,7 +12,7 @@ dirty working tree, so gitignored virtualenv files are absent:
 ```bash
 git -C ~/.hermes/hermes-agent archive a6d60eda2aa6d0bf59189a79647ca8e35600a141 \
   | tar -x -C .upstream-pin/a6d60ed
-cargo run -q -p xtask -- inventory .upstream-pin/a6d60ed --out tools/inventory.new.json
+cargo run -q -p xtask -- inventory .upstream-pin/a6d60ed --out tools/inventory.json
 cargo run -q -p xtask -- ledger
 ```
 
@@ -187,3 +188,21 @@ The failure is
 a routed profile's `.env` opt-out did not stop a raw credential reaching its
 `agent.log`. `hermes_logging` is therefore `partial`, not `done`. The remaining
 kept-done rows in this sample passed; this is not a full oracle sweep of all 66.
+
+## Cadence
+
+One fixed pin per milestone. Do not track HEAD or retarget mid-wave. A pin bump
+needs an explicit milestone decision, a fresh inventory, a ledger diff, and a
+recorded demotion list. The M1 pin stays `a6d60ed` until that decision.
+
+## Next pin (post-M1)
+
+1. Choose the release commit and record version, commit date, and MIT license.
+2. Export it to `.upstream-pin/<short>`; never vendor it into `crates/`.
+3. Update `upstream/PINNED` and `upstream/PROVENANCE.md`.
+4. Run `inventory` to `tools/inventory.json`, then `ledger`; record every
+   demoted row and its reason.
+5. Re-run the oracle sample and update the failure list; no live claim without
+   a real run.
+6. Open one Buffy PR with pin, inventory, ledger, provenance, and CI run; merge
+   only with the three checks green.

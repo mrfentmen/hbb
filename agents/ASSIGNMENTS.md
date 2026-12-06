@@ -2,16 +2,18 @@
 
 Status: authoritative for path ownership. Granular work orders live in
 [`TASK-INDEX.md`](TASK-INDEX.md): 14500 active tasks — Buffy 2000, and 2500 each
-for Hermes, Vibe-2 (shared loop ledger), OpenCode-1, OpenCode-2, and Vibe-1.
+for Hermes, Vibe-2 (merge desk; loop ledger adopted out), OpenCode-1,
+OpenCode-2, and Vibe-1.
 The expanded lanes are independent: no task waits on another active lane's
 unmerged branch. Buffy absorbed the former Lyra, Rowan, and Lapis work as B41
 (371–490); those three files are deleted. Codex's 300 seed boxes are superseded
 by the W ledger in `vibe-2.md` and are not counted a second time.
 
 **Execution disabled:** read/edit files and use git only on your own branch.
-Do not run `cargo`, tests, scripts, binaries, package managers, or project
-code (RULES §0.1). CI or Buffy runs verification. Read `RULES.md` in full at
-the start of every task.
+Do not run `cargo`, tests, scripts, binaries, package managers, or projectcode (RULES §0.1). CI or Buffy runs verification. Read `RULES.md` in full at the
+start of every task.
+
+Refreshed 2026-12-06 against `main` `383ed62` + this branch.
 
 Read [`RULES.md`](../RULES.md), [`SPEC.md`](../SPEC.md),
 [`TASK-INDEX.md`](TASK-INDEX.md), and
@@ -96,13 +98,22 @@ Those three task files are deleted. Their paths are Buffy-owned:
 `hermes-state`, `hermes-config`, `hermes-providers`, `hermes-agent/src/prompt*`,
 `context*`, `compression*`, `hermes-cli`, `hermes-tui`.
 
+No B41 path is frozen: all 120 boxes (371–490) are active and Buffy-owned.
+Lapis #74 stays frozen at PR level, not path level; the maintainer closes it
+or hands it back, and no lane rebases it.
+
 ### Codex — superseded (not a lane)
 
 Former branch prefix: `agent/codex/`. Its 300 seed boxes were re-cut as the W
-ledger (`vibe-2.md` 1–2500) and are counted once there: W0–W29 OpenCode-1,
-W30–W165 OpenCode-2, W166–W249 Vibe-1. `codex.md` is history only; adopting it
+ledger (`vibe-2.md` 1–2500) and are counted once there: W0–W82 OpenCode-1,
+W83–W165 OpenCode-2, W166–W249 Vibe-1. `codex.md` is history only; adopting it
 would duplicate 300 loop boxes. Open Codex PRs (#69, #71, #73, #75, #102, #103)
 stay open for the maintainer to close or hand to Vibe-2 for re-cut.
+
+**Close rule:** only the maintainer closes a Codex or Lapis PR. Close #69/#71/
+#73/#75/#102/#103 after a green re-cut (#136/#137) merges, or when the
+maintainer rejects the re-cut. Buffy and Vibe-2 never close another lane's PR.
+Lapis #74 follows the same rule after its frozen-path decision.
 
 ### Vibe-2 — merge desk (loop ledger adopted out)
 
@@ -176,7 +187,7 @@ Acceptance: no work merged without a real caller and test.
 
 Current lowest open box (2026-12-06, `main` `383ed62` + this branch):
 Buffy 12 (B1-12, PR #108 open), OpenCode-1 1, OpenCode-2 1, Hermes 31
-(H3 blocked; 38–40 done), Vibe-1 1, Vibe-2 1. B10–B19 (61–160) are
+(H3 blocked; 38–40 done), Vibe-1 1, Vibe-2 1. B10–B29 (61–260) are
 checked. Supersede state: Codex #69/#71/#73/#75 → #137, #102/#103 →
 #136; both re-cuts stay open and unmerged.
 

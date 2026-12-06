@@ -461,6 +461,17 @@ Cross-checked every claim in this file against
    Blocked from deciding here (needs task 80's real-client evidence to know
    which clients depend on which fields).
 
+## Follow-ups recorded 2026-12-06 (task 248)
+
+| Finding | Follow-up | State |
+|---|---|---|
+| Replay ring 1024 vs contract 512 + byte caps | Gateway lane reconciles constant or contract; #186 open | OPEN |
+| `latest_seq` means next-to-assign, not highest emitted | Pin exact semantics in the gateway contract | OPEN |
+| Fixture ids `sess_fixtureNNNN` vs `sess_%08d` | Note only; adapters must not match fixture ids | CLOSED, no action |
+| ACP known-id `session/load` returns `NewSessionResponse` | Widen contract line or emit distinct load payload after task 80 live client | OPEN, blocked on gap 2 |
+
+These are recorded findings, not passes. No contract text was changed here.
+
 ## 317 — no-mock audit (notes tooling)
 
 Real gate output, recorded 2026-12-05 in worktree

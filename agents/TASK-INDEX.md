@@ -43,7 +43,7 @@ conflict, not a dependency.
 
 ## Next open ranges — 2026-12-06
 
-Lowest open box per lane (B10–B19 are checked; B1-12 remains blocked):
+Lowest open box per lane (B10–B29 are checked; B1-12 remains blocked):
 
 | Lane | Next open | Block/state |
 |---|---:|---|
@@ -56,7 +56,8 @@ Lowest open box per lane (B10–B19 are checked; B1-12 remains blocked):
 
 Supersede state: Codex #69/#71/#73/#75 are superseded by Vibe-2 #137;
 #102/#103 by #136. Both re-cuts remain open and UNSTABLE, so the Codex
-PRs stay open until a green re-cut lands.
+PRs stay open until a green re-cut lands. Only the maintainer closes a Codex
+or Lapis PR; lanes never close another lane's PR.
 
 ## Dependency order
 

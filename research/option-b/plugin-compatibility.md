@@ -1,6 +1,7 @@
 # Python plugin compatibility — decision
 
-Date: 2026-12-05. Owner: Buffy. Status: accepted (closes TODO 80).
+Date: 2026-12-05. Refreshed 2026-12-06 against `main` `383ed62` + this
+branch. Owner: Buffy. Status: accepted (closes TODO 80).
 
 ## Decision
 
@@ -80,3 +81,9 @@ vertical slice. Conditions for the sidecar path:
    `verification/`; no live plugin claim without a real run.
 
 Until then, plugin parity stays **not started**, not partial.
+
+## Pointer
+
+This is the decision of record for gap 26 in
+[`../harness-gap-analysis.md`](../harness-gap-analysis.md): gap through M4,
+opt-in sidecar at M5. No code or scaffold exists under this decision.

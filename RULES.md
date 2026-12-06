@@ -180,6 +180,9 @@ cargo test
   ```
 
   If free space is under 10 GB, stop and run `cargo clean` before building.
+- Check available memory before a build or test session with `vm_stat` on
+  macOS or `free -h` on Linux. If less than 2 GB is available, stop other
+  builds/tests and clean before starting.
 - **Delete disposable caches at the end of every session.** Leave no
   `target/` behind unless the user explicitly asks to keep it. Run
   `cargo clean` in the active tree, then remove `target/` from every stale or
@@ -256,12 +259,12 @@ cargo test
 **Every agent works on its own branch. Never commit to `main`.**
 
 - Start from an up-to-date `main` and create a branch named
-  `agent/<agent>/<slug>`:
+  `agent/<agent>/<package-id>-<slug>`:
 
   ```bash
   git switch main
   git pull --ff-only
-  git switch -c agent/<agent>/<slug>
+  git switch -c agent/<agent>/<package-id>-<slug>
   ```
 
   Example: `agent/codex/c1-loop`. One branch per agent per task.
@@ -274,12 +277,13 @@ cargo test
   separate worktree instead:
 
   ```bash
-  git worktree add ../hbb-<agent> -b agent/<agent>/<slug> origin/main
+  git worktree add ../hbb-<agent> -b agent/<agent>/<package-id>-<slug> origin/main
   ```
 - Keep the branch small and focused. Rebase on `main` before opening the pull
   request (`git rebase main`) only when the branch is yours alone.
 - Push your branch with `git push -u origin <branch>`, then open a pull request
-  into `main`. Do not merge your own pull request unless the user asks.
+  into `main`. Never merge your own pull request, even when a task or prompt
+  asks; the maintainer merges it.
 - A package is done only when its branch is pushed to `origin` and a pull
   request is open. Unpushed commits are not done.
 - Commit small, coherent changes with a descriptive message.
@@ -290,6 +294,24 @@ cargo test
   An agent never blocks a push waiting for a local test run it is forbidden to
   execute.
 - Keep `Cargo.lock` committed for the binary.
+- Path ownership is authoritative in [`agents/ASSIGNMENTS.md`](agents/ASSIGNMENTS.md).
+  This file does not keep a second ownership table.
+
+### Merge queue and auto-merge
+
+Only Buffy acts as integrator. The full rule set is
+[`verification/auto-merge-policy.md`](verification/auto-merge-policy.md). These
+points are non-negotiable:
+
+- Auto-merge only when all three required checks are green, the PR is `CLEAN`
+  against current `main`, the changed paths are owned by the PR's lane, and no
+  blocklist entry applies.
+- Never merge a PR authored by the integrator. Flag it for the maintainer.
+- A cut/frozen lane PR, an `UNSTABLE`/`CONFLICTING` branch, or fixture-only
+  evidence where runtime proof is required never enters the queue.
+- Merge one PR at a time; wait for `main` CI before the next.
+- Record the merge in `verification/merge-log.md` before starting the next.
+- The manual `no-automerge` label or “halt auto-merge” stops the queue.
 
 ### Sub-agents
 
@@ -315,3 +337,11 @@ Vibe lanes. No sub-agents outside those lanes.
 - State parity percentage from the ledger, with the exact pin and date.
 - Document known gaps. Never call a release “1:1” if the ledger has missing or
   partial production modules.
+
+## Amendments
+
+- 2026-12-06 — B27 upkeep (`agent/buffy/b25-b29-upkeep`): branch names now
+  include the package id; path ownership points at `ASSIGNMENTS.md`; own-PR
+  merges are prohibited; auto-merge eligibility references the policy file;
+  a local-run RAM guardrail was added. Reason: RULES lagged the audited branch
+  names and the existing auto-merge policy. PR: Buffy B25–B29 (open).

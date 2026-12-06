@@ -360,76 +360,76 @@ Branch: `agent/buffy/b24-todo`
 
 Branch: `agent/buffy/b25-assignments`
 
-- [ ] 211. Verify ASSIGNMENTS ownership map matches TASK-INDEX rows.
-- [ ] 212. Verify B41 blocks 371–490 are owned by Buffy and no path is frozen.
-- [ ] 213. Verify Vibe-2 owns loop/turn/event/approval/dispatch paths.
-- [ ] 214. Record the maintainer-close rule for Codex/Lapis PRs.
-- [ ] 215. Refresh next-open-ranges after every merge wave.
-- [ ] 216. Verify branch-format docs match the audited convention.
-- [ ] 217. Verify no active task maps to two owners.
-- [ ] 218. Verify new Buffy blocks list only Buffy-owned paths.
-- [ ] 219. Date-stamp the ASSIGNMENTS refresh with the main commit.
-- [ ] 220. Add a static review matrix for tasks 211–220.
+- [x] 211. Verify ASSIGNMENTS ownership map matches TASK-INDEX rows.
+- [x] 212. Verify B41 blocks 371–490 are owned by Buffy and no path is frozen.
+- [x] 213. Verify Vibe-2 owns no production path; loop/turn/event/approval/dispatch are adopted out.
+- [x] 214. Record the maintainer-close rule for Codex/Lapis PRs.
+- [x] 215. Refresh next-open-ranges after every merge wave.
+- [x] 216. Verify branch-format docs match the audited convention.
+- [x] 217. Verify no active task maps to two owners.
+- [x] 218. Verify new Buffy blocks list only Buffy-owned paths.
+- [x] 219. Date-stamp the ASSIGNMENTS refresh with the main commit.
+- [x] 220. Add a static review matrix for tasks 211–220.
 
 ## B26 — Start-prompt upkeep (221–230)
 
 Branch: `agent/buffy/b26-prompts`
 
-- [ ] 221. Verify every start prompt requires `ponytail` + `caveman` + gateway MCP.
-- [ ] 222. Verify every start prompt carries the no-execution rule.
-- [ ] 223. Add the Vibe-2 start prompt if a second Vibe lane stands up.
-- [ ] 224. Point the Codex prompt at the W ledger; mark `codex.md` superseded.
-- [ ] 225. Verify prompt branch prefixes match `agent/<lane>/...`.
-- [ ] 226. Verify prompts forbid pushing `main`.
-- [ ] 227. Sync prompt task-file pointers with renamed lane files.
-- [ ] 228. Verify Hermes prompt keeps the verification-only constraint.
-- [ ] 229. Verify Vibe prompt keeps the no-invented-work constraint.
-- [ ] 230. Add a static review matrix for tasks 221–230.
+- [x] 221. Verify every start prompt requires `ponytail` + `caveman` + gateway MCP.
+- [x] 222. Verify every start prompt carries the no-execution rule.
+- [x] 223. Add the Vibe-2 start prompt if a second Vibe lane stands up.
+- [x] 224. Point the Codex prompt at the W ledger; mark `codex.md` superseded.
+- [x] 225. Verify prompt branch prefixes match `agent/<lane>/...`.
+- [x] 226. Verify prompts forbid pushing `main`.
+- [x] 227. Sync prompt task-file pointers with renamed lane files.
+- [x] 228. Verify Hermes prompt keeps the verification-only constraint.
+- [x] 229. Verify Vibe prompt keeps the no-invented-work constraint.
+- [x] 230. Add a static review matrix for tasks 221–230.
 
 ## B27 — Rules upkeep (231–240)
 
 Branch: `agent/buffy/b27-rules`
 
-- [ ] 231. Verify RULES §0.1 no-execution text is unambiguous.
-- [ ] 232. Verify the lane-path ownership table matches ASSIGNMENTS.
-- [ ] 233. Verify the branch-naming rule matches audited practice.
-- [ ] 234. Verify the merge-queue policy reflects auto-merge reality.
-- [ ] 235. Add the auto-merge eligibility rule to RULES.
-- [ ] 236. Add the own-PR-merge prohibition to RULES.
-- [ ] 237. Verify RULES cache-cleanup rule (no target/, no caches in repo).
-- [ ] 238. Verify RULES RAM/disk guardrails for local runs.
-- [ ] 239. Date-stamp each RULES change with reason and PR.
-- [ ] 240. Add a static review matrix for tasks 231–240.
+- [x] 231. Verify RULES §0.1 no-execution text is unambiguous.
+- [x] 232. Verify the lane-path ownership table matches ASSIGNMENTS.
+- [x] 233. Verify the branch-naming rule matches audited practice.
+- [x] 234. Verify the merge-queue policy reflects auto-merge reality.
+- [x] 235. Add the auto-merge eligibility rule to RULES.
+- [x] 236. Add the own-PR-merge prohibition to RULES.
+- [x] 237. Verify RULES cache-cleanup rule (no target/, no caches in repo).
+- [x] 238. Verify RULES RAM/disk guardrails for local runs.
+- [x] 239. Date-stamp each RULES change with reason and PR.
+- [x] 240. Add a static review matrix for tasks 231–240.
 
 ## B28 — Research upkeep (241–250)
 
 Branch: `agent/buffy/b28-research`
 
-- [ ] 241. Verify `research/option-b/week-one.md` interfaces match frozen contracts.
-- [ ] 242. File new lanes' questions as research notes, not code.
-- [ ] 243. Update the harness gap-analysis survey with Hermes deltas.
-- [ ] 244. Record the plugin-compatibility decision pointer (gap thru M4).
-- [ ] 245. Verify research docs link to evidence, not to unmerged branches.
-- [ ] 246. Archive superseded research with pointer to replacement.
-- [ ] 247. Verify retarget notes cite pin `a6d60ed` consistently.
-- [ ] 248. Record contract-deviation follow-ups from compat notes wave two.
-- [ ] 249. Date-stamp research refreshes with the main commit.
-- [ ] 250. Add a static review matrix for tasks 241–250.
+- [x] 241. Verify `research/option-b/week-one.md` interfaces match frozen contracts.
+- [x] 242. File new lanes' questions as research notes, not code.
+- [x] 243. Update the harness gap-analysis survey with Hermes deltas.
+- [x] 244. Record the plugin-compatibility decision pointer (gap thru M4).
+- [x] 245. Verify research docs link to evidence, not to unmerged branches.
+- [x] 246. Archive superseded research with pointer to replacement.
+- [x] 247. Verify retarget notes cite pin `a6d60ed` consistently.
+- [x] 248. Record contract-deviation follow-ups from compat notes wave two.
+- [x] 249. Date-stamp research refreshes with the main commit.
+- [x] 250. Add a static review matrix for tasks 241–250.
 
 ## B29 — Upstream-pin upkeep (251–260)
 
 Branch: `agent/buffy/b29-pin`
 
-- [ ] 251. Verify `upstream/PINNED` matches the M1 pin `a6d60ed`.
-- [ ] 252. Verify MIT/NOTICE provenance for the pinned tree.
-- [ ] 253. Record the retarget-cadence decision (fixed pin per milestone).
-- [ ] 254. Verify the ledger regeneration steps still match `tools/` scripts.
-- [ ] 255. Verify inventory counts against the pinned tree (report only).
-- [ ] 256. Document the next-pin procedure for post-M1.
-- [ ] 257. Verify no lane imports from outside the pinned tree.
-- [ ] 258. Verify `.upstream-pin` stays out of the built workspace.
-- [ ] 259. Date-stamp pin refreshes with commit and CI run.
-- [ ] 260. Add a static review matrix for tasks 251–260.
+- [x] 251. Verify `upstream/PINNED` matches the M1 pin `a6d60ed`.
+- [x] 252. Verify MIT/NOTICE provenance for the pinned tree.
+- [x] 253. Record the retarget-cadence decision (fixed pin per milestone).
+- [x] 254. Verify the ledger regeneration steps still match `tools/` scripts.
+- [x] 255. Verify inventory counts against the pinned tree (report only).
+- [x] 256. Document the next-pin procedure for post-M1.
+- [x] 257. Verify no lane imports from outside the pinned tree.
+- [x] 258. Verify `.upstream-pin` stays out of the built workspace.
+- [x] 259. Date-stamp pin refreshes with commit and CI run.
+- [x] 260. Add a static review matrix for tasks 251–260.
 
 ## B30 — Tools upkeep (261–270)
 

@@ -5,8 +5,8 @@ as the W0–W249 ledger in [`vibe-2.md`](vibe-2.md) (2500 boxes). They are alrea
 counted once, in the W ledger. Adopting them here again would double-count 300
 loop tasks and give two owners the same `loop*`/`turn*`/`event*`/`approval*`
 paths, which is exactly the cross-lane blocker this roster avoids. Boxes here
-stay unticked for history; the work continues in `vibe-2.md` (W0–W29 =
-OpenCode-1, W30–W165 = OpenCode-2, W166–W249 = Vibe-1). Codex's six conflicted
+stay unticked for history; the work continues in `vibe-2.md` (W0–W82 =
+OpenCode-1, W83–W165 = OpenCode-2, W166–W249 = Vibe-1). Codex's six conflicted
 PRs (#69, #71, #73, #75, #102, #103) stay open for the maintainer to close or
 for Vibe-2 to re-cut.
 

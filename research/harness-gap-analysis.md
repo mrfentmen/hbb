@@ -1,6 +1,7 @@
 # Harness gap analysis — survey only, implementation deferred
 
-Date: 2026-12-05. Owner: Buffy (survey only).
+Date: 2026-12-05. Refreshed 2026-12-06 against `main` `383ed62` + this
+branch. Owner: Buffy (survey only).
 Status: **research document, not a work order.** Nothing in this file authorizes
 implementation. Candidate follow-ups belong at the end of the backlog (post-M5
 or a later milestone), one per lane, after the active 1150-task roster clears.
@@ -48,13 +49,13 @@ work order is written.
 | 11 | Git integration (auto-commit, `/diff`, branch Ops) | Aider | **Gap** | Hermes tools have no git operations at all. |
 | 12 | Lint/test loop after every edit | Aider | **Gap** | No post-edit verification hook; CI is the only gate. |
 | 13 | Background tasks | OpenCode, Claude | **Gap** | Terminal tool has timeouts; no detached background runs. |
-| 14 | Compaction / context summarization | Claude, OpenCode | **Partial** | `context*`/`compression*` owned by cut Lapis lane; frozen. |
+| 14 | Compaction / context summarization | Claude, OpenCode | **Partial** | `context*`/`compression*` are Buffy B41 paths; truncation exists, summary runtime does not. |
 | 15 | Cost and token tracking per session | Claude, OpenCode | **Partial** | Usage events exist; no cost rollup or budget UI. |
 | 16 | Cloud-hosted sessions | Claude, Codex, Cursor, Copilot | **Gap** | Local-only by design; needs auth, infra, and a funding decision first. |
 | 17 | IDE extensions | Claude, Cursor, Copilot, Cline | **Gap** | `hermes-desktop` exists; no editor extension. |
-| 18 | Mobile / web client | Claude, Codex, Cursor | **Gap** | Gateway + ACP are the prerequisites; both incomplete. |
+| 18 | Mobile / web client | Claude, Codex, Cursor | **Gap** | Gateway and ACP crates exist; live client/protocol evidence is incomplete (#186–#187 open). |
 | 19 | Multi-session / cross-session messaging | Claude | **Gap** | Sessions are isolated; no message passing. |
-| 20 | Scheduled tasks / routines | Claude (`/schedule`), Hermes-cron (planned) | **Planned** | No cron crate yet; H-cron tasks are contract-first. |
+| 20 | Scheduled tasks / routines | Claude (`/schedule`), Hermes-cron | **Partial** | `hermes-cron` core exists (#138/#152); no enabled live firing, evidence #188 open. |
 | 21 | Messaging platform adapters | Cursor (Slack), Hermes-platforms (planned) | **Planned** | Blocked until the gateway contract freezes; untested adapters stay blocked. |
 | 22 | Browser tool | OpenCode-2 later-tools (planned) | **Planned** | Schema-only until a backend exists. |
 | 23 | Web search / fetch tools | OpenCode-2 later-tools (planned) | **Planned** | Same gating as browser. |
@@ -63,6 +64,17 @@ work order is written.
 | 26 | Plugin marketplace / distribution | Claude | **Planned** | Parity decision: gap through M4, opt-in sidecar at M5. |
 | 27 | 75+ provider catalog via Models.dev | OpenCode | **Partial** | Registry is multi-provider; catalog depth is smaller and static. |
 | 28 | Local-model first-class support | OpenCode, Codex (`--oss`) | **Partial** | Base URL + key are configurable; no local-model presets or docs. |
+
+## Hermes deltas (2026-12-06)
+
+- `hermes-cron` and `hermes-acp` are real crates, not planned placeholders;
+  the remaining gate is a live run, not a missing module.
+- Gateway replay is bounded at 1024 frames against the contract's 512 plus
+  byte caps; #186 is open and no adapter may assume the upstream watermark.
+- H17 ACP (#187) and H16 cron (#188) carry fixture/probe evidence only. Live
+  claims stay blocked under RULES §0.1.
+- `context*`/`compression*` moved from the cut Lapis lane to Buffy B41; they
+  are not frozen.
 
 ## Suggested end-of-backlog order (not work orders)
 

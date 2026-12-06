@@ -1,6 +1,7 @@
 # Option B — week one
 
-Date: 2026-12-05.
+Date: 2026-12-05. Refreshed 2026-12-06 against `main` `383ed62` + this
+branch.
 Goal: **one real Rust agent turn with no Python process**, not 1:1 parity.
 
 ## What “done” means after seven days
@@ -93,19 +94,21 @@ Use `agents/ASSIGNMENTS.md` for ownership. This is the week-one cut.
 | Lane | Owner | Week-one package | Branch |
 |---|---|---|---|
 | Base and parity | Buffy | Import base, retarget to `a6d60ed`, regenerate ledger, CI, interface freeze | `agent/buffy/b0-base-retarget` |
-| Foundation, config, state | Lyra | `hermes-constants`, `hermes-time`, `hermes-utils`, `hermes-logging`, `hermes-state`, `hermes-config` | `agent/lyra/l1-config-state` |
-| CLI | Rowan | `hbb` binary, command tree, output, `-z`, chat loop, PTY tests | `agent/rowan/r1-cli-slice` |
-| Providers | Lapis | Provider registry, transport, model catalog, streaming, credential resolution | `agent/lapis/la0-provider-contract` |
-| Prompt and context | Lapis | Prompt slots, `SOUL.md`/`MEMORY.md`/`USER.md`/`AGENTS.md`, context assembly, safe truncation | `agent/lapis/la5-prompt-slots` |
-| Agent loop | Codex | Turn lifecycle, tool dispatch, events, interrupt, approval handoff | `agent/codex/c1-loop` |
+| Foundation, config, state | Buffy | `hermes-constants`, `hermes-time`, `hermes-utils`, `hermes-logging`, `hermes-state`, `hermes-config` | `agent/buffy/b41-foundation` |
+| CLI | Buffy | `hbb` binary, command tree, output, `-z`, chat loop, PTY tests | `agent/buffy/b41-cli` |
+| Providers | Buffy | Provider registry, transport, model catalog, streaming, credential resolution | `agent/buffy/b41-providers` |
+| Prompt and context | Buffy | Prompt slots, `SOUL.md`/`MEMORY.md`/`USER.md`/`AGENTS.md`, context assembly, safe truncation | `agent/buffy/b41-prompt` |
+| Agent loop | OpenCode-1 / OpenCode-2 / Vibe-1 | W0–W82 events/turn, W83–W165 approval/dispatch, W166–W249 loop | W ledger in `vibe-2.md` |
 | Local tools | OpenCode-1 | Terminal, read, write, edit, search, todo, sandbox guards | `agent/opencode-1/o10-terminal` |
 | Registry and toolsets | OpenCode-2 | Tool trait, schemas, toolsets, MCP, later tools | `agent/opencode-2/o20-registry` |
 | Oracle and verification | Hermes | Upstream test extraction, redacted fixtures, live-vs-Rust comparison, no production code | `agent/hermes/h1-oracle` |
-| Batch and platforms | Vibe | Idle for week one unless batch helpers are needed; starts at M2 with messaging | `agent/vibe/v1-batch` |
+| Batch and platforms | Vibe-1 | Idle for week one unless batch helpers are needed; starts at M2 with messaging | `agent/vibe/v1-batch` |
 
-Providers and prompt/context are Lapis. Lyra keeps foundation/config/state;
-Rowan keeps the CLI. Two OpenCode agents split local tools from
-registry/toolsets/MCP.
+Providers and prompt/context, foundation/config/state, and the CLI are Buffy's
+adopted B41 paths. The loop ledger is worked in place by OpenCode-1 (W0–W82
+events/turn), OpenCode-2 (W83–W165 approval/dispatch), and Vibe-1 (W166–W249
+loop); Vibe-2 ticks adopted boxes on merge. Local tools stay with OpenCode-1;
+registry/toolsets/MCP with OpenCode-2.
 
 ## Day plan
 
