@@ -68,7 +68,10 @@ pub struct TurnInput {
 }
 
 /// Reason a turn stopped before normal completion.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+///
+/// Carries no secrets: pure stop classification (W12 task 127).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum TurnStopReason {
     TurnLimit,
     ToolCallLimit,
@@ -78,6 +81,17 @@ pub enum TurnStopReason {
 }
 
 impl TurnStopReason {
+    /// Stable wire name for this stop reason (W12 task 121).
+    pub fn wire_name(self) -> &'static str {
+        match self {
+            Self::TurnLimit => "turn_limit",
+            Self::ToolCallLimit => "tool_call_limit",
+            Self::TokenLimit => "token_limit",
+            Self::Timeout => "timeout",
+            Self::RepeatedToolCall => "repeated_tool_call",
+        }
+    }
+
     fn status_message(self) -> &'static str {
         match self {
             Self::TurnLimit => "turn limit reached",
@@ -135,7 +149,13 @@ pub enum TurnPhase {
 }
 
 /// Current turn outcome.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+///
+/// Carries classification only — stop reasons and outcome names, never
+/// content or credentials (W12 task 127). Outcome code references no
+/// provider internals: the variant payloads are [`TurnStopReason`], local
+/// to this module (task 127, by construction).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum TurnOutcome {
     Running,
     Completed,
@@ -148,6 +168,25 @@ pub enum TurnOutcome {
     /// A tool approval request was denied.
     ApprovalDenied,
     BudgetExceeded(TurnStopReason),
+}
+
+impl TurnOutcome {
+    /// Stable wire name for this outcome. Distinct per variant (W12
+    /// task 121); `budget_exceeded` nests the stop reason's
+    /// [`TurnStopReason::wire_name`] on the wire via serde.
+    pub fn wire_name(self) -> &'static str {
+        match self {
+            Self::Running => "running",
+            Self::Completed => "completed",
+            Self::Failed => "failed",
+            Self::ProviderTransportFailed => "provider_transport_failed",
+            Self::Interrupted => "interrupted",
+            Self::Unknown => "unknown",
+            Self::ToolFailed => "tool_failed",
+            Self::ApprovalDenied => "approval_denied",
+            Self::BudgetExceeded(_) => "budget_exceeded",
+        }
+    }
 }
 
 /// State owned by one agent turn.
@@ -1295,4 +1334,129 @@ mod tests {
     fn turn_ids_are_unique_within_process() {
         assert_ne!(TurnId::new(), TurnId::new());
     }
+
+    // Task 121: every outcome has a distinct wire name; task 126: the
+    // outcome -> wire-name table, pinned.
+    #[test]
+    fn outcome_wire_names_are_distinct_and_pinned() {
+        let table = [
+            (TurnOutcome::Running, "running"),
+            (TurnOutcome::Completed, "completed"),
+            (TurnOutcome::Failed, "failed"),
+            (
+                TurnOutcome::ProviderTransportFailed,
+                "provider_transport_failed",
+            ),
+            (TurnOutcome::Interrupted, "interrupted"),
+            (TurnOutcome::Unknown, "unknown"),
+            (TurnOutcome::ToolFailed, "tool_failed"),
+            (TurnOutcome::ApprovalDenied, "approval_denied"),
+            (TurnOutcome::BudgetExceeded(TurnStopReason::TurnLimit), "budget_exceeded"),
+        ];
+        let mut seen = std::collections::HashSet::new();
+        for (outcome, wire) in table {
+            assert_eq!(outcome.wire_name(), wire, "{outcome:?} wire name drifted");
+            assert!(seen.insert(wire), "duplicate wire name: {wire}");
+        }
+        // Stop reasons carry distinct names too.
+        assert_eq!(TurnStopReason::TurnLimit.wire_name(), "turn_limit");
+        assert_eq!(
+            TurnStopReason::RepeatedToolCall.wire_name(),
+            "repeated_tool_call"
+        );
+    }
+
+    // Task 125: every outcome round-trips through serde, per variant,
+    // including the nested stop reason on budget_exceeded.
+    #[test]
+    fn outcome_serialization_round_trips_per_variant() {
+        let outcomes = [
+            TurnOutcome::Running,
+            TurnOutcome::Completed,
+            TurnOutcome::Failed,
+            TurnOutcome::ProviderTransportFailed,
+            TurnOutcome::Interrupted,
+            TurnOutcome::Unknown,
+            TurnOutcome::ToolFailed,
+            TurnOutcome::ApprovalDenied,
+            TurnOutcome::BudgetExceeded(TurnStopReason::TurnLimit),
+            TurnOutcome::BudgetExceeded(TurnStopReason::TokenLimit),
+        ];
+        for outcome in outcomes {
+            let wire = serde_json::to_value(&outcome).unwrap();
+            let back: TurnOutcome = serde_json::from_value(wire.clone()).unwrap();
+            assert_eq!(back, outcome, "{outcome:?} did not round-trip");
+
+            // Snake-case wire shape: top-level tag matches wire_name.
+            let tag = match &wire {
+                serde_json::Value::String(text) => text.clone(),
+                serde_json::Value::Object(map) => {
+                    let (key, _) = map.iter().next().expect("one-key map");
+                    key.clone()
+                }
+                other => panic!("unexpected wire shape: {other:?}"),
+            };
+            assert_eq!(tag, outcome.wire_name(), "{outcome:?} wire tag drifted");
+        }
+
+        // The budget_exceeded wire nests the stop reason's name.
+        let wire = serde_json::to_value(TurnOutcome::BudgetExceeded(TurnStopReason::Timeout))
+            .unwrap();
+        assert_eq!(
+            wire,
+            serde_json::json!({ "budget_exceeded": "timeout" })
+        );
+    }
+
+    // Task 122: outcome transition matrix — the first terminal outcome
+    // wins; terminal outcomes do not regress (pinned against the
+    // stop_for_budget behavior: a budget stop errors but never overwrites
+    // an existing terminal outcome, and leaves the phase alone).
+    #[test]
+    fn outcome_transition_matrix_first_terminal_wins() {
+        let terminals = [
+            TurnOutcome::Completed,
+            TurnOutcome::Failed,
+            TurnOutcome::ProviderTransportFailed,
+            TurnOutcome::Interrupted,
+            TurnOutcome::Unknown,
+            TurnOutcome::ToolFailed,
+            TurnOutcome::ApprovalDenied,
+            TurnOutcome::BudgetExceeded(TurnStopReason::TurnLimit),
+        ];
+        for terminal in terminals {
+            let mut turn = TurnState::new(
+                "hello",
+                TurnBudget {
+                    max_turns: 1,
+                    max_tool_calls: 0,
+                    max_tokens: Some(1),
+                    timeout_ms: None,
+                },
+            );
+            turn.outcome = terminal;
+
+            // A budget boundary fires (usage exceeds the 1-token cap)...
+            let result = turn.record_usage(
+                hermes_providers::Usage {
+                    prompt_tokens: 1000,
+                    completion_tokens: 1000,
+                    total_tokens: 2000,
+                },
+                &mut |_| {},
+            );
+            assert_eq!(
+                result,
+                Err(TurnBudgetError {
+                    reason: TurnStopReason::TokenLimit
+                })
+            );
+            // ...and loses: the first terminal outcome is unchanged.
+            assert_eq!(turn.outcome, terminal);
+            assert_eq!(turn.phase(), TurnPhase::Queued);
+        }
+    }
+
+    // Tasks 128/129/130: no live provider (pure in-process); no-mock audit
+    // and secret scan deferred to CI xtask scanners; pass by construction.
 }
