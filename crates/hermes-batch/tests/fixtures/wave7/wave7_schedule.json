@@ -1,0 +1,28 @@
+{
+  "format_version": 1,
+  "corpus": "batch-7",
+  "anchor_date_unix": 1772928000,
+  "jobs": [
+    {
+      "id": "sched-w7-home",
+      "prompt": "Render the batch-7 morning digest",
+      "zone_offset_secs": 7200,
+      "local_wall_secs": 32400,
+      "schedule": { "kind": "interval", "every_minutes": 30 }
+    },
+    {
+      "id": "sched-w7-field",
+      "prompt": "Render the batch-7 field report",
+      "zone_offset_secs": -25200,
+      "local_wall_secs": 32400,
+      "schedule": { "kind": "interval", "every_minutes": 30 }
+    },
+    {
+      "id": "sched-w7-daily",
+      "prompt": "Render the daily rollup draft",
+      "zone_offset_secs": 0,
+      "local_wall_secs": 32400,
+      "schedule": { "kind": "cron", "expr": "0 9 * * *" }
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+{
+  "corpus": "platform-6 recorded wire corpus (vibe.md V61, tasks 611-620)",
+  "replay_steps": [
+    {
+      "step": 1,
+      "platform": "telegram",
+      "kind": "inbound_update",
+      "body": {
+        "update_id": 61100,
+        "message": {
+          "message_id": 6101,
+          "from": { "id": 61, "is_bot": false, "first_name": "Grace" },
+          "chat": { "id": -61300, "type": "supergroup" },
+          "date": 1700061300,
+          "text": "relay: the platform-6 arc is live"
+        }
+      }
+    },
+    {
+      "step": 2,
+      "platform": "slack",
+      "kind": "send_receipt",
+      "body": { "ok": true, "ts": "1700061300.000100", "channel": "C61300" }
+    },
+    {
+      "step": 3,
+      "platform": "matrix",
+      "kind": "send_event",
+      "body": { "event_id": "$ev61303:example.org" }
+    },
+    {
+      "step": 4,
+      "platform": "discord",
+      "kind": "send_receipt",
+      "body": { "id": "61304", "channel_id": "61330", "content": "relay: the platform-6 arc is live" }
+    },
+    {
+      "step": 5,
+      "platform": "telegram",
+      "kind": "edit_receipt",
+      "body": {
+        "ok": true,
+        "result": {
+          "message_id": 6101,
+          "chat": { "id": -61300, "type": "supergroup" },
+          "date": 1700061305,
+          "text": "relay ack: platform-6 replay verified"
+        }
+      }
+    },
+    {
+      "step": 6,
+      "platform": "telegram",
+      "kind": "delete_ack",
+      "body": { "ok": true, "result": true }
+    }
+  ],
+  "error_scripts": [
+    {
+      "platform": "telegram",
+      "kind": "http_401",
+      "status": 401,
+      "headers": {},
+      "body": { "ok": false, "error_code": 401, "description": "Unauthorized" }
+    },
+    {
+      "platform": "telegram",
+      "kind": "http_404",
+      "status": 404,
+      "headers": {},
+      "body": { "ok": false, "error_code": 404, "description": "chat not found" }
+    },
+    {
+      "platform": "telegram",
+      "kind": "http_429_retry_after",
+      "status": 429,
+      "headers": {},
+      "body": {
+        "ok": false,
+        "error_code": 429,
+        "description": "Too Many Requests",
+        "parameters": { "retry_after": 30 }
+      }
+    },
+    {
+      "platform": "telegram",
+      "kind": "http_500",
+      "status": 500,
+      "headers": {},
+      "body": { "ok": false, "error_code": 500, "description": "boom" }
+    },
+    {
+      "platform": "telegram",
+      "kind": "envelope_not_ok",
+      "status": 200,
+      "headers": {},
+      "body": { "ok": false, "error_code": 400, "description": "chat not found" }
+    },
+    {
+      "platform": "slack",
+      "kind": "http_401",
+      "status": 401,
+      "headers": {},
+      "body": { "ok": false, "error": "invalid_auth" }
+    },
+    {
+      "platform": "slack",
+      "kind": "envelope_channel_not_found",
+      "status": 200,
+      "headers": {},
+      "body": { "ok": false, "error": "channel_not_found" }
+    },
+    {
+      "platform": "slack",
+      "kind": "http_404_maps_invalid_input",
+      "status": 404,
+      "headers": {},
+      "body": { "ok": false, "error": "channel_not_found" }
+    },
+    {
+      "platform": "slack",
+      "kind": "http_429_retry_after_header",
+      "status": 429,
+      "headers": { "Retry-After": "17" },
+      "body": {}
+    },
+    {
+      "platform": "slack",
+      "kind": "envelope_ratelimited",
+      "status": 200,
+      "headers": {},
+      "body": { "ok": false, "error": "ratelimited" }
+    },
+    {
+      "platform": "discord",
+      "kind": "http_401",
+      "status": 401,
+      "headers": {},
+      "body": { "message": "Invalid Bot Token" }
+    },
+    {
+      "platform": "discord",
+      "kind": "http_404",
+      "status": 404,
+      "headers": {},
+      "body": { "message": "Unknown Channel" }
+    },
+    {
+      "platform": "discord",
+      "kind": "http_429_body_retry_after",
+      "status": 429,
+      "headers": {},
+      "body": { "message": "You are being rate limited.", "retry_after": 1.5 }
+    },
+    {
+      "platform": "discord",
+      "kind": "http_500",
+      "status": 500,
+      "headers": {},
+      "body": { "message": "boom" }
+    },
+    {
+      "platform": "matrix",
+      "kind": "http_401",
+      "status": 401,
+      "headers": {},
+      "body": { "errcode": "M_UNKNOWN_TOKEN", "error": "Invalid token" }
+    },
+    {
+      "platform": "matrix",
+      "kind": "http_404",
+      "status": 404,
+      "headers": {},
+      "body": { "errcode": "M_NOT_FOUND", "error": "Room not found" }
+    },
+    {
+      "platform": "matrix",
+      "kind": "http_429_retry_after_ms",
+      "status": 429,
+      "headers": {},
+      "body": {
+        "errcode": "M_LIMIT_EXCEEDED",
+        "error": "Too many requests",
+        "retry_after_ms": 2500
+      }
+    },
+    {
+      "platform": "matrix",
+      "kind": "http_500_limit_exceeded_wins",
+      "status": 500,
+      "headers": {},
+      "body": { "errcode": "M_LIMIT_EXCEEDED", "retry_after_ms": 900 }
+    },
+    {
+      "platform": "matrix",
+      "kind": "http_500_unknown",
+      "status": 500,
+      "headers": {},
+      "body": { "errcode": "M_UNKNOWN", "error": "boom" }
+    }
+  ]
+}

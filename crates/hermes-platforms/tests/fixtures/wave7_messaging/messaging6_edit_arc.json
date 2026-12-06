@@ -1,0 +1,54 @@
+{
+  "corpus": "messaging-6 recorded edit arc (vibe.md V62, tasks 621-630)",
+  "wave": "V62",
+  "note": "Recorded wire receipts for the messaging-6 edit arc. Synthetic values only; replayed through the real adapters' edit wire paths against a 127.0.0.1-only scripted listener; no network, no environment reads, no live credentials.",
+  "steps": [
+    {
+      "step": 1,
+      "platform": "telegram",
+      "kind": "inbound_update",
+      "body": {
+        "update_id": 62300,
+        "message": {
+          "message_id": 62100,
+          "from": { "id": 7, "is_bot": false, "first_name": "Ada" },
+          "chat": { "id": -62100, "type": "supergroup" },
+          "date": 1700062100,
+          "text": "edit me across every platform"
+        }
+      }
+    },
+    {
+      "step": 2,
+      "platform": "telegram",
+      "kind": "edit_receipt",
+      "body": {
+        "ok": true,
+        "result": {
+          "message_id": 62101,
+          "chat": { "id": -62100, "type": "supergroup" },
+          "date": 1700062101,
+          "text": "edited: the messaging-6 arc is live"
+        }
+      }
+    },
+    {
+      "step": 3,
+      "platform": "slack",
+      "kind": "edit_receipt",
+      "body": { "ok": true, "ts": "1700062101.000621", "channel": "C62100" }
+    },
+    {
+      "step": 4,
+      "platform": "discord",
+      "kind": "edit_receipt",
+      "body": { "id": "62341", "channel_id": "62130", "content": "edited: the messaging-6 arc is live" }
+    },
+    {
+      "step": 5,
+      "platform": "matrix",
+      "kind": "edit_receipt",
+      "body": { "event_id": "$62951w7m6:example.org" }
+    }
+  ]
+}

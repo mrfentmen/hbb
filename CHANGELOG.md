@@ -7,6 +7,82 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — 2026-12-06 Vibe batch hardening 7 (V60, tasks 601–610)
+
+- Added the batch hardening 7 evidence, test-only, no production Rust:
+  `crates/hermes-batch/tests/wave7_batch.rs` +
+  `crates/hermes-batch/tests/fixtures/wave7/` (recurring schedules versioned
+  as the caller-side schedule ledger — format version 1, unknown and missing
+  versions rejected, the persisted schedule shape in `hermes-cron` pinned
+  through the fs channel with its missing version field owned there;
+  timezone-aware fire times with fixed-offset conversion caller-side and the
+  real zone order, fold probing and cron fire computation fs-pinned to
+  `hermes-cron`; the batch-7 fixture corpus replayed offline through the
+  real loader, runner and atomic checkpoints; the batch-7 decision table
+  published and serde-pinned; the gateway decoupling re-audited both
+  directions; the no-marker audit re-run with the executor census; the
+  secret scan over the batch-7 fixtures; the documented limits and residual
+  risks; schedule edits re-baselining cleanly over the real runner; and the
+  changelog entry pinned in place). All gaps pinned with owners; no network,
+  no environment reads.
+
+### Added — 2026-12-06 Vibe adapter matrix (V63, tasks 631–640)
+
+- Added the adapter capability matrix evidence, test-only, no production
+  Rust: `crates/hermes-platforms/tests/wave7_adapter_matrix.rs` +
+  `crates/hermes-platforms/tests/fixtures/wave7_adapter/` (the adapter-3
+  corpus: 24 recorded wire interactions across the four real adapters plus
+  the commands markdown). The matrix covers all 22 platform entries — four
+  real adapter rows (telegram, discord, matrix, slack) and 18 entry-only
+  rows — across the send, receive, edit, delete, media, webhook-verification
+  and rate-window columns, every cell stateful (wired / offline handle /
+  blocked / absent / entry-only) and evidence-cited, every wired cell driven
+  by a live caller over 127.0.0.1-only scripted listeners. The matrix
+  platform's two documented defects are pinned live (outbound calls carry
+  no Authorization header; the sync/media paths double the r0 prefix).
+  All gaps pinned with owners; no network beyond 127.0.0.1; no environment
+  reads.
+
+### Added — 2026-12-06 Vibe messaging hardening 6 (V62, tasks 621–630)
+
+- Added the messaging-6 hardening evidence, test-only, no production Rust:
+  `crates/hermes-platforms/tests/wave7_messaging.rs` +
+  `crates/hermes-platforms/tests/fixtures/wave7_messaging/` (the recorded
+  edit arc): ephemeral/expiring messages pinned absent with the real
+  time-adjacent surfaces pinned live (the V23 scrub, the RetryPolicy
+  backoff windows, the slack 300 s signature staleness window and the
+  two-sided webhook replay window) and the expiring outbox composed
+  caller-side over the real send path (task 621); pinned messages listed
+  pinned absent with the typed anchor contract, the adapter-registry
+  inventory and the caller-side pin book live (task 622); the messaging-6
+  fixture arc committed and replayed through the real adapters' edit wire
+  paths without network (task 623); the messaging-6 decision table
+  published and pinned (tasks 624, 628); the no-live-network, no-replacement
+  and secret scans over the whole platform tests tree, the messaging
+  sources and the fixtures tree (tasks 625, 626 and 627); edit history
+  preservation pinned absent with edit propagation re-pinned typed per
+  adapter and the matrix m.replace relation pinned as the one
+  server-side history-preserving shape (task 629); this entry added and
+  pinned (task 630). All gaps pinned with owners; no network beyond
+  127.0.0.1.
+
+### Added — 2026-12-06 Vibe platform hardening 6 (V61, tasks 611–620)
+
+- Added the platform-6 hardening evidence, test-only, no production Rust:
+  `crates/hermes-platforms/tests/wave7_platforms.rs` +
+  `crates/hermes-platforms/tests/fixtures/wave7_platforms/` (the recorded
+  platform-6 wire corpus and its command notes): thread-safe client reuse
+  pinned by concurrent send/receive through the shared adapters over
+  loopback; the connection-pool reality pinned live (keep-alive reuse
+  through one pooled connection per adapter client) with the bounding gap
+  owned — no pool bound is configured anywhere in the crate (Buffy, vibe.md task 612);
+  the platform-6 corpus replayed offline through the real wire paths; the
+  platform-6 decision table, the no-claims audit, the no-replacement
+  audit, the fixture secret scan, per-platform typed error mapping over
+  the wire and the unroutable seam, and the limits and residual-risk
+  docs. All gaps pinned with owners; no network beyond 127.0.0.1.
+
+
 ### Added — 2026-12-06 Vibe wave-five-b hardening (V55–V58) and the eighth rollup (591–600)
 
 - Added the wave-six platform hardening evidence, test-only, no production
