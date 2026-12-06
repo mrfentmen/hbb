@@ -339,4 +339,102 @@ mod tests {
         assert!(enabled.register_alias("probe", "other").is_err());
         assert!(enabled.register_alias("p2", "p").is_err());
     }
+
+    // Task 112 (lane policy layer): alias collisions are rejected
+    // deterministically — the first binding wins, a re-aliased key errors
+    // identically on every repeat, and nothing is overwritten. This is the
+    // lane's own rule (module doc); the toolset-alias surface keeps
+    // upstream's WARN + overwrite semantics, pinned by
+    // `toolset_alias_collision_overwrites_deterministically` in
+    // `tests/parity_registry.rs`.
+    #[test]
+    fn alias_collision_is_rejected_deterministically() {
+        let mut s = EnabledSet::new();
+        s.enable("read").unwrap();
+        s.register_alias("p", "read").expect("first binding wins");
+        let err = s
+            .register_alias("p", "write")
+            .expect_err("re-aliasing a bound alias must be rejected");
+        assert!(
+            matches!(err, ToolError::InvalidArgs(ref m) if m.contains("alias already in use")),
+            "typed collision, got: {err:?}"
+        );
+        // Deterministic: identical error on every repeat; the first
+        // binding is never overwritten.
+        assert_eq!(s.register_alias("p", "write"), Err(err));
+        assert_eq!(s.canonical("p"), "read");
+        // A distinct alias may target the same tool; alias-to-alias stays
+        // a chain reject.
+        s.register_alias("q", "read")
+            .expect("distinct alias, same target");
+        assert!(s.register_alias("q", "write").is_err());
+        assert_eq!(s.canonical("q"), "read");
+    }
+
+    // Task 113: the empty and over-limit gates bind at every entry point
+    // of the policy layer — `enable` and `register_alias` validate before
+    // any mutation, and the boundary is the 64-byte provider cap
+    // (`MAX_TOOL_NAME_LEN`; `len()` is bytes, upstream
+    // `tools/mcp/schema.py:171` `_MCP_TOOL_NAME_MAX_LENGTH`). The raw
+    // registry keeps upstream's verbatim-name behavior (pinned by
+    // `registry_stores_names_verbatim_name_gate_is_policy_layer` in
+    // `tests/parity_registry.rs`).
+    #[test]
+    fn enable_and_register_alias_reject_empty_and_over_limit_names() {
+        let mut s = EnabledSet::new();
+        assert!(matches!(
+            s.enable(""),
+            Err(ToolError::InvalidArgs(ref m) if m.contains("empty"))
+        ));
+        assert!(matches!(
+            s.enable(&"x".repeat(MAX_TOOL_NAME_LEN + 1)),
+            Err(ToolError::InvalidArgs(ref m) if m.contains("provider limit"))
+        ));
+        assert!(s.list().is_empty(), "no rejected name is enabled");
+        // Boundary: exactly the cap enables, one byte over does not.
+        let cap = "x".repeat(MAX_TOOL_NAME_LEN);
+        s.enable(&cap).expect("cap-length name enables");
+        assert!(s.is_enabled(&cap));
+        // The alias side validates both sides, same boundary.
+        let mut s2 = EnabledSet::new();
+        s2.enable("read").unwrap();
+        assert!(matches!(
+            s2.register_alias("", "read"),
+            Err(ToolError::InvalidArgs(_))
+        ));
+        assert!(matches!(
+            s2.register_alias("p", ""),
+            Err(ToolError::InvalidArgs(_))
+        ));
+        assert!(matches!(
+            s2.register_alias(&"p".repeat(MAX_TOOL_NAME_LEN + 1), "read"),
+            Err(ToolError::InvalidArgs(_))
+        ));
+        assert!(s2.register_alias(&cap, "read").is_ok());
+        assert!(s2
+            .register_alias(&"x".repeat(MAX_TOOL_NAME_LEN + 1), "read")
+            .is_err());
+    }
+
+    // Task 113 (dispatch entry point): validation precedes resolution — an
+    // over-limit name is a typed InvalidArgs even though it is also
+    // unknown; the handler never runs.
+    #[test]
+    fn dispatch_rejects_over_limit_name_before_lookup() {
+        let registry = ToolRegistry::new();
+        let enabled = EnabledSet::new();
+        let err = dispatch_enabled(
+            &registry,
+            &enabled,
+            &"x".repeat(MAX_TOOL_NAME_LEN + 1),
+            Value::Null,
+            None,
+            None,
+        )
+        .expect_err("over-limit name is rejected before lookup");
+        assert!(
+            matches!(err, ToolError::InvalidArgs(ref m) if m.contains("provider limit")),
+            "typed before resolution, got: {err:?}"
+        );
+    }
 }
