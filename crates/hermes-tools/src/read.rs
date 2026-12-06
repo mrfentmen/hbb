@@ -387,6 +387,28 @@ mod tests {
     }
 
     #[test]
+    #[cfg(target_os = "linux")]
+    fn zero_size_pseudo_file_reads_content() {
+        // Task 462: pseudo-files report size 0 but yield bytes on read.
+        // /proc/version is reached through an extra root (it lives outside
+        // any workspace); Linux-only, since /proc exists only there.
+        let (dir, sb) = sandbox();
+        let sb = sb
+            .with_extra_roots(&[PathBuf::from("/proc")])
+            .expect("extra root");
+        assert_eq!(std::fs::metadata("/proc/version").unwrap().len(), 0);
+        let res = read(&sb, &ReadRequest::whole(PathBuf::from("/proc/version"))).unwrap();
+        assert!(!res.truncated);
+        assert!(res.total_lines >= 1, "version line missing");
+        assert!(
+            res.lines[0].text.contains("Linux"),
+            "unexpected: {}",
+            res.lines[0].text
+        );
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
     fn whole_file_numbered() {
         let (dir, sb) = sandbox();
         write_fixture(&dir, "a.txt", b"one\ntwo\nthree\n");

@@ -347,6 +347,19 @@ mod tests {
     }
 
     #[test]
+    fn empty_content_creates_empty_file() {
+        // Task 472: writing zero bytes creates a zero-byte file, not an
+        // error and not a missing file.
+        let (dir, sb) = sandbox();
+        let rel = PathBuf::from("empty.txt");
+        let stats = write(&sb, &rel, b"").unwrap();
+        assert!(stats.created);
+        assert_eq!(stats.bytes, 0);
+        assert_eq!(fs::read(dir.join("empty.txt")).unwrap(), b"");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
     fn roundtrip_create_and_overwrite() {
         let (dir, sb) = sandbox();
         let rel = PathBuf::from("note.txt");

@@ -237,6 +237,35 @@ mod tests {
     }
 
     #[test]
+    fn whole_file_replace() {
+        // Task 482: old spanning the entire content replaces it all.
+        let (dir, sb) = sandbox();
+        fs::write(dir.join("e.txt"), b"one\ntwo\n").unwrap();
+        let stats = replace(&sb, Path::new("e.txt"), "one\ntwo\n", "solo", None).unwrap();
+        assert_eq!(stats.replacements, 1);
+        assert_eq!(fs::read(dir.join("e.txt")).unwrap(), b"solo");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn regex_special_chars_are_literal() {
+        // Task 483: matching is substring search, never a regex dialect.
+        let (dir, sb) = sandbox();
+        fs::write(dir.join("e.txt"), b"call (a+b).* now").unwrap();
+        // Metacharacters have no special meaning: "(a+b).*" matches only
+        // those exact seven characters, nowhere else.
+        assert!(matches!(
+            replace(&sb, Path::new("e.txt"), "(a+bb).*", "X", None),
+            Err(EditError::Missing)
+        ));
+        // The exact literal text replaces exactly once.
+        let stats = replace(&sb, Path::new("e.txt"), "(a+b).*", "X", None).unwrap();
+        assert_eq!(stats.replacements, 1);
+        assert_eq!(fs::read(dir.join("e.txt")).unwrap(), b"call X now");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
     fn single_replace() {
         let (dir, sb) = sandbox();
         fs::write(dir.join("e.txt"), b"alpha beta gamma").unwrap();
