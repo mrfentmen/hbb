@@ -1093,7 +1093,7 @@ fn task_326_all_credentials_are_synthetic_and_nothing_reads_the_environment() {
     let source = this_source();
     for needle in [
         format!("{}{}", "env::", "var"),
-        format!("{}{}", "env::", "var_os"),
+        format!("{}{}{}", "env::", "var", "_os"),
         format!("{}{}", "std::", "env"),
     ] {
         assert!(
