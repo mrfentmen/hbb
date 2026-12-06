@@ -16,44 +16,44 @@
 //! The snapshot of what wave two pins, and the test that pins it (the
 //! pinning test asserts this table against this file's own source):
 //!
-//! - 351. Retry policy + backoff caps — the runner has no auto-retry: a
+//! Task 351 — Retry policy + backoff caps — the runner has no auto-retry: a
 //!   failed item stays Failed; the RETRY is a caller-side re-run with
 //!   `resume_completed`; any caller-applied backoff is bounded.
 //!   Tests: `task_351_failed_item_stays_failed_without_auto_retry`,
 //!   `task_351_retry_is_a_caller_side_rerun_with_resume_completed`,
 //!   `task_351_caller_backoff_is_bounded`, plus the documented gap
 //!   `task_351_named_gap_shared_typed_retry_policy_with_backoff_caps`.
-//! - 352. Per-item timeout + cancellation semantics — `item_timeout` fires
+//! Task 352 — Per-item timeout + cancellation semantics — `item_timeout` fires
 //!   (item -> Failed, exact reason "timed out", late result discarded) and
 //!   a cancelled in-flight item is Cancelled exactly once.
 //!   Tests: `task_352_item_timeout_marks_failed_timed_out`,
 //!   `task_352_cancellation_marks_inflight_cancelled_exactly_once`.
-//! - 353. Partial failures with typed per-item errors — a mixed run keeps
+//! Task 353 — Partial failures with typed per-item errors — a mixed run keeps
 //!   input order and each Failed item carries its OWN message.
 //!   Test: `task_353_mixed_run_each_failed_item_keeps_its_own_message`.
-//! - 354. Mid-run cancellation with a typed outcome — `cancelled == true`,
+//! Task 354 — Mid-run cancellation with a typed outcome — `cancelled == true`,
 //!   in-flight -> `JobState::Cancelled`, unstarted -> `JobState::Queued`,
 //!   and the executor observed the token flip.
 //!   Test: `task_354_cancel_mid_run_typed_outcome_state_vector`.
-//! - 355. Batch size cap — `MAX_ITEMS + 1` is rejected with the typed
+//! Task 355 — Batch size cap — `MAX_ITEMS + 1` is rejected with the typed
 //!   `BatchError::TooManyItems` at validation, before execution.
 //!   Test: `task_355_batch_cap_rejects_max_items_plus_one_before_execution`.
-//! - 356. Wave-two table snapshot — the table above, pinned by
+//! Task 356 — Wave-two table snapshot — the table above, pinned by
 //!   `task_356_wave_two_table_snapshot_is_pinned`.
-//! - 357. No batch code imports the edge server crate — the crate sources
+//! Task 357 — No batch code imports the edge server crate — the crate sources
 //!   contain no import of (or dependency on) the edge server crate; its
 //!   name is assembled in the scan so this file stays self-avoiding.
 //!   Test: `task_357_no_batch_source_imports_of_the_edge_server_crate`.
-//! - 358. No-stand-in audit of the runner source — comment lines (and
+//! Task 358 — No-stand-in audit of the runner source — comment lines (and
 //!   inline comment tails) are dropped before the scan; the code carries
 //!   no deferred-work or double-path markers, and the one `ItemExecutor`
 //!   impl is gated behind `#[cfg(test)]`.
 //!   Test: `task_358_no_stand_in_audit_of_runner_source`.
-//! - 359. Secret scan for the batch fixtures dir + this file's fixtures —
+//! Task 359 — Secret scan for the batch fixtures dir + this file's fixtures —
 //!   planted where marked (`// secret-scan: allow (planted synthetic)`),
 //!   scanner proven with runtime-assembled positive controls.
 //!   Test: `task_359_secret_scan_batch_fixtures_and_this_files_fixtures`.
-//! - 360. Limits + residual risks — documented below, pinned by
+//! Task 360 — Limits + residual risks — documented below, pinned by
 //!   `task_360_limits_and_residual_risks_are_documented_and_pinned`.
 //!
 //! ## Caller retry policy documented here (task 351)
