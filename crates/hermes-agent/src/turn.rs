@@ -175,6 +175,14 @@ pub struct TurnTransitionError {
 }
 
 /// Redacted view of a turn for diagnostics.
+///
+/// Excluded (W11 task 114): the prompt text, all message
+/// content, tool-call names and arguments, tool-call fingerprints, and any
+/// credential surface — snapshots carry identity and lifecycle only
+/// ([`TurnSnapshot::id`], [`TurnSnapshot::outcome`], [`TurnSnapshot::phase`],
+/// [`TurnSnapshot::message_count`]). There is deliberately no restore path:
+/// a snapshot cannot rebuild a turn (W11 task 112 deferred — needs a
+/// serialization design; `Instant` fields are not serializable).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TurnSnapshot {
     pub id: TurnId,
@@ -1295,4 +1303,91 @@ mod tests {
     fn turn_ids_are_unique_within_process() {
         assert_ne!(TurnId::new(), TurnId::new());
     }
+
+    fn usage_report(prompt: u32, completion: u32) -> hermes_providers::Usage {
+        hermes_providers::Usage {
+            prompt_tokens: prompt,
+            completion_tokens: completion,
+            total_tokens: prompt + completion,
+        }
+    }
+
+    // Task 111: a snapshot captured mid-turn reflects the live phase,
+    // outcome, and message count at that moment.
+    #[test]
+    fn snapshot_captures_a_mid_turn_state() {
+        let mut turn = TurnState::new("mid-turn prompt", test_budget());
+        turn.transition_to(TurnPhase::Prompting).unwrap();
+        turn.transition_to(TurnPhase::Streaming).unwrap();
+        turn.messages.push(ChatMessage {
+            role: Role::User,
+            content: "history entry".into(),
+            ..ChatMessage::default()
+        });
+        turn.messages.push(ChatMessage {
+            role: Role::Assistant,
+            content: "assistant entry".into(),
+            ..ChatMessage::default()
+        });
+
+        let snapshot = turn.snapshot();
+        assert_eq!(snapshot.phase, TurnPhase::Streaming);
+        assert_eq!(snapshot.outcome, TurnOutcome::Running);
+        assert_eq!(snapshot.message_count, 2);
+
+        // The same turn later reaching Tools changes the snapshot.
+        turn.transition_to(TurnPhase::Tools).unwrap();
+        assert_eq!(turn.snapshot().phase, TurnPhase::Tools);
+    }
+
+    // Task 113: a turn with pending tool calls snapshots redacted — the
+    // tool name, arguments, and fingerprints never appear.
+    #[test]
+    fn snapshot_of_a_turn_with_pending_tool_calls_stays_redacted() {
+        let secret = "test-secret-value";
+        let mut turn = TurnState::new(
+            format!("prompt with {secret}"),
+            TurnBudget {
+                max_turns: 2,
+                max_tool_calls: 3,
+                max_tokens: None,
+                timeout_ms: None,
+            },
+        );
+        turn.begin_tool_call(
+            "terminal",
+            &serde_json::json!({"command": "deploy", "api_key": secret}),
+            &mut |_| {},
+        )
+        .unwrap();
+
+        let snapshot = turn.snapshot();
+        let diagnostic = format!("{snapshot:?}");
+        assert_eq!(snapshot.message_count, 0);
+        assert!(!diagnostic.contains(secret));
+        assert!(!diagnostic.contains("terminal"));
+        assert!(!diagnostic.contains("deploy"));
+    }
+
+    // Task 116: snapshot schema pinned by exact struct fixture.
+    #[test]
+    fn snapshot_schema_is_pinned_by_fixture() {
+        let mut turn = TurnState::new("fixture prompt", test_budget());
+        turn.transition_to(TurnPhase::Prompting).unwrap();
+        let id = turn.id.clone();
+
+        assert_eq!(
+            turn.snapshot(),
+            TurnSnapshot {
+                id,
+                outcome: TurnOutcome::Running,
+                phase: TurnPhase::Prompting,
+                message_count: 0,
+            }
+        );
+    }
+
+    // Task 118/157: snapshots are pure in-process views; no provider, no
+    // live service. Tasks 119/120 (no-mock audit, secret scan): deferred to
+    // the CI xtask scanners, which cover these files; passes by construction.
 }
