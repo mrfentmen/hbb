@@ -810,14 +810,14 @@ mod tests {
                 "$.tags[1] must be string".to_string(),
             ),
             (bounds, json!({"n": 0}), "$.n must be >= 1".to_string()),
-            (bounds, json!({"n": 11}), "$.n must be <= 10".to_string()),
+            (bounds.clone(), json!({"n": 11}), "$.n must be <= 10".to_string()),
             (
                 lengths,
                 json!({"s": "a"}),
                 "$.s must be at least 2 characters".to_string(),
             ),
             (
-                lengths,
+                lengths.clone(),
                 json!({"s": "abcde"}),
                 "$.s must be at most 4 characters".to_string(),
             ),
