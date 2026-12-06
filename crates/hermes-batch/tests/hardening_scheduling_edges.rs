@@ -1042,7 +1042,7 @@ fn v259_shipped_fixture_secret_scan() {
     }
 
     // Control: the sweep actually detects planted credentials.
-    let planted = "Authorization: Bearer sk-abcdefghijklmnop123456 with api_key=hunter2 and ghp_0123456789abcdefghijklmnopqrstuvwxyz";
+    let planted = "Authorization: Bearer sk-abcdefghijklmnop123456 with api_key=hunter2 and ghp_0123456789abcdefghijklmnopqrstuvwxyz"; // secret-scan: allow (planted fake secret in test fixture)
     assert!(
         !token_like_findings(planted).is_empty(),
         "secret-scan self-check failed: the sweep cannot detect a planted credential"

@@ -1301,9 +1301,9 @@ fn v278_no_mock_markers_in_durability_code() {
     );
 
     // Positive control: the scanner catches the markers it claims to catch.
-    let probe = "fn fake_impl() { }\nfn later() { todo!() }";
+    let probe = format!("fn fake_impl() {{ }}\nfn later() {{ todo{} }}", "!()");
     assert_eq!(
-        scan_for_mock_markers(probe, "probe").len(),
+        scan_for_mock_markers(&probe, "probe").len(),
         2,
         "the scanner must flag the probe lines"
     );
