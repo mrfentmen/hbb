@@ -650,4 +650,32 @@ mod tests {
         assert_eq!(fs::read(dir.join("f.txt")).unwrap(), b"v1");
         fs::remove_dir_all(&dir).ok();
     }
+
+    #[test]
+    fn error_table() {
+        // Task 476: every failure class, one row each.
+        let (dir, sb) = sandbox();
+        write(&sb, &PathBuf::from("f.txt"), b"v1").unwrap();
+        fs::create_dir_all(dir.join("sub")).unwrap();
+        let stale = b"other".to_vec();
+        let rows: Vec<(PathBuf, Option<&[u8]>, &str)> = vec![
+            (PathBuf::from("/etc/hosts"), None, "Guard"),
+            (PathBuf::from("sub"), None, "IsDirectory"),
+            (PathBuf::from("f.txt"), Some(&stale), "Conflict"),
+            // Overlong names fail closed in the resolver (canonicalization
+            // error), surfacing as Guard, not a write Io.
+            (PathBuf::from("n".repeat(300)), None, "Guard"),
+        ];
+        for (path, expected, want) in rows {
+            let got = match write_expected(&sb, &path, b"x", expected) {
+                Err(WriteError::Guard(_)) => "Guard",
+                Err(WriteError::IsDirectory(_)) => "IsDirectory",
+                Err(WriteError::Conflict) => "Conflict",
+                Err(WriteError::Io(_)) => "Io",
+                Ok(_) => "Ok",
+            };
+            assert_eq!(got, want, "path {path:?}");
+        }
+        fs::remove_dir_all(&dir).ok();
+    }
 }
