@@ -1,4 +1,4 @@
-//! H25 gateway probe wave two (tasks 251-253).
+//! H25 gateway probe wave two (tasks 251-254).
 //!
 //! Real TCP against the gateway server core, fixture-driven:
 //! - 251: error-code paths (`-32700`, `-32600`, `-32601`, `4000`, `4001`,
@@ -7,12 +7,15 @@
 //!   epoch, and full replay from zero.
 //! - 253: capability exchange is identical on the first connection and
 //!   after reconnect, using `handshake.json` as the recorded expectation.
+//! - 254: per-method request/response latency printed for the evidence
+//!   record; no threshold is asserted (CI load varies), only that every
+//!   sampled call returned a result.
 
 use std::io::{BufRead, BufReader, Write};
 use std::net::{SocketAddr, TcpStream};
 use std::path::Path;
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use hermes_gateway::server::tcp;
 use hermes_gateway::server::{AuthConfig, ServerCore};
@@ -56,6 +59,16 @@ fn read_value(reader: &mut BufReader<TcpStream>) -> Value {
 fn exchange(stream: &mut TcpStream, reader: &mut BufReader<TcpStream>, request: Value) -> Value {
     writeln!(stream, "{request}").expect("write request");
     read_value(reader)
+}
+
+fn timed_exchange(
+    stream: &mut TcpStream,
+    reader: &mut BufReader<TcpStream>,
+    request: Value,
+) -> (Value, u128) {
+    let started = Instant::now();
+    let response = exchange(stream, reader, request);
+    (response, started.elapsed().as_micros())
 }
 
 fn authenticate(stream: &mut TcpStream, reader: &mut BufReader<TcpStream>) -> Value {
@@ -324,4 +337,143 @@ fn capabilities_are_identical_after_reconnect() {
 
     assert_eq!(first_gateway, second_gateway);
     assert_eq!(first_client, second_client);
+}
+
+#[test]
+fn per_method_latency_is_recorded() {
+    // Task 254: one loopback sample per implemented method. The printed
+    // table is the evidence; timings are machine/load dependent and are
+    // deliberately not asserted. Every sample must return a result.
+    let server = server();
+    let listener = tcp::serve(&server, "127.0.0.1:0").expect("bind");
+    let (mut stream, mut reader) = connect(listener.local_addr);
+    authenticate(&mut stream, &mut reader);
+
+    let (created, us) = timed_exchange(
+        &mut stream,
+        &mut reader,
+        json!({
+            "jsonrpc": "2.0",
+            "id": 100,
+            "method": "session.create",
+            "params": {"title": "h25-latency", "close_on_disconnect": false},
+        }),
+    );
+    assert!(created.get("result").is_some(), "session.create: {created}");
+    println!("H25_LATENCY session.create {us}us");
+    let sid = created["result"]["session_id"]
+        .as_str()
+        .expect("session_id")
+        .to_string();
+    let ready = read_value(&mut reader);
+    assert_eq!(ready["params"]["type"], "gateway.ready");
+    assert!(
+        server
+            .lock()
+            .expect("server lock")
+            .raise_approval(&sid, "ap_h25_latency"),
+        "approval registered"
+    );
+
+    let cases = [
+        (
+            "ping",
+            json!({"jsonrpc": "2.0", "id": 101, "method": "ping", "params": {}}),
+        ),
+        (
+            "gateway.capabilities",
+            json!({"jsonrpc": "2.0", "id": 102, "method": "gateway.capabilities", "params": {}}),
+        ),
+        (
+            "client.capabilities",
+            json!({"jsonrpc": "2.0", "id": 103, "method": "client.capabilities", "params": {}}),
+        ),
+        (
+            "session.list",
+            json!({"jsonrpc": "2.0", "id": 104, "method": "session.list"}),
+        ),
+        (
+            "session.history",
+            json!({"jsonrpc": "2.0", "id": 105, "method": "session.history", "params": {"session_id": sid}}),
+        ),
+        (
+            "session.resume",
+            json!({"jsonrpc": "2.0", "id": 106, "method": "session.resume", "params": {"session_id": sid}}),
+        ),
+        (
+            "session.events.since",
+            json!({"jsonrpc": "2.0", "id": 107, "method": "session.events.since", "params": {"session_id": sid, "last_seen": 0}}),
+        ),
+        (
+            "approval.pending",
+            json!({"jsonrpc": "2.0", "id": 108, "method": "approval.pending", "params": {"session_id": sid}}),
+        ),
+        (
+            "approval.respond",
+            json!({"jsonrpc": "2.0", "id": 109, "method": "approval.respond", "params": {"session_id": sid, "choice": "deny"}}),
+        ),
+        (
+            "clarify.lock",
+            json!({"jsonrpc": "2.0", "id": 110, "method": "clarify.lock", "params": {"request_id": "none", "question_id": "q1", "answer": "a"}}),
+        ),
+        (
+            "session.interrupt",
+            json!({"jsonrpc": "2.0", "id": 111, "method": "session.interrupt", "params": {"session_id": sid}}),
+        ),
+    ];
+    for (method, request) in cases {
+        let (response, us) = timed_exchange(&mut stream, &mut reader, request);
+        assert!(response.get("result").is_some(), "{method}: {response}");
+        match method {
+            "session.list" => assert!(
+                response["result"]["sessions"]
+                    .as_array()
+                    .expect("sessions")
+                    .iter()
+                    .any(|row| row["id"] == sid),
+                "session.list omitted {sid}: {response}"
+            ),
+            "session.resume" => {
+                assert_eq!(response["result"]["session_id"], sid)
+            }
+            "session.history" => assert_eq!(response["result"]["count"], 0),
+            "approval.pending" => {
+                let approvals = response["result"]["approvals"]
+                    .as_array()
+                    .expect("approvals");
+                assert_eq!(approvals.len(), 1, "{response}");
+                assert_eq!(approvals[0]["request_id"], "ap_h25_latency");
+                let choices = approvals[0]["choices"].as_array().unwrap();
+                assert_eq!(choices.len(), 4);
+                assert_eq!(choices.last().unwrap(), "deny");
+            }
+            "approval.respond" => assert_eq!(response["result"]["resolved"], 1),
+            "clarify.lock" => assert_eq!(response["result"]["status"], "expired"),
+            "session.interrupt" => {
+                assert_eq!(response["result"]["status"], "not_interrupted")
+            }
+            _ => {}
+        }
+        println!("H25_LATENCY {method} {us}us");
+    }
+
+    let (prompt, us) = timed_exchange(
+        &mut stream,
+        &mut reader,
+        json!({
+            "jsonrpc": "2.0",
+            "id": 112,
+            "method": "prompt.submit",
+            "params": {"session_id": sid, "text": "h25 latency probe"},
+        }),
+    );
+    assert_eq!(prompt["result"]["status"], "started", "{prompt}");
+    println!("H25_LATENCY prompt.submit {us}us");
+    for _ in 0..3 {
+        let event = read_value(&mut reader);
+        assert!(
+            event["params"]["type"].as_str().is_some(),
+            "stream frame missing type: {event}"
+        );
+    }
 }
