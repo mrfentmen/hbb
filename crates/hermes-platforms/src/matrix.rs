@@ -116,6 +116,83 @@ impl MatrixAdapter {
     }
 }
 
+/// Parse a Matrix HTTP response into `T`, mapping the error envelope.
+fn parse_response<T: DeserializeOwned>(
+    resp: reqwest::blocking::Response,
+) -> Result<T, PlatformError> {
+    let status = resp.status().as_u16();
+    let body = resp.text().map_err(transport)?;
+    if !(200..300).contains(&status) {
+        return Err(error_from_response(status, &body));
+    }
+    serde_json::from_str(&body)
+        .map_err(|e| PlatformError::InvalidInput(format!("matrix: unparseable response: {e}")))
+}
+
+/// /sync response: the joined-rooms timeline slice we consume.
+#[derive(Debug, Deserialize)]
+struct MatrixSyncResponse {
+    #[serde(default)]
+    rooms: MatrixRooms,
+}
+
+#[derive(Debug, Deserialize, Default)]
+struct MatrixRooms {
+    #[serde(default, rename = "join")]
+    join: std::collections::HashMap<String, MatrixJoinedRoom>,
+}
+
+#[derive(Debug, Deserialize)]
+struct MatrixJoinedRoom {
+    #[serde(default)]
+    timeline: MatrixTimeline,
+}
+
+#[derive(Debug, Deserialize, Default)]
+struct MatrixTimeline {
+    #[serde(default)]
+    events: Vec<MatrixTimelineEvent>,
+}
+
+/// One timeline event: only `m.room.message` events map to inbound
+/// messages.
+#[derive(Debug, Deserialize)]
+struct MatrixTimelineEvent {
+    #[serde(rename = "type", default)]
+    event_type: String,
+    #[serde(default)]
+    event_id: String,
+    #[serde(default)]
+    sender: String,
+    #[serde(default)]
+    content: serde_json::Value,
+}
+
+impl MatrixTimelineEvent {
+    fn to_inbound(&self, room_id: &str) -> InboundMessage {
+        InboundMessage {
+            platform: NAME.into(),
+            chat: room_id.to_string(),
+            message_id: self.event_id.clone(),
+            from: self.sender.clone(),
+            text: self
+                .content
+                .get("body")
+                .and_then(|b| b.as_str())
+                .unwrap_or_default()
+                .to_string(),
+            media: Vec::new(),
+            reply: None,
+        }
+    }
+}
+
+/// /upload response: the mxc:// uri of the stored content.
+#[derive(Debug, Deserialize)]
+struct MatrixUploadResponse {
+    content_uri: String,
+}
+
 fn transport(e: reqwest::Error) -> PlatformError {
     PlatformError::Transport(e.to_string())
 }
@@ -193,22 +270,85 @@ impl PlatformAdapter for MatrixAdapter {
         Ok(())
     }
 
-    fn receive(&self, _timeout: Duration) -> Result<Vec<InboundMessage>, PlatformError> {
-        Err(PlatformError::Transport(
-            "matrix: /sync long-poll needs an async runtime; gateway-websocket-style inbound is deferred".into(),
-        ))
+    fn receive(&self, timeout: Duration) -> Result<Vec<InboundMessage>, PlatformError> {
+        // Blocking long-poll: /sync holds the HTTP request open for
+        // `timeout` server-side; no async runtime needed for one poll.
+        let token = self
+            .access_token
+            .as_ref()
+            .ok_or_else(|| PlatformError::Auth("matrix: not logged in".into()))?;
+        let ms = timeout.as_millis();
+        let resp = self
+            .client
+            .get(self.url("/_matrix/client/r0/sync"))
+            .query(&[("timeout", ms.to_string())])
+            .timeout(timeout + Duration::from_secs(5))
+            .header("Authorization", format!("Bearer {token}"))
+            .send()
+            .map_err(transport)?;
+        let sync: MatrixSyncResponse = parse_response(resp)?;
+        let mut inbound = Vec::new();
+        for (room_id, room) in sync.rooms.join {
+            for event in room.timeline.events {
+                if event.event_type == "m.room.message" {
+                    inbound.push(event.to_inbound(&room_id));
+                }
+            }
+        }
+        Ok(inbound)
     }
 
-    fn upload_media(&self, _media: &MediaUpload) -> Result<MediaId, PlatformError> {
-        Err(PlatformError::InvalidInput(
-            "matrix: media upload is not wired (text-only adapter)".into(),
-        ))
+    fn upload_media(&self, media: &MediaUpload) -> Result<MediaId, PlatformError> {
+        // Matrix media upload is targetless: content lands on the
+        // homeserver and returns an mxc:// uri; it is attached to messages
+        // at send time.
+        let token = self
+            .access_token
+            .as_ref()
+            .ok_or_else(|| PlatformError::Auth("matrix: not logged in".into()))?;
+        let content_type = match media.kind {
+            crate::adapter::MediaKind::Image => "image/png",
+            crate::adapter::MediaKind::Audio => "audio/ogg",
+            crate::adapter::MediaKind::Video => "video/mp4",
+            crate::adapter::MediaKind::Document => "application/octet-stream",
+        };
+        let resp = self
+            .client
+            .post(self.url("/_matrix/client/r0/upload"))
+            .query(&[("filename", media.filename.as_str())])
+            .header("Authorization", format!("Bearer {token}"))
+            .header("Content-Type", content_type)
+            .body(media.data.clone())
+            .send()
+            .map_err(transport)?;
+        let uploaded: MatrixUploadResponse = parse_response(resp)?;
+        Ok(MediaId(uploaded.content_uri))
     }
 
-    fn download_media(&self, _id: &MediaId) -> Result<Vec<u8>, PlatformError> {
-        Err(PlatformError::InvalidInput(
-            "matrix: media download is not wired (text-only adapter)".into(),
-        ))
+    fn download_media(&self, id: &MediaId) -> Result<Vec<u8>, PlatformError> {
+        let token = self
+            .access_token
+            .as_ref()
+            .ok_or_else(|| PlatformError::Auth("matrix: not logged in".into()))?;
+        // MediaId carries the mxc:// uri from upload or an event's media.
+        let (server, media) =
+            id.0.strip_prefix("mxc://")
+                .and_then(|rest| rest.split_once('/'))
+                .ok_or_else(|| PlatformError::InvalidInput("matrix: not an mxc:// uri".into()))?;
+        let resp = self
+            .client
+            .get(self.url(&format!(
+                "/_matrix/client/r0/media/download/{server}/{media}"
+            )))
+            .header("Authorization", format!("Bearer {token}"))
+            .send()
+            .map_err(transport)?;
+        let status = resp.status().as_u16();
+        if !(200..300).contains(&status) {
+            let body = resp.text().map_err(transport)?;
+            return Err(error_from_response(status, &body));
+        }
+        resp.bytes().map(|b| b.to_vec()).map_err(transport)
     }
 }
 
