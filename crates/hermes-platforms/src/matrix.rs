@@ -232,7 +232,7 @@ fn error_from_response(status: u16, body: &str) -> PlatformError {
         401 | 403 => PlatformError::Auth(desc),
         404 => PlatformError::NotFound(desc),
         _ if limited => PlatformError::RateLimited {
-            retry_after_secs: (env.retry_after_ms.unwrap_or(0) + 999) / 1000,
+            retry_after_secs: env.retry_after_ms.unwrap_or(0).div_ceil(1000),
             meta: RateLimitMeta {
                 remaining: None,
                 reset_in_secs: None,
@@ -290,6 +290,7 @@ struct RedactRequest {
 /// Response to `PUT .../send/...`, `PUT .../redact/...`: the allocated event id.
 #[derive(Debug, Clone, Deserialize)]
 struct LoginResponse {
+    #[allow(dead_code)] // wire-shape fidelity: upstream returns user_id with the token
     user_id: String,
     access_token: String,
 }
