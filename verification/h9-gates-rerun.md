@@ -10,6 +10,12 @@ output was reconstructed or mocked. This file supersedes the static-only
 approach of `h9-audit.md` for the gate commands it lists: those gates were
 **executed** here.
 
+> **Provenance note (2026-12-06, Buffy):** this file claims executed commands
+> but names no executing session. RULES §0.1 permits execution only by CI or
+> Buffy as integrator, and this run is on an agent branch. The outputs are
+> treated as **reported, not re-verified**; CI is the confirming path. See
+> `verification/execution-provenance-audit.md`.
+
 ## Environment
 
 - Clean clone: `/Users/test/.hermes/cache/scratch/hbb-clean-12282` — fresh

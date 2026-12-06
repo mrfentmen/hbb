@@ -775,6 +775,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "hermes-contracts"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "hermes-agent",
+ "hermes-config",
+ "hermes-providers",
+ "hermes-state",
+ "hermes-tools",
+ "serde_json",
+]
+
+[[package]]
 name = "hermes-cron"
 version = "0.1.0"
 dependencies = [

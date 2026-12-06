@@ -1,42 +1,69 @@
 # Merge queue and PR audit
 
-Date: 2026-12-05. `origin/main` at `0b11f15`. Integrator: Buffy.
-No merge was performed while preparing this audit.
+Date: 2026-12-06. `origin/main` at `5ec601e` (B12 contract drift, #108).
+Integrator: Buffy. Open PRs: 22. Merged since `383ed62`: **45 PRs** (44
+merge commits + the #108 squash) — named here: #171, #180, #181, #183, #184,
+#193–#200, #208, #217, #219–#222, and #108.
 
 ## Current open PR audit
 
-| PR | Owner | Branch | Files | Mergeable | Checks | Queue decision |
-|---:|---|---|---|---|---|---|
-| #70 | Buffy | `agent/buffy/870-task-expansion` | docs, agents, xtask count gate | CLEAN | 3/3 success | Merge first; current policy/docs PR. |
-| #66 | Rowan | `agent/rowan/r1-offline` | `crates/hermes-cli/**` | CLEAN | 3/3 success | Merge second; disjoint path. |
-| #64 | Codex | `agent/codex/c0-delta-metadata` | `crates/hermes-agent/src/event.rs` | CLEAN | 3/3 success | Merge third; first event change. |
-| #69 | Codex | `agent/codex/c0-tool-call-events` | `crates/hermes-agent/src/event.rs` | CLEAN | 3/3 success | Merge fourth after #64; rebase and rerun CI. |
+| Group | PRs | Merge state | Queue decision |
+|---|---|---|---|
+| Superseded Codex | #69, #71, #73, #75, #102, #103 | DIRTY | Hold. Close only after the Vibe-2 re-cuts (#136/#137) land green. |
+| Vibe-2 re-cuts | #136 (DIRTY), #137 (UNSTABLE) | conflicts / checks | Owner rebases on `5ec601e` and re-pushes; #137 first once green. |
+| Vibe-2 edges | #141, #151, #166, #168, #169, #178, #206, #209 (DIRTY); #142, #207 (UNSTABLE) | conflicts / checks | Owner rebase required; the event/turn files moved under them in #195/#208/#217. |
+| OpenCode-2 | #163 | DIRTY | Owner rebase on `5ec601e`. |
+| OpenCode-1 | #226 | DIRTY | Owner rebase; #219–#222 already merged, so composition edges rebase on new `main`. |
+| Cut lane | #74 (Lapis) | DIRTY | Left open; no merge while the lane is cut. |
+| Buffy own | #227 (this doc wave) | CLEAN at `2dea581` (pre-guard) | Flagged; author does not merge. |
 
-All four target `main`, are non-draft, and have successful macOS, Ubuntu, and
-repo-gate jobs at this audit. #64 and #69 are **independent**, not stacked:
-neither head is an ancestor of the other. They edit the same file, so they are
-sequential, not parallel. #69 must rebase after #64 lands.
+Merged this wave: **#108** (B12 `hermes-contracts` drift tests) squash-landed
+at `5ec601e`; repo gates, rust macOS, and rust Ubuntu all passed on the head
+that landed (`5ec601e`). Closed this wave: **#185** — an old doc snapshot whose
+gates went red; superseded by #196–#200; closure comment points at `5ec601e`.
 
-**Superseded PRs: none.** #64 is not a duplicate of #69; it adds delta
-coalescing metadata, while #69 adds redacted tool-call events. Do not close
-either one. #66 is the only open Rowan CLI branch; #70 is the policy/docs PR.
+Wave-eight re-check (2026-12-06): 22 open — 18 DIRTY, 3 UNSTABLE (#137,
+#142, #207), plus #227 pending. No PR is CLEAN, so no merge is due. The
+desk re-checks states each wave; owners must rebase and push, not wait.
 
-## One-PR-at-a-time policy
+Wave-nine re-check (2026-12-06): #227 reached CLEAN at `51079ec` with repo
+gates, rust Ubuntu, and rust macOS green; the author flags it and does not
+merge. The other 21 open PRs remain 18 DIRTY + 3 UNSTABLE (#137, #142, #207),
+so no other merge is due. The B10-close commit re-triggers #227's CI.
 
-1. Only the queue head may be merged. Do not batch-merge.
-2. The head must be `MERGEABLE`/`CLEAN`, non-draft, and all required checks
-   green on its current head.
-3. Merge with a merge commit, then update this file and `merge-log.md`.
-4. Rebase the next PR on the new `main`; push and wait for a fresh CI run.
-5. Never merge a stack out of order. Never merge a branch whose lower PR is
-   still open.
-6. Only Buffy merges. An author never merges their own PR.
+Wave-ten re-check (2026-12-06): #227 is CLEAN at `7c0356e2`; the other 21 are
+18 DIRTY + 3 UNSTABLE. Exact failures: Clippy on #136/#168; Format on
+#137/#141/#142/#151/#166/#169/#178/#206/#207/#74; conflicts only on
+#69/#71/#73/#75/#102/#103/#163/#209; #226 has conflicts plus a pending macOS
+job. Main `5ec601e` hit the known wire flake; the failed macOS job reran
+green on the same head. No merge until an owner rebase lands.
+
+Conflict map (`git merge-tree`, 2026-12-06): `turn.rs` blocks 10 PRs
+(#102/#103/#136/#151/#166/#168/#169/#178/#206/#209); `event.rs` blocks four
+(#69/#71/#73/#75); `approval.rs` #141; `registry.rs` + toolsets paths #163;
+`terminal.rs` #226; `CHANGELOG.md` #74. #137/#142/#207 have no content
+conflicts — Format only. #137 is the first Vibe-2 re-cut candidate.
+
+Wave-eleven re-check (2026-12-06): #227 adds a CI-only loopback proxy guard.
+Controlled local reproduction under a forced proxy: 3/3 `hermes-providers` wire
+tests failed without loopback `NO_PROXY` and passed 3/3 with it. No product or
+test code changed;
+the author does not merge.
+
+## Gate rule
+
+1. Only a `CLEAN` PR with every required check green on its current head may
+   be merged. `UNKNOWN` is not green; `DIRTY` is not queueable.
+2. Merge is squash-merge; the merge commit lands on `main` and the author
+   branch is deleted in the same step.
+3. Record the merge in [`merge-log.md`](merge-log.md) in the same session,
+   lowest-open first, with the landed SHA.
+4. Update the next PR's branch from `main` before its checks are trusted.
+5. Never merge a conflicting, failing, held, or cut-lane PR; record the
+   reason instead of leaving it silent.
+6. Only Buffy merges. An author never merges their own PR; it is flagged.
 7. Agents do not run the gate locally ([`RULES.md`](../RULES.md) §0.1); the
-   merge decision uses CI and Buffy's static review.
-
-Queue order from this audit: **#70 → #66 → #64 → #69**. If #66 lands before
-#70, #70 only needs a docs-count recheck; if #64 lands before #69, #69 must
-rebase because both touch `event.rs`.
+   merge decision uses CI state and Buffy's static review.
 
 ## Branch cleanup after merge
 
@@ -53,8 +80,7 @@ Only after the PR is merged and the merge commit is on `main`:
 
 ## Worktree cleanup, caches only
 
-There are 14 registered worktrees. Worktree cleanup removes disposable build
-caches, never source or unmerged work.
+There are 81 registered worktrees (measured 2026-12-06).
 
 - Remove only `target/`, `__pycache__/`, and `.pytest_cache/` inside a
   worktree. Never remove the worktree root, `.git`, `.upstream-pin`, docs,

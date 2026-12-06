@@ -6,7 +6,7 @@ Owner tags (active): `[buffy/B]`, `[opencode-1/O1]`,
 task has exactly one active owner. Inactive tags `[lyra/L]`, `[rowan/R]`,
 `[lapis/LA]`, and `[codex/C]` are preserved for history only. Active milestone
 target: 39 tasks. Sections B–E and H plus J79 are CUT; those 41 milestone
-lines are excluded from the active 100% target. Granular active 1720-task work
+lines are excluded from the active 100% target. Granular active 3570-task work
 orders:
 [`agents/TASK-INDEX.md`](agents/TASK-INDEX.md). Ownership map:
 [`agents/ASSIGNMENTS.md`](agents/ASSIGNMENTS.md).

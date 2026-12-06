@@ -3,10 +3,12 @@
 Six active lanes build `hbb`. Read [`RULES.md`](../RULES.md), then
 [`ASSIGNMENTS.md`](ASSIGNMENTS.md), then [`TASK-INDEX.md`](TASK-INDEX.md).
 
-Each active lane has a 50-, 150-, 200-, or 250-task work order. The expanded
-lanes (Codex, OpenCode-1, OpenCode-2, Hermes, Vibe) are independent: their
-tasks use contracts already on `main` and never wait on another lane's
-unmerged branch.
+Six active lanes carry 70–750-task work orders (3570 tasks total; see
+`TASK-INDEX.md`). The expanded lanes (OpenCode-1, OpenCode-2, Hermes,
+Vibe-1, Vibe-2) are independent: their tasks use contracts already on `main`
+and never wait on another lane's unmerged branch. The Codex lane is cut; its
+300 tasks are archived in `codex.md`, and its loop/turn/event ownership moved
+to Vibe-2.
 
 **Execution disabled:** read/edit files and use git only on your own branch.
 Do not run `cargo`, tests, scripts, binaries, package managers, or project
@@ -18,20 +20,20 @@ the start of every task.
 | Agent | Lane | Paths |
 |---|---|---|
 | Buffy | Base, retarget, contracts, CI, merge | root manifests, `SPEC.md`, `PLAN.md`, `TODO.md`, `RULES.md`, `FILEMAP.md`, `agents/**`, `research/**`, `upstream/**`, `tools/**`, `.github/**` |
-| Codex | Agent loop, events, approvals | `crates/hermes-agent/src/loop*`, `turn*`, `event*`, `approval*`, `dispatch*` |
+| Vibe-2 | Agent loop, turn, events, approvals, dispatch | `crates/hermes-agent/src/loop*`, `turn*`, `event*`, `approval*`, `dispatch*` |
 | OpenCode-1 | Local tools | `hermes-tools` terminal/read/write/edit/search/todo/guard |
 | OpenCode-2 | Registry, toolsets, MCP | `hermes-tools` lib/registry/schema/mcp; `hermes-toolsets` |
 | Hermes | Oracle, verification, later gateway/cron/ACP | `verification/**`, `crates/hermes-gateway`, `hermes-cron`, `hermes-acp` |
-| Vibe | Batch, later messaging | `crates/hermes-batch`, `hermes-platforms` |
+| Vibe-1 | Batch, later messaging | `crates/hermes-batch`, `hermes-platforms` |
 
 Task files:
 
-- [`buffy.md`](buffy.md), [`codex.md`](codex.md)
+- [`buffy.md`](buffy.md), [`vibe-2.md`](vibe-2.md)
 - [`opencode-1.md`](opencode-1.md), [`opencode-2.md`](opencode-2.md)
 - [`hermes.md`](hermes.md), [`vibe.md`](vibe.md)
 
 Inactive, preserved for history only: [`lyra.md`](lyra.md),
-[`rowan.md`](rowan.md), [`lapis.md`](lapis.md).
+[`rowan.md`](rowan.md), [`lapis.md`](lapis.md), [`codex.md`](codex.md).
 
 One active file, one active owner. Never edit another lane's paths. Inactive
 Lyra, Rowan, and Lapis paths are frozen. If an interface must change there,
@@ -74,12 +76,12 @@ comment on the PR; Buffy reassigns or merges the contract change first.
 
 ## Integration order
 
-1. Buffy B0–B2: base import, retarget, CI, contracts.
-2. Codex C0–C2 after provider and prompt interfaces.
-5. OpenCode-2 O20 and OpenCode-1 O10 proceed independently; both target the
-   merged `ToolHandler` contract.
-6. Codex C0–C9 proceeds against the merged provider and prompt contracts.
-7. Hermes H0–H9 and Vibe V0–V9 own their crates and do not wait on the loop.
+1. Buffy B0–B12: base import, retarget, CI, contracts, drift tests.
+2. Vibe-2 W0–W29: loop, turn, events, approval, dispatch; W0–W5 supersede
+   the conflicted Codex PRs.
+3. OpenCode-2 O20–O29 and OpenCode-1 O10–O19 proceed independently; both
+   target the merged `ToolHandler` contract.
+4. Hermes H0–H9 and Vibe-1 V0–V9 own their crates and do not wait on the loop.
 
 ## Definition of done
 
