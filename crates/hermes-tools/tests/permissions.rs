@@ -82,3 +82,20 @@ fn rendered_output_redacts_api_key_shaped_secret() {
     assert!(!rendered.contains("AKIA"));
     assert!(rendered.contains("[redacted]"));
 }
+
+#[test]
+fn render_output_neutralizes_csi_escapes() {
+    // O28-84: model-facing render neutralizes ESC inside a real CSI color
+    // sequence (bare ESC was the only case pinned before). Full-sequence
+    // removal stays sanitize_display_text's job (pinned above); here no
+    // raw ESC may survive, while content and tab/newline do.
+    use hermes_tools::tool::ToolResult;
+    use hermes_tools::{render_output, RenderCaps};
+    let out = render_output(
+        &ToolResult::text("\x1b[31mred\x1b[0m\tkeep\nnewline".to_string()),
+        &RenderCaps::default(),
+    );
+    assert!(!out.contains('\x1b'));
+    assert!(out.contains("red") && out.contains("keep") && out.contains("newline"));
+    assert!(out.contains('\t') && out.contains('\n'));
+}
