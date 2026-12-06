@@ -46,6 +46,18 @@
 //!   drops the id, re-runs initialize (validated per 121), and retries
 //!   the call once. Stdio renegotiates on every call by construction:
 //!   initialize precedes each call on a fresh server process.
+//!
+//! # O24 pins (tasks 44-46)
+//!
+//! The server-backed chain is pinned in `tests/mcp_client.rs`:
+//! `stdio_lists_and_executes_one_tool` and `http_lists_and_executes_one_tool`
+//! pin list+call, and `registry_registers_and_dispatches`,
+//! `registry_collision_keeps_existing_tool`, plus
+//! `registry_duplicate_advertised_tool_rejected` pin registry mapping.
+//! The server-free steps are pinned in-file below: `parse_mcp_tool`
+//! entry conversion, `decode_content` text decode, and the
+//! `McpError::kind` / `to_tool_error` mapping (numeric codes only,
+//! never message text).
 
 use std::io::{BufRead, BufReader, Read, Write};
 use std::process::{Command, Stdio};
@@ -1038,6 +1050,46 @@ mod tests {
         )
         .unwrap();
         assert!(got[0].is_some() && got[1].is_some());
+    }
+
+    #[test]
+    fn tool_entry_parses_name_description_and_schema() {
+        // Task 44, server-free step: one tools/list entry converts with
+        // the schema verbatim; description and inputSchema default when
+        // absent, a missing name is a typed error.
+        let full = serde_json::json!({
+            "name": "echo",
+            "description": "echoes",
+            "inputSchema": {"type": "object", "properties": {"text": {"type": "string"}}},
+        });
+        let tool = parse_mcp_tool(&full).unwrap();
+        assert_eq!(tool.name, "echo");
+        assert_eq!(tool.description, "echoes");
+        assert_eq!(tool.schema, full["inputSchema"]);
+        let bare = serde_json::json!({"name": "bare"});
+        let tool = parse_mcp_tool(&bare).unwrap();
+        assert_eq!(tool.description, "");
+        assert_eq!(tool.schema, serde_json::json!({"type": "object"}));
+        let err = parse_mcp_tool(&serde_json::json!({"description": "x"})).unwrap_err();
+        assert!(matches!(err, McpError::Io(_)), "got {err:?}");
+    }
+
+    #[test]
+    fn content_blocks_decode_to_joined_text() {
+        // Task 45, server-free step: text blocks join with newlines,
+        // non-text blocks are skipped, a missing content array is typed.
+        let v = serde_json::json!({"content": [
+            {"type": "text", "text": "a"},
+            {"type": "image", "data": "zz"},
+            {"type": "text", "text": "b"},
+        ]});
+        let out = decode_content(&v).unwrap();
+        assert!(
+            matches!(out, ToolResult::Text(ref s) if s == "a\nb"),
+            "got {out:?}"
+        );
+        let err = decode_content(&serde_json::json!({"isError": false})).unwrap_err();
+        assert!(matches!(err, McpError::Io(_)), "got {err:?}");
     }
 
     #[test]
