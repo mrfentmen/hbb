@@ -775,20 +775,35 @@ mod tests {
             (
                 json!({"$ref": "#/definitions/a"}),
                 json!({}),
-                "$ contains unsupported keyword: $ref (dereferencing is not supported)"
-                    .to_string(),
+                "$ contains unsupported keyword: $ref (dereferencing is not supported)".to_string(),
             ),
             // Missing required is a presence check (task 157).
-            (schema(), json!({}), "$ missing required field: path".to_string()),
+            (
+                schema(),
+                json!({}),
+                "$ missing required field: path".to_string(),
+            ),
             // Scalar type and union type display (task 214).
-            (schema(), json!({"path": 1}), "$.path must be string".to_string()),
+            (
+                schema(),
+                json!({"path": 1}),
+                "$.path must be string".to_string(),
+            ),
             (
                 json!({"type": "object", "properties": {"v": {"type": ["string", "null"]}}}),
                 json!({"v": 1}),
                 "$.v must be string|null".to_string(),
             ),
-            (schema(), json!({"path": "a", "mode": "x"}), "$.mode value not in enum".to_string()),
-            (schema(), json!({"path": "a", "zzz": 1}), "$ forbids field: zzz".to_string()),
+            (
+                schema(),
+                json!({"path": "a", "mode": "x"}),
+                "$.mode value not in enum".to_string(),
+            ),
+            (
+                schema(),
+                json!({"path": "a", "zzz": 1}),
+                "$ forbids field: zzz".to_string(),
+            ),
             (
                 schema(),
                 json!({"path": "a", "tags": ["x", 1]}),
@@ -796,8 +811,16 @@ mod tests {
             ),
             (bounds, json!({"n": 0}), "$.n must be >= 1".to_string()),
             (bounds, json!({"n": 11}), "$.n must be <= 10".to_string()),
-            (lengths, json!({"s": "a"}), "$.s must be at least 2 characters".to_string()),
-            (lengths, json!({"s": "abcde"}), "$.s must be at most 4 characters".to_string()),
+            (
+                lengths,
+                json!({"s": "a"}),
+                "$.s must be at least 2 characters".to_string(),
+            ),
+            (
+                lengths,
+                json!({"s": "abcde"}),
+                "$.s must be at most 4 characters".to_string(),
+            ),
             (
                 lengths,
                 json!({"s": "AB1"}),
@@ -891,10 +914,10 @@ mod tests {
             "additionalProperties": false
         });
         let calls = vec![
-            json!({"m": secret}),            // enum miss
-            json!({"n": secret}),            // type miss
-            json!({"s": secret}),            // pattern miss
-            json!({"o": {"token": secret}}), // nested forbid (key is named, value is not)
+            json!({"m": secret}),             // enum miss
+            json!({"n": secret}),             // type miss
+            json!({"s": secret}),             // pattern miss
+            json!({"o": {"token": secret}}),  // nested forbid (key is named, value is not)
             json!({"m": 1, "extra": secret}), // root forbid
         ];
         for args in &calls {
