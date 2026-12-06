@@ -235,6 +235,7 @@ Blocked, not merged:
 | #174, #183 | OpenCode-2 | Red rust (both OS) 2026-12-06. Owners must fix. |
 | #191, #192 | Hermes | CI IN_PROGRESS 2026-12-06 (H33 failure-modes, H13 cross-surface). Wait for gate; merge if green+CLEAN. |
 | #193, #194 | OpenCode-2 | New pins (O26 skill schema 61–63, O24 MCP contract 41–43). Await gate; lowest-open-first, same-file batchable. |
+| O2AP 511–513 | OpenCode-2 | BLOCKED, no backend (2026-12-06): no navigate/snapshot/click function — `Browser::execute` always `Err(Unavailable)` (`browser.rs:35-39`), no redaction code; only pinnable surface (typed `Unavailable`) already pinned in `tests/later_tools.rs:231-236` (open PR #196). No duplicate added per no-mock rule. Unlocks when a real browser backend lands. |
 | #195 | Vibe-2 | New W17 provider-failure edges (171–180). Await gate; independent of #136/#137 re-cuts. |
 | #74 | Lapis | Lane cut/inactive; red rust. Left open, not merged. |
 | #74 | Lapis | Lane cut/inactive; provider paths frozen. Left open, not merged. |
