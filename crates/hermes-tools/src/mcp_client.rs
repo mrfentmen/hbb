@@ -1054,4 +1054,22 @@ mod tests {
         assert_eq!(cfg.connect_timeout(), Duration::from_millis(250));
         assert_eq!(cfg.timeout(), Duration::from_millis(10_000));
     }
+
+    #[test]
+    fn sse_frames_skip_comments_and_match_ids() {
+        // Task 53: comments and empty frames are skipped, multi-line
+        // data joins with '\n', and the reply for the request id wins
+        // over non-JSON and wrong-id frames; a missing reply is typed.
+        let body = b": comment\n\ndata: {\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"ok\":2}}\n\ndata: not json\n\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"tools\":[]}}\n\n";
+        let frames = parse_sse(body).unwrap();
+        assert_eq!(frames.len(), 3);
+        let v = parse_sse_reply(body, 1).unwrap();
+        assert!(v.get("tools").is_some());
+        let err = parse_sse_reply(body, 9).unwrap_err();
+        assert!(matches!(err, McpError::Io(_)), "got {err:?}");
+        let joined = parse_sse(b"data: line1\ndata: line2\n\n").unwrap();
+        assert_eq!(joined, vec!["line1\nline2".to_string()]);
+        let err = parse_sse(b": only comments\n\n").unwrap_err();
+        assert!(matches!(err, McpError::Io(_)), "got {err:?}");
+    }
 }
