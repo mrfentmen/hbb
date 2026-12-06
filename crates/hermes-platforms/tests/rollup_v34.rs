@@ -329,17 +329,17 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "wave2_adapters",
         "hermes-platforms",
         "tests/wave2_adapters.rs",
-        (
-            "wave2_messaging",
-            "hermes-platforms",
-            "tests/wave2_messaging.rs",
-        ),
-        ("wave3_batch", "hermes-batch", "tests/wave3_batch.rs"),
-        (
-            "wave3_platforms",
-            "hermes-platforms",
-            "tests/wave3_platforms.rs",
-        ),
+    ),
+    (
+        "wave2_messaging",
+        "hermes-platforms",
+        "tests/wave2_messaging.rs",
+    ),
+    ("wave3_batch", "hermes-batch", "tests/wave3_batch.rs"),
+    (
+        "wave3_platforms",
+        "hermes-platforms",
+        "tests/wave3_platforms.rs",
     ),
 ];
 
@@ -613,27 +613,27 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "platform adapter wave two",
         "integration",
         &["wave2_adapters"],
-        (
-            "V38",
-            "381–390",
-            "messaging wave two",
-            "integration",
-            &["wave2_messaging"],
-        ),
-        (
-            "V40",
-            "401–410",
-            "batch hardening 3",
-            "integration",
-            &["wave3_batch"],
-        ),
-        (
-            "V42",
-            "421–430",
-            "platform hardening 3",
-            "integration",
-            &["wave3_platforms"],
-        ),
+    ),
+    (
+        "V38",
+        "381–390",
+        "messaging wave two",
+        "integration",
+        &["wave2_messaging"],
+    ),
+    (
+        "V40",
+        "401–410",
+        "batch hardening 3",
+        "integration",
+        &["wave3_batch"],
+    ),
+    (
+        "V42",
+        "421–430",
+        "platform hardening 3",
+        "integration",
+        &["wave3_platforms"],
     ),
 ];
 
@@ -1784,7 +1784,7 @@ fn task349_static_review_matrix_for_the_first_350_tasks() {
     // The matrix spans exactly the first 350 tasks: 35 waves.
     assert_eq!(
         WAVE_MATRIX.len(),
-        38,
+        41,
         "task 349: one row per wave V0–V37 (the matrix covers the shipped waves)"
     );
     assert_eq!(WAVE_MATRIX[0].0, "V0");
