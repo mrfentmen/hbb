@@ -1,4 +1,4 @@
-# OpenCode-2 — 2000 tasks
+# OpenCode-2 — 2500 tasks
 
 Owner: OpenCode-2. Branch prefix: `agent/opencode-2/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -2623,15 +2623,653 @@ hidden tool.
 - [ ] 1989. Add a static review matrix for tasks 1921–1990.
 - [ ] 1990. Publish the wave-12B rollup.
 
-## O2HH — Lane 2000 completion (1991–2000)
+## O2HH — Wave-12 completion (1991–2000)
 
 - [ ] 1991. Add a final O2BI–O2HG evidence rollup.
-- [ ] 1992. Reconcile all O2 rollups 1–2000.
+- [ ] 1992. Reconcile all O2 rollups 1–2000 (wave scope).
 - [ ] 1993. List every deferred executable check with its owner.
 - [ ] 1994. Add a no-mock audit for the full lane.
 - [ ] 1995. Add a secret scan for the full lane.
 - [ ] 1996. Verify no later-tool schema claims a live backend.
 - [ ] 1997. Verify no registry test uses a live server.
-- [ ] 1998. Add a changelog entry for the 2000-task lane.
-- [ ] 1999. Add a static review matrix for all 2000 tasks.
-- [ ] 2000. Publish the lane completion report for registry and MCP.
+- [ ] 1998. Add a changelog entry for the 2000-box wave.
+- [ ] 1999. Add a static review matrix for tasks 1–2000.
+- [ ] 2000. Publish the wave completion report for registry and MCP.
+
+## O2HI — Registry hardening 4 (2001–2010)
+
+- [ ] 2001. Test registry with 10k tools registered without slowdown note.
+- [ ] 2002. Test registry duplicate-name error carries existing source.
+- [ ] 2003. Test registry alias loop rejected typed.
+- [ ] 2004. Test registry remove of unknown name rejected typed.
+- [ ] 2005. Test registry concurrent reads safe under load.
+- [ ] 2006. Test registry snapshot isolates mutation.
+- [ ] 2007. Test registry with unicode names handled, documented.
+- [ ] 2008. Test registry name-length cap enforced typed.
+- [ ] 2009. Snapshot the registry-4 decision table.
+- [ ] 2010. Add a static review matrix for tasks 2001–2010.
+
+## O2HJ — Schema hardening 4 (2011–2020)
+
+- [ ] 2011. Test schema with nested anyOf validated.
+- [ ] 2012. Test schema with exclusiveMinimum/Maximum edges pinned.
+- [ ] 2013. Test schema with patternProperties validated.
+- [ ] 2014. Test schema with additionalProperties false enforced.
+- [ ] 2015. Test schema error paths use JSON-pointer format.
+- [ ] 2016. Test schema with recursive $ref depth-capped typed.
+- [ ] 2017. Test schema byte-stability across processor versions.
+- [ ] 2018. Test schema with unicode enum values validated.
+- [ ] 2019. Snapshot the schema-4 decision table.
+- [ ] 2020. Add a static review matrix for tasks 2011–2020.
+
+## O2HK — Toolset hardening 4 (2021–2030)
+
+- [ ] 2021. Test toolset with empty allowlist denies all, recorded.
+- [ ] 2022. Test toolset with overlapping names fenced per session.
+- [ ] 2023. Test toolset deactivation mid-turn fails closed.
+- [ ] 2024. Test toolset listing shows only enabled tools.
+- [ ] 2025. Test toolset switch mid-session invalidates cache.
+- [ ] 2026. Test toolset with unknown tool name rejected typed.
+- [ ] 2027. Test toolset enable-all requires explicit flag.
+- [ ] 2028. Test toolset metadata redacts secret defaults.
+- [ ] 2029. Snapshot the toolset-4 decision table.
+- [ ] 2030. Add a static review matrix for tasks 2021–2030.
+
+## O2HL — MCP hardening 4 (2031–2040)
+
+- [ ] 2031. Test MCP client argv spawn without shell.
+- [ ] 2032. Test MCP initialize handshake timeout typed.
+- [ ] 2033. Test MCP sampling requests rejected by default.
+- [ ] 2034. Test MCP roots capability advertised correctly.
+- [ ] 2035. Test MCP reconnect backoff bounded with cap.
+- [ ] 2036. Test MCP malformed frame rejected typed.
+- [ ] 2037. Test MCP server crash surfaces typed, no hang.
+- [ ] 2038. Test MCP tool list pagination handled.
+- [ ] 2039. Snapshot the MCP-4 decision table.
+- [ ] 2040. Add a static review matrix for tasks 2031–2040.
+
+## O2HM — Skill hardening 4 (2041–2050)
+
+- [ ] 2041. Test skill with missing entrypoint rejected typed.
+- [ ] 2042. Test skill sandbox denies network by default.
+- [ ] 2043. Test skill manifest schema validated pre-load.
+- [ ] 2044. Test skill with circular dependency rejected typed.
+- [ ] 2045. Test skill resource caps documented.
+- [ ] 2046. Test skill read-only loader fence verified.
+- [ ] 2047. Test skill version mismatch rejected typed.
+- [ ] 2048. Test skill with unicode paths handled.
+- [ ] 2049. Snapshot the skill-4 decision table.
+- [ ] 2050. Add a static review matrix for tasks 2041–2050.
+
+## O2HN — Web-fetch hardening 4 (2051–2060)
+
+- [ ] 2051. Test web-fetch content-type sniffing with cap.
+- [ ] 2052. Test web-fetch redirect chain capped with count.
+- [ ] 2053. Test web-fetch TLS failure surfaces typed.
+- [ ] 2054. Test web-fetch with private-IP target blocked typed.
+- [ ] 2055. Test web-fetch body cap truncates with marker.
+- [ ] 2056. Test web-fetch timeout aborts with typed error.
+- [ ] 2057. Test web-fetch caching honors etag, documented.
+- [ ] 2058. Test web-fetch with auth header redacted in logs.
+- [ ] 2059. Snapshot the web-4 decision table.
+- [ ] 2060. Add a static review matrix for tasks 2051–2060.
+
+## O2HO — Browser schema hardening 4 (2061–2070)
+
+- [ ] 2061. Pin browser navigate schema shape without backend.
+- [ ] 2062. Pin browser snapshot schema shape without backend.
+- [ ] 2063. Pin browser click schema shape without backend.
+- [ ] 2064. Verify `Browser::execute` always `Err(Unavailable)` pinned.
+- [ ] 2065. Verify no test asserts on strings the code never reads.
+- [ ] 2066. Verify browser tests use schema fixtures only.
+- [ ] 2067. Document the real-backend unlock condition.
+- [ ] 2068. Verify no live browser launched by any test.
+- [ ] 2069. Snapshot the browser-schema-4 decision table.
+- [ ] 2070. Add a static review matrix for tasks 2061–2070.
+
+## O2HP — Delegation hardening 4 (2071–2080)
+
+- [ ] 2071. Test delegation depth reported in metadata.
+- [ ] 2072. Test delegation with denied subtasks fails closed.
+- [ ] 2073. Test delegation output schemas validated.
+- [ ] 2074. Test delegation budget enforced across levels.
+- [ ] 2075. Test delegation cycle rejected typed.
+- [ ] 2076. Test delegation result redaction at each level.
+- [ ] 2077. Test delegation timeout propagates to subtasks.
+- [ ] 2078. Test delegation with unknown agent rejected typed.
+- [ ] 2079. Snapshot the delegation-4 decision table.
+- [ ] 2080. Add a static review matrix for tasks 2071–2080.
+
+## O2HQ — Registry hardening 5 (2081–2090)
+
+- [ ] 2081. Test registry with namespaced names (`a/b`) fenced.
+- [ ] 2082. Test registry case-sensitivity documented and pinned.
+- [ ] 2083. Test registry with reserved-name list rejected typed.
+- [ ] 2084. Test registry bulk-register validates all first.
+- [ ] 2085. Test registry with 100 aliases resolves without loop.
+- [ ] 2086. Test registry deregister-then-reregister clean.
+- [ ] 2087. Test registry introspection lists sources per tool.
+- [ ] 2088. Test registry with tool move op (blocked: surface decision).
+- [ ] 2089. Snapshot the registry-5 decision table.
+- [ ] 2090. Add a static review matrix for tasks 2081–2090.
+
+## O2HR — Schema hardening 5 (2091–2100)
+
+- [ ] 2091. Test schema with if/then/else validated.
+- [ ] 2092. Test schema with dependentRequired validated.
+- [ ] 2093. Test schema error for unknown format documented.
+- [ ] 2094. Test schema with large enum (10k) handled.
+- [ ] 2095. Test schema with float precision edges pinned.
+- [ ] 2096. Test schema draft version documented and frozen.
+- [ ] 2097. Test schema with `$dynamicRef` rejected or pinned.
+- [ ] 2098. Test schema error snapshot stability across runs.
+- [ ] 2099. Snapshot the schema-5 decision table.
+- [ ] 2100. Add a static review matrix for tasks 2091–2100.
+
+## O2HS — Toolset hardening 5 (2101–2110)
+
+- [ ] 2101. Test toolset composition of two sets unioned.
+- [ ] 2102. Test toolset diff command lists delta.
+- [ ] 2103. Test toolset export redacts secret defaults.
+- [ ] 2104. Test toolset import validates schema version.
+- [ ] 2105. Test toolset with 1k tools listed under cap.
+- [ ] 2106. Test toolset audit log records enable/disable.
+- [ ] 2107. Test toolset per-session memory isolated.
+- [ ] 2108. Test toolset with expired grant fails closed.
+- [ ] 2109. Snapshot the toolset-5 decision table.
+- [ ] 2110. Add a static review matrix for tasks 2101–2110.
+
+## O2HT — MCP hardening 5 (2111–2120)
+
+- [ ] 2111. Test MCP stdio transport frame boundaries pinned.
+- [ ] 2112. Test MCP HTTP transport headers pinned.
+- [ ] 2113. Test MCP notification vs request routing.
+- [ ] 2114. Test MCP error code taxonomy snapshot.
+- [ ] 2115. Test MCP cancellation propagates to server.
+- [ ] 2116. Test MCP with 100 tools listed, paged.
+- [ ] 2117. Test MCP auth header never logged.
+- [ ] 2118. Test MCP version negotiation pinned.
+- [ ] 2119. Snapshot the MCP-5 decision table.
+- [ ] 2120. Add a static review matrix for tasks 2111–2120.
+
+## O2HU — Skill/web hardening 5 (2121–2130)
+
+- [ ] 2121. Test skill with oversized manifest rejected typed.
+- [ ] 2122. Test skill timeout kills sandbox, recorded.
+- [ ] 2123. Test web-fetch with chunked body capped.
+- [ ] 2124. Test web-search hidden pending backend (no fake).
+- [ ] 2125. Test skill with env passthrough deny-by-default.
+- [ ] 2126. Test web-fetch with cookie jar disabled.
+- [ ] 2127. Test skill output schema validated.
+- [ ] 2128. Test web-fetch with proxy env honored, documented.
+- [ ] 2129. Snapshot the skill/web-5 decision table.
+- [ ] 2130. Add a static review matrix for tasks 2121–2130.
+
+## O2HV — Delegation hardening 5 (2131–2140)
+
+- [ ] 2131. Test delegation with 5-level depth capped typed.
+- [ ] 2132. Test delegation fan-out cap enforced.
+- [ ] 2133. Test delegation with partial failures aggregates typed.
+- [ ] 2134. Test delegation approval required per level.
+- [ ] 2135. Test delegation trace ids unique per subtask.
+- [ ] 2136. Test delegation with retry-once semantics pinned.
+- [ ] 2137. Test delegation result size cap enforced.
+- [ ] 2138. Test delegation with cancelled parent aborts children.
+- [ ] 2139. Snapshot the delegation-5 decision table.
+- [ ] 2140. Add a static review matrix for tasks 2131–2140.
+
+## O2HW — Dispatch/validation 5 (2141–2150)
+
+- [ ] 2141. Test dispatch unknown-tool error carries suggestions.
+- [ ] 2142. Test dispatch with disabled tool fails closed.
+- [ ] 2143. Test dispatch validates args pre-execution.
+- [ ] 2144. Test dispatch timeout applies per tool.
+- [ ] 2145. Test dispatch with alias resolves, recorded.
+- [ ] 2146. Test dispatch concurrency cap enforced.
+- [ ] 2147. Test dispatch result redaction post-execution.
+- [ ] 2148. Test McpError mapping covers all codes.
+- [ ] 2149. Snapshot the dispatch-5 decision table.
+- [ ] 2150. Add a static review matrix for tasks 2141–2150.
+
+## O2HX — Error snapshots 5 (2151–2160)
+
+- [ ] 2151. Snapshot registry golden errors.
+- [ ] 2152. Snapshot schema golden errors.
+- [ ] 2153. Snapshot toolset golden errors.
+- [ ] 2154. Snapshot MCP golden errors.
+- [ ] 2155. Snapshot delegation golden errors.
+- [ ] 2156. Verify snapshots byte-stable across runs.
+- [ ] 2157. Verify snapshots carry no secret values.
+- [ ] 2158. Verify error taxonomy matches registry code on main.
+- [ ] 2159. Snapshot the errors-5 index.
+- [ ] 2160. Add a static review matrix for tasks 2151–2160.
+
+## O2HY — Redaction audit 5 (2161–2170)
+
+- [ ] 2161. Audit registry fixtures for secret leakage.
+- [ ] 2162. Audit MCP fixtures for credential leakage.
+- [ ] 2163. Audit toolset export fixtures for leakage.
+- [ ] 2164. Audit delegation trace fixtures for leakage.
+- [ ] 2165. Audit error snapshots for leaked values.
+- [ ] 2166. Verify scanner covers all new fixture dirs.
+- [ ] 2167. Verify no key material in test names.
+- [ ] 2168. Verify `.env` content never in fixtures.
+- [ ] 2169. Snapshot the redaction-5 checklist.
+- [ ] 2170. Add a static review matrix for tasks 2161–2170.
+
+## O2HZ — No-mock audit 5 (2171–2180)
+
+- [ ] 2171. Audit registry tests for fake-success patterns.
+- [ ] 2172. Audit MCP tests for real-stdio usage (no fake server).
+- [ ] 2173. Audit toolset tests for real session isolation.
+- [ ] 2174. Verify test doubles live in `tests/` only.
+- [ ] 2175. Verify no test asserts on unread strings.
+- [ ] 2176. Verify browser tests stay schema-only.
+- [ ] 2177. Verify no live network touched by registry tests.
+- [ ] 2178. Verify timeout tests use short real timeouts.
+- [ ] 2179. Snapshot the no-mock-5 checklist.
+- [ ] 2180. Add a static review matrix for tasks 2171–2180.
+
+## O2IA — Registry hardening 6 (2181–2190)
+
+- [ ] 2181. Test registry with versioned tools coexisting.
+- [ ] 2182. Test registry version-pinned lookup.
+- [ ] 2183. Test registry deprecation flag warns, allows.
+- [ ] 2184. Test registry with hidden tools excluded from list.
+- [ ] 2185. Test registry search by prefix with cap.
+- [ ] 2186. Test registry with metadata filter option.
+- [ ] 2187. Test registry export includes versions.
+- [ ] 2188. Test registry with yanked version rejected typed.
+- [ ] 2189. Snapshot the registry-6 decision table.
+- [ ] 2190. Add a static review matrix for tasks 2181–2190.
+
+## O2IB — Schema hardening 6 (2191–2200)
+
+- [ ] 2191. Test schema with contentMediaType noted, unvalidated.
+- [ ] 2192. Test schema with deprecated fields allowed, flagged.
+- [ ] 2193. Test schema with examples validated optionally.
+- [ ] 2194. Test schema error for type coercion refused.
+- [ ] 2195. Test schema with 100-property object handled.
+- [ ] 2196. Test schema with unicode property names validated.
+- [ ] 2197. Test schema refs to external files rejected typed.
+- [ ] 2198. Test schema with boolean-schema branches validated.
+- [ ] 2199. Snapshot the schema-6 decision table.
+- [ ] 2200. Add a static review matrix for tasks 2191–2200.
+
+## O2IC — Toolset/MCP hardening 6 (2201–2210)
+
+- [ ] 2201. Test toolset with version constraints enforced.
+- [ ] 2202. Test MCP with session resumption token.
+- [ ] 2203. Test toolset with conflict resolution last-wins pinned.
+- [ ] 2204. Test MCP with 1k-frame session stable.
+- [ ] 2205. Test toolset snapshot/restore round-trip.
+- [ ] 2206. Test MCP logging channel ignored safely.
+- [ ] 2207. Test toolset with audit export redacted.
+- [ ] 2208. Test MCP progress notifications bounded.
+- [ ] 2209. Snapshot the toolset/MCP-6 decision table.
+- [ ] 2210. Add a static review matrix for tasks 2201–2210.
+
+## O2ID — Skill/web/delegation 6 (2211–2220)
+
+- [ ] 2211. Test skill with dependency install blocked, recorded.
+- [ ] 2212. Test web-fetch with h2/h3 negotiated, noted.
+- [ ] 2213. Test delegation with 10-level depth rejected typed.
+- [ ] 2214. Test skill with stdout cap enforced.
+- [ ] 2215. Test web-fetch with 10-redirect chain capped.
+- [ ] 2216. Test delegation with duplicate subtask ids rejected.
+- [ ] 2217. Test skill with signal handling contained.
+- [ ] 2218. Test delegation with large fan-in aggregated.
+- [ ] 2219. Snapshot the swd-6 decision table.
+- [ ] 2220. Add a static review matrix for tasks 2211–2220.
+
+## O2IE — Composition edges 6 (2221–2230)
+
+- [ ] 2221. Test registry→toolset→dispatch chain end to end.
+- [ ] 2222. Test MCP tool surfaced via registry with prefix.
+- [ ] 2223. Test skill tool surfaced via toolset fence.
+- [ ] 2224. Test delegation calling registry tools with budget.
+- [ ] 2225. Test web-fetch via approval fence end to end.
+- [ ] 2226. Test unknown-name error identical across surfaces.
+- [ ] 2227. Test first-terminal-wins across dispatch paths.
+- [ ] 2228. Verify no composition test uses live backends.
+- [ ] 2229. Snapshot the composition-6 decision table.
+- [ ] 2230. Add a static review matrix for tasks 2221–2230.
+
+## O2IF — Capacity edges 6 (2231–2240)
+
+- [ ] 2231. Test registry at capacity rejects with typed error.
+- [ ] 2232. Test toolset with 5k tools listed under cap.
+- [ ] 2233. Test MCP with 5k-frame session ring-capped.
+- [ ] 2234. Test schema cache invalidates on change.
+- [ ] 2235. Test dispatch queue depth cap enforced.
+- [ ] 2236. Test delegation depth cap enforced at 5.
+- [ ] 2237. Test web-fetch body cap at 5MB.
+- [ ] 2238. Test skill output cap at 1MB.
+- [ ] 2239. Snapshot the capacity-6 decision table.
+- [ ] 2240. Add a static review matrix for tasks 2231–2240.
+
+## O2IG — Deep edges 6 (2241–2250)
+
+- [ ] 2241. Test duplicate members reject with typed error.
+- [ ] 2242. Test unknown members reject with typed error.
+- [ ] 2243. Test empty distribution rejected typed.
+- [ ] 2244. Test anchor duplicates reject typed.
+- [ ] 2245. Test anchor errors carry paths.
+- [ ] 2246. Test tab-completion data without live browser.
+- [ ] 2247. Test cache invalidation on schema change.
+- [ ] 2248. Test no later-tool schema claims a live backend.
+- [ ] 2249. Snapshot the deep-6 decision table.
+- [ ] 2250. Add a static review matrix for tasks 2241–2250.
+
+## O2IH — Registry hardening 7 (2251–2260)
+
+- [ ] 2251. Test registry with tool aliases versioned independently.
+- [ ] 2252. Test registry with tombstoned names rejected typed.
+- [ ] 2253. Test registry with migration map applied on load.
+- [ ] 2254. Test registry with shadowing warning recorded.
+- [ ] 2255. Test registry with lazy-load flag documented.
+- [ ] 2256. Test registry with integrity hash verified.
+- [ ] 2257. Test registry with rollback to snapshot.
+- [ ] 2258. Test registry with diff between snapshots.
+- [ ] 2259. Snapshot the registry-7 decision table.
+- [ ] 2260. Add a static review matrix for tasks 2251–2260.
+
+## O2II — Schema hardening 7 (2261–2270)
+
+- [ ] 2261. Test schema with unevaluatedProperties noted.
+- [ ] 2262. Test schema with prefixItems validated.
+- [ ] 2263. Test schema with contains/minContains validated.
+- [ ] 2264. Test schema with propertyNames validated.
+- [ ] 2265. Test schema error for invalid regex pattern.
+- [ ] 2266. Test schema with 1MB instance handled under cap.
+- [ ] 2267. Test schema with duplicate ref targets deduped.
+- [ ] 2268. Test schema compile cache keyed by bytes.
+- [ ] 2269. Snapshot the schema-7 decision table.
+- [ ] 2270. Add a static review matrix for tasks 2261–2270.
+
+## O2IJ — Toolset hardening 7 (2271–2280)
+
+- [ ] 2271. Test toolset with time-boxed grant expiry.
+- [ ] 2272. Test toolset with single-use grant consumed.
+- [ ] 2273. Test toolset with grant delegation blocked.
+- [ ] 2274. Test toolset with break-glass procedure documented.
+- [ ] 2275. Test toolset with 10 nested sets composed.
+- [ ] 2276. Test toolset with deny-list override recorded.
+- [ ] 2277. Test toolset with default-deny baseline verified.
+- [ ] 2278. Test toolset grant revocation immediate.
+- [ ] 2279. Snapshot the toolset-7 decision table.
+- [ ] 2280. Add a static review matrix for tasks 2271–2280.
+
+## O2IK — MCP hardening 7 (2281–2290)
+
+- [ ] 2281. Test MCP with 10k-frame session ring-capped.
+- [ ] 2282. Test MCP with out-of-order delivery tolerated.
+- [ ] 2283. Test MCP with duplicate delivery deduped.
+- [ ] 2284. Test MCP with heartbeat interval pinned.
+- [ ] 2285. Test MCP with auth refresh mid-session.
+- [ ] 2286. Test MCP with server feature-list cached.
+- [ ] 2287. Test MCP with tool icons ignored safely.
+- [ ] 2288. Test MCP with elicitation requests rejected.
+- [ ] 2289. Snapshot the MCP-7 decision table.
+- [ ] 2290. Add a static review matrix for tasks 2281–2290.
+
+## O2IL — Later-tool hardening 7 (2291–2300)
+
+- [ ] 2291. Test skill with lockfile validated.
+- [ ] 2292. Test web-fetch with integrity hash option.
+- [ ] 2293. Test delegation with checkpoint/resume note.
+- [ ] 2294. Test skill with seccomp note (no enforcement claim).
+- [ ] 2295. Test web-fetch with 100-continue handled.
+- [ ] 2296. Test delegation with priority lanes documented.
+- [ ] 2297. Test skill with deterministic-seed option.
+- [ ] 2298. Test delegation with cost accounting note.
+- [ ] 2299. Snapshot the later-tool-7 decision table.
+- [ ] 2300. Add a static review matrix for tasks 2291–2300.
+
+## O2IM — Composition edges 7 (2301–2310)
+
+- [ ] 2301. Test full chain: MCP→registry→toolset→dispatch.
+- [ ] 2302. Test skill→toolset→approval→execute chain.
+- [ ] 2303. Test delegation spanning registry + MCP tools.
+- [ ] 2304. Test unknown-tool identical error on all surfaces.
+- [ ] 2305. Test timeout identical semantics on all surfaces.
+- [ ] 2306. Test redaction identical on all surfaces.
+- [ ] 2307. Test budget enforced across composed calls.
+- [ ] 2308. Verify no composition test touches network.
+- [ ] 2309. Snapshot the composition-7 decision table.
+- [ ] 2310. Add a static review matrix for tasks 2301–2310.
+
+## O2IN — Capacity edges 7 (2311–2320)
+
+- [ ] 2311. Test registry with 50k tools rejected-or-capped typed.
+- [ ] 2312. Test schema with 10MB instance capped typed.
+- [ ] 2313. Test toolset export of 5k tools capped.
+- [ ] 2314. Test MCP listing of 5k tools paged.
+- [ ] 2315. Test dispatch with 1k queued calls capped.
+- [ ] 2316. Test delegation with 1k subtasks capped.
+- [ ] 2317. Test web-fetch with 50MB body capped typed.
+- [ ] 2318. Test skill with 10MB output capped typed.
+- [ ] 2319. Snapshot the capacity-7 decision table.
+- [ ] 2320. Add a static review matrix for tasks 2311–2320.
+
+## O2IO — Deep edges 7 (2321–2330)
+
+- [ ] 2321. Test empty-string tool names rejected typed.
+- [ ] 2322. Test whitespace-only names rejected typed.
+- [ ] 2323. Test 1k-char names capped typed.
+- [ ] 2324. Test control-char names rejected typed.
+- [ ] 2325. Test path-separator names rejected typed.
+- [ ] 2326. Test dot-dot names rejected typed.
+- [ ] 2327. Test duplicate anchors across files rejected.
+- [ ] 2328. Test anchor resolution depth-capped.
+- [ ] 2329. Snapshot the deep-7 decision table.
+- [ ] 2330. Add a static review matrix for tasks 2321–2330.
+
+## O2IP — Error snapshots 7 (2331–2340)
+
+- [ ] 2331. Snapshot connect-timeout error wires.
+- [ ] 2332. Snapshot schema byte-stability errors.
+- [ ] 2333. Snapshot toolset evidence errors.
+- [ ] 2334. Snapshot adapter coverage errors.
+- [ ] 2335. Snapshot McpError mapping errors.
+- [ ] 2336. Verify snapshots stable across OS (mac/linux note).
+- [ ] 2337. Verify snapshots carry request ids, not secrets.
+- [ ] 2338. Verify taxonomy matches code on main.
+- [ ] 2339. Snapshot the errors-7 index.
+- [ ] 2340. Add a static review matrix for tasks 2331–2340.
+
+## O2IQ — Redaction audit 7 (2341–2350)
+
+- [ ] 2341. Audit registry-7 fixtures for leakage.
+- [ ] 2342. Audit schema-7 fixtures for leakage.
+- [ ] 2343. Audit toolset-7 fixtures for leakage.
+- [ ] 2344. Audit MCP-7 fixtures for leakage.
+- [ ] 2345. Audit composition-7 fixtures for leakage.
+- [ ] 2346. Audit capacity-7 fixtures for planted secrets.
+- [ ] 2347. Verify scanner covers paged-listing outputs.
+- [ ] 2348. Verify no bearer tokens in any fixture.
+- [ ] 2349. Snapshot the redaction-7 checklist.
+- [ ] 2350. Add a static review matrix for tasks 2341–2350.
+
+## O2IR — No-mock audit 7 (2351–2360)
+
+- [ ] 2351. Audit composition-7 tests for real dispatch.
+- [ ] 2352. Audit capacity-7 tests for real caps.
+- [ ] 2353. Audit deep-7 tests for real rejections.
+- [ ] 2354. Verify MCP tests use fixture servers, not live.
+- [ ] 2355. Verify browser tests stay schema-only.
+- [ ] 2356. Verify no test fabricates server responses.
+- [ ] 2357. Verify approval fences use real deny logic.
+- [ ] 2358. Verify timeout tests use real short timeouts.
+- [ ] 2359. Snapshot the no-mock-7 checklist.
+- [ ] 2360. Add a static review matrix for tasks 2351–2360.
+
+## O2IS — Registry hardening 8 (2361–2370)
+
+- [ ] 2361. Test registry with signed manifests noted (no verify claim).
+- [ ] 2362. Test registry with provenance field stored.
+- [ ] 2363. Test registry with license field stored.
+- [ ] 2364. Test registry with owner field stored.
+- [ ] 2365. Test registry query by owner with cap.
+- [ ] 2366. Test registry with stale-entry TTL documented.
+- [ ] 2367. Test registry with event log of changes.
+- [ ] 2368. Test registry event log redacted.
+- [ ] 2369. Snapshot the registry-8 decision table.
+- [ ] 2370. Add a static review matrix for tasks 2361–2370.
+
+## O2IT — Schema hardening 8 (2371–2380)
+
+- [ ] 2371. Test schema registry of known tool schemas pinned.
+- [ ] 2372. Test schema diff between versions reported.
+- [ ] 2373. Test schema with migration note stored.
+- [ ] 2374. Test schema lint for overly-permissive schemas.
+- [ ] 2375. Test schema with 1k-property object handled.
+- [ ] 2376. Test schema error hint quality spot-checked.
+- [ ] 2377. Test schema with allOf/anyOf depth-capped.
+- [ ] 2378. Test schema with not/composition edges pinned.
+- [ ] 2379. Snapshot the schema-8 decision table.
+- [ ] 2380. Add a static review matrix for tasks 2371–2380.
+
+## O2IU — Toolset/MCP hardening 8 (2381–2390)
+
+- [ ] 2381. Test toolset with scheduled enable note (no daemon claim).
+- [ ] 2382. Test MCP with bidirectional ping pinned.
+- [ ] 2383. Test toolset with usage quotas documented.
+- [ ] 2384. Test MCP with 50k-frame session ring-capped.
+- [ ] 2385. Test toolset with 10k-tool set composed.
+- [ ] 2386. Test MCP with compression negotiated, noted.
+- [ ] 2387. Test toolset with signed policy noted.
+- [ ] 2388. Test MCP with idle-timeout disconnect typed.
+- [ ] 2389. Snapshot the toolset/MCP-8 decision table.
+- [ ] 2390. Add a static review matrix for tasks 2381–2390.
+
+## O2IV — Later-tool hardening 8 (2391–2400)
+
+- [ ] 2391. Test skill with marketplace metadata stored, unverified.
+- [ ] 2392. Test web-fetch with 200-redirect chain capped.
+- [ ] 2393. Test delegation with 20-level depth rejected typed.
+- [ ] 2394. Test skill with GPU flag ignored safely.
+- [ ] 2395. Test web-fetch with early-hints handled.
+- [ ] 2396. Test delegation with 5k subtasks capped typed.
+- [ ] 2397. Test skill with 100MB output capped typed.
+- [ ] 2398. Test delegation with 100MB aggregate capped.
+- [ ] 2399. Snapshot the later-tool-8 decision table.
+- [ ] 2400. Add a static review matrix for tasks 2391–2400.
+
+## O2IW — Composition edges 8 (2401–2410)
+
+- [ ] 2401. Test chain with failing middle tool aborts typed.
+- [ ] 2402. Test chain with approval-denied middle stops safely.
+- [ ] 2403. Test chain with timeout middle reports partial.
+- [ ] 2404. Test chain with redacted middle stays redacted downstream.
+- [ ] 2405. Test chain with 100-step depth capped typed.
+- [ ] 2406. Test chain with parallel branches capped.
+- [ ] 2407. Test chain with cycle detected typed.
+- [ ] 2408. Verify no composition test needs network.
+- [ ] 2409. Snapshot the composition-8 decision table.
+- [ ] 2410. Add a static review matrix for tasks 2401–2410.
+
+## O2IX — Capacity edges 8 (2411–2420)
+
+- [ ] 2411. Test registry with 100k tools rejected-or-capped typed.
+- [ ] 2412. Test schema compile of 100 schemas cached.
+- [ ] 2413. Test toolset with 10k grants evaluated.
+- [ ] 2414. Test MCP with 100k-frame session ring-capped.
+- [ ] 2415. Test dispatch with 10k queued capped typed.
+- [ ] 2416. Test delegation with 10k subtasks capped typed.
+- [ ] 2417. Test web-fetch with 100MB body capped typed.
+- [ ] 2418. Test skill execution with 1GB cap typed.
+- [ ] 2419. Snapshot the capacity-8 decision table.
+- [ ] 2420. Add a static review matrix for tasks 2411–2420.
+
+## O2IY — Audits 8 (2421–2430)
+
+- [ ] 2421. Full redaction audit for tasks 2001–2420.
+- [ ] 2422. Full no-mock audit for tasks 2001–2420.
+- [ ] 2423. Verify scanner covers all new fixture dirs.
+- [ ] 2424. Verify taxonomy matches code on main.
+- [ ] 2425. Verify no live backend claimed by any test.
+- [ ] 2426. Verify browser surfaces stay schema-only.
+- [ ] 2427. Verify delegation tests use temp sandboxes.
+- [ ] 2428. Verify MCP tests use fixture transports.
+- [ ] 2429. Snapshot the audits-8 checklist.
+- [ ] 2430. Add a static review matrix for tasks 2421–2430.
+
+## O2IZ — Pre-final audit (2431–2440)
+
+- [ ] 2431. Reconcile all O2 rollups 2001–2430.
+- [ ] 2432. Verify numbering sequential 1..2500 with no gaps.
+- [ ] 2433. Verify open boxes map to open PRs or named blockers.
+- [ ] 2434. Verify no O2 file imports provider/loop/CLI code.
+- [ ] 2435. Verify no registry test uses a live server.
+- [ ] 2436. List every deferred executable check with its owner.
+- [ ] 2437. Publish the pre-final index for registry and MCP.
+- [ ] 2438. Snapshot the pre-final checklist.
+- [ ] 2439. Verify decision tables 4–8 mutually consistent.
+- [ ] 2440. Add a static review matrix for tasks 2431–2440.
+
+## O2JA — Evidence rollup 8 (2441–2450)
+
+- [ ] 2441. Roll up hardening-6/7/8 evidence per surface.
+- [ ] 2442. Verify every 2001–2440 box cites a test or named blocker.
+- [ ] 2443. Verify no 2001–2440 box duplicates an older box.
+- [ ] 2444. Verify error snapshots byte-stable across runs.
+- [ ] 2445. Verify redaction checklists 5–8 pass the scanner.
+- [ ] 2446. Verify no-mock checklists 5–8 pass the scanner.
+- [ ] 2447. Roll up capacity-6/7/8 evidence.
+- [ ] 2448. Roll up composition-6/7/8 evidence.
+- [ ] 2449. Snapshot the rollup-8 index.
+- [ ] 2450. Add a static review matrix for tasks 2441–2450.
+
+## O2JB — Lane 2500 completion (2451–2500, 50 boxes)
+
+- [ ] 2451. Add a final O2HI–O2JA evidence rollup.
+- [ ] 2452. Reconcile all O2 rollups 1–2500.
+- [ ] 2453. List every deferred executable check with its owner.
+- [ ] 2454. Add a no-mock audit for the full lane.
+- [ ] 2455. Add a secret scan for the full lane.
+- [ ] 2456. Verify no later-tool schema claims a live backend.
+- [ ] 2457. Verify no registry test uses a live server.
+- [ ] 2458. Add a changelog entry for the 2500-task lane.
+- [ ] 2459. Add a static review matrix for all 2500 tasks.
+- [ ] 2460. Publish the wave completion report for registry and MCP.
+- [ ] 2461. Verify O2 block ranges are contiguous 1..2500.
+- [ ] 2462. Verify each O2HI–O2JA block holds exactly 10 boxes (O2JB is the 50-box closeout).
+- [ ] 2463. Verify no O2 box edits another lane's paths.
+- [ ] 2464. Verify all O2 decision tables cite `main` code.
+- [ ] 2465. Verify all O2 audits ran the real scanners (CI).
+- [ ] 2466. Verify open O2 boxes have owners or blockers.
+- [ ] 2467. Refresh the next-open-ranges note for O2.
+- [ ] 2468. Date-stamp the O2 2500 completion with main commit.
+- [ ] 2469. Snapshot the O2 lane-final checklist.
+- [ ] 2470. Add a static review matrix for tasks 2461–2470.
+- [ ] 2471. Verify browser-schema tasks stayed schema-only.
+- [ ] 2472. Verify MCP tests never touched live network.
+- [ ] 2473. Verify delegation tests used temp sandboxes.
+- [ ] 2474. Verify capacity tests asserted real caps.
+- [ ] 2475. Verify composition tests ran dispatch for real.
+- [ ] 2476. Verify error snapshots match code on main.
+- [ ] 2477. Verify redaction audits covered new fixtures.
+- [ ] 2478. Verify no-mock audits covered new tests.
+- [ ] 2479. Snapshot the O2 lane-closeout index.
+- [ ] 2480. Add a static review matrix for tasks 2471–2480.
+- [ ] 2481. Reconcile O2 checkbox ticks against merged PRs.
+- [ ] 2482. Verify no box ticked by an unmerged PR.
+- [ ] 2483. Verify no merged box left unticked past one session.
+- [ ] 2484. Verify O2HI–O2JB headers state correct ranges.
+- [ ] 2485. Verify TASK-INDEX O2 row reads 2500.
+- [ ] 2486. Verify ASSIGNMENTS O2 ranges cover 1–2500.
+- [ ] 2487. Verify docs-gate O2 count reads 2500.
+- [ ] 2488. Publish the O2 2500-task lane report.
+- [ ] 2489. Snapshot the O2 2500-task evidence map.
+- [ ] 2490. Add a static review matrix for tasks 2481–2490.
+- [ ] 2491. Verify no O2 task waits on another active lane.
+- [ ] 2492. Verify cut-lane paths untouched by O2 work.
+- [ ] 2493. Verify Hermes can consume O2 evidence as-is.
+- [ ] 2494. Verify Buffy merge-log covers O2 merges in order.
+- [ ] 2495. Verify CHANGELOG covers O2 waves in order.
+- [ ] 2496. Close resolved O2 blocker rows with clearing PR.
+- [ ] 2497. Carry open O2 blockers with named owners.
+- [ ] 2498. Add a changelog entry for the O2 2500-box wave.
+- [ ] 2499. Add a static review matrix for all 2500 O2 tasks.
+- [ ] 2500. Publish the lane completion report for registry and MCP.

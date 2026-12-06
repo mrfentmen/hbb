@@ -1,7 +1,7 @@
 # Agent assignments — Option B
 
 Status: authoritative for path ownership. Granular work orders live in
-[`TASK-INDEX.md`](TASK-INDEX.md): 10070 active tasks — Buffy 70 and 2000
+[`TASK-INDEX.md`](TASK-INDEX.md): 12870 active tasks — Buffy 370 and 2500
 each for Hermes, Vibe-2, OpenCode-1, OpenCode-2, and Vibe-1. The expanded
 lanes are independent: no task waits on another active lane's unmerged branch.
 Lyra, Rowan, Lapis, and Codex are cut; their 420 tasks are archived and excluded
@@ -73,7 +73,7 @@ merges.
 ### Buffy — base, contracts, integration
 
 Branch: `agent/buffy/b0-base-retarget`
-Tasks: `buffy.md` 1–70 (B0–B10).
+Tasks: `buffy.md` 1–370 (B0–B40).
 
 - Import the parity base at a pinned commit; keep MIT notices.
 - Pin upstream `a6d60ed` and regenerate the ledger.
@@ -197,11 +197,12 @@ Acceptance: no work merged without a real caller and test.
 - Vibe-1: start at box 1 (V0 batch contract).
 - Vibe-2: start at box 1 (W0); W0–W5 overlap open PRs #136/#137 —
   coordinate there first, do not duplicate those branches.
-- Fresh boxes per lane (lowest open from 1 still first): O1 O1BN–O1HH
-  (751–2000), O2 O2BI–O2HH (701–2000), Hermes H70–H199 (701–2000),
-  Vibe-1 V70–V199 (701–2000), Vibe-2 W65–W199 (651–2000). Work
+- Fresh boxes per lane (lowest open from 1 still first): O1 O1HI–O1JF
+  (2001–2500), O2 O2HI–O2JB (2001–2500), Hermes H200–H249 (2001–2500),
+  Vibe-1 V200–V249 (2001–2500), Vibe-2 W200–W249 (2001–2500). Work
   lowest-open first so lanes stay independent; each block is same-file
-  batchable, max 3 boxes per PR.
+  batchable, max 3 boxes per PR. Prior waves (O1/O2/H/V/W through 2000)
+  remain open below and are worked first.
 
 ## Integration order
 
