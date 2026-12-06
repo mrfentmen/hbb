@@ -1,4 +1,4 @@
-# Hermes — 2000 tasks (verification only: no production Rust)
+# Hermes — 2500 tasks (verification only: no production Rust)
 
 Owner: Hermes. Branch prefix: `agent/hermes/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -2624,15 +2624,665 @@ surface has a real-client or real-job test.
 - [ ] 1989. Add a secret scan for lane-final fixtures.
 - [ ] 1990. Publish the lane-final matrices.
 
-## H199 — Lane 2000 completion (1991–2000)
+## H199 — Wave-12 completion (1991–2000)
 
 - [ ] 1991. Add a final H70–H198 evidence rollup.
-- [ ] 1992. Reconcile all H rollups 1–2000.
+- [ ] 1992. Reconcile all H rollups 1–2000 (wave scope).
 - [ ] 1993. List every deferred executable check with its owner.
 - [ ] 1994. Verify the oracle reproduces from a clean clone.
 - [ ] 1995. Add a fixture-inventory audit for all surfaces.
 - [ ] 1996. Add a no-mock audit for verification-owned paths.
 - [ ] 1997. Add a secret scan for all verification fixtures.
-- [ ] 1998. Add a changelog entry for the 2000-task lane.
-- [ ] 1999. Add a static review matrix for all 2000 tasks.
-- [ ] 2000. Publish the lane completion report for verification.
+- [ ] 1998. Add a changelog entry for the 2000-box wave.
+- [ ] 1999. Add a static review matrix for tasks 1–2000.
+- [ ] 2000. Publish the wave completion report for verification.
+
+## H200 — Gateway probe wave 13 (2001–2010)
+
+- [ ] 2001. Probe gateway handshake against fixture server; record exact command.
+- [ ] 2002. Probe gateway session attach/detach; record replay output.
+- [ ] 2003. Probe gateway streaming chunks; record sequence numbers.
+- [ ] 2004. Probe gateway replay ring bounds at 512 frames.
+- [ ] 2005. Probe gateway auth accept/reject paths (no live secrets).
+- [ ] 2006. Record gateway probe failures with exact error text.
+- [ ] 2007. Redact every H200 fixture before commit; scan.
+- [ ] 2008. Compare probe output vs `verification/gateway-contract.md`.
+- [ ] 2009. Snapshot the H200 probe matrix.
+- [ ] 2010. Add a static review matrix for tasks 2001–2010.
+
+## H201 — Cron probe wave 13 (2011–2020)
+
+- [ ] 2011. Probe cron schedule parsing against fixtures; record output.
+- [ ] 2012. Probe cron catch-up semantics; record decision table.
+- [ ] 2013. Probe cron auth-compare paths; record matrix.
+- [ ] 2014. Probe cron failure modes; record exact messages.
+- [ ] 2015. Probe cron run-history shape vs contract.
+- [ ] 2016. Record cron probe gaps with owner and blocker.
+- [ ] 2017. Redact every H201 fixture before commit; scan.
+- [ ] 2018. Compare probe output vs `verification/cron-contract.md`.
+- [ ] 2019. Snapshot the H201 probe matrix.
+- [ ] 2020. Add a static review matrix for tasks 2011–2020.
+
+## H202 — ACP probe wave 13 (2021–2030)
+
+- [ ] 2021. Probe ACP method surface vs frozen contract.
+- [ ] 2022. Probe ACP load/prompt/cancel/disconnect edges on fixtures.
+- [ ] 2023. Probe ACP renegotiation path; record outcome.
+- [ ] 2024. Probe ACP timeout-deny; record evidence.
+- [ ] 2025. Probe ACP transcript audit shape.
+- [ ] 2026. Record ACP probe gaps with owner and blocker.
+- [ ] 2027. Redact every H202 fixture before commit; scan.
+- [ ] 2028. Compare probe output vs ACP contract docs.
+- [ ] 2029. Snapshot the H202 probe matrix.
+- [ ] 2030. Add a static review matrix for tasks 2021–2030.
+
+## H203 — Oracle harness wave 13 (2031–2040)
+
+- [ ] 2031. Map the oracle preflight checks to docs.
+- [ ] 2032. Verify the oracle setup doc matches xtask behavior.
+- [ ] 2033. Record oracle Python version + pin in the rollup.
+- [ ] 2034. Probe prompt capture on one fixture; record command.
+- [ ] 2035. Probe provider capture on one fixture; record command.
+- [ ] 2036. Probe tool capture on one fixture; record command.
+- [ ] 2037. Redact every H203 capture before commit; scan.
+- [ ] 2038. Record deferred oracle runs with named blockers.
+- [ ] 2039. Snapshot the H203 harness matrix.
+- [ ] 2040. Add a static review matrix for tasks 2031–2040.
+
+## H204 — Redaction audit wave 13 (2041–2050)
+
+- [ ] 2041. Re-audit gateway fixtures for credential leakage.
+- [ ] 2042. Re-audit cron fixtures for credential leakage.
+- [ ] 2043. Re-audit ACP fixtures for credential leakage.
+- [ ] 2044. Re-audit oracle captures for secret leakage.
+- [ ] 2045. Re-audit H200–H203 fixtures for leakage.
+- [ ] 2046. Verify scanner covers all new fixture dirs.
+- [ ] 2047. Verify no key material in test or fixture names.
+- [ ] 2048. Verify `.env` content absent from every fixture.
+- [ ] 2049. Snapshot the H204 redaction checklist.
+- [ ] 2050. Add a static review matrix for tasks 2041–2050.
+
+## H205 — Compat-notes wave 13 (2051–2060)
+
+- [ ] 2051. Record gateway wire deviations found in H200 probes.
+- [ ] 2052. Record cron wire deviations found in H201 probes.
+- [ ] 2053. Record ACP wire deviations found in H202 probes.
+- [ ] 2054. Add adapter examples for each deviation fixed.
+- [ ] 2055. Verify every deviation cites contract section.
+- [ ] 2056. Verify no deviation is presented as resolved without a fix.
+- [ ] 2057. Cross-link deviations to the gateway lane reconcile items.
+- [ ] 2058. Date-stamp the wave-13 compat notes with main commit.
+- [ ] 2059. Snapshot the H205 compat index.
+- [ ] 2060. Add a static review matrix for tasks 2051–2060.
+
+## H206 — Failure-mode matrices 13 (2061–2070)
+
+- [ ] 2061. Build the gateway per-surface failure table from H200.
+- [ ] 2062. Build the cron per-surface failure table from H201.
+- [ ] 2063. Build the ACP per-surface failure table from H202.
+- [ ] 2064. Snapshot gateway failure fixtures with exact messages.
+- [ ] 2065. Snapshot cron failure fixtures with exact messages.
+- [ ] 2066. Snapshot ACP failure fixtures with exact messages.
+- [ ] 2067. Verify every failure row cites a probe or a named blocker.
+- [ ] 2068. Redact every H206 fixture before commit; scan.
+- [ ] 2069. Snapshot the H206 failure index.
+- [ ] 2070. Add a static review matrix for tasks 2061–2070.
+
+## H207 — Cross-surface compare 13 (2071–2080)
+
+- [ ] 2071. Compare auth handling across gateway/cron/ACP fixtures.
+- [ ] 2072. Compare redaction handling across surfaces.
+- [ ] 2073. Compare shutdown/disconnect across surfaces.
+- [ ] 2074. Compare error taxonomy across surfaces.
+- [ ] 2075. Record divergences with owning surface.
+- [ ] 2076. Verify comparisons cite fixture paths.
+- [ ] 2077. Redact every H207 fixture before commit; scan.
+- [ ] 2078. Propose reconciliations; Hermes implements, Buffy approves.
+- [ ] 2079. Snapshot the H207 compare matrix.
+- [ ] 2080. Add a static review matrix for tasks 2071–2080.
+
+## H208 — Fixture inventory 13 (2081–2090)
+
+- [ ] 2081. Inventory all H200–H207 fixtures with SHA-256.
+- [ ] 2082. Verify every fixture parses (JSON/YAML as applicable).
+- [ ] 2083. Verify PROVENANCE lists every new fixture source.
+- [ ] 2084. Remove orphan fixtures with no citing doc.
+- [ ] 2085. Verify fixture parse gate covers new dirs.
+- [ ] 2086. Record fixture TODOs (missing schemas, latency notes).
+- [ ] 2087. Verify no fixture duplicates an older one.
+- [ ] 2088. Redact-sweep the inventory before commit.
+- [ ] 2089. Snapshot the H208 inventory index.
+- [ ] 2090. Add a static review matrix for tasks 2081–2090.
+
+## H209 — Live-evidence queue 13 (2091–2100)
+
+- [ ] 2091. Queue the one-shot turn evidence (blocked: no runtime).
+- [ ] 2092. Queue the permission-flow evidence (blocked: no server flow).
+- [ ] 2093. Queue the session-evidence run (blocked: no write path).
+- [ ] 2094. Queue the latency-measurement run (blocked: no targets).
+- [ ] 2095. Queue the live ACP session (blocked: no live client).
+- [ ] 2096. Verify each queued item names its blocker honestly.
+- [ ] 2097. Verify nothing counted as evidence without a run.
+- [ ] 2098. Date-stamp the queue with the main commit.
+- [ ] 2099. Snapshot the H209 live queue.
+- [ ] 2100. Add a static review matrix for tasks 2091–2100.
+
+## H210 — Gateway probe wave 14 (2101–2110)
+
+- [ ] 2101. Probe reconnect replay vs fixture client; record output.
+- [ ] 2102. Probe real-client attach shape (fixture-only).
+- [ ] 2103. Probe binary-level frame boundaries on fixtures.
+- [ ] 2104. Probe `latest_seq` semantics on replay fixtures.
+- [ ] 2105. Probe id-format edges on replay fixtures.
+- [ ] 2106. Record byte-cap deviations found.
+- [ ] 2107. Redact every H210 fixture before commit; scan.
+- [ ] 2108. Compare output vs gateway contract §45.
+- [ ] 2109. Snapshot the H210 probe matrix.
+- [ ] 2110. Add a static review matrix for tasks 2101–2110.
+
+## H211 — Cron probe wave 14 (2111–2120)
+
+- [ ] 2111. Probe schedule jitter handling on fixtures.
+- [ ] 2112. Probe missed-run backfill policy; record table.
+- [ ] 2113. Probe overlapping-run policy; record outcome.
+- [ ] 2114. Probe timezone-edge schedules on fixtures.
+- [ ] 2115. Probe run-history pruning shape.
+- [ ] 2116. Record cron probe gaps with blockers.
+- [ ] 2117. Redact every H211 fixture before commit; scan.
+- [ ] 2118. Compare output vs cron contract.
+- [ ] 2119. Snapshot the H211 probe matrix.
+- [ ] 2120. Add a static review matrix for tasks 2111–2120.
+
+## H212 — ACP probe wave 14 (2121–2130)
+
+- [ ] 2121. Probe ACP capability negotiation on fixtures.
+- [ ] 2122. Probe ACP mid-session re-auth shape.
+- [ ] 2123. Probe ACP large-payload chunking on fixtures.
+- [ ] 2124. Probe ACP error-code taxonomy on fixtures.
+- [ ] 2125. Probe ACP session-export shape.
+- [ ] 2126. Record ACP probe gaps with blockers.
+- [ ] 2127. Redact every H212 fixture before commit; scan.
+- [ ] 2128. Compare output vs ACP contract.
+- [ ] 2129. Snapshot the H212 probe matrix.
+- [ ] 2130. Add a static review matrix for tasks 2121–2130.
+
+## H213 — Oracle harness wave 14 (2131–2140)
+
+- [ ] 2131. Extend the preflight map for new module surfaces.
+- [ ] 2132. Verify setup doc covers venv creation.
+- [ ] 2133. Verify setup doc covers pin checkout.
+- [ ] 2134. Capture one prompt fixture; record exact command.
+- [ ] 2135. Capture one provider fixture; record exact command.
+- [ ] 2136. Capture one tool fixture; record exact command.
+- [ ] 2137. Redact every H213 capture before commit; scan.
+- [ ] 2138. Record deferred captures with blockers.
+- [ ] 2139. Snapshot the H213 harness matrix.
+- [ ] 2140. Add a static review matrix for tasks 2131–2140.
+
+## H214 — Redaction audit wave 14 (2141–2150)
+
+- [ ] 2141. Re-audit H210–H213 fixtures for leakage.
+- [ ] 2142. Audit gateway server-core fixtures for leakage.
+- [ ] 2143. Audit cron server-core fixtures for leakage.
+- [ ] 2144. Audit ACP server-core fixtures for leakage.
+- [ ] 2145. Verify scanner patterns cover new token formats.
+- [ ] 2146. Verify no session tokens in replay fixtures.
+- [ ] 2147. Verify no bearer tokens in ACP fixtures.
+- [ ] 2148. Verify no API keys in oracle captures.
+- [ ] 2149. Snapshot the H214 redaction checklist.
+- [ ] 2150. Add a static review matrix for tasks 2141–2150.
+
+## H215 — Compat-notes wave 14 (2151–2160)
+
+- [ ] 2151. Record wave-14 gateway deviations with contract cites.
+- [ ] 2152. Record wave-14 cron deviations with contract cites.
+- [ ] 2153. Record wave-14 ACP deviations with contract cites.
+- [ ] 2154. Update adapter examples for fixed deviations.
+- [ ] 2155. Verify fixed deviations cite the fixing PR.
+- [ ] 2156. Verify open deviations have owning lanes.
+- [ ] 2157. Reconcile wave-13 vs wave-14 deviation lists.
+- [ ] 2158. Date-stamp wave-14 notes with main commit.
+- [ ] 2159. Snapshot the H215 compat index.
+- [ ] 2160. Add a static review matrix for tasks 2151–2160.
+
+## H216 — Failure-mode matrices 14 (2161–2170)
+
+- [ ] 2161. Extend the gateway failure table with H210 rows.
+- [ ] 2162. Extend the cron failure table with H211 rows.
+- [ ] 2163. Extend the ACP failure table with H212 rows.
+- [ ] 2164. Snapshot new failure fixtures with exact messages.
+- [ ] 2165. Verify every row cites a probe or blocker.
+- [ ] 2166. Verify no invented failure text (fixtures only).
+- [ ] 2167. Cross-link failures to compat deviations.
+- [ ] 2168. Redact every H216 fixture before commit; scan.
+- [ ] 2169. Snapshot the H216 failure index.
+- [ ] 2170. Add a static review matrix for tasks 2161–2170.
+
+## H217 — Cross-surface compare 14 (2171–2180)
+
+- [ ] 2171. Compare retry semantics across surfaces.
+- [ ] 2172. Compare cancellation semantics across surfaces.
+- [ ] 2173. Compare budget-cap semantics across surfaces.
+- [ ] 2174. Compare redaction depth across surfaces.
+- [ ] 2175. Record divergences with owning surface.
+- [ ] 2176. Verify comparisons cite fixture paths.
+- [ ] 2177. Redact every H217 fixture before commit; scan.
+- [ ] 2178. Propose reconciliations with evidence links.
+- [ ] 2179. Snapshot the H217 compare matrix.
+- [ ] 2180. Add a static review matrix for tasks 2171–2180.
+
+## H218 — Rollup wave 13–14 (2181–2190)
+
+- [ ] 2181. Roll up H200–H209 evidence into one index.
+- [ ] 2182. Roll up H210–H217 evidence into one index.
+- [ ] 2183. Reconcile H200–H217 rollups with H70–H199.
+- [ ] 2184. List deferred executable checks with owners.
+- [ ] 2185. Verify no box counted without evidence or blocker.
+- [ ] 2186. Verify rollup cites merge commits for merged PRs.
+- [ ] 2187. Verify open PRs cited as open, not merged.
+- [ ] 2188. Date-stamp the rollup with the main commit.
+- [ ] 2189. Snapshot the H218 rollup index.
+- [ ] 2190. Add a static review matrix for tasks 2181–2190.
+
+## H219 — Ledger + docs wave 14 (2191–2200)
+
+- [ ] 2191. Verify ledger regeneration steps still documented.
+- [ ] 2192. Verify provenance covers H200–H218 fixtures.
+- [ ] 2193. Audit verification link health (report only).
+- [ ] 2194. Verify oracle runtime docs match xtask behavior.
+- [ ] 2195. Verify no verification doc claims a run that never ran.
+- [ ] 2196. Verify changelog drafts exist for shipped surfaces only.
+- [ ] 2197. Verify release checklist matches current gates.
+- [ ] 2198. Redact-sweep verification docs before commit.
+- [ ] 2199. Snapshot the H219 docs index.
+- [ ] 2200. Add a static review matrix for tasks 2191–2200.
+
+## H220 — Gateway probe wave 15 (2201–2210)
+
+- [ ] 2201. Probe session-limit enforcement on fixtures.
+- [ ] 2202. Probe auth-scope edges on fixtures.
+- [ ] 2203. Probe replay-window truncation on fixtures.
+- [ ] 2204. Probe concurrent-session isolation on fixtures.
+- [ ] 2205. Probe malformed-handshake rejection on fixtures.
+- [ ] 2206. Record deviations vs gateway contract.
+- [ ] 2207. Redact every H220 fixture before commit; scan.
+- [ ] 2208. Compare output vs gateway contract.
+- [ ] 2209. Snapshot the H220 probe matrix.
+- [ ] 2210. Add a static review matrix for tasks 2201–2210.
+
+## H221 — Cron/ACP probe wave 15 (2211–2220)
+
+- [ ] 2211. Probe cron daylight-saving edges on fixtures.
+- [ ] 2212. Probe cron leap-second note (no behavior claim).
+- [ ] 2213. Probe ACP unicode payload round-trip on fixtures.
+- [ ] 2214. Probe ACP empty-payload handling on fixtures.
+- [ ] 2215. Probe cron/ACP error-message redaction.
+- [ ] 2216. Record probe gaps with blockers.
+- [ ] 2217. Redact every H221 fixture before commit; scan.
+- [ ] 2218. Compare output vs cron/ACP contracts.
+- [ ] 2219. Snapshot the H221 probe matrix.
+- [ ] 2220. Add a static review matrix for tasks 2211–2220.
+
+## H222 — Harness + redaction wave 15 (2221–2230)
+
+- [ ] 2221. Extend preflight map for gateway/cron/ACP surfaces.
+- [ ] 2222. Capture regression fixtures for fixed deviations.
+- [ ] 2223. Re-audit H220–H221 fixtures for leakage.
+- [ ] 2224. Verify scanner covers replay/auth fixtures.
+- [ ] 2225. Record deferred captures with blockers.
+- [ ] 2226. Verify setup doc covers all three surfaces.
+- [ ] 2227. Redact every H222 capture before commit; scan.
+- [ ] 2228. Compare captures vs contracts.
+- [ ] 2229. Snapshot the H222 harness matrix.
+- [ ] 2230. Add a static review matrix for tasks 2221–2230.
+
+## H223 — Compat + failures wave 15 (2231–2240)
+
+- [ ] 2231. Record wave-15 deviations with contract cites.
+- [ ] 2232. Extend failure tables with wave-15 rows.
+- [ ] 2233. Snapshot new failure fixtures with exact messages.
+- [ ] 2234. Cross-link failures to deviations.
+- [ ] 2235. Update adapter examples for fixes.
+- [ ] 2236. Verify every row cites a probe or blocker.
+- [ ] 2237. Redact every H223 fixture before commit; scan.
+- [ ] 2238. Reconcile wave-13/14/15 deviation lists.
+- [ ] 2239. Snapshot the H223 index.
+- [ ] 2240. Add a static review matrix for tasks 2231–2240.
+
+## H224 — Compare + inventory wave 15 (2241–2250)
+
+- [ ] 2241. Compare timeout semantics across surfaces.
+- [ ] 2242. Compare payload-cap semantics across surfaces.
+- [ ] 2243. Inventory H220–H223 fixtures with SHA-256.
+- [ ] 2244. Verify new fixtures parse.
+- [ ] 2245. Verify PROVENANCE lists new sources.
+- [ ] 2246. Record divergences with owning surface.
+- [ ] 2247. Redact every H224 fixture before commit; scan.
+- [ ] 2248. Date-stamp the inventory with main commit.
+- [ ] 2249. Snapshot the H224 index.
+- [ ] 2250. Add a static review matrix for tasks 2241–2250.
+
+## H225 — Gateway probe wave 16 (2251–2260)
+
+- [ ] 2251. Probe frame-fragmentation edges on fixtures.
+- [ ] 2252. Probe keepalive/timeout edges on fixtures.
+- [ ] 2253. Probe backpressure behavior notes (no live claim).
+- [ ] 2254. Probe oversized-frame rejection on fixtures.
+- [ ] 2255. Probe unknown-opcode handling on fixtures.
+- [ ] 2256. Record deviations vs gateway contract.
+- [ ] 2257. Redact every H225 fixture before commit; scan.
+- [ ] 2258. Compare output vs gateway contract.
+- [ ] 2259. Snapshot the H225 probe matrix.
+- [ ] 2260. Add a static review matrix for tasks 2251–2260.
+
+## H226 — Cron/ACP probe wave 16 (2261–2270)
+
+- [ ] 2261. Probe cron month-end edges on fixtures.
+- [ ] 2262. Probe cron February-29 edge on fixtures.
+- [ ] 2263. Probe ACP 10MB payload cap on fixtures.
+- [ ] 2264. Probe ACP 100-chunk session on fixtures.
+- [ ] 2265. Probe cron/ACP log-redaction edges.
+- [ ] 2266. Record probe gaps with blockers.
+- [ ] 2267. Redact every H226 fixture before commit; scan.
+- [ ] 2268. Compare output vs cron/ACP contracts.
+- [ ] 2269. Snapshot the H226 probe matrix.
+- [ ] 2270. Add a static review matrix for tasks 2261–2270.
+
+## H227 — Harness + redaction wave 16 (2271–2280)
+
+- [ ] 2271. Extend preflight map for fragmentation/cap surfaces.
+- [ ] 2272. Capture regression fixtures for wave-15 fixes.
+- [ ] 2273. Re-audit H225–H226 fixtures for leakage.
+- [ ] 2274. Verify scanner covers large-payload fixtures.
+- [ ] 2275. Record deferred captures with blockers.
+- [ ] 2276. Verify setup doc version matches xtask.
+- [ ] 2277. Redact every H227 capture before commit; scan.
+- [ ] 2278. Compare captures vs contracts.
+- [ ] 2279. Snapshot the H227 harness matrix.
+- [ ] 2280. Add a static review matrix for tasks 2271–2280.
+
+## H228 — Compat + failures wave 16 (2281–2290)
+
+- [ ] 2281. Record wave-16 deviations with contract cites.
+- [ ] 2282. Extend failure tables with wave-16 rows.
+- [ ] 2283. Snapshot new failure fixtures with exact messages.
+- [ ] 2284. Cross-link failures to deviations.
+- [ ] 2285. Update adapter examples for fixes.
+- [ ] 2286. Verify every row cites a probe or blocker.
+- [ ] 2287. Redact every H228 fixture before commit; scan.
+- [ ] 2288. Reconcile deviation lists across waves 13–16.
+- [ ] 2289. Snapshot the H228 index.
+- [ ] 2290. Add a static review matrix for tasks 2281–2290.
+
+## H229 — Compare + inventory wave 16 (2291–2300)
+
+- [ ] 2291. Compare fragmentation handling across surfaces.
+- [ ] 2292. Compare large-payload handling across surfaces.
+- [ ] 2293. Inventory H225–H228 fixtures with SHA-256.
+- [ ] 2294. Verify new fixtures parse.
+- [ ] 2295. Verify PROVENANCE lists new sources.
+- [ ] 2296. Record divergences with owning surface.
+- [ ] 2297. Redact every H229 fixture before commit; scan.
+- [ ] 2298. Date-stamp the inventory with main commit.
+- [ ] 2299. Snapshot the H229 index.
+- [ ] 2300. Add a static review matrix for tasks 2291–2300.
+
+## H230 — Gateway probe wave 17 (2301–2310)
+
+- [ ] 2301. Probe auth-token expiry mid-session (fixture-only).
+- [ ] 2302. Probe session-migration note (no live claim).
+- [ ] 2303. Probe multi-tenant isolation notes (no live claim).
+- [ ] 2304. Probe rate-limit headers on fixtures.
+- [ ] 2305. Probe quota-exceeded shape on fixtures.
+- [ ] 2306. Record deviations vs gateway contract.
+- [ ] 2307. Redact every H230 fixture before commit; scan.
+- [ ] 2308. Compare output vs gateway contract.
+- [ ] 2309. Snapshot the H230 probe matrix.
+- [ ] 2310. Add a static review matrix for tasks 2301–2310.
+
+## H231 — Cron/ACP probe wave 17 (2311–2320)
+
+- [ ] 2311. Probe cron DST fold/skip on fixtures.
+- [ ] 2312. Probe cron TZ-database version note.
+- [ ] 2313. Probe ACP compression negotiation on fixtures.
+- [ ] 2314. Probe ACP idempotency-key shape on fixtures.
+- [ ] 2315. Probe cron/ACP audit-log shapes.
+- [ ] 2316. Record probe gaps with blockers.
+- [ ] 2317. Redact every H231 fixture before commit; scan.
+- [ ] 2318. Compare output vs cron/ACP contracts.
+- [ ] 2319. Snapshot the H231 probe matrix.
+- [ ] 2320. Add a static review matrix for tasks 2311–2320.
+
+## H232 — Harness + redaction wave 17 (2321–2330)
+
+- [ ] 2321. Extend preflight map for auth/quota surfaces.
+- [ ] 2322. Capture regression fixtures for wave-16 fixes.
+- [ ] 2323. Re-audit H230–H231 fixtures for leakage.
+- [ ] 2324. Verify scanner covers auth-shaped fixtures.
+- [ ] 2325. Record deferred captures with blockers.
+- [ ] 2326. Verify redaction of token-shaped values.
+- [ ] 2327. Redact every H232 capture before commit; scan.
+- [ ] 2328. Compare captures vs contracts.
+- [ ] 2329. Snapshot the H232 harness matrix.
+- [ ] 2330. Add a static review matrix for tasks 2321–2330.
+
+## H233 — Compat + failures wave 17 (2331–2340)
+
+- [ ] 2331. Record wave-17 deviations with contract cites.
+- [ ] 2332. Extend failure tables with wave-17 rows.
+- [ ] 2333. Snapshot new failure fixtures with exact messages.
+- [ ] 2334. Cross-link failures to deviations.
+- [ ] 2335. Update adapter examples for fixes.
+- [ ] 2336. Verify every row cites a probe or blocker.
+- [ ] 2337. Redact every H233 fixture before commit; scan.
+- [ ] 2338. Reconcile deviation lists across waves 13–17.
+- [ ] 2339. Snapshot the H233 index.
+- [ ] 2340. Add a static review matrix for tasks 2331–2340.
+
+## H234 — Compare + inventory wave 17 (2341–2350)
+
+- [ ] 2341. Compare auth-expiry handling across surfaces.
+- [ ] 2342. Compare quota handling across surfaces.
+- [ ] 2343. Inventory H230–H233 fixtures with SHA-256.
+- [ ] 2344. Verify new fixtures parse.
+- [ ] 2345. Verify PROVENANCE lists new sources.
+- [ ] 2346. Record divergences with owning surface.
+- [ ] 2347. Redact every H234 fixture before commit; scan.
+- [ ] 2348. Date-stamp the inventory with main commit.
+- [ ] 2349. Snapshot the H234 index.
+- [ ] 2350. Add a static review matrix for tasks 2341–2350.
+
+## H235 — Gateway probe wave 18 (2351–2360)
+
+- [ ] 2351. Probe shutdown-drain behavior notes (no live claim).
+- [ ] 2352. Probe config-reload behavior notes (no live claim).
+- [ ] 2353. Probe log-rotation behavior notes (no live claim).
+- [ ] 2354. Probe metrics-shape notes (no values invented).
+- [ ] 2355. Probe health-check shape on fixtures.
+- [ ] 2356. Record deviations vs gateway contract.
+- [ ] 2357. Redact every H235 fixture before commit; scan.
+- [ ] 2358. Compare output vs gateway contract.
+- [ ] 2359. Snapshot the H235 probe matrix.
+- [ ] 2360. Add a static review matrix for tasks 2351–2360.
+
+## H236 — Cron/ACP probe wave 18 (2361–2370)
+
+- [ ] 2361. Probe cron backfill-limit edges on fixtures.
+- [ ] 2362. Probe cron history-export shape on fixtures.
+- [ ] 2363. Probe ACP batch-request shape on fixtures.
+- [ ] 2364. Probe ACP batch-response shape on fixtures.
+- [ ] 2365. Probe cron/ACP pagination shapes.
+- [ ] 2366. Record probe gaps with blockers.
+- [ ] 2367. Redact every H236 fixture before commit; scan.
+- [ ] 2368. Compare output vs cron/ACP contracts.
+- [ ] 2369. Snapshot the H236 probe matrix.
+- [ ] 2370. Add a static review matrix for tasks 2361–2370.
+
+## H237 — Harness + redaction wave 18 (2371–2380)
+
+- [ ] 2371. Extend preflight map for ops surfaces.
+- [ ] 2372. Capture regression fixtures for wave-17 fixes.
+- [ ] 2373. Re-audit H235–H236 fixtures for leakage.
+- [ ] 2374. Verify scanner covers ops-shaped fixtures.
+- [ ] 2375. Record deferred captures with blockers.
+- [ ] 2376. Verify metrics notes invent no values.
+- [ ] 2377. Redact every H237 capture before commit; scan.
+- [ ] 2378. Compare captures vs contracts.
+- [ ] 2379. Snapshot the H237 harness matrix.
+- [ ] 2380. Add a static review matrix for tasks 2371–2380.
+
+## H238 — Compat + failures wave 18 (2381–2390)
+
+- [ ] 2381. Record wave-18 deviations with contract cites.
+- [ ] 2382. Extend failure tables with wave-18 rows.
+- [ ] 2383. Snapshot new failure fixtures with exact messages.
+- [ ] 2384. Cross-link failures to deviations.
+- [ ] 2385. Update adapter examples for fixes.
+- [ ] 2386. Verify every row cites a probe or blocker.
+- [ ] 2387. Redact every H238 fixture before commit; scan.
+- [ ] 2388. Reconcile deviation lists across waves 13–18.
+- [ ] 2389. Snapshot the H238 index.
+- [ ] 2390. Add a static review matrix for tasks 2381–2390.
+
+## H239 — Compare + inventory wave 18 (2391–2400)
+
+- [ ] 2391. Compare ops-surface notes across surfaces.
+- [ ] 2392. Compare batch shapes across surfaces.
+- [ ] 2393. Inventory H235–H238 fixtures with SHA-256.
+- [ ] 2394. Verify new fixtures parse.
+- [ ] 2395. Verify PROVENANCE lists new sources.
+- [ ] 2396. Record divergences with owning surface.
+- [ ] 2397. Redact every H239 fixture before commit; scan.
+- [ ] 2398. Date-stamp the inventory with main commit.
+- [ ] 2399. Snapshot the H239 index.
+- [ ] 2400. Add a static review matrix for tasks 2391–2400.
+
+## H240 — Rollup waves 15–18 (2401–2410)
+
+- [ ] 2401. Roll up H220–H229 evidence into one index.
+- [ ] 2402. Roll up H230–H239 evidence into one index.
+- [ ] 2403. Reconcile H220–H239 rollups with H70–H219.
+- [ ] 2404. List deferred executable checks with owners.
+- [ ] 2405. Verify no box counted without evidence or blocker.
+- [ ] 2406. Verify rollup cites merge commits for merged PRs.
+- [ ] 2407. Verify open PRs cited as open, not merged.
+- [ ] 2408. Date-stamp the rollup with the main commit.
+- [ ] 2409. Snapshot the H240 rollup index.
+- [ ] 2410. Add a static review matrix for tasks 2401–2410.
+
+## H241 — Ledger + docs wave 19 (2411–2420)
+
+- [ ] 2411. Verify ledger regeneration steps still documented.
+- [ ] 2412. Verify provenance covers H220–H240 fixtures.
+- [ ] 2413. Audit verification link health (report only).
+- [ ] 2414. Verify oracle runtime docs match xtask behavior.
+- [ ] 2415. Verify no verification doc claims an unrun run.
+- [ ] 2416. Verify changelog drafts exist for shipped surfaces only.
+- [ ] 2417. Verify release checklist matches current gates.
+- [ ] 2418. Redact-sweep verification docs before commit.
+- [ ] 2419. Snapshot the H241 docs index.
+- [ ] 2420. Add a static review matrix for tasks 2411–2420.
+
+## H242 — Final probe sweep (2421–2430)
+
+- [ ] 2421. Sweep gateway surfaces for unprobed edges.
+- [ ] 2422. Sweep cron surfaces for unprobed edges.
+- [ ] 2423. Sweep ACP surfaces for unprobed edges.
+- [ ] 2424. File new probes or named blockers for each gap.
+- [ ] 2425. Verify every surface has a probe or a blocker.
+- [ ] 2426. Verify no production Rust written in probe work.
+- [ ] 2427. Redact every H242 fixture before commit; scan.
+- [ ] 2428. Compare sweep output vs all three contracts.
+- [ ] 2429. Snapshot the H242 sweep index.
+- [ ] 2430. Add a static review matrix for tasks 2421–2430.
+
+## H243 — Final audit sweep (2431–2440)
+
+- [ ] 2431. Full redaction re-audit for H200–H242 fixtures.
+- [ ] 2432. Full no-mock audit for verification-owned paths.
+- [ ] 2433. Verify scanner covers every fixture dir.
+- [ ] 2434. Verify PROVENANCE complete for waves 13–19.
+- [ ] 2435. Verify no verification claim lacks a file path.
+- [ ] 2436. Verify status matrix covers all verdicts.
+- [ ] 2437. Verify known-gaps covers all BLOCKED rows.
+- [ ] 2438. Verify link health across verification docs.
+- [ ] 2439. Snapshot the H243 audit index.
+- [ ] 2440. Add a static review matrix for tasks 2431–2440.
+
+## H244 — Pre-final reconcile (2441–2450)
+
+- [ ] 2441. Reconcile all H rollups 2001–2440.
+- [ ] 2442. Verify numbering sequential 1..2500 with no gaps.
+- [ ] 2443. Verify open boxes map to open PRs or named blockers.
+- [ ] 2444. Verify verification-only rule held (no production Rust).
+- [ ] 2445. List every deferred executable check with its owner.
+- [ ] 2446. Publish the pre-final index for verification.
+- [ ] 2447. Verify decision tables mutually consistent.
+- [ ] 2448. Date-stamp the reconcile with the main commit.
+- [ ] 2449. Snapshot the H244 checklist.
+- [ ] 2450. Add a static review matrix for tasks 2441–2450.
+
+## H245 — Evidence rollup 19 (2451–2460)
+
+- [ ] 2451. Roll up hardening-15/16/17/18 evidence per surface.
+- [ ] 2452. Verify every 2001–2450 box cites evidence or blocker.
+- [ ] 2453. Verify no 2001–2450 box duplicates an older box.
+- [ ] 2454. Verify failure fixtures carry exact messages.
+- [ ] 2455. Verify redaction checklists pass the scanner.
+- [ ] 2456. Verify compat notes cite contract sections.
+- [ ] 2457. Roll up inventory waves 15–18.
+- [ ] 2458. Roll up compare waves 15–18.
+- [ ] 2459. Snapshot the H245 rollup index.
+- [ ] 2460. Add a static review matrix for tasks 2451–2460.
+
+## H246 — H246 closeout A (2461–2470)
+
+- [ ] 2461. Reconcile H checkbox ticks against merged PRs.
+- [ ] 2462. Verify no box ticked by an unmerged PR.
+- [ ] 2463. Verify no merged box left unticked past one session.
+- [ ] 2464. Verify H200–H246 headers state correct ranges.
+- [ ] 2465. Verify TASK-INDEX Hermes row reads 2500.
+- [ ] 2466. Verify ASSIGNMENTS Hermes ranges cover 1–2500.
+- [ ] 2467. Verify docs-gate Hermes count reads 2500.
+- [ ] 2468. Verify open Hermes boxes have owners or blockers.
+- [ ] 2469. Snapshot the H246 closeout index.
+- [ ] 2470. Add a static review matrix for tasks 2461–2470.
+
+## H247 — H247 closeout B (2471–2480)
+
+- [ ] 2471. Verify no Hermes task waits on another active lane.
+- [ ] 2472. Verify Hermes paths stay verification-owned.
+- [ ] 2473. Verify O2/Hermes evidence handoff documented.
+- [ ] 2474. Verify Buffy merge-log covers Hermes merges in order.
+- [ ] 2475. Verify CHANGELOG covers Hermes waves in order.
+- [ ] 2476. Close resolved Hermes blocker rows with clearing PR.
+- [ ] 2477. Carry open Hermes blockers with named owners.
+- [ ] 2478. Add a changelog entry for the Hermes 2500-box wave.
+- [ ] 2479. Snapshot the H247 evidence map.
+- [ ] 2480. Add a static review matrix for tasks 2471–2480.
+
+## H248 — H248 closeout C (2481–2490)
+
+- [ ] 2481. Verify probe matrices cover all gateway surfaces.
+- [ ] 2482. Verify probe matrices cover all cron surfaces.
+- [ ] 2483. Verify probe matrices cover all ACP surfaces.
+- [ ] 2484. Verify failure tables cover all probed surfaces.
+- [ ] 2485. Verify compat notes cover all deviations.
+- [ ] 2486. Verify inventories cover all wave-13–19 fixtures.
+- [ ] 2487. Verify redaction audits covered new fixtures.
+- [ ] 2488. Verify no-mock audits covered new paths.
+- [ ] 2489. Snapshot the H248 coverage index.
+- [ ] 2490. Add a static review matrix for tasks 2481–2490.
+
+## H249 — Lane 2500 completion (2491–2500)
+
+- [ ] 2491. Add a final H200–H248 evidence rollup.
+- [ ] 2492. Reconcile all H rollups 1–2500.
+- [ ] 2493. List every deferred executable check with its owner.
+- [ ] 2494. Verify the oracle reproduces from a clean clone.
+- [ ] 2495. Add a fixture-inventory audit for all surfaces.
+- [ ] 2496. Add a no-mock audit for verification-owned paths.
+- [ ] 2497. Add a secret scan for all verification fixtures.
+- [ ] 2498. Add a changelog entry for the 2500-task lane.
+- [ ] 2499. Add a static review matrix for all 2500 tasks.
+- [ ] 2500. Publish the lane completion report for verification.

@@ -1,4 +1,4 @@
-# Task index — 10070 active tasks
+# Task index — 12870 active tasks
 
 Six active lanes. One owner per lane, one branch per package.
 
@@ -7,21 +7,21 @@ Six active lanes. One owner per lane, one branch per package.
 
 | Lane | Task file | Tasks | Owned paths |
 |---|---|---:|---|
-| Buffy | [`buffy.md`](buffy.md) | 70 | base, contracts, CI, merge train, evidence |
-| Vibe-2 | [`vibe-2.md`](vibe-2.md) | 2000 | loop, turn, events, approval, dispatch |
-| OpenCode-1 | [`opencode-1.md`](opencode-1.md) | 2000 | terminal, read, write, edit, search, todo, guards |
-| OpenCode-2 | [`opencode-2.md`](opencode-2.md) | 2000 | registry, schemas, toolsets, MCP, later tools |
-| Hermes | [`hermes.md`](hermes.md) | 2000 | oracle, verification, gateway, cron, ACP |
-| Vibe-1 | [`vibe.md`](vibe.md) | 2000 | batch, platforms |
+| Buffy | [`buffy.md`](buffy.md) | 370 | base, contracts, CI, merge train, evidence, auto-merge |
+| Vibe-2 | [`vibe-2.md`](vibe-2.md) | 2500 | loop, turn, events, approval, dispatch |
+| OpenCode-1 | [`opencode-1.md`](opencode-1.md) | 2500 | terminal, read, write, edit, search, todo, guards |
+| OpenCode-2 | [`opencode-2.md`](opencode-2.md) | 2500 | registry, schemas, toolsets, MCP, later tools |
+| Hermes | [`hermes.md`](hermes.md) | 2500 | oracle, verification, gateway, cron, ACP |
+| Vibe-1 | [`vibe.md`](vibe.md) | 2500 | batch, platforms |
 
-Active total: **10070 concrete tasks**. Every working lane carries 2000
+Active total: **12870 concrete tasks** (Buffy 370 + 5 × 2500). Every working lane carries 2500: O1 O1HI–O1JF (2001–2500), O2 O2HI–O2JB (2001–2500), Hermes H200–H249, Vibe-1 V200–V249, Vibe-2 W200–W249 — all same-file, lowest-open-first, max 3 boxes per PR
 (waves through O1HH, O2HH, H199, V199, W199). Buffy carries 70, including B10.
 
 Inactive/cut, preserved for history and excluded from the active 100% target:
 Lyra 30, Rowan 30, Lapis 60, Codex 300 — **420 tasks**. Those lane files are
 marked `INACTIVE`; their paths are frozen until Buffy explicitly reassigns them.
 
-All new tasks (Buffy 31–70; expanded lanes 101–2000) are additive and
+All new tasks (Buffy 31–370; expanded lanes 101–2500) are additive and
 independent: tests, docs, or bounded edge work for a crate already on `main` (verification-only for Hermes: fixtures, probes, matrices, audits, notes — no production Rust). No new task waits on another lane's branch.
 If two tasks touch the same file, the lane owner batches them; that is a file
 conflict, not a dependency.

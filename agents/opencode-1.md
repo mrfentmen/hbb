@@ -1,4 +1,4 @@
-# OpenCode-1 — 2000 tasks
+# OpenCode-1 — 2500 tasks
 
 Owner: OpenCode-1. Branch prefix: `agent/opencode-1/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -2519,7 +2519,7 @@ shell string, no path escape, no unbounded output, and every denial is tested.
 - [ ] 1909. Add a secret scan for final terminal fixtures.
 - [ ] 1910. Document final terminal limits.
 
-## O1GZ — Lane 2000 completion rollup (1911–1920)
+## O1GZ — Wave-12 completion rollup (1911–1920)
 
 - [ ] 1911. Add an O1GY evidence rollup.
 - [ ] 1912. Reconcile all wave rollups 1–2000.
@@ -2528,7 +2528,7 @@ shell string, no path escape, no unbounded output, and every denial is tested.
 - [ ] 1915. Add a secret scan for all local-tool fixtures.
 - [ ] 1916. Verify no local-tool file imports registry or MCP code.
 - [ ] 1917. Verify no local-tool test uses a live service.
-- [ ] 1918. Add a changelog entry for the 2000-task lane.
+- [ ] 1918. Add a changelog entry for the 2000-box wave.
 - [ ] 1919. Add a static review matrix for tasks 1901–1920.
 - [ ] 1920. Publish the wave-12 rollup for local tools.
 
@@ -2623,7 +2623,7 @@ shell string, no path escape, no unbounded output, and every denial is tested.
 - [ ] 1989. Add a static review matrix for tasks 1921–1990.
 - [ ] 1990. Publish the wave-12C rollup for local tools.
 
-## O1HH — Lane 2000 completion (1991–2000)
+## O1HH — Wave-12 completion (1991–2000)
 
 - [ ] 1991. Add a final O1BN–O1HG evidence rollup.
 - [ ] 1992. Reconcile all O1 rollups 1–2000.
@@ -2632,6 +2632,656 @@ shell string, no path escape, no unbounded output, and every denial is tested.
 - [ ] 1995. Add a secret scan for the full lane.
 - [ ] 1996. Verify no local-tool file imports registry or MCP code.
 - [ ] 1997. Verify no local-tool test uses a live service.
-- [ ] 1998. Add a changelog entry for the 2000-task lane.
-- [ ] 1999. Add a static review matrix for all 2000 tasks.
-- [ ] 2000. Publish the lane completion report for local tools.
+- [ ] 1998. Add a changelog entry for the 2000-box wave.
+- [ ] 1999. Add a static review matrix for tasks 1–2000.
+- [ ] 2000. Publish the wave completion report for local tools.
+
+## O1HI — Terminal hardening 4 (2001–2010)
+
+- [ ] 2001. Test terminal argv with empty args vector rejected typed.
+- [ ] 2002. Test cwd that is a file (not dir) rejected typed.
+- [ ] 2003. Test env allowlist with prefix-match keys dropped.
+- [ ] 2004. Test timeout of zero means no-timeout documented.
+- [ ] 2005. Test output cap counts bytes, not chars, on multibyte output.
+- [ ] 2006. Test stderr merged vs split capture modes.
+- [ ] 2007. Test kill escalation: TERM then KILL after grace.
+- [ ] 2008. Test exit-code 127 vs spawn-failure distinction.
+- [ ] 2009. Snapshot the terminal-4 decision table.
+- [ ] 2010. Add a static review matrix for tasks 2001–2010.
+
+## O1HJ — Read hardening 4 (2011–2020)
+
+- [ ] 2011. Test read with line range past EOF returns empty, not error.
+- [ ] 2012. Test binary detection threshold documented with samples.
+- [ ] 2013. Test size cap error carries path and limit.
+- [ ] 2014. Test symlink read follows one level, rejects loops.
+- [ ] 2015. Test device-file read rejected before open.
+- [ ] 2016. Test permission-denied read carries typed error.
+- [ ] 2017. Test concurrent write-during-read returns stable-or-typed.
+- [ ] 2018. Test UTF-16 file detected as binary with summary.
+- [ ] 2019. Snapshot the read-4 decision table.
+- [ ] 2020. Add a static review matrix for tasks 2011–2020.
+
+## O1HK — Write hardening 4 (2021–2030)
+
+- [ ] 2021. Test atomic write leaves no temp on success path.
+- [ ] 2022. Test write to symlinked path follows, never replaces link.
+- [ ] 2023. Test write preserves mode bits on replace.
+- [ ] 2024. Test write with trailing-newline options byte-exact.
+- [ ] 2025. Test fsync failure surfaces typed, file state documented.
+- [ ] 2026. Test write to full disk reports typed, no partial claim.
+- [ ] 2027. Test concurrent writes serialize with last-writer note.
+- [ ] 2028. Test write cap boundary at exactly max bytes.
+- [ ] 2029. Snapshot the write-4 decision table.
+- [ ] 2030. Add a static review matrix for tasks 2021–2030.
+
+## O1HL — Edit hardening 4 (2031–2040)
+
+- [ ] 2031. Test edit with zero matches reports count, changes nothing.
+- [ ] 2032. Test edit with overlapping matches left-to-right single pass.
+- [ ] 2033. Test edit old_string empty rejected typed.
+- [ ] 2034. Test edit on binary file rejected before scan.
+- [ ] 2035. Test edit preserves final newline state.
+- [ ] 2036. Test edit with CRLF file normalizes once, documented.
+- [ ] 2037. Test edit dry-run output equals would-write bytes.
+- [ ] 2038. Test edit backup option off by default, noted.
+- [ ] 2039. Snapshot the edit-4 decision table.
+- [ ] 2040. Add a static review matrix for tasks 2031–2040.
+
+## O1HM — Search hardening 4 (2041–2050)
+
+- [ ] 2041. Test search symlink dirs not descended by default.
+- [ ] 2042. Test search ignore-file support with documented precedence.
+- [ ] 2043. Test search binary files skipped with counted summary.
+- [ ] 2044. Test search timeout aborts with partial-results note.
+- [ ] 2045. Test search result cap carries truncation flag.
+- [ ] 2046. Test search hidden-file opt-in flag behavior.
+- [ ] 2047. Test search depth zero lists top level only.
+- [ ] 2048. Test search permission errors counted per dir.
+- [ ] 2049. Snapshot the search-4 decision table.
+- [ ] 2050. Add a static review matrix for tasks 2041–2050.
+
+## O1HN — Todo hardening 4 (2051–2060)
+
+- [ ] 2051. Test todo titles with newlines rejected typed.
+- [ ] 2052. Test todo status transitions validated (no skip states).
+- [ ] 2053. Test todo session scoping isolates concurrent sessions.
+- [ ] 2054. Test todo persistence survives process restart (temp DB).
+- [ ] 2055. Test todo list ordering stable by creation sequence.
+- [ ] 2056. Test todo delete of completed id succeeds, recorded.
+- [ ] 2057. Test todo cap error carries current count and max.
+- [ ] 2058. Test todo export redacts secret-looking values.
+- [ ] 2059. Snapshot the todo-4 decision table.
+- [ ] 2060. Add a static review matrix for tasks 2051–2060.
+
+## O1HO — Guard hardening 4 (2061–2070)
+
+- [ ] 2061. Test guard with `..` that resolves inside root allowed.
+- [ ] 2062. Test guard with absolute path inside extra roots allowed.
+- [ ] 2063. Test guard with case-variant secret filename denied.
+- [ ] 2064. Test guard device list covers platform null/console paths.
+- [ ] 2065. Test guard secret-file match on basename, not substring.
+- [ ] 2066. Test guard error precedence: escape over secret over device.
+- [ ] 2067. Test guard with unlink-then-replace race reported typed.
+- [ ] 2068. Test guard audit log redacts path segments selectively.
+- [ ] 2069. Snapshot the guard-4 decision table.
+- [ ] 2070. Add a static review matrix for tasks 2061–2070.
+
+## O1HP — Approval/metadata hardening 4 (2071–2080)
+
+- [ ] 2071. Test approval metadata carries tool name and argv hash.
+- [ ] 2072. Test destructive classification for recursive delete only.
+- [ ] 2073. Test network classification requires fetch-capable tool.
+- [ ] 2074. Test approval prompt text redacts secret fields.
+- [ ] 2075. Test approval timeout defaults to deny, recorded.
+- [ ] 2076. Test approval denial error carries tool id.
+- [ ] 2077. Test metadata nested secrets redacted at depth 3+.
+- [ ] 2078. Test approval cache never spans sessions.
+- [ ] 2079. Snapshot the approval-4 decision table.
+- [ ] 2080. Add a static review matrix for tasks 2071–2080.
+
+## O1HQ — Terminal hardening 5 (2081–2090)
+
+- [ ] 2081. Test terminal with closed stdin reports typed immediately.
+- [ ] 2082. Test terminal env override of PATH blocked, logged.
+- [ ] 2083. Test terminal working-dir restore after session end (repeat).
+- [ ] 2084. Test terminal max-buffer kill carries truncation evidence.
+- [ ] 2085. Test terminal signal delivery to group, not just child.
+- [ ] 2086. Test terminal locale env passthrough allowlist.
+- [ ] 2087. Test terminal argv with NUL byte rejected typed.
+- [ ] 2088. Test terminal duration recorded in result metadata.
+- [ ] 2089. Snapshot the terminal-5 decision table.
+- [ ] 2090. Add a static review matrix for tasks 2081–2090.
+
+## O1HR — Read hardening 5 (2091–2100)
+
+- [ ] 2091. Test read offset/limit combos at boundary values.
+- [ ] 2092. Test read of growing file returns stable snapshot or typed.
+- [ ] 2093. Test read cache opt-in flag with invalidation on write.
+- [ ] 2094. Test read with max-lines zero rejected typed.
+- [ ] 2095. Test read error on directory path carries typed error.
+- [ ] 2096. Test read of socket file rejected before open.
+- [ ] 2097. Test read summary for empty file is empty, not error.
+- [ ] 2098. Test read with BOM strips marker, notes encoding.
+- [ ] 2099. Snapshot the read-5 decision table.
+- [ ] 2100. Add a static review matrix for tasks 2091–2100.
+
+## O1HS — Write hardening 5 (2101–2110)
+
+- [ ] 2101. Test write journal records intent before replace.
+- [ ] 2102. Test journal replay is idempotent after crash.
+- [ ] 2103. Test write with read-only file rejected typed pre-write.
+- [ ] 2104. Test write rename fallback across devices documented.
+- [ ] 2105. Test write mtime update visible after replace.
+- [ ] 2106. Test write with overlong filename rejected typed.
+- [ ] 2107. Test write conflict error carries expected generation.
+- [ ] 2108. Test write of identical content skips replace, noted.
+- [ ] 2109. Snapshot the write-5 decision table.
+- [ ] 2110. Add a static review matrix for tasks 2101–2110.
+
+## O1HT — Edit hardening 5 (2111–2120)
+
+- [ ] 2111. Test edit replace-all flag with count cap.
+- [ ] 2112. Test edit anchored to line numbers with range check.
+- [ ] 2113. Test edit with unicode content byte-exact.
+- [ ] 2114. Test edit conflict vs concurrent write typed.
+- [ ] 2115. Test edit on read-only file rejected pre-scan.
+- [ ] 2116. Test edit exact-match uses byte comparison, not fold.
+- [ ] 2117. Test edit with trailing-whitespace-only change allowed.
+- [ ] 2118. Test edit result reports replacements count.
+- [ ] 2119. Snapshot the edit-5 decision table.
+- [ ] 2120. Add a static review matrix for tasks 2111–2120.
+
+## O1HU — Search hardening 5 (2121–2130)
+
+- [ ] 2121. Test content search with context-line option bounded.
+- [ ] 2122. Test filename search with glob edge cases (`*`, `?`, `[]`).
+- [ ] 2123. Test search ranking stable for identical scores.
+- [ ] 2124. Test search with max-results one returns first only.
+- [ ] 2125. Test search cancellation mid-walk reports partial.
+- [ ] 2126. Test search excludes socket/fifo entries silently.
+- [ ] 2127. Test search with unreadable root reports typed.
+- [ ] 2128. Test search result paths normalized, no `./` prefix.
+- [ ] 2129. Snapshot the search-5 decision table.
+- [ ] 2130. Add a static review matrix for tasks 2121–2130.
+
+## O1HV — Todo hardening 5 (2131–2140)
+
+- [ ] 2131. Test todo reorder moves single id with typed errors.
+- [ ] 2132. Test todo bulk-update validates all ids first.
+- [ ] 2133. Test todo search by substring with cap.
+- [ ] 2134. Test todo timestamps monotonic per session.
+- [ ] 2135. Test todo with duplicate titles allowed, ids unique.
+- [ ] 2136. Test todo archive command preserves history.
+- [ ] 2137. Test todo import validates schema version.
+- [ ] 2138. Test todo stats command counts by status.
+- [ ] 2139. Snapshot the todo-5 decision table.
+- [ ] 2140. Add a static review matrix for tasks 2131–2140.
+
+## O1HW — Guard hardening 5 (2141–2150)
+
+- [ ] 2141. Test guard with mixed-separator paths normalized first.
+- [ ] 2142. Test guard with trailing-slash dir accepted.
+- [ ] 2143. Test guard with root itself allowed for listing.
+- [ ] 2144. Test guard audit entries include decision reason code.
+- [ ] 2145. Test guard with 100 extra roots enforced without slowdown note.
+- [ ] 2146. Test guard symlink-chain depth cap with typed error.
+- [ ] 2147. Test guard with mount-point crossing noted, allowed.
+- [ ] 2148. Test guard error messages never leak outside-root prefix.
+- [ ] 2149. Snapshot the guard-5 decision table.
+- [ ] 2150. Add a static review matrix for tasks 2141–2150.
+
+## O1HX — Cross-file edges 4 (2151–2160)
+
+- [ ] 2151. Test read-after-write visibility within one session.
+- [ ] 2152. Test edit-after-search offsets consistent on stable file.
+- [ ] 2153. Test todo references to tool results by id.
+- [ ] 2154. Test approval denial blocks write without side effects.
+- [ ] 2155. Test terminal output piped to file via write tool.
+- [ ] 2156. Test guard denial in search skips file, continues walk.
+- [ ] 2157. Test edit dry-run then real-run identical bytes.
+- [ ] 2158. Test read cap and search cap use same byte unit.
+- [ ] 2159. Snapshot the cross-file-4 decision table.
+- [ ] 2160. Add a static review matrix for tasks 2151–2160.
+
+## O1HY — Adversarial edges 4 (2161–2170)
+
+- [ ] 2161. Test path with newline rejected typed.
+- [ ] 2162. Test path with NUL rejected typed.
+- [ ] 2163. Test 1MB single-line file read under cap.
+- [ ] 2164. Test 100k-file directory search completes under cap.
+- [ ] 2165. Test argv with 10k args rejected or capped typed.
+- [ ] 2166. Test env block over 1MB rejected typed.
+- [ ] 2167. Test edit with 1MB old_string handled under cap.
+- [ ] 2168. Test todo flood to cap reports typed at boundary.
+- [ ] 2169. Snapshot the adversarial-4 decision table.
+- [ ] 2170. Add a static review matrix for tasks 2161–2170.
+
+## O1HZ — Error taxonomy 4 (2171–2180)
+
+- [ ] 2171. Snapshot terminal error variants with triggers.
+- [ ] 2172. Snapshot read error variants with triggers.
+- [ ] 2173. Snapshot write error variants with triggers.
+- [ ] 2174. Snapshot edit error variants with triggers.
+- [ ] 2175. Snapshot search error variants with triggers.
+- [ ] 2176. Snapshot todo error variants with triggers.
+- [ ] 2177. Snapshot guard error variants with triggers.
+- [ ] 2178. Verify taxonomy matches `ToolError` variants on main.
+- [ ] 2179. Snapshot the taxonomy-4 decision table.
+- [ ] 2180. Add a static review matrix for tasks 2171–2180.
+
+## O1IA — Redaction audit 4 (2181–2190)
+
+- [ ] 2181. Audit terminal argv fixtures for secret leakage.
+- [ ] 2182. Audit read fixtures for secret leakage.
+- [ ] 2183. Audit write/edit fixtures for secret leakage.
+- [ ] 2184. Audit search output fixtures for secret leakage.
+- [ ] 2185. Audit todo export fixtures for secret leakage.
+- [ ] 2186. Audit guard audit-log fixtures for path leakage.
+- [ ] 2187. Audit approval prompt fixtures for secret leakage.
+- [ ] 2188. Verify scanner covers all new fixture dirs.
+- [ ] 2189. Snapshot the redaction-4 checklist.
+- [ ] 2190. Add a static review matrix for tasks 2181–2190.
+
+## O1IB — No-mock audit 4 (2191–2200)
+
+- [ ] 2191. Audit terminal tests for fake-success patterns.
+- [ ] 2192. Audit read/write/edit tests for fake-success patterns.
+- [ ] 2193. Audit search/todo/guard tests for fake-success patterns.
+- [ ] 2194. Verify test doubles live in `tests/` only.
+- [ ] 2195. Verify no test asserts on a string the code never reads.
+- [ ] 2196. Verify temp dirs used for every filesystem test.
+- [ ] 2197. Verify no live service touched by any local-tool test.
+- [ ] 2198. Verify timeout tests use short real timeouts.
+- [ ] 2199. Snapshot the no-mock-4 checklist.
+- [ ] 2200. Add a static review matrix for tasks 2191–2200.
+
+## O1IC — Terminal hardening 6 (2201–2210)
+
+- [ ] 2201. Test terminal with escaped-space argv preserved.
+- [ ] 2202. Test terminal with unicode cwd accepted.
+- [ ] 2203. Test terminal oom-kill reports typed with limit.
+- [ ] 2204. Test terminal nice-level option ignored safely.
+- [ ] 2205. Test terminal same-argv concurrency isolated.
+- [ ] 2206. Test terminal result redacts env values in metadata.
+- [ ] 2207. Test terminal with directory argv rejected typed.
+- [ ] 2208. Test terminal max-runtime vs timeout precedence.
+- [ ] 2209. Snapshot the terminal-6 decision table.
+- [ ] 2210. Add a static review matrix for tasks 2201–2210.
+
+## O1ID — Read hardening 6 (2211–2220)
+
+- [ ] 2211. Test read-ahead cache with explicit opt-in only.
+- [ ] 2212. Test read with negative offset rejected typed.
+- [ ] 2213. Test read with limit exceeding file returns file.
+- [ ] 2214. Test read of proc-like pseudo path rejected typed.
+- [ ] 2215. Test read truncation marker format stable.
+- [ ] 2216. Test read with concurrent append returns prefix-or-typed.
+- [ ] 2217. Test read line-number base documented (1-based).
+- [ ] 2218. Test read empty-range returns empty with marker.
+- [ ] 2219. Snapshot the read-6 decision table.
+- [ ] 2220. Add a static review matrix for tasks 2211–2220.
+
+## O1IE — Write hardening 6 (2221–2230)
+
+- [ ] 2221. Test write with fsync-on flag honored.
+- [ ] 2222. Test write without fsync documents durability limit.
+- [ ] 2223. Test write temp-file naming never collides.
+- [ ] 2224. Test write with umask respected on create.
+- [ ] 2225. Test write rollback on replace failure documented.
+- [ ] 2226. Test write with sparse content byte-exact.
+- [ ] 2227. Test write with xattr-bearing file preserves data.
+- [ ] 2228. Test write generation check on stale handle typed.
+- [ ] 2229. Snapshot the write-6 decision table.
+- [ ] 2230. Add a static review matrix for tasks 2221–2230.
+
+## O1IF — Edit hardening 6 (2231–2240)
+
+- [ ] 2231. Test edit with match at file start handled.
+- [ ] 2232. Test edit with match at file end handled.
+- [ ] 2233. Test edit with adjacent matches both replaced once.
+- [ ] 2234. Test edit case-sensitive default documented.
+- [ ] 2235. Test edit with only-whitespace file handled.
+- [ ] 2236. Test edit preserving file mode documented.
+- [ ] 2237. Test edit with long-line file under cap.
+- [ ] 2238. Test edit with mixed tabs/spaces byte-exact.
+- [ ] 2239. Snapshot the edit-6 decision table.
+- [ ] 2240. Add a static review matrix for tasks 2231–2240.
+
+## O1IG — Search hardening 6 (2241–2250)
+
+- [ ] 2241. Test search with `or` of name patterns documented.
+- [ ] 2242. Test search exclude-dir option with multiple entries.
+- [ ] 2243. Test search follow-symlink opt-in with loop guard.
+- [ ] 2244. Test search with empty pattern rejected typed.
+- [ ] 2245. Test search with pattern over 1k chars capped typed.
+- [ ] 2246. Test search result ordering deterministic across runs.
+- [ ] 2247. Test search with unreadable subdir skipped, counted.
+- [ ] 2248. Test search stat-error handling without abort.
+- [ ] 2249. Snapshot the search-6 decision table.
+- [ ] 2250. Add a static review matrix for tasks 2241–2250.
+
+## O1IH — Todo hardening 6 (2251–2260)
+
+- [ ] 2251. Test todo with emoji titles preserved byte-exact.
+- [ ] 2252. Test todo priority field validated low/med/high.
+- [ ] 2253. Test todo due-date field freeform, never parsed.
+- [ ] 2254. Test todo owner field session-bound.
+- [ ] 2255. Test todo list with 10k items paged, capped.
+- [ ] 2256. Test todo delete-all requires explicit confirm flag.
+- [ ] 2257. Test todo rename preserves id and history.
+- [ ] 2258. Test todo merge of two sessions rejected typed.
+- [ ] 2259. Snapshot the todo-6 decision table.
+- [ ] 2260. Add a static review matrix for tasks 2251–2260.
+
+## O1II — Guard hardening 6 (2261–2270)
+
+- [ ] 2261. Test guard with UNC-style paths rejected typed.
+- [ ] 2262. Test guard with home-tilde not expanded, rejected.
+- [ ] 2263. Test guard with env-var segments not expanded.
+- [ ] 2264. Test guard audit sampling rate documented.
+- [ ] 2265. Test guard with read-only root allows reads.
+- [ ] 2266. Test guard denial for chmod outside root.
+- [ ] 2267. Test guard denial for chown outside root.
+- [ ] 2268. Test guard with fifo paths rejected typed.
+- [ ] 2269. Snapshot the guard-6 decision table.
+- [ ] 2270. Add a static review matrix for tasks 2261–2270.
+
+## O1IJ — Cross-file edges 5 (2271–2280)
+
+- [ ] 2271. Test search-then-read offsets on edited file typed-or-stable.
+- [ ] 2272. Test terminal-then-search on output dir.
+- [ ] 2273. Test write-then-read round-trip byte-exact.
+- [ ] 2274. Test edit-then-search finds new content.
+- [ ] 2275. Test todo-then-terminal linkage by session id.
+- [ ] 2276. Test approval-then-edit allowed path executes.
+- [ ] 2277. Test guard-then-terminal denial message stable.
+- [ ] 2278. Test read-then-edit line numbers align.
+- [ ] 2279. Snapshot the cross-file-5 decision table.
+- [ ] 2280. Add a static review matrix for tasks 2271–2280.
+
+## O1IK — Adversarial edges 5 (2281–2290)
+
+- [ ] 2281. Test deeply nested dirs (100 levels) walked or capped typed.
+- [ ] 2282. Test filename with newline rejected typed.
+- [ ] 2283. Test 10MB file read capped with marker.
+- [ ] 2284. Test 1M-file dir listing capped typed.
+- [ ] 2285. Test argv with unicode spaces preserved.
+- [ ] 2286. Test env with duplicate keys last-wins documented.
+- [ ] 2287. Test edit with overlapping unicode matches single pass.
+- [ ] 2288. Test todo with 100k-char title capped typed.
+- [ ] 2289. Snapshot the adversarial-5 decision table.
+- [ ] 2290. Add a static review matrix for tasks 2281–2290.
+
+## O1IL — Error taxonomy 5 (2291–2300)
+
+- [ ] 2291. Verify terminal errors carry exit context.
+- [ ] 2292. Verify read errors carry path context.
+- [ ] 2293. Verify write errors carry generation context.
+- [ ] 2294. Verify edit errors carry match-count context.
+- [ ] 2295. Verify search errors carry walk context.
+- [ ] 2296. Verify todo errors carry session context.
+- [ ] 2297. Verify guard errors carry decision context.
+- [ ] 2298. Verify taxonomy matches `ToolError` variants on main.
+- [ ] 2299. Snapshot the taxonomy-5 decision table.
+- [ ] 2300. Add a static review matrix for tasks 2291–2300.
+
+## O1IM — Redaction audit 5 (2301–2310)
+
+- [ ] 2301. Audit terminal-5/6 fixtures for secret leakage.
+- [ ] 2302. Audit read-5/6 fixtures for secret leakage.
+- [ ] 2303. Audit write/edit-5/6 fixtures for secret leakage.
+- [ ] 2304. Audit search/todo/guard-5/6 fixtures for leakage.
+- [ ] 2305. Audit cross-file-5 fixtures for leakage.
+- [ ] 2306. Audit adversarial-5 fixtures for planted secrets.
+- [ ] 2307. Verify scanner patterns cover new key formats.
+- [ ] 2308. Verify `.env` content never appears in fixtures.
+- [ ] 2309. Snapshot the redaction-5 checklist.
+- [ ] 2310. Add a static review matrix for tasks 2301–2310.
+
+## O1IN — No-mock audit 5 (2311–2320)
+
+- [ ] 2311. Audit hardening-5/6 tests for fake-success patterns.
+- [ ] 2312. Audit cross-file-5 tests for real-temp usage.
+- [ ] 2313. Audit adversarial-5 tests for real limits, not stubs.
+- [ ] 2314. Verify approval tests use deny-by-default doubles.
+- [ ] 2315. Verify no test sleeps over 1s (no timing flakes).
+- [ ] 2316. Verify parallel tests use unique temp dirs.
+- [ ] 2317. Verify no test depends on user cwd.
+- [ ] 2318. Verify no test depends on network.
+- [ ] 2319. Snapshot the no-mock-5 checklist.
+- [ ] 2320. Add a static review matrix for tasks 2311–2320.
+
+## O1IO — Terminal hardening 7 (2321–2330)
+
+- [ ] 2321. Test terminal with input piped via stdin bytes.
+- [ ] 2322. Test terminal pty-vs-pipe output parity note.
+- [ ] 2323. Test terminal with cwd deleted mid-run typed.
+- [ ] 2324. Test terminal with env cleared fully, minimal run.
+- [ ] 2325. Test terminal quoting of special chars preserved.
+- [ ] 2326. Test terminal with relative argv[0] resolved via PATH.
+- [ ] 2327. Test terminal zombie reaping documented.
+- [ ] 2328. Test terminal with max-fd exhaustion typed.
+- [ ] 2329. Snapshot the terminal-7 decision table.
+- [ ] 2330. Add a static review matrix for tasks 2321–2330.
+
+## O1IP — Read hardening 7 (2331–2340)
+
+- [ ] 2331. Test read with huge line count capped with marker.
+- [ ] 2332. Test read with offset at exact EOF returns empty.
+- [ ] 2333. Test read with limit one returns first line.
+- [ ] 2334. Test read with reversed range rejected typed.
+- [ ] 2335. Test read of hardlinked file follows data.
+- [ ] 2336. Test read with lock contention returns snapshot-or-typed.
+- [ ] 2337. Test read summary includes encoding guess.
+- [ ] 2338. Test read with sparse holes byte-exact.
+- [ ] 2339. Snapshot the read-7 decision table.
+- [ ] 2340. Add a static review matrix for tasks 2331–2340.
+
+## O1IQ — Write hardening 7 (2341–2350)
+
+- [ ] 2341. Test write with pre-sized allocation hint honored.
+- [ ] 2342. Test write with sync-dir flag honored.
+- [ ] 2343. Test write with owner-preserve option documented.
+- [ ] 2344. Test write with compression-hint ignored safely.
+- [ ] 2345. Test write with quota-exceeded typed error.
+- [ ] 2346. Test write with immutable-flag file rejected typed.
+- [ ] 2347. Test write with append-only file rejected typed.
+- [ ] 2348. Test write with locked file returns typed-or-retry.
+- [ ] 2349. Snapshot the write-7 decision table.
+- [ ] 2350. Add a static review matrix for tasks 2341–2350.
+
+## O1IR — Edit hardening 7 (2351–2360)
+
+- [ ] 2351. Test edit with match spanning chunk boundary handled.
+- [ ] 2352. Test edit with file shrunk mid-scan typed.
+- [ ] 2353. Test edit with file grown mid-scan typed-or-stable.
+- [ ] 2354. Test edit idempotency: second run zero matches.
+- [ ] 2355. Test edit with pattern file input capped.
+- [ ] 2356. Test edit with replacement containing match text safe.
+- [ ] 2357. Test edit line-mode with out-of-range line typed.
+- [ ] 2358. Test edit with dos2unix pre-pass documented.
+- [ ] 2359. Snapshot the edit-7 decision table.
+- [ ] 2360. Add a static review matrix for tasks 2351–2360.
+
+## O1IS — Search hardening 7 (2361–2370)
+
+- [ ] 2361. Test search with files-with-matches mode capped.
+- [ ] 2362. Test search with count mode accurate under cap.
+- [ ] 2363. Test search with fixed-string mode skips regex parse.
+- [ ] 2364. Test search with word-boundary mode documented.
+- [ ] 2365. Test search with ignore-case folding table cited.
+- [ ] 2366. Test search with max-column truncation noted.
+- [ ] 2367. Test search with binary-match reporting typed.
+- [ ] 2368. Test search with color-never in captured output.
+- [ ] 2369. Snapshot the search-7 decision table.
+- [ ] 2370. Add a static review matrix for tasks 2361–2370.
+
+## O1IT — Todo hardening 7 (2371–2380)
+
+- [ ] 2371. Test todo with priority reorder stable.
+- [ ] 2372. Test todo with blocked-status dependency note.
+- [ ] 2373. Test todo with recurring flag rejected (no scope).
+- [ ] 2374. Test todo with attachment field rejected typed.
+- [ ] 2375. Test todo history trimming at cap documented.
+- [ ] 2376. Test todo with empty session id rejected typed.
+- [ ] 2377. Test todo concurrent sessions never share ids.
+- [ ] 2378. Test todo vacuum reclaims space, ids stable.
+- [ ] 2379. Snapshot the todo-7 decision table.
+- [ ] 2380. Add a static review matrix for tasks 2371–2380.
+
+## O1IU — Guard hardening 7 (2381–2390)
+
+- [ ] 2381. Test guard with junctions (Windows) noted, unix enforced.
+- [ ] 2382. Test guard with automount paths allowed inside root.
+- [ ] 2383. Test guard with procfs paths rejected typed.
+- [ ] 2384. Test guard with sysfs paths rejected typed.
+- [ ] 2385. Test guard with devpts paths rejected typed.
+- [ ] 2386. Test guard with cgroup paths rejected typed.
+- [ ] 2387. Test guard secret-dir (not just file) denied.
+- [ ] 2388. Test guard with socket-dir listing allowed, open denied.
+- [ ] 2389. Snapshot the guard-7 decision table.
+- [ ] 2390. Add a static review matrix for tasks 2381–2390.
+
+## O1IV — Cross-file edges 6 (2391–2400)
+
+- [ ] 2391. Test full session script: terminal→read→edit→write→search.
+- [ ] 2392. Test todo tracks each step of the session script.
+- [ ] 2393. Test guard denies one step, session continues typed.
+- [ ] 2394. Test approval gates the destructive step only.
+- [ ] 2395. Test search indexes the session outputs.
+- [ ] 2396. Test read verifies the session outputs byte-exact.
+- [ ] 2397. Test session artifacts cleaned up after run.
+- [ ] 2398. Verify no cross-file test uses live services.
+- [ ] 2399. Snapshot the cross-file-6 decision table.
+- [ ] 2400. Add a static review matrix for tasks 2391–2400.
+
+## O1IW — Adversarial edges 6 (2401–2410)
+
+- [ ] 2401. Test pathological nesting (200 levels) capped typed.
+- [ ] 2402. Test filename with control chars rejected typed.
+- [ ] 2403. Test 50MB file search completes under cap.
+- [ ] 2404. Test argv with 100k args rejected typed.
+- [ ] 2405. Test env with 10k vars capped typed.
+- [ ] 2406. Test edit with 10MB pattern capped typed.
+- [ ] 2407. Test todo with 1M-char body capped typed.
+- [ ] 2408. Test terminal output flood capped with marker.
+- [ ] 2409. Snapshot the adversarial-6 decision table.
+- [ ] 2410. Add a static review matrix for tasks 2401–2410.
+
+## O1IX — Error taxonomy 6 (2411–2420)
+
+- [ ] 2411. Verify terminal errors round-trip via serde.
+- [ ] 2412. Verify read errors round-trip via serde.
+- [ ] 2413. Verify write errors round-trip via serde.
+- [ ] 2414. Verify edit errors round-trip via serde.
+- [ ] 2415. Verify search errors round-trip via serde.
+- [ ] 2416. Verify todo errors round-trip via serde.
+- [ ] 2417. Verify guard errors round-trip via serde.
+- [ ] 2418. Verify taxonomy matches `ToolError` variants on main.
+- [ ] 2419. Snapshot the taxonomy-6 decision table.
+- [ ] 2420. Add a static review matrix for tasks 2411–2420.
+
+## O1IY — Redaction audit 6 (2421–2430)
+
+- [ ] 2421. Audit terminal-7 fixtures for secret leakage.
+- [ ] 2422. Audit read/write-7 fixtures for secret leakage.
+- [ ] 2423. Audit edit/search-7 fixtures for secret leakage.
+- [ ] 2424. Audit todo/guard-7 fixtures for leakage.
+- [ ] 2425. Audit cross-file-6 fixtures for leakage.
+- [ ] 2426. Audit adversarial-6 fixtures for planted secrets.
+- [ ] 2427. Verify scanner covers session-script outputs.
+- [ ] 2428. Verify no key material in any test name.
+- [ ] 2429. Snapshot the redaction-6 checklist.
+- [ ] 2430. Add a static review matrix for tasks 2421–2430.
+
+## O1IZ — No-mock audit 6 (2431–2440)
+
+- [ ] 2431. Audit hardening-7 tests for fake-success patterns.
+- [ ] 2432. Audit cross-file-6 session script for real-temp usage.
+- [ ] 2433. Audit adversarial-6 tests for real limits.
+- [ ] 2434. Verify error-serde tests use real variants.
+- [ ] 2435. Verify taxonomy tests read the real enum.
+- [ ] 2436. Verify no test mocks the guard decision itself.
+- [ ] 2437. Verify no test mocks the registry dispatch.
+- [ ] 2438. Verify approval tests use real deny path.
+- [ ] 2439. Snapshot the no-mock-6 checklist.
+- [ ] 2440. Add a static review matrix for tasks 2431–2440.
+
+## O1JA — Terminal hardening 8 (2441–2450)
+
+- [ ] 2441. Test terminal with controlling-tty absent documented.
+- [ ] 2442. Test terminal with argv[0] basename-only resolved.
+- [ ] 2443. Test terminal with shebang script executes via loader.
+- [ ] 2444. Test terminal with non-executable file rejected typed.
+- [ ] 2445. Test terminal exit-signal vs exit-code distinction.
+- [ ] 2446. Test terminal rusage recorded where available.
+- [ ] 2447. Test terminal with chdir-then-exec atomicity note.
+- [ ] 2448. Test terminal cap applies to stdout+stderr combined.
+- [ ] 2449. Snapshot the terminal-8 decision table.
+- [ ] 2450. Add a static review matrix for tasks 2441–2450.
+
+## O1JB — Read/write/edit hardening 8 (2451–2460)
+
+- [ ] 2451. Test read with memory-mapped path documented (no mmap).
+- [ ] 2452. Test write with copy-on-write note (no reflink).
+- [ ] 2453. Test edit with patch-format input rejected typed.
+- [ ] 2454. Test read/write/edit on same fd serialized.
+- [ ] 2455. Test write-then-edit-then-read triple round-trip.
+- [ ] 2456. Test read with direct-io hint ignored safely.
+- [ ] 2457. Test write with hole-punch note (no-op).
+- [ ] 2458. Test edit preserving sparse holes.
+- [ ] 2459. Snapshot the rwe-8 decision table.
+- [ ] 2460. Add a static review matrix for tasks 2451–2460.
+
+## O1JC — Search/todo/guard hardening 8 (2461–2470)
+
+- [ ] 2461. Test search with content-hash dedup option.
+- [ ] 2462. Test todo with label filter option.
+- [ ] 2463. Test guard with per-tool extra-roots documented.
+- [ ] 2464. Test search+todo linkage for large refactors.
+- [ ] 2465. Test guard with time-based rule rejected (no scope).
+- [ ] 2466. Test search index staleness note (no daemon).
+- [ ] 2467. Test todo with estimate field freeform, unparsed.
+- [ ] 2468. Test guard with audit-forwarding note (no scope).
+- [ ] 2469. Snapshot the stg-8 decision table.
+- [ ] 2470. Add a static review matrix for tasks 2461–2470.
+
+## O1JD — Evidence rollup 8 (2471–2480)
+
+- [ ] 2471. Roll up hardening-6/7/8 evidence per file.
+- [ ] 2472. Verify every 2001–2470 box cites a test or a named blocker.
+- [ ] 2473. List every deferred executable check with its owner.
+- [ ] 2474. Verify no 2001–2470 box duplicates an older box.
+- [ ] 2475. Verify decision tables 4–8 are mutually consistent.
+- [ ] 2476. Verify taxonomies 4–6 match current `ToolError`.
+- [ ] 2477. Verify redaction checklists 4–6 all pass the scanner.
+- [ ] 2478. Verify no-mock checklists 4–6 all pass the scanner.
+- [ ] 2479. Snapshot the rollup-8 index.
+- [ ] 2480. Add a static review matrix for tasks 2471–2480.
+
+## O1JE — Pre-final audit (2481–2490)
+
+- [ ] 2481. Full-lane no-mock audit for tasks 2001–2480.
+- [ ] 2482. Full-lane secret scan for tasks 2001–2480.
+- [ ] 2483. Verify no local-tool file imports registry or MCP code.
+- [ ] 2484. Verify no local-tool test uses a live service.
+- [ ] 2485. Reconcile all O1 rollups 2001–2480.
+- [ ] 2486. Verify numbering sequential 1..2500 with no gaps.
+- [ ] 2487. Verify open boxes map to open PRs or named blockers.
+- [ ] 2488. Publish the pre-final index for local tools.
+- [ ] 2489. Snapshot the pre-final checklist.
+- [ ] 2490. Add a static review matrix for tasks 2481–2490.
+
+## O1JF — Lane 2500 completion (2491–2500)
+
+- [ ] 2491. Add a final O1HI–O1JD evidence rollup.
+- [ ] 2492. Reconcile all O1 rollups 1–2500.
+- [ ] 2493. List every deferred executable check with its owner.
+- [ ] 2494. Add a no-mock audit for the full lane.
+- [ ] 2495. Add a secret scan for the full lane.
+- [ ] 2496. Verify no local-tool file imports registry or MCP code.
+- [ ] 2497. Verify no local-tool test uses a live service.
+- [ ] 2498. Add a changelog entry for the 2500-task lane.
+- [ ] 2499. Add a static review matrix for all 2500 tasks.
+- [ ] 2500. Publish the lane completion report for local tools.

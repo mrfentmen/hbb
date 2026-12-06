@@ -1,4 +1,4 @@
-# Vibe-2 — 2000 tasks
+# Vibe-2 — 2500 tasks
 
 Owner: Vibe-2. Branch prefix: `agent/vibe-2/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -2612,18 +2612,668 @@ W0–W5 against current `main`. Never touch another lane's paths.
 - [ ] 1989. Add a secret scan for review fixtures.
 - [ ] 1990. Publish the review index.
 
-## W199 — Lane 2000 completion (1991–2000)
+## W199 — Wave-12 completion (1991–2000)
 
 - [ ] 1991. Add a final W65–W198 evidence rollup.
-- [ ] 1992. Reconcile all W rollups 1–2000.
+- [ ] 1992. Reconcile all W rollups 1–2000 (wave scope).
 - [ ] 1993. List every deferred executable check with its owner.
 - [ ] 1994. Add a no-mock audit for the full lane.
 - [ ] 1995. Add a secret scan for the full lane.
 - [ ] 1996. Verify no loop file imports provider, tool, or CLI code.
 - [ ] 1997. Verify no loop test uses a live provider.
-- [ ] 1998. Add a changelog entry for the 2000-task lane.
-- [ ] 1999. Add a static review matrix for all 2000 tasks.
-- [ ] 2000. Publish the lane completion report for the loop.
+- [ ] 1998. Add a changelog entry for the 2000-box wave.
+- [ ] 1999. Add a static review matrix for tasks 1–2000.
+- [ ] 2000. Publish the wave completion report for the loop.
+
+## W200 — Event edges wave 13 (2001–2010)
+
+- [ ] 2001. Test message-start event carries session + model.
+- [ ] 2002. Test message-delta coalescing preserves order.
+- [ ] 2003. Test message-complete carries usage + stop reason.
+- [ ] 2004. Test retry event metadata pinned.
+- [ ] 2005. Test turn-cancelled event distinct from error.
+- [ ] 2006. Test tool-call event redacts secret args.
+- [ ] 2007. Test tool-result event carries output metadata.
+- [ ] 2008. Test error event taxonomy snapshot.
+- [ ] 2009. Snapshot the W200 event matrix.
+- [ ] 2010. Add a static review matrix for tasks 2001–2010.
+
+## W201 — Turn registry wave 13 (2011–2020)
+
+- [ ] 2011. Test turn registry accepts one active turn per session.
+- [ ] 2012. Test concurrent-turn guard rejects second turn typed.
+- [ ] 2013. Test turn input with attachments + budget pinned.
+- [ ] 2014. Test turn phase transitions validated in order.
+- [ ] 2015. Test turn snapshot captures pending tools redacted.
+- [ ] 2016. Test turn phase enum round-trips via serde.
+- [ ] 2017. Test turn budgets enforced per turn.
+- [ ] 2018. Test turn stop reasons taxonomy pinned.
+- [ ] 2019. Snapshot the W201 turn matrix.
+- [ ] 2020. Add a static review matrix for tasks 2011–2020.
+
+## W202 — Approval wave 13 (2021–2030)
+
+- [ ] 2021. Test approval fail-closed matrix (deny default).
+- [ ] 2022. Test approval timeout defaults to deny, recorded.
+- [ ] 2023. Test approval prompt-required paths listed.
+- [ ] 2024. Test approval-denied turn stops safely.
+- [ ] 2025. Test approval-allowed turn continues with record.
+- [ ] 2026. Test approval prompt redacts secret fields.
+- [ ] 2027. Test approval cache never spans sessions.
+- [ ] 2028. Test approval denial error carries tool id.
+- [ ] 2029. Snapshot the W202 approval matrix.
+- [ ] 2030. Add a static review matrix for tasks 2021–2030.
+
+## W203 — Dispatch wave 13 (2031–2040)
+
+- [ ] 2031. Test dispatch unknown-tool error typed.
+- [ ] 2032. Test dispatch alias resolution recorded.
+- [ ] 2033. Test dispatch timeout per tool call.
+- [ ] 2034. Test dispatch seam over hermes-tools pinned.
+- [ ] 2035. Test dispatch with disabled tool fails closed.
+- [ ] 2036. Test dispatch result pairing by call id.
+- [ ] 2037. Test dispatch concurrency cap enforced.
+- [ ] 2038. Test dispatch validates args pre-call.
+- [ ] 2039. Snapshot the W203 dispatch matrix.
+- [ ] 2040. Add a static review matrix for tasks 2031–2040.
+
+## W204 — Budget wave 13 (2041–2050)
+
+- [ ] 2041. Test token-cap budget edges pinned.
+- [ ] 2042. Test one-shot budget warning event fires once.
+- [ ] 2043. Test turn-budget exceeded stops typed.
+- [ ] 2044. Test tool-budget exceeded stops typed.
+- [ ] 2045. Test budget reset per turn documented.
+- [ ] 2046. Test budget accounting excludes redacted bytes note.
+- [ ] 2047. Test budget warning redacts values.
+- [ ] 2048. Test zero-budget turn rejected typed.
+- [ ] 2049. Snapshot the W204 budget matrix.
+- [ ] 2050. Add a static review matrix for tasks 2041–2050.
+
+## W205 — Outcome wave 13 (2051–2060)
+
+- [ ] 2051. Test outcome wire names pinned.
+- [ ] 2052. Test outcome serde round-trips.
+- [ ] 2053. Test first-terminal-wins across outcomes.
+- [ ] 2054. Test tool-failure vs approval-denial outcomes distinct.
+- [ ] 2055. Test provider-failure outcome mapping pinned.
+- [ ] 2056. Test interrupted outcome recorded with partial state.
+- [ ] 2057. Test outcome coverage matrix complete.
+- [ ] 2058. Test outcome precedence documented.
+- [ ] 2059. Snapshot the W205 outcome matrix.
+- [ ] 2060. Add a static review matrix for tasks 2051–2060.
+
+## W206 — Lifecycle wave 13 (2061–2070)
+
+- [ ] 2061. Test turn lifecycle happy path end to end (fixture provider).
+- [ ] 2062. Test lifecycle with one tool call completes.
+- [ ] 2063. Test lifecycle with sequential tool calls completes.
+- [ ] 2064. Test interrupt mid-stream marks unknown if ambiguous.
+- [ ] 2065. Test cancel aborts HTTP, recorded.
+- [ ] 2066. Test lifecycle with provider double, temp sandbox.
+- [ ] 2067. Test lifecycle determinism on fixtures.
+- [ ] 2068. Test lifecycle rejects second concurrent turn.
+- [ ] 2069. Snapshot the W206 lifecycle matrix.
+- [ ] 2070. Add a static review matrix for tasks 2061–2070.
+
+## W207 — Transition wave 13 (2071–2080)
+
+- [ ] 2071. Test turn transition matrix complete.
+- [ ] 2072. Test skip transition rejected typed.
+- [ ] 2073. Test retry idempotency pinned.
+- [ ] 2074. Test phase docs match transition code.
+- [ ] 2075. Test invalid transition errors typed.
+- [ ] 2076. Test transition audit log redacted.
+- [ ] 2077. Test transition with budget-exhaustion path.
+- [ ] 2078. Test transition with approval-denial path.
+- [ ] 2079. Snapshot the W207 transition matrix.
+- [ ] 2080. Add a static review matrix for tasks 2071–2080.
+
+## W208 — Snapshot wave 13 (2081–2090)
+
+- [ ] 2081. Test mid-turn snapshot captures state.
+- [ ] 2082. Test snapshot redacts pending tool args.
+- [ ] 2083. Test snapshot schema fixture pinned.
+- [ ] 2084. Test snapshot restore note (no live claim).
+- [ ] 2085. Test snapshot with 1k tool calls capped.
+- [ ] 2086. Test snapshot ids unique per turn.
+- [ ] 2087. Test snapshot export redacted.
+- [ ] 2088. Test snapshot import validates version.
+- [ ] 2089. Snapshot the W208 snapshot matrix.
+- [ ] 2090. Add a static review matrix for tasks 2081–2090.
+
+## W209 — Failure wave 13 (2091–2100)
+
+- [ ] 2091. Test provider failure maps to typed outcome.
+- [ ] 2092. Test transport failure maps to typed outcome.
+- [ ] 2093. Test auth failure maps to typed outcome.
+- [ ] 2094. Test rate-limit failure maps to typed outcome.
+- [ ] 2095. Test context-exhaustion maps to typed outcome.
+- [ ] 2096. Test payment failure maps to typed outcome.
+- [ ] 2097. Test failure fixtures carry exact messages.
+- [ ] 2098. Test failure redaction applied.
+- [ ] 2099. Snapshot the W209 failure matrix.
+- [ ] 2100. Add a static review matrix for tasks 2091–2100.
+
+## W210 — Event edges wave 14 (2101–2110)
+
+- [ ] 2101. Test event ordering stable across replays.
+- [ ] 2102. Test event ids unique per turn.
+- [ ] 2103. Test event timestamps monotonic.
+- [ ] 2104. Test event serde stability across runs.
+- [ ] 2105. Test event redaction at emission time.
+- [ ] 2106. Test event bus backpressure drops-or-blocks noted.
+- [ ] 2107. Test event replay reconstructs transcript.
+- [ ] 2108. Test event with 10k deltas capped.
+- [ ] 2109. Snapshot the W210 event matrix.
+- [ ] 2110. Add a static review matrix for tasks 2101–2110.
+
+## W211 — Turn wave 14 (2111–2120)
+
+- [ ] 2111. Test turn with 100 tool calls sequenced.
+- [ ] 2112. Test turn with nested approvals fails closed.
+- [ ] 2113. Test turn timeout aborts with typed outcome.
+- [ ] 2114. Test turn with empty prompt rejected typed.
+- [ ] 2115. Test turn with 1MB prompt capped typed.
+- [ ] 2116. Test turn registry eviction on session end.
+- [ ] 2117. Test turn idempotency keys pinned.
+- [ ] 2118. Test turn with attachments capped.
+- [ ] 2119. Snapshot the W211 turn matrix.
+- [ ] 2120. Add a static review matrix for tasks 2111–2120.
+
+## W212 — Approval/dispatch wave 14 (2121–2130)
+
+- [ ] 2121. Test approval with 100 pending calls queued.
+- [ ] 2122. Test approval bulk-deny stops turn.
+- [ ] 2123. Test dispatch with 100 queued calls capped.
+- [ ] 2124. Test dispatch retry-once on transport error.
+- [ ] 2125. Test dispatch no-retry on deterministic error.
+- [ ] 2126. Test approval+dispatch combined matrix.
+- [ ] 2127. Test dispatch result-size cap enforced.
+- [ ] 2128. Test approval prompt for each destructive call.
+- [ ] 2129. Snapshot the W212 matrix.
+- [ ] 2130. Add a static review matrix for tasks 2121–2130.
+
+## W213 — Budget/outcome wave 14 (2131–2140)
+
+- [ ] 2131. Test combined turn+tool budget enforced.
+- [ ] 2132. Test budget exhaustion mid-tool-call aborts typed.
+- [ ] 2133. Test outcome for budget-exhaustion pinned.
+- [ ] 2134. Test outcome for cancelled-with-partial pinned.
+- [ ] 2135. Test outcome wire compat with W205 fixtures.
+- [ ] 2136. Test budget events redacted.
+- [ ] 2137. Test budget with 1M-token cap typed.
+- [ ] 2138. Test outcome for unknown-ambiguous marked unknown.
+- [ ] 2139. Snapshot the W213 matrix.
+- [ ] 2140. Add a static review matrix for tasks 2131–2140.
+
+## W214 — Lifecycle wave 14 (2141–2150)
+
+- [ ] 2141. Test lifecycle with 10 sequential calls completes.
+- [ ] 2142. Test lifecycle with mixed success/failure aggregates.
+- [ ] 2143. Test lifecycle with approval at step 5 continues.
+- [ ] 2144. Test lifecycle with denial at step 5 stops.
+- [ ] 2145. Test lifecycle with interrupt at each phase.
+- [ ] 2146. Test lifecycle with provider double latency note.
+- [ ] 2147. Test lifecycle temp sandbox cleaned post-run.
+- [ ] 2148. Test lifecycle with redacted transcript export.
+- [ ] 2149. Snapshot the W214 lifecycle matrix.
+- [ ] 2150. Add a static review matrix for tasks 2141–2150.
+
+## W215 — Rollup waves 13–14 (2151–2160)
+
+- [ ] 2151. Roll up W200–W209 evidence into one index.
+- [ ] 2152. Roll up W210–W214 evidence into one index.
+- [ ] 2153. Reconcile W200–W214 with W65–W199.
+- [ ] 2154. List deferred executable checks with owners.
+- [ ] 2155. Verify no box counted without test or blocker.
+- [ ] 2156. Verify rollup cites merge commits.
+- [ ] 2157. Verify open PRs cited as open.
+- [ ] 2158. Date-stamp the rollup with main commit.
+- [ ] 2159. Snapshot the W215 rollup index.
+- [ ] 2160. Add a static review matrix for tasks 2151–2160.
+
+## W216 — Event edges wave 15 (2161–2170)
+
+- [ ] 2161. Test event with unicode payload preserved.
+- [ ] 2162. Test event with 1MB delta capped typed.
+- [ ] 2163. Test event with 100k events per turn capped.
+- [ ] 2164. Test event filter by type with cap.
+- [ ] 2165. Test event export redacted.
+- [ ] 2166. Test event import validates version.
+- [ ] 2167. Test event with corrupt entry rejected typed.
+- [ ] 2168. Test event compaction preserves audit fields.
+- [ ] 2169. Snapshot the W216 event matrix.
+- [ ] 2170. Add a static review matrix for tasks 2161–2170.
+
+## W217 — Turn wave 15 (2171–2180)
+
+- [ ] 2171. Test turn with 1k tool calls capped typed.
+- [ ] 2172. Test turn with deep argument nesting capped.
+- [ ] 2173. Test turn with 10MB args capped typed.
+- [ ] 2174. Test turn priority lanes documented.
+- [ ] 2175. Test turn with 100 attachments capped.
+- [ ] 2176. Test turn registry with 10k sessions capped.
+- [ ] 2177. Test turn with expired session rejected typed.
+- [ ] 2178. Test turn resume-by-id with token counts.
+- [ ] 2179. Snapshot the W217 turn matrix.
+- [ ] 2180. Add a static review matrix for tasks 2171–2180.
+
+## W218 — Approval/dispatch wave 15 (2181–2190)
+
+- [ ] 2181. Test approval with 1k pending capped typed.
+- [ ] 2182. Test dispatch with 1k queued capped typed.
+- [ ] 2183. Test dispatch with 10MB results capped.
+- [ ] 2184. Test approval delegation blocked (no scope).
+- [ ] 2185. Test dispatch with sticky approvals noted.
+- [ ] 2186. Test approval audit log redacted.
+- [ ] 2187. Test dispatch circuit-breaker note (no claim).
+- [ ] 2188. Test approval with expired grant fails closed.
+- [ ] 2189. Snapshot the W218 matrix.
+- [ ] 2190. Add a static review matrix for tasks 2181–2190.
+
+## W219 — Budget/outcome wave 15 (2191–2200)
+
+- [ ] 2191. Test budget with 10M-token cap typed.
+- [ ] 2192. Test outcome for quota-exceeded pinned.
+- [ ] 2193. Test outcome wire compat with W213 fixtures.
+- [ ] 2194. Test budget events at 1M scale capped.
+- [ ] 2195. Test outcome for preempted turn pinned.
+- [ ] 2196. Test budget rollover note (no rollover claim).
+- [ ] 2197. Test outcome for shutdown-drain pinned.
+- [ ] 2198. Test budget with negative values rejected typed.
+- [ ] 2199. Snapshot the W219 matrix.
+- [ ] 2200. Add a static review matrix for tasks 2191–2200.
+
+## W220 — Lifecycle wave 15 (2201–2210)
+
+- [ ] 2201. Test lifecycle with 100 sequential calls capped.
+- [ ] 2202. Test lifecycle with 10MB transcript capped.
+- [ ] 2203. Test lifecycle with 1k approvals queued.
+- [ ] 2204. Test lifecycle with flaky provider retries pinned.
+- [ ] 2205. Test lifecycle with poison tool isolates failure.
+- [ ] 2206. Test lifecycle with mixed redaction levels.
+- [ ] 2207. Test lifecycle sandbox cleanup verified.
+- [ ] 2208. Test lifecycle with deterministic replay note.
+- [ ] 2209. Snapshot the W220 lifecycle matrix.
+- [ ] 2210. Add a static review matrix for tasks 2201–2210.
+
+## W221 — Rollup wave 15 (2211–2220)
+
+- [ ] 2211. Roll up W216–W220 evidence into one index.
+- [ ] 2212. Reconcile W216–W220 with W65–W215.
+- [ ] 2213. List deferred executable checks with owners.
+- [ ] 2214. Verify no box counted without test or blocker.
+- [ ] 2215. Verify rollup cites merge commits.
+- [ ] 2216. Verify open PRs cited as open.
+- [ ] 2217. Verify tables consistent across waves 13–15.
+- [ ] 2218. Date-stamp the rollup with main commit.
+- [ ] 2219. Snapshot the W221 rollup index.
+- [ ] 2220. Add a static review matrix for tasks 2211–2220.
+
+## W222 — Event/turn wave 16 (2221–2230)
+
+- [ ] 2221. Test event with 10M deltas capped typed.
+- [ ] 2222. Test turn with 10k tool calls capped typed.
+- [ ] 2223. Test event/turn linkage by turn id.
+- [ ] 2224. Test turn export redacted.
+- [ ] 2225. Test event import validates version.
+- [ ] 2226. Re-audit W222 fixtures for leakage.
+- [ ] 2227. Verify temp sandboxes for turn tests.
+- [ ] 2228. Verify no live provider touched.
+- [ ] 2229. Snapshot the W222 matrix.
+- [ ] 2230. Add a static review matrix for tasks 2221–2230.
+
+## W223 — Approval/dispatch/budget wave 16 (2231–2240)
+
+- [ ] 2231. Test approval with 10k pending capped typed.
+- [ ] 2232. Test dispatch with 10k queued capped typed.
+- [ ] 2233. Test budget with 100M-token cap typed.
+- [ ] 2234. Test outcome wire compat with W219 fixtures.
+- [ ] 2235. Re-audit W223 fixtures for leakage.
+- [ ] 2236. Verify deny-by-default doubles in approval tests.
+- [ ] 2237. Verify dispatch tests use real dispatch seam.
+- [ ] 2238. Verify budget tests assert real caps.
+- [ ] 2239. Snapshot the W223 matrix.
+- [ ] 2240. Add a static review matrix for tasks 2231–2240.
+
+## W224 — Lifecycle/outcome wave 16 (2241–2250)
+
+- [ ] 2241. Test lifecycle with 1k sequential calls capped.
+- [ ] 2242. Test lifecycle with 100MB transcript capped.
+- [ ] 2243. Test outcome for all failure kinds pinned.
+- [ ] 2244. Test outcome for all terminal kinds pinned.
+- [ ] 2245. Test lifecycle with 10k approvals capped.
+- [ ] 2246. Re-audit W224 fixtures for leakage.
+- [ ] 2247. Verify lifecycle tests use fixture provider.
+- [ ] 2248. Verify outcome fixtures match wire names.
+- [ ] 2249. Snapshot the W224 matrix.
+- [ ] 2250. Add a static review matrix for tasks 2241–2250.
+
+## W225 — Rollup wave 16 (2251–2260)
+
+- [ ] 2251. Roll up W222–W224 evidence into one index.
+- [ ] 2252. Reconcile with W65–W225.
+- [ ] 2253. List deferred executable checks with owners.
+- [ ] 2254. Verify no box counted without test or blocker.
+- [ ] 2255. Verify tables consistent across waves 13–16.
+- [ ] 2256. Verify audits pass the scanners.
+- [ ] 2257. Date-stamp the rollup with main commit.
+- [ ] 2258. Verify merge commits cited for merged PRs.
+- [ ] 2259. Snapshot the W225 rollup index.
+- [ ] 2260. Add a static review matrix for tasks 2251–2260.
+
+## W226 — Event/turn wave 17 (2261–2270)
+
+- [ ] 2261. Test event with 100M deltas capped typed.
+- [ ] 2262. Test turn with 100k tool calls capped typed.
+- [ ] 2263. Test event payload hash pinned.
+- [ ] 2264. Test turn transcript hash pinned.
+- [ ] 2265. Test hash excludes redacted fields.
+- [ ] 2266. Re-audit W226 fixtures for leakage.
+- [ ] 2267. Verify temp sandboxes throughout.
+- [ ] 2268. Verify no live provider touched.
+- [ ] 2269. Snapshot the W226 matrix.
+- [ ] 2270. Add a static review matrix for tasks 2261–2270.
+
+## W227 — Approval/dispatch wave 17 (2271–2280)
+
+- [ ] 2271. Test approval with 100k pending capped typed.
+- [ ] 2272. Test dispatch with 100k queued capped typed.
+- [ ] 2273. Test approval with 10MB prompts capped.
+- [ ] 2274. Test dispatch with 100MB results capped.
+- [ ] 2275. Test approval/turn linkage by approval id.
+- [ ] 2276. Re-audit W227 fixtures for leakage.
+- [ ] 2277. Verify real deny paths in approval tests.
+- [ ] 2278. Verify real dispatch seam in dispatch tests.
+- [ ] 2279. Snapshot the W227 matrix.
+- [ ] 2280. Add a static review matrix for tasks 2271–2280.
+
+## W228 — Budget/outcome/lifecycle wave 17 (2281–2290)
+
+- [ ] 2281. Test budget with 1B-token cap typed.
+- [ ] 2282. Test outcome for every budget kind pinned.
+- [ ] 2283. Test lifecycle with 10k sequential calls capped.
+- [ ] 2284. Test lifecycle with 1GB transcript capped.
+- [ ] 2285. Test outcome wire compat across waves 13–17.
+- [ ] 2286. Re-audit W228 fixtures for leakage.
+- [ ] 2287. Verify fixture provider in lifecycle tests.
+- [ ] 2288. Verify outcome taxonomy matches code.
+- [ ] 2289. Snapshot the W228 matrix.
+- [ ] 2290. Add a static review matrix for tasks 2281–2290.
+
+## W229 — Rollup wave 17 (2291–2300)
+
+- [ ] 2291. Roll up W226–W228 evidence into one index.
+- [ ] 2292. Reconcile with W65–W229.
+- [ ] 2293. List deferred executable checks with owners.
+- [ ] 2294. Verify no box counted without test or blocker.
+- [ ] 2295. Verify tables consistent across waves 13–17.
+- [ ] 2296. Verify audits pass the scanners.
+- [ ] 2297. Date-stamp the rollup with main commit.
+- [ ] 2298. Verify open PRs cited as open.
+- [ ] 2299. Snapshot the W229 rollup index.
+- [ ] 2300. Add a static review matrix for tasks 2291–2300.
+
+## W230 — Event/turn wave 18 (2301–2310)
+
+- [ ] 2301. Test event with 1B deltas capped typed.
+- [ ] 2302. Test turn with 1M tool calls capped typed.
+- [ ] 2303. Test event/turn cross-index by ids.
+- [ ] 2304. Test turn with 1GB args capped typed.
+- [ ] 2305. Test event retention note (no claim).
+- [ ] 2306. Re-audit W230 fixtures for leakage.
+- [ ] 2307. Verify temp sandboxes throughout.
+- [ ] 2308. Verify taxonomy matches code on main.
+- [ ] 2309. Snapshot the W230 matrix.
+- [ ] 2310. Add a static review matrix for tasks 2301–2310.
+
+## W231 — Approval/dispatch wave 18 (2311–2320)
+
+- [ ] 2311. Test approval with 1M pending capped typed.
+- [ ] 2312. Test dispatch with 1M queued capped typed.
+- [ ] 2313. Test dispatch with 1GB results capped typed.
+- [ ] 2314. Test approval with 100MB prompts capped.
+- [ ] 2315. Test dispatch priority lanes documented.
+- [ ] 2316. Re-audit W231 fixtures for leakage.
+- [ ] 2317. Verify real deny paths throughout.
+- [ ] 2318. Verify real dispatch seam throughout.
+- [ ] 2319. Snapshot the W231 matrix.
+- [ ] 2320. Add a static review matrix for tasks 2311–2320.
+
+## W232 — Budget/outcome/lifecycle wave 18 (2321–2330)
+
+- [ ] 2321. Test budget with 10B-token cap typed.
+- [ ] 2322. Test outcome for shed-load pinned.
+- [ ] 2323. Test lifecycle with 100k sequential calls capped.
+- [ ] 2324. Test lifecycle with 10GB transcript capped.
+- [ ] 2325. Test outcome wire compat across waves 13–18.
+- [ ] 2326. Re-audit W232 fixtures for leakage.
+- [ ] 2327. Verify fixture provider throughout.
+- [ ] 2328. Verify budget caps real, not stubbed.
+- [ ] 2329. Snapshot the W232 matrix.
+- [ ] 2330. Add a static review matrix for tasks 2321–2330.
+
+## W233 — Rollup wave 18 (2331–2340)
+
+- [ ] 2331. Roll up W230–W232 evidence into one index.
+- [ ] 2332. Reconcile with W65–W233.
+- [ ] 2333. List deferred executable checks with owners.
+- [ ] 2334. Verify no box counted without test or blocker.
+- [ ] 2335. Verify tables consistent across waves 13–18.
+- [ ] 2336. Verify audits pass the scanners.
+- [ ] 2337. Date-stamp the rollup with main commit.
+- [ ] 2338. Verify merge commits cited for merged PRs.
+- [ ] 2339. Snapshot the W233 rollup index.
+- [ ] 2340. Add a static review matrix for tasks 2331–2340.
+
+## W234 — Wave 19 mixed (2341–2350)
+
+- [ ] 2341. Test event with 10B deltas capped typed.
+- [ ] 2342. Test turn with 10M tool calls capped typed.
+- [ ] 2343. Test approval with 10M pending capped typed.
+- [ ] 2344. Test dispatch with 10M queued capped typed.
+- [ ] 2345. Test budget with 100B-token cap typed.
+- [ ] 2346. Test lifecycle with 1M sequential calls capped.
+- [ ] 2347. Re-audit W234 fixtures for leakage.
+- [ ] 2348. Verify no live provider in any wave-19 test.
+- [ ] 2349. Snapshot the W234 matrix.
+- [ ] 2350. Add a static review matrix for tasks 2341–2350.
+
+## W235 — Wave 19 outcomes (2351–2360)
+
+- [ ] 2351. Test outcome for every wave-19 cap pinned.
+- [ ] 2352. Test outcome wire compat across waves 13–19.
+- [ ] 2353. Test lifecycle redaction at 1M-call scale.
+- [ ] 2354. Test turn export at 10M-call scale capped.
+- [ ] 2355. Test approval audit at 10M-pending scale.
+- [ ] 2356. Re-audit W235 fixtures for leakage.
+- [ ] 2357. Verify outcome taxonomy matches code.
+- [ ] 2358. Verify all caps assert real typed errors.
+- [ ] 2359. Snapshot the W235 matrix.
+- [ ] 2360. Add a static review matrix for tasks 2351–2360.
+
+## W236 — Rollup wave 19 (2361–2370)
+
+- [ ] 2361. Roll up W234–W235 evidence into one index.
+- [ ] 2362. Reconcile with W65–W236.
+- [ ] 2363. List deferred executable checks with owners.
+- [ ] 2364. Verify no box counted without test or blocker.
+- [ ] 2365. Verify tables consistent across waves 13–19.
+- [ ] 2366. Verify audits pass the scanners.
+- [ ] 2367. Date-stamp the rollup with main commit.
+- [ ] 2368. Verify open PRs cited as open.
+- [ ] 2369. Snapshot the W236 rollup index.
+- [ ] 2370. Add a static review matrix for tasks 2361–2370.
+
+## W237 — Wave 20 mixed (2371–2380)
+
+- [ ] 2371. Test event with 100B deltas capped typed.
+- [ ] 2372. Test turn with 100M tool calls capped typed.
+- [ ] 2373. Test approval with 100M pending capped typed.
+- [ ] 2374. Test dispatch with 100M queued capped typed.
+- [ ] 2375. Test budget with 1T-token cap typed.
+- [ ] 2376. Test lifecycle with 10M sequential calls capped.
+- [ ] 2377. Re-audit W237 fixtures for leakage.
+- [ ] 2378. Verify real seams in every wave-20 test.
+- [ ] 2379. Snapshot the W237 matrix.
+- [ ] 2380. Add a static review matrix for tasks 2371–2380.
+
+## W238 — Wave 20 outcomes (2381–2390)
+
+- [ ] 2381. Test outcome for every wave-20 cap pinned.
+- [ ] 2382. Test outcome wire compat across waves 13–20.
+- [ ] 2383. Test lifecycle redaction at 10M-call scale.
+- [ ] 2384. Test turn export at 100M-call scale capped.
+- [ ] 2385. Test approval audit at 100M-pending scale.
+- [ ] 2386. Re-audit W238 fixtures for leakage.
+- [ ] 2387. Verify outcome taxonomy matches code.
+- [ ] 2388. Verify all caps assert real typed errors.
+- [ ] 2389. Snapshot the W238 matrix.
+- [ ] 2390. Add a static review matrix for tasks 2381–2390.
+
+## W239 — Rollup wave 20 (2391–2400)
+
+- [ ] 2391. Roll up W237–W238 evidence into one index.
+- [ ] 2392. Reconcile with W65–W239.
+- [ ] 2393. List deferred executable checks with owners.
+- [ ] 2394. Verify no box counted without test or blocker.
+- [ ] 2395. Verify tables consistent across waves 13–20.
+- [ ] 2396. Verify audits pass the scanners.
+- [ ] 2397. Date-stamp the rollup with main commit.
+- [ ] 2398. Verify merge commits cited for merged PRs.
+- [ ] 2399. Snapshot the W239 rollup index.
+- [ ] 2400. Add a static review matrix for tasks 2391–2400.
+
+## W240 — Final sweep A (2401–2410)
+
+- [ ] 2401. Sweep event surfaces for untested edges.
+- [ ] 2402. Sweep turn surfaces for untested edges.
+- [ ] 2403. Sweep approval surfaces for untested edges.
+- [ ] 2404. Sweep dispatch surfaces for untested edges.
+- [ ] 2405. Sweep budget surfaces for untested edges.
+- [ ] 2406. File new tests or named blockers for each gap.
+- [ ] 2407. Verify every surface has a test or a blocker.
+- [ ] 2408. Re-audit sweep fixtures for leakage.
+- [ ] 2409. Snapshot the W240 sweep index.
+- [ ] 2410. Add a static review matrix for tasks 2401–2410.
+
+## W241 — Final sweep B (2411–2420)
+
+- [ ] 2411. Sweep outcome surfaces for untested edges.
+- [ ] 2412. Sweep lifecycle surfaces for untested edges.
+- [ ] 2413. Sweep capacity edges for missing caps.
+- [ ] 2414. Verify every cap has a typed error.
+- [ ] 2415. Verify every pin cites an event fixture.
+- [ ] 2416. Verify no cap invented without code.
+- [ ] 2417. Re-audit sweep fixtures for leakage.
+- [ ] 2418. Verify no live provider in sweep tests.
+- [ ] 2419. Snapshot the W241 sweep index.
+- [ ] 2420. Add a static review matrix for tasks 2411–2420.
+
+## W242 — Evidence rollup 19–20 (2421–2430)
+
+- [ ] 2421. Roll up W234–W239 evidence into one index.
+- [ ] 2422. Roll up W240–W241 evidence into one index.
+- [ ] 2423. Reconcile W234–W242 with W65–W233.
+- [ ] 2424. List deferred executable checks with owners.
+- [ ] 2425. Verify no box counted without test or blocker.
+- [ ] 2426. Verify rollup cites merge commits.
+- [ ] 2427. Verify open PRs cited as open.
+- [ ] 2428. Date-stamp the rollup with main commit.
+- [ ] 2429. Snapshot the W242 rollup index.
+- [ ] 2430. Add a static review matrix for tasks 2421–2430.
+
+## W243 — Pre-final reconcile (2431–2440)
+
+- [ ] 2431. Reconcile all W rollups 2001–2430.
+- [ ] 2432. Verify numbering sequential 1..2500 with no gaps.
+- [ ] 2433. Verify open boxes map to open PRs or named blockers.
+- [ ] 2434. Verify no loop file imports provider/tool/CLI code.
+- [ ] 2435. List every deferred executable check with its owner.
+- [ ] 2436. Publish the pre-final index for the loop.
+- [ ] 2437. Verify tables mutually consistent.
+- [ ] 2438. Date-stamp the reconcile with main commit.
+- [ ] 2439. Snapshot the W243 checklist.
+- [ ] 2440. Add a static review matrix for tasks 2431–2440.
+
+## W244 — Pre-final audit (2441–2450)
+
+- [ ] 2441. Full redaction audit for W200–W243.
+- [ ] 2442. Full no-mock audit for W200–W243.
+- [ ] 2443. Verify scanner covers all new fixture dirs.
+- [ ] 2444. Verify no live provider claimed by any test.
+- [ ] 2445. Verify turn tests use temp sandboxes.
+- [ ] 2446. Verify approval tests use real deny logic.
+- [ ] 2447. Verify dispatch tests use the real seam.
+- [ ] 2448. Verify outcome tests match wire names.
+- [ ] 2449. Snapshot the W244 checklist.
+- [ ] 2450. Add a static review matrix for tasks 2441–2450.
+
+## W245 — Closeout A (2451–2460)
+
+- [ ] 2451. Reconcile W checkbox ticks against merged PRs.
+- [ ] 2452. Verify no box ticked by an unmerged PR.
+- [ ] 2453. Verify no merged box left unticked past one session.
+- [ ] 2454. Verify W200–W245 headers state correct ranges.
+- [ ] 2455. Verify TASK-INDEX Vibe-2 row reads 2500.
+- [ ] 2456. Verify ASSIGNMENTS Vibe-2 ranges cover 1–2500.
+- [ ] 2457. Verify docs-gate Vibe-2 count reads 2500.
+- [ ] 2458. Verify open Vibe-2 boxes have owners or blockers.
+- [ ] 2459. Snapshot the W245 closeout index.
+- [ ] 2460. Add a static review matrix for tasks 2451–2460.
+
+## W246 — Closeout B (2461–2470)
+
+- [ ] 2461. Verify no Vibe-2 task waits on another active lane.
+- [ ] 2462. Verify Vibe-2 paths stay loop/turn-owned.
+- [ ] 2463. Verify W200–W246 blocks hold 10 boxes each.
+- [ ] 2464. Verify all Vibe-2 tables cite `main` code.
+- [ ] 2465. Verify all Vibe-2 audits ran the real scanners (CI).
+- [ ] 2466. Verify open boxes have owners or blockers.
+- [ ] 2467. Refresh the next-open-ranges note for Vibe-2.
+- [ ] 2468. Date-stamp the Vibe-2 2500 completion with main commit.
+- [ ] 2469. Snapshot the Vibe-2 lane-closeout index.
+- [ ] 2470. Add a static review matrix for tasks 2461–2470.
+
+## W247 — Closeout C (2471–2480)
+
+- [ ] 2471. Verify event matrices cover all event kinds.
+- [ ] 2472. Verify turn matrices cover all turn shapes.
+- [ ] 2473. Verify approval matrices cover all deny paths.
+- [ ] 2474. Verify dispatch matrices cover all edges.
+- [ ] 2475. Verify budget matrices cover all cap kinds.
+- [ ] 2476. Verify outcome matrices cover all terminal kinds.
+- [ ] 2477. Verify lifecycle matrices cover all phases.
+- [ ] 2478. Verify redaction audits covered new fixtures.
+- [ ] 2479. Snapshot the W247 coverage index.
+- [ ] 2480. Add a static review matrix for tasks 2471–2480.
+
+## W248 — Closeout D (2481–2490)
+
+- [ ] 2481. Roll up closeout A–C evidence into one index.
+- [ ] 2482. Verify closeout ranges contiguous 2001–2500.
+- [ ] 2483. Verify W200–W248 headers state correct ranges.
+- [ ] 2484. Verify no Vibe-2 box edits another lane's paths.
+- [ ] 2485. Verify decision tables cite `main` code.
+- [ ] 2486. Verify no Vibe-2 test uses a live provider.
+- [ ] 2487. Verify no Vibe-2 test touches provider paths.
+- [ ] 2488. Publish the Vibe-2 2500-task lane report.
+- [ ] 2489. Snapshot the Vibe-2 2500-task evidence map.
+- [ ] 2490. Add a static review matrix for tasks 2481–2490.
+
+## W249 — Lane 2500 completion (2491–2500)
+
+- [ ] 2491. Add a final W200–W248 evidence rollup.
+- [ ] 2492. Reconcile all W rollups 1–2500.
+- [ ] 2493. List every deferred executable check with its owner.
+- [ ] 2494. Add a no-mock audit for the full lane.
+- [ ] 2495. Add a secret scan for the full lane.
+- [ ] 2496. Verify no loop file imports provider, tool, or CLI code.
+- [ ] 2497. Verify no loop test uses a live provider.
+- [ ] 2498. Add a changelog entry for the 2500-task lane.
+- [ ] 2499. Add a static review matrix for all 2500 tasks.
+- [ ] 2500. Publish the lane completion report for the loop.
 
 Acceptance per task: its code or documented evidence is complete; no cross-lane
 stub. Executable checks are deferred to CI/Buffy because agent execution is

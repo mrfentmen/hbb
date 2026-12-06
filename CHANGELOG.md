@@ -399,6 +399,21 @@ each for OpenCode-1, OpenCode-2, and Vibe.
   gateway-server wire-real surfaces with adapter examples, plus 4 live
   contract deviations for the gateway lane to reconcile.
 
+## Wave-five expansion — 12870 active tasks
+
+- +500 boxes per working lane (+2500 total): O1 O1HI–O1JF (2001–2500),
+  O2 O2HI–O2JB (2001–2500), Hermes H200–H249 (2001–2500,
+  verification-only: probes, matrices, audits, notes, rollups — no
+  production Rust), Vibe-1 V200–V249 (2001–2500), Vibe-2 W200–W249
+  (2001–2500). Lowest-open-first, same-file batchable, max 3 boxes per
+  PR; prior waves stay open below and are worked first.
+- +300 Buffy boxes (B11–B40, tasks 71–370): auto-merge policy/guardrails,
+  merge-log/changelog/matrix/gaps upkeep, lane audits, triage waves,
+  blocker adjudication, no-execution enforcement, release support.
+  Headers, TASK-INDEX, ASSIGNMENTS, and the docs gate updated in
+  lockstep. Active total 12870 (Buffy 370 + 5 × 2500); archived cut
+  lanes unchanged at 420.
+
 ## Wave-four expansion — 10070 active tasks
 
 - +1250 boxes per working lane (+6500 total): O1 O1BN–O1HH (751–2000),

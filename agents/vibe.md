@@ -1,4 +1,4 @@
-# Vibe — 2000 tasks
+# Vibe — 2500 tasks
 
 Owner: Vibe. Branch prefix: `agent/vibe/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -2608,7 +2608,7 @@ other adapter is explicitly blocked, not passed.
 - [ ] 1979. Add a secret scan for fixture-deep outputs.
 - [ ] 1980. Publish the fixture-deep ledger.
 
-## V198 — Lane 2000 pre-final (1981–1990)
+## V198 — Wave-12 pre-final (1981–1990)
 
 - [ ] 1981. Pre-final evidence sweep all V boxes.
 - [ ] 1982. Pre-final deferred sweep with owners.
@@ -2621,15 +2621,665 @@ other adapter is explicitly blocked, not passed.
 - [ ] 1989. Add a secret scan for pre-final fixtures.
 - [ ] 1990. Publish the pre-final index.
 
-## V199 — Lane 2000 completion (1991–2000)
+## V199 — Wave-12 completion (1991–2000)
 
 - [ ] 1991. Add a final V70–V198 evidence rollup.
-- [ ] 1992. Reconcile all V rollups 1–2000.
+- [ ] 1992. Reconcile all V rollups 1–2000 (wave scope).
 - [ ] 1993. List every deferred executable check with its owner.
 - [ ] 1994. Add a no-mock audit for the full lane.
 - [ ] 1995. Add a secret scan for the full lane.
 - [ ] 1996. Verify no adapter claims support without a real caller.
 - [ ] 1997. Verify no platform test uses live credentials.
-- [ ] 1998. Add a changelog entry for the 2000-task lane.
-- [ ] 1999. Add a static review matrix for all 2000 tasks.
-- [ ] 2000. Publish the lane completion report for batch and platforms.
+- [ ] 1998. Add a changelog entry for the 2000-box wave.
+- [ ] 1999. Add a static review matrix for tasks 1–2000.
+- [ ] 2000. Publish the wave completion report for batch and platforms.
+
+## V200 — Batch bounds wave 13 (2001–2010)
+
+- [ ] 2001. Test batch runner with zero jobs completes immediately.
+- [ ] 2002. Test batch runner with one failing job reports typed.
+- [ ] 2003. Test batch parallelism cap enforced with count.
+- [ ] 2004. Test batch job timeout aborts with typed error.
+- [ ] 2005. Test batch cancellation stops queued jobs.
+- [ ] 2006. Test batch results preserve submission order.
+- [ ] 2007. Test batch with 10k jobs paged, capped.
+- [ ] 2008. Test batch retry-once semantics pinned.
+- [ ] 2009. Snapshot the batch-bounds-13 decision table.
+- [ ] 2010. Add a static review matrix for tasks 2001–2010.
+
+## V201 — Batch redaction wave 13 (2011–2020)
+
+- [ ] 2011. Test batch job args redact secret fields.
+- [ ] 2012. Test batch results redact secret outputs.
+- [ ] 2013. Test batch logs redact token-shaped values.
+- [ ] 2014. Test batch export redacts credentials.
+- [ ] 2015. Audit batch fixtures for secret leakage.
+- [ ] 2016. Verify scanner covers batch fixture dirs.
+- [ ] 2017. Verify no bearer tokens in batch fixtures.
+- [ ] 2018. Verify `.env` content absent from batch tests.
+- [ ] 2019. Snapshot the batch-redaction-13 checklist.
+- [ ] 2020. Add a static review matrix for tasks 2011–2020.
+
+## V202 — Trajectory helpers wave 13 (2021–2030)
+
+- [ ] 2021. Test trajectory record shape pinned.
+- [ ] 2022. Test trajectory step redaction applied.
+- [ ] 2023. Test trajectory export with cap.
+- [ ] 2024. Test trajectory import validates schema version.
+- [ ] 2025. Test trajectory with tool calls paired.
+- [ ] 2026. Test trajectory truncation keeps head+tail, noted.
+- [ ] 2027. Test trajectory with 10k steps capped typed.
+- [ ] 2028. Test trajectory ids unique per run.
+- [ ] 2029. Snapshot the trajectory-13 decision table.
+- [ ] 2030. Add a static review matrix for tasks 2021–2030.
+
+## V203 — Platform contracts wave 13 (2031–2040)
+
+- [ ] 2031. Pin platform adapter trait shape (no behavior claim).
+- [ ] 2032. Pin platform message shape (schema only).
+- [ ] 2033. Pin platform receipt shape (schema only).
+- [ ] 2034. Verify no adapter claims support without a real caller.
+- [ ] 2035. Verify no platform test uses live credentials.
+- [ ] 2036. Document the gateway-freeze precondition for messaging.
+- [ ] 2037. Verify adapter tests use fixture transports.
+- [ ] 2038. Verify platform errors carry typed variants.
+- [ ] 2039. Snapshot the platform-contract-13 decision table.
+- [ ] 2040. Add a static review matrix for tasks 2031–2040.
+
+## V204 — Batch edges wave 13 (2041–2050)
+
+- [ ] 2041. Test batch with duplicate job ids rejected typed.
+- [ ] 2042. Test batch with priority ordering stable.
+- [ ] 2043. Test batch with dependency chain topologically run.
+- [ ] 2044. Test batch cycle rejected typed.
+- [ ] 2045. Test batch with 5-level fan-out capped.
+- [ ] 2046. Test batch progress events bounded.
+- [ ] 2047. Test batch with flaky job retries once, recorded.
+- [ ] 2048. Test batch with poison job isolates failure.
+- [ ] 2049. Snapshot the batch-edges-13 decision table.
+- [ ] 2050. Add a static review matrix for tasks 2041–2050.
+
+## V205 — No-mock audit wave 13 (2051–2060)
+
+- [ ] 2051. Audit batch tests for fake-success patterns.
+- [ ] 2052. Audit trajectory tests for real pairing.
+- [ ] 2053. Audit platform tests for fixture-only transports.
+- [ ] 2054. Verify test doubles live in `tests/` only.
+- [ ] 2055. Verify no test asserts on unread strings.
+- [ ] 2056. Verify no live network touched.
+- [ ] 2057. Verify no live credentials in any test.
+- [ ] 2058. Verify timeout tests use short real timeouts.
+- [ ] 2059. Snapshot the no-mock-13 checklist.
+- [ ] 2060. Add a static review matrix for tasks 2051–2060.
+
+## V206 — Batch bounds wave 14 (2061–2070)
+
+- [ ] 2061. Test batch with 50k jobs capped typed.
+- [ ] 2062. Test batch memory cap enforced with marker.
+- [ ] 2063. Test batch with slow jobs progress-reported.
+- [ ] 2064. Test batch deadline aborts with partial results.
+- [ ] 2065. Test batch with 1k parallel workers capped.
+- [ ] 2066. Test batch result-size cap enforced.
+- [ ] 2067. Test batch with giant single job capped typed.
+- [ ] 2068. Test batch checkpoint/resume note (no daemon claim).
+- [ ] 2069. Snapshot the batch-bounds-14 decision table.
+- [ ] 2070. Add a static review matrix for tasks 2061–2070.
+
+## V207 — Trajectory wave 14 (2071–2080)
+
+- [ ] 2071. Test trajectory with interleaved sessions isolated.
+- [ ] 2072. Test trajectory compaction preserves audit fields.
+- [ ] 2073. Test trajectory with redacted steps re-exportable.
+- [ ] 2074. Test trajectory diff between runs reported.
+- [ ] 2075. Test trajectory with 100k steps capped typed.
+- [ ] 2076. Test trajectory storage backend temp-only.
+- [ ] 2077. Test trajectory with corrupt entry rejected typed.
+- [ ] 2078. Test trajectory version migration noted.
+- [ ] 2079. Snapshot the trajectory-14 decision table.
+- [ ] 2080. Add a static review matrix for tasks 2071–2080.
+
+## V208 — Platform wave 14 (2081–2090)
+
+- [ ] 2081. Pin second platform adapter trait (schema only).
+- [ ] 2082. Pin platform rate-limit shape (schema only).
+- [ ] 2083. Pin platform webhook shape (schema only).
+- [ ] 2084. Verify messaging stays blocked until gateway frozen.
+- [ ] 2085. Verify no live test for platform sends.
+- [ ] 2086. Document per-platform credential env names (no values).
+- [ ] 2087. Verify platform fixtures carry no secrets.
+- [ ] 2088. Verify platform errors typed across adapters.
+- [ ] 2089. Snapshot the platform-14 decision table.
+- [ ] 2090. Add a static review matrix for tasks 2081–2090.
+
+## V209 — Batch redaction wave 14 (2091–2100)
+
+- [ ] 2091. Re-audit batch-14 fixtures for leakage.
+- [ ] 2092. Re-audit trajectory-14 fixtures for leakage.
+- [ ] 2093. Re-audit platform-14 fixtures for leakage.
+- [ ] 2094. Verify scanner patterns cover trajectory outputs.
+- [ ] 2095. Verify no session tokens in batch exports.
+- [ ] 2096. Verify no API keys in platform fixtures.
+- [ ] 2097. Verify log redaction on retried jobs.
+- [ ] 2098. Verify export redaction on 10k-job batches.
+- [ ] 2099. Snapshot the batch-redaction-14 checklist.
+- [ ] 2100. Add a static review matrix for tasks 2091–2100.
+
+## V210 — Rollup wave 13–14 (2101–2110)
+
+- [ ] 2101. Roll up V200–V205 evidence into one index.
+- [ ] 2102. Roll up V206–V209 evidence into one index.
+- [ ] 2103. Reconcile V200–V209 with V70–V199.
+- [ ] 2104. List deferred executable checks with owners.
+- [ ] 2105. Verify no box counted without test or blocker.
+- [ ] 2106. Verify rollup cites merge commits for merged PRs.
+- [ ] 2107. Verify open PRs cited as open, not merged.
+- [ ] 2108. Date-stamp the rollup with the main commit.
+- [ ] 2109. Snapshot the V210 rollup index.
+- [ ] 2110. Add a static review matrix for tasks 2101–2110.
+
+## V211 — Batch bounds wave 15 (2111–2120)
+
+- [ ] 2111. Test batch with 100k jobs capped typed.
+- [ ] 2112. Test batch fair-share scheduling noted.
+- [ ] 2113. Test batch with starving job detected, reported.
+- [ ] 2114. Test batch preempt policy documented (no claim).
+- [ ] 2115. Test batch with 10k parallel capped.
+- [ ] 2116. Test batch aggregate result cap enforced.
+- [ ] 2117. Test batch with nested batches capped at depth 3.
+- [ ] 2118. Test batch nesting cycle rejected typed.
+- [ ] 2119. Snapshot the batch-bounds-15 decision table.
+- [ ] 2120. Add a static review matrix for tasks 2111–2120.
+
+## V212 — Trajectory wave 15 (2121–2130)
+
+- [ ] 2121. Test trajectory streaming export bounded.
+- [ ] 2122. Test trajectory with 1M steps capped typed.
+- [ ] 2123. Test trajectory index by tool name.
+- [ ] 2124. Test trajectory index by session with cap.
+- [ ] 2125. Test trajectory garbage-collect policy noted.
+- [ ] 2126. Test trajectory encryption note (no claim).
+- [ ] 2127. Re-audit trajectory-15 fixtures for leakage.
+- [ ] 2128. Verify temp-only storage for trajectory data.
+- [ ] 2129. Snapshot the trajectory-15 decision table.
+- [ ] 2130. Add a static review matrix for tasks 2121–2130.
+
+## V213 — Platform wave 15 (2131–2140)
+
+- [ ] 2131. Pin third platform adapter trait (schema only).
+- [ ] 2132. Pin platform media-attachment shape (schema only).
+- [ ] 2133. Pin platform reaction shape (schema only).
+- [ ] 2134. Verify live-send tests blocked with owner.
+- [ ] 2135. Verify fixture-only transports for all adapters.
+- [ ] 2136. Document adapter readiness vs gateway freeze.
+- [ ] 2137. Re-audit platform-15 fixtures for leakage.
+- [ ] 2138. Verify no credentials in adapter tests.
+- [ ] 2139. Snapshot the platform-15 decision table.
+- [ ] 2140. Add a static review matrix for tasks 2131–2140.
+
+## V214 — Edges + audits wave 15 (2141–2150)
+
+- [ ] 2141. Test batch/trajectory linkage by run id.
+- [ ] 2142. Test platform/trajectory linkage redacted.
+- [ ] 2143. Full redaction audit for V211–V213.
+- [ ] 2144. Full no-mock audit for V211–V213.
+- [ ] 2145. Verify scanner covers new fixture dirs.
+- [ ] 2146. Verify taxonomy matches batch code on main.
+- [ ] 2147. Verify no live backend claimed.
+- [ ] 2148. Verify decision tables 13–15 consistent.
+- [ ] 2149. Snapshot the V214 checklist.
+- [ ] 2150. Add a static review matrix for tasks 2141–2150.
+
+## V215 — Batch bounds wave 16 (2151–2160)
+
+- [ ] 2151. Test batch with 1M jobs capped typed.
+- [ ] 2152. Test batch disk-spill note (no behavior claim).
+- [ ] 2153. Test batch with 100k parallel capped typed.
+- [ ] 2154. Test batch shard policy documented.
+- [ ] 2155. Test batch with heterogeneous timeouts honored.
+- [ ] 2156. Test batch straggler-mitigation note (no claim).
+- [ ] 2157. Test batch with 1GB aggregate capped typed.
+- [ ] 2158. Test batch idempotency-key shape pinned.
+- [ ] 2159. Snapshot the batch-bounds-16 decision table.
+- [ ] 2160. Add a static review matrix for tasks 2151–2160.
+
+## V216 — Trajectory/platform wave 16 (2161–2170)
+
+- [ ] 2161. Test trajectory with 10M steps capped typed.
+- [ ] 2162. Test trajectory segment pruning documented.
+- [ ] 2163. Pin fourth platform adapter trait (schema only).
+- [ ] 2164. Pin platform thread-shape (schema only).
+- [ ] 2165. Verify live tests blocked with owners.
+- [ ] 2166. Re-audit V215–V216 fixtures for leakage.
+- [ ] 2167. Verify temp-only storage throughout.
+- [ ] 2168. Verify no credentials in new tests.
+- [ ] 2169. Snapshot the V216 decision table.
+- [ ] 2170. Add a static review matrix for tasks 2161–2170.
+
+## V217 — Rollup waves 15–16 (2171–2180)
+
+- [ ] 2171. Roll up V211–V216 evidence into one index.
+- [ ] 2172. Reconcile V211–V216 with V70–V210.
+- [ ] 2173. List deferred executable checks with owners.
+- [ ] 2174. Verify no box counted without test or blocker.
+- [ ] 2175. Verify rollup cites merge commits.
+- [ ] 2176. Verify open PRs cited as open.
+- [ ] 2177. Verify tables 13–16 mutually consistent.
+- [ ] 2178. Date-stamp the rollup with main commit.
+- [ ] 2179. Snapshot the V217 rollup index.
+- [ ] 2180. Add a static review matrix for tasks 2171–2180.
+
+## V218 — Batch wave 17 (2181–2190)
+
+- [ ] 2181. Test batch with DAG depth 10 capped.
+- [ ] 2182. Test batch with 10k-edge DAG handled.
+- [ ] 2183. Test batch topological-sort stability.
+- [ ] 2184. Test batch with diamond dependencies run once.
+- [ ] 2185. Test batch artifact passing redacted.
+- [ ] 2186. Test batch artifact cap enforced.
+- [ ] 2187. Re-audit batch-17 fixtures for leakage.
+- [ ] 2188. Verify temp-only artifacts.
+- [ ] 2189. Snapshot the batch-17 decision table.
+- [ ] 2190. Add a static review matrix for tasks 2181–2190.
+
+## V219 — Trajectory/platform wave 17 (2191–2200)
+
+- [ ] 2191. Test trajectory replay note (no execution claim).
+- [ ] 2192. Test trajectory with 100M steps capped typed.
+- [ ] 2193. Pin fifth platform adapter trait (schema only).
+- [ ] 2194. Pin platform poll-shape (schema only).
+- [ ] 2195. Verify live tests blocked with owners.
+- [ ] 2196. Re-audit V218–V219 fixtures for leakage.
+- [ ] 2197. Verify taxonomy matches code on main.
+- [ ] 2198. Verify decision tables consistent.
+- [ ] 2199. Snapshot the V219 decision table.
+- [ ] 2200. Add a static review matrix for tasks 2191–2200.
+
+## V220 — Rollup wave 17 (2201–2210)
+
+- [ ] 2201. Roll up V218–V219 evidence into one index.
+- [ ] 2202. Reconcile V218–V220 with V70–V217.
+- [ ] 2203. List deferred executable checks with owners.
+- [ ] 2204. Verify no box counted without test or blocker.
+- [ ] 2205. Verify rollup cites merge commits.
+- [ ] 2206. Verify open PRs cited as open.
+- [ ] 2207. Date-stamp the rollup with main commit.
+- [ ] 2208. Verify redaction checklists pass the scanner.
+- [ ] 2209. Snapshot the V220 rollup index.
+- [ ] 2210. Add a static review matrix for tasks 2201–2210.
+
+## V221 — Batch wave 18 (2211–2220)
+
+- [ ] 2211. Test batch with 10M jobs capped typed.
+- [ ] 2212. Test batch elastic-worker note (no claim).
+- [ ] 2213. Test batch with 1M parallel capped typed.
+- [ ] 2214. Test batch multi-tenant isolation noted.
+- [ ] 2215. Test batch quota-exceeded shape pinned.
+- [ ] 2216. Test batch usage-reporting shape pinned.
+- [ ] 2217. Re-audit batch-18 fixtures for leakage.
+- [ ] 2218. Verify temp-only results.
+- [ ] 2219. Snapshot the batch-18 decision table.
+- [ ] 2220. Add a static review matrix for tasks 2211–2220.
+
+## V222 — Trajectory/platform wave 18 (2221–2230)
+
+- [ ] 2221. Test trajectory with 1B-step cap typed.
+- [ ] 2222. Test trajectory cold-storage note (no claim).
+- [ ] 2223. Pin sixth platform adapter trait (schema only).
+- [ ] 2224. Pin platform edit-message shape (schema only).
+- [ ] 2225. Verify live tests blocked with owners.
+- [ ] 2226. Re-audit V221–V222 fixtures for leakage.
+- [ ] 2227. Verify no credentials in new tests.
+- [ ] 2228. Verify taxonomy matches code on main.
+- [ ] 2229. Snapshot the V222 decision table.
+- [ ] 2230. Add a static review matrix for tasks 2221–2230.
+
+## V223 — Rollup wave 18 (2231–2240)
+
+- [ ] 2231. Roll up V221–V222 evidence into one index.
+- [ ] 2232. Reconcile with V70–V223.
+- [ ] 2233. List deferred executable checks with owners.
+- [ ] 2234. Verify no box counted without test or blocker.
+- [ ] 2235. Verify tables 13–18 mutually consistent.
+- [ ] 2236. Verify redaction checklists pass the scanner.
+- [ ] 2237. Verify no-mock checklists pass the scanner.
+- [ ] 2238. Date-stamp the rollup with main commit.
+- [ ] 2239. Snapshot the V223 rollup index.
+- [ ] 2240. Add a static review matrix for tasks 2231–2240.
+
+## V224 — Pre-final audit (2241–2250)
+
+- [ ] 2241. Full redaction audit for V200–V223.
+- [ ] 2242. Full no-mock audit for V200–V223.
+- [ ] 2243. Verify scanner covers all new fixture dirs.
+- [ ] 2244. Verify no live backend claimed by any test.
+- [ ] 2245. Verify platform surfaces stay schema-only.
+- [ ] 2246. Verify batch tests use temp dirs.
+- [ ] 2247. Verify trajectory tests use temp storage.
+- [ ] 2248. Verify adapter tests use fixture transports.
+- [ ] 2249. Snapshot the V224 checklist.
+- [ ] 2250. Add a static review matrix for tasks 2241–2250.
+
+## V225 — Batch wave 19 (2251–2260)
+
+- [ ] 2251. Test batch with 100M jobs capped typed.
+- [ ] 2252. Test batch global-fairness note (no claim).
+- [ ] 2253. Test batch with 10M parallel capped typed.
+- [ ] 2254. Test batch preemption-safety note (no claim).
+- [ ] 2255. Test batch ledger-shape pinned.
+- [ ] 2256. Test batch billing-shape pinned (no values).
+- [ ] 2257. Re-audit batch-19 fixtures for leakage.
+- [ ] 2258. Verify temp-only results.
+- [ ] 2259. Snapshot the batch-19 decision table.
+- [ ] 2260. Add a static review matrix for tasks 2251–2260.
+
+## V226 — Trajectory/platform wave 19 (2261–2270)
+
+- [ ] 2261. Test trajectory retention-policy note (no claim).
+- [ ] 2262. Test trajectory with 10B-step cap typed.
+- [ ] 2263. Pin seventh platform adapter trait (schema only).
+- [ ] 2264. Pin platform delete-message shape (schema only).
+- [ ] 2265. Verify live tests blocked with owners.
+- [ ] 2266. Re-audit V225–V226 fixtures for leakage.
+- [ ] 2267. Verify no credentials in new tests.
+- [ ] 2268. Verify taxonomy matches code on main.
+- [ ] 2269. Snapshot the V226 decision table.
+- [ ] 2270. Add a static review matrix for tasks 2261–2270.
+
+## V227 — Rollup wave 19 (2271–2280)
+
+- [ ] 2271. Roll up V225–V226 evidence into one index.
+- [ ] 2272. Reconcile with V70–V227.
+- [ ] 2273. List deferred executable checks with owners.
+- [ ] 2274. Verify no box counted without test or blocker.
+- [ ] 2275. Verify tables consistent across waves 13–19.
+- [ ] 2276. Verify audits pass the scanners.
+- [ ] 2277. Date-stamp the rollup with main commit.
+- [ ] 2278. Verify open PRs cited as open.
+- [ ] 2279. Snapshot the V227 rollup index.
+- [ ] 2280. Add a static review matrix for tasks 2271–2280.
+
+## V228 — Batch wave 20 (2281–2290)
+
+- [ ] 2281. Test batch with 1B jobs capped typed.
+- [ ] 2282. Test batch federation note (no claim).
+- [ ] 2283. Test batch with 100M parallel capped typed.
+- [ ] 2284. Test batch cross-region note (no claim).
+- [ ] 2285. Test batch SLA-shape pinned (no values).
+- [ ] 2286. Test batch SLO-breach shape pinned.
+- [ ] 2287. Re-audit batch-20 fixtures for leakage.
+- [ ] 2288. Verify temp-only results.
+- [ ] 2289. Snapshot the batch-20 decision table.
+- [ ] 2290. Add a static review matrix for tasks 2281–2290.
+
+## V229 — Trajectory/platform wave 20 (2291–2300)
+
+- [ ] 2291. Test trajectory with 100B-step cap typed.
+- [ ] 2292. Test trajectory legal-hold note (no claim).
+- [ ] 2293. Pin eighth platform adapter trait (schema only).
+- [ ] 2294. Pin platform thread-reply shape (schema only).
+- [ ] 2295. Verify live tests blocked with owners.
+- [ ] 2296. Re-audit V228–V229 fixtures for leakage.
+- [ ] 2297. Verify no credentials in new tests.
+- [ ] 2298. Verify taxonomy matches code on main.
+- [ ] 2299. Snapshot the V229 decision table.
+- [ ] 2300. Add a static review matrix for tasks 2291–2300.
+
+## V230 — Rollup wave 20 (2301–2310)
+
+- [ ] 2301. Roll up V228–V229 evidence into one index.
+- [ ] 2302. Reconcile with V70–V230.
+- [ ] 2303. List deferred executable checks with owners.
+- [ ] 2304. Verify no box counted without test or blocker.
+- [ ] 2305. Verify tables consistent across waves 13–20.
+- [ ] 2306. Verify audits pass the scanners.
+- [ ] 2307. Date-stamp the rollup with main commit.
+- [ ] 2308. Verify merge commits cited for merged PRs.
+- [ ] 2309. Snapshot the V230 rollup index.
+- [ ] 2310. Add a static review matrix for tasks 2301–2310.
+
+## V231 — Batch wave 21 (2311–2320)
+
+- [ ] 2311. Test batch with 10B jobs capped typed.
+- [ ] 2312. Test batch carbon-aware note (no claim).
+- [ ] 2313. Test batch with 1B parallel capped typed.
+- [ ] 2314. Test batch chaos-safety note (no claim).
+- [ ] 2315. Test batch dry-run shape pinned.
+- [ ] 2316. Test batch what-if shape pinned.
+- [ ] 2317. Re-audit batch-21 fixtures for leakage.
+- [ ] 2318. Verify temp-only results.
+- [ ] 2319. Snapshot the batch-21 decision table.
+- [ ] 2320. Add a static review matrix for tasks 2311–2320.
+
+## V232 — Trajectory/platform wave 21 (2321–2330)
+
+- [ ] 2321. Test trajectory with 1T-step cap typed.
+- [ ] 2322. Test trajectory export-format version pinned.
+- [ ] 2323. Pin ninth platform adapter trait (schema only).
+- [ ] 2324. Pin platform edit-history shape (schema only).
+- [ ] 2325. Verify live tests blocked with owners.
+- [ ] 2326. Re-audit V231–V232 fixtures for leakage.
+- [ ] 2327. Verify no credentials in new tests.
+- [ ] 2328. Verify taxonomy matches code on main.
+- [ ] 2329. Snapshot the V232 decision table.
+- [ ] 2330. Add a static review matrix for tasks 2321–2330.
+
+## V233 — Rollup wave 21 (2331–2340)
+
+- [ ] 2331. Roll up V231–V232 evidence into one index.
+- [ ] 2332. Reconcile with V70–V233.
+- [ ] 2333. List deferred executable checks with owners.
+- [ ] 2334. Verify no box counted without test or blocker.
+- [ ] 2335. Verify tables consistent across waves 13–21.
+- [ ] 2336. Verify audits pass the scanners.
+- [ ] 2337. Date-stamp the rollup with main commit.
+- [ ] 2338. Verify open PRs cited as open.
+- [ ] 2339. Snapshot the V233 rollup index.
+- [ ] 2340. Add a static review matrix for tasks 2331–2340.
+
+## V234 — Batch wave 22 (2341–2350)
+
+- [ ] 2341. Test batch with 100B jobs capped typed.
+- [ ] 2342. Test batch multi-cluster note (no claim).
+- [ ] 2343. Test batch with 10B parallel capped typed.
+- [ ] 2344. Test batch disaster-recovery note (no claim).
+- [ ] 2345. Test batch cost-cap shape pinned.
+- [ ] 2346. Test batch budget-alert shape pinned.
+- [ ] 2347. Re-audit batch-22 fixtures for leakage.
+- [ ] 2348. Verify temp-only results.
+- [ ] 2349. Snapshot the batch-22 decision table.
+- [ ] 2350. Add a static review matrix for tasks 2341–2350.
+
+## V235 — Trajectory/platform wave 22 (2351–2360)
+
+- [ ] 2351. Test trajectory with 10T-step cap typed.
+- [ ] 2352. Test trajectory schema-registry note (no claim).
+- [ ] 2353. Pin tenth platform adapter trait (schema only).
+- [ ] 2354. Pin platform pin-message shape (schema only).
+- [ ] 2355. Verify live tests blocked with owners.
+- [ ] 2356. Re-audit V234–V235 fixtures for leakage.
+- [ ] 2357. Verify no credentials in new tests.
+- [ ] 2358. Verify taxonomy matches code on main.
+- [ ] 2359. Snapshot the V235 decision table.
+- [ ] 2360. Add a static review matrix for tasks 2351–2360.
+
+## V236 — Rollup wave 22 (2361–2370)
+
+- [ ] 2361. Roll up V234–V235 evidence into one index.
+- [ ] 2362. Reconcile with V70–V236.
+- [ ] 2363. List deferred executable checks with owners.
+- [ ] 2364. Verify no box counted without test or blocker.
+- [ ] 2365. Verify tables consistent across waves 13–22.
+- [ ] 2366. Verify audits pass the scanners.
+- [ ] 2367. Date-stamp the rollup with main commit.
+- [ ] 2368. Verify merge commits cited for merged PRs.
+- [ ] 2369. Snapshot the V236 rollup index.
+- [ ] 2370. Add a static review matrix for tasks 2361–2370.
+
+## V237 — Final sweep A (2371–2380)
+
+- [ ] 2371. Sweep batch surfaces for untested edges.
+- [ ] 2372. Sweep trajectory surfaces for untested edges.
+- [ ] 2373. Sweep platform surfaces for untested edges.
+- [ ] 2374. File new tests or named blockers for each gap.
+- [ ] 2375. Verify every surface has a test or a blocker.
+- [ ] 2376. Verify no invented work (real caller required).
+- [ ] 2377. Re-audit sweep fixtures for leakage.
+- [ ] 2378. Verify no live credentials anywhere.
+- [ ] 2379. Snapshot the V237 sweep index.
+- [ ] 2380. Add a static review matrix for tasks 2371–2380.
+
+## V238 — Final sweep B (2381–2390)
+
+- [ ] 2381. Sweep batch capacity edges for missing caps.
+- [ ] 2382. Sweep trajectory capacity edges for missing caps.
+- [ ] 2383. Sweep platform schema edges for missing pins.
+- [ ] 2384. Verify every cap has a typed error.
+- [ ] 2385. Verify every pin cites a schema fixture.
+- [ ] 2386. Verify no cap invented without code.
+- [ ] 2387. Re-audit sweep fixtures for leakage.
+- [ ] 2388. Verify taxonomy matches code on main.
+- [ ] 2389. Snapshot the V238 sweep index.
+- [ ] 2390. Add a static review matrix for tasks 2381–2390.
+
+## V239 — Final sweep C (2391–2400)
+
+- [ ] 2391. Sweep batch redaction for missed fields.
+- [ ] 2392. Sweep trajectory redaction for missed fields.
+- [ ] 2393. Sweep platform redaction for missed fields.
+- [ ] 2394. Verify scanner covers every new dir.
+- [ ] 2395. Verify no secret in any test name.
+- [ ] 2396. Verify `.env` absent from every fixture.
+- [ ] 2397. Verify approval fences use real deny logic.
+- [ ] 2398. Verify timeout tests use real timeouts.
+- [ ] 2399. Snapshot the V239 sweep index.
+- [ ] 2400. Add a static review matrix for tasks 2391–2400.
+
+## V240 — Evidence rollup 20–22 (2401–2410)
+
+- [ ] 2401. Roll up V225–V233 evidence into one index.
+- [ ] 2402. Roll up V234–V239 evidence into one index.
+- [ ] 2403. Reconcile V225–V240 with V70–V224.
+- [ ] 2404. List deferred executable checks with owners.
+- [ ] 2405. Verify no box counted without test or blocker.
+- [ ] 2406. Verify rollup cites merge commits.
+- [ ] 2407. Verify open PRs cited as open.
+- [ ] 2408. Date-stamp the rollup with main commit.
+- [ ] 2409. Snapshot the V240 rollup index.
+- [ ] 2410. Add a static review matrix for tasks 2401–2410.
+
+## V241 — Pre-final audit (2411–2420)
+
+- [ ] 2411. Full redaction audit for V200–V240.
+- [ ] 2412. Full no-mock audit for V200–V240.
+- [ ] 2413. Verify scanner covers all new fixture dirs.
+- [ ] 2414. Verify no live backend claimed.
+- [ ] 2415. Verify platform surfaces stay schema-only.
+- [ ] 2416. Verify batch tests use temp dirs.
+- [ ] 2417. Verify trajectory tests use temp storage.
+- [ ] 2418. Verify adapter tests use fixture transports.
+- [ ] 2419. Snapshot the V241 checklist.
+- [ ] 2420. Add a static review matrix for tasks 2411–2420.
+
+## V242 — Pre-final reconcile (2421–2430)
+
+- [ ] 2421. Reconcile all V rollups 2001–2420.
+- [ ] 2422. Verify numbering sequential 1..2500 with no gaps.
+- [ ] 2423. Verify open boxes map to open PRs or named blockers.
+- [ ] 2424. Verify no invented work in any box.
+- [ ] 2425. List every deferred executable check with its owner.
+- [ ] 2426. Publish the pre-final index for batch and platforms.
+- [ ] 2427. Verify tables mutually consistent.
+- [ ] 2428. Date-stamp the reconcile with main commit.
+- [ ] 2429. Snapshot the V242 checklist.
+- [ ] 2430. Add a static review matrix for tasks 2421–2430.
+
+## V243 — Closeout A (2431–2440)
+
+- [ ] 2431. Reconcile V checkbox ticks against merged PRs.
+- [ ] 2432. Verify no box ticked by an unmerged PR.
+- [ ] 2433. Verify no merged box left unticked past one session.
+- [ ] 2434. Verify V200–V243 headers state correct ranges.
+- [ ] 2435. Verify TASK-INDEX Vibe-1 row reads 2500.
+- [ ] 2436. Verify ASSIGNMENTS Vibe-1 ranges cover 1–2500.
+- [ ] 2437. Verify docs-gate Vibe-1 count reads 2500.
+- [ ] 2438. Verify open Vibe-1 boxes have owners or blockers.
+- [ ] 2439. Snapshot the V243 closeout index.
+- [ ] 2440. Add a static review matrix for tasks 2431–2440.
+
+## V244 — Closeout B (2441–2450)
+
+- [ ] 2441. Verify no Vibe-1 task waits on another active lane.
+- [ ] 2442. Verify Vibe-1 paths stay batch/platform-owned.
+- [ ] 2443. Verify messaging work waits on gateway freeze.
+- [ ] 2444. Verify Buffy merge-log covers Vibe-1 merges in order.
+- [ ] 2445. Verify CHANGELOG covers Vibe-1 waves in order.
+- [ ] 2446. Close resolved Vibe-1 blockers with clearing PR.
+- [ ] 2447. Carry open Vibe-1 blockers with named owners.
+- [ ] 2448. Add a changelog entry for the Vibe-1 2500-box wave.
+- [ ] 2449. Snapshot the V244 evidence map.
+- [ ] 2450. Add a static review matrix for tasks 2441–2450.
+
+## V245 — Closeout C (2451–2460)
+
+- [ ] 2451. Verify batch matrices cover all batch surfaces.
+- [ ] 2452. Verify trajectory matrices cover all step shapes.
+- [ ] 2453. Verify platform pins cover all adapter traits.
+- [ ] 2454. Verify failure tables cover probed surfaces.
+- [ ] 2455. Verify redaction audits covered new fixtures.
+- [ ] 2456. Verify no-mock audits covered new tests.
+- [ ] 2457. Verify inventories cover waves 13–22 fixtures.
+- [ ] 2458. Verify link health across Vibe-1 docs.
+- [ ] 2459. Snapshot the V245 coverage index.
+- [ ] 2460. Add a static review matrix for tasks 2451–2460.
+
+## V246 — Closeout D (2461–2470)
+
+- [ ] 2461. Roll up closeout A–C evidence into one index.
+- [ ] 2462. Verify closeout ranges contiguous 2001–2500.
+- [ ] 2463. Verify each V200–V246 block holds 10 boxes.
+- [ ] 2464. Verify all Vibe-1 tables cite `main` code.
+- [ ] 2465. Verify all Vibe-1 audits ran the real scanners (CI).
+- [ ] 2466. Verify open boxes have owners or blockers.
+- [ ] 2467. Refresh the next-open-ranges note for Vibe-1.
+- [ ] 2468. Date-stamp the Vibe-1 2500 completion with main commit.
+- [ ] 2469. Snapshot the Vibe-1 lane-closeout index.
+- [ ] 2470. Add a static review matrix for tasks 2461–2470.
+
+## V247 — Lane 2500 completion A (2471–2480)
+
+- [ ] 2471. Add a final V200–V246 evidence rollup.
+- [ ] 2472. Reconcile all V rollups 1–2500.
+- [ ] 2473. List every deferred executable check with its owner.
+- [ ] 2474. Add a no-mock audit for the full lane.
+- [ ] 2475. Add a secret scan for the full lane.
+- [ ] 2476. Verify no adapter claims support without a real caller.
+- [ ] 2477. Verify no platform test uses live credentials.
+- [ ] 2478. Add a changelog entry for the 2500-task lane.
+- [ ] 2479. Add a static review matrix for all 2500 tasks.
+- [ ] 2480. Publish the wave completion report for batch and platforms.
+
+## V248 — Lane 2500 completion B (2481–2490)
+
+- [ ] 2481. Verify V block ranges contiguous 1..2500.
+- [ ] 2482. Verify V200–V248 headers state correct ranges.
+- [ ] 2483. Verify no Vibe-1 box edits another lane's paths.
+- [ ] 2484. Verify all Vibe-1 decision tables cite `main` code.
+- [ ] 2485. Verify open Vibe-1 boxes map to PRs or blockers.
+- [ ] 2486. Verify closed blockers cite clearing PRs.
+- [ ] 2487. Verify docs-gate counts hold at 2500.
+- [ ] 2488. Publish the Vibe-1 2500-task lane report.
+- [ ] 2489. Snapshot the Vibe-1 2500-task evidence map.
+- [ ] 2490. Add a static review matrix for tasks 2481–2490.
+
+## V249 — Lane 2500 completion (2491–2500)
+
+- [ ] 2491. Add a final V200–V248 evidence rollup.
+- [ ] 2492. Reconcile all V rollups 1–2500.
+- [ ] 2493. List every deferred executable check with its owner.
+- [ ] 2494. Verify no invented work in the lane.
+- [ ] 2495. Add a fixture-inventory audit for all surfaces.
+- [ ] 2496. Add a no-mock audit for batch/platform paths.
+- [ ] 2497. Add a secret scan for all Vibe-1 fixtures.
+- [ ] 2498. Add a changelog entry for the 2500-task lane.
+- [ ] 2499. Add a static review matrix for all 2500 tasks.
+- [ ] 2500. Publish the lane completion report for batch and platforms.
