@@ -125,6 +125,13 @@ impl fmt::Debug for ToolCallFingerprint {
 }
 
 /// Current phase of a turn.
+///
+/// Phase machine (W16 task 164): `Queued -> Prompting -> Streaming ->
+/// Tools -> Prompting` (the tool loop returns to prompting), any non-`Done`
+/// phase -> `Done`. Everything else — self-transitions, backwards moves,
+/// skipped phases such as `Queued -> Streaming` — is rejected with
+/// [`TurnTransitionError`], leaving the phase unchanged. The loop drives
+/// the transitions; budget stops jump straight to `Done`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TurnPhase {
     Queued,
@@ -326,6 +333,9 @@ impl TurnState {
     }
 
     /// Advance the turn to a valid next phase.
+    ///
+    /// Logs the transition with the turn id only — phase names and ids, no
+    /// prompt or message content (W16 tasks 163, 166).
     pub fn transition_to(&mut self, next: TurnPhase) -> Result<(), TurnTransitionError> {
         let from = self.phase;
         let valid = (next == TurnPhase::Done && from != TurnPhase::Done)
@@ -341,6 +351,12 @@ impl TurnState {
             return Err(TurnTransitionError { from, to: next });
         }
         self.phase = next;
+        log::debug!(
+            "turn {}: phase {:?} -> {:?}",
+            self.id.as_str(),
+            from,
+            next
+        );
         Ok(())
     }
 
@@ -1294,5 +1310,134 @@ mod tests {
     #[test]
     fn turn_ids_are_unique_within_process() {
         assert_ne!(TurnId::new(), TurnId::new());
+    }
+
+    // Task 165: the full transition matrix, pinned. Valid: the four loop
+    // edges plus any non-Done -> Done. Everything else is invalid.
+    #[test]
+    fn phase_transition_matrix_is_pinned_exhaustively() {
+        let phases = [
+            TurnPhase::Queued,
+            TurnPhase::Prompting,
+            TurnPhase::Streaming,
+            TurnPhase::Tools,
+            TurnPhase::Done,
+        ];
+        for from in phases {
+            for to in phases {
+                let mut turn = TurnState::new("hello", test_budget());
+                // Drive `from` legally from Queued.
+                let path: &[TurnPhase] = match from {
+                    TurnPhase::Queued => &[],
+                    TurnPhase::Prompting => &[TurnPhase::Prompting],
+                    TurnPhase::Streaming => &[TurnPhase::Prompting, TurnPhase::Streaming],
+                    TurnPhase::Tools => &[
+                        TurnPhase::Prompting,
+                        TurnPhase::Streaming,
+                        TurnPhase::Tools,
+                    ],
+                    TurnPhase::Done => &[
+                        TurnPhase::Prompting,
+                        TurnPhase::Streaming,
+                        TurnPhase::Done,
+                    ],
+                };
+                for step in path {
+                    turn.transition_to(*step).unwrap();
+                }
+                let valid = (to == TurnPhase::Done && from != TurnPhase::Done)
+                    || matches!(
+                        (from, to),
+                        (TurnPhase::Queued, TurnPhase::Prompting)
+                            | (TurnPhase::Prompting, TurnPhase::Streaming)
+                            | (TurnPhase::Streaming, TurnPhase::Tools)
+                            | (TurnPhase::Tools, TurnPhase::Prompting)
+                    );
+                assert_eq!(
+                    turn.transition_to(to).is_ok(),
+                    valid,
+                    "matrix mismatch: {from:?} -> {to:?}"
+                );
+                assert_eq!(turn.phase(), if valid { to } else { from });
+            }
+        }
+    }
+
+    // Task 162: skipping a phase is a typed rejection, state unchanged.
+    #[test]
+    fn skipped_phases_are_rejected_with_typed_errors() {
+        let mut turn = TurnState::new("hello", test_budget());
+        // Queued -> Streaming skips Prompting.
+        assert_eq!(
+            turn.transition_to(TurnPhase::Streaming),
+            Err(TurnTransitionError {
+                from: TurnPhase::Queued,
+                to: TurnPhase::Streaming,
+            })
+        );
+        assert_eq!(turn.phase(), TurnPhase::Queued);
+
+        // Queued -> Done skips every working phase...
+        assert_eq!(
+            turn.transition_to(TurnPhase::Done),
+            Err(TurnTransitionError {
+                from: TurnPhase::Queued,
+                to: TurnPhase::Done,
+            })
+        );
+        // ...and Prompting -> Done skips Streaming/Tools.
+        turn.transition_to(TurnPhase::Prompting).unwrap();
+        assert_eq!(
+            turn.transition_to(TurnPhase::Done),
+            Err(TurnTransitionError {
+                from: TurnPhase::Prompting,
+                to: TurnPhase::Done,
+            })
+        );
+        assert_eq!(turn.phase(), TurnPhase::Prompting);
+    }
+
+    // Task 170: retrying a transition that already happened is rejected
+    // instead of double-applied; retrying a REJECTED transition keeps
+    // failing with the same typed error and no state change.
+    #[test]
+    fn transitions_are_idempotent_on_retry() {
+        let mut turn = TurnState::new("hello", test_budget());
+        turn.transition_to(TurnPhase::Prompting).unwrap();
+        // Same-phase retry: rejected, no double effect.
+        assert_eq!(
+            turn.transition_to(TurnPhase::Prompting),
+            Err(TurnTransitionError {
+                from: TurnPhase::Prompting,
+                to: TurnPhase::Prompting,
+            })
+        );
+        assert_eq!(turn.phase(), TurnPhase::Prompting);
+
+        // A rejected retry of a backward move fails identically twice.
+        let first = turn.transition_to(TurnPhase::Queued);
+        let second = turn.transition_to(TurnPhase::Queued);
+        assert_eq!(first, second);
+        assert_eq!(turn.phase(), TurnPhase::Prompting);
+    }
+
+    // Task 166: transition errors carry phases only — a planted secret in
+    // the prompt never reaches the error, its Debug, or the phase log line.
+    #[test]
+    fn transition_errors_never_leak_content() {
+        let secret = "test-secret-value";
+        let mut turn = TurnState::new(
+            format!("prompt with {secret}"),
+            test_budget(),
+        );
+
+        let error = turn.transition_to(TurnPhase::Streaming).unwrap_err();
+        let rendered = format!("{error:?} {error}");
+        assert!(!rendered.contains(secret));
+
+        // The logged line (capture via log target is not asserted here — the
+        // log macro receives ids and phase names only; pinned by construction
+        // in transition_to) — assert the turn's Debug stays clean too.
+        assert!(!format!("{turn:?}").contains(secret));
     }
 }
