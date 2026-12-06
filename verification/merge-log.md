@@ -24,6 +24,28 @@ Date: 2026-12-05. Integrator: Buffy.
 - PR #135, O1S todo reorder (`a103d37`).
 - PR #139, O1P terminal limits doc (`70125a0`).
 - PR #140, H9 gates re-run, 39 flipped (`47daf93`).
+- PR #152, Hermes cron hardening 111–120 (`7124bef`).
+- PR #154, O2A registration/schema gate 104/105/108 (`f002303`).
+- PR #155, O2E fixture no-Python audit 141–143 (`371d91a`).
+- PR #156, O1Z terminal capability edges (`ab1f857`).
+- PR #122, Buffy H9 matrix refresh post-#121 (maintainer-merged,
+  `f6a33f5`; tasks 92–93 re-ticked, #104 evidence superseded).
+- PR #158, H18 ledger + docs hardening 181–190 (`85e06a0`).
+- PR #159, O2L golden error snapshots 217/219/220 (`62be46f`).
+- PR #160, Hermes gateway server core 51–59 partial (`f00a5e1`).
+- PR #161, O2H parity-rejection pins 171–173 (`c91b56f`).
+- PR #162, Hermes ACP hardening 121–130 (`6e8ac8d`).
+- PR #164, Hermes turn-handler bind (`d72e631`).
+- PR #165, O1X exactness edges (`d2865e1`).
+- PR #167, Hermes H14 rollup 141–150 (`07c0288`).
+- PR #66, Rowan R1 offline (cut-lane closeout, `0fbbc48`).
+- PR #170, O1X guard precedence (`8db1b89`).
+- PR #172, O2B evidence citations 111–120 (`a20a826`).
+- PR #173, Hermes redaction audit wave two 301–310 (`75a3b53`).
+- PR #175, Hermes compat notes wave two 311–320 (`5e6a2c7`).
+- PR #176, Hermes H3 live evidence 31–38 (`f00b9d3`).
+- PR #177, Hermes H15 gateway runtime probes 151–160 minus 154
+  (`383ed62`).
 - PR #143, O1R/O1S limits docs (`6bcf354`).
 - PR #70, six-lane roster 1820 tasks, rebased post-#143 with merged
   O1/O2 boxes ticked (`5c784d9`).
@@ -189,6 +211,14 @@ Blocked, not merged:
 | #69, #71, #73, #75 | Codex | All touch `hermes-agent/src/event.rs` and conflict with merged #64/#72. Owner must rebase; Buffy never rebases another lane's branch. |
 | #102, #103 | Codex | Green CI but conflicting with merged #101 (same turn files). Owner must rebase; Buffy never rebases another lane's branch. |
 | #106 | OpenCode-1 | O1N guard deep edges; no checks reported, mergeable UNKNOWN after main moved. Needs CI + rebase check. |
-| #66 | Rowan | Lane cut/inactive; CLI paths frozen. Left open, not merged. |
+| #66 | Rowan | Lane cut/inactive; CLI paths frozen. MERGED `0fbbc48` as cut-lane closeout; file stays INACTIVE. |
+| #69, #71, #73, #75 | Codex (superseded by red #137) | Conflict with merged #64/#72. Vibe-2 re-cut #137 is red (rust fail); code owners must fix, then maintainer closes the superseded four. |
+| #102, #103 | Codex (superseded by red #136) | Conflict with merged #101. Vibe-2 re-cut #136 is red; same close-after-green rule. |
+| #108 | Buffy B12 | Green CI but conflicts after #152–#177 wave. Buffy rebases on own branch (this PR). |
+| #163 | OpenCode-2 | Green CI, conflicts in `registry.rs`/`toolsets.rs` after wave. Owner must rebase; Buffy never rebases another lane. |
+| #171 | OpenCode-1 | Green CI, conflicts after #170 landed ahead. Owner must rebase. |
+| #168, #169, #174 | OpenCode-1/2 | Red rust (both OS). Owners must fix. |
+| #166, #151, #142, #141, #137, #136 | Vibe-2 | Red rust (both OS). Owners must fix. |
+| #74 | Lapis | Lane cut/inactive; red rust. Left open, not merged. |
 | #74 | Lapis | Lane cut/inactive; provider paths frozen. Left open, not merged. |
 | #70 | Buffy | Integrator's own roster branch; Buffy does not merge its own PR. |

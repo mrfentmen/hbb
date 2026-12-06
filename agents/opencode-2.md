@@ -166,11 +166,11 @@ server, no hidden enablement.
 - [x] 101. Validate nested arrays with a typed field path.
 - [x] 102. Validate enum and default values.
 - [x] 103. Reject additional properties where forbidden.
-- [ ] 104. Reject a malformed schema before registration.
-- [ ] 105. Add a compile-time adapter coverage test.
+- [x] 104. Reject a malformed schema before registration.
+- [x] 105. Add a compile-time adapter coverage test.
 - [x] 106. Assert stable schema property ordering.
 - [ ] 107. Document approval metadata on the tool contract.
-- [ ] 108. Add a capability-to-approval matrix test.
+- [x] 108. Add a capability-to-approval matrix test.
 - [ ] 109. Assert production registration never selects a fixture.
 - [ ] 110. Document the `ToolHandler`-to-`Tool` migration seam.
 
@@ -215,9 +215,9 @@ server, no hidden enablement.
 
 ## O2E — Evidence and docs (141–150)
 
-- [ ] 141. Add a no-Python audit for MCP fixtures.
-- [ ] 142. Add registry/schema tests to the CI target list.
-- [ ] 143. Add MCP stdio/HTTP tests to the CI target list.
+- [x] 141. Add a no-Python audit for MCP fixtures.
+- [x] 142. Add registry/schema tests to the CI target list.
+- [x] 143. Add MCP stdio/HTTP tests to the CI target list.
 - [ ] 144. Add a secret scan for fixtures.
 - [ ] 145. Add a no-mock audit for owned files.
 - [ ] 146. Add a package evidence template.
@@ -254,9 +254,9 @@ server, no hidden enablement.
 
 ## O2H — Toolsets (171–180)
 
-- [ ] 171. Reject duplicate toolset members.
-- [ ] 172. Keep unknown members as explicit blocked entries.
-- [ ] 173. Reject an empty distribution.
+- [x] 171. Reject duplicate toolset members.
+- [x] 172. Keep unknown members as explicit blocked entries.
+- [x] 173. Reject an empty distribution.
 - [ ] 174. Test per-session enablement overrides.
 - [ ] 175. Disable a tool after enabling it.
 - [ ] 176. Preserve stable tool ordering in snapshots.
@@ -312,10 +312,10 @@ server, no hidden enablement.
 - [x] 214. Test union and optional field handling.
 - [ ] 215. Test additional-properties policies.
 - [x] 216. Reject a schema that allows arbitrary code.
-- [ ] 217. Snapshot validation errors for golden tests.
+- [x] 217. Snapshot validation errors for golden tests.
 - [x] 218. Test schema caching with eviction.
-- [ ] 219. Redact example secrets from schema errors.
-- [ ] 220. Document schema limits and error taxonomy.
+- [x] 219. Redact example secrets from schema errors.
+- [x] 220. Document schema limits and error taxonomy.
 
 ## O2M — Toolset deep edges (221–230)
 

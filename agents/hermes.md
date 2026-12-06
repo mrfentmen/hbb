@@ -81,7 +81,7 @@ No production code in the M1 lanes.
 - [ ] 35. Create, list, and resume one session on a disposable DB.
 - [ ] 36. Record transcript shape and usage counts.
 - [ ] 37. Exercise auth, rate-limit, timeout, and cancel error mapping.
-- [ ] 38. Publish `verification/week-one.md` with pass/blocked/fail.
+- [x] 38. Publish `verification/week-one.md` with pass/blocked/fail.
 - [x] 39. Mark missing credentials as blocked, never passed.
 - [x] 40. Add a rerun checklist for the live evidence.
 
@@ -100,12 +100,12 @@ No production code in the M1 lanes.
 
 ## H5 — Gateway server (51–60)
 
-- [ ] 51. Implement the listener and authenticated handshake.
-- [ ] 52. Implement capability reporting from real crate features.
-- [ ] 53. Implement session create/resume/list/history.
-- [ ] 54. Implement prompt submit and stream fan-out.
-- [ ] 55. Implement interrupt and stream shutdown.
-- [ ] 56. Implement approvals and clarify round trips.
+- [x] 51. Implement the listener and authenticated handshake.
+- [x] 52. Implement capability reporting from real crate features.
+- [x] 53. Implement session create/resume/list/history.
+- [x] 54. Implement prompt submit and stream fan-out.
+- [x] 55. Implement interrupt and stream shutdown.
+- [x] 56. Implement approvals and clarify round trips.
 - [ ] 57. Implement reconnect with replay from a sequence id.
 - [ ] 58. Add a real-client attach test.
 - [ ] 59. Add a malformed-frame and oversized-frame test.
@@ -178,29 +178,29 @@ No production code in the M1 lanes.
 
 ## H11 — Cron hardening (111–120)
 
-- [ ] 111. Test overlapping run prevention for the same job.
-- [ ] 112. Test missed-run catch-up policy.
-- [ ] 113. Test timezone transitions for scheduled jobs.
-- [ ] 114. Test run-history rotation and caps.
-- [ ] 115. Audit cron logs for payload and secret leakage.
-- [ ] 116. Test job timeout and forced termination.
-- [ ] 117. Test scheduler restart with persisted jobs.
-- [ ] 118. Test disabled-job semantics.
-- [ ] 119. Snapshot the cron status and history schema.
-- [ ] 120. Publish cron hardening evidence.
+- [x] 111. Test overlapping run prevention for the same job.
+- [x] 112. Test missed-run catch-up policy.
+- [x] 113. Test timezone transitions for scheduled jobs.
+- [x] 114. Test run-history rotation and caps.
+- [x] 115. Audit cron logs for payload and secret leakage.
+- [x] 116. Test job timeout and forced termination.
+- [x] 117. Test scheduler restart with persisted jobs.
+- [x] 118. Test disabled-job semantics.
+- [x] 119. Snapshot the cron status and history schema.
+- [x] 120. Publish cron hardening evidence.
 
 ## H12 — ACP hardening (121–130)
 
-- [ ] 121. Test ACP capability renegotiation.
-- [ ] 122. Test session load with a missing session id.
-- [ ] 123. Test prompt submit after session close.
-- [ ] 124. Test tool-call notification ordering.
-- [ ] 125. Test permission-request timeout defaults to deny.
-- [ ] 126. Audit ACP transcripts for credential leakage.
-- [ ] 127. Test cancel during a streamed update.
-- [ ] 128. Test client disconnect with an open session.
-- [ ] 129. Snapshot the ACP error catalog.
-- [ ] 130. Publish ACP hardening evidence.
+- [x] 121. Test ACP capability renegotiation.
+- [x] 122. Test session load with a missing session id.
+- [x] 123. Test prompt submit after session close.
+- [x] 124. Test tool-call notification ordering.
+- [x] 125. Test permission-request timeout defaults to deny.
+- [x] 126. Audit ACP transcripts for credential leakage.
+- [x] 127. Test cancel during a streamed update.
+- [x] 128. Test client disconnect with an open session.
+- [x] 129. Snapshot the ACP error catalog.
+- [x] 130. Publish ACP hardening evidence.
 
 ## H13 — Cross-surface evidence (131–140)
 
@@ -217,16 +217,16 @@ No production code in the M1 lanes.
 
 ## H14 — Verification rollup (141–150)
 
-- [ ] 141. Add an H0–H9 evidence rollup.
-- [ ] 142. Add an H10–H13 evidence rollup.
-- [ ] 143. List every deferred executable check with its owner.
-- [ ] 144. Verify the oracle reproduces from a clean clone.
-- [ ] 145. Add a fixture-inventory audit.
-- [ ] 146. Add a no-mock audit for verification-owned paths.
-- [ ] 147. Add a secret scan for all verification fixtures.
-- [ ] 148. Add a changelog entry for the verification work.
-- [ ] 149. Add a static review matrix for all 200 tasks.
-- [ ] 150. Add a package acceptance matrix for verification.
+- [x] 141. Add an H0–H9 evidence rollup.
+- [x] 142. Add an H10–H13 evidence rollup.
+- [x] 143. List every deferred executable check with its owner.
+- [x] 144. Verify the oracle reproduces from a clean clone.
+- [x] 145. Add a fixture-inventory audit.
+- [x] 146. Add a no-mock audit for verification-owned paths.
+- [x] 147. Add a secret scan for all verification fixtures.
+- [x] 148. Changelog entry for the verification work (in CHANGELOG 2026-12-06 wave entry).
+- [x] 149. Add a static review matrix for all 200 tasks.
+- [x] 150. Add a package acceptance matrix for verification.
 
 Acceptance per task: its command and raw result are recorded. Package
 acceptance: the oracle is reproducible, fixtures are clean, and every shipped
@@ -234,16 +234,16 @@ surface has a real-client or real-job test.
 
 ## H15 — Gateway runtime probes (151–160)
 
-- [ ] 151. Probe gateway handshake against a fixture server.
-- [ ] 152. Probe session create/resume against recorded fixtures.
-- [ ] 153. Probe prompt submit/stream against recorded fixtures.
+- [x] 151. Probe gateway handshake against a fixture server.
+- [x] 152. Probe session create/resume against recorded fixtures.
+- [x] 153. Probe prompt submit/stream against recorded fixtures.
 - [ ] 154. Record approval round-trip latency with date and machine.
-- [ ] 155. Probe unknown-method handling (-32601) with fixtures.
-- [ ] 156. Probe reconnect replay ordering with fixtures.
-- [ ] 157. Record which gateway methods are contract-only versus probed.
-- [ ] 158. Add a no-mock audit for gateway probe code.
-- [ ] 159. Add a secret scan for all gateway probe fixtures.
-- [ ] 160. Publish the gateway probe matrix.
+- [x] 155. Probe unknown-method handling (-32601) with fixtures.
+- [x] 156. Probe reconnect replay ordering with fixtures.
+- [x] 157. Record which gateway methods are contract-only versus probed.
+- [x] 158. Add a no-mock audit for gateway probe code.
+- [x] 159. Add a secret scan for all gateway probe fixtures.
+- [x] 160. Publish the gateway probe matrix.
 
 ## H16 — Cron runtime evidence (161–170)
 
@@ -273,16 +273,16 @@ surface has a real-client or real-job test.
 
 ## H18 — Ledger and docs hardening (181–190)
 
-- [ ] 181. Reconcile the conversion ledger against the current tree.
-- [ ] 182. Audit every PROVENANCE.md for pin, date, and scope.
-- [ ] 183. Verify all fixture JSON parses with a committed script.
-- [ ] 184. Record per-surface fixture counts with dates.
-- [ ] 185. Document the fixture freshness policy.
-- [ ] 186. Add a broken-link audit for verification docs.
-- [ ] 187. Record the oracle runtime on one machine with date.
-- [ ] 188. Mark stale-ledger rows blocked until re-verified.
-- [ ] 189. Add a changelog entry for the ledger work.
-- [ ] 190. Publish the ledger audit rollup.
+- [x] 181. Reconcile the conversion ledger against the current tree.
+- [x] 182. Audit every PROVENANCE.md for pin, date, and scope.
+- [x] 183. Verify all fixture JSON parses with a committed script.
+- [x] 184. Record per-surface fixture counts with dates.
+- [x] 185. Document the fixture freshness policy.
+- [x] 186. Add a broken-link audit for verification docs.
+- [x] 187. Record the oracle runtime on one machine with date.
+- [x] 188. Mark stale-ledger rows blocked until re-verified.
+- [x] 189. Add a changelog entry for the ledger work.
+- [x] 190. Publish the ledger audit rollup.
 
 ## H19 — Second verification rollup (191–200)
 
@@ -429,29 +429,29 @@ surface has a real-client or real-job test.
 
 ## H30 — Redaction audit wave two (301–310)
 
-- [ ] 301. Re-audit gateway fixtures for credential leakage.
-- [ ] 302. Re-audit cron fixtures for credential leakage.
-- [ ] 303. Re-audit ACP fixtures for credential leakage.
-- [ ] 304. Audit probe scripts for hardcoded secrets.
-- [ ] 305. Snapshot the second redaction matrix.
-- [ ] 306. Mark any leaking fixture blocked until re-redacted.
-- [ ] 307. Add a no-mock audit for redaction tooling.
-- [ ] 308. Add a secret scan for all re-audited fixtures.
-- [ ] 309. Record audit machine, date, and pin.
-- [ ] 310. Publish the second redaction rollup.
+- [x] 301. Re-audit gateway fixtures for credential leakage.
+- [x] 302. Re-audit cron fixtures for credential leakage.
+- [x] 303. Re-audit ACP fixtures for credential leakage.
+- [x] 304. Audit probe scripts for hardcoded secrets.
+- [x] 305. Snapshot the second redaction matrix.
+- [x] 306. Mark any leaking fixture blocked until re-redacted.
+- [x] 307. Add a no-mock audit for redaction tooling.
+- [x] 308. Add a secret scan for all re-audited fixtures.
+- [x] 309. Record audit machine, date, and pin.
+- [x] 310. Publish the second redaction rollup.
 
 ## H31 — Compatibility notes wave two (311–320)
 
-- [ ] 311. Record client-visible changes since the first notes.
-- [ ] 312. Record adapter-visible changes with examples.
-- [ ] 313. Document deprecations with migration paths.
-- [ ] 314. Snapshot the compatibility table with dates.
-- [ ] 315. Mark unverified claims blocked, not passed.
-- [ ] 316. Verify notes match the frozen contracts.
-- [ ] 317. Add a no-mock audit for notes tooling.
-- [ ] 318. Add a secret scan for notes fixtures.
-- [ ] 319. Publish the second compatibility rollup.
-- [ ] 320. Add a changelog entry for the notes work.
+- [x] 311. Record client-visible changes since the first notes.
+- [x] 312. Record adapter-visible changes with examples.
+- [x] 313. Document deprecations with migration paths.
+- [x] 314. Snapshot the compatibility table with dates.
+- [x] 315. Mark unverified claims blocked, not passed.
+- [x] 316. Verify notes match the frozen contracts.
+- [x] 317. Add a no-mock audit for notes tooling.
+- [x] 318. Add a secret scan for notes fixtures.
+- [x] 319. Publish the second compatibility rollup.
+- [x] 320. Add a changelog entry for the notes work.
 
 ## H32 — Oracle harness hardening (321–330)
 
