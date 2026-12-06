@@ -1,4 +1,4 @@
-# B9 static review matrix — all 60 Buffy tasks (task 60)
+# B9/B10 static review matrix — all 70 Buffy tasks (tasks 60 + 70)
 
 Date: 2026-12-05. Lane: Buffy. No gate command was executed
 (RULES §0.1); every row is sourced from commits merged to `main` or open
@@ -115,4 +115,19 @@ PRs with green CI. Status values: done (evidence on `main`), pending
 | 59 | done | third expansion (260 tasks) independent, contracts on `main` |
 | 60 | done | this file |
 
-Totals: 59 done, 1 pending (#108), 0 open.
+## B10 — Lane support (61–70): open (this session)
+
+| Task | Status | Evidence |
+|---|---|---|
+| 61 | open | evaluated 2026-12-06: working lanes O1 1971, O2 1953, H 1850, V1 2000, V2 2000 open — none below 25, no assignment triggered (Buffy 11 open is the support block itself) |
+| 62 | open | docs-gate counts verified 2026-12-06: xtask expects Buffy 70 + 5×2000 = 10070, lane files match 1..N sequential |
+| 63 | open | `verification/status-matrix.md` + `verification/merge-log.md` refreshed 2026-12-06 (Hermes #186–#190 queue, UNSTABLE/CONFLICTING triage) |
+| 64 | open | per-wave merge record published in merge-log (CLEAN queue #171/#179–#182/#184/#186–#190/#108, #185 own-PR flagged) |
+| 65 | open | `CHANGELOG.md` wave #152–#177 + wave-four 10070 entries verified in merge order |
+| 66 | open | own PR #185 (Buffy roster +6500) green+CLEAN, flagged for maintainer — Buffy never merges own PR |
+| 67 | open | recurring CI signal 2026-12-06: rust FAILURE both OS on #136/#137/#141/#142/#151/#166/#168/#169/#174/#178/#183; #191/#192 IN_PROGRESS; exact failing test per PR deferred to lane owners/CI |
+| 68 | open | branch-name audit 2026-12-06: all 35 open branches match `agent/<name>/<pkg>-<slug>`, zero BAD; no active-lane path overlap |
+| 69 | open | fresh boxes target contracts already on `main` (O2 pins, Hermes probes/matrices, Vibe-2 turn/approval edges); cut-lane paths frozen |
+| 70 | open | this file (B10 extension) |
+
+Totals: 59 done, 1 pending (#108), 10 open (61–70).

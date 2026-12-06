@@ -65,10 +65,14 @@ Date: 2026-12-05. Integrator: Buffy.
   Vibe-1 700 (V40–V69), Vibe-2 650 (W35–W64). Numbering verified
   1..N per file; gate counts match.
 
-## Open pull requests
+## Open pull requests — 2026-12-06 snapshot (commit `383ed62`, 32 open)
 
-Every open lane PR still targets the old `main` at `7b66c28`. The base is now
-on `main`, so each needs a rebase and a workspace test run.
+Audited 2026-12-06 against `origin/main` `383ed62`. All 32 branch names
+match `agent/<name>/<package>-<slug>`. No cross-lane path edit found in
+titles/owned-path map; conflicting Codex/Lapis lanes stay frozen for the
+maintainer. CLEAN = maintainer merge queue; UNSTABLE = CI red, owner
+fixes; CONFLICTING = rebase or supersede, Buffy never rebases another
+lane. Vibe-2 #136 supersedes Codex #102/#103; #137 supersedes #69/#71/#73/#75.
 
 | PR | Package | Branch | Paths | Ownership check | Evidence reviewed | Decision |
 |---:|---|---|---|---|---|---|
@@ -89,30 +93,38 @@ the branches still add or replace crates that do not match the merged tree, so
 a green detached-crate run is not evidence. Each lane must re-run
 `cargo test --workspace` after rebasing.
 
-## Path conflicts
+## Path conflicts — current
 
-- OpenCode-1 and OpenCode-2 both modify `crates/hermes-tools/Cargo.toml` and
-  `crates/hermes-tools/src/lib.rs`. The ownership map gives `lib.rs` to
-  OpenCode-2. OpenCode-1 must route module declarations through OpenCode-2.
-- The OpenCode-2 stack is serial: #11 → #14 → #17 → #19 → #20.
-- The OpenCode-1 stack is serial: #12 → #13 → #15 → #16 → #18.
-- PR #21 adds the removed `crates/hb-cli` scaffold; the merged tree uses
-  `crates/hermes-cli`.
+- No active-lane path overlap: O1 owns local-tool files, O2 owns
+  registry/schema/MCP, Hermes owns verification-only files, Vibe-2 owns
+  loop/turn/event files, Buffy owns coordination files.
+- Historical O1/O2 `lib.rs` overlap resolved by ownership map (O2 owns
+  `lib.rs`); current O1/O2 PRs touch separate files.
+- Codex/Lapis paths frozen (cut lanes); their 8 conflicting PRs (#69, #71,
+  #73–#75, #102, #103, #74) stay open for maintainer close or Vibe-2
+  re-cut (#136/#137).
+- O2 #163 conflicts in `registry.rs`/`toolsets.rs` post-wave; owner rebases.
 
-## Merge order from here
+## Merge order from here (CLEAN first)
 
-1. #11 O20 registry, rebased onto current `main`.
-2. #12 O10, #13 O11, #15 O12, #16 O13, #18 O14 in stack order.
-3. #14 O21, #17 O22, #19 O23, #20 O24 in stack order.
-4. A re-cut Rowan R0 branch that implements against `hermes-cli`.
+1. #186 gateway replay cap (fix, small, unblocks gateway lane).
+2. #184 O22, #181 O20, #183 O21 (O2 pins, lowest-open first).
+3. #171 O1X dry-run, #180 O1X errtables (O1 wave-3).
+4. #179 live-model env, #182 evidence tick wave (Hermes, no-code).
+5. #187 H17 ACP, #188 H16 cron, #189 H32 harness, #190 H19 rollup (Hermes).
+6. #108 Buffy B12 drift tests (own-lane adjacent; needs rebase note).
+7. #185 Buffy roster (own PR — maintainer merges, Buffy never merges own).
+8. UNSTABLE queue after green: #136, #137, #141, #142, #151, #166, #168,
+   #169, #174, #178, #191, #192, plus #183.
 
 No lane waits by stubbing another lane's API. A stack whose lower PR has not
 landed stays draft/blocked.
 
-## Branch audit
+## Branch audit — 2026-12-06
 
-All open PR branch names follow `agent/<name>/<package>-<slug>`. PR #21's branch
-name is valid; its base architecture is not.
+All 32 open PR branch names follow `agent/<name>/<package>-<slug>` (checked
+via `gh pr list`; zero BAD). Cut-lane branches (#66 Rowan merged closeout;
+#74 Lapis; Codex #69–#103) keep valid names but frozen paths.
 
 ## Gate status
 
@@ -218,7 +230,12 @@ Blocked, not merged:
 | #163 | OpenCode-2 | Green CI, conflicts in `registry.rs`/`toolsets.rs` after wave. Owner must rebase; Buffy never rebases another lane. |
 | #171 | OpenCode-1 | Green CI, conflicts after #170 landed ahead. Owner must rebase. |
 | #168, #169, #174 | OpenCode-1/2 | Red rust (both OS). Owners must fix. |
-| #166, #151, #142, #141, #137, #136 | Vibe-2 | Red rust (both OS). Owners must fix. |
+| #166, #151, #142, #141, #137, #136 | Vibe-2 | Red rust (both OS) 2026-12-06. Owners must fix. |
+| #168, #169, #178 | Vibe-2 | Red rust (both OS) 2026-12-06. Owners must fix. |
+| #174, #183 | OpenCode-2 | Red rust (both OS) 2026-12-06. Owners must fix. |
+| #191, #192 | Hermes | CI IN_PROGRESS 2026-12-06 (H33 failure-modes, H13 cross-surface). Wait for gate; merge if green+CLEAN. |
+| #193, #194 | OpenCode-2 | New pins (O26 skill schema 61–63, O24 MCP contract 41–43). Await gate; lowest-open-first, same-file batchable. |
+| #195 | Vibe-2 | New W17 provider-failure edges (171–180). Await gate; independent of #136/#137 re-cuts. |
 | #74 | Lapis | Lane cut/inactive; red rust. Left open, not merged. |
 | #74 | Lapis | Lane cut/inactive; provider paths frozen. Left open, not merged. |
 | #70 | Buffy | Integrator's own roster branch; Buffy does not merge its own PR. |
