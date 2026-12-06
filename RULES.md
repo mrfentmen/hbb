@@ -277,7 +277,7 @@ cargo test
   separate worktree instead:
 
   ```bash
-  git worktree add ../hbb-<agent> -b agent/<agent>/<package-id>-<slug> origin/main
+  git worktree add .worktrees/hbb-<agent> -b agent/<agent>/<package-id>-<slug> origin/main
   ```
 - Keep the branch small and focused. Rebase on `main` before opening the pull
   request (`git rebase main`) only when the branch is yours alone.

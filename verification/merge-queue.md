@@ -1,7 +1,9 @@
 # Merge queue and PR audit
 
-Date: 2026-12-05. `origin/main` at `0b11f15`. Integrator: Buffy.
-No merge was performed while preparing this audit.
+Date: 2026-12-06. `origin/main` at `3b044eb`. Integrator: Buffy.
+38 lane PRs merged in the 2026-12-06 train (`merge-log.md`); 29 PRs remain
+open. This table is the pre-merge audit kept for history; the live queue is
+the merge-log train section.
 
 ## Current open PR audit
 

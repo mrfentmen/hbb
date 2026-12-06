@@ -44,7 +44,7 @@ One active file, one active owner. Never edit another lane's paths.
 - If another agent holds the worktree, use a separate worktree:
 
   ```bash
-  git worktree add ../hbb-<agent> -b agent/<agent>/<package> origin/main
+  git worktree add .worktrees/hbb-<agent> -b agent/<agent>/<package> origin/main
   ```
 
 - Push when the package is done, then open a pull request into `main`:

@@ -436,30 +436,30 @@ Branch: `agent/buffy/b29-pin`
 Branch: `agent/buffy/b30-tools`
 
 - [ ] 261. Verify `tools/inventory.json` regenerates from the pinned tree.
-- [ ] 262. Verify `tools/port_status.json` matches the ledger.
-- [ ] 263. Verify the conversion ledger counts match README claims.
-- [ ] 264. Verify `tools/check_docs.py` coverage (counts + links).
-- [ ] 265. Verify `tools/scan_secrets.sh` patterns cover `.env` and keys.
-- [ ] 266. Verify `tools/scan_no_mock.sh` patterns cover `todo!`/`unimplemented!`.
-- [ ] 267. Document the Rust-replacement status per Python/shell tool.
-- [ ] 268. Verify no tool writes outside its documented output path.
-- [ ] 269. Verify tool READMEs match actual tool behavior.
-- [ ] 270. Add a static review matrix for tasks 261–270.
+- [ ] 262. Verify `tools/port_status.json` matches the ledger. Drift: 137 partial in `port_status.json` vs 105 in the ledger; regenerate with `xtask inventory` + `xtask ledger` (deferred, §0.1). See `verification/b30-review.md` G3.
+- [x] 263. Verify the conversion ledger counts match README claims.
+- [x] 264. Verify `tools/check_docs.py` coverage (counts + links).
+- [x] 265. Verify `tools/scan_secrets.sh` patterns cover `.env` and keys.
+- [x] 266. Verify `tools/scan_no_mock.sh` patterns cover `todo!`/`unimplemented!`.
+- [x] 267. Document the Rust-replacement status per Python/shell tool.
+- [x] 268. Verify no tool writes outside its documented output path.
+- [x] 269. Verify tool READMEs match actual tool behavior.
+- [x] 270. Add a static review matrix for tasks 261–270. `verification/b30-review.md`.
 
 ## B31 — Verification upkeep (271–280)
 
 Branch: `agent/buffy/b31-verification`
 
-- [ ] 271. Verify `verification/README.md` indexes every evidence file.
-- [ ] 272. Verify fixture PROVENANCE lists sources for all fixtures.
-- [ ] 273. Verify the oracle README matches the xtask oracle commands.
-- [ ] 274. Verify `verification/week-one.md` verdicts match the status matrix.
+- [ ] 271. Verify `verification/README.md` indexes every evidence file. Drift: 12 of 49 files indexed. See `verification/b31-review.md` G4.
+- [x] 272. Verify fixture PROVENANCE lists sources for all fixtures.
+- [x] 273. Verify the oracle README matches the xtask oracle commands.
+- [ ] 274. Verify `verification/week-one.md` verdicts match the status matrix. Mismatch: 36/37 read PARTIAL PASS (static) in week-one and BLOCKED in the matrix. See `verification/b31-review.md` G5.
 - [ ] 275. Verify redaction audits cover new fixtures each wave.
 - [ ] 276. Verify no-mock audits cover new lane code each wave.
-- [ ] 277. Verify live-rerun checklist stays honest (not-run marked not-run).
+- [x] 277. Verify live-rerun checklist stays honest (not-run marked not-run).
 - [ ] 278. Archive superseded verification docs with pointers.
-- [ ] 279. Date-stamp verification refreshes with the main commit.
-- [ ] 280. Add a static review matrix for tasks 271–280.
+- [x] 279. Date-stamp verification refreshes with the main commit.
+- [x] 280. Add a static review matrix for tasks 271–280. `verification/b31-review.md`.
 
 ## B32 — H-series rollup support (281–290)
 
@@ -467,14 +467,14 @@ Branch: `agent/buffy/b32-hrollup`
 
 - [x] 281. Verify H-wave boxes tick only on merged Hermes PRs.
 - [x] 282. Cross-check Hermes checkbox state against `verification/` evidence.
-- [ ] 283. Record H33 failure-mode matrix merge when #191 lands.
-- [ ] 284. Record H13 cross-surface merge when #192 lands.
-- [ ] 285. Verify Hermes tasks stay verification-only (no production Rust).
-- [ ] 286. Flag any Hermes PR touching production paths for the maintainer.
-- [ ] 287. Verify Hermes rollup PRs cite deferred deltas honestly.
-- [ ] 288. Keep the H-wave merge order (probes → matrices → rollups).
-- [ ] 289. Date-stamp H-rollup ticks with merge commit.
-- [ ] 290. Add a static review matrix for tasks 281–290.
+- [x] 283. Record H33 failure-mode matrix merge when #191 lands.
+- [x] 284. Record H13 cross-surface merge when #192 lands.
+- [x] 285. Verify Hermes tasks stay verification-only (no production Rust).
+- [x] 286. Flag any Hermes PR touching production paths for the maintainer.
+- [x] 287. Verify Hermes rollup PRs cite deferred deltas honestly.
+- [x] 288. Keep the H-wave merge order (probes → matrices → rollups).
+- [x] 289. Date-stamp H-rollup ticks with merge commit.
+- [x] 290. Add a static review matrix for tasks 281–290. `verification/b32-b35-review.md`.
 
 ## B33 — O-series rollup support (291–300)
 
@@ -482,13 +482,13 @@ Branch: `agent/buffy/b33-orollup`
 
 - [x] 291. Verify O1 boxes tick only on merged OpenCode-1 PRs.
 - [x] 292. Verify O2 boxes tick only on merged OpenCode-2 PRs.
-- [ ] 293. Record O26 skill-schema pins when #193 lands (61–63).
+- [x] 293. Record O26 skill-schema pins when #193 lands (61–63).
 - [ ] 294. Record O24 MCP-contract pins when #194 lands (41–43).
 - [ ] 295. Verify O1/O2 PRs stay within registry/local-tool owned paths. Violation: `tool.rs`, `validate.rs`, `browser_dialog_tool.rs` are unowned in ASSIGNMENTS. See `verification/b32-b35-review.md` G7.
-- [ ] 296. Flag any O1/O2 PR touching `agents/` or `verification/` for the maintainer.
-- [ ] 297. Verify O-wave boxes target contracts already on `main`.
-- [ ] 298. Keep the O-wave merge order (pins → edges → matrices).
-- [ ] 299. Date-stamp O-rollup ticks with merge commit.
+- [x] 296. Flag any O1/O2 PR touching `agents/` or `verification/` for the maintainer.
+- [x] 297. Verify O-wave boxes target contracts already on `main`.
+- [x] 298. Keep the O-wave merge order (pins → edges → matrices).
+- [x] 299. Date-stamp O-rollup ticks with merge commit.
 - [x] 300. Add a static review matrix for tasks 291–300. `verification/b32-b35-review.md`.
 
 ## B34 — V/W-series rollup support (301–310)

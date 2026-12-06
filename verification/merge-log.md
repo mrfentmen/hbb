@@ -4,6 +4,64 @@ Date: 2026-12-05. Integrator: Buffy.
 
 ## Merged
 
+### Merge train — 2026-12-06 (Buffy integrator, 38 merges)
+
+Queue head to tail, one at a time, each `CLEAN` with three `SUCCESS` checks at
+merge time. Own PRs #108/#185 were not merged. #209 was `DIRTY` at its turn
+and skipped. `main` CI: green through `6f2c68d`; the `3b044eb` batch run is
+the wave verdict.
+
+| PR | Lane | Change | Merge commit |
+|---:|---|---|---|
+| #179 | Hermes | live-model smoke reads `HBB_LIVE_MODEL` | `eba0805` |
+| #182 | Hermes | evidence tick wave (38, H14/H15) | `1c51a01` |
+| #186 | Hermes | gateway replay ring 512 frames | `4e08401` |
+| #187 | Hermes | H17 ACP runtime evidence | `6f2c68d` |
+| #188 | Hermes | H16 cron runtime evidence | `dc024da` |
+| #189 | Hermes | H32 harness hardening | `504380f` |
+| #190 | Hermes | H19 second rollup | `3559074` |
+| #191 | Hermes | H33 failure modes | `46f77c5` |
+| #192 | Hermes | H13 cross-surface evidence | `d53e5fa` |
+| #201 | Hermes | H23 fixture lifecycle | `da1d79e` |
+| #202 | Hermes | H22 ACP probes | `84af26e` |
+| #203 | Hermes | H20 gateway probes | `e8c9bf8` |
+| #204 | Hermes | H21 cron probes | `1065b40` |
+| #205 | Hermes | H34 fourth rollup | `0afb6de` |
+| #210 | Hermes | H37 cron edge verification | `8497029` |
+| #211 | Hermes | H36 gateway edge verification | `2cd17c2` |
+| #212 | Hermes | H38 ACP edge verification | `821bf34` |
+| #213 | Hermes | H39 fifth rollup | `52bc353` |
+| #214 | Hermes | H43 ACP verification two | `d10137d` |
+| #215 | Hermes | H42 cron verification two | `05bd6c7` |
+| #216 | Hermes | H41 gateway verification two | `d8b61ab` |
+| #218 | Hermes | H45 compatibility wave two | `bc8ece3` |
+| #223 | Hermes | H48 ACP verification three | `dcf31f9` |
+| #224 | Hermes | H46 gateway verification three | `c986afe` |
+| #225 | Hermes | H47 cron verification three | `121ef14` |
+| #171 | OpenCode-1 | O1X edit dry-run count_matches | `1e26623` |
+| #180 | OpenCode-1 | O1X terminal/write error tables | `694410e` |
+| #181 | OpenCode-2 | O20 Tool contract pins | `c6d8f99` |
+| #183 | OpenCode-2 | O21 registry keying pins | `4792ac1` |
+| #184 | OpenCode-2 | O22 validate-before-execute pins | `5f7d1e0` |
+| #193 | OpenCode-2 | O26 skill schema pins | `d832e11` |
+| #195 | Vibe-2 | W17 provider failure edges | `4d68c31` |
+| #208 | Vibe-2 | W32 approval/dispatch wave two | `7efad59` |
+| #217 | Vibe-2 | merge desk triage 2026-12-06 | `bd9c7fe` |
+| #219 | OpenCode-2 | O2AP dialog pins 514–516 | `0eeb3e3` |
+| #220 | OpenCode-1 | O1W terminal recording | `aade81c` |
+| #221 | OpenCode-1 | O1X search filters | `b32f3c9` |
+| #222 | OpenCode-1 | O1X todo export | `3b044eb` |
+
+#### Blocked in this wave
+
+| PR | Lane | State | Reason |
+|---:|---|---|---|
+| #209 | Vibe-2 | DIRTY | W33 budget/interrupt conflicts after #208; owner rebases, integrator never does. |
+| #206, #226 | Vibe-2, OpenCode-1 | DIRTY | Owner rebase required. |
+| #207 | Vibe-2 | UNSTABLE | Failing check; owner fixes. |
+| #108, #185 | Buffy | own-PR | Green; maintainer merges, integrator never self-merges. |
+| #69/#71/#73/#75/#102/#103, #74 | Codex, Lapis | cut lane | Maintainer closes after green re-cuts or rejects them. |
+
 - PR #22, base import and retarget: merge commit `f3f3897` on `main`.
   Import pin `09c3003`; oracle `a6d60ed`; 2,398 tests; CI run `47512531694`
   green on macOS, Ubuntu, and repo gates.

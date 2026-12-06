@@ -16,6 +16,15 @@ open); H12 ACP hardening 121–130 PASS (#162); H14 rollup 141–150 PASS
 (#176); H30 redaction 301–310 PASS (#173); compat notes 311–319 PASS
 (#175); H9 tasks 92–93 re-ticked post-#121 (#122).
 
+**Merge train 2026-12-06 (38 PRs):** every pending-evidence PR in the table
+below merged — #186 (replay cap 512), #187 (H17 ACP), #188 (H16 cron), #189
+(H32 harness), #190 (H19 rollup), #191 (H33 failure modes), #192 (H13
+cross-surface) — plus the H20–H23/H36–H39/H41–H48 probe, edge, and rollup
+waves and the O1/O2/Vibe-2 pins. Verdicts do not move on merge alone:
+H5 57–60 stay BLOCKED (real-client attach), H3 31–37 stay BLOCKED (§0.1),
+H6 69 and H8 84–90 stay BLOCKED until a live runtime run is recorded. Rows
+below keep their pre-merge citations; `merge-log.md` carries the commits.
+
 Verdict vocabulary:
 
 - PASS — evidence committed on main, or on an open PR with every deferred
