@@ -52,38 +52,47 @@ except 126/129/130 which are evidence files.
 - **130 hardening evidence** — this file; rollup of 121–129 with the
   deferred gate commands.
 
-## Commands (deferred — agent execution disabled, RULES §0.1)
+## Gates (CI-executed, run 47596465453, 2026-12-06)
 
-```bash
-cargo fmt --check
-cargo clippy --all-targets -- -D warnings
-cargo test -p hermes-acp
-```
+CI ran the full gate on this branch after four red rounds fixed at the
+cause (rustfmt diffs, a moved-value in the task-128 test, a cancel-poll
+timing bug in the task-127 handler, a notification-index bug in the
+task-121 assert — each fix is a separate commit):
 
-Static review performed instead: brace/paren balance on both edited files,
-name-resolution check of every symbol the new tests use (all pre-existing
-imports or fully-qualified `crate::types::*` paths), no test-name
-collisions, and every assertion cross-checked against the #145 state
-machine (unknown-session prompt ⇒ `refusal`; unknown session/load ⇒ `null`;
-malformed params ⇒ `-32602`; second `initialize` re-answers).
+| Gate | Result |
+|---|---|
+| `cargo fmt --check` | pass (ubuntu + macos) |
+| `cargo clippy --workspace --all-targets -- -D warnings` | pass |
+| `cargo test` | hermes-acp: 61 lib + 2 fixtures + 5 server_core = 68 pass, 0 failed (ubuntu); same green on macos |
+
+Agent-side checks that were not run by the authoring agent (RULES §0.1):
+none beyond the static review below.
+
+Static review performed before the first push: brace/paren balance on both
+edited files, name-resolution check of every symbol the new tests use
+(all pre-existing imports or fully-qualified `crate::types::*` paths), no
+test-name collisions, and every assertion cross-checked against the #145
+state machine (unknown-session prompt ⇒ `refusal`; unknown session/load ⇒
+`null`; malformed params ⇒ `-32602`; second `initialize` re-answers).
 
 ## Verdicts
 
 | Task | Surface | Verdict |
 |---|---|---|
-| 121 | capability renegotiation | TEST READY — execution deferred |
-| 122 | session/load missing id | TEST READY — execution deferred |
-| 123 | prompt after close | TEST READY — execution deferred |
-| 124 | tool-call ordering | TEST READY — execution deferred |
-| 125 | permission timeout ⇒ deny | TEST READY — execution deferred |
+| 121 | capability renegotiation | PASS — CI run 47596465453 |
+| 122 | session/load missing id | PASS — CI run 47596465453 |
+| 123 | prompt after close | PASS — CI run 47596465453 |
+| 124 | tool-call ordering | PASS — CI run 47596465453 |
+| 125 | permission timeout ⇒ deny | PASS — CI run 47596465453 |
 | 126 | transcript credential audit | CLEAN (static; see audit file) |
-| 127 | cancel during streamed update | TEST READY — execution deferred |
-| 128 | disconnect with open session | TEST READY — execution deferred |
+| 127 | cancel during streamed update | PASS — CI run 47596465453 |
+| 128 | disconnect with open session | PASS — CI run 47596465453 |
 | 129 | error catalog snapshot | SNAPSHOT PUBLISHED |
 | 130 | hardening evidence | PUBLISHED (this file) |
 
 ## Gaps
 
-- All gate commands deferred (RULES §0.1); a red CI run fixes at the cause.
+- The authoring agent did not execute the gates (RULES §0.1); CI executed
+  them (run 47596465453, all green).
 - Live ACP session evidence (task 80 / H17 wave) still blocked on the
   hermes-agent turn-handler binding — unchanged by this PR.
