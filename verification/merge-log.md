@@ -350,3 +350,8 @@ landed since `383ed62`: #171, #180, #181, #183, #184, #193–#200, #208, #217,
   #206/#207/#209 (Vibe-2 wave two), #163 (O2), #226 (O1), #74 (Lapis cut).
   None is CLEAN; owners must rebase on `5ec601e` and re-push. No further
   merge is due until a head goes green.
+- Gate-claim audit (same session): every merged PR body was scanned for
+  past-tense local-execution claims ("I/we ran", "ran the gate/cargo/tests",
+  "locally passed/green", "cargo test/clippy/fmt passed"). Result: 0 of 192
+  merged PR bodies claims a locally executed gate, consistent with RULES
+  §0.1. Bodies describe scope and defer the gate to CI.

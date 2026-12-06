@@ -16,6 +16,14 @@ Integrator-owned. One file per gate, written from real runs only:
 | `acceptance.md` | first-slice and command-matrix sign-off |
 | `repo.md` | public readiness and settings audit |
 | `decisions.md` | scope and interface decisions |
+| `status-matrix.md` | H9 pass/blocked/fail per Hermes surface |
+| `week-one.md` | week-one slice pass/blocked/fail summary |
+| `known-gaps.md` | named gaps by surface |
+| `compatibility-notes.md`, `compatibility-notes-wave2.md` | client/adapter contract notes and wave-two addenda |
+| `h9-audit.md` | H9 static audit of owned paths |
+| `b9-review.md`, `b10-review.md`, `b36-b40-review.md` | Buffy static review matrices (1–60, 61–70, 36–40) |
+| `auto-merge-policy.md` | auto-merge eligibility and holds |
+| `oracle/README.md`, `fixtures/PROVENANCE.md` | oracle capture commands and fixture provenance |
 
 Rules:
 
