@@ -295,6 +295,58 @@ taken with `grep -c '#\[test\]'` on the named files in this worktree.
 No gaps found in tasks 141-143: nothing to fix, and no `.github/` or
 `.rs` file was touched by this audit.
 
+## O2B — registry gates (tasks 111-113)
+
+Verified statically against the pinned oracle (`tools/registry.py` and
+`tools/toolsets.py` @ a6d60ed, read in this worktree); no command executed
+(RULES.md §0.1). CI runs the tests on the PR.
+
+- **Task 111 — no typed duplicate rejection exists upstream; the two silent
+  arms and the one typed gate are pinned, not invented.** A same-name/
+  same-toolset re-registration replaces in place — the MCP reconnect path
+  (`tools/registry.py:833-836 @ a6d60ed`; the module header comment at
+  :82-84 names it) — pinned by
+  `same_name_same_toolset_reregistration_replaces_in_place`
+  (`tests/parity_registry.rs`; the cross-toolset shadow arm was already
+  pinned by `cross_toolset_shadow_rejected`). The only typed duplicate
+  rejection upstream is the plugin-override gate: a plugin module replacing
+  a built-in needs operator opt-in even with `override=True`
+  (`tools/registry.py:842-846`, PermissionError) — pinned by
+  `plugin_override_of_built_in_without_opt_in_is_typed` (the
+  deregister-side twin was already pinned by
+  `plugin_override_gate_blocks_unowned_deregister`).
+- **Task 112 — alias collisions resolve deterministically on both alias
+  surfaces, by different upstream rules; both pinned.** The registry
+  toolset-alias surface overwrites with a WARN
+  (`tools/registry.py:632-645 @ a6d60ed`) — pinned by
+  `toolset_alias_collision_overwrites_deterministically` (last write wins;
+  same-target re-registration is silent). The session policy layer rejects
+  a re-aliased key (`crates/hermes-tools/src/enabled.rs`, lane rule —
+  self/shadow/chain were already pinned by `aliases_resolve_to_canonical`);
+  `alias_collision_is_rejected_deterministically` adds the alias-vs-alias
+  arm: first binding wins, identical error on every repeat, nothing
+  overwritten.
+- **Task 113 — the empty/over-limit name gate lives in the session policy
+  layer only, pinned at every entry point.** `validate_name` +
+  `MAX_TOOL_NAME_LEN` = 64 gate `enable`, `register_alias` (both sides) and
+  `dispatch_enabled` (before lookup) — pinned by
+  `enable_and_register_alias_reject_empty_and_over_limit_names` and
+  `dispatch_rejects_over_limit_name_before_lookup` (`src/enabled.rs`),
+  boundary 64/65 included. The raw registry stays name-agnostic upstream
+  (`tools/registry.py:845 @ a6d60ed` stores `target[name] =
+  ToolEntry(...)` unchecked) — pinned by
+  `registry_stores_names_verbatim_name_gate_is_policy_layer`
+  (`tests/parity_registry.rs`) so the gate is not duplicated. No
+  registration-time name check exists upstream (zero name-length matches in
+  `tools/registry.py` @ a6d60ed); the nearest upstream 64 is the MCP
+  namespace clamp (`tools/mcp/schema.py:171`
+  `_MCP_TOOL_NAME_MAX_LENGTH`) — a hash-suffix rename with a WARN, not a
+  rejection, so the lane policy rejects where upstream clamps.
+
+No production code changed in tasks 111-113: every behavior was already on
+`main` (PRs #92/#97 and #129's lifecycle block); this batch adds the
+missing pins only.
+
 ## Known gaps (task 97)
 
 Recorded as gaps. Nothing here is implemented as partial or fake work.
