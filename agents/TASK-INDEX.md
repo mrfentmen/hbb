@@ -2,6 +2,9 @@
 
 Six active lanes. One owner per lane, one branch per package.
 
+> **Refreshed (2026-12-06, `main` `383ed62` + this branch):** active total
+> 14500; next open boxes below; nothing archived.
+
 > **Counts (2026-12-06):** Buffy 2000 (B0–B56), OpenCode-1 2500,
 > OpenCode-2 2500, Hermes 2500, Vibe-1 2500, Vibe-2 2500 shared ledger.
 > The closed Lyra, Rowan, and Lapis work is Buffy's own B41 (371–490), not a
@@ -33,10 +36,27 @@ Codex's 300 boxes are **superseded**, not parked: they were re-cut as the W
 ledger, so they are counted once inside the 2500 W boxes, with a single owner
 per range.
 
-All new tasks (Buffy 31–370; expanded lanes 101–2500) are additive and
+All new tasks (Buffy 31–2000; expanded lanes 101–2500) are additive and
 independent: tests, docs, or bounded edge work for a crate already on `main` (verification-only for Hermes: fixtures, probes, matrices, audits, notes — no production Rust). No new task waits on another lane's branch.
 If two tasks touch the same file, the lane owner batches them; that is a file
 conflict, not a dependency.
+
+## Next open ranges — 2026-12-06
+
+Lowest open box per lane (B10–B19 are checked; B1-12 remains blocked):
+
+| Lane | Next open | Block/state |
+|---|---:|---|
+| Buffy | 12 | B1-12 contract drift tests (PR #108 open) |
+| OpenCode-1 | 1 | O10 |
+| OpenCode-2 | 1 | O20 |
+| Hermes | 31 | H3 live evidence (blocked; 38–40 done) |
+| Vibe-1 | 1 | V0 |
+| Vibe-2 | 1 | W0 / merge desk |
+
+Supersede state: Codex #69/#71/#73/#75 are superseded by Vibe-2 #137;
+#102/#103 by #136. Both re-cuts remain open and UNSTABLE, so the Codex
+PRs stay open until a green re-cut lands.
 
 ## Dependency order
 
@@ -50,8 +70,8 @@ waits on another active lane's unmerged branch.
 2. Vibe-2 ledger W0–W249 adopted out (merge desk): W0–W82 OpenCode-1, W83–W165 OpenCode-2, W166–W249 Vibe-1; W0–W5 supersede the conflicted Codex PRs.
 3. OpenCode-2 O20–O29: tool contract, registry, MCP; O2A–O2HH hardening.
 4. OpenCode-1 O10–O19: local tools; O1A–O1HH hardening.
-5. Hermes H0–H9: oracle, verification, gateway, cron, ACP; H10–H199 hardening (verification-only).
-6. Vibe-1 V0–V9: batch and platforms; V10–V199 hardening.
+5. Hermes H0–H9: oracle, verification, gateway, cron, ACP; H10–H249 hardening (verification-only).
+6. Vibe-1 V0–V9: batch and platforms; V10–V249 hardening.
 
 The adopted lanes run in Buffy's order. Lyra, Rowan, and Lapis paths are
 Buffy-owned, so a task there is a normal Buffy task. Codex loop work runs only
@@ -64,6 +84,7 @@ through the W ranges, never from `codex.md`.
 - A task is done when its code, tests, and evidence are written and statically
   reviewed. “Passes” in an old task means “implemented; check deferred to CI”.
 - Every active task maps to one active owner. Do not edit another lane's paths. `codex.md` has no owner: its boxes are superseded by the W ledger.
+- Codex #69/#71/#73/#75 are superseded by #137; #102/#103 by #136. Neither re-cut has merged as of 2026-12-06.
 - `TODO.md` is the milestone view; these files are the granular work orders.
 - No fake task completion. A blocked task stays open with the blocker named.
 - A package branch covers five tasks; one branch per agent per package.

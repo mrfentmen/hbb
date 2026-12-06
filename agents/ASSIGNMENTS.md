@@ -174,6 +174,12 @@ Acceptance: no work merged without a real caller and test.
 
 ## Next open ranges (after #70 — start here, max 3 boxes per PR)
 
+Current lowest open box (2026-12-06, `main` `383ed62` + this branch):
+Buffy 12 (B1-12, PR #108 open), OpenCode-1 1, OpenCode-2 1, Hermes 31
+(H3 blocked; 38–40 done), Vibe-1 1, Vibe-2 1. B10–B19 (61–160) are
+checked. Supersede state: Codex #69/#71/#73/#75 → #137, #102/#103 →
+#136; both re-cuts stay open and unmerged.
+
 - OpenCode-1: lowest open box from 1 up (O10–O19 first). Already merged,
   do not redo: 260, 262, 280–282, 284, 285, 290, 353–355, 462, 472,
   482, 483, 501, 523, 524.

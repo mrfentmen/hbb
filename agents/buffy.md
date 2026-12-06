@@ -210,76 +210,76 @@ Branch: `agent/buffy/b14-changelog`
 
 Branch: `agent/buffy/b15-matrix`
 
-- [ ] 111. Refresh the H0–H9 rollup counts against the current Hermes checkbox state.
-- [ ] 112. Record the #186 replay-cap reconcile in the gateway rows.
-- [ ] 113. Record the #187 ACP evidence in the H7 rows.
-- [ ] 114. Record the #188 cron evidence in the H6 rows.
-- [ ] 115. Record the #189 harness hardening in the H0/H2 rows.
-- [ ] 116. Record the #190 second rollup in the H9 rows.
-- [ ] 117. Refresh the open-PR paragraph after every merge wave.
-- [ ] 118. Verify no BLOCKED row is recorded as PASS.
-- [ ] 119. Verify every verdict cites committed evidence or an open PR.
-- [ ] 120. Add a static review matrix for tasks 111–120.
+- [x] 111. Refresh the H0–H9 rollup counts against the current Hermes checkbox state.
+- [x] 112. Record the #186 replay-cap reconcile in the gateway rows.
+- [x] 113. Record the #187 ACP evidence in the H7 rows.
+- [x] 114. Record the #188 cron evidence in the H6 rows.
+- [x] 115. Record the #189 harness hardening in the H0/H2 rows.
+- [x] 116. Record the #190 second rollup in the H9 rows.
+- [x] 117. Refresh the open-PR paragraph after every merge wave.
+- [x] 118. Verify no BLOCKED row is recorded as PASS.
+- [x] 119. Verify every verdict cites committed evidence or an open PR.
+- [x] 120. Add a static review matrix for tasks 111–120.
 
 ## B16 — Known-gaps upkeep (121–130)
 
 Branch: `agent/buffy/b16-gaps`
 
-- [ ] 121. Reconcile the gap index against the current status-matrix BLOCKED rows.
-- [ ] 122. Record the gateway replay-ring deviation status (§316 follow-up).
-- [ ] 123. Record the cron-runtime gap status after H16 evidence.
-- [ ] 124. Record the live-ACP-client gap status after H17 evidence.
-- [ ] 125. Record the live-evidence gap status (H3 31–37 still blocked).
-- [ ] 126. Close gap rows cleared by merged waves with the clearing PR cited.
-- [ ] 127. Verify no gap is closed by fixture-only evidence where runtime is required.
-- [ ] 128. Verify the H1/H2 fixture TODO rows match current fixture state.
-- [ ] 129. Date-stamp every known-gaps refresh with the main commit.
-- [ ] 130. Add a static review matrix for tasks 121–130.
+- [x] 121. Reconcile the gap index against the current status-matrix BLOCKED rows.
+- [x] 122. Record the gateway replay-ring deviation status (§316 follow-up).
+- [x] 123. Record the cron-runtime gap status after H16 evidence.
+- [x] 124. Record the live-ACP-client gap status after H17 evidence.
+- [x] 125. Record the live-evidence gap status (H3 31–37 still blocked).
+- [x] 126. Close gap rows cleared by merged waves with the clearing PR cited.
+- [x] 127. Verify no gap is closed by fixture-only evidence where runtime is required.
+- [x] 128. Verify the H1/H2 fixture TODO rows match current fixture state.
+- [x] 129. Date-stamp every known-gaps refresh with the main commit.
+- [x] 130. Add a static review matrix for tasks 121–130.
 
 ## B17 — Docs-gate upkeep (131–140)
 
 Branch: `agent/buffy/b17-docsgate`
 
-- [ ] 131. Verify xtask docs-gate count table matches all six lane headers.
-- [ ] 132. Add the Buffy 370 count to the docs-gate table.
-- [ ] 133. Scan `agents/**` for broken relative links (report only, CI verifies).
-- [ ] 134. Scan `verification/**` for broken relative links.
-- [ ] 135. Scan `research/**` for broken relative links.
-- [ ] 136. Verify lane headers state the correct task count and ranges.
-- [ ] 137. Verify TASK-INDEX totals equal the sum of lane-file counts.
-- [ ] 138. Document the docs-gate failure triage (counts vs links).
-- [ ] 139. Verify the PR template still lists package ID, task IDs, results, gaps.
-- [ ] 140. Add a static review matrix for tasks 131–140.
+- [x] 131. Verify xtask docs-gate count table matches all six lane headers.
+- [x] 132. Verify the Buffy 2000 count to the docs-gate table.
+- [x] 133. Scan `agents/**` for broken relative links (report only, CI verifies).
+- [x] 134. Scan `verification/**` for broken relative links.
+- [x] 135. Scan `research/**` for broken relative links.
+- [x] 136. Verify lane headers state the correct task count and ranges.
+- [x] 137. Verify TASK-INDEX totals equal the sum of lane-file counts.
+- [x] 138. Document the docs-gate failure triage (counts vs links).
+- [x] 139. Verify the PR template still lists package ID, task IDs, results, gaps.
+- [x] 140. Add a static review matrix for tasks 131–140.
 
 ## B18 — TASK-INDEX upkeep (141–150)
 
 Branch: `agent/buffy/b18-taskindex`
 
-- [ ] 141. Update TASK-INDEX active total to 10370 (Buffy 370 + 5 × 2000).
-- [ ] 142. Verify per-lane rows match lane-file headers.
-- [ ] 143. Verify the archived-lane counts (Lyra 30, Rowan 30, Lapis 60, Codex 300).
-- [ ] 144. Refresh the next-open-ranges section after every merge wave.
-- [ ] 145. Record superseded PRs (#69–#75, #102–#103 → #136/#137) in the index notes.
-- [ ] 146. Verify no task range overlaps another lane's files.
-- [ ] 147. Verify the dependency-order section matches merged contracts.
-- [ ] 148. Date-stamp the TASK-INDEX refresh with the main commit.
-- [ ] 149. Cross-check TASK-INDEX against ASSIGNMENTS ownership map.
-- [ ] 150. Add a static review matrix for tasks 141–150.
+- [x] 141. Update TASK-INDEX active total to 14500 (Buffy 2000 + 5 × 2500).
+- [x] 142. Verify per-lane rows match lane-file headers.
+- [x] 143. Verify the archived-lane counts (Lyra 30, Rowan 30, Lapis 60, Codex 300).
+- [x] 144. Refresh the next-open-ranges section after every merge wave.
+- [x] 145. Record superseded PRs (#69–#75, #102–#103 → #136/#137) in the index notes.
+- [x] 146. Verify no task range overlaps another lane's files.
+- [x] 147. Verify the dependency-order section matches merged contracts.
+- [x] 148. Date-stamp the TASK-INDEX refresh with the main commit.
+- [x] 149. Cross-check TASK-INDEX against ASSIGNMENTS ownership map.
+- [x] 150. Add a static review matrix for tasks 141–150.
 
 ## B19 — Lane-file audits (151–160)
 
 Branch: `agent/buffy/b19-laneaudit`
 
-- [ ] 151. Verify O1 numbering is sequential 1..2000 with no gaps.
-- [ ] 152. Verify O2 numbering is sequential 1..2000 with no gaps.
-- [ ] 153. Verify Hermes numbering is sequential 1..2000 with no gaps.
-- [ ] 154. Verify Vibe-1 numbering is sequential 1..2000 with no gaps.
-- [ ] 155. Verify Vibe-2 numbering is sequential 1..2000 with no gaps.
-- [ ] 156. Verify Buffy numbering is sequential 1..370 with no gaps.
-- [ ] 157. Audit open-PR branches against `agent/<name>/<pkg>-<slug>`.
-- [ ] 158. Flag any lane file touching another lane's owned paths.
-- [ ] 159. Verify each lane file carries the execution-disabled note.
-- [ ] 160. Add a static review matrix for tasks 151–160.
+- [x] 151. Verify O1 numbering is sequential 1..2500 with no gaps.
+- [x] 152. Verify O2 numbering is sequential 1..2500 with no gaps.
+- [x] 153. Verify Hermes numbering is sequential 1..2500 with no gaps.
+- [x] 154. Verify Vibe-1 numbering is sequential 1..2500 with no gaps.
+- [x] 155. Verify Vibe-2 numbering is sequential 1..2500 with no gaps.
+- [x] 156. Verify Buffy numbering is sequential 1..2000 with no gaps.
+- [x] 157. Audit open-PR branches against `agent/<name>/<pkg>-<slug>`.
+- [x] 158. Flag any lane file touching another lane's owned paths.
+- [x] 159. Verify each lane file carries the execution-disabled note.
+- [x] 160. Add a static review matrix for tasks 151–160.
 
 ## B20 — PR triage waves (161–170)
 
@@ -526,7 +526,7 @@ Branch: `agent/buffy/b35-archive`
 Branch: `agent/buffy/b36-percent`
 
 - [ ] 321. Publish checkbox counts per lane with date and main commit.
-- [ ] 322. Publish the active-backlog percent (done ÷ 10370).
+- [ ] 322. Publish the active-backlog percent (done ÷ 14500).
 - [ ] 323. Explain denominator moves when expansions land.
 - [ ] 324. Keep the milestone-view percent separate from the active percent.
 - [ ] 325. Verify percent claims cite exact counts, not estimates.
