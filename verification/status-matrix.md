@@ -24,11 +24,14 @@ Verdict vocabulary:
   no provisioned credentials.
 - FAIL — none known.
 
-Open PRs referenced: none from Hermes — the H4 (#107), H6 (#105), H7
-fixture (#99), and H9 changelog (#116) branches all merged. Remaining open
-PRs are Codex event/turn conflicts (#69, #71, #73, #75, #102, #103),
-Buffy-owned (#70 roster, #108 B12 drift tests), and the cut lanes (#66
-Rowan, #74 Lapis); none carries Hermes verification content.
+Open PRs referenced (2026-12-06, 32 open): Hermes CLEAN queue #179
+(live-model env), #182 (evidence tick wave), #186 (gateway replay cap
+512), #187 (H17 ACP evidence), #188 (H16 cron evidence), #189 (H32
+harness), #190 (H19 rollup). Remaining open: Codex conflicts #69, #71,
+#73, #75, #102, #103 (superseded by Vibe-2 #136/#137); Buffy #108 (B12
+drift) + #185 (roster, own PR); cut lanes #74 Lapis, #66 Rowan merged
+closeout. Hermes H3 tasks 31–37 stay BLOCKED (§0.1); #186–#190 carry only
+fixture/probe evidence, no live runs.
 
 ## Sources
 
