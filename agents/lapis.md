@@ -1,6 +1,9 @@
-# Lapis — 60 tasks — INACTIVE
+# Lapis lane — 60 tasks — ADOPTED by Buffy
 
-**Status: CUT from the active roster.** This file is preserved for history only, including the 50 already-checked provider/prompt tasks. Do not start, claim, branch, or complete the remaining tasks. The owned paths below are frozen until Buffy explicitly reassigns them.
+**Status: ACTIVE under Buffy.** Adopted 2026-12-06; the former Lapis lane is
+closed and all 60 boxes below are Buffy-owned (50 done, 10 open). Branch
+prefix: `agent/buffy/`. The paths below are Buffy-owned from adoption; no
+other lane edits them.
 
 Former owner: Lapis. Former branch prefix: `agent/lapis/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
