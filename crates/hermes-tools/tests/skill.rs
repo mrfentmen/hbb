@@ -169,3 +169,17 @@ fn parse_frontmatter_keeps_simple_pairs() {
         Err(SkillError::Malformed(_))
     ));
 }
+
+#[test]
+fn load_leaves_skill_tree_bytes_identical() {
+    let root = temp_root();
+    let file = write_skill(
+        root.path(),
+        "demo",
+        "---\nname: demo\n---\n# Demo\nDo the thing.\n",
+    );
+    let before = fs::read(&file).expect("snapshot skill bytes");
+    let _ = load_skill(root.path(), "demo").expect("load");
+    let _ = list_skills(root.path()).expect("list");
+    assert_eq!(fs::read(&file).expect("re-read skill bytes"), before);
+}
