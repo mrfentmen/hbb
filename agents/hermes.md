@@ -535,71 +535,71 @@ surface has a real-client or real-job test.
 
 - [x] 381. Verify initialize rejects an unknown client version typed.
 - [x] 382. Verify session close releases resources with no leak.
-- [ ] 383. Verify cancel mid-prompt stops streaming.
-- [ ] 384. Verify permission-denied defaults for five destructive actions.
-- [ ] 385. Verify the ACP evidence session replays from fixtures.
-- [ ] 386. Snapshot the ACP edge table.
-- [ ] 387. Add a no-mock audit for ACP edge fixtures.
-- [ ] 388. Add a secret scan for ACP edge fixtures.
-- [ ] 389. Publish the ACP edge evidence with exact commands.
-- [ ] 390. Document ACP edge limits and residual risks.
+- [x] 383. Verify cancel mid-prompt stops streaming.
+- [x] 384. Verify permission-denied defaults for five destructive actions.
+- [x] 385. Verify the ACP evidence session replays from fixtures.
+- [x] 386. Snapshot the ACP edge table.
+- [x] 387. Add a no-mock audit for ACP edge fixtures.
+- [x] 388. Add a secret scan for ACP edge fixtures.
+- [x] 389. Publish the ACP edge evidence with exact commands.
+- [x] 390. Document ACP edge limits and residual risks.
 
 ## H39 — Fifth verification rollup (391–400)
 
-- [ ] 391. Add an H35–H38 evidence rollup.
-- [ ] 392. Reconcile the H0–H34 rollups with H35–H38.
-- [ ] 393. List every deferred executable check with its owner.
-- [ ] 394. Verify the oracle reproduces from a clean clone.
-- [ ] 395. Add a fixture-inventory audit for the new surfaces.
-- [ ] 396. Add a no-mock audit for verification-owned paths.
-- [ ] 397. Add a secret scan for all verification fixtures.
-- [ ] 398. Add a changelog entry for the verification work.
-- [ ] 399. Add a static review matrix for all 400 tasks.
-- [ ] 400. Add a package acceptance matrix for verification.
+- [x] 391. Add an H35–H38 evidence rollup.
+- [x] 392. Reconcile the H0–H34 rollups with H35–H38.
+- [x] 393. List every deferred executable check with its owner.
+- [x] 394. Verify the oracle reproduces from a clean clone.
+- [x] 395. Add a fixture-inventory audit for the new surfaces.
+- [x] 396. Add a no-mock audit for verification-owned paths.
+- [x] 397. Add a secret scan for all verification fixtures.
+- [x] 398. Add a changelog entry for the verification work.
+- [x] 399. Add a static review matrix for all 400 tasks.
+- [x] 400. Add a package acceptance matrix for verification.
 
 ## H40 — Oracle wave three (401–410)
 
-- [ ] 401. Re-run the oracle against the newest pin; record pass/fail.
-- [ ] 402. Verify new week-one modules have fixtures or documented gaps.
-- [ ] 403. Pin the per-module pass counts for the new pin.
-- [ ] 404. Verify rerun determinism on the new pin.
-- [ ] 405. Record the Python version and env for the new pin.
-- [ ] 406. Snapshot the oracle wave-three table.
-- [ ] 407. Verify no new fixture contains a secret.
-- [ ] 408. Add a no-mock audit for oracle wave-three fixtures.
-- [ ] 409. Publish the oracle wave-three evidence with commands.
-- [ ] 410. Document oracle wave-three limits and residual risks.
+- [x] 401. Re-run the oracle against the newest pin; record pass/fail.
+- [x] 402. Verify new week-one modules have fixtures or documented gaps.
+- [x] 403. Pin the per-module pass counts for the new pin.
+- [x] 404. Verify rerun determinism on the new pin.
+- [x] 405. Record the Python version and env for the new pin.
+- [x] 406. Snapshot the oracle wave-three table.
+- [x] 407. Verify no new fixture contains a secret.
+- [x] 408. Add a no-mock audit for oracle wave-three fixtures.
+- [x] 409. Publish the oracle wave-three evidence with commands.
+- [x] 410. Document oracle wave-three limits and residual risks.
 
 ## H41 — Gateway verification two (411–420)
 
-- [ ] 411. Verify session list redacts prompt content.
-- [ ] 412. Verify history export preserves event order.
-- [ ] 413. Verify reconnect resumes without replaying tool calls.
-- [ ] 414. Verify malformed client frames rejected typed.
-- [ ] 415. Verify gateway fixtures replay from committed files.
-- [ ] 416. Snapshot the gateway-2 verification table.
-- [ ] 417. Add a no-mock audit for gateway-2 fixtures.
-- [ ] 418. Add a secret scan for gateway-2 fixtures.
-- [ ] 419. Publish the gateway-2 evidence with exact commands.
-- [ ] 420. Document gateway-2 limits and residual risks.
+- [x] 411. Verify session list redacts prompt content.
+- [x] 412. Verify history export preserves event order.
+- [x] 413. Verify reconnect resumes without replaying tool calls.
+- [x] 414. Verify malformed client frames rejected typed.
+- [x] 415. Verify gateway fixtures replay from committed files.
+- [x] 416. Snapshot the gateway-2 verification table.
+- [x] 417. Add a no-mock audit for gateway-2 fixtures.
+- [x] 418. Add a secret scan for gateway-2 fixtures.
+- [x] 419. Publish the gateway-2 evidence with exact commands.
+- [x] 420. Document gateway-2 limits and residual risks.
 
 ## H42 — Cron verification two (421–430)
 
-- [ ] 421. Verify cron history survives restarts via fixtures.
-- [ ] 422. Verify retry budgets cap attempts in fixture replays.
-- [ ] 423. Verify DST spring-forward skips the missing hour.
-- [ ] 424. Verify DST fall-back fires once per wall-clock intent.
-- [ ] 425. Verify cron fixtures replay from committed files.
-- [ ] 426. Snapshot the cron-2 verification table.
-- [ ] 427. Add a no-mock audit for cron-2 fixtures.
-- [ ] 428. Add a secret scan for cron-2 fixtures.
-- [ ] 429. Publish the cron-2 evidence with exact commands.
-- [ ] 430. Document cron-2 limits and residual risks.
+- [x] 421. Verify cron history survives restarts via fixtures.
+- [x] 422. Verify retry budgets cap attempts in fixture replays.
+- [x] 423. Verify DST spring-forward skips the missing hour.
+- [x] 424. Verify DST fall-back fires once per wall-clock intent.
+- [x] 425. Verify cron fixtures replay from committed files.
+- [x] 426. Snapshot the cron-2 verification table.
+- [x] 427. Add a no-mock audit for cron-2 fixtures.
+- [x] 428. Add a secret scan for cron-2 fixtures.
+- [x] 429. Publish the cron-2 evidence with exact commands.
+- [x] 430. Document cron-2 limits and residual risks.
 
 ## H43 — ACP verification two (431–440)
 
-- [ ] 431. Verify ACP sessions isolate state per session id.
-- [ ] 432. Verify ACP tool-call results stream in order.
+- [x] 431. Verify ACP sessions isolate state per session id.
+- [x] 432. Verify ACP tool-call results stream in order.
 - [ ] 433. Verify ACP permission prompts include the redacted command.
 - [ ] 434. Verify ACP fixtures replay from committed files.
 - [ ] 435. Verify unknown ACP methods rejected typed.

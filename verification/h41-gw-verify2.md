@@ -1,5 +1,11 @@
 # H41 gateway verification two — list/history/reconnect/malformed (tasks 411–420)
 
+> **Executed confirmation (2026-12-06):**
+> `verification/h39-h43-execution.md` supersedes the DEFERRED and test-gap
+> rows below. Gateway `server_core` is 19/19; the 412 history-ordering and
+> 415 stream/error/session fixture-load gaps are closed by committed
+> tests; both scans are clean. The replay cap is 512 in this tree.
+
 Date: 2026-12-06 (UTC). Lane: Hermes. Branch: `agent/hermes/h41-gw-verify2`,
 worktree `/Users/test/hbb-h41`, cut from `origin/main` `383ed62` (PR #177 merge).
 Machine: macOS 27.0.1, arm64. Static reads only — nothing executed (§0.1);

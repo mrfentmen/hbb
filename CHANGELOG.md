@@ -7,6 +7,24 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — 2026-12-06 (H39–H43 verification closeout)
+
+- Closed 50 Hermes verification tasks (383–432): the ACP edge tail, fifth
+  rollup, oracle wave three, gateway-2, cron-2, and ACP-2.
+- Oracle wave three ran twice on pin `a6d60ed` with Python 3.14.8 / pytest
+  9.2.0: 525 passed, 6 skipped, exit 0 both times. Per-module counts
+  reconcile to 525/6, and a clean clone at `1f69000` with a copied pin
+  also passes 525/6.
+- Fixed oracle capture to run from a neutral temp directory, so the prompt
+  `context` slot no longer snapshots host git state. Two post-fix captures
+  are byte-identical in `stable`, `volatile`, `context`, `tool`, and
+  `provider` after temp-path normalization.
+- Added gateway tests for history ordering and for loading `stream.json`
+  and `error.json`; `server_core` is 19/19 and the 412/415 gaps are closed.
+- Recorded clean runs: cron 57/57, ACP 72/72, gateway 19/19, fixture parse
+  26/26, redaction 28 files, and `scan-no-mock`/`scan-secrets`/
+  `oracle-scan` all exit 0. Lane is 299 checked / 401 unchecked.
+
 ### Added — 2026-12-06 (H33–H38 verification closeout)
 
 - Closed 50 Hermes verification tasks (333–382): ACP/oracle failure modes,

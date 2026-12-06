@@ -1,5 +1,12 @@
 # H42 cron verification two — restart/budgets/DST/replay (tasks 421–430)
 
+> **Executed confirmation (2026-12-06):**
+> `verification/h39-h43-execution.md` supersedes the DEFERRED rows below.
+> `cargo test -p hermes-cron` is 57/57; 421–425 pass, including both DST
+> cases and committed-fixture replay; `scan-no-mock` and `scan-secrets`
+> are clean. Leap-day TBD, live fire, drift, and retry application remain
+> open limits.
+
 Date: 2026-12-06. Branch: `agent/hermes/h42-cron-verify2` (from `origin/main` @ `383ed62`).
 Machine: macOS arm64. Work ONLY in `/Users/test/hbb-h42`.
 Touch ONLY this file: `verification/h42-cron-verify2.md`. No crate edits.

@@ -355,11 +355,11 @@ fn preflight(python: &str) -> Result<(), String> {
     Ok(())
 }
 
-fn run_logged(command: &[String], pin: &Path, log_name: &str, extra_env: &[(&str, String)]) -> i32 {
+fn run_logged(command: &[String], cwd: &Path, log_name: &str, extra_env: &[(&str, String)]) -> i32 {
     let mut process = Command::new(&command[0]);
     process
         .args(&command[1..])
-        .current_dir(pin)
+        .current_dir(cwd)
         .env_remove("HERMES_HOME")
         .env("PYTHONDONTWRITEBYTECODE", "1");
     for (key, value) in extra_env {
@@ -416,8 +416,11 @@ fn cmd_tests(pin: &Path) -> i32 {
     run_logged(&command, pin, "m1-pytest.log", &[])
 }
 
-fn cmd_capture(pin: &Path) -> i32 {
+fn cmd_capture() -> i32 {
     let repo = root().to_string_lossy().to_string();
+    // Capture from a neutral directory: the prompt builder otherwise snapshots
+    // the host worktree, making the "context" slot depend on git status.
+    let cwd = std::env::temp_dir();
     let captures = [
         ("prompt.log", CAPTURE_PROMPT),
         ("provider.log", CAPTURE_PROVIDER),
@@ -427,7 +430,7 @@ fn cmd_capture(pin: &Path) -> i32 {
     for (log, script) in captures {
         status |= run_logged(
             &[python(), "-c".to_string(), script.to_string()],
-            pin,
+            &cwd,
             log,
             &[("HBB_REPO", repo.clone())],
         );
@@ -454,8 +457,8 @@ pub fn run(args: &[String]) -> i32 {
     };
     match what {
         "tests" => cmd_tests(&pin),
-        "capture" => cmd_capture(&pin),
-        "all" => cmd_tests(&pin) | cmd_capture(&pin),
+        "capture" => cmd_capture(),
+        "all" => cmd_tests(&pin) | cmd_capture(),
         other => {
             eprintln!("unknown oracle step: {other}");
             2
