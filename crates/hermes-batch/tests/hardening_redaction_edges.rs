@@ -507,9 +507,8 @@ fn task_217_golden_snapshot_of_redaction_decisions() {
         vec![
             TrajectoryEvent::ToolCall {
                 name: "http".into(),
-                args_json:
-                    r#"{"url":"https://api.example.dev/v1","api_key":"sk-abcdefghij1234567890","model":"hermes"}"#
-                        .into(),
+                args_json: r#"{"url":"https://api.example.dev/v1","api_key":"sk-abcdefghij1234567890","model":"hermes"}"# // secret-scan: allow (planted fake secret in test fixture)
+                    .into(),
             },
             TrajectoryEvent::Message {
                 role: "assistant".into(),
@@ -594,11 +593,11 @@ fn task_218_rule_precedence_is_order_independent_and_consumes_whole_values() {
     // so the inner sk- key is not separately counted.
     let mut both = traj(
         "red-218-c",
-        "api_key=sk-abcdefghij1234567890",
+        "api_key=sk-abcdefghij1234567890", // secret-scan: allow (planted fake secret in test fixture)
         vec![],
         ItemOutcome::Done,
     );
     assert_eq!(both.redact_secrets(), 1, "keyword rule wins, one redaction");
     assert_eq!(both.prompt, "api_key=[REDACTED]");
-    assert!(!both.to_json().contains("sk-abcdefghij1234567890"));
+    assert!(!both.to_json().contains("sk-abcdefghij1234567890")); // secret-scan: allow (planted fake secret in test fixture)
 }
