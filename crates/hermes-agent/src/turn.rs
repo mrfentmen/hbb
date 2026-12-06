@@ -55,6 +55,13 @@ pub struct TurnBudget {
     pub max_tool_calls: u32,
     /// Maximum cumulative provider-reported tokens. Allows exactly this many.
     pub max_tokens: Option<u32>,
+    /// Maximum provider-reported input (prompt) tokens for one usage report.
+    /// Allows exactly this many. Budget checks read usage numbers only —
+    /// no credential surface (W6 task 67).
+    pub max_input_tokens: Option<u32>,
+    /// Maximum provider-reported output (completion) tokens for one usage
+    /// report. Allows exactly this many.
+    pub max_output_tokens: Option<u32>,
     /// Wall-clock limit from turn creation, checked at the next action boundary.
     pub timeout_ms: Option<u64>,
 }
@@ -73,6 +80,8 @@ pub enum TurnStopReason {
     TurnLimit,
     ToolCallLimit,
     TokenLimit,
+    InputTokenLimit,
+    OutputTokenLimit,
     Timeout,
     RepeatedToolCall,
 }
@@ -83,6 +92,8 @@ impl TurnStopReason {
             Self::TurnLimit => "turn limit reached",
             Self::ToolCallLimit => "tool call limit reached",
             Self::TokenLimit => "token limit reached",
+            Self::InputTokenLimit => "input token limit reached",
+            Self::OutputTokenLimit => "output token limit reached",
             Self::Timeout => "turn timed out",
             Self::RepeatedToolCall => "repeated tool call stopped",
         }
@@ -163,6 +174,8 @@ pub struct TurnState {
     provider_turns: u32,
     tool_calls: u32,
     reported_tokens: u64,
+    /// Set once the 80%-of-cap budget warning has been emitted (task 63).
+    budget_warned: bool,
     tool_call_fingerprints: HashSet<ToolCallFingerprint>,
 }
 
@@ -197,6 +210,7 @@ impl TurnState {
             provider_turns: 0,
             tool_calls: 0,
             reported_tokens: 0,
+            budget_warned: false,
             tool_call_fingerprints: HashSet::new(),
         }
     }
@@ -237,7 +251,23 @@ impl TurnState {
         now: Instant,
         emit: &mut dyn FnMut(AgentEvent),
     ) -> Result<(), TurnBudgetError> {
+        // Precedence at the usage boundary: deadline, input cap, output cap,
+        // then the cumulative token cap (task 66).
         self.check_timeout_at(now, emit)?;
+        if self
+            .budget
+            .max_input_tokens
+            .is_some_and(|limit| u64::from(usage.prompt_tokens) > u64::from(limit))
+        {
+            return self.stop_for_budget(TurnStopReason::InputTokenLimit, emit);
+        }
+        if self
+            .budget
+            .max_output_tokens
+            .is_some_and(|limit| u64::from(usage.completion_tokens) > u64::from(limit))
+        {
+            return self.stop_for_budget(TurnStopReason::OutputTokenLimit, emit);
+        }
         self.reported_tokens = self
             .reported_tokens
             .saturating_add(u64::from(usage.total_tokens));
@@ -247,6 +277,21 @@ impl TurnState {
             .is_some_and(|limit| self.reported_tokens > u64::from(limit))
         {
             return self.stop_for_budget(TurnStopReason::TokenLimit, emit);
+        }
+        if let Some(limit) = self.budget.max_tokens {
+            // One budget warning per turn when cumulative usage crosses 80%
+            // of the cap (task 63). A single report that jumps past the cap
+            // stops the turn instead and never emits the warning.
+            if !self.budget_warned
+                && self.reported_tokens.saturating_mul(5) >= u64::from(limit).saturating_mul(4)
+            {
+                self.budget_warned = true;
+                emit(AgentEvent::Budget {
+                    turn_id: self.id.clone(),
+                    used: self.reported_tokens,
+                    cap: limit,
+                });
+            }
         }
         Ok(())
     }
@@ -495,6 +540,8 @@ mod tests {
             max_turns: 4,
             max_tool_calls: 8,
             max_tokens: Some(1024),
+            max_input_tokens: None,
+            max_output_tokens: None,
             timeout_ms: Some(30_000),
         };
         let attachments = vec![PathBuf::from("image.png"), PathBuf::from("notes.txt")];
@@ -546,6 +593,8 @@ mod tests {
                 max_turns: 1,
                 max_tool_calls: 1,
                 max_tokens: None,
+                max_input_tokens: None,
+                max_output_tokens: None,
                 timeout_ms: None,
             },
         );
@@ -583,6 +632,8 @@ mod tests {
                 max_turns: 1,
                 max_tool_calls: 3,
                 max_tokens: None,
+                max_input_tokens: None,
+                max_output_tokens: None,
                 timeout_ms: None,
             },
         );
@@ -627,6 +678,8 @@ mod tests {
                 max_turns: 1,
                 max_tool_calls: 0,
                 max_tokens: Some(10),
+                max_input_tokens: None,
+                max_output_tokens: None,
                 timeout_ms: None,
             },
         );
@@ -669,6 +722,8 @@ mod tests {
                 max_turns: 1,
                 max_tool_calls: 2,
                 max_tokens: None,
+                max_input_tokens: None,
+                max_output_tokens: None,
                 timeout_ms: None,
             },
         );
@@ -691,6 +746,8 @@ mod tests {
                 max_turns: 2,
                 max_tool_calls: 1,
                 max_tokens: Some(100),
+                max_input_tokens: None,
+                max_output_tokens: None,
                 timeout_ms: Some(100),
             },
         );
@@ -808,6 +865,8 @@ mod tests {
             max_turns: 1,
             max_tool_calls: 0,
             max_tokens: None,
+            max_input_tokens: None,
+            max_output_tokens: None,
             timeout_ms: None,
         }
     }
@@ -1164,6 +1223,8 @@ mod tests {
             max_turns: 4,
             max_tool_calls: 8,
             max_tokens: Some(1024),
+            max_input_tokens: None,
+            max_output_tokens: None,
             timeout_ms: Some(30_000),
         };
         let turn = TurnState::new("hello", budget);
@@ -1195,6 +1256,8 @@ mod tests {
                 max_turns: 1,
                 max_tool_calls: 0,
                 max_tokens: None,
+                max_input_tokens: None,
+                max_output_tokens: None,
                 timeout_ms: None,
             },
         );
@@ -1216,6 +1279,8 @@ mod tests {
                 max_turns: 2,
                 max_tool_calls: 3,
                 max_tokens: Some(16),
+                max_input_tokens: None,
+                max_output_tokens: None,
                 timeout_ms: Some(1000),
             },
         );
@@ -1243,6 +1308,8 @@ mod tests {
                 max_turns: 2,
                 max_tool_calls: 3,
                 max_tokens: Some(2048),
+                max_input_tokens: None,
+                max_output_tokens: None,
                 timeout_ms: None,
             },
         );
@@ -1418,4 +1485,267 @@ mod tests {
     // trajectories — turn.rs stores no trajectories; the trajectory module
     // is its own surface and Vibe-1's batch lane owns trajectory storage.
     // Not stubbed here.
+    fn usage_report(prompt: u32, completion: u32) -> hermes_providers::Usage {
+        hermes_providers::Usage {
+            prompt_tokens: prompt,
+            completion_tokens: completion,
+            total_tokens: prompt + completion,
+        }
+    }
+
+    // Tasks 61, 62: per-direction token caps reject with typed errors.
+    #[test]
+    fn input_and_output_token_caps_reject_with_typed_errors() {
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 1,
+                max_tool_calls: 0,
+                max_tokens: None,
+                max_input_tokens: Some(10),
+                max_output_tokens: Some(10),
+                timeout_ms: None,
+            },
+        );
+        let mut events = Vec::new();
+
+        assert_eq!(
+            turn.record_usage(usage_report(11, 1), &mut |event| events.push(event)),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::InputTokenLimit
+            })
+        );
+        assert_eq!(turn.outcome, TurnOutcome::BudgetExceeded(TurnStopReason::InputTokenLimit));
+        assert!(matches!(
+            events.as_slice(),
+            [AgentEvent::Status { message, .. }] if message == "input token limit reached"
+        ));
+
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 1,
+                max_tool_calls: 0,
+                max_tokens: None,
+                max_input_tokens: None,
+                max_output_tokens: Some(10),
+                timeout_ms: None,
+            },
+        );
+        let mut events = Vec::new();
+        assert_eq!(
+            turn.record_usage(usage_report(1, 11), &mut |event| events.push(event)),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::OutputTokenLimit
+            })
+        );
+        assert_eq!(turn.outcome, TurnOutcome::BudgetExceeded(TurnStopReason::OutputTokenLimit));
+        assert!(matches!(
+            events.as_slice(),
+            [AgentEvent::Status { message, .. }] if message == "output token limit reached"
+        ));
+
+        // Exactly at the cap is allowed ("allows exactly this many").
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 1,
+                max_tool_calls: 0,
+                max_tokens: None,
+                max_input_tokens: Some(10),
+                max_output_tokens: Some(10),
+                timeout_ms: None,
+            },
+        );
+        assert_eq!(
+            turn.record_usage(usage_report(10, 10), &mut |_| {}),
+            Ok(())
+        );
+    }
+
+    // Task 63: one budget warning when cumulative usage crosses 80% of the
+    // cap; never a second one; never past the cap (that path stops instead).
+    #[test]
+    fn budget_event_fires_once_at_eighty_percent_of_cap() {
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 1,
+                max_tool_calls: 0,
+                max_tokens: Some(100),
+                max_input_tokens: None,
+                max_output_tokens: None,
+                timeout_ms: None,
+            },
+        );
+        let mut events = Vec::new();
+
+        turn.record_usage(usage_report(50, 20), &mut |event| events.push(event))
+            .unwrap();
+        // 70 of 100 — under 80%, no warning yet.
+        assert!(events.is_empty());
+
+        turn.record_usage(usage_report(10, 5), &mut |event| events.push(event))
+            .unwrap();
+        // 85 of 100 — the warning fires once with the running total.
+        assert!(matches!(
+            events.as_slice(),
+            [AgentEvent::Budget { used: 85, cap: 100, .. }]
+        ));
+
+        // A later report does not repeat the warning.
+        turn.record_usage(usage_report(5, 5), &mut |event| events.push(event))
+            .unwrap();
+        assert_eq!(events.len(), 1);
+    }
+
+    // Task 64: budgets are per-turn state — a turn that exhausted its cap
+    // leaves a fresh turn untouched.
+    #[test]
+    fn budget_resets_between_turns() {
+        let budget = TurnBudget {
+            max_turns: 1,
+            max_tool_calls: 0,
+            max_tokens: Some(10),
+            max_input_tokens: None,
+            max_output_tokens: None,
+            timeout_ms: None,
+        };
+        let mut first = TurnState::new("hello", budget);
+        assert_eq!(
+            first.record_usage(usage_report(4, 7), &mut |_| {}),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::TokenLimit
+            })
+        );
+
+        let mut second = TurnState::new("hello", budget);
+        assert_eq!(second.record_usage(usage_report(4, 6), &mut |_| {}), Ok(()));
+    }
+
+    // Task 65: zero budgets reject the first use with typed errors.
+    #[test]
+    fn zero_budgets_reject_with_typed_errors() {
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 0,
+                max_tool_calls: 0,
+                max_tokens: None,
+                max_input_tokens: None,
+                max_output_tokens: None,
+                timeout_ms: None,
+            },
+        );
+        assert_eq!(
+            turn.begin_provider_turn(&mut |_| {}),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::TurnLimit
+            })
+        );
+
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 1,
+                max_tool_calls: 0,
+                max_tokens: Some(0),
+                max_input_tokens: None,
+                max_output_tokens: None,
+                timeout_ms: None,
+            },
+        );
+        assert_eq!(
+            turn.record_usage(usage_report(0, 1), &mut |_| {}),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::TokenLimit
+            })
+        );
+    }
+
+    // Task 66: the budget decision table — precedence at the usage boundary
+    // is deadline, input cap, output cap, cumulative cap.
+    #[test]
+    fn budget_decision_table_pins_usage_boundary_precedence() {
+        // Deadline beats every token cap.
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 2,
+                max_tool_calls: 0,
+                max_tokens: Some(100),
+                max_input_tokens: Some(100),
+                max_output_tokens: Some(100),
+                timeout_ms: Some(100),
+            },
+        );
+        let started_at = turn.started_at;
+        assert_eq!(
+            turn.record_usage_at(
+                usage_report(200, 200),
+                started_at + Duration::from_millis(200),
+                &mut |_| {},
+            );
+            Err(TurnBudgetError {
+                reason: TurnStopReason::Timeout
+            })
+        );
+
+        // Input cap beats output cap and the cumulative cap.
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 2,
+                max_tool_calls: 0,
+                max_tokens: Some(100),
+                max_input_tokens: Some(10),
+                max_output_tokens: Some(10),
+                timeout_ms: None,
+            },
+        );
+        assert_eq!(
+            turn.record_usage(usage_report(11, 11), &mut |_| {}),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::InputTokenLimit
+            })
+        );
+
+        // Output cap beats the cumulative cap.
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 2,
+                max_tool_calls: 0,
+                max_tokens: Some(100),
+                max_input_tokens: None,
+                max_output_tokens: Some(10),
+                timeout_ms: None,
+            },
+        );
+        assert_eq!(
+            turn.record_usage(usage_report(1, 11), &mut |_| {}),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::OutputTokenLimit
+            })
+        );
+
+        // Only the cumulative cap tripping reports TokenLimit.
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 2,
+                max_tool_calls: 0,
+                max_tokens: Some(10),
+                max_input_tokens: None,
+                max_output_tokens: None,
+                timeout_ms: None,
+            },
+        );
+        assert_eq!(
+            turn.record_usage(usage_report(6, 6), &mut |_| {}),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::TokenLimit
+            })
+        );
+    }
 }
