@@ -7,6 +7,19 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — 2026-12-06 Buffy to 2000 boxes, six-lane roster
+
+- Buffy's ledger is 2000 boxes: B0–B40 (370), B41 (371–490, the folded Lyra,
+  Rowan, and Lapis work), B42–B56 (491–2000, crate waves across foundation,
+  config, state, providers, prompt/context, CLI, contracts, verification,
+  oracle tooling, CI, docs, desktop/TUI, security, compatibility, release).
+- Deleted `agents/lyra.md`, `agents/rowan.md`, `agents/lapis.md`; all 120 boxes
+  are in `buffy.md` B41 with their checked state, and their paths are Buffy's.
+- Roster is six lanes only: Buffy 2000, OpenCode-1/2 2500 each, Hermes 2500,
+  Vibe-1 2500, Vibe-2 2500. Total 14500, nothing archived.
+- Repointed ASSIGNMENTS, TASK-INDEX, TODO, agents/README, AGENTS.md, and the
+  start prompts at the folded layout; no stale lane links remain.
+
 ### Changed — 2026-12-06 lane adoption, nothing archived
 
 - Adopted the closed Lyra (30), Rowan (30), and Lapis (60) lanes into Buffy:

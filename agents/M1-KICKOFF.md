@@ -1,8 +1,8 @@
 # M1 kickoff — no-Python vertical slice
 
-> Superseded in part: Lyra, Rowan, and Lapis closed as separate lanes and were
-> adopted by Buffy on 2026-12-06 (`lyra.md`, `rowan.md`, `lapis.md`); their
-> paths are Buffy-owned, not frozen.
+> Superseded in part: Lyra, Rowan, and Lapis closed as separate lanes. Their
+> 120 boxes are Buffy's B41 (371–490) in `buffy.md`; their files are deleted and
+> their paths are Buffy-owned.
 > Use `TASK-INDEX.md` and `ASSIGNMENTS.md` for the active six-lane plan.
 
 Date: 2026-12-05. Branch owner: Buffy for coordination only.

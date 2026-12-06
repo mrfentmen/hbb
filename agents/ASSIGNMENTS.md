@@ -1,13 +1,12 @@
 # Agent assignments — Option B
 
 Status: authoritative for path ownership. Granular work orders live in
-[`TASK-INDEX.md`](TASK-INDEX.md): 12990 active tasks — Buffy 490 (370 B + 30
-Lyra + 30 Rowan + 60 Lapis), and 2500 each for Hermes, Vibe-2 (shared loop
-ledger), OpenCode-1, OpenCode-2, and Vibe-1. The expanded lanes are
-independent: no task waits on another active lane's unmerged branch.
-The former Lyra, Rowan, and Lapis lanes are adopted by Buffy (their 120 boxes
-now count for Buffy). Codex's 300 seed boxes are superseded by the W ledger in
-`vibe-2.md` and are not counted a second time.
+[`TASK-INDEX.md`](TASK-INDEX.md): 14500 active tasks — Buffy 2000, and 2500 each
+for Hermes, Vibe-2 (shared loop ledger), OpenCode-1, OpenCode-2, and Vibe-1.
+The expanded lanes are independent: no task waits on another active lane's
+unmerged branch. Buffy absorbed the former Lyra, Rowan, and Lapis work as B41
+(371–490); those three files are deleted. Codex's 300 seed boxes are superseded
+by the W ledger in `vibe-2.md` and are not counted a second time.
 
 **Execution disabled:** read/edit files and use git only on your own branch.
 Do not run `cargo`, tests, scripts, binaries, package managers, or project
@@ -21,8 +20,8 @@ Read [`RULES.md`](../RULES.md), [`SPEC.md`](../SPEC.md),
 ## Ownership map
 
 One active path, one active owner. Do not edit another lane's files. The former
-Lyra, Rowan, and Lapis paths are Buffy-owned since 2026-12-06 (adopted, see
-`buffy.md`). Codex loop paths live only in the W ledger ranges. If an interface
+Lyra, Rowan, and Lapis paths are Buffy's (blocks 371–490 in `buffy.md`). Codex
+loop paths live only in the W ledger ranges. If an interface
 must change on a Buffy-owned path, propose it in a PR comment; Buffy owns the
 contract change. No lane may stub another lane's path.
 
@@ -32,14 +31,14 @@ contract change. No lane may stub another lane's path.
 | `SPEC.md`, `PLAN.md`, `TODO.md`, `RULES.md`, `FILEMAP.md`, `AGENTS.md` | Buffy | Product contract, backlog, rules |
 | `agents/**`, `verification/**`, `research/**`, `upstream/**`, `tools/**` | Buffy | Coordination, evidence, pin, parity scripts |
 | `.github/**` | Buffy | CI, PR template, branch protection |
-| `crates/hermes-constants/**` | Buffy | Paths, platform values, reasoning constants (`lyra.md`) |
-| `crates/hermes-time/**` | Buffy | Time and timezone behavior (`lyra.md`) |
-| `crates/hermes-utils/**` | Buffy | Atomic writes, YAML/JSON, env, paths (`lyra.md`) |
-| `crates/hermes-logging/**` | Buffy | Logging, rotation, redaction (`lyra.md`) |
-| `crates/hermes-state/**` | Buffy | SQLite schema, sessions, messages, FTS, portability (`lyra.md`) |
-| `crates/hermes-config/**` | Buffy | `HERMES_HOME`, profiles, config, `.env`, auth presence (`lyra.md`) |
-| `crates/hermes-providers/**` | Buffy | Provider registry, transport, model catalog, streaming (`lapis.md`) |
-| `crates/hermes-agent/src/prompt*`, `context*`, `compression*` | Buffy | Prompt slots, context assembly, safe truncation/compression (`lapis.md`) |
+| `crates/hermes-constants/**` | Buffy | Paths, platform values, reasoning constants (B41) |
+| `crates/hermes-time/**` | Buffy | Time and timezone behavior (B41) |
+| `crates/hermes-utils/**` | Buffy | Atomic writes, YAML/JSON, env, paths (B41) |
+| `crates/hermes-logging/**` | Buffy | Logging, rotation, redaction (B41) |
+| `crates/hermes-state/**` | Buffy | SQLite schema, sessions, messages, FTS, portability (B41) |
+| `crates/hermes-config/**` | Buffy | `HERMES_HOME`, profiles, config, `.env`, auth presence (B41) |
+| `crates/hermes-providers/**` | Buffy | Provider registry, transport, model catalog, streaming (B41) |
+| `crates/hermes-agent/src/prompt*`, `context*`, `compression*` | Buffy | Prompt slots, context assembly, safe truncation/compression (B41) |
 | `crates/hermes-agent/src/event*`, `turn*` (W0–W82 boxes only) | OpenCode-1 | Adopted loop ledger ranges, worked in `vibe-2.md` |
 | `crates/hermes-agent/src/approval*`, `dispatch*` (W83–W165 boxes only) | OpenCode-2 | Adopted loop ledger ranges, worked in `vibe-2.md` |
 | `crates/hermes-agent/src/loop*` (W166–W249 boxes only) | Vibe | Adopted loop ledger ranges, worked in `vibe-2.md` |
@@ -47,8 +46,8 @@ contract change. No lane may stub another lane's path.
 | `crates/hermes-tools/src/lib.rs`, `registry.rs`, `schema.rs`, `mcp.rs`, `web.rs`, `browser.rs`, `skill.rs`; `crates/hermes-toolsets/**`; registry/MCP tests | OpenCode-2 | Registry, schemas, toolsets, MCP, later tools |
 | `crates/hermes-batch/**` | Vibe | Batch/trajectory helpers |
 | `crates/hermes-platforms/**` | Vibe | Messaging platform adapters, later |
-| `crates/hermes-cli/**` | Buffy | `hbb` binary, command tree, output, CLI chat (`rowan.md`) |
-| `crates/hermes-tui/**` | Buffy | TUI, later; not week one (`rowan.md` 79) |
+| `crates/hermes-cli/**` | Buffy | `hbb` binary, command tree, output, CLI chat (B41) |
+| `crates/hermes-tui/**` | Buffy | TUI, later; not week one (B41 79) |
 | `crates/hermes-gateway/**` | Hermes | Gateway server and protocol, later |
 | `crates/hermes-cron/**` | Hermes | Scheduler, later |
 | `crates/hermes-acp/**` | Hermes | ACP server, later |
@@ -89,22 +88,13 @@ Tasks: `buffy.md` 1–370 (B0–B40).
 
 Acceptance: base builds; ledger regenerates; contracts merged; CI green.
 
-### Lyra lane — adopted by Buffy
+### Foundation, config, state, providers, prompt, CLI — Buffy
 
-Former branch: `agent/lyra/l1-config-state`. Tasks: `lyra.md` 1–30, worked by
-Buffy on `agent/buffy/` branches. Foundation/config/state paths are Buffy-owned.
-
-### Rowan lane — adopted by Buffy
-
-Former branch: `agent/rowan/r1-cli-slice`. Tasks: `rowan.md` 1–30, worked by
-Buffy on `agent/buffy/` branches. CLI/TUI paths are Buffy-owned.
-
-### Lapis lane — adopted by Buffy
-
-Former branches: `agent/lapis/la0-provider-contract` and
-`agent/lapis/la5-prompt-slots`. Tasks: `lapis.md` 1–60 (50 done, 10 open),
-worked by Buffy on `agent/buffy/` branches. Provider and prompt/context paths
-are Buffy-owned.
+Former Lyra (30), Rowan (30), and Lapis (60) boxes are Buffy's B41 371–490.
+Those three task files are deleted. Their paths are Buffy-owned:
+`crates/hermes-constants`, `hermes-time`, `hermes-utils`, `hermes-logging`,
+`hermes-state`, `hermes-config`, `hermes-providers`, `hermes-agent/src/prompt*`,
+`context*`, `compression*`, `hermes-cli`, `hermes-tui`.
 
 ### Codex — superseded (not a lane)
 
