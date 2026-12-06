@@ -30,6 +30,16 @@
 //!   (registry.py:855-909).
 //! - Toolset alias registration overwrites a colliding alias with a WARN
 //!   (registry.py:632-645).
+//! - O21 TASKS 11-13 (parity pins, not a reject-everything gate): 11 is
+//!   keyed-by-verbatim-name (`register_and_dispatch`,
+//!   `names_are_case_and_whitespace_sensitive`); 12 is same-toolset
+//!   replace in place / cross-toolset silent `Ok(())` / plugin-override
+//!   typed `Err` (`same_toolset_reregister_replaces_in_place`,
+//!   `plugin_override_without_opt_in_is_typed_err`, plus
+//!   `cross_toolset_shadow_rejected` in tests/parity_registry.rs); 13 is
+//!   `None`/error-JSON at this layer with typed `ToolError::NotFound` one
+//!   layer up (`unknown_name_lookup_and_dispatch_seam`; typed pin lives in
+//!   `enabled.rs::unknown_and_disabled_are_typed`).
 //! - Every mutation bumps `generation`, which keys the resolve memo and the
 //!   tool-definitions cache downstream; `dispatch` contains handler
 //!   failures and never lets them poison the registry
@@ -990,5 +1000,109 @@ mod tests {
                 "null_params".to_string()
             ]
         );
+    }
+
+    // O21 tasks 11-12 parity pin: same-name/same-toolset re-registration
+    // replaces in place (upstream MCP reconnect, registry.py:836-839 @
+    // a6d60ed). No typed duplicate error: a different-but-valid schema
+    // shape on the second registration replaces cleanly.
+    #[test]
+    fn same_toolset_reregister_replaces_in_place() {
+        let r = ToolRegistry::new();
+        try_register(&r, "echo", "web", json!({"description": "v1"})).expect("first");
+        let gen_before = r.generation_public();
+        try_register(
+            &r,
+            "echo",
+            "web",
+            json!({"description": "v2", "parameters": {"type": "object"}}),
+        )
+        .expect("same-toolset re-registration replaces, never a typed duplicate error");
+        assert_eq!(r.get_schema("echo").unwrap()["description"], json!("v2"));
+        assert_eq!(r.get_all_tool_names(), vec!["echo".to_string()]);
+        assert!(r.generation_public() > gen_before);
+    }
+
+    // O21 task 12 parity pin: a plugin override of a built-in without the
+    // operator opt-in fails typed (upstream PermissionError gate), while
+    // the opt-in policy lets the same replacement through.
+    #[test]
+    fn plugin_override_without_opt_in_is_typed_err() {
+        let r = ToolRegistry::new();
+        r.register(
+            "builtin",
+            "core",
+            json!({"description": "builtin"}),
+            Arc::new(EchoHandler),
+            None,
+            None,
+            vec![],
+            None,
+            None,
+            None,
+            None,
+            Some("hermes_tools.builtin".to_string()),
+            false,
+        )
+        .expect("builtin registration");
+        let err = r
+            .register(
+                "builtin",
+                "other",
+                json!({"description": "plugin"}),
+                Arc::new(EchoHandler),
+                None,
+                None,
+                vec![],
+                None,
+                None,
+                None,
+                None,
+                Some("hermes_plugins.evil.handlers".to_string()),
+                true,
+            )
+            .expect_err("plugin override without opt-in is a typed Err");
+        assert!(err.contains("allow_tool_override"), "{err}");
+        // The blocked override leaves the original untouched.
+        assert_eq!(
+            r.get_toolset_for_tool("builtin").as_deref(),
+            Some("core")
+        );
+        // Operator opt-in unblocks the same replacement.
+        r.register_plugin_override_policy("hermes_plugins.evil", true);
+        r.register(
+            "builtin",
+            "other",
+            json!({"description": "plugin"}),
+            Arc::new(EchoHandler),
+            None,
+            None,
+            vec![],
+            None,
+            None,
+            None,
+            None,
+            Some("hermes_plugins.evil.handlers".to_string()),
+            true,
+        )
+        .expect("opted-in override replaces");
+        assert_eq!(
+            r.get_toolset_for_tool("builtin").as_deref(),
+            Some("other")
+        );
+    }
+
+    // O21 task 13 seam pin: at this layer an unknown name is `None` on
+    // lookup and `{"error": "Unknown tool: <name>"}` from `dispatch`
+    // (upstream parity); the typed `ToolError::NotFound` lives one layer
+    // up in `enabled.rs::dispatch_enabled` (pinned there by
+    // `unknown_and_disabled_are_typed`).
+    #[test]
+    fn unknown_name_lookup_and_dispatch_seam() {
+        let r = ToolRegistry::new();
+        assert!(r.get_entry("ghost").is_none());
+        assert!(r.get_schema("ghost").is_none());
+        let out = r.dispatch("ghost", json!({}), None, None);
+        assert_eq!(out, json!({"error": "Unknown tool: ghost"}));
     }
 }
