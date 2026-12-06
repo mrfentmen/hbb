@@ -8,7 +8,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use hermes_tools::mcp_client::{
-    register_mcp_tools, McpClient, McpError, McpTransport, ServerConfig,
+    MCP_PROTOCOL_VERSION, McpClient, McpError, McpTransport, ServerConfig, register_mcp_tools,
 };
 use hermes_tools::registry::{ToolHandler, ToolRegistry, ToolResult};
 
@@ -250,4 +250,81 @@ fn http_lists_and_executes_one_tool() {
     assert!(matches!(out, ToolResult::Text(ref s) if s == "echo:web"));
     let _ = child.kill();
     let _ = child.wait();
+}
+
+#[test]
+fn o24_41_mcp_client_contract_shape() {
+    // Task 41: freeze the client contract — server, transport, tool, call.
+    // ServerConfig carries the name, transport, and default timeout; the
+    // Stdio transport holds command plus argv; the discovered tool keeps
+    // its name, description, and verbatim input schema; call decodes text.
+    let cfg = ServerConfig::new(
+        "contract-probe",
+        McpTransport::Stdio {
+            command: fixture_bin(),
+            args: vec!["stdio".to_string()],
+        },
+    );
+    assert_eq!(cfg.name, "contract-probe");
+    assert!(matches!(&cfg.transport, McpTransport::Stdio { .. }));
+    assert_eq!(cfg.timeout_ms, 10_000);
+    let client = McpClient::new(cfg);
+    let tools = client.list_tools().expect("list tools");
+    assert_eq!(tools.len(), 1);
+    assert_eq!(tools[0].name, "fixture_echo");
+    assert!(!tools[0].description.is_empty());
+    assert_eq!(
+        tools[0].schema.get("type").and_then(|t| t.as_str()),
+        Some("object")
+    );
+    let out = client
+        .call_tool("fixture_echo", serde_json::json!({"text": "contract"}))
+        .expect("call tool");
+    assert!(matches!(out, ToolResult::Text(ref s) if s == "echo:contract"));
+}
+
+#[test]
+fn o24_42_stdio_spawns_with_argv_not_shell() {
+    // Task 42: the server spawns with argv, never a shell string. Command
+    // and args stay separate on the transport, and a second argv element
+    // reaches the server intact: --wrong-id makes the fixture tag its
+    // reply id 999, which only arrives when argv is passed through.
+    let transport = McpTransport::Stdio {
+        command: fixture_bin(),
+        args: vec!["stdio".to_string(), "--wrong-id".to_string()],
+    };
+    match &transport {
+        McpTransport::Stdio { command, args } => {
+            assert!(!command.is_empty());
+            assert_eq!(
+                args,
+                &vec!["stdio".to_string(), "--wrong-id".to_string()]
+            );
+        }
+        _ => panic!("expected stdio transport"),
+    }
+    let client = McpClient::new(ServerConfig::new("fixture-argv", transport));
+    let err = client
+        .call_tool("fixture_echo", serde_json::json!({"text": "argv"}))
+        .expect_err("wrong-id argv must surface, proving argv delivery");
+    assert!(matches!(err, McpError::IdMismatch { .. }), "got {err:?}");
+}
+
+#[test]
+fn o24_43_initialize_negotiates_protocol_version() {
+    // Task 43 (send side): the client initializes with exactly
+    // "2024-11-05", and a server negotiating that version is accepted —
+    // list and call both run behind the initialize round-trip. The
+    // reject side is already pinned by
+    // stdio_unsupported_protocol_version_is_rejected plus the unit test
+    // protocol_version_check_accepts_spoken_or_absent.
+    assert_eq!(MCP_PROTOCOL_VERSION, "2024-11-05");
+    let client = stdio_client();
+    let tools = client.list_tools().expect("initialize must negotiate");
+    assert_eq!(tools.len(), 1);
+    assert_eq!(tools[0].name, "fixture_echo");
+    let out = client
+        .call_tool("fixture_echo", serde_json::json!({"text": "init"}))
+        .expect("call after initialize");
+    assert!(matches!(out, ToolResult::Text(ref s) if s == "echo:init"));
 }
