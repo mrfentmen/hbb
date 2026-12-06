@@ -7,6 +7,13 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Merged — 2026-12-06 (B12 contract drift, #108)
+
+- Merged #108 (`5ec601e`): `hermes-contracts` gains compile-time drift
+  tests for the eight frozen interfaces, so a shape change fails the build
+  instead of drifting silently. CI: repo gates, rust macOS, rust Ubuntu all
+  pass on the landed head.
+
 ### Added — 2026-12-05 Hermes fifth block (301–350)
 
 - Added 50 verification-only tasks to Hermes (H30 redaction audit wave

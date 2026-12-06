@@ -15,31 +15,19 @@ Verdict vocabulary:
   no provisioned credentials.
 - FAIL — none known.
 
-Open PRs referenced (2026-12-06 sixth wave, 64 open, `origin/main`
-`383ed62`; Vibe-2 merge-desk refresh): Hermes verification queue green +
-CLEAN: #179 (live-model env), #182 (evidence tick wave), #186 (gateway
-replay cap), #187 (H17 ACP evidence), #188 (H16 cron evidence), #189
-(H32 harness), #190 (H19 rollup), #191 (H33 failure modes), #192 (H13
-cross-surface), #201 (H23 fixture lifecycle), #202 (H22 ACP probes),
-#203 (H20 gateway probes), #204 (H21 cron probes), #205 (H34 rollup),
-#213 (H39 fifth rollup), #214 (H43 ACP verification two), #215 (H42
-cron verification two), #216 (H41 gateway verification two), #218 (H45
-compatibility wave two), #210 (H37 cron edges), #211 (H36 gateway
-edges), #212 (H38 ACP edges). No Hermes PR is UNSTABLE. Codex conflicts
-#69, #71, #73, #75, #102, #103 stay superseded by Vibe-2 re-cuts
-#136/#137 (both UNSTABLE, rust FAILURE both OS — maintainer closes the
-superseded six only after the re-cuts land green). Buffy #185 (roster,
-own PR) green + CLEAN on `a46a22da` (rust jobs reported, all success);
-#108 (B12 drift) green + CLEAN; O1/O2 queue (all green + CLEAN):
-#219 (O2AP 514–516, 516 blocked no table), #220 (O1W terminal
-recording), #221 (O1AC search filters), #222 (O1S todo export), #194
-(O24 MCP pins 41–43), #174 (O2B parity pins), #183 (O21 pins, fixed on
-`98e9d76b`), #198 (O25 transport) — the wave-five UNSTABLE/awaiting set
-fully recovered; cut lanes: #74 Lapis (DIRTY + red, left open), #66
-Rowan merged closeout. H3 tasks 31–37 stay BLOCKED (§0.1); no open PR
-carries new live-run evidence. Full per-PR triage:
+Open PRs referenced (2026-12-06 seventh wave, 21 open, `origin/main`
+`5ec601e`; merges since `383ed62`: #171, #180, #181, #183, #184, #193–
+#200, #208, #217, #219–#222, #108): every remaining open PR reports
+`mergeStateStatus: UNKNOWN` — #69/#71/#73/#75/#102/#103 (superseded
+Codex), #136/#137 (re-cuts), #141/#142/#151/#166/#168/#169/#178 (Vibe-2
+edges), #206/#207/#209 (Vibe-2 wave two), #163 (O2), #226 (O1), #74
+(Lapis, cut lane). None is CLEAN, so no merge is due this wave. #108 (B12
+drift) merged at `5ec601e` with repo gates, rust macOS, and rust Ubuntu all
+green; Buffy #185 (roster snapshot) was closed as superseded after its old
+head went red. H3 tasks 31–37 stay BLOCKED (§0.1); no open PR carries new
+live-run evidence. Full per-PR triage:
 `verification/merge-log.md` (Vibe-2 merge desk, 2026-12-06, waves one
-to six).
+to seven).
 
 ## Sources
 

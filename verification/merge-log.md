@@ -326,3 +326,27 @@ CLEAN merge order, lowest-open first by PR number: #108, #171, #179,
 #201–#205, #208–#216, #218–#222. Vibe-2-flagged own PRs: #195/#208/#209;
 supersede watch unchanged (#136/#137 red, close Codex #69/#71/#73/#75/
 #102/#103 only after the re-cuts land green).
+
+## Merge — 2026-12-06 (Buffy integrator, seventh wave)
+
+Source: per-PR GitHub state; `origin/main` `383ed62` → `5ec601e`. 20 PRs
+landed since `383ed62`: #171, #180, #181, #183, #184, #193–#200, #208, #217,
+#219–#222, and #108.
+
+- MERGED #108 (B12 hermes-contracts drift tests) by squash at `5ec601e`;
+  head checks all passed (repo gates, rust macOS, rust Ubuntu). Eight frozen
+  interfaces now fail the build on shape drift.
+- CLOSED #185 (Buffy B10 roster snapshot, old head `a46a22da`) as
+  superseded: its gate went red (repo gates fail, rust pending) and it
+  clashed with the 8.4% doc state already on `main`. Comment points at
+  `5ec601e` and #196–#200; re-cut from current `main` if the B10 ledger text
+  is still wanted.
+- Main advanced through the six O2 pin PRs (#194, #196–#200) and the
+  O1/O2/Vibe-2 wave (#171, #180, #181, #183, #184, #193, #208, #217,
+  #219–#222) before #108.
+- Remaining 21 open PRs all report `mergeStateStatus: UNKNOWN` at the
+  GitHub edge: #69/#71/#73/#75/#102/#103 (superseded Codex), #136/#137
+  (re-cuts), #141/#142/#151/#166/#168/#169/#178 (Vibe-2 edges),
+  #206/#207/#209 (Vibe-2 wave two), #163 (O2), #226 (O1), #74 (Lapis cut).
+  None is CLEAN; owners must rebase on `5ec601e` and re-push. No further
+  merge is due until a head goes green.
