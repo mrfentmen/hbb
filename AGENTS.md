@@ -22,8 +22,9 @@ This repository is a full Rust reimplementation of Hermes Agent. The Python
 agent is a test oracle, not a runtime dependency. CLI first; TUI and gateway
 later.
 
-The old `agents/buffy.md`, `agents/lyra.md`, and `agents/rowan.md` work orders
-are historical client-plan documents. Use `ASSIGNMENTS.md` instead.
+The historical client-plan work orders are retired. Live work orders are
+`agents/TASK-INDEX.md` and each lane's task file; `ASSIGNMENTS.md` owns the
+path map.
 
 No mock code. The full rule is [`RULES.md`](RULES.md) § “No mock code”. Real
 provider, real config, real filesystem, real terminal. Frontend patterns are

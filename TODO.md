@@ -5,9 +5,8 @@ Owner tags (active): `[buffy/B]`, `[opencode-1/O1]`,
 `[opencode-2/O2]`, `[hermes/H]`, `[vibe-1/V]`, `[vibe-2/W]`. Every active open
 task has exactly one active owner. Legacy labels in the tag legend are history;
 no open milestone uses a retired owner. Active milestone target: 80 tasks.
-Sections B–E and H plus J79 were reactivated when Buffy adopted the closed
-Lyra, Rowan, and Lapis lanes; no milestone line is excluded. Granular active
-12990-task work orders:
+Sections B–E and H plus J79 are Buffy's; no milestone line is excluded.
+Granular active 14500-task work orders:
 [`agents/TASK-INDEX.md`](agents/TASK-INDEX.md). Ownership map:
 [`agents/ASSIGNMENTS.md`](agents/ASSIGNMENTS.md).
 **Execution disabled:** every agent reads `RULES.md` in full at the start of
@@ -26,7 +25,7 @@ Contract: [`SPEC.md`](SPEC.md). Week one:
 - [x] 7. Add `rust-toolchain.toml` and a macOS/Linux CI matrix. CI runs fmt, clippy `-D warnings`, and tests on macOS and Ubuntu. [buffy/B]
 - [ ] 8. Freeze and merge the eight interfaces in `research/option-b/week-one.md`. Shapes frozen; compile-time drift tests remain blocked because the real types do not exist. [buffy/B]
 
-## B. Foundation and config (9–16) — adopted by Buffy
+## B. Foundation and config (9–16) — Buffy
 
 - [ ] 9. Keep `hermes-constants`, `hermes-time`, `hermes-utils`, and `hermes-logging` green after retarget. [buffy/B]
 - [ ] 10. Verify path, platform, and timezone behavior against the new pin. [buffy/B]
@@ -37,7 +36,7 @@ Contract: [`SPEC.md`](SPEC.md). Week one:
 - [ ] 15. Add a config write guard: backup, atomic replace, confirmation. [buffy/B]
 - [ ] 16. Test precedence, missing profile, malformed YAML, and redaction. [buffy/B]
 
-## C. State and sessions (17–24) — adopted by Buffy
+## C. State and sessions (17–24) — Buffy
 
 - [ ] 17. Read the local schema version and required tables. [buffy/B]
 - [ ] 18. Open the live DB read-only; refuse writes on a newer schema. [buffy/B]
@@ -48,7 +47,7 @@ Contract: [`SPEC.md`](SPEC.md). Week one:
 - [ ] 23. Resume by id and report usage/token counts. [buffy/B]
 - [ ] 24. Add compatibility and corruption tests; no live DB writes in M1. [buffy/B]
 
-## D. Providers (25–32) — adopted by Buffy
+## D. Providers (25–32) — Buffy
 
 - [ ] 25. Define `Provider`, `ChatRequest`, `ChatEvent`, and typed errors. [buffy/B]
 - [ ] 26. Implement the first real transport for the locally configured provider. [buffy/B]
@@ -59,7 +58,7 @@ Contract: [`SPEC.md`](SPEC.md). Week one:
 - [ ] 31. Add timeout, cancellation, and bounded retry. [buffy/B]
 - [ ] 32. Test against a local HTTP server; record live evidence separately. [buffy/B]
 
-## E. Prompt and context (33–40) — adopted by Buffy
+## E. Prompt and context (33–40) — Buffy
 
 - [ ] 33. Build the system prompt in upstream slot order. [buffy/B]
 - [ ] 34. Load `SOUL.md`, `MEMORY.md`, and `USER.md` with documented discovery. [buffy/B]
@@ -92,7 +91,7 @@ Contract: [`SPEC.md`](SPEC.md). Week one:
 - [x] 55. Enforce path traversal, symlink, device, and secret-file guards. [opencode-1/O1]
 - [x] 56. Test traversal, timeout, output cap, and approval metadata. [opencode-1/O1]
 
-## H. CLI (57–64) — adopted by Buffy
+## H. CLI (57–64) — Buffy
 
 - [ ] 57. Add the real `hbb` binary and thin dispatch. [buffy/B]
 - [ ] 58. Implement `--version`, `doctor`, and `config path`. [buffy/B]

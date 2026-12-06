@@ -3,10 +3,10 @@
 Six active lanes build `hbb`. Read [`RULES.md`](../RULES.md), then
 [`ASSIGNMENTS.md`](ASSIGNMENTS.md), then [`TASK-INDEX.md`](TASK-INDEX.md).
 
-Each active lane has a 50-, 150-, 200-, or 250-task work order. The expanded
-lanes (Codex, OpenCode-1, OpenCode-2, Hermes, Vibe) are independent: their
-tasks use contracts already on `main` and never wait on another lane's
-unmerged branch.
+Every lane carries a fixed work order: Buffy 2000, OpenCode-1 2500,
+OpenCode-2 2500, Hermes 2500, Vibe-1 2500, Vibe-2 2500 (shared loop ledger).
+Lanes are independent: their tasks use contracts already on `main` and never
+wait on another lane's unmerged branch.
 
 **Execution disabled:** read/edit files and use git only on your own branch.
 Do not run `cargo`, tests, scripts, binaries, package managers, or project
@@ -17,25 +17,22 @@ the start of every task.
 
 | Agent | Lane | Paths |
 |---|---|---|
-| Buffy | Base, retarget, contracts, CI, merge | root manifests, `SPEC.md`, `PLAN.md`, `TODO.md`, `RULES.md`, `FILEMAP.md`, `agents/**`, `research/**`, `upstream/**`, `tools/**`, `.github/**` |
-| Codex | Agent loop, events, approvals | `crates/hermes-agent/src/loop*`, `turn*`, `event*`, `approval*`, `dispatch*` |
-| OpenCode-1 | Local tools | `hermes-tools` terminal/read/write/edit/search/todo/guard |
-| OpenCode-2 | Registry, toolsets, MCP | `hermes-tools` lib/registry/schema/mcp; `hermes-toolsets` |
+| Buffy | Base, contracts, CI, merge, foundation/config/state, providers, prompt, CLI | root manifests, `SPEC.md`, `PLAN.md`, `TODO.md`, `RULES.md`, `FILEMAP.md`, `agents/**`, `research/**`, `upstream/**`, `tools/**`, `.github/**`; `hermes-constants`, `hermes-time`, `hermes-utils`, `hermes-logging`, `hermes-state`, `hermes-config`, `hermes-providers`, `hermes-agent/src/prompt*`/`context*`/`compression*`, `hermes-cli`, `hermes-tui` |
+| OpenCode-1 | Local tools + W0–W82 | `hermes-tools` terminal/read/write/edit/search/todo/guard; `hermes-agent/src/event*`/`turn*` (W ranges) |
+| OpenCode-2 | Registry, toolsets, MCP + W83–W165 | `hermes-tools` lib/registry/schema/mcp; `hermes-toolsets`; `hermes-agent/src/approval*`/`dispatch*` (W ranges) |
 | Hermes | Oracle, verification, later gateway/cron/ACP | `verification/**`, `crates/hermes-gateway`, `hermes-cron`, `hermes-acp` |
-| Vibe | Batch, later messaging | `crates/hermes-batch`, `hermes-platforms` |
+| Vibe-1 | Batch, platforms + W166–W249 | `crates/hermes-batch`, `hermes-platforms`; `hermes-agent/src/loop*` (W ranges) |
+| Vibe-2 | Merge desk, ticks the W ledger | no production code; merge-log, status-matrix |
 
 Task files:
 
-- [`buffy.md`](buffy.md), [`codex.md`](codex.md)
+- [`buffy.md`](buffy.md) — 2000 boxes, including B41 (the folded Lyra, Rowan,
+  and Lapis work; their files are deleted)
 - [`opencode-1.md`](opencode-1.md), [`opencode-2.md`](opencode-2.md)
-- [`hermes.md`](hermes.md), [`vibe.md`](vibe.md)
+- [`hermes.md`](hermes.md), [`vibe.md`](vibe.md), [`vibe-2.md`](vibe-2.md)
+- [`codex.md`](codex.md) — superseded seed of the W ledger, not a lane
 
-Inactive, preserved for history only: [`lyra.md`](lyra.md),
-[`rowan.md`](rowan.md), [`lapis.md`](lapis.md).
-
-One active file, one active owner. Never edit another lane's paths. Inactive
-Lyra, Rowan, and Lapis paths are frozen. If an interface must change there,
-comment on the PR; Buffy reassigns or merges the contract change first.
+One active file, one active owner. Never edit another lane's paths.
 
 ## Branches
 
