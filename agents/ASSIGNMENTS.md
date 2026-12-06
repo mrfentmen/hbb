@@ -1,8 +1,8 @@
 # Agent assignments — Option B
 
 Status: authoritative for path ownership. Granular work orders live in
-[`TASK-INDEX.md`](TASK-INDEX.md): 3570 active tasks — Buffy 70, Hermes 700,
-Vibe-2 650, OpenCode-1 750, OpenCode-2 700, and Vibe-1 700. The expanded
+[`TASK-INDEX.md`](TASK-INDEX.md): 10070 active tasks — Buffy 70 and 2000
+each for Hermes, Vibe-2, OpenCode-1, OpenCode-2, and Vibe-1. The expanded
 lanes are independent: no task waits on another active lane's unmerged branch.
 Lyra, Rowan, Lapis, and Codex are cut; their 420 tasks are archived and excluded
 from the active 100% target.
@@ -185,21 +185,23 @@ Acceptance: no work merged without a real caller and test.
 ## Next open ranges (after #70 — start here, max 3 boxes per PR)
 
 - OpenCode-1: lowest open box from 1 up (O10–O19 first). Already merged,
-  do not redo: 260, 262, 280–282, 284, 285, 290.
+  do not redo: 260, 262, 280–282, 284, 285, 290, 353–355, 462, 472,
+  482, 483, 501, 523, 524.
 - OpenCode-2: lowest open box from 1 up. Already merged, do not redo:
-  131, 136, 162, 166, 170, 192, 198, 218, 226, 262–264.
-- Hermes: H3 live evidence (31–38) stays blocked except 39/40 (done).
-  Next verifiable: H5 gateway server (51–60), H7 remainder (80),
-  H8 remainder (84–90). ACP 72–77 merged, do not redo.
+  101, 103–105, 108, 131, 136, 141–143, 162, 166, 170–173, 192, 198,
+  217, 219, 220, 226, 262–264.
+- Hermes: H3 live evidence (31–37) stays blocked; 38–40 done. H5: 51–56
+  merged, 57–60 need a live client. H7 remainder: 80 only. H8 remainder:
+  84–90. ACP 72–77 merged, do not redo. H11, H12, H14, H15 (minus 154),
+  H18, H30, compat waves, 141–160, 181–190, 301–319 merged, do not redo.
 - Vibe-1: start at box 1 (V0 batch contract).
 - Vibe-2: start at box 1 (W0); W0–W5 overlap open PRs #136/#137 —
-  coordinate there first, do not duplicate those branches. Fresh boxes:
-  W30–W34 (301–350).
-- Fresh boxes per lane (lowest open from 1 still first): O1 O1AJ–O1BM
-  (451–750), O2 O2AE–O2BH (401–700), Hermes H40–H69 (401–700),
-  Vibe-1 V40–V69 (401–700), Vibe-2 W35–W64 (351–650). Work lowest-open
-  first so lanes stay independent; each block is same-file batchable,
-  max 3 boxes per PR.
+  coordinate there first, do not duplicate those branches.
+- Fresh boxes per lane (lowest open from 1 still first): O1 O1BN–O1HH
+  (751–2000), O2 O2BI–O2HH (701–2000), Hermes H70–H199 (701–2000),
+  Vibe-1 V70–V199 (701–2000), Vibe-2 W65–W199 (651–2000). Work
+  lowest-open first so lanes stay independent; each block is same-file
+  batchable, max 3 boxes per PR.
 
 ## Integration order
 
