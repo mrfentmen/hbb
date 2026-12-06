@@ -46,6 +46,11 @@ fn every_event_variant_round_trips_through_serde() {
             input_tokens: None,
             output_tokens: Some(0),
         },
+        AgentEvent::Budget {
+            turn_id: turn_id.clone(),
+            used: 80,
+            cap: 100,
+        },
         AgentEvent::Status {
             turn_id: turn_id.clone(),
             message: "running".into(),
