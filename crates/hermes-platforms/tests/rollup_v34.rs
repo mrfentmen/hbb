@@ -52,7 +52,7 @@
 //! 241–242, V29 tasks 291–292) were DOCUMENTATION-ONLY: their artifacts are
 //! the wave headers and acceptance lines in `agents/vibe.md`, not files in
 //! this tree. Task 342 makes the reconcile executable: the review matrix
-//! below (machine-readable half: [`WAVE_MATRIX`]) maps every wave V0–V34 to
+//! below (machine-readable half: [`WAVE_MATRIX`]) maps every shipped wave to
 //! its evidence file — or its honest not-covered/gap status — and the
 //! task-342 test asserts every mapped file exists, every enumerated test
 //! file is claimed by exactly one row (no orphan evidence, no phantom row),
@@ -150,6 +150,9 @@
 //! | V49 | 491–500 | sixth rollup | — | docs-only rollup (vibe.md) |
 //! | V50 | 501–510 | batch hardening 5 | batch: tests/wave5_batch.rs | integration |
 //! | V51 | 511–520 | trajectory hardening 5 | batch: tests/wave5_trajectory.rs | integration |
+//! | V52 | 521–530 | platform hardening 5 | platforms: tests/wave5_platforms.rs | integration |
+//! | V53 | 531–540 | messaging hardening 5 | platforms: tests/wave5_messaging.rs | integration |
+//! | V55 | 551–560 | batch hardening 6 | batch: tests/wave6_batch.rs | integration |
 //!
 //! ## Task 350 — the package acceptance matrix
 //!
@@ -355,11 +358,6 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/wave4_trajectory.rs",
     ),
     (
-        "wave4_messaging",
-        "hermes-platforms",
-        "tests/wave4_messaging.rs",
-    ),
-    (
         "wave4_platforms",
         "hermes-platforms",
         "tests/wave4_platforms.rs",
@@ -369,15 +367,31 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "hermes-platforms",
         "tests/wave4_platforms_b.rs",
     ),
+    (
+        "wave4_messaging",
+        "hermes-platforms",
+        "tests/wave4_messaging.rs",
+    ),
     ("wave5_batch", "hermes-batch", "tests/wave5_batch.rs"),
     (
         "wave5_trajectory",
         "hermes-batch",
         "tests/wave5_trajectory.rs",
     ),
+    (
+        "wave5_platforms",
+        "hermes-platforms",
+        "tests/wave5_platforms.rs",
+    ),
+    (
+        "wave5_messaging",
+        "hermes-platforms",
+        "tests/wave5_messaging.rs",
+    ),
+    ("wave6_batch", "hermes-batch", "tests/wave6_batch.rs"),
 ];
 
-/// One row per wave V0–V34: (wave, tasks, package, status, evidence file
+/// One row per shipped wave: (wave, tasks, package, status, evidence file
 /// keys). Empty key lists are the honest not-in-this-tree / not-covered /
 /// gap rows; the task-342/349 tests pin every named key to a real,
 /// non-empty file.
@@ -717,6 +731,27 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "trajectory hardening 5",
         "integration",
         &["wave5_trajectory"],
+    ),
+    (
+        "V52",
+        "521–530",
+        "platform hardening 5",
+        "integration",
+        &["wave5_platforms"],
+    ),
+    (
+        "V53",
+        "531–540",
+        "messaging hardening 5",
+        "integration",
+        &["wave5_messaging"],
+    ),
+    (
+        "V55",
+        "551–560",
+        "batch hardening 6",
+        "integration",
+        &["wave6_batch"],
     ),
 ];
 
@@ -1867,13 +1902,13 @@ fn task349_static_review_matrix_for_the_first_350_tasks() {
     // The matrix spans the shipped waves V0–V51.
     assert_eq!(
         WAVE_MATRIX.len(),
-        48,
-        "task 349: one row per shipped wave V0–V51"
+        51,
+        "task 349: one row per shipped wave V0–V55 (gap waves have no row)"
     );
     assert_eq!(WAVE_MATRIX[0].0, "V0");
     let last = &WAVE_MATRIX[WAVE_MATRIX.len() - 1];
-    assert_eq!(last.0, "V51", "task 349: the last wave is V51");
-    assert_eq!(last.1, "511–520", "task 349: the window ends at task 520");
+    assert_eq!(last.0, "V55", "task 349: the last wave is V55");
+    assert_eq!(last.1, "551–560", "task 349: the window ends at task 560");
 
     // vibe.md carries all 35 wave headers (the documentation being
     // reviewed) and this file implements the final window.

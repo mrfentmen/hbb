@@ -891,6 +891,7 @@ fn task_459_secret_scan_over_batch4_sources_and_fixtures() {
     let slack_user = concat!("xo", "xp-");
     let bearer = concat!("Bearer", " ");
     let pem_header = concat!("-----", "BEGIN");
+    let pem_key = concat!("PRIVATE ", "KEY");
     let with_body: [(&str, usize); 6] = [
         (sk, 16),
         (aws, 16),
@@ -905,7 +906,10 @@ fn task_459_secret_scan_over_batch4_sources_and_fixtures() {
     for file in &files {
         let text = std::fs::read_to_string(file).expect("readable source file");
         for (n, line) in text.lines().enumerate() {
-            let mut hit = line.contains(pem_header);
+            // A real PEM block header names its key type; the scanner
+            // implementations' own find-lines do not, so the pair is
+            // required to keep this audit off tooling lines.
+            let mut hit = line.contains(pem_header) && line.contains(pem_key);
             for (needle, min_body) in with_body {
                 hit = hit || line_has_key_body(line, needle, min_body);
             }
