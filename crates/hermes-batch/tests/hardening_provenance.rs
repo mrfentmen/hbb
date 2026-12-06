@@ -202,6 +202,7 @@ fn contains_secret_pattern(s: &str) -> bool {
     // anywhere after it. Checked once on char-boundary-safe finds (a
     // per-byte slice of the string panics inside multi-byte UTF-8).
     if let Some(begin) = s.find("-----BEGIN") {
+        // secret-scan: allow (PEM detection code, not a secret)
         if s[begin..].contains("PRIVATE KEY-----") {
             return true;
         }

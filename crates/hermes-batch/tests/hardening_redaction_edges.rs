@@ -222,32 +222,32 @@ fn task_213_platform_token_formats_are_redacted_in_event_content() {
             // Telegram bot token as a quoted JSON value.
             TrajectoryEvent::ToolCall {
                 name: "telegram_send".into(),
-                args_json: r#"{"bot_token":"123456:plantedtg33333","chat":"1"}"#.into(),
+                args_json: r#"{"bot_token":"123456:plantedtg33333","chat":"1"}"#.into(), // secret-scan: allow (planted fake secret in test fixture)
             },
             // Telegram bot token in free text behind its key.
             TrajectoryEvent::Message {
                 role: "assistant".into(),
-                content: "connect with bot_token=123456:plantedtg44444 now".into(),
+                content: "connect with bot_token=123456:plantedtg44444 now".into(), // secret-scan: allow (planted fake secret in test fixture)
             },
             // Bearer credential behind the header name.
             TrajectoryEvent::Message {
                 role: "user".into(),
-                content: "Authorization: Bearer plantedbrt55555 accepted".into(),
+                content: "Authorization: Bearer plantedbrt55555 accepted".into(), // secret-scan: allow (planted fake secret in test fixture)
             },
             // Bare Bearer credential without the header name.
             TrajectoryEvent::Message {
                 role: "user".into(),
-                content: "Bearer plantedbr666666 accepted".into(),
+                content: "Bearer plantedbr666666 accepted".into(), // secret-scan: allow (planted fake secret in test fixture)
             },
             // Bearer credential as a compact JSON value.
             TrajectoryEvent::ToolCall {
                 name: "http".into(),
-                args_json: r#"{"headers":{"Authorization":"Bearer plantedbrt77777"}}"#.into(),
+                args_json: r#"{"headers":{"Authorization":"Bearer plantedbrt77777"}}"#.into(), // secret-scan: allow (planted fake secret in test fixture)
             },
             // sk- style API key with a 17-character body.
             TrajectoryEvent::Message {
                 role: "assistant".into(),
-                content: "use sk-plantedabcdefgh88 for the call".into(),
+                content: "use sk-plantedabcdefgh88 for the call".into(), // secret-scan: allow (planted fake secret in test fixture)
             },
         ],
         ItemOutcome::Done,
@@ -300,12 +300,12 @@ fn task_213_platform_token_formats_are_redacted_in_event_content() {
 
     let dump = t.to_json();
     for secret in [
-        "123456:plantedtg33333",
-        "123456:plantedtg44444",
-        "plantedbrt55555",
-        "plantedbr666666",
-        "plantedbrt77777",
-        "sk-plantedabcdefgh88",
+        "123456:plantedtg33333", // secret-scan: allow (planted fake secret in test fixture)
+        "123456:plantedtg44444", // secret-scan: allow (planted fake secret in test fixture)
+        "plantedbrt55555",       // secret-scan: allow (planted fake secret in test fixture)
+        "plantedbr666666",       // secret-scan: allow (planted fake secret in test fixture)
+        "plantedbrt77777",       // secret-scan: allow (planted fake secret in test fixture)
+        "sk-plantedabcdefgh88",  // secret-scan: allow (planted fake secret in test fixture)
     ] {
         assert!(!dump.contains(secret), "leaked: {secret}");
     }
@@ -349,22 +349,22 @@ fn task_214_scan_fixture_plants_every_pattern_and_none_survive() {
             // Authorization header with a Bearer credential (compact JSON).
             TrajectoryEvent::ToolCall {
                 name: "http".into(),
-                args_json: r#"{"headers":{"Authorization":"Bearer plantedbrt22222"}}"#.into(),
+                args_json: r#"{"headers":{"Authorization":"Bearer plantedbrt22222"}}"#.into(), // secret-scan: allow (planted fake secret in test fixture)
             },
             // Telegram bot token as a quoted JSON value.
             TrajectoryEvent::ToolCall {
                 name: "telegram_send".into(),
-                args_json: r#"{"bot_token":"123456:plantedtg33333"}"#.into(),
+                args_json: r#"{"bot_token":"123456:plantedtg33333"}"#.into(), // secret-scan: allow (planted fake secret in test fixture)
             },
             // Telegram bot token behind its key in free text.
             TrajectoryEvent::Message {
                 role: "assistant".into(),
-                content: "connect with bot_token=123456:plantedtg44444 now".into(),
+                content: "connect with bot_token=123456:plantedtg44444 now".into(), // secret-scan: allow (planted fake secret in test fixture)
             },
             // Bare Bearer credential.
             TrajectoryEvent::Message {
                 role: "user".into(),
-                content: "Bearer plantedbr555555 ok".into(),
+                content: "Bearer plantedbr555555 ok".into(), // secret-scan: allow (planted fake secret in test fixture)
             },
             // Quoted password key in a tool result.
             TrajectoryEvent::ToolResult {
@@ -379,7 +379,7 @@ fn task_214_scan_fixture_plants_every_pattern_and_none_survive() {
             // Standalone sk- style key.
             TrajectoryEvent::Message {
                 role: "assistant".into(),
-                content: "use sk-plantedabcdefgh88 for the call".into(),
+                content: "use sk-plantedabcdefgh88 for the call".into(), // secret-scan: allow (planted fake secret in test fixture)
             },
             // Basic credential behind the header name.
             TrajectoryEvent::Message {
@@ -402,13 +402,13 @@ fn task_214_scan_fixture_plants_every_pattern_and_none_survive() {
         "plantedtok123456",
         "plantedpass42",
         "plantedkey11111",
-        "plantedbrt22222",
-        "123456:plantedtg33333",
-        "123456:plantedtg44444",
-        "plantedbr555555",
+        "plantedbrt22222", // secret-scan: allow (planted fake secret in test fixture)
+        "123456:plantedtg33333", // secret-scan: allow (planted fake secret in test fixture)
+        "123456:plantedtg44444", // secret-scan: allow (planted fake secret in test fixture)
+        "plantedbr555555", // secret-scan: allow (planted fake secret in test fixture)
         "plantedpw66666",
         "plantedst77777",
-        "sk-plantedabcdefgh88",
+        "sk-plantedabcdefgh88", // secret-scan: allow (planted fake secret in test fixture)
     ] {
         assert!(!dump.contains(secret), "leaked: {secret}");
     }
@@ -512,7 +512,7 @@ fn task_217_golden_snapshot_of_redaction_decisions() {
             },
             TrajectoryEvent::Message {
                 role: "assistant".into(),
-                content: "Bearer abc123def456ghi789 sent".into(),
+                content: "Bearer abc123def456ghi789 sent".into(), // secret-scan: allow (planted fake secret in test fixture)
             },
             TrajectoryEvent::ToolResult {
                 name: "db".into(),

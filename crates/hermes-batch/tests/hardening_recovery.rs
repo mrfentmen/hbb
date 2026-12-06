@@ -371,8 +371,8 @@ const SK_BODY_MIN: usize = 16;
 
 /// The two halves of a PEM marker, kept in separate constants so this scan
 /// source can never flag itself.
-const BEGIN_MARKER: &str = "-----BEGIN";
-const KEY_MARKER: &str = "PRIVATE KEY";
+const BEGIN_MARKER: &str = "-----BEGIN"; // secret-scan: allow (detection constant, not a secret)
+const KEY_MARKER: &str = "PRIVATE KEY"; // secret-scan: allow (detection constant, not a secret)
 
 fn is_secret_body_byte(b: u8) -> bool {
     b.is_ascii_alphanumeric() || b == b'_' || b == b'-'
