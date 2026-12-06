@@ -1,0 +1,101 @@
+{
+  "_provenance": {
+    "pin": "a6d60eda2aa6d0bf59189a79647ca8e35600a141",
+    "source": "server-to-client stream frames (not JSON-RPC request/response methods)",
+    "cites": [
+      "tui_gateway/server.py:575-578 _event_frame: wire shape {jsonrpc:'2.0', method:'event', params:{type, session_id, payload?}}; :581-585 _emit stamps reply frames via stamp_session_frame",
+      "tui_gateway/event_replay.py:79-93 _stamp_event: 'event' frames with a session_id get params.seq (server-owned, per-session, starts at 1)",
+      "apps/shared/src/gateway/local_viewer_events.py:126-174 publish path: tool.progress, reasoning.available, moa.*, subagent.* via turn._publish_execution / stream.publish",
+      "tui_gateway/stream_segments.py:40-73 stamp_reply_frame/stamp_session_frame: message.start -> {turn_id, segment}; message.interim -> seal (segment increments, offset resets); message.delta -> {turn_id, segment, offset}",
+      "tui_gateway/contracts/events.py:152,180,196 message.start/delta/interim payload fields"
+    ],
+    "note": "All values synthetic. seq rides in params (event_replay.py:93); turn-segment stamps ride inside the payload."
+  },
+  "frames": [
+    {
+      "jsonrpc": "2.0",
+      "method": "event",
+      "params": {
+        "type": "gateway.ready",
+        "session_id": "",
+        "payload": {
+          "skin": {"name": "fixture", "description": "fixture skin"},
+          "change_events": true,
+          "heartbeat": true,
+          "replay_epoch": "3f2a9c1e7b4d4e0f8a5b6c7d8e9f0a1b",
+          "session_authority": true
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "event",
+      "params": {
+        "type": "message.start",
+        "session_id": "sess_fixture0001",
+        "seq": 1,
+        "payload": {"turn_id": "turn_fixture0001", "segment": 0}
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "event",
+      "params": {
+        "type": "message.delta",
+        "session_id": "sess_fixture0001",
+        "seq": 2,
+        "payload": {"text": "fixture answer part one", "turn_id": "turn_fixture0001", "segment": 0, "offset": 23}
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "event",
+      "params": {
+        "type": "message.interim",
+        "session_id": "sess_fixture0001",
+        "seq": 3,
+        "payload": {"text": "fixture interim note", "already_streamed": true, "turn_id": "turn_fixture0001", "segment": 0}
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "event",
+      "params": {
+        "type": "message.delta",
+        "session_id": "sess_fixture0001",
+        "seq": 4,
+        "payload": {"text": "fixture answer part two", "turn_id": "turn_fixture0001", "segment": 1, "offset": 23}
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "event",
+      "params": {
+        "type": "tool.progress",
+        "session_id": "sess_fixture0001",
+        "seq": 5,
+        "payload": {"tool_id": "call_fixture0001", "name": "terminal", "progress": 50.0, "total": null, "percent": 50.0, "message": "echo ok"}
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "event",
+      "params": {
+        "type": "reasoning.available",
+        "session_id": "sess_fixture0001",
+        "seq": 6,
+        "payload": {"text": "fixture reasoning preview"}
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "event",
+      "params": {
+        "type": "message.complete",
+        "session_id": "sess_fixture0001",
+        "seq": 7,
+        "payload": {"text": "fixture answer part one fixture answer part two", "usage": null, "status": "complete"}
+      }
+    }
+  ]
+}

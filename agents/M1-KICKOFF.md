@@ -1,10 +1,17 @@
 # M1 kickoff — no-Python vertical slice
 
+> Superseded in part: Lyra, Rowan, and Lapis are cut from the active roster.
+> Use `TASK-INDEX.md` and `ASSIGNMENTS.md` for the active six-lane plan.
+
 Date: 2026-12-05. Branch owner: Buffy for coordination only.
 Tracking issue: [#23](https://github.com/mrfentmen/hbb/issues/23).
 
 M1 is one real Rust turn: config → state read → provider → prompt → loop →
 tool + approval → CLI, then one disposable-DB session. It is not command parity.
+
+> **Execution disabled:** re-read `RULES.md` §0.1 before every task. Do not run
+> the acceptance commands below. CI or Buffy runs them; agents write code,
+> tests, fixtures, and evidence only.
 
 ## Entry criteria
 
@@ -40,6 +47,8 @@ tool + approval → CLI, then one disposable-DB session. It is not command parit
    onto the imported tree and add the binary under `crates/hermes-cli`.
 
 ## M1 acceptance
+
+Run by CI or Buffy; agents do not execute these commands.
 
 ```bash
 cargo test -p hermes-config -p hermes-state

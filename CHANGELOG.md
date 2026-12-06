@@ -7,6 +7,176 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — 2026-12-05 Hermes fifth block (301–350)
+
+- Added 50 verification-only tasks to Hermes (H30 redaction audit wave
+  two, H31 compatibility notes wave two, H32 oracle harness hardening, H33
+  failure-mode matrices, H34 rollup); no production Rust. Active backlog:
+  1820 tasks.
+
+### Added — 2026-12-05 OpenCode-1 fifth block (351–400)
+
+- Added 50 tasks to OpenCode-1 (O1Z terminal capabilities, O1AA read-ahead
+  cache, O1AB write journal, O1AC search filters, O1AD rollup) at the lane's
+  request; all target local-tool paths already on `main`. Active backlog:
+  1770 tasks.
+
+### Changed — 2026-12-05 Codex cut, Vibe-2 stands up
+
+- Cut the Codex lane: 300 tasks archived as INACTIVE in `agents/codex.md`
+  (history preserved). Loop/turn/event/approval/dispatch ownership moves to
+  the new Vibe-2 lane (`agents/vibe-2.md`, 300 tasks W0–W29); W0–W5 re-cut
+  the six conflicted Codex PRs against current `main`.
+- Topped Hermes to 300 tasks (H25–H29 second probe waves, fixture
+  lifecycle, ledger automation). OpenCode-1/2 and Vibe-1 already carry 350
+  each and were left untouched. Active backlog: 1720 tasks; archived: 420.
+
+### Added — 2026-12-05 fourth task expansion, all active lanes
+
+- Added 50 independent tasks to Codex (251–300, C25–C29), Hermes (201–250,
+  H20–H24), OpenCode-1 (301–350, O1U–O1Y), OpenCode-2 (301–350, O2U–O2Y),
+  and Vibe (301–350, V30–V34), plus Buffy B10 (61–70, lane support).
+  Active backlog: 1670 tasks.
+- No new task waits on another active lane; all target contracts already on
+  `main`. Execution stays disabled: static work only, CI verifies.
+
+### Added — 2026-12-05 third task expansion, all active lanes
+
+- Added 50 independent tasks to Codex (201–250, C20–C24: budget, dispatch,
+  approval, cancellation edges), Hermes (151–200, H15–H19: gateway/cron/ACP
+  runtime probes, ledger hardening), OpenCode-1 (251–300, O1P–O1T),
+  OpenCode-2 (251–300, O2P–O2T), and Vibe (251–300, V25–V29), plus Buffy
+  B9 (51–60, merge-train hardening). Active backlog: 1410 tasks.
+- No new task waits on another active lane; all target contracts already on
+  `main`. Execution stays disabled: static work only, CI verifies.
+
+### Added — 2026-12-05 harness gap-analysis survey
+
+- Added `research/harness-gap-analysis.md`: 28-capability survey of Claude
+  Code, Codex CLI, OpenCode, Cursor, Aider, and others against Hermes.
+  Survey only; implementation is deferred to the end of the backlog.
+
+### Added — 2026-12-05 Codex, Hermes, OpenCode, and Vibe expanded again
+
+- Added 50 independent tasks to each of Codex (151–200, C15–C19), Hermes
+  (101–150, H10–H14), OpenCode-1 (201–250, O1K–O1O), OpenCode-2 (201–250,
+  O2K–O2O), and Vibe (201–250, V20–V24). Active backlog: 1150 tasks.
+  New blocks cover loop cancel/budget/event-schema edges, gateway/cron/ACP
+  hardening, local-tool and registry/MCP deep edges, and batch/platform
+  durability with explicit blocked-unless-unblocked adapter rules.
+- No new task waits on another active lane; all target contracts already on
+  `main`. Execution stays disabled: static work only, CI verifies.
+
+### Changed — 2026-12-05 merge train, active lanes
+
+- Merged 16 PRs into `main`: Codex #64, #72, #85, and #89; OpenCode-2 #77
+  and #79; OpenCode-1 #76, #78, #80, and #83; Hermes #81, #82, #84, #86,
+  and #88; Vibe #87. Every merged PR had green repo-gate, macOS, and
+  Ubuntu checks.
+- Merged Codex #90 (event wire docs) and OpenCode-2 #91 (dispatch
+  validation) once their CI went green: 18 lane PRs merged total.
+- Merged OpenCode-2 #92 and #93, Hermes #95, and OpenCode-1 #98: 22 lane
+  PRs merged total.
+- OpenCode-1 #94 (O1K terminal edges) landed after its macOS check was fixed:
+  23 lane PRs merged total.
+- Merged Codex #96 and #101, OpenCode-2 #97, Hermes #99, and OpenCode-1
+  #100: 28 lane PRs merged total. Codex #102 and #103 conflict with merged
+  #101 and need owner rebases; Hermes #104 still awaits CI.
+- Merged Hermes #104 (H9 status matrix) and #105 (H6 cron contract): 30
+  lane PRs merged total. Codex #102 and #103 stay green-but-conflicting and
+  need owner rebases; OpenCode-1 #106 reports no checks and needs a CI +
+  rebase check.
+- Merged Hermes #107 (H4 gateway protocol contract from pinned OpenRPC,
+  fixtures, pytest): 31 lane PRs merged total.
+- Merged Codex #109 (C1.16 turn transitions), #110 (C1.17 provider
+  failure), and #111 (C1.18 tool failure): 34 lane PRs merged total.
+- Merged OpenCode-2 #112 (O29 evidence) and OpenCode-1 #106 (O1N guards):
+  36 lane PRs merged total.
+- Merged Codex #113 (C1.19 redacted turn snapshot): 37 lane PRs merged
+  total.
+- Merged Codex #114 (C1.20 lifecycle), Hermes #116 (H9 #95 changelog
+  drafts), and Codex #117 (C2.21 chat request builder): 40 lane PRs merged
+  total.
+- Merged Vibe #115 (V3 platform contract, macOS fixed by owner),
+  OpenCode-1 #118 (O1N guard follow-up), OpenCode-2 #120 (O22 snapshots),
+  and Codex #121 (C2.22-26 stream events): 44 lane PRs merged total.
+  Buffy #70 (roster expansion) and #108 (B12 drift tests) are fully green
+  and await maintainer merge.
+- Merged Codex #123 (C2.27-30 stream rejection) and OpenCode-1 #124 (O1R
+  edit conflicts): 46 lane PRs merged total. Buffy #122 (H9 matrix refresh)
+  is fully green and awaits maintainer merge.
+- Merged OpenCode-1 #125 (O1Q read consistency): 47 lane PRs merged
+  total. OpenCode-1 #126 (O1S scale) hit the known macOS `wire.rs`
+  localhost flake; owner re-run will confirm.
+- Merged OpenCode-1 #127 (O1Q write conflict edge): 48 lane PRs merged
+  total.
+- Merged Codex #128 (C4 turn budgets): 49 lane PRs merged total.
+  OpenCode-2 #129 fails the fmt gate (long assert lines); owner runs
+  `rustfmt` and pushes.
+- Merged OpenCode-1 #126 (O1S scale, flake confirmed on re-run) and Codex
+  #130 (C5 approval contract): 51 lane PRs merged total.
+- Merged OpenCode-2 #129 (O2G/O2M registry edges, fmt fixed by Buffy) and  Hermes #131 (ACP contract-types crate): 53 lane PRs merged total.
+  OpenCode-2 #132/#133 had fmt-only failures, also fixed by Buffy; merge on
+green.
+- Merged OpenCode-2 #133 (web-fetch pins), OpenCode-1 #135 (todo
+  reorder) + #139 (terminal limits doc), and Hermes #140 (H9 gates re-run
+  97/98/100, task 39 flipped with evidence): 57 lane PRs merged total.
+- Left Codex #69, #71, #73, and #75 open: all touch
+  `hermes-agent/src/event.rs` and conflict with merged #64/#72, so the owner
+  must rebase. Left Rowan #66 and Lapis #74 open but unmerged: those lanes
+  are cut and their paths are frozen. Buffy PR #70 stays open: the
+  integrator does not merge its own PR.
+
+### Removed — 2026-12-05 Lyra, Rowan, and Lapis cut from the active roster
+
+- Cut Lyra (30 tasks), Rowan (30), and Lapis (60) from active coordination.
+  Active backlog is now 900 tasks: Buffy 50, Codex 150, Hermes 100, and 200
+each for OpenCode-1, OpenCode-2, and Vibe.
+- Preserved the inactive lane files and Lapis's 50 checked tasks for history.
+  Inactive paths are frozen; no active lane may edit them unless Buffy
+  reactivates the lane.
+- Marked TODO sections B–E and H plus J79 as CUT. Active milestone target is
+  now 39 tasks.
+
+### Added — 2026-12-05 OpenCode and Vibe lanes expanded to 200
+
+- Added 50 independent tasks to OpenCode-1 (151–200), OpenCode-2 (151–200),
+  and Vibe (151–200). Total work orders: 1020. New blocks cover terminal
+  lifecycle, filesystem edges, search, todo/session state, guard/evidence,
+  schema validation, registry lifecycle, toolsets, MCP transport limits,
+  later tools, batch scheduling, trajectory durability, platform semantics,
+  adapter resilience, and release evidence.
+- No new task waits on another lane; all target contracts already on `main`.
+
+### Added — 2026-12-05 verification closeout
+
+- Added `verification/utils-alias-map.md`: the `utils` ledger key is a
+  historical package alias for `hermes-utils`, not a module; `utils.files` and
+  `utils.git` evidence is linked from the ledger source, and the next queue is
+  `path_safety`, `env`, `text`, `spill_safety`, `url_safety`.
+- Added `verification/merge-queue.md`: audited open PRs #70, #66, #64, and #69;
+  all three required checks are green and all are mergeable. #64 and #69 are
+  independent, so neither is superseded; they merge sequentially. Added
+  branch-cleanup and cache-only worktree-cleanup policy.
+- Added `verification/cache-cleanup.md`: main tree is 383 MB with no `target/`
+  or Python caches and 551 GiB free. Two worktree `target/` caches total 4.1 GB
+  and were left in place because a cargo test was active; no source removed.
+- Added `verification/m1-status.md`: M1 is not complete; pin `a6d60ed`, ledger
+  68/18,093 (0.38% strict; 1.07% production), and no live no-Python turn yet.
+- `verification/README.md` now records the no-execution evidence limitation:
+  agents write the test and mark it deferred; CI or Buffy runs it.
+
+### Changed — 2026-12-05 870-task lanes and execution-disabled agents
+
+- Added 220 independent tasks: 50 each to Codex, OpenCode-1, OpenCode-2, and
+  Vibe (101–150), and 20 to Buffy (31–50). Total work orders: 870. All new
+  tasks target contracts already on `main`; no lane waits on another branch.
+- Agent sessions no longer run project code. `RULES.md` §0.1 forbids `cargo`,
+  tests, scripts, binaries, package managers, oracle/fixture servers, and repo
+  gates; CI or Buffy runs verification. Every start prompt and lane file now
+  says to re-read `RULES.md` at the start of every task and marks executable
+  checks deferred.
+
 ### Changed — 2026-12-05 merge train and utils.files
 
 - Merged O26 skills (#58), O27 web/browser tools (#61), O24 stdio
@@ -15,14 +185,14 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - Ported the remaining `utils.files` surface to `hermes-utils::files`: BLAKE2b
   cache digests, racy-mtime keys, exclusive publish, age-based sweeps,
   read-only tree removal, and the cached YAML reader. Atomic writers are
-  reused, not duplicated.
+  reused, not duplicated. Evidence: `verification/utils-alias-map.md`.
 - Ledger: **67 of 18,093 rows done** (0.37% strict; 1.05% production).
 
 ### Added — 2026-12-05 utils.git
 
 - Ported `utils.git::run_git`: timeout-bounded argv execution, closed stdin,
   lossy UTF-8 capture, environment replacement, and non-zero exits returned
-  as data. Five tests.
+  as data. Five tests. Evidence: `verification/utils-alias-map.md`.
 - Ledger: **68 of 18,093 rows done** (0.38% strict; 1.07% production).
 
 ### Changed — 2026-12-05 remaining Python/shell tooling ported to Rust
@@ -191,3 +361,21 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - Neither CLI nor TUI chat exists.
 - No model call, live chat, approval flow, or reconnect test has run.
 - Remote gateway auth/TLS and performance baselines are unverified.
+
+## Wave-two expansion — 2070 active tasks
+
+- Merged #132 (O2F/O2L schema hardening), #134 (O2C/O2I MCP transport),
+  #138 (Hermes cron core), #147 (O1U todo workflow), #148 (O1V guard
+  composition); ticked 32 proven boxes (O1 301–305/310–314/320,
+  O2 102/151–154/157–158/181–187/212–214/216/232/234, H69).
+- +250 open boxes: O1 O1AE–O1AI (401–450), O2 O2Z–O2AD (351–400),
+  Hermes H35–H39 (351–400),  Vibe-1 V35–V39 (351–400), Vibe-2 W30–W34
+  (301–350). All independent, same-file batchable, max 3 per PR.
+
+## Wave-three expansion — 3570 active tasks
+
+- +300 boxes per lane (+1500 total): O1 O1AJ–O1BM (451–750), O2 O2AE–O2BH
+  (401–700), Hermes H40–H69 (401–700), Vibe-1 V40–V69 (401–700),
+  Vibe-2 W35–W64 (351–650). Lowest-open-first, same-file batchable,
+  max 3 per PR; headers, TASK-INDEX, ASSIGNMENTS, and the docs gate
+  updated in lockstep.

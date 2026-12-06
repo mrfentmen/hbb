@@ -1,0 +1,69 @@
+{
+  "_provenance": {
+    "pin": "a6d60eda2aa6d0bf59189a79647ca8e35600a141",
+    "source": ".upstream-pin/a6d60ed/apps/shared/src/gateway-contract.openrpc.json (OpenRPC 1.3.2)",
+    "cites": [
+      "prompt.submit: PromptSubmitParams/CanonicalSubmitResult (anyOf AdmissionStatus | CanonicalVoiceStopped); AdmissionStatus: required [admission_id, ref, sequence, status, outcome, authority_epoch, execution_generation], status enum [queued, started, unknown, terminal]; CanonicalSessionRef: required [profile_id, session_id]",
+      "session.interrupt: SessionInterruptParams/SessionInterruptResult; InterruptStatus enum [interrupted, not_interrupted]"
+    ],
+    "note": "All values synthetic."
+  },
+  "cases": [
+    {
+      "name": "prompt.submit admitted",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 20,
+        "method": "prompt.submit",
+        "params": {"session_id": "sess_fixture0001", "text": "fixture turn"}
+      },
+      "result": {
+        "admission_id": "adm_fixture0001",
+        "ref": {"profile_id": "default", "session_id": "sess_fixture0001"},
+        "sequence": 1,
+        "status": "started",
+        "outcome": null,
+        "authority_epoch": 1,
+        "execution_generation": 1
+      }
+    },
+    {
+      "name": "prompt.submit queued while busy",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 21,
+        "method": "prompt.submit",
+        "params": {"session_id": "sess_fixture0001", "text": "fixture follow-up", "queued": true}
+      },
+      "result": {
+        "admission_id": "adm_fixture0002",
+        "ref": {"profile_id": "default", "session_id": "sess_fixture0001"},
+        "sequence": 2,
+        "status": "queued",
+        "outcome": null,
+        "authority_epoch": 1,
+        "execution_generation": 1
+      }
+    },
+    {
+      "name": "prompt.submit voice stopped",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 22,
+        "method": "prompt.submit",
+        "params": {"session_id": "sess_fixture0001", "text": "stop", "voice_turn": true}
+      },
+      "result": {"voice_stopped": true}
+    },
+    {
+      "name": "session.interrupt",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 23,
+        "method": "session.interrupt",
+        "params": {"session_id": "sess_fixture0001"}
+      },
+      "result": {"status": "interrupted", "interrupted": true, "turn_isolation": false}
+    }
+  ]
+}

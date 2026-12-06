@@ -1,6 +1,8 @@
-# Rowan — 30 tasks
+# Rowan — 30 tasks — INACTIVE
 
-Owner: Rowan. Branch prefix: `agent/rowan/`.
+**Status: CUT from the active roster.** This file is preserved for history only. Do not start, claim, branch, or complete these tasks. The owned paths below are frozen until Buffy explicitly reassigns them.
+
+Former owner: Rowan. Former branch prefix: `agent/rowan/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
 and [`research/option-b/week-one.md`](../research/option-b/week-one.md) first.
 
@@ -8,6 +10,10 @@ Owned paths: `crates/hermes-cli/**`, `crates/hermes-tui/**` (TUI only after M1).
 
 No agent loop, prompt/context, or tool code. No TUI in week one. No fake command
 output. No Python passthrough in production.
+
+> **Execution disabled:** re-read `RULES.md` §0.1 before every task. Do not run
+> `cargo`, tests, scripts, binaries, package managers, or project code. Write
+> code and tests; CI or Buffy runs verification.
 
 ## R0 — Binary and shell (1–6)
 

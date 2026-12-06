@@ -808,15 +808,15 @@
   "status": "partial"
  },
  "utils.git": {
-  "retarget_note": "ported and re-certified @ a6d60ed 2026-12-05: timeout-bounded argv runner, stdin closed, lossy UTF-8 capture, environment replacement; 5 tests",
+  "retarget_note": "ported and re-certified @ a6d60ed 2026-12-05: timeout-bounded argv runner, stdin closed, lossy UTF-8 capture, environment replacement; 5 tests; evidence: verification/utils-alias-map.md",
   "status": "done"
  },
  "utils.files": {
-  "retarget_note": "ported and re-certified @ a6d60ed 2026-12-05: atomic/JSON/YAML writers reused; added cache digests, exclusive publish, age sweep, read-only rmtree, cached YAML reader; 7 new tests",
+  "retarget_note": "ported and re-certified @ a6d60ed 2026-12-05: atomic/JSON/YAML writers reused; added cache digests, exclusive publish, age sweep, read-only rmtree, cached YAML reader; 7 new tests; evidence: verification/utils-alias-map.md",
   "status": "done"
  },
  "utils": {
-  "retarget_note": "retarget a6d60ed: superseded by the utils package rows; keep only as a historical alias",
+  "retarget_note": "retarget a6d60ed: superseded by the utils package rows; keep only as a historical alias; mapping: verification/utils-alias-map.md",
   "status": "partial"
  }
 }

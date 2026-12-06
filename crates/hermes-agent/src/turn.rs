@@ -1,9 +1,16 @@
 //! Turn input, budget, and outcome for the agent runtime.
 
-use hermes_providers::{ChatMessage, Role};
+use crate::event::AgentEvent;
+use hermes_providers::{
+    ChatEvent, ChatMessage, ChatRequest, ChatResponse, Provider, ProviderError, Role, ToolSpec,
+};
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::collections::HashSet;
+use std::fmt;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::{Duration, Instant};
 
 static NEXT_TURN_ID: AtomicU64 = AtomicU64::new(1);
 
@@ -35,12 +42,20 @@ impl Default for TurnId {
     }
 }
 
-/// Limits supplied to a turn. Enforcement belongs to the loop.
+/// Limits supplied to a turn. Checks run at provider, usage, and tool boundaries.
+///
+/// A deadline wins at every boundary. The relevant count or token limit follows;
+/// at a tool boundary, call count takes precedence over repeated-call detection.
+/// shortcut: timeouts stop at the next action boundary, not during blocking calls; upgrade when provider cancellation is wired.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TurnBudget {
+    /// Maximum provider requests. Allows exactly this many.
     pub max_turns: u32,
+    /// Maximum tool calls. Allows exactly this many.
     pub max_tool_calls: u32,
+    /// Maximum cumulative provider-reported tokens. Allows exactly this many.
     pub max_tokens: Option<u32>,
+    /// Wall-clock limit from turn creation, checked at the next action boundary.
     pub timeout_ms: Option<u64>,
 }
 
@@ -59,6 +74,54 @@ pub enum TurnStopReason {
     ToolCallLimit,
     TokenLimit,
     Timeout,
+    RepeatedToolCall,
+}
+
+impl TurnStopReason {
+    fn status_message(self) -> &'static str {
+        match self {
+            Self::TurnLimit => "turn limit reached",
+            Self::ToolCallLimit => "tool call limit reached",
+            Self::TokenLimit => "token limit reached",
+            Self::Timeout => "turn timed out",
+            Self::RepeatedToolCall => "repeated tool call stopped",
+        }
+    }
+}
+
+/// Typed reason a turn stopped because it exhausted a budget.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+#[error("turn budget exceeded: {reason:?}")]
+pub struct TurnBudgetError {
+    pub reason: TurnStopReason,
+}
+
+fn canonicalize_json(value: &serde_json::Value) -> serde_json::Value {
+    match value {
+        serde_json::Value::Object(object) => {
+            let mut keys: Vec<_> = object.keys().collect();
+            keys.sort_unstable();
+            let mut canonical = serde_json::Map::new();
+            for key in keys {
+                canonical.insert(key.clone(), canonicalize_json(&object[key]));
+            }
+            serde_json::Value::Object(canonical)
+        }
+        serde_json::Value::Array(values) => {
+            serde_json::Value::Array(values.iter().map(canonicalize_json).collect())
+        }
+        value => value.clone(),
+    }
+}
+
+/// Fingerprint of a canonicalized tool call. Debug output hides its digest.
+#[derive(Clone, PartialEq, Eq, Hash)]
+struct ToolCallFingerprint([u8; 32]);
+
+impl fmt::Debug for ToolCallFingerprint {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("[redacted tool-call fingerprint]")
+    }
 }
 
 /// Current phase of a turn.
@@ -77,8 +140,12 @@ pub enum TurnOutcome {
     Running,
     Completed,
     Failed,
+    ProviderTransportFailed,
     Interrupted,
     Unknown,
+    /// Tool execution failed.
+    ToolFailed,
+    /// A tool approval request was denied.
     ApprovalDenied,
     BudgetExceeded(TurnStopReason),
 }
@@ -91,6 +158,29 @@ pub struct TurnState {
     pub messages: Vec<ChatMessage>,
     pub budget: TurnBudget,
     pub outcome: TurnOutcome,
+    phase: TurnPhase,
+    started_at: Instant,
+    provider_turns: u32,
+    tool_calls: u32,
+    reported_tokens: u64,
+    tool_call_fingerprints: HashSet<ToolCallFingerprint>,
+}
+
+/// Invalid request to move a turn between phases.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+#[error("invalid turn phase transition from {from:?} to {to:?}")]
+pub struct TurnTransitionError {
+    pub from: TurnPhase,
+    pub to: TurnPhase,
+}
+
+/// Redacted view of a turn for diagnostics.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TurnSnapshot {
+    pub id: TurnId,
+    pub outcome: TurnOutcome,
+    pub phase: TurnPhase,
+    pub message_count: usize,
 }
 
 impl TurnState {
@@ -102,6 +192,265 @@ impl TurnState {
             messages: Vec::new(),
             budget,
             outcome: TurnOutcome::Running,
+            phase: TurnPhase::Queued,
+            started_at: Instant::now(),
+            provider_turns: 0,
+            tool_calls: 0,
+            reported_tokens: 0,
+            tool_call_fingerprints: HashSet::new(),
+        }
+    }
+
+    /// Reserve one provider request before calling the provider.
+    pub fn begin_provider_turn(
+        &mut self,
+        emit: &mut dyn FnMut(AgentEvent),
+    ) -> Result<(), TurnBudgetError> {
+        self.begin_provider_turn_at(Instant::now(), emit)
+    }
+
+    fn begin_provider_turn_at(
+        &mut self,
+        now: Instant,
+        emit: &mut dyn FnMut(AgentEvent),
+    ) -> Result<(), TurnBudgetError> {
+        self.check_timeout_at(now, emit)?;
+        if self.provider_turns >= self.budget.max_turns {
+            return self.stop_for_budget(TurnStopReason::TurnLimit, emit);
+        }
+        self.provider_turns += 1;
+        Ok(())
+    }
+
+    /// Record each reported usage and stop when cumulative total exceeds the token budget.
+    pub fn record_usage(
+        &mut self,
+        usage: hermes_providers::Usage,
+        emit: &mut dyn FnMut(AgentEvent),
+    ) -> Result<(), TurnBudgetError> {
+        self.record_usage_at(usage, Instant::now(), emit)
+    }
+
+    fn record_usage_at(
+        &mut self,
+        usage: hermes_providers::Usage,
+        now: Instant,
+        emit: &mut dyn FnMut(AgentEvent),
+    ) -> Result<(), TurnBudgetError> {
+        self.check_timeout_at(now, emit)?;
+        self.reported_tokens = self
+            .reported_tokens
+            .saturating_add(u64::from(usage.total_tokens));
+        if self
+            .budget
+            .max_tokens
+            .is_some_and(|limit| self.reported_tokens > u64::from(limit))
+        {
+            return self.stop_for_budget(TurnStopReason::TokenLimit, emit);
+        }
+        Ok(())
+    }
+
+    /// Reserve each tool call immediately before dispatch.
+    ///
+    /// At this boundary, precedence is timeout, tool-call limit, then repetition.
+    pub fn begin_tool_call(
+        &mut self,
+        name: &str,
+        arguments: &serde_json::Value,
+        emit: &mut dyn FnMut(AgentEvent),
+    ) -> Result<(), TurnBudgetError> {
+        self.begin_tool_call_at(name, arguments, Instant::now(), emit)
+    }
+
+    fn begin_tool_call_at(
+        &mut self,
+        name: &str,
+        arguments: &serde_json::Value,
+        now: Instant,
+        emit: &mut dyn FnMut(AgentEvent),
+    ) -> Result<(), TurnBudgetError> {
+        self.check_timeout_at(now, emit)?;
+        if self.tool_calls >= self.budget.max_tool_calls {
+            return self.stop_for_budget(TurnStopReason::ToolCallLimit, emit);
+        }
+        let arguments = canonicalize_json(arguments);
+        let mut hash = Sha256::new();
+        hash.update((name.len() as u64).to_be_bytes());
+        hash.update(name.as_bytes());
+        hash.update(serde_json::to_vec(&arguments).expect("JSON value serializes"));
+        if !self
+            .tool_call_fingerprints
+            .insert(ToolCallFingerprint(hash.finalize().into()))
+        {
+            return self.stop_for_budget(TurnStopReason::RepeatedToolCall, emit);
+        }
+        self.tool_calls += 1;
+        Ok(())
+    }
+
+    fn check_timeout_at(
+        &mut self,
+        now: Instant,
+        emit: &mut dyn FnMut(AgentEvent),
+    ) -> Result<(), TurnBudgetError> {
+        if self.budget.timeout_ms.is_some_and(|timeout_ms| {
+            now.checked_duration_since(self.started_at)
+                .unwrap_or_default()
+                >= Duration::from_millis(timeout_ms)
+        }) {
+            return self.stop_for_budget(TurnStopReason::Timeout, emit);
+        }
+        Ok(())
+    }
+
+    fn stop_for_budget(
+        &mut self,
+        reason: TurnStopReason,
+        emit: &mut dyn FnMut(AgentEvent),
+    ) -> Result<(), TurnBudgetError> {
+        if self.outcome == TurnOutcome::Running {
+            emit(AgentEvent::Status {
+                turn_id: self.id.clone(),
+                message: reason.status_message().into(),
+            });
+            self.outcome = TurnOutcome::BudgetExceeded(reason);
+            self.phase = TurnPhase::Done;
+        }
+        Err(TurnBudgetError { reason })
+    }
+
+    /// Return the current lifecycle phase.
+    pub fn phase(&self) -> TurnPhase {
+        self.phase
+    }
+
+    /// Advance the turn to a valid next phase.
+    pub fn transition_to(&mut self, next: TurnPhase) -> Result<(), TurnTransitionError> {
+        let from = self.phase;
+        let valid = (next == TurnPhase::Done && from != TurnPhase::Done)
+            || matches!(
+                (from, next),
+                (TurnPhase::Queued, TurnPhase::Prompting)
+                    | (TurnPhase::Prompting, TurnPhase::Streaming)
+                    | (TurnPhase::Streaming, TurnPhase::Tools)
+                    | (TurnPhase::Tools, TurnPhase::Prompting)
+            );
+
+        if !valid {
+            return Err(TurnTransitionError { from, to: next });
+        }
+        self.phase = next;
+        Ok(())
+    }
+
+    /// Return diagnostic metadata without prompt or message content.
+    pub fn snapshot(&self) -> TurnSnapshot {
+        TurnSnapshot {
+            id: self.id.clone(),
+            outcome: self.outcome,
+            phase: self.phase,
+            message_count: self.messages.len(),
+        }
+    }
+
+    /// Build a provider request with system context, history, and current input.
+    pub fn build_chat_request(
+        &self,
+        model: impl Into<String>,
+        history: &[ChatMessage],
+        tools: Vec<ToolSpec>,
+    ) -> ChatRequest {
+        let system_end = self
+            .messages
+            .iter()
+            .take_while(|message| message.role == Role::System)
+            .count();
+        let has_current_prompt = self
+            .messages
+            .iter()
+            .any(|message| message.role == Role::User && message.content == self.prompt);
+        let mut messages = Vec::with_capacity(self.messages.len() + history.len() + 1);
+        messages.extend(self.messages[..system_end].iter().cloned());
+        messages.extend(history.iter().cloned());
+        messages.extend(self.messages[system_end..].iter().cloned());
+        if !has_current_prompt {
+            messages.push(ChatMessage {
+                role: Role::User,
+                content: self.prompt.clone(),
+                ..ChatMessage::default()
+            });
+        }
+
+        ChatRequest {
+            model: model.into(),
+            messages,
+            tools,
+            temperature: None,
+            max_tokens: self.budget.max_tokens,
+        }
+    }
+
+    /// Request one completion and map provider failures to a turn error event.
+    pub fn request_chat(
+        &mut self,
+        provider: &dyn Provider,
+        request: &ChatRequest,
+    ) -> Result<ChatResponse, AgentEvent> {
+        provider
+            .request(request)
+            .map_err(|error| self.provider_error_event(error))
+    }
+
+    /// Stream text deltas as message events, preserving provider arrival order.
+    pub fn stream_chat(
+        &mut self,
+        provider: &dyn Provider,
+        request: &ChatRequest,
+        emit: &mut dyn FnMut(AgentEvent),
+    ) -> Result<(), AgentEvent> {
+        let turn_id = self.id.clone();
+        let mut text = String::new();
+        let mut finished = false;
+        hermes_providers::stream_chat(provider, request, &mut |event| match event {
+            ChatEvent::TextDelta(delta) => {
+                text.push_str(&delta);
+                emit(AgentEvent::MessageDelta {
+                    turn_id: turn_id.clone(),
+                    text: delta,
+                });
+            }
+            ChatEvent::ReasoningDelta(text) => emit(AgentEvent::ReasoningDelta {
+                turn_id: turn_id.clone(),
+                text,
+            }),
+            ChatEvent::Usage(usage) => emit(AgentEvent::Usage {
+                turn_id: turn_id.clone(),
+                input_tokens: Some(usage.prompt_tokens),
+                output_tokens: Some(usage.completion_tokens),
+            }),
+            ChatEvent::Finish(_) => finished = true,
+            _ => {}
+        })
+        .map_err(|error| self.provider_error_event(error))?;
+        if !finished {
+            return Err(self.provider_error_event(ProviderError::Transport {
+                provider: provider.name().into(),
+                message: "stream ended without finish".into(),
+            }));
+        }
+        emit(AgentEvent::MessageComplete { turn_id, text });
+        Ok(())
+    }
+
+    fn provider_error_event(&mut self, error: ProviderError) -> AgentEvent {
+        self.outcome = match &error {
+            ProviderError::Transport { .. } => TurnOutcome::ProviderTransportFailed,
+            _ => TurnOutcome::Failed,
+        };
+        AgentEvent::Error {
+            turn_id: self.id.clone(),
+            message: error.to_string(),
         }
     }
 
@@ -146,6 +495,655 @@ mod tests {
         assert_eq!(input.prompt, "Describe these files.");
         assert_eq!(input.attachments, attachments);
         assert_eq!(input.budget, budget);
+    }
+
+    #[test]
+    fn provider_turn_limit_allows_boundary_and_rejects_one_past() {
+        let mut turn = TurnState::new("hello", test_budget());
+        let mut events = Vec::new();
+
+        assert_eq!(
+            turn.begin_provider_turn(&mut |event| events.push(event)),
+            Ok(())
+        );
+        assert_eq!(
+            turn.begin_provider_turn(&mut |event| events.push(event)),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::TurnLimit
+            })
+        );
+        assert_eq!(
+            turn.outcome,
+            TurnOutcome::BudgetExceeded(TurnStopReason::TurnLimit)
+        );
+        assert_eq!(turn.phase(), TurnPhase::Done);
+        assert_eq!(
+            events,
+            [AgentEvent::Status {
+                turn_id: turn.id.clone(),
+                message: "turn limit reached".into(),
+            }]
+        );
+    }
+
+    #[test]
+    fn tool_call_limit_allows_boundary_and_precedes_repeat_check() {
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 1,
+                max_tool_calls: 1,
+                max_tokens: None,
+                timeout_ms: None,
+            },
+        );
+        let args = serde_json::json!({"path": "one"});
+        let mut events = Vec::new();
+
+        assert_eq!(
+            turn.begin_tool_call("read", &args, &mut |event| events.push(event)),
+            Ok(())
+        );
+        assert_eq!(
+            turn.begin_tool_call("read", &args, &mut |event| events.push(event)),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::ToolCallLimit
+            })
+        );
+        assert_eq!(
+            turn.outcome,
+            TurnOutcome::BudgetExceeded(TurnStopReason::ToolCallLimit)
+        );
+        assert_eq!(
+            events,
+            [AgentEvent::Status {
+                turn_id: turn.id.clone(),
+                message: "tool call limit reached".into(),
+            }]
+        );
+    }
+
+    #[test]
+    fn repeated_tool_calls_are_detected_after_canonicalizing_arguments() {
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 1,
+                max_tool_calls: 3,
+                max_tokens: None,
+                timeout_ms: None,
+            },
+        );
+        let mut events = Vec::new();
+        assert_eq!(
+            turn.begin_tool_call(
+                "read",
+                &serde_json::json!({"path": "a", "line": 1}),
+                &mut |event| events.push(event),
+            ),
+            Ok(())
+        );
+
+        assert_eq!(
+            turn.begin_tool_call(
+                "read",
+                &serde_json::json!({"line": 1, "path": "a"}),
+                &mut |event| events.push(event),
+            ),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::RepeatedToolCall
+            })
+        );
+        assert_eq!(
+            turn.outcome,
+            TurnOutcome::BudgetExceeded(TurnStopReason::RepeatedToolCall)
+        );
+        assert_eq!(
+            events,
+            [AgentEvent::Status {
+                turn_id: turn.id.clone(),
+                message: "repeated tool call stopped".into(),
+            }]
+        );
+    }
+
+    #[test]
+    fn token_budget_allows_boundary_and_rejects_one_past() {
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 1,
+                max_tool_calls: 0,
+                max_tokens: Some(10),
+                timeout_ms: None,
+            },
+        );
+        let mut events = Vec::new();
+        let usage = |total_tokens| hermes_providers::Usage {
+            prompt_tokens: 0,
+            completion_tokens: 0,
+            total_tokens,
+        };
+
+        assert_eq!(
+            turn.record_usage(usage(10), &mut |event| events.push(event)),
+            Ok(())
+        );
+        assert_eq!(
+            turn.record_usage(usage(1), &mut |event| events.push(event)),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::TokenLimit
+            })
+        );
+        assert_eq!(
+            turn.outcome,
+            TurnOutcome::BudgetExceeded(TurnStopReason::TokenLimit)
+        );
+        assert!(turn.messages.is_empty());
+        assert_eq!(
+            events,
+            [AgentEvent::Status {
+                turn_id: turn.id.clone(),
+                message: "token limit reached".into(),
+            }]
+        );
+    }
+
+    #[test]
+    fn debug_output_does_not_reveal_tool_call_arguments() {
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 1,
+                max_tool_calls: 2,
+                max_tokens: None,
+                timeout_ms: None,
+            },
+        );
+        let secret = "do-not-print-this-value";
+        turn.begin_tool_call(
+            "write",
+            &serde_json::json!({"content": secret}),
+            &mut |_| {},
+        )
+        .unwrap();
+
+        assert!(!format!("{turn:?}").contains(secret));
+    }
+
+    #[test]
+    fn timeout_uses_injected_time_at_action_boundary() {
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 2,
+                max_tool_calls: 1,
+                max_tokens: Some(100),
+                timeout_ms: Some(100),
+            },
+        );
+        let started_at = turn.started_at;
+        let mut events = Vec::new();
+
+        assert_eq!(
+            turn.begin_provider_turn_at(started_at + Duration::from_millis(99), &mut |event| {
+                events.push(event)
+            },),
+            Ok(())
+        );
+        assert_eq!(
+            turn.begin_tool_call_at(
+                "read",
+                &serde_json::json!({"path": "a"}),
+                started_at + Duration::from_millis(99),
+                &mut |event| events.push(event),
+            ),
+            Ok(())
+        );
+        assert_eq!(
+            turn.begin_tool_call_at(
+                "read",
+                &serde_json::json!({"path": "a"}),
+                started_at + Duration::from_millis(100),
+                &mut |event| events.push(event),
+            ),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::Timeout
+            })
+        );
+        assert_eq!(
+            turn.begin_provider_turn_at(started_at + Duration::from_millis(101), &mut |event| {
+                events.push(event)
+            },),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::Timeout
+            })
+        );
+        assert_eq!(
+            turn.outcome,
+            TurnOutcome::BudgetExceeded(TurnStopReason::Timeout)
+        );
+        assert_eq!(
+            events,
+            [AgentEvent::Status {
+                turn_id: turn.id.clone(),
+                message: "turn timed out".into(),
+            }]
+        );
+    }
+
+    #[test]
+    fn turn_phase_transitions_reject_invalid_moves() {
+        let mut turn = TurnState::new("hello", test_budget());
+
+        let error = turn.transition_to(TurnPhase::Streaming).unwrap_err();
+        assert_eq!(error.from, TurnPhase::Queued);
+        assert_eq!(error.to, TurnPhase::Streaming);
+        assert_eq!(turn.phase(), TurnPhase::Queued);
+
+        for phase in [
+            TurnPhase::Prompting,
+            TurnPhase::Streaming,
+            TurnPhase::Tools,
+            TurnPhase::Prompting,
+            TurnPhase::Streaming,
+            TurnPhase::Done,
+        ] {
+            turn.transition_to(phase).unwrap();
+        }
+
+        assert!(turn.transition_to(TurnPhase::Prompting).is_err());
+        assert_eq!(turn.phase(), TurnPhase::Done);
+    }
+
+    #[test]
+    fn turn_lifecycle_covers_success_failure_cancel_and_unknown() {
+        let cases: [(TurnOutcome, &[TurnPhase]); 4] = [
+            (
+                TurnOutcome::Completed,
+                &[TurnPhase::Prompting, TurnPhase::Streaming, TurnPhase::Done],
+            ),
+            (
+                TurnOutcome::Failed,
+                &[TurnPhase::Prompting, TurnPhase::Done],
+            ),
+            (TurnOutcome::Interrupted, &[TurnPhase::Done]),
+            (
+                TurnOutcome::Unknown,
+                &[
+                    TurnPhase::Prompting,
+                    TurnPhase::Streaming,
+                    TurnPhase::Tools,
+                    TurnPhase::Done,
+                ],
+            ),
+        ];
+
+        for (outcome, phases) in cases {
+            let mut turn = TurnState::new("hello", test_budget());
+            for phase in phases {
+                turn.transition_to(*phase).unwrap();
+            }
+            turn.outcome = outcome;
+
+            assert_eq!(turn.phase(), TurnPhase::Done);
+            assert_eq!(turn.outcome, outcome);
+        }
+    }
+
+    fn test_budget() -> TurnBudget {
+        TurnBudget {
+            max_turns: 1,
+            max_tool_calls: 0,
+            max_tokens: None,
+            timeout_ms: None,
+        }
+    }
+
+    struct ScriptedProvider {
+        profile: hermes_providers::base::ProviderProfile,
+        result: Result<ChatResponse, ProviderError>,
+        stream_events: Vec<ChatEvent>,
+        stream_error: Option<ProviderError>,
+    }
+
+    impl Provider for ScriptedProvider {
+        fn name(&self) -> &str {
+            &self.profile.name
+        }
+
+        fn profile(&self) -> &hermes_providers::base::ProviderProfile {
+            &self.profile
+        }
+
+        fn resolve(&self, model: &str) -> Result<String, ProviderError> {
+            Ok(model.to_owned())
+        }
+
+        fn request(&self, _request: &ChatRequest) -> Result<ChatResponse, ProviderError> {
+            self.result.clone()
+        }
+
+        fn stream(
+            &self,
+            _request: &ChatRequest,
+            emit: &mut dyn FnMut(hermes_providers::ChatEvent),
+        ) -> Result<(), ProviderError> {
+            for event in self.stream_events.iter().cloned() {
+                emit(event);
+            }
+            match &self.stream_error {
+                Some(error) => Err(error.clone()),
+                None => Ok(()),
+            }
+        }
+
+        fn cancel(&self) {}
+    }
+
+    fn scripted_provider(result: Result<ChatResponse, ProviderError>) -> ScriptedProvider {
+        ScriptedProvider {
+            profile: hermes_providers::base::ProviderProfile::new("test"),
+            result,
+            stream_events: Vec::new(),
+            stream_error: None,
+        }
+    }
+
+    #[test]
+    fn request_chat_returns_provider_response_without_emitting_an_error() {
+        let expected = ChatResponse {
+            message: ChatMessage {
+                role: Role::Assistant,
+                content: "hello".into(),
+                ..ChatMessage::default()
+            },
+            usage: None,
+            finish_reason: Some(hermes_providers::FinishReason::Stop),
+        };
+        let provider = scripted_provider(Ok(expected.clone()));
+        let mut turn = TurnState::new("hello", test_budget());
+        let request = turn.build_chat_request("model", &[], Vec::new());
+        assert_eq!(turn.request_chat(&provider, &request), Ok(expected));
+        assert_eq!(turn.outcome, TurnOutcome::Running);
+    }
+
+    #[test]
+    fn stream_chat_emits_text_deltas_as_message_events_in_arrival_order() {
+        let provider = ScriptedProvider {
+            stream_events: vec![
+                ChatEvent::TextDelta("hello".into()),
+                ChatEvent::TextDelta(" world".into()),
+                ChatEvent::Finish(hermes_providers::FinishReason::Stop),
+            ],
+            ..scripted_provider(Err(ProviderError::Auth {
+                provider: "unused".into(),
+            }))
+        };
+        let mut turn = TurnState::new("hello", test_budget());
+        let request = turn.build_chat_request("model", &[], Vec::new());
+        let mut events = Vec::new();
+
+        assert_eq!(
+            turn.stream_chat(&provider, &request, &mut |event| events.push(event)),
+            Ok(())
+        );
+        assert_eq!(
+            events,
+            [
+                AgentEvent::MessageDelta {
+                    turn_id: turn.id.clone(),
+                    text: "hello".into(),
+                },
+                AgentEvent::MessageDelta {
+                    turn_id: turn.id.clone(),
+                    text: " world".into(),
+                },
+                AgentEvent::MessageComplete {
+                    turn_id: turn.id.clone(),
+                    text: "hello world".into(),
+                },
+            ]
+        );
+        assert_eq!(turn.outcome, TurnOutcome::Running);
+    }
+
+    #[test]
+    fn stream_chat_emits_reasoning_deltas() {
+        let provider = ScriptedProvider {
+            stream_events: vec![
+                ChatEvent::ReasoningDelta("checking".into()),
+                ChatEvent::Finish(hermes_providers::FinishReason::Stop),
+            ],
+            ..scripted_provider(Err(ProviderError::Auth {
+                provider: "unused".into(),
+            }))
+        };
+        let mut turn = TurnState::new("hello", test_budget());
+        let request = turn.build_chat_request("model", &[], Vec::new());
+        let mut events = Vec::new();
+
+        turn.stream_chat(&provider, &request, &mut |event| events.push(event))
+            .unwrap();
+
+        assert_eq!(
+            events,
+            [
+                AgentEvent::ReasoningDelta {
+                    turn_id: turn.id.clone(),
+                    text: "checking".into(),
+                },
+                AgentEvent::MessageComplete {
+                    turn_id: turn.id.clone(),
+                    text: String::new(),
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn stream_chat_emits_provider_usage_counts() {
+        let provider = ScriptedProvider {
+            stream_events: vec![
+                ChatEvent::Usage(hermes_providers::Usage {
+                    prompt_tokens: 12,
+                    completion_tokens: 7,
+                    total_tokens: 19,
+                }),
+                ChatEvent::Finish(hermes_providers::FinishReason::Stop),
+            ],
+            ..scripted_provider(Err(ProviderError::Auth {
+                provider: "unused".into(),
+            }))
+        };
+        let mut turn = TurnState::new("hello", test_budget());
+        let request = turn.build_chat_request("model", &[], Vec::new());
+        let mut events = Vec::new();
+
+        turn.stream_chat(&provider, &request, &mut |event| events.push(event))
+            .unwrap();
+
+        assert_eq!(
+            events,
+            [
+                AgentEvent::Usage {
+                    turn_id: turn.id.clone(),
+                    input_tokens: Some(12),
+                    output_tokens: Some(7),
+                },
+                AgentEvent::MessageComplete {
+                    turn_id: turn.id.clone(),
+                    text: String::new(),
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn stream_chat_maps_an_empty_stream_to_a_typed_error() {
+        let provider = scripted_provider(Err(ProviderError::Auth {
+            provider: "unused".into(),
+        }));
+        let mut turn = TurnState::new("hello", test_budget());
+        let request = turn.build_chat_request("model", &[], Vec::new());
+        let mut events = Vec::new();
+
+        let error = turn
+            .stream_chat(&provider, &request, &mut |event| events.push(event))
+            .unwrap_err();
+
+        assert_eq!(
+            error,
+            AgentEvent::Error {
+                turn_id: turn.id.clone(),
+                message: "provider test: transport error: stream ended without finish".into(),
+            }
+        );
+        assert!(events.is_empty());
+        assert_eq!(turn.outcome, TurnOutcome::ProviderTransportFailed);
+    }
+
+    #[test]
+    fn stream_chat_never_completes_after_provider_cancellation() {
+        let provider = ScriptedProvider {
+            stream_events: vec![
+                ChatEvent::TextDelta("partial".into()),
+                ChatEvent::Finish(hermes_providers::FinishReason::Stop),
+            ],
+            stream_error: Some(ProviderError::Transport {
+                provider: "test".into(),
+                message: "cancelled".into(),
+            }),
+            ..scripted_provider(Err(ProviderError::Auth {
+                provider: "unused".into(),
+            }))
+        };
+        let mut turn = TurnState::new("hello", test_budget());
+        let request = turn.build_chat_request("model", &[], Vec::new());
+        let mut events = Vec::new();
+
+        let error = turn
+            .stream_chat(&provider, &request, &mut |event| events.push(event))
+            .unwrap_err();
+
+        assert_eq!(
+            error,
+            AgentEvent::Error {
+                turn_id: turn.id.clone(),
+                message: "provider test: transport error: cancelled".into(),
+            }
+        );
+        assert_eq!(
+            events,
+            [AgentEvent::MessageDelta {
+                turn_id: turn.id.clone(),
+                text: "partial".into(),
+            }]
+        );
+        assert_eq!(turn.outcome, TurnOutcome::ProviderTransportFailed);
+    }
+
+    #[test]
+    fn stream_chat_preserves_interleaved_text_and_reasoning_order() {
+        let provider = ScriptedProvider {
+            stream_events: vec![
+                ChatEvent::TextDelta("a".into()),
+                ChatEvent::ReasoningDelta("why".into()),
+                ChatEvent::TextDelta("b".into()),
+                ChatEvent::Finish(hermes_providers::FinishReason::Stop),
+            ],
+            ..scripted_provider(Err(ProviderError::Auth {
+                provider: "unused".into(),
+            }))
+        };
+        let mut turn = TurnState::new("hello", test_budget());
+        let request = turn.build_chat_request("model", &[], Vec::new());
+        let mut events = Vec::new();
+
+        turn.stream_chat(&provider, &request, &mut |event| events.push(event))
+            .unwrap();
+
+        assert_eq!(
+            events,
+            [
+                AgentEvent::MessageDelta {
+                    turn_id: turn.id.clone(),
+                    text: "a".into(),
+                },
+                AgentEvent::ReasoningDelta {
+                    turn_id: turn.id.clone(),
+                    text: "why".into(),
+                },
+                AgentEvent::MessageDelta {
+                    turn_id: turn.id.clone(),
+                    text: "b".into(),
+                },
+                AgentEvent::MessageComplete {
+                    turn_id: turn.id.clone(),
+                    text: "ab".into(),
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn request_chat_maps_each_typed_provider_error_and_finishes_turn() {
+        let errors = [
+            (
+                ProviderError::Auth {
+                    provider: "test".into(),
+                },
+                TurnOutcome::Failed,
+            ),
+            (
+                ProviderError::RateLimit {
+                    provider: "test".into(),
+                    retry_after: Some(std::time::Duration::from_secs(2)),
+                },
+                TurnOutcome::Failed,
+            ),
+            (
+                ProviderError::Payment {
+                    provider: "test".into(),
+                },
+                TurnOutcome::Failed,
+            ),
+            (
+                ProviderError::Context {
+                    provider: "test".into(),
+                    message: "context length exceeded".into(),
+                },
+                TurnOutcome::Failed,
+            ),
+            (
+                ProviderError::Model {
+                    provider: "test".into(),
+                    model: "missing".into(),
+                },
+                TurnOutcome::Failed,
+            ),
+            (
+                ProviderError::Transport {
+                    provider: "test".into(),
+                    message: "connection failed".into(),
+                },
+                TurnOutcome::ProviderTransportFailed,
+            ),
+        ];
+
+        for (error, outcome) in errors {
+            let provider = scripted_provider(Err(error.clone()));
+            let mut turn = TurnState::new("hello", test_budget());
+            let request = turn.build_chat_request("model", &[], Vec::new());
+            assert_eq!(
+                turn.request_chat(&provider, &request),
+                Err(AgentEvent::Error {
+                    turn_id: turn.id.clone(),
+                    message: error.to_string(),
+                })
+            );
+            assert_eq!(turn.outcome, outcome);
+        }
     }
 
     #[test]
@@ -196,6 +1194,101 @@ mod tests {
         assert_eq!(turn.messages[0].content, "You are hbb.\n\nBe concise.");
         assert_eq!(turn.messages[1].role, Role::User);
         assert_eq!(turn.messages[1].content, "What is 2 + 2?");
+    }
+
+    #[test]
+    fn snapshot_contains_metadata_without_prompt_or_message_content() {
+        let mut turn = TurnState::new(
+            "private prompt",
+            TurnBudget {
+                max_turns: 2,
+                max_tool_calls: 3,
+                max_tokens: Some(16),
+                timeout_ms: Some(1000),
+            },
+        );
+        turn.messages.push(ChatMessage {
+            role: Role::User,
+            content: "private message".into(),
+            ..ChatMessage::default()
+        });
+
+        let snapshot = turn.snapshot();
+        let diagnostic = format!("{snapshot:?}");
+        assert_eq!(snapshot.id, turn.id);
+        assert_eq!(snapshot.outcome, TurnOutcome::Running);
+        assert_eq!(snapshot.phase, TurnPhase::Queued);
+        assert_eq!(snapshot.message_count, 1);
+        assert!(!diagnostic.contains("private prompt"));
+        assert!(!diagnostic.contains("private message"));
+    }
+
+    #[test]
+    fn chat_request_uses_system_context_history_prompt_and_tool_schemas() {
+        let mut turn = TurnState::new(
+            "current prompt",
+            TurnBudget {
+                max_turns: 2,
+                max_tool_calls: 3,
+                max_tokens: Some(2048),
+                timeout_ms: None,
+            },
+        );
+        turn.messages = vec![
+            ChatMessage {
+                role: Role::System,
+                content: "system context".into(),
+                ..ChatMessage::default()
+            },
+            ChatMessage {
+                role: Role::User,
+                content: "current prompt".into(),
+                ..ChatMessage::default()
+            },
+        ];
+        let history = vec![
+            ChatMessage {
+                role: Role::User,
+                content: "previous prompt".into(),
+                ..ChatMessage::default()
+            },
+            ChatMessage {
+                role: Role::Assistant,
+                content: "previous answer".into(),
+                ..ChatMessage::default()
+            },
+        ];
+        let tools = vec![ToolSpec {
+            name: "read_file".into(),
+            description: "Read a file".into(),
+            parameters: serde_json::json!({"type": "object"}),
+        }];
+
+        let request = turn.build_chat_request("test-model", &history, tools.clone());
+
+        assert_eq!(request.model, "test-model");
+        assert_eq!(request.messages[0].content, "system context");
+        assert_eq!(request.messages[1..3], history);
+        assert_eq!(request.messages[3].content, "current prompt");
+        assert_eq!(request.tools, tools);
+        assert_eq!(request.max_tokens, Some(2048));
+        assert_eq!(request.temperature, None);
+    }
+
+    #[test]
+    fn chat_request_adds_current_prompt_when_messages_are_unassembled() {
+        let turn = TurnState::new("current prompt", test_budget());
+        let history = vec![ChatMessage {
+            role: Role::User,
+            content: "previous prompt".into(),
+            ..ChatMessage::default()
+        }];
+
+        let request = turn.build_chat_request("test-model", &history, Vec::new());
+
+        assert_eq!(request.messages.len(), 2);
+        assert_eq!(request.messages[0].content, "previous prompt");
+        assert_eq!(request.messages[1].content, "current prompt");
     }
 
     #[test]

@@ -1,0 +1,8 @@
+--- conn1: turn frames seq 1..7 received; epoch=a68fac80a14e4d5da6b72a05f43e533a ---
+--- reconnect last_seen=4 (error.json 'reconnect' case) ---
+{"id": 48, "jsonrpc": "2.0", "result": {"count": 3, "epoch": "a68fac80a14e4d5da6b72a05f43e533a", "events": [{"payload": {"message": "echo ok", "name": "terminal", "percent": 50.0, "progress": 50.0, "tool_id": "call_fixture0001", "total": null}, "seq": 5, "session_id": "sess_fixture0001", "type": "tool.progress"}, {"payload": {"text": "fixture reasoning preview"}, "seq": 6, "session_id": "sess_fixture0001", "type": "reasoning.available"}, {"payload": {"status": "complete", "text": "fixture answer part one fixture answer part two", "usage": null}, "seq": 7, "session_id": "sess_fixture0001", "type": "message.complete"}], "latest_seq": 7, "open_requests": [], "truncated": false}}
+--- epoch mismatch: no partial fill, truncated=true ---
+{"id": 49, "jsonrpc": "2.0", "result": {"count": 0, "epoch": "a68fac80a14e4d5da6b72a05f43e533a", "events": [], "latest_seq": 7, "open_requests": [], "truncated": true}}
+--- eviction: ring 8, 28 frames emitted (4 turns), watermark 0 ---
+{"count": 8, "latest_seq": 28, "truncated": true} tail seqs: [21, 22, 23, 24, 25, 26, 27, 28]
+PROBE 156 PASS

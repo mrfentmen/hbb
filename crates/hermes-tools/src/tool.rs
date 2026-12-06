@@ -214,6 +214,23 @@ impl Tool for HandlerAdapter {
     }
 }
 
+// Task 105: compile-time adapter coverage. Type-checked on every build,
+// never run: any concrete `T: ToolHandler` must coerce into
+// `HandlerAdapter::new`'s `Arc<dyn ToolHandler>` slot (so every handler —
+// local, MCP, plugin — can run behind the migration adapter), and the
+// adapter must satisfy the migration-target `Tool` trait (boxed return).
+// A signature or trait-impl drift that breaks the wrap stops compiling.
+#[allow(dead_code)]
+fn _adapter_covers_every_tool_handler<T: ToolHandler + 'static>(handler: Arc<T>) -> Box<dyn Tool> {
+    Box::new(HandlerAdapter::new(
+        "probe",
+        "probe",
+        Value::Null,
+        Capability::Read,
+        handler,
+    ))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -242,7 +259,7 @@ mod tests {
         }
     }
 
-    fn adapter(multimodal: bool) -> (HandlerAdapter, Arc<AtomicUsize>) {
+    fn adapter(multimodal: bool, capability: Capability) -> (HandlerAdapter, Arc<AtomicUsize>) {
         let runs = Arc::new(AtomicUsize::new(0));
         let h = Arc::new(Counting {
             runs: Arc::clone(&runs),
@@ -253,7 +270,7 @@ mod tests {
             "probe",
             "probe handler",
             serde_json::json!({"type": "object"}),
-            Capability::Read,
+            capability,
             h,
         );
         (a, runs)
@@ -261,7 +278,7 @@ mod tests {
 
     #[test]
     fn adapter_covers_trait_surface_text() {
-        let (a, runs) = adapter(false);
+        let (a, runs) = adapter(false, Capability::Read);
         assert_eq!(a.name(), "probe");
         assert_eq!(a.description(), "probe handler");
         assert_eq!(a.schema(), serde_json::json!({"type": "object"}));
@@ -277,7 +294,7 @@ mod tests {
 
     #[test]
     fn adapter_covers_multimodal_variant() {
-        let (a, _) = adapter(true);
+        let (a, _) = adapter(true, Capability::Read);
         let out = a
             .execute(&ToolCall::new("probe", serde_json::json!({})))
             .expect("adapter executes");
@@ -340,6 +357,25 @@ mod tests {
             Capability::Destructive,
         ] {
             assert_eq!(c.default_approval(), Approval::NeedsApproval);
+        }
+    }
+
+    // Task 108: the full capability-to-approval matrix through the
+    // `Tool::approval()` default the agent loop actually consults. The
+    // enum-level mapping above covers all four cells, but the trait
+    // default was only pinned for `Read` (via the adapter surface test).
+    #[test]
+    fn approval_matrix_covers_all_capabilities_via_tool_default() {
+        for (cap, want) in [
+            (Capability::Read, Approval::Auto),
+            (Capability::Write, Approval::NeedsApproval),
+            (Capability::Network, Approval::NeedsApproval),
+            (Capability::Destructive, Approval::NeedsApproval),
+        ] {
+            let (a, _) = adapter(false, cap);
+            assert_eq!(a.capability(), cap);
+            assert_eq!(a.approval(), want);
+            assert_eq!(a.approval(), cap.default_approval());
         }
     }
 

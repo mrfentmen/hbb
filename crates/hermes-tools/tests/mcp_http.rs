@@ -211,3 +211,45 @@ fn malformed_frames_are_typed() {
     let _ = child.kill();
     let _ = child.wait();
 }
+
+#[test]
+fn server_5xx_retries_are_bounded() {
+    // Task 232: two transient 503s are retried and then succeed; a
+    // persistent 503 surfaces as a typed status error after the fixed
+    // retry cap — the test finishing proves there is no infinite loop.
+    let port = 18240;
+    let mut child = spawn(port);
+    let base = format!("http://127.0.0.1:{port}");
+    wait_ready(&format!("{base}/mcp"));
+    let tools = client(&format!("{base}/flaky"), 5000)
+        .list_tools()
+        .expect("5xx retries must recover within the cap");
+    assert_eq!(tools.len(), 1);
+    let err = client(&format!("{base}/broken"), 5000)
+        .list_tools()
+        .unwrap_err();
+    assert_eq!(err, McpError::HttpStatus(503));
+    let _ = child.kill();
+    let _ = child.wait();
+}
+
+#[test]
+fn dropped_sse_stream_is_typed_and_next_call_reconnects() {
+    // Task 187: a stream dropped mid-frame fails the call as a typed
+    // error (never a hang), and the very next call reconnects and
+    // succeeds; no possibly-executed call is replayed automatically.
+    let port = 18241;
+    let mut child = spawn(port);
+    let url = format!("http://127.0.0.1:{port}/drop-sse");
+    wait_ready(&format!("http://127.0.0.1:{port}/mcp"));
+    let c = client(&url, 5000);
+    let err = c.list_tools().unwrap_err();
+    assert!(
+        matches!(err, McpError::Transport(_) | McpError::Io(_)),
+        "either variant proves typed-without-hang, got {err:?}"
+    );
+    let tools = c.list_tools().expect("next call reconnects");
+    assert_eq!(tools.len(), 1);
+    let _ = child.kill();
+    let _ = child.wait();
+}

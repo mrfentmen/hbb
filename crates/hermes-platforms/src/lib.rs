@@ -48,4 +48,10 @@ impl PluginCtx for RecordingCtx {
     }
 }
 
+pub use adapter::{
+    AdapterRegistry, Credentials, InboundMessage, MediaId, MediaKind, MediaUpload, MessageRef,
+    OutboundMessage, PlatformAdapter, PlatformError, RateLimitMeta, ReplyRef, ThreadRef,
+};
+pub mod adapter;
 pub mod platforms;
+pub mod telegram;

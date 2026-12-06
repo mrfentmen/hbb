@@ -23,6 +23,26 @@
 //! so the model can never see these tools until a backend lands and an
 //! explicit registration path is added.
 //!
+//! Redirect and origin policy (tasks 131, 192; oracle pin a6d60ed): upstream
+//! allows only http(s) (`_HTTP_SCHEMES`, `utils/url_safety.py:30`, refused in
+//! `is_safe_url` at `utils/url_safety.py:436-439`) — matched by `scheme_of`
+//! plus [`WebError::InvalidScheme`]. Upstream's fetch providers follow
+//! redirects by default and re-gate only the LANDED URL (`tools/web_tools_extract.py:3-8`
+//! order-of-controls, `:193-213` `_final_url_refusal`, `:216-227`
+//! `_gate_final_urls`; `plugins/web/keyless_mcp.py:315` reports the
+//! post-redirect URL so the dispatch re-gates it). This module pins the same
+//! transport default: redirects are followed, bounded by reqwest's 10-hop
+//! policy — set explicitly in [`WebFetch::fetch_with_gates`] (task 192) so a
+//! future reqwest default change cannot loosen the loop cap; a redirect loop
+//! therefore fails typed instead of hanging. Documented seam (not invented
+//! here): upstream's post-redirect SSRF/origin re-gate (`is_safe_url`,
+//! `utils/url_safety.py:430-486`) is NOT ported — [`WebFetch`] performs the
+//! scheme check, the gates and the 2 MiB cap but has no private-address or
+//! origin check yet; porting one is a parity task of its own, and the
+//! explicit gates plus the env kill-switch bound the surface meanwhile.
+//! Pins: `fetch_follows_redirect_by_default`,
+//! `fetch_redirect_loop_fails_at_client_cap` (tests/later_tools.rs).
+//!
 //! Permission matrix (task 78):
 //!
 //! | tool       | read | write | network | available |
@@ -160,6 +180,9 @@ impl WebFetch {
         }
         let client = reqwest::blocking::Client::builder()
             .timeout(FETCH_TIMEOUT)
+            // Task 192: reqwest's default redirect policy (at most 10 hops),
+            // pinned explicitly so a default change cannot silently loosen it.
+            .redirect(reqwest::redirect::Policy::limited(10))
             .build()
             .map_err(|e| WebError::Http(redact_reqwest(&e.to_string())))?;
         let response = client

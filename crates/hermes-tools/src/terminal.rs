@@ -36,6 +36,15 @@
 //! Output is capped per stream before sanitizing, so memory stays bounded
 //! no matter how much the child writes. The environment block passed to
 //! the child is capped separately at [`MAX_ENV_BYTES`].
+//!
+//! ## Concurrency limits
+//!
+//! There is no session multiplexing: every call spawns exactly one process
+//! group and reaps it before returning. Concurrent calls are independent
+//! OS processes with no shared state, no session ids, and no redraw or
+//! resize protocol — a caller that needs ordering runs the calls in order.
+//! Two calls writing one file race like any two processes; use
+//! [`crate::write::write_expected`] when the second write must be stale-checked.
 
 use std::fmt;
 use std::io::Read;
@@ -649,6 +658,61 @@ mod tests {
         let argv = vec![String::from("/bin/echo"), String::from("hi")];
         assert!(matches!(run(&argv, &cfg), Err(TerminalError::Cwd(_))));
         fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn child_cwd_set_without_touching_process_cwd() {
+        // Task 354: the child runs in the configured directory, and the
+        // agent process never chdirs — there is nothing to restore.
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let sub = root.join("work");
+        fs::create_dir_all(&sub).unwrap();
+        let before = std::env::current_dir().expect("process has a working directory");
+        let cfg = sh_config(sb, sub.clone());
+        let argv = vec![String::from("/bin/pwd")];
+        let out = run(&argv, &cfg).expect("pwd runs");
+        assert_eq!(out.code, Some(0));
+        let seen = String::from_utf8_lossy(&out.stdout);
+        assert_eq!(
+            PathBuf::from(seen.trim())
+                .canonicalize()
+                .expect("child printed a path"),
+            sub.canonicalize().expect("sandbox dir exists"),
+        );
+        assert_eq!(
+            std::env::current_dir().expect("process still has a cwd"),
+            before,
+            "run must not chdir the agent process"
+        );
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn capability_matrix() {
+        // Task 355: the argv-only capability set, pinned. Network binaries
+        // classify by basename (path prefixes do not hide them); everything
+        // else is fail-closed Destructive. There is no shell to detect or
+        // fall back from (tasks 351-352 are vacuous by construction).
+        let rows: Vec<(&str, Risk)> = vec![
+            ("ssh", Risk::Network),
+            ("scp", Risk::Network),
+            ("sftp", Risk::Network),
+            ("curl", Risk::Network),
+            ("wget", Risk::Network),
+            ("nc", Risk::Network),
+            ("telnet", Risk::Network),
+            ("ftp", Risk::Network),
+            ("/usr/bin/ssh", Risk::Network),
+            ("ls", Risk::Destructive),
+            ("/bin/echo", Risk::Destructive),
+            ("git", Risk::Destructive),
+            ("python3", Risk::Destructive),
+            ("sshd", Risk::Destructive),
+        ];
+        for (argv0, want) in rows {
+            assert_eq!(classify(argv0), want, "argv0 {argv0}");
+        }
     }
 
     #[test]

@@ -1,4 +1,4 @@
-# Buffy — 30 tasks
+# Buffy — 70 tasks
 
 Owner: Buffy. Branch prefix: `agent/buffy/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -10,6 +10,10 @@ Owned paths: root manifests, `SPEC.md`, `PLAN.md`, `TODO.md`, `RULES.md`,
 
 No provider, prompt, loop, tool, or CLI implementation code. Buffy owns the
 base, contracts, merge train, and evidence.
+
+> **Execution disabled:** Do not run `cargo`, tests, scripts, binaries, package
+> managers, or project code (RULES §0.1). Write code/docs and open a PR; CI runs
+> verification. Any task step that says “run” is deferred.
 
 ## B0 — Base and retarget (1–6)
 
@@ -74,4 +78,66 @@ Branch: `agent/buffy/b4-m0-m1`
 - [x] 29. Decide the retarget cadence: fixed pin per milestone or every release. Fixed pin per milestone; `a6d60ed` is the M1 pin.
 - [x] 30. Publish `verification/m0.md` with exact commands and raw results.
 
-Acceptance: M0 evidence is reproducible from a clean clone; M1 lanes are unblocked.
+## B5 — Execution policy (31–35)
+
+- [x] 31. Add RULES §0.1: agents must not execute project code.
+- [x] 32. Update every start prompt with re-read and no-execution instructions.
+- [x] 33. Update `AGENTS.md` with the same entry contract.
+- [x] 34. Add the execution-disabled note to every lane task file.
+- [x] 35. Add a “not run (agent execution disabled)” PR-body field.
+
+## B6 — Ledger and module audit (36–40)
+
+- [x] 36. Document the `utils` alias-to-package mapping.
+- [x] 37. Keep `utils.files` and `utils.git` evidence linked from the ledger.
+- [x] 38. Queue `utils.path_safety`, `env`, `text`, `spill_safety`, and `url_safety`.
+- [x] 39. Keep README ledger counts in sync with regenerated output.
+- [x] 40. Add changelog entries for each promoted module.
+
+## B7 — Merge queue (41–45)
+
+- [x] 41. Write the one-PR-at-a-time merge queue policy.
+- [x] 42. Audit open PRs against the current `main`.
+- [x] 43. Close superseded PRs with a link to the replacement; none were superseded.
+- [x] 44. Define branch cleanup after a merge.
+- [x] 45. Define worktree cleanup: remove caches, never unmerged work.
+
+## B8 — Release and verification (46–50)
+
+- [x] 46. Update `TODO.md` task counts to 870.
+- [x] 47. Update `TASK-INDEX.md` and lane headers to the new totals.
+- [x] 48. Publish cache-cleanup evidence with exact sizes.
+- [x] 49. Record the no-execution limitation in verification docs.
+- [x] 50. Publish M1 status with pin, date, and ledger percentage.
+
+Acceptance: M0 evidence is reproducible from a clean clone; M1 lanes are
+unblocked. B5–B8 are docs/policy tasks; executable checks are CI-only.
+
+## B9 — Merge-train hardening (51–60)
+
+- [x] 51. Merge every green+CLEAN active-lane PR within one session.
+- [x] 52. Record each merge in `verification/merge-log.md` the same session.
+- [x] 53. Keep `CHANGELOG.md` merge-train entries in merge order.
+- [x] 54. Never merge a conflicting, failing, or held lane; record the reason.
+- [x] 55. Never merge your own PR; flag it for the maintainer.
+- [x] 56. Reconcile lane checkboxes against merged PRs after every wave.
+- [x] 57. Publish the completion percentage with checkbox counts and date.
+- [x] 58. Assign the next 50-task block to any lane that drops below 25 open tasks. Evaluated 2026-12-05: none below 25, no trigger.
+- [x] 59. Keep lane task blocks independent: no cross-lane dependencies.
+- [x] 60. Add a static review matrix for all 60 Buffy tasks. See `verification/b9-review.md`.
+
+Acceptance: the merge queue is empty or every open PR has a named reason;
+counts reconcile across TASK-INDEX, lane files, and the changelog.
+
+## B10 — Lane support (61–70)
+
+- [ ] 61. Assign the next block within one session of a lane dropping below 25 open tasks.
+- [ ] 62. Keep the docs-gate counts in sync with every expansion.
+- [ ] 63. Refresh stale verification docs when the evidence they cite lands.
+- [ ] 64. Publish the per-wave merge record before starting new lane work.
+- [ ] 65. Keep the changelog merge-train section in merge order.
+- [ ] 66. Flag fully-green own PRs for the maintainer within one session.
+- [ ] 67. Record recurring CI flakes with exact failing test and commit.
+- [ ] 68. Never touch another lane's paths; route findings via PR comments.
+- [ ] 69. Verify new task blocks target contracts already on `main`.
+- [ ] 70. Add a static review matrix for all 70 Buffy tasks.

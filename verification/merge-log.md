@@ -14,6 +14,34 @@ Date: 2026-12-05. Integrator: Buffy.
   merge `fdded0d`. CI run `47515636609` green: macOS 3m20s, Ubuntu 2m27s,
   repo gates 4s. Evidence: `verification/m0.md`,
   `research/option-b/plugin-compatibility.md`.
+- PR #126, O1S search scale edges (`6680940`).
+- PR #127, O1Q write conflict edge (`7feca35`).
+- PR #128, turn budgets (`b80067a`).
+- PR #129, O2G/O2M registry + toolset edges (`b5d0c32`).
+- PR #130, C5 approval contract (`ea6290c`).
+- PR #131, ACP contract-types crate (`0a6859b`).
+- PR #133, O2D/O2L web-fetch pins (`78994a4`).
+- PR #135, O1S todo reorder (`a103d37`).
+- PR #139, O1P terminal limits doc (`70125a0`).
+- PR #140, H9 gates re-run, 39 flipped (`47daf93`).
+- PR #143, O1R/O1S limits docs (`6bcf354`).
+- PR #70, six-lane roster 1820 tasks, rebased post-#143 with merged
+  O1/O2 boxes ticked (`5c784d9`).
+- PR #144, O2 evidence aggregation (`41e1d66`).
+- PR #145, Hermes ACP server core, tasks 72–77 (`07e33f3`).
+- PR #148, O1V guard composition (`077ab0a`, tasks 311–314/320 ticked).
+- PR #147, O1U todo workflow (`f49b777`, tasks 301–305/310 ticked).
+- PR #138, Hermes cron core (`75c27ae`, task 69 ticked).
+- PR #134, O2C/O2I MCP transport (`b3f92a0`, tasks 121/181–187/232/234
+  ticked; Buffy-supplied one-line last-wins fix applied by O2).
+- PR #132, O2F/O2L schema hardening (tasks 102/151–154/157–158/212–214/216
+  ticked).
+- PR #150, O2A pinning tests for 101/103/106 (`1bd9829`, tasks 101/103/106
+  ticked).
+- Wave-three roster: +300 boxes per active lane (+1500), 2070 → 3570.
+  O1 750 (O1AJ–O1BM), O2 700 (O2AE–O2BH), Hermes 700 (H40–H69),
+  Vibe-1 700 (V40–V69), Vibe-2 650 (W35–W64). Numbering verified
+  1..N per file; gate counts match.
 
 ## Open pull requests
 
@@ -74,3 +102,93 @@ name is valid; its base architecture is not.
 - Linux CI: GitHub Ubuntu job passes.
 - Oracle: still red under Python 3.14.8, same routing case. See
   `verification/m0.md`.
+
+## Merge train — 2026-12-05, active lanes
+
+Integrator: Buffy. Each PR below had repo gates, macOS rust, and Ubuntu
+rust checks green before merge. Merges use merge commits into `main`.
+
+Merged, in order:
+
+| PR | Lane | Change | Merge commit |
+|---:|---|---|---|
+| #64 | Codex | C0.2 delta coalescing metadata (`hermes-agent/src/event.rs`) | `ee848a8` |
+| #77 | OpenCode-2 | O25 Streamable HTTP transport (tasks 51–60) | `1590828` |
+| #76 | OpenCode-1 | O1A terminal lifecycle | `0f83bb0` |
+| #78 | OpenCode-1 | O1B filesystem edges | `48a87b6` |
+| #80 | OpenCode-1 | O1C search and todo edges | `e6f3f6d` |
+| #83 | OpenCode-1 | O1D guards hardening | `77ea6e6` |
+| #79 | OpenCode-2 | O28 permission matrix doc and consistency evidence | `3b9f041` |
+| #81 | Hermes | H7 freeze ACP method surface (contract only) | `84427d8` |
+| #82 | Hermes | H9 compatibility notes + release checklist | `faf2f29` |
+| #72 | Codex | C0.5 turn boundary event pair (`hermes-agent/src/event.rs`) | `cda074f` |
+| #84 | Hermes | H8 gateway log secret-leakage audit | `62ebdb5` |
+| #85 | Codex | C0.8 usage validation | `9fada62` |
+| #86 | Hermes | H2 CLI observe comparison | `b727483` |
+| #87 | Vibe | V1 bounded-parallel batch runner | `ead052f` |
+| #88 | Hermes | H3 live-evidence rerun checklist | `8999624` |
+| #89 | Codex | C0.9 serde event round-trip | `2c7ffee` |
+| #90 | Codex | C0.10 stable event wire docs | `21c495f` |
+| #91 | OpenCode-2 | O30 dispatch validation, McpError mapping | `e44e139` |
+| #92 | OpenCode-2 | O30 connect timeout split, schema byte-stability | `63be112` |
+| #93 | OpenCode-2 | O30 toolset evidence, no-mock proof | `a0edc97` |
+| #95 | Hermes | Owned-path secret + no-mock audit | `9c8952b` |
+| #98 | OpenCode-1 | O1K terminal env cap + O1G filesystem hardening | `b6125d5` |
+| #94 | OpenCode-1 | O1K terminal deep edges (macOS fixed, merged by owner/user) | `241a8eb` |
+| #96 | Codex | C1.12 turn input with attachments and budget | `62d0c9b` |
+| #97 | OpenCode-2 | O30 adapter coverage, render distinction, aliases | `806219b` |
+| #99 | Hermes | H7 ACP golden fixtures (fixture half) | `52970dc` |
+| #100 | OpenCode-1 | O1H–O1I search and todo deep edges | `600ec8b` |
+| #101 | Codex | C1.13 turn phase enum | `8dd5a2d` |
+| #104 | Hermes | H9 per-surface status matrix and known gaps (tasks 92-93) | `e7135a7` |
+| #105 | Hermes | H6 cron contract freeze, fixtures, evidence | `57fd34c` |
+| #107 | Hermes | H4 gateway protocol contract, fixtures, pytest | `e9c4bb9` |
+| #109 | Codex | C1.16 turn phase transition validation | `bef0139` |
+| #110 | Codex | C1.17 provider transport failure outcome | `3dfcc71` |
+| #111 | Codex | C1.18 tool failure vs approval denial | `7847d93` |
+| #112 | OpenCode-2 | O29 registry/toolset/MCP evidence, commands, gaps | `fcd86cc` |
+| #106 | OpenCode-1 | O1N guard deep edges + adversarial-audit fixes | `78e929d` |
+| #113 | Codex | C1.19 redacted turn snapshot | `769e9bd` |
+| #114 | Codex | C1.20 turn lifecycle outcomes | `bcd09fe` |
+| #116 | Hermes | H9 #95 changelog drafts per shipped surface | `fc0b0a7` |
+| #117 | Codex | C2.21 provider chat request builder | `318a21d` |
+| #115 | Vibe | V3 platform adapter contract (tasks 31-40) | `2eb0bac` |
+| #118 | OpenCode-1 | O1N guard hardening follow-up | `5574635` |
+| #120 | OpenCode-2 | O22 M1 schema snapshots + dead module wiring | `9694093` |
+| #121 | Codex | C2.22-26 provider request and stream events | `476bb35` |
+| #123 | Codex | C2.27-30 reject incomplete provider streams | `50a7115` |
+| #124 | OpenCode-1 | O1R edit conflict edges | `e16a1dd` |
+| #125 | OpenCode-1 | O1Q read consistency edges | `17af104` |
+| #127 | OpenCode-1 | O1Q write conflict edge | `7feca35` |
+| #128 | Codex | C4 turn budgets and stop reasons | `b80067a` |
+| #126 | OpenCode-1 | O1S search scale edges | `6680940` |
+| #130 | Codex | C5 fail-closed approval contract | `ea6290c` |
+| #129 | OpenCode-2 | O2G/O2M registry + toolset edges | `b5d0c32` |
+| #131 | Hermes | ACP contract-types crate (TODO 77 slice) | `0a6859b` |
+| #133 | OpenCode-2 | O2D/O2L web-fetch redirect pins | `78994a4` |
+| #135 | OpenCode-1 | O1S todo reorder | `a103d37` |
+| #139 | OpenCode-1 | O1P terminal limits doc | `70125a0` |
+| #140 | Hermes | H9 gates re-run 97/98/100 (+39) | `47daf93` |
+
+## Lane cut and standup — 2026-12-05 (roster branch, unmerged)
+
+- Codex lane CUT: 300 tasks archived in `agents/codex.md` (INACTIVE).
+  Loop/turn/event/approval/dispatch ownership transfers to Vibe-2.
+  Codex's conflicted PRs (#69, #71, #73, #75, #102, #103) stay open for
+  the maintainer to close or hand to Vibe-2; lanes must not touch them.
+- Vibe-2 lane stands up: `agents/vibe-2.md`, 300 tasks (W0–W29). W0–W5
+  re-cut the six conflicted Codex PRs against current `main`.
+- Hermes topped to 300 (H25–H29); OpenCode-1/2 and Vibe-1 already at 350.
+  Active backlog: 1720 tasks. Archived: 420 (Lyra 30, Rowan 30, Lapis 60,
+  Codex 300).
+
+Blocked, not merged:
+
+| PR | Lane | Reason |
+|---:|---|---|
+| #69, #71, #73, #75 | Codex | All touch `hermes-agent/src/event.rs` and conflict with merged #64/#72. Owner must rebase; Buffy never rebases another lane's branch. |
+| #102, #103 | Codex | Green CI but conflicting with merged #101 (same turn files). Owner must rebase; Buffy never rebases another lane's branch. |
+| #106 | OpenCode-1 | O1N guard deep edges; no checks reported, mergeable UNKNOWN after main moved. Needs CI + rebase check. |
+| #66 | Rowan | Lane cut/inactive; CLI paths frozen. Left open, not merged. |
+| #74 | Lapis | Lane cut/inactive; provider paths frozen. Left open, not merged. |
+| #70 | Buffy | Integrator's own roster branch; Buffy does not merge its own PR. |

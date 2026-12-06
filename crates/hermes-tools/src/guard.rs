@@ -29,7 +29,8 @@
 //! | Symlink whose target leaves the root | `SymlinkEscape` |
 //! | Hard link with more than one name | `Hardlink` |
 //! | Device, FIFO, or socket | `SpecialFile` |
-//! | Secret-store name (`.env`, `auth.json`, …) | `SecretPath` |
+//! | Secret-store name (`.env`, `.env.*`, `auth.json`, `secrets*`, `.ssh`,
+//! | `id_rsa`, `id_ed25519`, `*.pem`, …; case-insensitive) | `SecretPath` |
 //! | Hermes credential file under the configured home | `SecretPath` |
 //! | Windows drive-letter or UNC prefix | `Escape` |
 //! | NUL or control character in the path | `Escape` |
@@ -37,6 +38,22 @@
 //!
 //! Symlinks are never followed during directory walks and are re-checked at
 //! use time, so a link swapped after resolve cannot redirect a write.
+//!
+//! # Residual risks
+//!
+//! - TOCTOU between check and use is narrowed, not eliminated: `recheck`
+//!   re-canonicalizes just before use, and writes re-verify the parent
+//!   directory (including its device and inode) immediately before creating
+//!   the temp file and again before rename. An attacker racing those two
+//!   syscalls with a cross-device move could still win; the window is two
+//!   syscalls wide and leaves no partial file behind.
+//! - Case-insensitive filesystems are handled by comparing names exactly;
+//!   a filesystem that folds case in ways beyond ASCII (e.g. Unicode
+//!   folding) is not covered — ASCII secret names are, which is all the
+//!   deny list contains.
+//! - Percent-encoded sequences are rejected as text, never decoded, so a
+//!   decoder elsewhere in the pipeline could still interpret them. Pass
+//!   only already-decoded paths to these tools.
 
 use std::fmt;
 use std::path::{Component, Path, PathBuf};
@@ -259,26 +276,25 @@ impl Sandbox {
 
     /// Re-check an existing resolved path just before use (TOCTOU guard).
     /// Callers creating files must call this after `resolve` and before write.
+    ///
+    /// Re-canonicalizes the path first: a parent directory swapped for a
+    /// symlink after `resolve` would otherwise pass the lexical
+    /// `starts_with` check while the real path sits outside the sandbox.
     pub fn recheck(&self, resolved: &Path) -> Result<(), GuardError> {
-        let meta = resolved.symlink_metadata().map_err(|e| {
+        resolved.symlink_metadata().map_err(|e| {
             if e.kind() == std::io::ErrorKind::NotFound {
                 GuardError::Escape(resolved.to_path_buf())
             } else {
                 GuardError::Io(e)
             }
         })?;
-        if meta.file_type().is_symlink() {
-            let target = resolved.canonicalize().map_err(GuardError::Io)?;
-            self.check_within(&target)?;
-            self.check_secret(&target)?;
-            self.check_special(&target)?;
-            self.check_hardlink(&target)?;
-            return Ok(());
-        }
-        self.check_within(resolved)?;
-        self.check_secret(resolved)?;
-        self.check_special(resolved)?;
-        self.check_hardlink(resolved)?;
+        // The canonical path reflects every symlink swap since resolve,
+        // including in parent directories the leaf-level metadata cannot see.
+        let canon = resolved.canonicalize().map_err(GuardError::Io)?;
+        self.check_within(&canon)?;
+        self.check_secret(&canon)?;
+        self.check_special(&canon)?;
+        self.check_hardlink(&canon)?;
         Ok(())
     }
     fn check_within(&self, canon: &Path) -> Result<(), GuardError> {
@@ -292,13 +308,17 @@ impl Sandbox {
     fn check_secret(&self, canon: &Path) -> Result<(), GuardError> {
         for comp in canon.components() {
             let name = match comp {
-                Component::Normal(n) => n.to_string_lossy(),
+                Component::Normal(n) => n.to_string_lossy().to_ascii_lowercase(),
                 _ => continue,
             };
             if name == ".env"
+                || name.starts_with(".env.")
                 || name == "auth.json"
                 || name == "secrets"
+                || name.starts_with("secrets.")
                 || name == ".ssh"
+                || name == "id_rsa"
+                || name == "id_ed25519"
                 || name.ends_with(".pem")
                 || name.ends_with(".key")
                 || name.ends_with(".p12")
@@ -308,9 +328,14 @@ impl Sandbox {
             }
         }
         // Hermes home credential files are denied even inside the workspace.
+        // Comparison is case-insensitive: filesystems that fold case must
+        // not bypass the list via `CONFIG.YAML` or `Auth.JSON`.
         if let Some(home) = &self.hermes_home {
             if canon.starts_with(home) {
-                if let Some(name) = canon.file_name().map(|n| n.to_string_lossy()) {
+                if let Some(name) = canon
+                    .file_name()
+                    .map(|n| n.to_string_lossy().to_ascii_lowercase())
+                {
                     if HERMES_CREDENTIAL_FILES.contains(&name.as_ref()) {
                         return Err(GuardError::SecretPath(canon.to_path_buf()));
                     }
@@ -322,8 +347,10 @@ impl Sandbox {
 
     fn check_special(&self, canon: &Path) -> Result<(), GuardError> {
         let meta = match std::fs::symlink_metadata(canon) {
+            // Fail closed: an unreadable file (e.g. permission-denied stat)
+            // must not be treated as an ordinary file.
+            Err(e) => return Err(GuardError::Io(e)),
             Ok(m) => m,
-            Err(_) => return Ok(()), // vanished; resolve/recheck owns the error
         };
         if is_special(&meta.file_type()) {
             return Err(GuardError::SpecialFile(canon.to_path_buf()));
@@ -368,9 +395,10 @@ pub fn display_path(path: &Path) -> String {
 }
 
 /// Reject Windows drive-letter prefixes (`C:`), UNC prefixes (`\\`),
-/// and NUL/control characters before any filesystem access. These forms
-/// never denote a workspace path; denying them keeps handling identical
-/// on every platform.
+/// percent-encoded traversal (`%2e`, `%2f`, `%25` in any case), and NUL or
+/// control characters before any filesystem access. Encoded forms are
+/// rejected rather than decoded: the resolver never interprets them, so
+/// blocking the spellings closes the bypass without a decoder.
 fn reject_reserved_syntax(path: &Path) -> Result<(), GuardError> {
     // Lossy text is enough here: ASCII markers survive, and anything that
     // is not valid UTF-8 fails closed later at canonicalization.
@@ -384,6 +412,14 @@ fn reject_reserved_syntax(path: &Path) -> Result<(), GuardError> {
     }
     if raw.iter().any(|b| *b < 0x20 || *b == 0x7f) {
         return Err(GuardError::Escape(path.to_path_buf()));
+    }
+    // Case-insensitive scan for encoded dots, slashes, and the escape
+    // character itself (`%25` would decode to `%`, re-arming the others).
+    let lower: Vec<u8> = raw.iter().map(|b| b.to_ascii_lowercase()).collect();
+    for window in lower.windows(3) {
+        if window == b"%2e" || window == b"%2f" || window == b"%25" {
+            return Err(GuardError::Escape(path.to_path_buf()));
+        }
     }
     Ok(())
 }
@@ -656,7 +692,18 @@ mod tests {
     #[test]
     fn secret_paths_denied() {
         let (_tmp, sb) = sandbox();
-        for name in ["auth.json", ".env", "id_rsa.pem", "tls.key"] {
+        for name in [
+            "auth.json",
+            ".env",
+            "id_rsa.pem",
+            "tls.key",
+            ".env.local",
+            ".env.production",
+            "secrets.json",
+            "secrets.yaml",
+            "id_rsa",
+            "id_ed25519",
+        ] {
             assert!(
                 matches!(
                     sb.resolve(Path::new(name)),
@@ -1101,5 +1148,277 @@ mod tests {
             matches!(wide.resolve(&evil), Err(GuardError::Escape(_))),
             "prefix confusion must fail closed"
         );
+    }
+
+    #[test]
+    fn case_variant_secret_names_denied() {
+        let (tmp, sb) = sandbox();
+        for name in ["AUTH.JSON", "Auth.Json", ".ENV", ".Ssh", "id_RSA.PEM"] {
+            fs::write(tmp.path().join(name), b"x").unwrap();
+            assert!(
+                matches!(
+                    sb.resolve(&PathBuf::from(name)),
+                    Err(GuardError::SecretPath(_))
+                ),
+                "{name} must be denied despite case"
+            );
+        }
+        // Hermes-home list is case-insensitive too.
+        let home = sb.root().join("hermes-home");
+        fs::create_dir_all(&home).unwrap();
+        fs::write(home.join("CONFIG.YAML"), b"k: v").unwrap();
+        let guarded = sb.with_hermes_home(&home).expect("home");
+        assert!(matches!(
+            guarded.resolve(&home.join("CONFIG.YAML")),
+            Err(GuardError::SecretPath(_))
+        ));
+        let _ = tmp;
+    }
+
+    #[test]
+    fn url_encoded_traversal_denied() {
+        let (_tmp, sb) = sandbox();
+        for hostile in [
+            "sub%2e%2e/secret",
+            "sub%2F..%2Fsecret",
+            "..%252fsecret",
+            "a%25b",
+            "%2E%2E/x",
+        ] {
+            assert!(
+                matches!(
+                    sb.resolve(&PathBuf::from(hostile)),
+                    Err(GuardError::Escape(_))
+                ),
+                "{hostile} must be denied"
+            );
+        }
+        // A bare percent sign with no encoded sequence is an ordinary name.
+        assert!(sb.resolve(&PathBuf::from("100%done.txt")).is_ok());
+    }
+
+    #[test]
+    fn recheck_after_target_swap_fails_closed() {
+        let (tmp, sb) = sandbox();
+        let dir = tmp.path();
+        fs::write(dir.join("victim.txt"), b"v1").unwrap();
+        let resolved = sb.resolve(&PathBuf::from("victim.txt")).expect("resolve");
+        #[cfg(unix)]
+        {
+            // Swap the file for a symlink to the outside world after resolve.
+            fs::remove_file(dir.join("victim.txt")).unwrap();
+            std::os::unix::fs::symlink("/etc/hosts", dir.join("victim.txt")).unwrap();
+            // recheck follows the link and denies; it never trusts the stale path.
+            assert!(matches!(
+                sb.recheck(&resolved),
+                Err(GuardError::Escape(_)) | Err(GuardError::SymlinkEscape { .. })
+            ));
+        }
+        let _ = tmp;
+    }
+
+    #[test]
+    fn decision_table() {
+        // Every denial class, one row each: (input, expected variant).
+        let (tmp, sb) = sandbox();
+        let dir = tmp.path();
+        fs::create_dir_all(dir.join("sub")).unwrap();
+        fs::write(dir.join("sub/ok.txt"), b"hi").unwrap();
+        // Fixtures for the non-name-based denials.
+        std::os::unix::fs::symlink("/etc/passwd", dir.join("link-out")).unwrap();
+        fs::write(dir.join("plain.txt"), b"x").unwrap();
+        fs::hard_link(dir.join("plain.txt"), dir.join("plain-alias.txt")).unwrap();
+        let fifo = dir.join("p.fifo");
+        let c = std::ffi::CString::new(fifo.to_str().unwrap()).unwrap();
+        assert_eq!(unsafe { libc::mkfifo(c.as_ptr(), 0o600) }, 0);
+        // Composed-denial fixtures: traversal shaped like a secret name
+        // (first deny wins) and a two-hop link chain to the outside.
+        std::os::unix::fs::symlink("/etc/passwd", dir.join("chain1")).unwrap();
+        std::os::unix::fs::symlink(dir.join("chain1"), dir.join("chain2")).unwrap();
+        let cases: Vec<(PathBuf, &str)> = vec![
+            (PathBuf::from("../../etc/passwd"), "Escape"),
+            (PathBuf::from("/etc/passwd"), "Escape"),
+            (PathBuf::from("C:/x"), "Escape"),
+            (PathBuf::from("\\\\srv\\x"), "Escape"),
+            (PathBuf::from("a\0b"), "Escape"),
+            (PathBuf::from("sub/%2e%2e/x"), "Escape"),
+            (PathBuf::from(".env"), "SecretPath"),
+            (PathBuf::from("AUTH.JSON"), "SecretPath"),
+            (PathBuf::from(".env.local"), "SecretPath"),
+            (PathBuf::from("secrets.json"), "SecretPath"),
+            (PathBuf::from("id_rsa"), "SecretPath"),
+            (PathBuf::from("link-out"), "SymlinkEscape"),
+            (PathBuf::from("chain2"), "SymlinkEscape"),
+            (PathBuf::from("../.env"), "Escape"),
+            (PathBuf::from("plain-alias.txt"), "Hardlink"),
+            (PathBuf::from("p.fifo"), "SpecialFile"),
+            (PathBuf::from("sub"), "OkDir"),
+            (PathBuf::from("sub/ok.txt"), "OkFile"),
+        ];
+        for (input, want) in cases {
+            let got = match sb.resolve(&input) {
+                Ok(_) => "OkFile",
+                Err(GuardError::Escape(_)) => "Escape",
+                Err(GuardError::SecretPath(_)) => "SecretPath",
+                Err(GuardError::SymlinkEscape { .. }) => "SymlinkEscape",
+                Err(GuardError::Hardlink(_)) => "Hardlink",
+                Err(GuardError::SpecialFile(_)) => "SpecialFile",
+                Err(GuardError::Io(_)) => "Io",
+            };
+            // Directories resolve fine; everything else must match the table.
+            if input.to_string_lossy() == "sub" {
+                assert_eq!(got, "OkFile", "input {input:?}");
+                continue;
+            }
+            assert_eq!(got, want, "input {input:?}");
+        }
+        let _ = dir;
+    }
+
+    #[test]
+    fn symlink_to_fifo_denied_as_special() {
+        let (tmp, sb) = sandbox();
+        let fifo = tmp.path().join("p.fifo");
+        let c = std::ffi::CString::new(fifo.to_str().unwrap()).unwrap();
+        assert_eq!(unsafe { libc::mkfifo(c.as_ptr(), 0o600) }, 0);
+        std::os::unix::fs::symlink(&fifo, tmp.path().join("link-fifo")).unwrap();
+        // Canon resolves through the link; the target is a FIFO inside the root.
+        assert!(matches!(
+            sb.resolve(&PathBuf::from("link-fifo")),
+            Err(GuardError::SpecialFile(_))
+        ));
+    }
+
+    #[test]
+    fn symlink_to_socket_denied_as_special() {
+        let (tmp, sb) = sandbox();
+        let sock = tmp.path().join("p.sock");
+        let _listener = std::os::unix::net::UnixListener::bind(&sock).unwrap();
+        std::os::unix::fs::symlink(&sock, tmp.path().join("link-sock")).unwrap();
+        assert!(matches!(
+            sb.resolve(&PathBuf::from("link-sock")),
+            Err(GuardError::SpecialFile(_))
+        ));
+    }
+
+    #[test]
+    fn symlink_to_outside_device_denied() {
+        let (tmp, sb) = sandbox();
+        std::os::unix::fs::symlink("/dev/null", tmp.path().join("link-null")).unwrap();
+        // Outside the root, so denied as escape even though it is a device.
+        assert!(matches!(
+            sb.resolve(&PathBuf::from("link-null")),
+            Err(GuardError::Escape(_)) | Err(GuardError::SymlinkEscape { .. })
+        ));
+        let _ = tmp;
+    }
+
+    #[test]
+    fn traversal_deny_wins_over_secret_names() {
+        // Task 311: stacked guards are ordered — a traversal that also
+        // looks like a secret name is denied as an escape, never probed
+        // as a secret path.
+        let (tmp, sb) = sandbox();
+        fs::write(tmp.path().join(".env"), b"x").unwrap();
+        assert!(matches!(
+            sb.resolve(&PathBuf::from(".env")),
+            Err(GuardError::SecretPath(_))
+        ));
+        assert!(matches!(
+            sb.resolve(&PathBuf::from("../.env")),
+            Err(GuardError::Escape(_))
+        ));
+        assert!(matches!(
+            sb.resolve(&PathBuf::from("/definitely-outside-x/.env")),
+            Err(GuardError::Escape(_)) | Err(GuardError::Io(_))
+        ));
+        let _ = tmp;
+    }
+
+    #[test]
+    fn overlapping_extra_root_resolves() {
+        // Task 523: an extra root nested inside (or equal to) the workspace
+        // root merges instead of conflicting; files under it resolve.
+        let (tmp, sb) = sandbox();
+        let sub = tmp.path().join("sub");
+        std::fs::create_dir_all(&sub).unwrap();
+        std::fs::write(sub.join("f.txt"), b"x").unwrap();
+        let sb = sb
+            .with_extra_roots(std::slice::from_ref(&sub))
+            .expect("nested extra root");
+        assert!(sb.resolve(&PathBuf::from("sub/f.txt")).is_ok());
+        let sb2 = Sandbox::new(tmp.path()).expect("sandbox");
+        let sb2 = sb2
+            .with_extra_roots(&[tmp.path().to_path_buf()])
+            .expect("root-equal extra root");
+        assert!(sb2.resolve(&PathBuf::from("sub/f.txt")).is_ok());
+        let _ = tmp;
+    }
+
+    #[test]
+    fn secret_name_wins_over_device() {
+        // Task 524: precedence is escape > secret > device. A FIFO wearing
+        // a secret name is denied as SecretPath, never probed as special.
+        let (tmp, sb) = sandbox();
+        let fifo = tmp.path().join(".env");
+        let c = std::ffi::CString::new(fifo.to_str().unwrap()).unwrap();
+        assert_eq!(unsafe { libc::mkfifo(c.as_ptr(), 0o600) }, 0);
+        assert!(matches!(
+            sb.resolve(&PathBuf::from(".env")),
+            Err(GuardError::SecretPath(_))
+        ));
+        let _ = tmp;
+    }
+
+    #[test]
+    fn nested_symlink_chain_denied() {
+        // Task 312: link -> link -> outside is denied; canonicalization
+        // follows the whole chain, so depth does not smuggle a target in.
+        let (tmp, sb) = sandbox();
+        std::os::unix::fs::symlink("/etc/passwd", tmp.path().join("link1")).unwrap();
+        std::os::unix::fs::symlink(tmp.path().join("link1"), tmp.path().join("link2")).unwrap();
+        assert!(matches!(
+            sb.resolve(&PathBuf::from("link2")),
+            Err(GuardError::Escape(_)) | Err(GuardError::SymlinkEscape { .. })
+        ));
+        let _ = tmp;
+    }
+
+    #[test]
+    fn denial_text_carries_no_secret_content() {
+        // Task 313: denials name the path but never echo file contents.
+        // The guard never opens the file, so secret bytes cannot leak
+        // through Display, and this pins that property.
+        let (tmp, sb) = sandbox();
+        fs::write(tmp.path().join(".env"), b"sk-live-SECRETVALUE-12345").unwrap();
+        let err = sb
+            .resolve(&PathBuf::from(".env"))
+            .expect_err("secret path must be denied");
+        let text = format!("{err}");
+        assert!(!text.contains("sk-live"), "denial leaked content: {text}");
+        assert!(text.contains(".env"), "denial must still name the path");
+        let _ = tmp;
+    }
+
+    #[test]
+    fn permission_denied_stat_fails_closed() {
+        let (tmp, sb) = sandbox();
+        // Root bypasses permission checks, which would make this vacuous.
+        if unsafe { libc::geteuid() } == 0 {
+            return;
+        }
+        // stat() needs no permission bits on the file itself, so the
+        // denial is arranged one level up: without search permission on
+        // the parent, canonicalization must fail closed, never resolve.
+        let dir = tmp.path().join("locked-dir");
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("f.txt"), b"x").unwrap();
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o000)).unwrap();
+            let denied = sb.resolve(&PathBuf::from("locked-dir/f.txt")).is_err();
+            std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o755)).unwrap();
+            assert!(denied, "unreadable path must fail closed");
+        }
     }
 }

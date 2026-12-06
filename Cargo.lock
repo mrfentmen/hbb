@@ -677,6 +677,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
+name = "hermes-acp"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
 name = "hermes-agent"
 version = "0.1.0"
 dependencies = [
@@ -727,7 +736,9 @@ dependencies = [
  "clap",
  "fancy-regex",
  "futures",
+ "hermes-config",
  "hermes-constants",
+ "hermes-state",
  "hermes-time",
  "hermes-utils",
  "libc",
@@ -757,6 +768,19 @@ dependencies = [
  "libc",
  "once_cell",
  "regex",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
+name = "hermes-cron"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "chrono-tz",
+ "log",
  "serde",
  "serde_json",
  "tempfile",
@@ -820,6 +844,9 @@ dependencies = [
 name = "hermes-platforms"
 version = "0.1.0"
 dependencies = [
+ "reqwest",
+ "serde",
+ "serde_json",
  "thiserror",
 ]
 

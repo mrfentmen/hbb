@@ -115,6 +115,7 @@ fn help_lists_the_m1_commands() {
     let text = stdout(&out);
     assert!(text.contains("doctor"), "{text}");
     assert!(text.contains("config"), "{text}");
+    assert!(text.contains("sessions"), "{text}");
     assert!(text.contains("--profile"), "{text}");
 }
 
@@ -317,15 +318,360 @@ fn doctor_is_read_only() {
 }
 
 #[test]
-fn no_arguments_exits_without_hanging() {
-    // R0 behavior: reports chat as unimplemented and exits. R1 task 11
-    // replaces this with help output; the invariant is that it exits
-    // promptly instead of starting a REPL.
-    let out = hbb().output().unwrap();
+fn config_show_masked_hides_secrets_and_keeps_structure() {
+    let tmp = TempHome::new();
+    tmp.write(
+        "config.yaml",
+        "model:\n  default: m\n  provider: p\n  api_key: sk-do-not-print\n  aliases:\n    mistral:\n      key_env: MISTRAL_API_KEY\nagent:\n  max_turns: 150\n",
+    );
+    let out = hbb()
+        .env("HERMES_HOME", tmp.hermes_home())
+        .args(["config", "show", "--masked"])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "stderr: {}", stderr(&out));
+    let text = stdout(&out);
+    assert!(!text.contains("sk-do-not-print"), "secret leaked: {text}");
+    assert!(text.contains("api_key: \"****\""), "{text}");
+    assert!(text.contains("default: m"), "{text}");
+    assert!(text.contains("key_env: MISTRAL_API_KEY"), "{text}");
+    assert!(text.contains("max_turns: 150"), "{text}");
+}
+
+#[test]
+fn config_show_without_flags_is_masked_too() {
+    let tmp = TempHome::new();
+    tmp.write("config.yaml", "model:\n  api_key: sk-do-not-print\n");
+    let out = hbb()
+        .env("HERMES_HOME", tmp.hermes_home())
+        .args(["config", "show"])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "stderr: {}", stderr(&out));
+    assert!(!stdout(&out).contains("sk-do-not-print"));
+    assert!(stdout(&out).contains("****"));
+}
+
+#[test]
+fn config_show_json_uses_the_same_mask() {
+    let tmp = TempHome::new();
+    tmp.write(
+        "config.yaml",
+        "model:\n  default: m\n  api_key: sk-do-not-print\nagent:\n  max_turns: 42\n",
+    );
+    let out = hbb()
+        .env("HERMES_HOME", tmp.hermes_home())
+        .args(["config", "show", "--json"])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "stderr: {}", stderr(&out));
+    let text = stdout(&out);
+    assert!(!text.contains("sk-do-not-print"), "secret leaked: {text}");
+    assert!(text.contains("\"api_key\": \"****\""), "{text}");
+    assert!(text.contains("\"default\": \"m\""), "{text}");
+    assert!(text.contains("\"max_turns\": 42"), "{text}");
+}
+
+#[test]
+fn config_show_json_and_masked_combine() {
+    let tmp = TempHome::new();
+    tmp.write("config.yaml", "model:\n  api_key: sk-do-not-print\n");
+    let out = hbb()
+        .env("HERMES_HOME", tmp.hermes_home())
+        .args(["config", "show", "--masked", "--json"])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "stderr: {}", stderr(&out));
+    assert!(!stdout(&out).contains("sk-do-not-print"));
+    assert!(stdout(&out).contains("\"api_key\": \"****\""));
+}
+
+#[test]
+fn config_show_missing_file_is_an_empty_config() {
+    let tmp = TempHome::new();
+    fs::create_dir_all(tmp.hermes_home()).unwrap();
+    let out = hbb()
+        .env("HERMES_HOME", tmp.hermes_home())
+        .args(["config", "show"])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "stderr: {}", stderr(&out));
+}
+
+#[test]
+fn config_show_missing_profile_is_an_error() {
+    let tmp = TempHome::new();
+    fs::create_dir_all(tmp.hermes_home()).unwrap();
+    let out = hbb()
+        .env("HERMES_HOME", tmp.hermes_home())
+        .args(["--profile", "nope", "config", "show"])
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(1), "stderr: {}", stderr(&out));
+}
+
+#[test]
+fn config_show_malformed_yaml_fails_without_leaking_content() {
+    let tmp = TempHome::new();
+    tmp.write(
+        "config.yaml",
+        "model:\n  api_key: sk-do-not-print\n  bad: [unclosed\n",
+    );
+    let out = hbb()
+        .env("HERMES_HOME", tmp.hermes_home())
+        .args(["config", "show"])
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(1), "stderr: {}", stderr(&out));
+    assert!(
+        stderr(&out).contains("cannot load config"),
+        "stderr: {}",
+        stderr(&out)
+    );
+    assert!(
+        !stderr(&out).contains("sk-do-not-print"),
+        "secret leaked: {}",
+        stderr(&out)
+    );
+    assert!(
+        !stdout(&out).contains("sk-do-not-print"),
+        "secret leaked: {}",
+        stdout(&out)
+    );
+}
+
+#[test]
+fn config_show_reads_the_selected_profile() {
+    let tmp = TempHome::new();
+    tmp.write(
+        "profiles/dev/config.yaml",
+        "model:\n  default: dev-model\n  api_key: sk-dev-secret\n",
+    );
+    let out = hbb()
+        .env("HERMES_HOME", tmp.hermes_home())
+        .args(["--profile", "dev", "config", "show"])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "stderr: {}", stderr(&out));
+    let text = stdout(&out);
+    assert!(text.contains("default: dev-model"), "{text}");
+    assert!(!text.contains("sk-dev-secret"), "secret leaked: {text}");
+}
+
+/// Build a real `state.db` in `home` with the given sessions, using the
+/// real `SessionDB` API (no hand-built schema). Each entry is
+/// `(id, model, message_count)`; messages are appended as user turns.
+fn write_state_db(home: &Path, sessions: &[(&str, &str, usize)]) {
+    use hermes_state::crud::{MessageInput, NewSession};
+    use hermes_state::state::SessionDB;
+
+    let db = SessionDB::open(Some(home.join("state.db")), false).unwrap();
+    for (id, model, messages) in sessions {
+        db.create_session(
+            id,
+            "cli",
+            &NewSession {
+                model: Some(model.to_string()),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        for _ in 0..*messages {
+            db.append_message(
+                id,
+                &MessageInput {
+                    role: "user".to_string(),
+                    ..Default::default()
+                },
+                None,
+            )
+            .unwrap();
+        }
+    }
+    db.close();
+}
+
+#[test]
+fn sessions_list_shows_real_sessions() {
+    let tmp = TempHome::new();
+    tmp.write("config.yaml", "model:\n  default: test\n");
+    write_state_db(
+        &tmp.hermes_home(),
+        &[("sess-aaa", "model-one", 2), ("sess-bbb", "model-two", 0)],
+    );
+    let out = hbb()
+        .env("HERMES_HOME", tmp.hermes_home())
+        .args(["sessions", "list"])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "stderr: {}", stderr(&out));
+    let text = stdout(&out);
+    assert!(text.contains("sess-aaa"), "{text}");
+    assert!(text.contains("sess-bbb"), "{text}");
+    assert!(text.contains("model-one"), "{text}");
+    assert!(text.contains("model-two"), "{text}");
+    assert!(text.contains("ID"), "{text}");
+    assert!(text.contains("MSGS"), "{text}");
+    // sess-aaa has 2 messages; the count column shows it.
+    let aaa = text.lines().find(|l| l.contains("sess-aaa")).unwrap();
+    assert!(aaa.trim_end().ends_with('2'), "row: {aaa}");
+}
+
+#[test]
+fn sessions_list_empty_when_no_sessions() {
+    let tmp = TempHome::new();
+    tmp.write("config.yaml", "model:\n  default: test\n");
+    write_state_db(&tmp.hermes_home(), &[]);
+    let out = hbb()
+        .env("HERMES_HOME", tmp.hermes_home())
+        .args(["sessions", "list"])
+        .output()
+        .unwrap();
     assert!(out.status.success(), "stderr: {}", stderr(&out));
     assert!(
-        stdout(&out).contains("not implemented yet"),
+        stdout(&out).contains("No sessions found."),
         "stdout: {}",
         stdout(&out)
     );
+}
+
+#[test]
+fn sessions_list_without_state_db_is_an_error() {
+    let tmp = TempHome::new();
+    fs::create_dir_all(tmp.hermes_home()).unwrap();
+    let out = hbb()
+        .env("HERMES_HOME", tmp.hermes_home())
+        .args(["sessions", "list"])
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(1), "stderr: {}", stderr(&out));
+    assert!(
+        stderr(&out).contains("no state.db found"),
+        "stderr: {}",
+        stderr(&out)
+    );
+}
+
+#[test]
+fn sessions_list_is_read_only() {
+    let tmp = TempHome::new();
+    tmp.write("config.yaml", "model:\n  default: test\n");
+    write_state_db(&tmp.hermes_home(), &[("sess-aaa", "model-one", 1)]);
+    let home = tmp.hermes_home();
+    let before = snapshot(&home);
+    let out = hbb()
+        .env("HERMES_HOME", &home)
+        .args(["sessions", "list"])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "stderr: {}", stderr(&out));
+    assert_eq!(
+        snapshot(&home),
+        before,
+        "sessions list modified the home directory"
+    );
+}
+
+#[test]
+fn sessions_show_prints_stable_columns() {
+    let tmp = TempHome::new();
+    tmp.write("config.yaml", "model:\n  default: test\n");
+    write_state_db(&tmp.hermes_home(), &[("sess-aaa", "model-one", 2)]);
+    let out = hbb()
+        .env("HERMES_HOME", tmp.hermes_home())
+        .args(["sessions", "show", "sess-aaa"])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "stderr: {}", stderr(&out));
+    let text = stdout(&out);
+    assert!(text.contains("id: sess-aaa"), "{text}");
+    assert!(text.contains("source: cli"), "{text}");
+    assert!(text.contains("model: model-one"), "{text}");
+    assert!(text.contains("messages: 2"), "{text}");
+    assert!(text.contains("tool_calls: 0"), "{text}");
+    assert!(text.contains("started: "), "{text}");
+    assert!(text.contains("archived: false"), "{text}");
+}
+
+#[test]
+fn sessions_show_resolves_a_unique_prefix() {
+    let tmp = TempHome::new();
+    tmp.write("config.yaml", "model:\n  default: test\n");
+    write_state_db(&tmp.hermes_home(), &[("sess-aaa", "model-one", 0)]);
+    let out = hbb()
+        .env("HERMES_HOME", tmp.hermes_home())
+        .args(["sessions", "show", "sess-a"])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "stderr: {}", stderr(&out));
+    assert!(
+        stdout(&out).contains("id: sess-aaa"),
+        "stdout: {}",
+        stdout(&out)
+    );
+}
+
+#[test]
+fn sessions_show_unknown_id_is_an_error() {
+    let tmp = TempHome::new();
+    tmp.write("config.yaml", "model:\n  default: test\n");
+    write_state_db(&tmp.hermes_home(), &[("sess-aaa", "model-one", 0)]);
+    let out = hbb()
+        .env("HERMES_HOME", tmp.hermes_home())
+        .args(["sessions", "show", "sess-nope"])
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(1), "stderr: {}", stderr(&out));
+    assert!(
+        stderr(&out).contains("no session matches 'sess-nope'"),
+        "stderr: {}",
+        stderr(&out)
+    );
+}
+
+#[test]
+fn sessions_show_without_state_db_is_an_error() {
+    let tmp = TempHome::new();
+    fs::create_dir_all(tmp.hermes_home()).unwrap();
+    let out = hbb()
+        .env("HERMES_HOME", tmp.hermes_home())
+        .args(["sessions", "show", "sess-aaa"])
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(1), "stderr: {}", stderr(&out));
+    assert!(
+        stderr(&out).contains("no state.db found"),
+        "stderr: {}",
+        stderr(&out)
+    );
+}
+
+#[test]
+fn no_arguments_prints_help_and_exits() {
+    // R1 task 11: no arguments prints the help text and exits promptly
+    // instead of starting a REPL. The harness runs with stdin closed,
+    // so this is also the non-TTY case (task 12).
+    let out = hbb().output().unwrap();
+    assert!(out.status.success(), "stderr: {}", stderr(&out));
+    let text = stdout(&out);
+    assert!(text.contains("Usage:"), "{text}");
+    assert!(text.contains("doctor"), "{text}");
+    assert!(text.contains("config"), "{text}");
+    assert!(text.contains("sessions"), "{text}");
+    assert!(text.contains("--profile"), "{text}");
+}
+
+#[test]
+fn help_subcommand_lists_commands() {
+    let out = hbb().arg("help").output().unwrap();
+    assert!(out.status.success(), "stderr: {}", stderr(&out));
+    assert!(stdout(&out).contains("doctor"), "stdout: {}", stdout(&out));
+}
+
+#[test]
+fn chat_without_a_runtime_is_a_usage_error_not_a_repl() {
+    // R1 task 12: `chat` does not exist yet (R2); asking for it must be
+    // an immediate usage error, never a stuck REPL waiting on stdin.
+    let out = hbb().arg("chat").output().unwrap();
+    assert_eq!(out.status.code(), Some(2), "stderr: {}", stderr(&out));
 }

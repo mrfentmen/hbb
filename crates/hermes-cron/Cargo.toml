@@ -1,0 +1,18 @@
+[package]
+name = "hermes-cron"
+description = "1:1 Rust port of Hermes cron scheduling core (cron/jobs.py) per frozen contract"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+chrono.workspace = true
+chrono-tz.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+log.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

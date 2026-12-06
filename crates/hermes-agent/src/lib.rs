@@ -9,6 +9,7 @@
 //! is PENDING with the future binary entry point, which must call
 //! [`jiter_preload::preload_jiter_native_extension`] explicitly at startup.
 
+pub mod approval;
 pub mod auxiliary_client;
 pub mod billing_links;
 pub mod bounded_response;
@@ -43,6 +44,7 @@ pub mod think_scrubber;
 pub mod tool_result_classification;
 pub mod trajectory;
 pub mod turn;
+pub mod turn_handler;
 pub mod turn_retry_state;
 pub mod verify;
 pub mod verify_hooks;

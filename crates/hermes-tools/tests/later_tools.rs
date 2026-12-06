@@ -7,17 +7,24 @@
 //! - Tasks 76/79: gated-off fetch and browser fail typed-unavailable.
 //! - Task 78: permission matrix entries for fetch (network) and browser
 //!   (network, unavailable).
+//! - Task 131: redirect handling — scheme floor, follow-by-default over a
+//!   local 302 stub (upstream transport default).
+//! - Task 192: a self-redirect loop fails typed at the client's redirect cap.
+//! - Task 136: hidden names yield nothing on the `get_definitions` path.
 
+use std::collections::HashSet;
 use std::io::{Read, Write};
 use std::net::TcpListener;
-use std::sync::{Mutex, MutexGuard, OnceLock};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
 use hermes_tools::browser::{browser_schema, Browser, BrowserError};
-use hermes_tools::registry::ToolRegistry;
+use hermes_tools::registry::{ToolHandler, ToolRegistry, ToolResult};
 use hermes_tools::web::{
     fetch_disabled_by_env, web_fetch_schema, LaterTools, WebError, WebFetch, FETCH_DISABLE_ENV,
     LATER_TOOL_PERMISSIONS, MAX_FETCH_BYTES,
 };
+use serde_json::Value;
 
 /// Process-wide env mutex: `HBB_DISABLE_WEB_FETCH` is process-global, so
 /// every test that can observe it holds this while running.
@@ -108,6 +115,73 @@ fn fetch_rejects_non_http_scheme() {
     }
 }
 
+/// Task 131 PARITY: upstream's fetch providers (requests/httpx) follow
+/// redirects by default and re-gate only the landed URL
+/// (tools/web_tools_extract.py:216-227 @ a6d60ed). Pin the transport
+/// default: a 302 is followed and the target's body returned.
+#[test]
+fn fetch_follows_redirect_by_default() {
+    let _serial = lock_env();
+    let listener = TcpListener::bind("127.0.0.1:0").expect("bind redirect stub");
+    let address = listener.local_addr().expect("redirect stub address");
+    let target = stub_server(b"landed after redirect".to_vec());
+    std::thread::spawn(move || {
+        if let Ok((mut stream, _)) = listener.accept() {
+            let mut head = [0u8; 8192];
+            let _ = stream.read(&mut head);
+            let header = format!(
+                "HTTP/1.1 302 Found\r\nLocation: {target}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+            );
+            let _ = stream.write_all(header.as_bytes());
+        }
+    });
+    let url = format!("http://{address}/start");
+    let body = WebFetch::fetch_with_gates(&url, &enabled_gates()).expect("redirect fetch");
+    assert_eq!(body, "landed after redirect");
+}
+
+/// Task 192: a self-redirect loop must end at the client's redirect cap
+/// (reqwest default policy, at most 10 hops, pinned explicitly in
+/// `fetch_with_gates`) with a typed `Http` failure — never a hang, and the
+/// redacted error text carries no URL. The served-connection counter proves
+/// the client quit at the cap instead of exhausting the stub.
+#[test]
+fn fetch_redirect_loop_fails_at_client_cap() {
+    let _serial = lock_env();
+    static SERVED: AtomicUsize = AtomicUsize::new(0);
+    let listener = TcpListener::bind("127.0.0.1:0").expect("bind loop stub");
+    let address = listener.local_addr().expect("loop stub address");
+    std::thread::spawn(move || {
+        // Far past the cap: the client must stop itself (counter check
+        // below), not run out of stub connections.
+        for _ in 0..40 {
+            let Ok((mut stream, _)) = listener.accept() else {
+                break;
+            };
+            SERVED.fetch_add(1, Ordering::SeqCst);
+            let mut head = [0u8; 8192];
+            let _ = stream.read(&mut head);
+            let header = "HTTP/1.1 302 Found\r\nLocation: /loop\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
+            let _ = stream.write_all(header.as_bytes());
+        }
+    });
+    let url = format!("http://{address}/loop");
+    match WebFetch::fetch_with_gates(&url, &enabled_gates()) {
+        Err(WebError::Http(message)) => {
+            assert!(
+                !message.contains("127.0.0.1"),
+                "error text must not carry the URL"
+            );
+        }
+        other => panic!("redirect loop should fail Http at the cap, got {other:?}"),
+    }
+    assert!(
+        SERVED.load(Ordering::SeqCst) <= 20,
+        "client should stop at the redirect cap, served {} connections",
+        SERVED.load(Ordering::SeqCst)
+    );
+}
+
 #[test]
 fn fetch_enforces_two_mib_cap() {
     let _serial = lock_env();
@@ -185,6 +259,65 @@ fn hidden_tools_absent_from_registry() {
     }
     let names = registry.get_all_tool_names();
     assert!(names.is_empty(), "fresh registry must be empty");
+}
+
+/// Task 136: the definitions path (`get_definitions` — the schemas the model
+/// actually receives) must skip hidden names too, even when a caller puts
+/// them in the requested set. A real registered tool proves the path itself
+/// still serves.
+struct ProbeHandler;
+
+impl ToolHandler for ProbeHandler {
+    fn call(&self, _: Value, _: Option<&str>, _: Option<&str>) -> ToolResult {
+        ToolResult::Text("{}".to_string())
+    }
+}
+
+#[test]
+fn hidden_tools_absent_from_definitions_path() {
+    let registry = ToolRegistry::new();
+    registry
+        .register(
+            "probe_tool",
+            "test",
+            serde_json::json!({
+                "name": "probe_tool",
+                "description": "registered control tool",
+                "parameters": {"type": "object", "properties": {}}
+            }),
+            Arc::new(ProbeHandler),
+            None,
+            None,
+            vec![],
+            None,
+            None,
+            None,
+            None,
+            None,
+            false,
+        )
+        .expect("register probe tool");
+    let requested: HashSet<String> = [
+        "probe_tool",
+        "web_fetch",
+        "browser",
+        "web_search",
+        "delegate",
+        "delegate_task",
+    ]
+    .iter()
+    .map(|name| name.to_string())
+    .collect();
+    let definitions = registry.get_definitions(&requested, true);
+    let names: Vec<&str> = definitions
+        .iter()
+        .filter_map(|def| def["function"]["name"].as_str())
+        .collect();
+    assert_eq!(
+        names,
+        vec!["probe_tool"],
+        "hidden names in the requested set must yield no definitions"
+    );
 }
 
 #[test]

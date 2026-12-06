@@ -1,6 +1,8 @@
-# Lyra — 30 tasks
+# Lyra — 30 tasks — INACTIVE
 
-Owner: Lyra. Branch prefix: `agent/lyra/`.
+**Status: CUT from the active roster.** This file is preserved for history only. Do not start, claim, branch, or complete these tasks. The owned paths below are frozen until Buffy explicitly reassigns them.
+
+Former owner: Lyra. Former branch prefix: `agent/lyra/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
 and [`research/option-b/week-one.md`](../research/option-b/week-one.md) first.
 
@@ -9,6 +11,10 @@ Owned paths: `crates/hermes-constants/**`, `crates/hermes-time/**`,
 `crates/hermes-state/**`, `crates/hermes-config/**`.
 
 No provider, prompt, loop, tool, or CLI code. No live-DB writes in M1.
+
+> **Execution disabled:** re-read `RULES.md` §0.1 before every task. Do not run
+> `cargo`, tests, scripts, binaries, package managers, or project code. Write
+> code and tests; CI or Buffy runs verification.
 
 ## L0 — Foundation retarget (1–6)
 

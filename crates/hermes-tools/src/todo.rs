@@ -2,7 +2,9 @@
 //!
 //! The store lives at one sandbox-approved file. Every mutation rewrites
 //! the file atomically (via [`crate::write`]), so a reloaded store sees the
-//! same stable ids in insertion order.
+//! same stable ids in listing order (insertion order, as rearranged by
+//! [`Store::reposition`]). Bulk adds go through [`Store::import`], which
+//! validates the whole batch before storing anything.
 //!
 //! ## Store format version 1
 //!
@@ -129,7 +131,7 @@ impl Store {
         &self.path
     }
 
-    /// Items in insertion order.
+    /// Items in insertion order, as rearranged by [`Store::reposition`].
     pub fn list(&self) -> &[Todo] {
         &self.todos
     }
@@ -155,6 +157,41 @@ impl Store {
         self.todos.push(todo.clone());
         self.save()?;
         Ok(todo)
+    }
+
+    /// Add many tasks at once, all-or-nothing. Every text is validated
+    /// and the cap is checked before anything is stored, so a failure
+    /// leaves the store untouched. Reports the same typed errors as
+    /// [`Store::create`]: [`TodoError::EmptyText`],
+    /// [`TodoError::TextTooLong`], [`TodoError::Limit`].
+    pub fn import(&mut self, texts: &[&str]) -> Result<Vec<Todo>, TodoError> {
+        let mut clean = Vec::with_capacity(texts.len());
+        for text in texts {
+            let text = text.trim();
+            if text.is_empty() {
+                return Err(TodoError::EmptyText);
+            }
+            if text.len() > MAX_TEXT_LEN {
+                return Err(TodoError::TextTooLong { max: MAX_TEXT_LEN });
+            }
+            clean.push(text.to_owned());
+        }
+        if self.todos.len() + clean.len() > MAX_TODOS {
+            return Err(TodoError::Limit { max: MAX_TODOS });
+        }
+        let mut out = Vec::with_capacity(clean.len());
+        for text in clean {
+            let todo = Todo {
+                id: self.next_id,
+                text,
+                done: false,
+            };
+            self.next_id += 1;
+            self.todos.push(todo.clone());
+            out.push(todo);
+        }
+        self.save()?;
+        Ok(out)
     }
 
     /// Replace the text of `id`. Empty text is rejected.
@@ -199,6 +236,23 @@ impl Store {
             .position(|t| t.id == id)
             .ok_or(TodoError::UnknownId(id))?;
         self.todos.remove(pos);
+        self.save()
+    }
+
+    /// Move `id` to `index`, shifting the rest. Ids, text, and flags are
+    /// untouched: only the listing order changes. An `index` past the end
+    /// clamps to the last position, so the call cannot fail on bounds;
+    /// an unknown `id` is [`TodoError::UnknownId`]. The new order persists
+    /// like every other mutation.
+    pub fn reposition(&mut self, id: u64, index: usize) -> Result<(), TodoError> {
+        let from = self
+            .todos
+            .iter()
+            .position(|t| t.id == id)
+            .ok_or(TodoError::UnknownId(id))?;
+        let item = self.todos.remove(from);
+        let at = index.min(self.todos.len());
+        self.todos.insert(at, item);
         self.save()
     }
 
@@ -843,6 +897,168 @@ mod tests {
         assert!(matches!(st.complete(t.id), Err(TodoError::UnknownId(_))));
         assert!(matches!(st.update(t.id, "x"), Err(TodoError::UnknownId(_))));
         assert!(matches!(st.delete(t.id), Err(TodoError::UnknownId(_))));
+    }
+
+    #[test]
+    fn reorder_keeps_stable_ids() {
+        // Task 284: listing order changes, ids and contents do not.
+        let (_dir, sb) = sandbox();
+        let mut st = Store::open(&sb, Path::new("t.json")).unwrap();
+        let a = st.create("first").unwrap();
+        let b = st.create("second").unwrap();
+        let c = st.create("third").unwrap();
+        st.complete(b.id).unwrap();
+        st.reposition(c.id, 0).unwrap();
+        st.reposition(a.id, 2).unwrap();
+        let ids: Vec<u64> = st.list().iter().map(|t| t.id).collect();
+        assert_eq!(ids, vec![c.id, b.id, a.id]);
+        // Nothing else moved: texts, flags, and next id are intact.
+        assert_eq!(st.list()[0].text, "third");
+        assert!(st.list()[1].done);
+        assert_eq!(st.create("fourth").unwrap().id, 4);
+        // The new order survives a session reload.
+        let st2 = Store::open(&sb, Path::new("t.json")).unwrap();
+        let ids2: Vec<u64> = st2.list().iter().map(|t| t.id).collect();
+        assert_eq!(ids2, vec![c.id, b.id, a.id, 4]);
+        // Unknown ids stay typed errors, never panics.
+        assert!(matches!(
+            st.reposition(999, 0),
+            Err(TodoError::UnknownId(999))
+        ));
+    }
+
+    #[test]
+    fn import_roundtrip_and_priority_reorder() {
+        // Tasks 301/302: bulk add, state transitions, then priority order
+        // with stable ids.
+        let (_dir, sb) = sandbox();
+        let mut st = Store::open(&sb, Path::new("t.json")).unwrap();
+        let added = st.import(&["low", "high", "mid"]).unwrap();
+        assert_eq!(added.len(), 3);
+        st.complete(added[1].id).unwrap();
+        st.reopen(added[1].id).unwrap();
+        // Highest priority first: order changes, ids do not.
+        st.reposition(added[1].id, 0).unwrap();
+        st.reposition(added[2].id, 1).unwrap();
+        let ids: Vec<u64> = st.list().iter().map(|t| t.id).collect();
+        assert_eq!(ids, vec![added[1].id, added[2].id, added[0].id]);
+        assert!(!st.list()[0].done);
+        // Order persists across reload.
+        let st2 = Store::open(&sb, Path::new("t.json")).unwrap();
+        let ids2: Vec<u64> = st2.list().iter().map(|t| t.id).collect();
+        assert_eq!(ids2, ids);
+    }
+
+    #[test]
+    fn import_cap_rejects_batch_untouched() {
+        // Task 303: an oversized batch fails all-or-nothing with Limit.
+        let (_dir, sb) = sandbox();
+        let mut st = Store::open(&sb, Path::new("t.json")).unwrap();
+        for i in 0..MAX_TODOS - 1 {
+            st.create(&format!("task {i}")).unwrap();
+        }
+        assert!(matches!(
+            st.import(&["one", "too many"]),
+            Err(TodoError::Limit { .. })
+        ));
+        assert_eq!(st.list().len(), MAX_TODOS - 1);
+        // Next id did not advance on the failed batch.
+        assert_eq!(st.create("fits").unwrap().id, MAX_TODOS as u64);
+    }
+
+    #[test]
+    fn import_rejects_bad_text_untouched() {
+        // Task 303: one bad text rejects the whole batch, store unchanged.
+        let (_dir, sb) = sandbox();
+        let mut st = Store::open(&sb, Path::new("t.json")).unwrap();
+        assert!(matches!(
+            st.import(&["ok", "  "]),
+            Err(TodoError::EmptyText)
+        ));
+        assert!(matches!(
+            st.import(&["ok", &"x".repeat(MAX_TEXT_LEN + 1)]),
+            Err(TodoError::TextTooLong { .. })
+        ));
+        assert!(st.list().is_empty());
+        assert_eq!(st.create("fresh").unwrap().id, 1);
+    }
+
+    #[test]
+    fn state_table() {
+        // Task 305: every outcome class, one row each.
+        let (_dir, sb) = sandbox();
+        let mut st = Store::open(&sb, Path::new("t.json")).unwrap();
+        let t = st.create("alpha").unwrap();
+        st.complete(t.id).unwrap();
+        let rows: Vec<(&str, &str)> = vec![
+            ("create empty", "EmptyText"),
+            ("create overlong", "TextTooLong"),
+            ("complete unknown", "UnknownId"),
+            ("update unknown", "UnknownId"),
+            ("delete unknown", "UnknownId"),
+            ("reopen unknown", "UnknownId"),
+            ("reposition unknown", "UnknownId"),
+            ("complete done", "OkDone"),
+            ("import empty batch", "OkEmpty"),
+        ];
+        for (label, want) in rows {
+            let got = match label {
+                "create empty" => match st.create("  ") {
+                    Err(TodoError::EmptyText) => "EmptyText",
+                    _ => "OTHER",
+                },
+                "create overlong" => match st.create(&"y".repeat(MAX_TEXT_LEN + 1)) {
+                    Err(TodoError::TextTooLong { .. }) => "TextTooLong",
+                    _ => "OTHER",
+                },
+                "complete unknown" => match st.complete(999) {
+                    Err(TodoError::UnknownId(_)) => "UnknownId",
+                    _ => "OTHER",
+                },
+                "update unknown" => match st.update(999, "x") {
+                    Err(TodoError::UnknownId(_)) => "UnknownId",
+                    _ => "OTHER",
+                },
+                "delete unknown" => match st.delete(999) {
+                    Err(TodoError::UnknownId(_)) => "UnknownId",
+                    _ => "OTHER",
+                },
+                "reopen unknown" => match st.reopen(999) {
+                    Err(TodoError::UnknownId(_)) => "UnknownId",
+                    _ => "OTHER",
+                },
+                "reposition unknown" => match st.reposition(999, 0) {
+                    Err(TodoError::UnknownId(_)) => "UnknownId",
+                    _ => "OTHER",
+                },
+                "complete done" => match st.complete(t.id) {
+                    Ok(done) if done.done => "OkDone",
+                    _ => "OTHER",
+                },
+                _ => match st.import(&[]) {
+                    Ok(v) if v.is_empty() => "OkEmpty",
+                    _ => "OTHER",
+                },
+            };
+            assert_eq!(got, want, "row {label}");
+        }
+    }
+
+    #[test]
+    fn reorder_clamps_past_the_end() {
+        // An index past the end lands last instead of failing: the call
+        // cannot lose or duplicate an item on bounds.
+        let (_dir, sb) = sandbox();
+        let mut st = Store::open(&sb, Path::new("t.json")).unwrap();
+        let a = st.create("a").unwrap();
+        let b = st.create("b").unwrap();
+        st.reposition(a.id, 99).unwrap();
+        let ids: Vec<u64> = st.list().iter().map(|t| t.id).collect();
+        assert_eq!(ids, vec![b.id, a.id]);
+        // Repositioning to the current spot is a no-op success.
+        st.reposition(a.id, 1).unwrap();
+        let ids: Vec<u64> = st.list().iter().map(|t| t.id).collect();
+        assert_eq!(ids, vec![b.id, a.id]);
     }
 
     #[test]
