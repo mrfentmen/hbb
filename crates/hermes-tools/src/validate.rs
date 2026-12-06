@@ -1,6 +1,6 @@
 //! Strict pre-execution argument validation (O22 tasks 21-30; O2F/O2L
-//! schema edges 102, 151-154, 157-158, 212-214, 216; O2A edge tests
-//! 101, 103, 106).
+//! schema edges 102, 151-154, 157-158, 212-214, 216-217, 219-220; O2A
+//! edge tests 101, 103, 106).
 //!
 //! The base `model_tools::coerce_tool_args` is lenient by design (it
 //! coerces). This module is the strict gate: validate a call against a
@@ -44,6 +44,46 @@
 //!   backtrack-free `regex` crate, so a catastrophic-backtracking-looking
 //!   pattern is a linear-time match, not code execution. Patterns that
 //!   fail to compile are ignored, matching upstream's tolerance.
+//!
+//! Limits and error taxonomy (task 220)
+//!
+//! - Caps: schema nesting depth (MAX_SCHEMA_DEPTH, 128 — the same limit
+//!   serde_json applies when parsing, so nothing that arrived as JSON text
+//!   is falsely rejected) and serialized schema size (MAX_SCHEMA_BYTES,
+//!   256 KiB). Both are enforced up front in `validate_args`, depth before
+//!   size, so the serializer never walks an unbounded schema and the
+//!   validator's own recursion is depth-bounded before either cap fires.
+//! - Enforced: required-as-presence (an explicit null is a present value,
+//!   task 157), the seven JSON types singly or as unions, `anyOf`/`oneOf`,
+//!   nested objects and arrays, enum membership, `additionalProperties`
+//!   (with and without a `properties` map), numeric minimum/maximum, and
+//!   string minLength/maxLength (code points) plus `pattern` (unanchored;
+//!   patterns that fail to compile are ignored, not errors).
+//! - Not enforced (upstream parity, task 151): unknown keywords —
+//!   `allOf`, `patternProperties`, `not`, `if`/`then`/`else`, `minItems`,
+//!   `format`, `default`, `examples`, ... — are ignored. `$ref` is the one
+//!   rejected keyword (task 152; the stricter-than-upstream seam is
+//!   documented in the parity notes above).
+//! - Error shape: every failure is `ToolError::InvalidArgs` carrying a
+//!   single-line message; the first failure wins. Argument-condition
+//!   messages are `{path} <condition>` (`$`, `$.field`, `$[i].field`);
+//!   schema-condition messages name the schema problem (unsupported type,
+//!   `$ref`, depth/size caps). The defensive `schema is not serializable`
+//!   message is unreachable for a `serde_json::Value` (no non-string keys,
+//!   no non-finite numbers); it exists for totality.
+//! - Golden pin: `golden_validation_error_snapshots` pins one exact message
+//!   per error site. These strings are observable surface (dispatch
+//!   surfaces them as `InvalidArgs`); changing one is a format break, not
+//!   a refactor.
+//!
+//! Redaction (task 219): messages carry structural data only — field paths
+//! (property names, array indexes) and schema-authored constraint scalars
+//! (type names, numeric bounds, the `pattern` source, a malformed `type`
+//! value). Argument values are never quoted: an enum, type, or pattern
+//! failure names the path and what was expected, never what arrived.
+//! `examples`/`default` content is not read at all, so it cannot reach an
+//! error. Pinned by `errors_never_embed_argument_values` and
+//! `schema_examples_stay_out_of_error_messages`.
 
 use regex::Regex;
 use serde_json::Value;
@@ -706,5 +746,225 @@ mod tests {
             }
         });
         assert!(validate_args(&scary, &json!({"x": "safe"})).is_ok());
+    }
+
+    // Task 217: golden snapshots of validation errors — one exact message
+    // per error site. The strings are observable surface (dispatch reports
+    // them as `InvalidArgs`); any change here is a breaking format change,
+    // not a refactor. All names match the inner message (ToolError's
+    // Display adds the `invalid arguments: ` prefix).
+    #[test]
+    fn golden_validation_error_snapshots() {
+        let bounds = json!({
+            "type": "object",
+            "properties": {"n": {"type": "integer", "minimum": 1, "maximum": 10}}
+        });
+        let lengths = json!({
+            "type": "object",
+            "properties": {"s": {"type": "string", "minLength": 2, "maxLength": 4,
+                                 "pattern": "^[a-z]+$"}}
+        });
+        let mut cases: Vec<(Value, Value, String)> = vec![
+            // Non-object schema root.
+            (
+                json!([]),
+                json!({}),
+                "schema at $ is not an object".to_string(),
+            ),
+            // $ref refused anywhere (task 152).
+            (
+                json!({"$ref": "#/definitions/a"}),
+                json!({}),
+                "$ contains unsupported keyword: $ref (dereferencing is not supported)".to_string(),
+            ),
+            // Missing required is a presence check (task 157).
+            (
+                schema(),
+                json!({}),
+                "$ missing required field: path".to_string(),
+            ),
+            // Scalar type and union type display (task 214).
+            (
+                schema(),
+                json!({"path": 1}),
+                "$.path must be string".to_string(),
+            ),
+            (
+                json!({"type": "object", "properties": {"v": {"type": ["string", "null"]}}}),
+                json!({"v": 1}),
+                "$.v must be string|null".to_string(),
+            ),
+            (
+                schema(),
+                json!({"path": "a", "mode": "x"}),
+                "$.mode value not in enum".to_string(),
+            ),
+            (
+                schema(),
+                json!({"path": "a", "zzz": 1}),
+                "$ forbids field: zzz".to_string(),
+            ),
+            (
+                schema(),
+                json!({"path": "a", "tags": ["x", 1]}),
+                "$.tags[1] must be string".to_string(),
+            ),
+            (
+                bounds.clone(),
+                json!({"n": 0}),
+                "$.n must be >= 1".to_string(),
+            ),
+            (bounds, json!({"n": 11}), "$.n must be <= 10".to_string()),
+            (
+                lengths.clone(),
+                json!({"s": "a"}),
+                "$.s must be at least 2 characters".to_string(),
+            ),
+            (
+                lengths.clone(),
+                json!({"s": "abcde"}),
+                "$.s must be at most 4 characters".to_string(),
+            ),
+            (
+                lengths,
+                json!({"s": "AB1"}),
+                "$.s does not match pattern: ^[a-z]+$".to_string(),
+            ),
+            // Union failures: anyOf none, oneOf count.
+            (
+                json!({"type": "object", "properties": {
+                    "v": {"anyOf": [{"type": "string"}, {"type": "integer", "minimum": 1}]}
+                }}),
+                json!({"v": true}),
+                "$.v does not match any anyOf branch".to_string(),
+            ),
+            (
+                json!({"type": "object", "properties": {
+                    "v": {"oneOf": [{"type": "integer"}, {"type": "integer", "minimum": 0}]}
+                }}),
+                json!({"v": 1}),
+                "$.v must match exactly one oneOf branch (matched 2)".to_string(),
+            ),
+            // Malformed schema: unknown type name, non-string type value,
+            // empty type array.
+            (
+                json!({"type": "object", "properties": {"x": {"type": "weird"}}}),
+                json!({"x": 1}),
+                "$.x has unsupported type: weird".to_string(),
+            ),
+            (
+                json!({"type": "object", "properties": {"x": {"type": 5}}}),
+                json!({"x": 1}),
+                "$.x has unsupported type: 5".to_string(),
+            ),
+            (
+                json!({"type": "object", "properties": {"x": {"type": []}}}),
+                json!({"x": 1}),
+                "$.x has unsupported type: []".to_string(),
+            ),
+        ];
+        // Depth cap (task 212): the 130th nesting level is the first beyond
+        // the cap, and the error names its full path.
+        let mut deep = json!({"type": "string"});
+        for _ in 0..129 {
+            deep = json!({ "a": deep });
+        }
+        cases.push((
+            deep,
+            json!({}),
+            format!(
+                "$.a{} exceeds maximum schema nesting depth of {MAX_SCHEMA_DEPTH}",
+                ".a".repeat(128)
+            ),
+        ));
+        // Size cap (task 213): the message carries the actual byte count and
+        // the fixed cap constant.
+        let over = json!({
+            "type": "object",
+            "description": "x".repeat(MAX_SCHEMA_BYTES + 1)
+        });
+        let over_bytes = serde_json::to_vec(&over).expect("serialize");
+        cases.push((
+            over,
+            json!({}),
+            format!(
+                "schema size {} bytes exceeds maximum of {MAX_SCHEMA_BYTES}",
+                over_bytes.len()
+            ),
+        ));
+        for (case_schema, case_args, expected) in &cases {
+            let ToolError::InvalidArgs(msg) = validate_args(case_schema, case_args).unwrap_err()
+            else {
+                panic!("expected a typed InvalidArgs error");
+            };
+            assert_eq!(msg, *expected, "golden error message drifted");
+        }
+    }
+
+    // Task 219: argument values are checked, never quoted. A rejected call
+    // names the path and the expectation; the value that arrived (secret or
+    // not) must not appear in the message.
+    #[test]
+    fn errors_never_embed_argument_values() {
+        let secret = "sk-EXAMPLE-VALUE-NOT-REAL";
+        let s = json!({
+            "type": "object",
+            "properties": {
+                "m": {"type": "string", "enum": ["r", "w"]},
+                "n": {"type": "integer"},
+                "s": {"type": "string", "pattern": "^[a-z]+$"},
+                "o": {"type": "object", "additionalProperties": false}
+            },
+            "additionalProperties": false
+        });
+        let calls = vec![
+            json!({"m": secret}),             // enum miss
+            json!({"n": secret}),             // type miss
+            json!({"s": secret}),             // pattern miss
+            json!({"o": {"token": secret}}),  // nested forbid (key is named, value is not)
+            json!({"m": 1, "extra": secret}), // root forbid
+        ];
+        for args in &calls {
+            let ToolError::InvalidArgs(msg) = validate_args(&s, args).unwrap_err() else {
+                panic!("expected a typed InvalidArgs error");
+            };
+            assert!(!msg.contains(secret), "argument value leaked: {msg}");
+        }
+    }
+
+    // Task 219: `examples` (and `default`) are unknown keywords — tolerated
+    // (task 151) but never read — so their content cannot reach an error.
+    #[test]
+    fn schema_examples_stay_out_of_error_messages() {
+        let secret = "EXAMPLE-SECRET-FROM-SCHEMA-EXAMPLES";
+        let enum_schema = json!({
+            "type": "object",
+            "properties": {
+                "k": {"type": "string", "enum": ["a"], "examples": [secret],
+                      "default": secret}
+            },
+            "required": ["k"]
+        });
+        for args in [json!({}), json!({"k": 1}), json!({"k": "b"})] {
+            let ToolError::InvalidArgs(msg) = validate_args(&enum_schema, &args).unwrap_err()
+            else {
+                panic!("expected a typed InvalidArgs error");
+            };
+            assert!(!msg.contains(secret), "schema example leaked: {msg}");
+        }
+        // The pattern-failure message quotes the pattern (schema-authored
+        // constraint) but still not the example content.
+        let pattern_schema = json!({
+            "type": "object",
+            "properties": {"k": {"type": "string", "pattern": "^[a-z]+$",
+                                 "examples": [secret]}}
+        });
+        let ToolError::InvalidArgs(msg) =
+            validate_args(&pattern_schema, &json!({"k": "NOT-MATCHING"})).unwrap_err()
+        else {
+            panic!("expected a typed InvalidArgs error");
+        };
+        assert_eq!(msg, "$.k does not match pattern: ^[a-z]+$");
+        assert!(!msg.contains(secret));
     }
 }
