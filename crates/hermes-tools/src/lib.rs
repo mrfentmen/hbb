@@ -132,9 +132,12 @@ pub use tts_text_normalize::{
     strip_markdown_for_tts, strip_nonspoken_blocks,
 };
 
-/// Byte cap for rendered tool output. The loop and CLIs share it so model
-/// context stays bounded. stdout/stderr split and ANSI policy live in the
-/// CLI crate; this only bounds and sanitizes the model-facing text.
+/// Byte cap for rendered tool output. The loop, CLI, and TUI share it so
+/// model context stays bounded. This is the model-facing render only:
+/// stdout/stderr split and ANSI policy live in the CLI crate (RULES §7);
+/// CLI and TUI consume the same `render_output` string and route it to
+/// their own surfaces. This function never emits ANSI escapes and never
+/// branches on TTY — it only bounds and sanitizes the model-facing text.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RenderCaps {
     /// Maximum bytes of rendered text. Truncation marks the cut.
@@ -149,6 +152,11 @@ impl Default for RenderCaps {
 
 /// Render a tool result for the model: strip control characters except
 /// newline and tab, then cap to max_bytes. Never returns raw JSON.
+/// Text renders as sanitized passthrough; structured `data` is never
+/// inlined (consumers read `ToolResult.data` directly); failures render
+/// via `ToolError` Display (human-readable, never JSON) — the three stay
+/// distinct. Over-cap output (or `truncated == true`) appends the exact
+/// marker `"\n[truncated]"`; under-cap unflagged output carries no marker.
 pub fn render_output(result: &crate::tool::ToolResult, caps: &RenderCaps) -> String {
     let mut clean = String::with_capacity(result.text.len().min(caps.max_bytes));
     for ch in result.text.chars() {
