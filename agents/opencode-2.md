@@ -19,6 +19,18 @@ Define the tool contract and registry in this lane. Adapt the existing
 OpenCode-1 or Codex to change their crates. No invented tool names, no fake MCP
 server, no hidden enablement.
 
+## Velocity protocol (standing — applies to every task, not a task box)
+
+- Small PRs: max 3 task boxes per PR. One PR per branch; one branch per PR.
+- Before push: `cargo fmt --check` clean, rebased on latest `origin/main`,
+  zero conflicts.
+- After push: watch CI to green in the same session. Fix red (fmt, clippy,
+  test) and re-push the same day — never leave a PR red overnight.
+- A red or conflicted PR older than 1 day gets re-cut fresh off `main`;
+  do not stack fixes on a stale base.
+- Tick a box only when its PR is merged to `main`. Work sitting in an open
+  PR stays unticked.
+
 ## O20 — Tool contract (1–10)
 
 - [ ] 1. Define `Tool` with name, description, schema, and execute.
@@ -190,12 +202,12 @@ server, no hidden enablement.
 
 ## O2D — Later tools (131–140)
 
-- [ ] 131. Test web-fetch redirect and origin policy.
+- [x] 131. Test web-fetch redirect and origin policy.
 - [ ] 132. Cap web-fetch response size.
 - [ ] 133. Keep the browser schema-only until a real backend exists.
 - [ ] 134. Hide web-search when no backend is configured.
 - [ ] 135. Keep delegation schema-only until the loop is real.
-- [ ] 136. Assert hidden tools are absent from schemas.
+- [x] 136. Assert hidden tools are absent from schemas.
 - [ ] 137. Require network approval for every network tool.
 - [ ] 138. Test skill-root containment and symlink denial.
 - [ ] 139. Cap skill frontmatter size.
@@ -230,15 +242,15 @@ server, no hidden enablement.
 ## O2G — Registry lifecycle (161–170)
 
 - [ ] 161. Test duplicate canonical names and alias collisions separately.
-- [ ] 162. Normalize case and surrounding whitespace consistently.
+- [x] 162. Normalize case and surrounding whitespace consistently.
 - [ ] 163. Replace an existing registration in place.
 - [ ] 164. Preserve listing order after replacement.
 - [ ] 165. Define and test removal of a registered tool.
-- [ ] 166. List an empty registry without error.
+- [x] 166. List an empty registry without error.
 - [ ] 167. Map factory failure to a typed error.
 - [ ] 168. Contain a panicking factory without poisoning the registry.
 - [ ] 169. Test concurrent read-only registry access.
-- [ ] 170. Document the registry lifecycle contract.
+- [x] 170. Document the registry lifecycle contract.
 
 ## O2H — Toolsets (171–180)
 
@@ -269,13 +281,13 @@ server, no hidden enablement.
 ## O2J — Later tools and evidence (191–200)
 
 - [ ] 191. Reject a web-fetch response with an unsupported content type.
-- [ ] 192. Cap web-fetch redirect loops.
+- [x] 192. Cap web-fetch redirect loops.
 - [ ] 193. Keep the browser tool schema-only when no backend exists.
 - [ ] 194. Test the web-search result shape without a live provider.
 - [ ] 195. Keep delegation unavailable until the loop is real.
 - [ ] 196. Reject skill paths that traverse outside the skill root.
 - [ ] 197. Return a typed error for malformed skill frontmatter.
-- [ ] 198. Add a no-mock audit for all later-tool schemas.
+- [x] 198. Add a no-mock audit for all later-tool schemas.
 - [ ] 199. Add an O2A–O2I evidence rollup.
 - [ ] 200. Add a static review matrix for the first 200 tasks.
 
@@ -301,7 +313,7 @@ server, no hidden enablement.
 - [ ] 215. Test additional-properties policies.
 - [ ] 216. Reject a schema that allows arbitrary code.
 - [ ] 217. Snapshot validation errors for golden tests.
-- [ ] 218. Test schema caching with eviction.
+- [x] 218. Test schema caching with eviction.
 - [ ] 219. Redact example secrets from schema errors.
 - [ ] 220. Document schema limits and error taxonomy.
 
@@ -312,7 +324,7 @@ server, no hidden enablement.
 - [ ] 223. Test per-session overrides of shared toolsets.
 - [ ] 224. Snapshot effective tool lists per session.
 - [ ] 225. Test toolset updates while calls are in flight.
-- [ ] 226. Reject a toolset that enables zero tools silently.
+- [x] 226. Reject a toolset that enables zero tools silently.
 - [ ] 227. Test allowlist and denylist precedence.
 - [ ] 228. Audit toolset change logs for secret leakage.
 - [ ] 229. Snapshot the toolset schema version.
@@ -365,9 +377,9 @@ hidden tool.
 ## O2Q — Toolset composition (261–270)
 
 - [ ] 261. Test toolset union with overlapping tools.
-- [ ] 262. Test toolset subtraction with a typed error on missing.
-- [ ] 263. Test empty toolset with a typed error.
-- [ ] 264. Test toolset with 1k tools with a cap.
+- [x] 262. Test toolset subtraction with a typed error on missing.
+- [x] 263. Test empty toolset with a typed error.
+- [x] 264. Test toolset with 1k tools with a cap.
 - [ ] 265. Snapshot the composition rules with fixtures.
 - [ ] 266. Verify no toolset file imports local-tool internals.
 - [ ] 267. Verify no toolset test uses a live service.

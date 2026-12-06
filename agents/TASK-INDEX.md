@@ -14,7 +14,7 @@ Six active lanes. One owner per lane, one branch per package.
 | Hermes | [`hermes.md`](hermes.md) | 350 | oracle, verification, gateway, cron, ACP |
 | Vibe-1 | [`vibe.md`](vibe.md) | 350 | batch, platforms |
 
-Active total: **1770 concrete tasks**. OpenCode-2 and Vibe-1 carry 350
+Active total: **1820 concrete tasks**. OpenCode-2 and Vibe-1 carry 350
 each; OpenCode-1 carries 400, including blocks 351–400. Vibe-2 carries 300, including W0–W29
 (loop/turn/event/approval/dispatch, taken over from Codex).
 Hermes carries 350, including H30–H34. Buffy carries 70, including B10.

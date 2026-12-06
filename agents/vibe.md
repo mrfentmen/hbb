@@ -16,6 +16,19 @@ Batch tasks use `hermes-state`, `hermes-config`, and `hermes-providers` already
 on `main`. Platform tasks own their adapter trait and per-platform types; they
 do not wait for the gateway server. No fake platform adapter, no fake send.
 
+## Velocity protocol (standing — applies to every task, not a task box, and
+applies to Vibe-2 branches as well)
+
+- Small PRs: max 3 task boxes per PR. One PR per branch; one branch per PR.
+- Before push: `cargo fmt --check` clean, rebased on latest `origin/main`,
+  zero conflicts.
+- After push: watch CI to green in the same session. Fix red (fmt, clippy,
+  test) and re-push the same day — never leave a PR red overnight.
+- A red or conflicted PR older than 1 day gets re-cut fresh off `main`;
+  do not stack fixes on a stale base.
+- Tick a box only when its PR is merged to `main`. Work sitting in an open
+  PR stays unticked.
+
 ## V0 — Batch contract (1–10)
 
 - [ ] 1. Freeze the batch input format and job id rules.

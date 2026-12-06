@@ -13,6 +13,18 @@ W0–W5 against current `main`. Never touch another lane's paths.
 > managers, or project code (RULES §0.1). Write code and tests, then open a PR;
 > CI or Buffy runs verification. Any task step that says “run” is deferred.
 
+## Velocity protocol (standing — applies to every task, not a task box)
+
+- Small PRs: max 3 task boxes per PR. One PR per branch; one branch per PR.
+- Before push: `cargo fmt --check` clean, rebased on latest `origin/main`,
+  zero conflicts.
+- After push: watch CI to green in the same session. Fix red (fmt, clippy,
+  test) and re-push the same day — never leave a PR red overnight.
+- A red or conflicted PR older than 1 day gets re-cut fresh off `main`;
+  do not stack fixes on a stale base.
+- Tick a box only when its PR is merged to `main`. Work sitting in an open
+  PR stays unticked.
+
 ## W0 — Re-cut turn registry (1–10)
 
 - [ ] 1. Re-cut the turn registry against post-#121 `main` (supersedes #103).

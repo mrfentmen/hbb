@@ -21,6 +21,18 @@ No production code in the M1 lanes.
 > `cargo`, tests, scripts, binaries, package managers, the oracle, fixture
 > servers, or project code. Write fixtures and evidence; CI or Buffy runs them.
 
+## Velocity protocol (standing — applies to every task, not a task box)
+
+- Small PRs: max 3 task boxes per PR. One PR per branch; one branch per PR.
+- Before push: `cargo fmt --check` clean, rebased on latest `origin/main`,
+  zero conflicts.
+- After push: watch CI to green in the same session. Fix red (fmt, clippy,
+  test) and re-push the same day — never leave a PR red overnight.
+- A red or conflicted PR older than 1 day gets re-cut fresh off `main`;
+  do not stack fixes on a stale base.
+- Tick a box only when its PR is merged to `main`. Work sitting in an open
+  PR stays unticked.
+
 ## H0 — Oracle harness (1–10)
 
 - [x] 1. Keep one documented oracle command for tests, capture, and all.

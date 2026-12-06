@@ -20,6 +20,18 @@ tests only. No shell strings, no path escape, no unbounded output.
 OpenCode-2 owns `lib.rs`, `registry.rs`, `schema.rs`, `mcp.rs`, `web.rs`,
 `browser.rs`, `skill.rs`, and `hermes-toolsets`. Do not edit those paths.
 
+## Velocity protocol (standing — applies to every task, not a task box)
+
+- Small PRs: max 3 task boxes per PR. One PR per branch; one branch per PR.
+- Before push: `cargo fmt --check` clean, rebased on latest `origin/main`,
+  zero conflicts.
+- After push: watch CI to green in the same session. Fix red (fmt, clippy,
+  test) and re-push the same day — never leave a PR red overnight.
+- A red or conflicted PR older than 1 day gets re-cut fresh off `main`;
+  do not stack fixes on a stale base.
+- Tick a box only when its PR is merged to `main`. Work sitting in an open
+  PR stays unticked.
+
 ## O10 — Terminal argv (1–10)
 
 - [ ] 1. Execute argv directly; never pass model text through a shell.
@@ -360,12 +372,12 @@ shell string, no path escape, no unbounded output, and every denial is tested.
 - [ ] 257. Verify multiplex code never imports registry or MCP code.
 - [ ] 258. Add a no-mock audit for multiplex code.
 - [ ] 259. Add a secret scan for multiplex fixtures.
-- [ ] 260. Document multiplex limits and residual risks.
+- [x] 260. Document multiplex limits and residual risks.
 
 ## O1Q — Read/write consistency edges (261–270)
 
 - [ ] 261. Test read-after-write visibility in one session.
-- [ ] 262. Test concurrent writes to one file with a typed conflict.
+- [x] 262. Test concurrent writes to one file with a typed conflict.
 - [ ] 263. Test read of a file deleted mid-read.
 - [ ] 264. Test write with disk-full with a typed error.
 - [ ] 265. Test large-file read with streaming caps.
@@ -386,20 +398,20 @@ shell string, no path escape, no unbounded output, and every denial is tested.
 - [ ] 277. Verify no edit file imports registry or MCP code.
 - [ ] 278. Add a no-mock audit for edit code.
 - [ ] 279. Add a secret scan for edit fixtures.
-- [ ] 280. Document edit limits and residual risks.
+- [x] 280. Document edit limits and residual risks.
 
 ## O1S — Search and todo scale edges (281–290)
 
-- [ ] 281. Test search over 10k files with a time cap.
-- [ ] 282. Test search with binary files skipped and counted.
+- [x] 281. Test search over 10k files with a time cap.
+- [x] 282. Test search with binary files skipped and counted.
 - [ ] 283. Test todo list with 1k items with a cap.
-- [ ] 284. Test todo reorder with stable ids.
-- [ ] 285. Snapshot search ranking rules with fixtures.
+- [x] 284. Test todo reorder with stable ids.
+- [x] 285. Snapshot search ranking rules with fixtures.
 - [ ] 286. Verify no search/todo file imports registry or MCP code.
 - [ ] 287. Verify no search test touches the network.
 - [ ] 288. Add a no-mock audit for search/todo code.
 - [ ] 289. Add a secret scan for search/todo fixtures.
-- [ ] 290. Document search/todo limits and residual risks.
+- [x] 290. Document search/todo limits and residual risks.
 
 ## O1T — Second rollup (291–300)
 
