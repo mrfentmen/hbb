@@ -68,7 +68,7 @@ const FIXTURE_TORN: &str = r#"{"format_version":1,"id":"hard-162","prompt":"firs
 const FIXTURE_SHAPE_BROKEN: &str = r#"{"format_version":1,"id":"hard-162"}"#;
 
 /// A tool call whose args_json carries a planted credential.
-const FIXTURE_REDACT_ARGS: &str = r#"{"format_version":1,"id":"hard-164","prompt":"run the lookup","events":[{"tool_call":{"name":"vault_lookup","args_json":"{\"url\":\"https://api.example.dev/v1\",\"api_key\":\"AKIAIOSFODNN7EXAMPLE\",\"query\":\"find trajectories\"}"}}],"outcome":"done"}"#;
+const FIXTURE_REDACT_ARGS: &str = r#"{"format_version":1,"id":"hard-164","prompt":"run the lookup","events":[{"tool_call":{"name":"vault_lookup","args_json":"{\"url\":\"https://api.example.dev/v1\",\"api_key\":\"AKIAIOSFODNN7EXAMPLE\",\"query\":\"find trajectories\"}"}}],"outcome":"done"}"#; // secret-scan: allow (AWS docs example key, planted fake)
 
 /// A provider URL with a credential in the query string.
 const FIXTURE_URL_QUERY_SECRET: &str = r#"{"format_version":1,"id":"hard-165","prompt":"call the relay","events":[{"tool_call":{"name":"http_post","args_json":"{\"url\":\"https://relay.provider.dev/v1/messages?api_key=sekritvalue123&model=hermes\"}"}}],"outcome":"done"}"#;
@@ -303,7 +303,7 @@ fn redact_secrets_scrubs_planted_secrets_inside_tool_arg_json() {
 
     let dump = t.to_json();
     assert!(
-        !dump.contains("AKIAIOSFODNN7EXAMPLE"),
+        !dump.contains("AKIAIOSFODNN7EXAMPLE"), // secret-scan: allow (AWS docs example key, planted fake)
         "the planted credential must be gone: {dump}"
     );
     assert!(
@@ -324,7 +324,7 @@ fn redact_secrets_scrubs_planted_secrets_inside_tool_arg_json() {
         .expect("the redacted trajectory must write");
     let reread = Trajectory::read(&path).expect("the redacted file must read back");
     let on_disk = reread.to_json();
-    assert!(!on_disk.contains("AKIAIOSFODNN7EXAMPLE"));
+    assert!(!on_disk.contains("AKIAIOSFODNN7EXAMPLE")); // secret-scan: allow (AWS docs example key, planted fake)
     assert!(on_disk.contains("[REDACTED]"));
 }
 

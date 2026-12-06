@@ -210,22 +210,48 @@ fn redact_text(input: &str) -> (String, usize) {
             .unwrap_or(chunk.len());
         let (word, tail) = chunk.split_at(split);
         if pending > 0 && !word.is_empty() {
-            pending -= 1;
+            let mode = pending;
+            pending = 0;
+            if mode == 2 {
+                // Continuation of an already-marked quoted value split
+                // across words: the marker stands for the whole value, so
+                // strip the remainder up to the value's closing
+                // quote/terminator and keep the structural tail
+                // (`plantedbrt77777"}}` -> `"}}`). No second marker, no
+                // extra count.
+                let bytes = word.as_bytes();
+                let end = bytes
+                    .iter()
+                    .position(|&b| is_value_end(b))
+                    .unwrap_or(bytes.len());
+                if end > 0 {
+                    out.push_str(word[end..].trim_start());
+                } else {
+                    out.push_str(word);
+                }
+                continue;
+            }
             let (redacted, n, arms) = redact_word(word);
-            if n > 0 || arms {
+            if n > 0 || arms > 0 {
                 // The word carried its own secret, or another bare key whose
                 // value follows (`password: api_key: abc`).
                 count += n;
-                if arms {
-                    pending = 1;
+                if arms > 0 {
+                    pending = arms;
                 }
                 out.push_str(&redacted);
+                if arms == 2 {
+                    // The value continues in the next word: the whitespace
+                    // tail is inside the redacted value — drop it.
+                    continue;
+                }
             } else if is_scheme_word(word) {
                 // `Bearer` / `Basic` marker: keep it, redact the credential
                 // that follows.
                 out.push_str(word);
                 pending = 1;
             } else {
+                // The pending word IS the bare key's value: redact it whole.
                 out.push_str(REDACTED);
                 count += 1;
             }
@@ -241,10 +267,15 @@ fn redact_text(input: &str) -> (String, usize) {
         }
         let (redacted, n, arms) = redact_word(word);
         count += n;
-        if arms {
-            pending = 1;
+        if arms > 0 {
+            pending = arms;
         }
         out.push_str(&redacted);
+        if arms == 2 {
+            // The value continues in the next word: the whitespace tail is
+            // inside the redacted value — drop it.
+            continue;
+        }
         out.push_str(tail);
     }
     (out, count)
@@ -268,7 +299,8 @@ fn redact_userinfo(word: &str) -> (String, usize) {
                 out.push_str(&rest[..pos + 3 + colon + 1]);
                 out.push_str(REDACTED);
                 count += 1;
-                rest = &after[auth_end..];
+                // Continue FROM the `@`: the host and path stay intact.
+                rest = &after[at..];
                 continue;
             }
         }
@@ -279,14 +311,13 @@ fn redact_userinfo(word: &str) -> (String, usize) {
     (out, count)
 }
 
-fn redact_word(word: &str) -> (String, usize, bool) {
-    // URL userinfo first: scheme://user:password@host — the password is a
-    // credential even when no secret-keyword names it (task 165).
+fn redact_word(word: &str) -> (String, usize, u8) {
+    // URL userinfo first: scheme://user:password@host (task 165).
     let (word, userinfo_count) = redact_userinfo(word);
     let bytes = word.as_bytes();
     let mut out = String::with_capacity(word.len());
     let mut count = userinfo_count;
-    let mut arms_next = false;
+    let mut arms_next: u8 = 0;
     let mut copied = 0; // bytes of `word` already appended to `out`
     let mut i = 0;
     while i < bytes.len() {
@@ -304,7 +335,7 @@ fn redact_word(word: &str) -> (String, usize, bool) {
         if bytes[i] == b'=' || bytes[i] == b':' {
             let key = &word[key_start(bytes, i)..i];
             if key_has_secret_keyword(key) {
-                let (value_start, value_end) = value_span(bytes, i);
+                let (value_start, value_end, quoted) = value_span(bytes, i);
                 if value_end > value_start {
                     out.push_str(&word[copied..=i]);
                     out.push_str(&word[i + 1..value_start]);
@@ -312,10 +343,19 @@ fn redact_word(word: &str) -> (String, usize, bool) {
                     count += 1;
                     copied = value_end;
                     i = value_end;
+                    // A QUOTED value that ran to the end of this word without
+                    // its closing quote continues in the next one (e.g.
+                    // `"Bearer <token>` split across whitespace). An unquoted
+                    // value that reaches the word end is complete. The
+                    // marker for the whole value is already emitted; the
+                    // next word only needs its remainder stripped (flag 2).
+                    if value_end == bytes.len() && quoted {
+                        arms_next = 2;
+                    }
                     continue;
                 }
                 // Secret key with its value in the next word.
-                arms_next = true;
+                arms_next = 1;
             }
         }
         i += 1;
@@ -367,21 +407,24 @@ fn key_has_secret_keyword(key: &str) -> bool {
 /// Span of the value after the delimiter at `delim`: one opening quote is
 /// skipped, and the span stops before the first value terminator, whose
 /// position is returned so the terminator stays in the output.
-fn value_span(bytes: &[u8], delim: usize) -> (usize, usize) {
+fn value_span(bytes: &[u8], delim: usize) -> (usize, usize, bool) {
     let mut start = delim + 1;
     // Inside compact JSON the opening quote is escaped: `\"key\":\"value\"`.
     // Skip the whole `\"` pair, not just the quote byte, so the quote
     // structure of the JSON survives the redaction.
+    let mut quoted = false;
     if start + 1 < bytes.len() && bytes[start] == b'\\' && bytes[start + 1] == b'"' {
         start += 2;
+        quoted = true;
     } else if start < bytes.len() && (bytes[start] == b'"' || bytes[start] == b'\'') {
         start += 1;
+        quoted = true;
     }
     let mut end = start;
     while end < bytes.len() && !is_value_end(bytes[end]) {
         end += 1;
     }
-    (start, end)
+    (start, end, quoted)
 }
 
 fn is_value_end(b: u8) -> bool {
