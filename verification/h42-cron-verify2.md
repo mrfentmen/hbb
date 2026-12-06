@@ -11,8 +11,10 @@ Sources (all on main, static reads): `crates/hermes-cron/src/*.rs`
 (§62–69), `verification/h16-cron-evidence.md` (open PR #188),
 `verification/h21-cron-probes.md` (open PR #204).
 
-Rust suite state at write time: `cargo test -p hermes-cron` →
-20 lib + 33 fixture tests, all pass (53/53).
+Committed Rust suite shape at write time: 20 lib + 33 fixture tests
+(`crates/hermes-cron/src/tests.rs`, `tests/fixtures.rs`) — cited, not run
+(§0.1: execution belongs to CI; the suite is green on main per the merged
+PRs' CI runs).
 
 ## 421 — history survives restart (PASS)
 
@@ -100,7 +102,7 @@ crates/hermes-cron/../../verification/fixtures/cron`,
 | `run-history.json` | shape | `job_record_round_trip` :806, lib `run_history_rotation_oldest_first` (`tests.rs:398`), `run_history_caps_pinned` (`:412`), `job_record_persistence_round_trip` (`:461`) |
 | `leap-day.json` | 4, all TBD | `leap_day_cases_are_tbd` :783 — asserts every `expected` still starts with `TBD` (see 430) |
 
-53/53 green at write time (`cargo test -p hermes-cron`: 20 lib + 33 fixture).
+Committed suite shape (cited, not run — §0.1): 20 lib + 33 fixture tests.
 
 ## 426 — verdict table
 
@@ -110,7 +112,7 @@ crates/hermes-cron/../../verification/fixtures/cron`,
 | 422 | retry budgets cap attempts | PASS (bounds; port pending) | ladders `retry-ladder.json:7-17`; 7 bounded cases `:19-67`; Rust pin `fixtures.rs:759-774`; backstop `ticker.rs:44-65`; contract §66 |
 | 423 | spring-forward skips missing hour | PASS | fixture `next-fire.json:8-15`; gap test `tests.rs:357-387`; fold probe `cron_expr.rs:203-232`, `tz.rs:63-101` |
 | 424 | fall-back fires once per intent | PASS | fold-1 case `next-fire.json:32-40`; test `fixtures.rs:159-184`; both-folds-or-step `cron_expr.rs:224-231` |
-| 425 | fixtures replay from committed files | PASS | map above; 53/53 green |
+| 425 | fixtures replay from committed files | PASS | map above; committed suite shape (20 lib + 33 fixture, cited not run) |
 | 427 | no-mock scan | DEFERRED | h14 branch point below |
 | 428 | secret scan | DEFERRED | h14 branch point below |
 | 429 | publish | DONE (this file; commands below, not run here) | — |
