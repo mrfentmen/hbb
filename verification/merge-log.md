@@ -329,9 +329,10 @@ supersede watch unchanged (#136/#137 red, close Codex #69/#71/#73/#75/
 
 ## Merge — 2026-12-06 (Buffy integrator, seventh wave)
 
-Source: per-PR GitHub state; `origin/main` `383ed62` → `5ec601e`. 20 PRs
-landed since `383ed62`: #171, #180, #181, #183, #184, #193–#200, #208, #217,
-#219–#222, and #108.
+Source: per-PR GitHub state; `origin/main` `383ed62` → `5ec601e`. **45 PRs
+landed** since `383ed62`: 44 merge commits in `git log --merges` plus the
+#108 squash. Named in this log: #171, #180, #181, #183, #184, #193–#200,
+#208, #217, #219–#222, and #108.
 
 - MERGED #108 (B12 hermes-contracts drift tests) by squash at `5ec601e`;
   head checks all passed (repo gates, rust macOS, rust Ubuntu). Eight frozen
