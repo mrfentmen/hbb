@@ -1062,11 +1062,11 @@ fn task_367_no_trajectory_test_uses_live_credentials() {
 
     // Positive control: a synthetic credential IS flagged...
     assert!(
-        contains_credential_shape(&format!("{FAKE_SK_KEY}")),
+        contains_credential_shape(FAKE_SK_KEY),
         "the scanner must flag the synthetic sk- key"
     );
     assert!(
-        contains_credential_shape(&format!("{FAKE_AKIA_KEY}")),
+        contains_credential_shape(FAKE_AKIA_KEY),
         "the scanner must flag the synthetic AKIA key"
     );
     let bare_line = format!("let canary = \"{FAKE_SK_KEY}\";");
