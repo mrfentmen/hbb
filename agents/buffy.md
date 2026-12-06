@@ -37,7 +37,7 @@ Branch: `agent/buffy/b1-contracts`
 - [x] 9. Freeze the provider contract: request, stream event, typed error.
 - [x] 10. Freeze the prompt contract: `PromptInput`, slots, file discovery.
 - [x] 11. Freeze tool, approval, and event contracts.
-- [ ] 12. Add compile-time contract tests that fail if a signature drifts. Blocked: config/session/event/approval types do not exist yet; no placeholder types.
+- [x] 12. Add compile-time contract tests that fail if a signature drifts. Unblocked: all eight interfaces now exist as real types; `crates/hermes-contracts/tests/contract_drift.rs` pins them (PR `agent/buffy/b1-contract-tests`).
 
 Acceptance: all eight interfaces compile; no lane invents a parallel type.
 
