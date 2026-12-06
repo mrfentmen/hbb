@@ -472,6 +472,9 @@ fn client_disconnect_with_open_session_ends_cleanly() {
     .unwrap();
     let mut line = String::new();
     reader.read_line(&mut line).expect("initialize reply");
+    let v: Value = serde_json::from_str(line.trim_end()).unwrap();
+    assert_eq!(v["id"], 1, "initialize reply");
+    line.clear();
     writeln!(
         &mut writer,
         r#"{{"jsonrpc":"2.0","id":2,"method":"session/new","params":{{"cwd":"/tmp/drop","mcpServers":[]}}}}"#
@@ -483,10 +486,10 @@ fn client_disconnect_with_open_session_ends_cleanly() {
         v["result"]["sessionId"].as_str().unwrap().to_string()
     };
     assert!(!sid.is_empty(), "session open before disconnect");
-    // Hard disconnect with the session open.
+    // Hard disconnect with the session open: reader holds the socket,
+    // writer holds the clone; both dropping closes the connection.
     drop(reader);
     drop(writer);
-    drop(client);
 
     done_rx
         .recv_timeout(std::time::Duration::from_secs(5))
