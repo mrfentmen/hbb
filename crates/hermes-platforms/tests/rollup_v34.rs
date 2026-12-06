@@ -1161,21 +1161,19 @@ fn task342_reconcile_earlier_rollups_with_v30_v33_via_the_inventory_table() {
             "task 342: wave {wave} must map to the {key} evidence file"
         );
     }
-    for wave in ["V31"] {
-        let row = WAVE_MATRIX
-            .iter()
-            .find(|row| row.0 == wave)
-            .unwrap_or_else(|| panic!("task 342: wave {wave} missing from the matrix"));
-        assert!(
-            row.3.contains("gap"),
-            "task 342: wave {wave} must stay an honest gap row, got {:?}",
-            row.3
-        );
-        assert!(
-            row.4.is_empty(),
-            "task 342: wave {wave} is a gap and must claim no evidence file"
-        );
-    }
+    let row = WAVE_MATRIX
+        .iter()
+        .find(|row| row.0 == "V31")
+        .unwrap_or_else(|| panic!("task 342: wave V31 missing from the matrix"));
+    assert!(
+        row.3.contains("gap"),
+        "task 342: wave V31 must stay an honest gap row, got {:?}",
+        row.3
+    );
+    assert!(
+        row.4.is_empty(),
+        "task 342: wave V31 is a gap and must claim no evidence file"
+    );
 }
 
 /// Task 341/342 GAP: V30 (batch provenance, tasks 301–310) has no evidence
