@@ -12,6 +12,12 @@
 //! minimum/maximum, string minLength/maxLength/pattern, and schema
 //! depth/size caps.
 //!
+//! Pre-execution wiring (task 23): `enabled::dispatch_enabled`
+//! (`enabled.rs`) calls `validate_args` before `registry.dispatch`, so an
+//! invalid call returns `InvalidArgs` and the handler never runs. Pinned by
+//! `enabled::tests::invalid_args_never_execute` (missing-required and
+//! forbidden-field calls fail with run count zero); not duplicated here.
+//!
 //! Parity notes (upstream oracle = pinned Hermes Agent, commit a6d60ed):
 //! - The upstream pre-execution gate (`tools/arg_validation.py`) checks
 //!   argument NAMES only — missing required, unknown extra
