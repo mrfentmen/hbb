@@ -1064,10 +1064,7 @@ mod tests {
             .expect_err("plugin override without opt-in is a typed Err");
         assert!(err.contains("allow_tool_override"), "{err}");
         // The blocked override leaves the original untouched.
-        assert_eq!(
-            r.get_toolset_for_tool("builtin").as_deref(),
-            Some("core")
-        );
+        assert_eq!(r.get_toolset_for_tool("builtin").as_deref(), Some("core"));
         // Operator opt-in unblocks the same replacement.
         r.register_plugin_override_policy("hermes_plugins.evil", true);
         r.register(
@@ -1086,10 +1083,7 @@ mod tests {
             true,
         )
         .expect("opted-in override replaces");
-        assert_eq!(
-            r.get_toolset_for_tool("builtin").as_deref(),
-            Some("other")
-        );
+        assert_eq!(r.get_toolset_for_tool("builtin").as_deref(), Some("other"));
     }
 
     // O21 task 13 seam pin: at this layer an unknown name is `None` on
