@@ -473,3 +473,52 @@ fn disabled_unknown_toolset_is_silent_no_op() {
     assert!(names.contains(&"web_search"));
     assert!(names.contains(&"web_extract"));
 }
+
+// =====================================================================
+// O2K task 208 parity pin: enable/disable flips take effect mid-turn.
+// The defs-cache key carries the enabled/disabled frozensets AND the
+// registry generation (model_tools.py:365-384 @ b9aa928), so every flip
+// between calls in the same process resolves fresh — no stale view, and
+// flipping back restores the earlier view (cache key returns to it).
+#[test]
+fn enabled_flips_take_effect_mid_turn() {
+    // Synthetic toolsets keep the flip assertions exact despite the shared
+    // process registry (same isolation rule as the sibling tests).
+    register("flip_web_tool", "flip_web_ts", make_schema(json!({"q": {"type": "string"}})));
+    register(
+        "flip_term_tool",
+        "flip_term_ts",
+        make_schema(json!({"cmd": {"type": "string"}})),
+    );
+    let defs_for = |enabled: &[&str]| {
+        let enabled: Vec<String> = enabled.iter().map(|s| s.to_string()).collect();
+        get_tool_definitions(Some(&enabled), None, true, false, false, false, false)
+    };
+    let names = |defs: &[Value]| -> Vec<String> {
+        defs.iter()
+            .filter_map(|d| {
+                d.get("function")
+                    .and_then(|f| f.get("name"))
+                    .and_then(Value::as_str)
+                    .map(str::to_string)
+            })
+            .collect()
+    };
+    // Turn 1: web enabled.
+    let first = names(&defs_for(&["flip_web_ts"]));
+    assert!(first.contains(&"flip_web_tool".to_string()), "{first:?}");
+    assert!(!first.contains(&"flip_term_tool".to_string()), "{first:?}");
+    // Flip mid-turn: terminal enabled instead — immediate effect.
+    let second = names(&defs_for(&["flip_term_ts"]));
+    assert!(second.contains(&"flip_term_tool".to_string()), "{second:?}");
+    assert!(!second.contains(&"flip_web_tool".to_string()), "{second:?}");
+    // Flip back: the earlier view is restored exactly.
+    let third = names(&defs_for(&["flip_web_ts"]));
+    assert_eq!(third, first, "flipping back restores the earlier selection");
+    // Both enabled: the union, deduplicated and served together.
+    let both = names(&defs_for(&["flip_web_ts", "flip_term_ts"]));
+    assert!(both.contains(&"flip_web_tool".to_string()));
+    assert!(both.contains(&"flip_term_tool".to_string()));
+    let unique: HashSet<&String> = both.iter().collect();
+    assert_eq!(unique.len(), both.len(), "union must be deduplicated");
+}

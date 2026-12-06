@@ -716,3 +716,49 @@ fn probe_star_alias_safe_statics_and_member_whitespace() {
     assert_eq!(set, expected, "members trim whitespace");
     remove_distribution("_probe_ws");
 }
+
+// =====================================================================
+// O2Q task 261 parity pin: multi-name union with overlapping tools.
+// Upstream `resolve_multiple_toolsets` (root toolsets.py:468-484
+// @ 5d59366, the PLUGIN-COMPAT block) is `set()` + `update()` per name +
+// `sorted()`: overlapping members dedup, the result is sorted, and
+// overlap never errors. The Rust helper mirrors that with a BTreeSet.
+#[test]
+fn union_with_overlap_dedups_and_sorts() {
+    let _guard = REGISTRY_TEST_LOCK.lock().unwrap();
+    create_custom_toolset(
+        "_union_left",
+        "left",
+        vec!["shared_tool".into(), "left_only".into()],
+        vec![],
+    );
+    create_custom_toolset(
+        "_union_right",
+        "right",
+        vec!["right_only".into(), "shared_tool".into()],
+        vec![],
+    );
+    let union = resolve_multiple_toolsets(&["_union_left".to_string(), "_union_right".to_string()]);
+    // Deduped, sorted, never an error on overlap.
+    assert_eq!(
+        union,
+        vec![
+            "left_only".to_string(),
+            "right_only".to_string(),
+            "shared_tool".to_string(),
+        ]
+    );
+    // Order of the input names does not change the union.
+    let reversed =
+        resolve_multiple_toolsets(&["_union_right".to_string(), "_union_left".to_string()]);
+    assert_eq!(union, reversed);
+    // Overlapping with itself: same set, still deduped.
+    let doubled = resolve_multiple_toolsets(&[
+        "_union_left".to_string(),
+        "_union_left".to_string(),
+        "_union_right".to_string(),
+    ]);
+    assert_eq!(doubled, union);
+    remove_custom_toolset("_union_left");
+    remove_custom_toolset("_union_right");
+}
