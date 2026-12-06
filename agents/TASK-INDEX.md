@@ -8,14 +8,14 @@ Six active lanes. One owner per lane, one branch per package.
 | Lane | Task file | Tasks | Owned paths |
 |---|---|---:|---|
 | Buffy | [`buffy.md`](buffy.md) | 370 | base, contracts, CI, merge train, evidence, auto-merge |
-| Vibe-2 | [`vibe-2.md`](vibe-2.md) | 2500 | loop, turn, events, approval, dispatch |
+| Vibe-2 | [`vibe-2.md`](vibe-2.md) | 2500 (shared ledger) | loop ledger: W0–W82 O1, W83–W165 O2, W166–W249 V1; merge desk ticks |
 | OpenCode-1 | [`opencode-1.md`](opencode-1.md) | 2500 | terminal, read, write, edit, search, todo, guards |
 | OpenCode-2 | [`opencode-2.md`](opencode-2.md) | 2500 | registry, schemas, toolsets, MCP, later tools |
 | Hermes | [`hermes.md`](hermes.md) | 2500 | oracle, verification, gateway, cron, ACP |
 | Vibe-1 | [`vibe.md`](vibe.md) | 2500 | batch, platforms |
 
 Active total: **12870 concrete tasks** (Buffy 370 + 5 × 2500). Every working lane carries 2500: O1 O1HI–O1JF (2001–2500), O2 O2HI–O2JB (2001–2500), Hermes H200–H249, Vibe-1 V200–V249, Vibe-2 W200–W249 — all same-file, lowest-open-first, max 3 boxes per PR
-(waves through O1HH, O2HH, H199, V199, W199). Buffy carries 70, including B10.
+(waves through O1JF, O2JB, H249, V249, W249). Buffy carries 370 (B0–B40); Vibe-2 ledger adopted out (merge desk).
 
 Inactive/cut, preserved for history and excluded from the active 100% target:
 Lyra 30, Rowan 30, Lapis 60, Codex 300 — **420 tasks**. Those lane files are
@@ -35,7 +35,7 @@ lanes are independent: each task targets crates already on `main`
 waits on another active lane's unmerged branch.
 
 1. Buffy B0–B2: base, contracts, CI.
-2. Vibe-2 W0–W199: event, turn, loop, approval, dispatch (Codex domain, re-cut; W0–W5 supersede the conflicted Codex PRs).
+2. Vibe-2 ledger W0–W249 adopted out (merge desk): W0–W82 OpenCode-1, W83–W165 OpenCode-2, W166–W249 Vibe-1; W0–W5 supersede the conflicted Codex PRs.
 3. OpenCode-2 O20–O29: tool contract, registry, MCP; O2A–O2HH hardening.
 4. OpenCode-1 O10–O19: local tools; O1A–O1HH hardening.
 5. Hermes H0–H9: oracle, verification, gateway, cron, ACP; H10–H199 hardening (verification-only).

@@ -1,13 +1,32 @@
-# Vibe-2 — 2500 tasks
+# Vibe-2 — merge desk (2500-box shared loop ledger, adopted out)
 
-Owner: Vibe-2. Branch prefix: `agent/vibe-2/`.
+Owner: Vibe-2 (merge desk). Branch prefix: `agent/vibe-2/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
 and [`research/option-b/week-one.md`](../research/option-b/week-one.md) first.
 
-Owned paths: `crates/hermes-agent/src/loop*`, `turn*`, `event*`, `approval*`,
-`dispatch*`, and the loop tests. Taken over from the cut Codex lane; the six
-conflicted Codex PRs (#69, #71, #73, #75, #102, #103) are re-cut here as
-W0–W5 against current `main`. Never touch another lane's paths.
+Loop boxes W0–W249 (tasks 1–2500) are adopted out and worked in place in
+this file; Vibe-2 writes no new loop code. Range owners:
+
+| W range | Tasks | Owner | Loop paths for those boxes only |
+|---|---|---|---|
+| W0–W82 | 1–830 | OpenCode-1 | `event*`, `turn*`, snapshot, transition |
+| W83–W165 | 831–1660 | OpenCode-2 | `approval*`, `dispatch*`, budget, outcome |
+| W166–W249 | 1661–2500 | Vibe-1 | `loop*`, lifecycle, rollups, audits |
+
+Taken over from the cut Codex lane; the six conflicted Codex PRs (#69,
+#71, #73, #75, #102, #103) are re-cut as W0–W5 against current `main`
+(open PRs #136/#137 — OpenCode-1 coordinates there first, no duplicate
+branches). One owner per box; adopters touch only their W range.
+
+## Merge-desk duties (standing — applies every session, not task boxes)
+
+- Triage the CLEAN queue lowest-open-first; publish the merge order.
+- Record UNSTABLE (failing job + OS) and CONFLICTING (rebase vs supersede).
+- Update `verification/merge-log.md` after every merge wave.
+- Refresh `verification/status-matrix.md` open-PR paragraph per wave.
+- Flag green own PRs for the maintainer; never merge any own PR.
+- Never rebase, reset, or force-push another lane's branch; never push `main`.
+- Tick adopted W boxes only when the adopter's PR merges.
 
 > **Execution disabled:** Do not run `cargo`, tests, scripts, binaries, package
 > managers, or project code (RULES §0.1). Write code and tests, then open a PR;

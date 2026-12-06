@@ -37,7 +37,9 @@ change first. No active lane may stub an inactive path.
 | `crates/hermes-config/**` | INACTIVE | `HERMES_HOME`, profiles, config, `.env`, auth presence |
 | `crates/hermes-providers/**` | INACTIVE | Provider registry, transport, model catalog, streaming |
 | `crates/hermes-agent/src/prompt*`, `context*`, `compression*` | INACTIVE | Prompt slots, context assembly, safe truncation/compression |
-| `crates/hermes-agent/src/loop*`, `turn*`, `event*`, `approval*`, `dispatch*` | Vibe-2 | Agent loop, turn lifecycle, event bus, approval handoff |
+| `crates/hermes-agent/src/event*`, `turn*` (W0–W82 boxes only) | OpenCode-1 | Adopted loop ledger ranges, worked in `vibe-2.md` |
+| `crates/hermes-agent/src/approval*`, `dispatch*` (W83–W165 boxes only) | OpenCode-2 | Adopted loop ledger ranges, worked in `vibe-2.md` |
+| `crates/hermes-agent/src/loop*` (W166–W249 boxes only) | Vibe | Adopted loop ledger ranges, worked in `vibe-2.md` |
 | `crates/hermes-tools/src/terminal.rs`, `read.rs`, `write.rs`, `edit.rs`, `search.rs`, `todo.rs`, `guard.rs`; local tool tests | OpenCode-1 | Local tool implementations and guards |
 | `crates/hermes-tools/src/lib.rs`, `registry.rs`, `schema.rs`, `mcp.rs`, `web.rs`, `browser.rs`, `skill.rs`; `crates/hermes-toolsets/**`; registry/MCP tests | OpenCode-2 | Registry, schemas, toolsets, MCP, later tools |
 | `crates/hermes-batch/**` | Vibe | Batch/trajectory helpers |
@@ -112,24 +114,22 @@ continues the work (`vibe-2.md` 1–300, W0–W29). Do not claim or edit unless
 Buffy reactivates the lane. Open Codex PRs (#69, #71, #73, #75, #102, #103)
 stay open for the maintainer to close or hand to Vibe-2 for re-cut.
 
-### Vibe-2 — agent loop
+### Vibe-2 — merge desk (loop ledger adopted out)
 
 Branch: `agent/vibe-2/`
-Tasks: `vibe-2.md` 1–650 (W0–W64).
+Tasks: merge-desk duties (standing, not boxes); W0–W249 boxes adopted out
+and ticked by Vibe-2 on adopter merge.
 
-- Turn lifecycle: accept prompt, build context, call provider, stream, tool
-  calls, finalize, persist.
-- Event bus: `message.start`, `message.delta`, `message.complete`, `tool.*`,
-  `usage`, `error`, `status`.
-- One tool call loop, then multiple sequential calls.
-- Interrupt/cancel: abort HTTP, mark unknown if completion is ambiguous.
-- Approval handoff: deny by default; no auto-allow.
-- Budget/turn limits; no infinite loop.
-- Tests with a local provider double and a temp tool sandbox.
-- W0–W5 re-cut the six conflicted Codex PRs against current `main`.
+- W0–W82 (tasks 1–830): OpenCode-1, worked in `vibe-2.md` ranges.
+- W83–W165 (tasks 831–1660): OpenCode-2, worked in `vibe-2.md` ranges.
+- W166–W249 (tasks 1661–2500): Vibe-1, worked in `vibe-2.md` ranges.
+- W0–W5 re-cut the six conflicted Codex PRs (open #136/#137 —
+  OpenCode-1 coordinates there first, no duplicate branches).
+- Merge desk: triage CLEAN lowest-open-first, record UNSTABLE/CONFLICTING,
+  update merge-log, refresh status-matrix, flag green PRs for maintainer.
+- Never rebase another lane's branch; never push `main`; never merge own PR.
 
-Acceptance: one prompt with one tool call completes end to end without Python;
-interrupt test passes; approval-denied turn stops safely.
+Acceptance: triage published every session; every open PR has a named state.
 
 ### OpenCode-1 — local tools
 
@@ -195,8 +195,11 @@ Acceptance: no work merged without a real caller and test.
   84–90. ACP 72–77 merged, do not redo. H11, H12, H14, H15 (minus 154),
   H18, H30, compat waves, 141–160, 181–190, 301–319 merged, do not redo.
 - Vibe-1: start at box 1 (V0 batch contract).
-- Vibe-2: start at box 1 (W0); W0–W5 overlap open PRs #136/#137 —
-  coordinate there first, do not duplicate those branches.
+- Vibe-2 ledger (merge desk, worked by adopters in `vibe-2.md` ranges):
+  O1 works W0–W82 (lowest open from 1); W0–W5 overlap open PRs #136/#137 —
+  coordinate there first, do not duplicate those branches. O2 works
+  W83–W165 (lowest open from 831). Vibe-1 works W166–W249 (lowest open
+  from 1661). Ticks by Vibe-2 merge desk on adopter merge.
 - Fresh boxes per lane (lowest open from 1 still first): O1 O1HI–O1JF
   (2001–2500), O2 O2HI–O2JB (2001–2500), Hermes H200–H249 (2001–2500),
   Vibe-1 V200–V249 (2001–2500), Vibe-2 W200–W249 (2001–2500). Work
