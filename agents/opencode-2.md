@@ -163,12 +163,12 @@ server, no hidden enablement.
 
 ## O2A — Contract and schema edges (101–110)
 
-- [ ] 101. Validate nested arrays with a typed field path.
+- [x] 101. Validate nested arrays with a typed field path.
 - [x] 102. Validate enum and default values.
-- [ ] 103. Reject additional properties where forbidden.
+- [x] 103. Reject additional properties where forbidden.
 - [ ] 104. Reject a malformed schema before registration.
 - [ ] 105. Add a compile-time adapter coverage test.
-- [ ] 106. Assert stable schema property ordering.
+- [x] 106. Assert stable schema property ordering.
 - [ ] 107. Document approval metadata on the tool contract.
 - [ ] 108. Add a capability-to-approval matrix test.
 - [ ] 109. Assert production registration never selects a fixture.

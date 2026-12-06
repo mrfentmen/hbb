@@ -36,6 +36,8 @@ Date: 2026-12-05. Integrator: Buffy.
   ticked; Buffy-supplied one-line last-wins fix applied by O2).
 - PR #132, O2F/O2L schema hardening (tasks 102/151–154/157–158/212–214/216
   ticked).
+- PR #150, O2A pinning tests for 101/103/106 (`1bd9829`, tasks 101/103/106
+  ticked).
 
 ## Open pull requests
 
