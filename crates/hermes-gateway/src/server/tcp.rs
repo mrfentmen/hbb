@@ -1,0 +1,100 @@
+//! TCP transport for the gateway server core (task 51): a real accept
+//! loop over newline-delimited JSON-RPC frames, bearer-token handshake
+//! from `GATEWAY_TOKEN` (fail-closed), one thread per connection driving
+//! [`ServerCore`]. `close_on_disconnect` sessions are torn down with
+//! fail-closed denial of any pending approval/clarify (tasks 55/56).
+
+use std::io::{BufRead, BufReader, Write};
+use std::net::{TcpListener, TcpStream};
+use std::sync::{Arc, Mutex};
+
+use super::{Outbound, ServerCore};
+
+/// A running listener. Dropping it is best-effort (the accept thread ends
+/// when the listener fd closes on process exit; tests use short-lived
+/// servers on ephemeral ports).
+pub struct Listener {
+    pub local_addr: std::net::SocketAddr,
+}
+
+/// Bind `addr`, spawn the accept loop, return the bound address.
+///
+/// # Errors
+/// Propagates the OS bind error (port taken, permissions).
+pub fn serve(server: &Arc<Mutex<ServerCore>>, addr: &str) -> std::io::Result<Listener> {
+    let listener = TcpListener::bind(addr)?;
+    let local_addr = listener.local_addr()?;
+    let server = Arc::clone(server);
+    std::thread::spawn(move || {
+        for stream in listener.incoming().flatten() {
+            let server = Arc::clone(&server);
+            std::thread::spawn(move || {
+                if let Err(error) = handle_connection(&server, stream) {
+                    log::debug!("gateway connection ended: {error}");
+                }
+            });
+        }
+    });
+    Ok(Listener { local_addr })
+}
+
+/// One connection: bearer handshake, then the request loop.
+fn handle_connection(
+    server: &Arc<Mutex<ServerCore>>,
+    stream: TcpStream,
+) -> Result<(), std::io::Error> {
+    let mut writer = stream.try_clone()?;
+    let mut lines = BufReader::new(stream).lines();
+    // Handshake: the first line is `Bearer <token>` (or the bare token).
+    // Fail-closed on EOF, malformed input, or any mismatch.
+    let authorized = match lines.next() {
+        Some(Ok(first)) => {
+            let header = first.trim();
+            let header = if header.starts_with("Bearer ") || header.starts_with("bearer ") {
+                header.to_string()
+            } else {
+                format!("Bearer {header}")
+            };
+            lock(server).authorize_bearer(Some(&header))
+        }
+        _ => false,
+    };
+    if !authorized {
+        writeln!(
+            writer,
+            r#"{{"jsonrpc":"2.0","error":{{"code":-32001,"message":"unauthorized"}},"id":null}}"#
+        )?;
+        return Ok(());
+    }
+    writeln!(
+        writer,
+        r#"{{"jsonrpc":"2.0","method":"event","params":{{"type":"gateway.ready","session_id":"","payload":{{"replay_epoch":{}}}}}}}"#,
+        serde_json::to_string(&lock(server).replay_epoch().to_string())
+            .unwrap_or_else(|_| "\"\"".into())
+    )?;
+    let mut session_ids: Vec<String> = Vec::new();
+    for line in lines.by_ref() {
+        let Ok(line) = line else { break };
+        if line.trim().is_empty() {
+            continue;
+        }
+        for out in lock(server).handle_line(&line) {
+            if let Outbound::Event { session_id, .. } = &out {
+                if !session_ids.contains(session_id) {
+                    session_ids.push(session_id.clone());
+                }
+            }
+            writeln!(writer, "{}", out.to_line())?;
+        }
+    }
+    // Disconnect: deny pending approvals/clarify (fail-closed) and reap
+    // close_on_disconnect sessions — no leaked state (task 55/56).
+    lock(server).drop_client(&session_ids);
+    Ok(())
+}
+
+fn lock(server: &Arc<Mutex<ServerCore>>) -> std::sync::MutexGuard<'_, ServerCore> {
+    server
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
