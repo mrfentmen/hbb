@@ -1,6 +1,14 @@
-# Codex — 300 tasks — INACTIVE
+# Codex — 300 tasks — SUPERSEDED (not a lane)
 
-**Status: CUT from the active roster.** This file is preserved for history only. Do not start, claim, branch, or complete these tasks. The owned paths below are frozen until Buffy explicitly reassigns them. Loop/turn/event/approval/dispatch work continues under Vibe-2 (`agents/vibe-2.md`). Codex's six conflicted open PRs (#69, #71, #73, #75, #102, #103) stay open for the maintainer to close or hand to Vibe-2 for re-cut.
+**Status: SUPERSEDED, not unfinished work.** These 300 seed boxes were re-cut
+as the W0–W249 ledger in [`vibe-2.md`](vibe-2.md) (2500 boxes). They are already
+counted once, in the W ledger. Adopting them here again would double-count 300
+loop tasks and give two owners the same `loop*`/`turn*`/`event*`/`approval*`
+paths, which is exactly the cross-lane blocker this roster avoids. Boxes here
+stay unticked for history; the work continues in `vibe-2.md` (W0–W29 =
+OpenCode-1, W30–W165 = OpenCode-2, W166–W249 = Vibe-1). Codex's six conflicted
+PRs (#69, #71, #73, #75, #102, #103) stay open for the maintainer to close or
+for Vibe-2 to re-cut.
 
 Former owner: Codex. Former branch prefix: `agent/codex/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),

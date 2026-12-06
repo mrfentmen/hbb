@@ -7,6 +7,67 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+> Newest first within `[Unreleased]`; every entry uses a Keep a Changelog
+> type heading (Added/Changed/Deprecated/Removed/Fixed/Security). Merge and
+> gate detail: [verification/merge-log.md](verification/merge-log.md).
+
+### Added — 2026-12-06 auto-merge policy and B10–B14 upkeep
+
+- Added [`verification/auto-merge-policy.md`](verification/auto-merge-policy.md):
+  eligibility, blocklist, UNSTABLE retry, merge order, kill switch, actor
+  permissions, post-merge records, rollback, hours, required checks,
+  CODEOWNERS audit, path ownership, throttle, conflict window, and the
+  dry-run checklist (B11–B12, tasks 71–89).
+- Added [`verification/b11-b14-review.md`](verification/b11-b14-review.md)
+  and refreshed [`verification/b10-review.md`](verification/b10-review.md)
+  for tasks 61–110.
+- Merge log now carries an entry template, a per-week summary format, the
+  #152–#177 wave record, O1/O2 and Hermes queue tables, and a 51-row
+  backfill so all 147 merged PRs have a row (tasks 91–100).
+- Two enforcement gaps are recorded, not hidden: `main` has no branch
+  protection (G1) and `.github/CODEOWNERS` is absent (G2).
+
+### Added — 2026-12-06 O1/O2 wave-3 queue recorded
+
+- Merged on `main`: #170 (O1X guard precedence) and #172 (O2B evidence).
+- Open, **not merged**: #171, #174, #178, #180, #181, #183, #184. Queue
+  state and evidence are in the
+  [merge log](verification/merge-log.md#wave-3-queue--170184-task-93).
+
+### Added — 2026-12-06 Hermes evidence queue recorded
+
+- Open, **not merged**: #179, #182, and #186–#192 (gateway replay, H17
+  ACP, H16 cron, H32 harness, H19 rollup, H33 failure modes, H13
+  cross-surface). All carry fixture/probe evidence only; live runs stay
+  deferred under RULES §0.1. See the
+  [merge log](verification/merge-log.md#hermes-evidence-queue--186192-task-94).
+
+### Changed — 2026-12-06 Buffy to 2000 boxes, six-lane roster
+
+- Buffy's ledger is 2000 boxes: B0–B40 (370), B41 (371–490, the folded Lyra,
+  Rowan, and Lapis work), B42–B56 (491–2000, crate waves across foundation,
+  config, state, providers, prompt/context, CLI, contracts, verification,
+  oracle tooling, CI, docs, desktop/TUI, security, compatibility, release).
+- Deleted `agents/lyra.md`, `agents/rowan.md`, `agents/lapis.md`; all 120 boxes
+  are in `buffy.md` B41 with their checked state, and their paths are Buffy's.
+- Roster is six lanes only: Buffy 2000, OpenCode-1/2 2500 each, Hermes 2500,
+  Vibe-1 2500, Vibe-2 2500. Total 14500, nothing archived.
+- Repointed ASSIGNMENTS, TASK-INDEX, TODO, agents/README, AGENTS.md, and the
+  start prompts at the folded layout; no stale lane links remain.
+
+### Changed — 2026-12-06 lane adoption, nothing archived
+
+- Adopted the closed Lyra (30), Rowan (30), and Lapis (60) lanes into Buffy:
+  120 boxes are active again, their paths are Buffy-owned (not frozen), and
+  they are worked on `agent/buffy/` branches. Buffy now carries 490 boxes.
+- Marked `agents/codex.md` SUPERSEDED, not archived: its 300 seed boxes were
+  re-cut as the W ledger in `vibe-2.md`, so they are counted once with one
+  owner per range. Ticking them again would duplicate 300 loop tasks.
+- Reactivated `TODO.md` sections B–E and H plus J79 (41 milestone lines),
+  retagged to `[buffy/B]`. Active milestone target 39 → 80.
+- Published real counts: **12990 active tasks, 0 archived** (Buffy 490 + five
+  lanes × 2500). The old `1720`/`12870` headers were stale.
+
 ### Added — 2026-12-05 Hermes fifth block (301–350)
 
 - Added 50 verification-only tasks to Hermes (H30 redaction audit wave
@@ -306,7 +367,7 @@ each for OpenCode-1, OpenCode-2, and Vibe.
 - Added short new-chat prompts for all nine lanes; the working copy now lives
   on the user's Desktop outside this repo.
 
-### Added
+### Added — pre-Option-B spec and work orders
 
 - Deep `SPEC.md` product contract for a shared backend with a default CLI and
   an opt-in TUI: requirement IDs, lifecycle flows, protocol obligations,
@@ -345,7 +406,7 @@ each for OpenCode-1, OpenCode-2, and Vibe.
 
 ## [0.1.0] - 2026-12-05
 
-### Added
+### Added — 0.1.0 workspace
 
 - Cargo workspace with the `hb` binary.
 - Offline `hb doctor` and `hb config path`.
@@ -371,6 +432,71 @@ each for OpenCode-1, OpenCode-2, and Vibe.
 - +250 open boxes: O1 O1AE–O1AI (401–450), O2 O2Z–O2AD (351–400),
   Hermes H35–H39 (351–400),  Vibe-1 V35–V39 (351–400), Vibe-2 W30–W34
   (301–350). All independent, same-file batchable, max 3 per PR.
+
+### Changed — 2026-12-06 merge wave #152–#177 (20 merged)
+
+- Merged 20 PRs into `main` in order: #152 (cron hardening), #153 (O2A
+  tick), #154 (O2A registration/schema gate), #155 (O2E fixture audit),
+  #156 (O1Z capability), #157 (wave-three roster), #158 (ledger audit),
+  #159 (O2L error snapshots), #160 (gateway server core), #161 (O2H pins),
+  #162 (ACP hardening), #164 (turn-handler), #165 (exactness), #167 (H14
+  rollup), #170 (guard precedence), #172 (O2B evidence), #173 (redaction
+  wave two), #175 (compat notes wave two), #176 (H3 live evidence), #177
+  (H15 gateway probes). Every merged PR had green repo-gate, macOS, and
+  Ubuntu checks. Detail: [merge log](verification/merge-log.md).
+- Left conflicted for owner rebase: #69/#71/#73/#75 (superseded by red
+  #137), #102/#103 (superseded by red #136), #108 (own, rebased here),
+  #163, #171. Left red-rust for owner fix: #168/#169/#174 (O1/O2),
+  #166/#151/#142/#141/#137/#136 (Vibe-2), #74 (cut Lapis).
+- Ledger audit (tasks 189–190): `verification/h18-ledger-audit.md`
+  reconciles the ledger at 68 done / 105 partial / 17,920 missing of
+  18,093 rows with a 10-row spot check; oracle re-run green
+  (525 passed, 6 skipped). Freshness policy drafted in the rollup.
+- Verification rollup (task 148): `verification/h14-rollup.md`
+  aggregates H0–H13 verdicts, 18 deferred checks with owners, and a
+  20-fixture inventory (all parse, SHA-256 pinned).
+- Compatibility notes wave two (task 320):
+  `verification/compatibility-notes-wave2.md` records ACP-server and
+  gateway-server wire-real surfaces with adapter examples, plus 4 live
+  contract deviations for the gateway lane to reconcile.
+
+## Vibe-2 merge desk + loop-ledger adoption — 12870 active (ledger shared)
+
+- Vibe-2 moves to merge desk (triage, merge-log, status-matrix, green-PR
+  flags; no loop code, no rebases of other lanes, no own-PR merges).
+- W0–W249 (2500 boxes) adopted out, worked in place in `vibe-2.md`:
+  W0–W82 OpenCode-1, W83–W165 OpenCode-2, W166–W249 Vibe-1. One owner
+  per box; Vibe-2 ticks on adopter merge. Hermes stays verification-only.
+- O1/O2/Vibe-1 lane files gain an adoption-scope note each; no box text
+  moved, numbering untouched, docs-gate counts per file unchanged.
+  Active total stays 12870 (Buffy 370 + 5 × 2500, ledger shared).
+  Adopted workload: O1 2500 own + 830 adopted, O2 2500 own + 830
+  adopted, Vibe-1 2500 own + 840 adopted — every lane holds 2500+.
+
+## Wave-five expansion — 12870 active tasks
+
+- +500 boxes per working lane (+2500 total): O1 O1HI–O1JF (2001–2500),
+  O2 O2HI–O2JB (2001–2500), Hermes H200–H249 (2001–2500,
+  verification-only: probes, matrices, audits, notes, rollups — no
+  production Rust), Vibe-1 V200–V249 (2001–2500), Vibe-2 W200–W249
+  (2001–2500). Lowest-open-first, same-file batchable, max 3 boxes per
+  PR; prior waves stay open below and are worked first.
+- +300 Buffy boxes (B11–B40, tasks 71–370): auto-merge policy/guardrails,
+  merge-log/changelog/matrix/gaps upkeep, lane audits, triage waves,
+  blocker adjudication, no-execution enforcement, release support.
+  Headers, TASK-INDEX, ASSIGNMENTS, and the docs gate updated in
+  lockstep. Active total 12870 (Buffy 370 + 5 × 2500); archived cut
+  lanes unchanged at 420.
+
+## Wave-four expansion — 10070 active tasks
+
+- +1250 boxes per working lane (+6500 total): O1 O1BN–O1HH (751–2000),
+  O2 O2BI–O2HH (701–2000), Hermes H70–H199 (701–2000, verification-only:
+  probes, matrices, audits, notes, rollups — no production Rust),
+  Vibe-1 V70–V199 (701–2000), Vibe-2 W65–W199 (651–2000). Lowest-open-first,
+  same-file batchable, max 3 boxes per PR; headers, TASK-INDEX,
+  ASSIGNMENTS, and the docs gate updated in lockstep. Active total 10070
+  (Buffy 70 + 5 × 2000); archived cut lanes unchanged at 420.
 
 ## Wave-three expansion — 3570 active tasks
 

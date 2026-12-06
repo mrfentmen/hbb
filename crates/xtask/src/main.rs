@@ -89,15 +89,15 @@ fn docs() -> i32 {
         }
     }
 
-    // Active lanes only. Lyra, Rowan, Lapis, and Codex are cut/inactive and
-    // are intentionally excluded from the active 1820-task gate.
+    // Active lanes only. Lyra, Rowan, Lapis, and Codex are folded into
+    // Buffy or superseded by the W ledger; only the six active files count.
     let task_counts = [
-        ("agents/buffy.md", 70usize),
-        ("agents/vibe-2.md", 650),
-        ("agents/opencode-1.md", 750),
-        ("agents/opencode-2.md", 700),
-        ("agents/hermes.md", 700),
-        ("agents/vibe.md", 700),
+        ("agents/buffy.md", 2000usize),
+        ("agents/vibe-2.md", 2500),
+        ("agents/opencode-1.md", 2500),
+        ("agents/opencode-2.md", 2500),
+        ("agents/hermes.md", 2500),
+        ("agents/vibe.md", 2500),
     ];
     for (rel, expected) in task_counts {
         let count = fs::read_to_string(root.join(rel))

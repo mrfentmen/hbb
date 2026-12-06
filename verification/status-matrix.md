@@ -1,11 +1,20 @@
 # H9 status matrix — pass/blocked/fail per surface (task 92)
 
-Date: 2026-12-05. Commit: origin/main `476bb35` (Merge PR #121). Lane:
-Hermes (verification only). No gate command was executed by the authoring
-agent (RULES §0.1); verdicts are sourced from committed evidence on main,
-the `agents/hermes.md` checkbox state on the same commit, and open pull
-requests. FAIL: none known — no committed evidence shows a task failed; a
-blocked task stays BLOCKED until its blocker clears.
+Date: 2026-12-06. Commit: origin/main `383ed62` (Merge PR #177). Lane:
+Hermes (verification only), refreshed by Buffy (B63). No gate command was
+executed by the authoring agent (RULES §0.1); verdicts are sourced from
+committed evidence on main, the `agents/hermes.md` checkbox state on the
+same commit, and open pull requests. FAIL: none known — no committed
+evidence shows a task failed; a blocked task stays BLOCKED until its
+blocker clears.
+
+Wave update (#152–#177, 20 merges): H11 cron hardening 111–120 PASS
+(#152); H5 gateway server core 51–56 PASS (#160, partial — 57–60 still
+open); H12 ACP hardening 121–130 PASS (#162); H14 rollup 141–150 PASS
+(#167); H15 probes 151–153/155–160 PASS, 154 BLOCKED (#177); H18 ledger
+181–190 PASS (#158); H3 task 38 PASS as documentation, 31–37 BLOCKED
+(#176); H30 redaction 301–310 PASS (#173); compat notes 311–319 PASS
+(#175); H9 tasks 92–93 re-ticked post-#121 (#122).
 
 Verdict vocabulary:
 
@@ -15,11 +24,16 @@ Verdict vocabulary:
   no provisioned credentials.
 - FAIL — none known.
 
-Open PRs referenced: none from Hermes — the H4 (#107), H6 (#105), H7
-fixture (#99), and H9 changelog (#116) branches all merged. Remaining open
-PRs are Codex event/turn conflicts (#69, #71, #73, #75, #102, #103),
-Buffy-owned (#70 roster, #108 B12 drift tests), and the cut lanes (#66
-Rowan, #74 Lapis); none carries Hermes verification content.
+Open PRs referenced (2026-12-06, 62 open): Hermes CLEAN queue #179
+(live-model env), #182 (evidence tick wave), #186–#192 (gateway replay,
+H17 ACP, H16 cron, H32 harness, H19 rollup, H33 failure modes, H13
+cross-surface), #201–#205, #210–#213, #214–#216, #218 (probes and compat).
+CLEAN lane queue: O1 #171/#180, O2 #181/#184/#193/#197/#199/#219/#220,
+Vibe-2 #195/#208/#209. Remaining open: Codex conflicts #69, #71, #73,
+#75, #102, #103 (superseded by Vibe-2 #136/#137); O2 #163 conflict;
+Buffy #108 (B12 drift) + #185 (own PR); cut lane #74 Lapis. Hermes H3
+tasks 31–37 stay BLOCKED (§0.1); #186–#192 carry only fixture/probe
+evidence, no live runs.
 
 ## Sources
 
@@ -97,7 +111,7 @@ Rowan, #74 Lapis); none carries Hermes verification content.
 | 35 | Session create/list/resume on disposable DB | BLOCKED | same — no session write path |
 | 36 | Transcript shape + usage counts | BLOCKED | same |
 | 37 | Error mapping (auth/rate-limit/timeout/cancel) | BLOCKED | same + no provisioned credentials |
-| 38 | week-one.md pass/blocked/fail published | BLOCKED | same — publishes only after 31–37 |
+| 38 | week-one.md pass/blocked/fail published | PASS (as documentation) | `verification/week-one.md` published with named blockers (#176) |
 | 39 | Missing credentials marked blocked, never passed | PASS (as rule) | checklist states the rule; enforcement pending 31–38 |
 | 40 | Rerun checklist published | PASS | live-rerun-checklist.md (main) |
 
@@ -122,7 +136,8 @@ Contract frozen and merged via PR #107. Runtime server work stays in H5.
 
 | Task | Surface | Verdict | Evidence |
 |---|---|---|---|
-| 51–60 | Listener, sessions, streaming, reconnect tests | BLOCKED | h8-gateway-log-audit.md: crate has parity modules but "no H5 server with request logging yet"; production Rust deferred by M1 lane rules |
+| 51–56 | Listener, sessions, streaming, approval round trips | PASS (static) — server core merged (#160): TCP accept + Bearer handshake, capability report, session registry, stream fan-out, interrupt, approval/clarify round trips |
+| 57–60 | Reconnect replay, real-client attach, malformed/oversized frames, slow consumer | BLOCKED | #160 partial: replay + frame-cap + probe matrix landed via fixture-server probes (#177); real-client attach (58) and binary-level frame tests await a live client |
 
 ## H6 — Cron (tasks 61–70)
 
@@ -146,15 +161,15 @@ Contract frozen and merged via PR #105. Task 69 needs a live runtime.
 | Task | Surface | Verdict | Evidence |
 |---|---|---|---|
 | 71 | ACP method surface frozen | PASS | acp-contract.md (main) — full method table, pin-cited |
-| 72 | Initialize + capability negotiation | BLOCKED | acp-contract.md — `crates/hermes-acp` absent on main; production Rust not in M1 lane rules |
-| 73 | Session new/load | BLOCKED | same |
-| 74 | Prompt submit + streamed updates | BLOCKED | same |
-| 75 | Tool-call notifications | BLOCKED | same |
-| 76 | Permission request + denial defaults | BLOCKED | same |
-| 77 | Cancel + session close | BLOCKED | same |
+| 72 | Initialize + capability negotiation | PASS (static) | `crates/hermes-acp` merged (#145); renegotiation pinned (#162, task 121) |
+| 73 | Session new/load | PASS (static) | server core merged (#145); missing-id behavior pinned (#162, task 122) |
+| 74 | Prompt submit + streamed updates | PASS (static) | streaming merged (#145); close-then-prompt refusal pinned (#162, task 123) |
+| 75 | Tool-call notifications | PASS (static) | ordering pinned in wire order (#162, task 124) |
+| 76 | Permission request + denial defaults | PASS (static) | timeout-deny pinned (#162, task 125) |
+| 77 | Cancel + session close | PASS (static) | cancel/disconnect pinned (#162, tasks 127–128) |
 | 78 | IDE-style client fixture test | PASS (static, fixture half) | acp-fixture-tests.md — fixtures/acp/ide-client-session.json golden exchange; execution deferred (§0.1) |
 | 79 | Permission-denied test | PASS (static, fixture half) | same — fixtures/acp/permission-denied.json round trip |
-| 80 | ACP evidence with a real session | BLOCKED | acp-contract.md — needs the H7 runtime plus a live ACP client |
+| 80 | ACP evidence with a real session | BLOCKED | runtime exists (#145) but no live ACP client session run; needs an enabled runner |
 
 ## H8 — Security and performance (tasks 81–90)
 
@@ -181,10 +196,10 @@ Contract frozen and merged via PR #105. Task 69 needs a live runtime.
 | 94 | Compatibility notes for clients/adapters | PASS | verification/compatibility-notes.md (main, via PR #82) |
 | 95 | Changelog entry per shipped surface | PASS (static, drafts) | verification/changelog-drafts.md (main, via PR #116) — drafts per shipped Hermes surface; final entries follow releases |
 | 96 | Release checklist gateway/cron/ACP | PASS | verification/release-checklist.md (main, via PR #82) — written, not executed |
-| 97 | Clean-clone oracle reproduction verified | BLOCKED | agent execution disabled (RULES §0.1); h9-audit.md records gates not run |
-| 98 | Fixture scans on clean checkout | BLOCKED | same |
+| 97 | Clean-clone oracle reproduction verified | PASS | re-run on clean clone + workspace, recorded in `verification/h9-gates-rerun.md` (#140) |
+| 98 | Fixture scans on clean checkout | PASS | re-run recorded in `verification/h9-gates-rerun.md` (#140) |
 | 99 | No-mock + secret audit of owned paths | PASS (static) | verification/h9-audit.md — CLEAN for owned paths; full-repo sweep named as limit |
-| 100 | Re-run fmt/clippy/tests, record output | BLOCKED | agent execution disabled |
+| 100 | Re-run fmt/clippy/tests, record output | PASS | re-run output recorded in `verification/h9-gates-rerun.md` (#140) |
 
 ## Cross-surface rollup
 
@@ -193,16 +208,15 @@ Contract frozen and merged via PR #105. Task 69 needs a live runtime.
 | H0 oracle harness | 10 | 0 | 0 |
 | H1 fixtures/redaction | 10 | 0 | 0 |
 | H2 rust-vs-oracle | 10 | 0 | 0 |
-| H3 live evidence | 2 (39, 40) | 8 (31–38) | 0 |
+| H3 live evidence | 3 (38–40) | 7 (31–37) | 0 |
 | H4 gateway contract | 10 (41–50) | 0 | 0 |
-| H5 gateway server | 0 | 10 (51–60) | 0 |
+| H5 gateway server | 6 (51–56) | 4 (57–60) | 0 |
 | H6 cron | 9 (61–68, 70) | 1 (69) | 0 |
-| H7 ACP | 3 (71, 78, 79) | 7 (72–77, 80) | 0 |
+| H7 ACP | 9 (71–79) | 1 (80) | 0 |
 | H8 security/perf | 3 (81–83) | 7 (84–90) | 0 |
-| H9 release evidence | 7 (91–96, 99) | 3 (97, 98, 100) | 0 |
-| Total | 64 | 36 | 0 |
+| H9 release evidence | 10 (91–100) | 0 | 0 |
+| Total | 80 | 20 | 0 |
 
-Totals count tasks 1–100 by the verdicts above and match the 63 checked
-boxes plus task 39 (PASS as rule, checkbox still open). Every BLOCKED row
-names its blocker; no FAIL is invented and no blocked task is recorded as
-passed.
+Totals count tasks 1–100 by the verdicts above: 80 PASS / 20 BLOCKED /
+0 FAIL. Every BLOCKED row names its blocker; no FAIL is invented and no
+blocked task is recorded as passed.

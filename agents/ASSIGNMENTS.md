@@ -1,11 +1,12 @@
 # Agent assignments — Option B
 
 Status: authoritative for path ownership. Granular work orders live in
-[`TASK-INDEX.md`](TASK-INDEX.md): 1820 active tasks — Buffy 70, Hermes 350,
-Vibe-2 300, OpenCode-1 400, and 350 each for OpenCode-2 and Vibe-1. The expanded
-lanes are independent: no task waits on another active lane's unmerged branch.
-Lyra, Rowan, Lapis, and Codex are cut; their 420 tasks are archived and excluded
-from the active 100% target.
+[`TASK-INDEX.md`](TASK-INDEX.md): 14500 active tasks — Buffy 2000, and 2500 each
+for Hermes, Vibe-2 (shared loop ledger), OpenCode-1, OpenCode-2, and Vibe-1.
+The expanded lanes are independent: no task waits on another active lane's
+unmerged branch. Buffy absorbed the former Lyra, Rowan, and Lapis work as B41
+(371–490); those three files are deleted. Codex's 300 seed boxes are superseded
+by the W ledger in `vibe-2.md` and are not counted a second time.
 
 **Execution disabled:** read/edit files and use git only on your own branch.
 Do not run `cargo`, tests, scripts, binaries, package managers, or project
@@ -18,10 +19,11 @@ Read [`RULES.md`](../RULES.md), [`SPEC.md`](../SPEC.md),
 
 ## Ownership map
 
-One active path, one active owner. Do not edit another lane's files. Lyra,
-Rowan, Lapis, and Codex paths are INACTIVE and frozen. If an interface must change
-there, propose it in a PR comment; Buffy reassigns or merges the contract
-change first. No active lane may stub an inactive path.
+One active path, one active owner. Do not edit another lane's files. The former
+Lyra, Rowan, and Lapis paths are Buffy's (blocks 371–490 in `buffy.md`). Codex
+loop paths live only in the W ledger ranges. If an interface
+must change on a Buffy-owned path, propose it in a PR comment; Buffy owns the
+contract change. No lane may stub another lane's path.
 
 | Path | Owner | Scope |
 |---|---|---|
@@ -29,21 +31,23 @@ change first. No active lane may stub an inactive path.
 | `SPEC.md`, `PLAN.md`, `TODO.md`, `RULES.md`, `FILEMAP.md`, `AGENTS.md` | Buffy | Product contract, backlog, rules |
 | `agents/**`, `verification/**`, `research/**`, `upstream/**`, `tools/**` | Buffy | Coordination, evidence, pin, parity scripts |
 | `.github/**` | Buffy | CI, PR template, branch protection |
-| `crates/hermes-constants/**` | INACTIVE | Paths, platform values, reasoning constants |
-| `crates/hermes-time/**` | INACTIVE | Time and timezone behavior |
-| `crates/hermes-utils/**` | INACTIVE | Atomic writes, YAML/JSON, env, paths |
-| `crates/hermes-logging/**` | INACTIVE | Logging, rotation, redaction |
-| `crates/hermes-state/**` | INACTIVE | SQLite schema, sessions, messages, FTS, portability |
-| `crates/hermes-config/**` | INACTIVE | `HERMES_HOME`, profiles, config, `.env`, auth presence |
-| `crates/hermes-providers/**` | INACTIVE | Provider registry, transport, model catalog, streaming |
-| `crates/hermes-agent/src/prompt*`, `context*`, `compression*` | INACTIVE | Prompt slots, context assembly, safe truncation/compression |
-| `crates/hermes-agent/src/loop*`, `turn*`, `event*`, `approval*`, `dispatch*` | Vibe-2 | Agent loop, turn lifecycle, event bus, approval handoff |
+| `crates/hermes-constants/**` | Buffy | Paths, platform values, reasoning constants (B41) |
+| `crates/hermes-time/**` | Buffy | Time and timezone behavior (B41) |
+| `crates/hermes-utils/**` | Buffy | Atomic writes, YAML/JSON, env, paths (B41) |
+| `crates/hermes-logging/**` | Buffy | Logging, rotation, redaction (B41) |
+| `crates/hermes-state/**` | Buffy | SQLite schema, sessions, messages, FTS, portability (B41) |
+| `crates/hermes-config/**` | Buffy | `HERMES_HOME`, profiles, config, `.env`, auth presence (B41) |
+| `crates/hermes-providers/**` | Buffy | Provider registry, transport, model catalog, streaming (B41) |
+| `crates/hermes-agent/src/prompt*`, `context*`, `compression*` | Buffy | Prompt slots, context assembly, safe truncation/compression (B41) |
+| `crates/hermes-agent/src/event*`, `turn*` (W0–W82 boxes only) | OpenCode-1 | Adopted loop ledger ranges, worked in `vibe-2.md` |
+| `crates/hermes-agent/src/approval*`, `dispatch*` (W83–W165 boxes only) | OpenCode-2 | Adopted loop ledger ranges, worked in `vibe-2.md` |
+| `crates/hermes-agent/src/loop*` (W166–W249 boxes only) | Vibe | Adopted loop ledger ranges, worked in `vibe-2.md` |
 | `crates/hermes-tools/src/terminal.rs`, `read.rs`, `write.rs`, `edit.rs`, `search.rs`, `todo.rs`, `guard.rs`; local tool tests | OpenCode-1 | Local tool implementations and guards |
 | `crates/hermes-tools/src/lib.rs`, `registry.rs`, `schema.rs`, `mcp.rs`, `web.rs`, `browser.rs`, `skill.rs`; `crates/hermes-toolsets/**`; registry/MCP tests | OpenCode-2 | Registry, schemas, toolsets, MCP, later tools |
 | `crates/hermes-batch/**` | Vibe | Batch/trajectory helpers |
 | `crates/hermes-platforms/**` | Vibe | Messaging platform adapters, later |
-| `crates/hermes-cli/**` | INACTIVE | `hbb` binary, command tree, output, CLI chat |
-| `crates/hermes-tui/**` | INACTIVE | TUI, later; not week one |
+| `crates/hermes-cli/**` | Buffy | `hbb` binary, command tree, output, CLI chat (B41) |
+| `crates/hermes-tui/**` | Buffy | TUI, later; not week one (B41 79) |
 | `crates/hermes-gateway/**` | Hermes | Gateway server and protocol, later |
 | `crates/hermes-cron/**` | Hermes | Scheduler, later |
 | `crates/hermes-acp/**` | Hermes | ACP server, later |
@@ -73,7 +77,7 @@ merges.
 ### Buffy — base, contracts, integration
 
 Branch: `agent/buffy/b0-base-retarget`
-Tasks: `buffy.md` 1–70 (B0–B10).
+Tasks: `buffy.md` 1–370 (B0–B40).
 
 - Import the parity base at a pinned commit; keep MIT notices.
 - Pin upstream `a6d60ed` and regenerate the ledger.
@@ -84,52 +88,38 @@ Tasks: `buffy.md` 1–70 (B0–B10).
 
 Acceptance: base builds; ledger regenerates; contracts merged; CI green.
 
-### Lyra — CUT (inactive)
+### Foundation, config, state, providers, prompt, CLI — Buffy
 
-Former branch: `agent/lyra/l1-config-state`. Former tasks: `lyra.md` 1–30.
-No active owner. Foundation/config/state paths are frozen; do not claim or
-edit them unless Buffy reactivates the lane.
+Former Lyra (30), Rowan (30), and Lapis (60) boxes are Buffy's B41 371–490.
+Those three task files are deleted. Their paths are Buffy-owned:
+`crates/hermes-constants`, `hermes-time`, `hermes-utils`, `hermes-logging`,
+`hermes-state`, `hermes-config`, `hermes-providers`, `hermes-agent/src/prompt*`,
+`context*`, `compression*`, `hermes-cli`, `hermes-tui`.
 
-### Rowan — CUT (inactive)
+### Codex — superseded (not a lane)
 
-Former branch: `agent/rowan/r1-cli-slice`. Former tasks: `rowan.md` 1–30.
-No active owner. CLI/TUI paths are frozen; do not claim or edit them unless
-Buffy reactivates the lane.
-
-### Lapis — CUT (inactive)
-
-Former branches: `agent/lapis/la0-provider-contract` and
-`agent/lapis/la5-prompt-slots`. Former tasks: `lapis.md` 1–60, including the
-50 already-checked provider/prompt tasks. No active owner. Provider and
-prompt/context paths are frozen; do not claim or edit them unless Buffy
-reactivates the lane.
-
-### Codex — CUT
-
-Former branch prefix: `agent/codex/`. Former tasks: `codex.md` 1–300.
-No active owner. Loop/turn/event/approval/dispatch paths are frozen; Vibe-2
-continues the work (`vibe-2.md` 1–300, W0–W29). Do not claim or edit unless
-Buffy reactivates the lane. Open Codex PRs (#69, #71, #73, #75, #102, #103)
+Former branch prefix: `agent/codex/`. Its 300 seed boxes were re-cut as the W
+ledger (`vibe-2.md` 1–2500) and are counted once there: W0–W29 OpenCode-1,
+W30–W165 OpenCode-2, W166–W249 Vibe-1. `codex.md` is history only; adopting it
+would duplicate 300 loop boxes. Open Codex PRs (#69, #71, #73, #75, #102, #103)
 stay open for the maintainer to close or hand to Vibe-2 for re-cut.
 
-### Vibe-2 — agent loop
+### Vibe-2 — merge desk (loop ledger adopted out)
 
 Branch: `agent/vibe-2/`
-Tasks: `vibe-2.md` 1–650 (W0–W64).
+Tasks: merge-desk duties (standing, not boxes); W0–W249 boxes adopted out
+and ticked by Vibe-2 on adopter merge.
 
-- Turn lifecycle: accept prompt, build context, call provider, stream, tool
-  calls, finalize, persist.
-- Event bus: `message.start`, `message.delta`, `message.complete`, `tool.*`,
-  `usage`, `error`, `status`.
-- One tool call loop, then multiple sequential calls.
-- Interrupt/cancel: abort HTTP, mark unknown if completion is ambiguous.
-- Approval handoff: deny by default; no auto-allow.
-- Budget/turn limits; no infinite loop.
-- Tests with a local provider double and a temp tool sandbox.
-- W0–W5 re-cut the six conflicted Codex PRs against current `main`.
+- W0–W82 (tasks 1–830): OpenCode-1, worked in `vibe-2.md` ranges.
+- W83–W165 (tasks 831–1660): OpenCode-2, worked in `vibe-2.md` ranges.
+- W166–W249 (tasks 1661–2500): Vibe-1, worked in `vibe-2.md` ranges.
+- W0–W5 re-cut the six conflicted Codex PRs (open #136/#137 —
+  OpenCode-1 coordinates there first, no duplicate branches).
+- Merge desk: triage CLEAN lowest-open-first, record UNSTABLE/CONFLICTING,
+  update merge-log, refresh status-matrix, flag green PRs for maintainer.
+- Never rebase another lane's branch; never push `main`; never merge own PR.
 
-Acceptance: one prompt with one tool call completes end to end without Python;
-interrupt test passes; approval-denied turn stops safely.
+Acceptance: triage published every session; every open PR has a named state.
 
 ### OpenCode-1 — local tools
 
@@ -185,21 +175,27 @@ Acceptance: no work merged without a real caller and test.
 ## Next open ranges (after #70 — start here, max 3 boxes per PR)
 
 - OpenCode-1: lowest open box from 1 up (O10–O19 first). Already merged,
-  do not redo: 260, 262, 280–282, 284, 285, 290.
+  do not redo: 260, 262, 280–282, 284, 285, 290, 353–355, 462, 472,
+  482, 483, 501, 523, 524.
 - OpenCode-2: lowest open box from 1 up. Already merged, do not redo:
-  131, 136, 162, 166, 170, 192, 198, 218, 226, 262–264.
-- Hermes: H3 live evidence (31–38) stays blocked except 39/40 (done).
-  Next verifiable: H5 gateway server (51–60), H7 remainder (80),
-  H8 remainder (84–90). ACP 72–77 merged, do not redo.
+  101, 103–105, 108, 131, 136, 141–143, 162, 166, 170–173, 192, 198,
+  217, 219, 220, 226, 262–264.
+- Hermes: H3 live evidence (31–37) stays blocked; 38–40 done. H5: 51–56
+  merged, 57–60 need a live client. H7 remainder: 80 only. H8 remainder:
+  84–90. ACP 72–77 merged, do not redo. H11, H12, H14, H15 (minus 154),
+  H18, H30, compat waves, 141–160, 181–190, 301–319 merged, do not redo.
 - Vibe-1: start at box 1 (V0 batch contract).
-- Vibe-2: start at box 1 (W0); W0–W5 overlap open PRs #136/#137 —
-  coordinate there first, do not duplicate those branches. Fresh boxes:
-  W30–W34 (301–350).
-- Fresh boxes per lane (lowest open from 1 still first): O1 O1AJ–O1BM
-  (451–750), O2 O2AE–O2BH (401–700), Hermes H40–H69 (401–700),
-  Vibe-1 V40–V69 (401–700), Vibe-2 W35–W64 (351–650). Work lowest-open
-  first so lanes stay independent; each block is same-file batchable,
-  max 3 boxes per PR.
+- Vibe-2 ledger (merge desk, worked by adopters in `vibe-2.md` ranges):
+  O1 works W0–W82 (lowest open from 1); W0–W5 overlap open PRs #136/#137 —
+  coordinate there first, do not duplicate those branches. O2 works
+  W83–W165 (lowest open from 831). Vibe-1 works W166–W249 (lowest open
+  from 1661). Ticks by Vibe-2 merge desk on adopter merge.
+- Fresh boxes per lane (lowest open from 1 still first): O1 O1HI–O1JF
+  (2001–2500), O2 O2HI–O2JB (2001–2500), Hermes H200–H249 (2001–2500),
+  Vibe-1 V200–V249 (2001–2500), Vibe-2 W200–W249 (2001–2500). Work
+  lowest-open first so lanes stay independent; each block is same-file
+  batchable, max 3 boxes per PR. Prior waves (O1/O2/H/V/W through 2000)
+  remain open below and are worked first.
 
 ## Integration order
 
@@ -213,8 +209,8 @@ Acceptance: no work merged without a real caller and test.
    not run the oracle).
 5. Hermes H4–H9 and Vibe V0–V14 own their crates and start independently.
 6. Buffy merges in this order; no lane waits by stubbing another lane.
-7. Lyra, Rowan, and Lapis are out of the active order; their paths stay
-   frozen unless Buffy reassigns them.
+7. Lyra, Rowan, and Lapis paths are Buffy's since adoption and run in the same
+   order as Buffy's own work; Codex loop work runs only through the W ranges.
 
 ## Definition of done per package
 
