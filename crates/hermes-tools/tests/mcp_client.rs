@@ -8,7 +8,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use hermes_tools::mcp_client::{
-    MCP_PROTOCOL_VERSION, McpClient, McpError, McpTransport, ServerConfig, register_mcp_tools,
+    register_mcp_tools, McpClient, McpError, McpTransport, ServerConfig, MCP_PROTOCOL_VERSION,
 };
 use hermes_tools::registry::{ToolHandler, ToolRegistry, ToolResult};
 
@@ -296,10 +296,7 @@ fn o24_42_stdio_spawns_with_argv_not_shell() {
     match &transport {
         McpTransport::Stdio { command, args } => {
             assert!(!command.is_empty());
-            assert_eq!(
-                args,
-                &vec!["stdio".to_string(), "--wrong-id".to_string()]
-            );
+            assert_eq!(args, &vec!["stdio".to_string(), "--wrong-id".to_string()]);
         }
         _ => panic!("expected stdio transport"),
     }
