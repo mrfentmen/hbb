@@ -382,14 +382,14 @@ mod tests {
     #[test]
     fn enable_and_register_alias_reject_empty_and_over_limit_names() {
         let mut s = EnabledSet::new();
-        assert!(matches!(
-            s.enable(""),
-            Err(ToolError::InvalidArgs(ref m) if m.contains("empty"))
-        ));
-        assert!(matches!(
-            s.enable(&"x".repeat(MAX_TOOL_NAME_LEN + 1)),
-            Err(ToolError::InvalidArgs(ref m) if m.contains("provider limit"))
-        ));
+        match s.enable("") {
+            Err(ToolError::InvalidArgs(m)) => assert!(m.contains("empty"), "{m}"),
+            other => panic!("expected typed InvalidArgs, got {other:?}"),
+        }
+        match s.enable(&"x".repeat(MAX_TOOL_NAME_LEN + 1)) {
+            Err(ToolError::InvalidArgs(m)) => assert!(m.contains("provider limit"), "{m}"),
+            other => panic!("expected typed InvalidArgs, got {other:?}"),
+        }
         assert!(s.list().is_empty(), "no rejected name is enabled");
         // Boundary: exactly the cap enables, one byte over does not.
         let cap = "x".repeat(MAX_TOOL_NAME_LEN);
