@@ -15,7 +15,7 @@ Verdict vocabulary:
   no provisioned credentials.
 - FAIL — none known.
 
-Open PRs referenced (2026-12-06 fifth wave, 64 open, `origin/main`
+Open PRs referenced (2026-12-06 sixth wave, 64 open, `origin/main`
 `383ed62`; Vibe-2 merge-desk refresh): Hermes verification queue green +
 CLEAN: #179 (live-model env), #182 (evidence tick wave), #186 (gateway
 replay cap), #187 (H17 ACP evidence), #188 (H16 cron evidence), #189
@@ -29,17 +29,17 @@ edges), #212 (H38 ACP edges). No Hermes PR is UNSTABLE. Codex conflicts
 #69, #71, #73, #75, #102, #103 stay superseded by Vibe-2 re-cuts
 #136/#137 (both UNSTABLE, rust FAILURE both OS — maintainer closes the
 superseded six only after the re-cuts land green). Buffy #185 (roster,
-own PR) re-pushed (`a46a22da`): repo gates success, rust jobs pending —
-awaiting CI; #108 (B12 drift) green + CLEAN; O1/O2 additions and
-recoveries, waves three to five: #219 (O2AP 514–516, 516 blocked no
-table), #220 (O1W terminal recording), #221 (O1AC search filters),
-#222 (O1S todo export), #194 recovered to green (O24 MCP pins 41–43) —
-all green + CLEAN; #183 (O21 pins) still UNSTABLE (rust FAILURE both
-OS on `885c9b2d`); #174/#198 re-pushed, rust pending; cut lanes: #74
-Lapis (DIRTY + red, left open), #66 Rowan merged closeout. H3 tasks
-31–37 stay BLOCKED (§0.1); no open PR carries new live-run evidence.
-Full per-PR triage: `verification/merge-log.md` (Vibe-2 merge desk,
-2026-12-06, waves one to five).
+own PR) green + CLEAN on `a46a22da` (rust jobs reported, all success);
+#108 (B12 drift) green + CLEAN; O1/O2 queue (all green + CLEAN):
+#219 (O2AP 514–516, 516 blocked no table), #220 (O1W terminal
+recording), #221 (O1AC search filters), #222 (O1S todo export), #194
+(O24 MCP pins 41–43), #174 (O2B parity pins), #183 (O21 pins, fixed on
+`98e9d76b`), #198 (O25 transport) — the wave-five UNSTABLE/awaiting set
+fully recovered; cut lanes: #74 Lapis (DIRTY + red, left open), #66
+Rowan merged closeout. H3 tasks 31–37 stay BLOCKED (§0.1); no open PR
+carries new live-run evidence. Full per-PR triage:
+`verification/merge-log.md` (Vibe-2 merge desk, 2026-12-06, waves one
+to six).
 
 ## Sources
 

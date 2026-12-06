@@ -307,3 +307,22 @@ CLEAN merge order, lowest-open first by PR number: #108, #171, #179,
 Vibe-2-flagged own PRs: #195/#208/#209; supersede watch unchanged
 (#136/#137 red, close Codex #69/#71/#73/#75/#102/#103 only after the
 re-cuts land green).
+
+## Triage — 2026-12-06 (Vibe-2 merge desk, sixth wave)
+
+Source: per-head GitHub check-runs API via the gateway MCP; 64 open PRs.
+`origin/main` still `383ed62` — no merges, so no adopted W-box ticks due.
+Deltas vs the fifth wave:
+
+- RECOVERED, green + CLEAN: #174 (O2B parity pins, `22791898`), #183
+  (O21 pins, new head `98e9d76b` after two red pushes), #185 (Buffy
+  roster own PR, `a46a22da` — rust jobs now reported, all success), and
+  #198 (O25 transport, `f469e0c9`). All three checks success on each.
+- The AWAITING-CI watchlist from the fifth wave is fully resolved.
+- No new PRs; no other PR changed state; earlier wave lists stand.
+
+CLEAN merge order, lowest-open first by PR number: #108, #171, #179,
+#180, #181, #182, #184, #185 (Buffy own), #186–#194, #195, #197, #199,
+#201–#205, #208–#216, #218–#222. Vibe-2-flagged own PRs: #195/#208/#209;
+supersede watch unchanged (#136/#137 red, close Codex #69/#71/#73/#75/
+#102/#103 only after the re-cuts land green).
