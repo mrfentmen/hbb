@@ -1,4 +1,4 @@
-# hermes-tools evidence (O29 tasks 96-97)
+# hermes-tools evidence (O29 tasks 96-97, O2E tasks 141-143)
 
 Task 96 publishes the registry/toolset/MCP evidence with exact commands;
 task 97 records known gaps without promoting partial work. Every path and
@@ -231,6 +231,69 @@ is the next section. Task 98: gap (below). Task 99: the commands
 warnings`) run in CI on this PR but were not executed locally. Task 100:
 gap (below). Historical slice: PR #93 ("O30: toolset evidence, M1 doc,
 no-mock proof, redaction test", merged).
+
+## O2E evidence (tasks 141-143)
+
+Verified at branch tip `1bd9829` (`agent/opencode-2/o2e-141-143`, clean
+tree), read-only under RULES.md §0.1: no commands executed; test counts
+taken with `grep -c '#\[test\]'` on the named files in this worktree.
+
+- **Task 141 — no-Python audit for MCP fixtures: no gap.** Every MCP
+  fixture/test file in the crate is pure Rust and spawns only Rust
+  binaries: `crates/hermes-tools/src/bin/mcp_fixture.rs` (stdio +
+  loopback HTTP), `crates/hermes-tools/src/bin/mcp_stdio_watchdog.rs`,
+  `crates/hermes-tools/src/mcp_client.rs` (the stdio transport spawns
+  `Command::new(command)` from `ServerConfig` — the tests pass it Rust
+  fixture binaries, not scripts), `crates/hermes-tools/examples/mcp_http_fixture.rs`
+  (std-only Rust), `crates/hermes-tools/tests/mcp_client.rs` (spawns
+  `CARGO_BIN_EXE_mcp_fixture`, line 16/216), and
+  `crates/hermes-tools/tests/mcp_http.rs` (spawns the built
+  `mcp_http_fixture` example, line 33). A case-insensitive grep for
+  `python|\.py\b` over every `*.rs`/`*.toml` in `crates/hermes-tools`
+  matches only `tests/parity_env_probe.rs` (a fake `python3`/`pip` shell
+  stub the env-probe parity tests write themselves) and doc comments in
+  `tests/parity_interrupt.rs` and `tests/parity_debug_helpers.rs` — none
+  of them MCP — and no `*.py` file exists anywhere in the crate. The MCP
+  fixture files contain no `include_str!`/`include_bytes!`/
+  `fs::read`/`File::open`, so no Python-generated fixture files are
+  loaded at runtime either.
+- **Task 142 — registry/schema tests in the CI target list: coverage
+  already exists.** `.github/workflows/ci.yml:27` runs `cargo test
+  --workspace --no-fail-fast -- --test-threads=1` (the `Tests` step of
+  the `rust` job, on ubuntu-latest and macos-latest, no `--exclude`),
+  which compiles and runs every `hermes-tools` test target, including
+  the registry/schema tests: `src/registry.rs` module tests, 3
+  (`register_and_dispatch`, `names_are_case_and_whitespace_sensitive`,
+  `empty_registry_lists_without_error`), `src/validate.rs` module tests,
+  20 (the strict pre-execution schema validator), `tests/parity_registry.rs`,
+  12, and `tests/m1_schema_snapshots.rs`, 6. This is the same CI
+  inclusion the O29 section above records as its task 92; no CI edit
+  needed.
+- **Task 143 — MCP stdio/HTTP tests in the CI target list: coverage
+  already exists.** The same `ci.yml:27` workspace-test step runs
+  `tests/mcp_client.rs` (12 `#[test]`: `stdio_lists_and_executes_one_tool`,
+  `stdio_crash_returns_typed_error_and_restart_works`,
+  `registry_registers_and_dispatches`,
+  `stdio_partial_write_framing_reassembles`,
+  `stdio_half_frame_at_eof_is_typed`, `stdio_id_mismatch_is_typed`,
+  `stdio_unsupported_protocol_version_is_rejected`,
+  `stdio_notification_is_skipped_before_reply`,
+  `stdio_notification_only_is_typed`, `registry_collision_keeps_existing_tool`,
+  `registry_duplicate_advertised_tool_rejected`,
+  `http_lists_and_executes_one_tool`) and `tests/mcp_http.rs` (11
+  `#[test]`: `json_lists_and_executes`, `sse_lists_and_executes`,
+  `session_id_is_sent_back_on_later_calls`, `stale_session_reconnects`,
+  `redirect_is_followed`, `non_2xx_is_typed`, `slow_endpoint_times_out`,
+  `oversize_body_is_rejected`, `malformed_frames_are_typed`,
+  `server_5xx_retries_are_bounded`,
+  `dropped_sse_stream_is_typed_and_next_call_reconnects`). Plain `cargo
+  test` builds the `mcp_http_fixture` example before the tests run (see
+  the `example()` helper comment in `tests/mcp_http.rs`). This is the
+  same CI inclusion the O29 section above records as its task 93; no CI
+  edit needed.
+
+No gaps found in tasks 141-143: nothing to fix, and no `.github/` or
+`.rs` file was touched by this audit.
 
 ## Known gaps (task 97)
 
