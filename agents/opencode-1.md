@@ -495,9 +495,9 @@ shell string, no path escape, no unbounded output, and every denial is tested.
 
 - [ ] 351. Test detection of missing shell features with a typed error.
 - [ ] 352. Test fallback when a preferred shell is absent.
-- [ ] 353. Test large environment blocks with a cap.
-- [ ] 354. Test working-directory restore after session end.
-- [ ] 355. Snapshot the capability matrix with fixtures.
+- [x] 353. Test large environment blocks with a cap.
+- [x] 354. Test working-directory restore after session end.
+- [x] 355. Snapshot the capability matrix with fixtures.
 - [ ] 356. Verify no capability file imports registry or MCP code.
 - [ ] 357. Verify no capability test uses a live service.
 - [ ] 358. Add a no-mock audit for capability code.
@@ -637,7 +637,7 @@ shell string, no path escape, no unbounded output, and every denial is tested.
 ## O1AK — Read hardening 3 (461–470)
 
 - [ ] 461. Test read with a max line count cap and truncation marker.
-- [ ] 462. Test read of size-zero pseudo files with a safe summary.
+- [x] 462. Test read of size-zero pseudo files with a safe summary.
 - [ ] 463. Test a range starting past EOF with a typed error.
 - [ ] 464. Test read with concurrent truncation mid-read.
 - [ ] 465. Test trailing-newline variants preserved byte-exact.
@@ -650,7 +650,7 @@ shell string, no path escape, no unbounded output, and every denial is tested.
 ## O1AL — Write hardening 3 (471–480)
 
 - [ ] 471. Test write with a read-only parent dir and typed error.
-- [ ] 472. Test write of empty content creates an empty file.
+- [x] 472. Test write of empty content creates an empty file.
 - [ ] 473. Test write with an overlong filename and typed error.
 - [ ] 474. Test rename fallback when a cross-device move is detected.
 - [ ] 475. Test write retries on transient fsync failure with a cap.
@@ -663,8 +663,8 @@ shell string, no path escape, no unbounded output, and every denial is tested.
 ## O1AM — Edit hardening 3 (481–490)
 
 - [ ] 481. Test edit with mixed line endings normalized once.
-- [ ] 482. Test edit replacing the entire file content.
-- [ ] 483. Test edit with regex-special characters treated literally.
+- [x] 482. Test edit replacing the entire file content.
+- [x] 483. Test edit with regex-special characters treated literally.
 - [ ] 484. Test edit dry-run reporting match counts only.
 - [ ] 485. Test edit on a read-only file with a typed error.
 - [ ] 486. Snapshot the edit-3 decision table.
@@ -688,7 +688,7 @@ shell string, no path escape, no unbounded output, and every denial is tested.
 
 ## O1AO — Search hardening 3 (501–510)
 
-- [ ] 501. Test literal search with leading-dash patterns.
+- [x] 501. Test literal search with leading-dash patterns.
 - [ ] 502. Test search with a max depth cap and counted skips.
 - [ ] 503. Test search excluding hidden directories by default.
 - [ ] 504. Test permission-denied dirs counted, not failed.
@@ -716,8 +716,8 @@ shell string, no path escape, no unbounded output, and every denial is tested.
 
 - [ ] 521. Test guard with unicode-confusable path segments.
 - [ ] 522. Test guard with overlong paths rejected typed.
-- [ ] 523. Test guard allowlists with overlapping roots merged.
-- [ ] 524. Pin the denial precedence table: escape over secret over device.
+- [x] 523. Test guard allowlists with overlapping roots merged.
+- [x] 524. Pin the denial precedence table: escape over secret over device.
 - [ ] 525. Test guard against racing symlink swaps.
 - [ ] 526. Snapshot the guard-3 decision table.
 - [ ] 527. Verify no guard file imports registry or MCP code.

@@ -372,6 +372,33 @@ each for OpenCode-1, OpenCode-2, and Vibe.
   Hermes H35–H39 (351–400),  Vibe-1 V35–V39 (351–400), Vibe-2 W30–W34
   (301–350). All independent, same-file batchable, max 3 per PR.
 
+### Changed — 2026-12-06 merge wave #152–#177 (20 merged)
+
+- Merged 20 PRs into `main` in order: #152 (cron hardening), #154 (O2A
+  104/105/108), #155 (O2E 141–143), #156 (O1Z capability), #122 (H9
+  matrix refresh), #158 (ledger audit), #159 (O2L 217/219/220), #160
+  (gateway server core), #161 (O2H 171–173), #162 (ACP hardening),
+  #164 (turn-handler), #165 (exactness), #167 (H14 rollup), #66 (Rowan
+  cut-lane closeout), #170 (guard precedence), #172 (O2B evidence),
+  #173 (redaction wave two), #175 (compat notes wave two), #176 (H3
+  live evidence), #177 (H15 gateway probes). Every merged PR had green
+  repo-gate, macOS, and Ubuntu checks.
+- Left conflicted for owner rebase: #69/#71/#73/#75 (superseded by red
+  #137), #102/#103 (superseded by red #136), #108 (own, rebased here),
+  #163, #171. Left red-rust for owner fix: #168/#169/#174 (O1/O2),
+  #166/#151/#142/#141/#137/#136 (Vibe-2), #74 (cut Lapis).
+- Ledger audit (tasks 189–190): `verification/h18-ledger-audit.md`
+  reconciles the ledger at 68 done / 105 partial / 17,920 missing of
+  18,093 rows with a 10-row spot check; oracle re-run green
+  (525 passed, 6 skipped). Freshness policy drafted in the rollup.
+- Verification rollup (task 148): `verification/h14-rollup.md`
+  aggregates H0–H13 verdicts, 18 deferred checks with owners, and a
+  20-fixture inventory (all parse, SHA-256 pinned).
+- Compatibility notes wave two (task 320):
+  `verification/compatibility-notes-wave2.md` records ACP-server and
+  gateway-server wire-real surfaces with adapter examples, plus 4 live
+  contract deviations for the gateway lane to reconcile.
+
 ## Wave-three expansion — 3570 active tasks
 
 - +300 boxes per lane (+1500 total): O1 O1AJ–O1BM (451–750), O2 O2AE–O2BH

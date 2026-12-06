@@ -1,8 +1,8 @@
 # Agent assignments — Option B
 
 Status: authoritative for path ownership. Granular work orders live in
-[`TASK-INDEX.md`](TASK-INDEX.md): 1820 active tasks — Buffy 70, Hermes 350,
-Vibe-2 300, OpenCode-1 400, and 350 each for OpenCode-2 and Vibe-1. The expanded
+[`TASK-INDEX.md`](TASK-INDEX.md): 3570 active tasks — Buffy 70, Hermes 700,
+Vibe-2 650, OpenCode-1 750, OpenCode-2 700, and Vibe-1 700. The expanded
 lanes are independent: no task waits on another active lane's unmerged branch.
 Lyra, Rowan, Lapis, and Codex are cut; their 420 tasks are archived and excluded
 from the active 100% target.
