@@ -44,6 +44,7 @@ pub mod think_scrubber;
 pub mod tool_result_classification;
 pub mod trajectory;
 pub mod turn;
+pub mod turn_handler;
 pub mod turn_retry_state;
 pub mod verify;
 pub mod verify_hooks;
