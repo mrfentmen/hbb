@@ -273,6 +273,8 @@ fn replay_ring_evicts_fifo_and_reports_truncation() {
     let mut s = ServerCore::new(AuthConfig::default());
     s.handle_line(r#"{"jsonrpc":"2.0","id":10,"method":"session.create","params":{}}"#);
     let cap = hermes_gateway::server::REPLAY_BUFFER_MAX;
+    // Frozen contract §45: the ring is 512 frames, not more.
+    assert_eq!(cap, 512, "upstream event_replay.py:29-37");
     for i in 0..(cap + 5) {
         let _ = s.session_event_for_test("sess_00000001", "notice", json!({"n": i}));
     }
