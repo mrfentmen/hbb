@@ -7,6 +7,19 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — 2026-12-06 lane adoption, nothing archived
+
+- Adopted the closed Lyra (30), Rowan (30), and Lapis (60) lanes into Buffy:
+  120 boxes are active again, their paths are Buffy-owned (not frozen), and
+  they are worked on `agent/buffy/` branches. Buffy now carries 490 boxes.
+- Marked `agents/codex.md` SUPERSEDED, not archived: its 300 seed boxes were
+  re-cut as the W ledger in `vibe-2.md`, so they are counted once with one
+  owner per range. Ticking them again would duplicate 300 loop tasks.
+- Reactivated `TODO.md` sections B–E and H plus J79 (41 milestone lines),
+  retagged to `[buffy/B]`. Active milestone target 39 → 80.
+- Published real counts: **12990 active tasks, 0 archived** (Buffy 490 + five
+  lanes × 2500). The old `1720`/`12870` headers were stale.
+
 ### Added — 2026-12-05 Hermes fifth block (301–350)
 
 - Added 50 verification-only tasks to Hermes (H30 redaction audit wave

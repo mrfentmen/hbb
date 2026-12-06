@@ -1,6 +1,8 @@
-# Rowan — 30 tasks — INACTIVE
+# Rowan lane — 30 tasks — ADOPTED by Buffy
 
-**Status: CUT from the active roster.** This file is preserved for history only. Do not start, claim, branch, or complete these tasks. The owned paths below are frozen until Buffy explicitly reassigns them.
+**Status: ACTIVE under Buffy.** Adopted 2026-12-06; the former Rowan lane is
+closed and all 30 boxes below are Buffy-owned. Branch prefix: `agent/buffy/`.
+The paths below are Buffy-owned from adoption; no other lane edits them.
 
 Former owner: Rowan. Former branch prefix: `agent/rowan/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),

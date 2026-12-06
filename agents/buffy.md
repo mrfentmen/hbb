@@ -1,4 +1,4 @@
-# Buffy — 370 tasks
+# Buffy — 490 tasks (370 B + 30 Lyra + 30 Rowan + 60 Lapis)
 
 Owner: Buffy. Branch prefix: `agent/buffy/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -8,8 +8,13 @@ Owned paths: root manifests, `SPEC.md`, `PLAN.md`, `TODO.md`, `RULES.md`,
 `FILEMAP.md`, `AGENTS.md`, `agents/**`, `verification/**`, `research/**`,
 `upstream/**`, `tools/**`, `.github/**`.
 
-No provider, prompt, loop, tool, or CLI implementation code. Buffy owns the
-base, contracts, merge train, and evidence.
+Buffy owns the base, contracts, merge train, and evidence, plus the three lanes
+adopted on 2026-12-06: [`lyra.md`](lyra.md) 30 (foundation, config, state),
+[`rowan.md`](rowan.md) 30 (CLI), [`lapis.md`](lapis.md) 60 (providers,
+prompt/context). Those files remain the work orders; this file lists them as
+adopted. Loop/turn/event/approval paths stay with the W ledger
+([`vibe-2.md`](vibe-2.md)); Buffy does not take them (Codex's 300 seed boxes
+are superseded there, not duplicated).
 
 > **Execution disabled:** Do not run `cargo`, tests, scripts, binaries, package
 > managers, or project code (RULES §0.1). Write code/docs and open a PR; CI runs
@@ -357,7 +362,7 @@ Branch: `agent/buffy/b24-todo`
 Branch: `agent/buffy/b25-assignments`
 
 - [ ] 211. Verify ASSIGNMENTS ownership map matches TASK-INDEX rows.
-- [ ] 212. Verify cut-lane paths stay marked INACTIVE/frozen.
+- [ ] 212. Verify the adopted lanes (`lyra.md`, `rowan.md`, `lapis.md`) are active and no path is frozen.
 - [ ] 213. Verify Vibe-2 owns loop/turn/event/approval/dispatch paths.
 - [ ] 214. Record the maintainer-close rule for Codex/Lapis PRs.
 - [ ] 215. Refresh next-open-ranges after every merge wave.
@@ -374,7 +379,7 @@ Branch: `agent/buffy/b26-prompts`
 - [ ] 221. Verify every start prompt requires `ponytail` + `caveman` + gateway MCP.
 - [ ] 222. Verify every start prompt carries the no-execution rule.
 - [ ] 223. Add the Vibe-2 start prompt if a second Vibe lane stands up.
-- [ ] 224. Mark Codex/Lapis/Lyra/Rowan prompts INACTIVE with archive pointers.
+- [ ] 224. Point the Codex prompt at the W ledger; mark `codex.md` superseded.
 - [ ] 225. Verify prompt branch prefixes match `agent/<lane>/...`.
 - [ ] 226. Verify prompts forbid pushing `main`.
 - [ ] 227. Sync prompt task-file pointers with renamed lane files.
@@ -506,13 +511,13 @@ Branch: `agent/buffy/b34-vwrollup`
 
 Branch: `agent/buffy/b35-archive`
 
-- [ ] 311. Verify Lyra/Rowan/Lapis/Codex files stay marked INACTIVE.
-- [ ] 312. Verify archived counts stay 420 (30/30/60/300).
+- [ ] 311. Verify `codex.md` stays superseded and Lyra/Rowan/Lapis stay active under Buffy.
+- [ ] 312. Verify archived counts are zero and the superseded Codex 300 is not counted twice.
 - [ ] 313. Record maintainer closes of Codex PRs when superseded.
 - [ ] 314. Record the Lapis #74 frozen-path decision each triage.
-- [ ] 315. Verify no active task edits an INACTIVE path.
-- [ ] 316. Verify no active PR touches `crates/hermes-config` (Lapis-frozen).
-- [ ] 317. Verify no active PR touches `crates/hermes-cli` (Rowan-frozen).
+- [ ] 315. Verify no two lanes own the same path after adoption.
+- [ ] 316. Verify `crates/hermes-config` PRs are Buffy-owned (adopted Lyra path).
+- [ ] 317. Verify `crates/hermes-cli` PRs are Buffy-owned (adopted Rowan path).
 - [ ] 318. Verify no active PR touches prompt/context files (Lapis-frozen).
 - [ ] 319. Document the reactivation procedure if a cut lane returns.
 - [ ] 320. Add a static review matrix for tasks 311–320.
