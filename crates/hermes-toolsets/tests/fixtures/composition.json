@@ -1,0 +1,29 @@
+{
+  "union": {
+    "members": {
+      "o2q_265_alpha": ["shared", "alpha_only"],
+      "o2q_265_beta": ["shared", "beta_only"]
+    },
+    "input": ["o2q_265_alpha", "o2q_265_beta"],
+    "expected": ["alpha_only", "beta_only", "shared"]
+  },
+  "empty": {
+    "members": {
+      "o2q_265_empty": []
+    },
+    "input": ["o2q_265_empty"],
+    "expected": []
+  },
+  "unknown": {
+    "members": {
+      "o2q_265_known": ["known_tool"]
+    },
+    "input": ["o2q_265_known", "o2q_265_missing"],
+    "expected": ["known_tool"]
+  },
+  "cap": {
+    "limit": 1000,
+    "at_cap": 1000,
+    "over": 1001
+  }
+}
