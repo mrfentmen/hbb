@@ -1,4 +1,4 @@
-# OpenCode-2 — 400 tasks
+# OpenCode-2 — 700 tasks
 
 Owner: OpenCode-2. Branch prefix: `agent/opencode-2/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -555,3 +555,393 @@ hidden tool.
 - [ ] 398. Add a changelog entry for the O2Z–O2AC edges.
 - [ ] 399. Add a static review matrix for all 400 tasks.
 - [ ] 400. Add a package acceptance matrix for registry and MCP.
+
+## O2AE — Registry hardening 3 (401–410)
+
+- [ ] 401. Test registry re-register with a changed schema versioned.
+- [ ] 402. Test registry lookup latency with 1k tools under a cap.
+- [ ] 403. Test registry with tool names at the length cap.
+- [ ] 404. Test enable-all then disable-one leaves the rest live.
+- [ ] 405. Test registry persists enablement across reload.
+- [ ] 406. Snapshot the registry-3 decision table.
+- [ ] 407. Verify registry-3 code has no fake backend.
+- [ ] 408. Add a no-mock audit for registry-3 code.
+- [ ] 409. Add a secret scan for registry-3 fixtures.
+- [ ] 410. Document registry-3 limits and residual risks.
+
+## O2AF — Schema hardening 3 (411–420)
+
+- [ ] 411. Test schema with deeply nested objects to the depth cap.
+- [ ] 412. Test schema with allof composition flattened correctly.
+- [ ] 413. Test schema with conflicting constraints rejected typed.
+- [ ] 414. Test schema error includes the full JSON path.
+- [ ] 415. Test schema with empty enum rejected typed.
+- [ ] 416. Snapshot the schema-3 decision table.
+- [ ] 417. Verify schema-3 tests use no live service.
+- [ ] 418. Add a no-mock audit for schema-3 code.
+- [ ] 419. Add a secret scan for schema-3 fixtures.
+- [ ] 420. Document schema-3 limits and residual risks.
+
+## O2AG — MCP hardening 3 (421–430)
+
+- [ ] 421. Test MCP initialize with missing capabilities tolerated.
+- [ ] 422. Test MCP tools-changed notification refreshes the list.
+- [ ] 423. Test MCP concurrent calls multiplexed by id.
+- [ ] 424. Test MCP call with a cancelled context typed.
+- [ ] 425. Test MCP stdio server crash surfaces a typed error.
+- [ ] 426. Snapshot the MCP-3 decision table.
+- [ ] 427. Verify MCP-3 tests use fixture servers only.
+- [ ] 428. Add a no-mock audit for MCP-3 code.
+- [ ] 429. Add a secret scan for MCP-3 fixtures.
+- [ ] 430. Document MCP-3 limits and residual risks.
+
+## O2AH — Later-tool hardening 3 (431–440)
+
+- [ ] 431. Test web-fetch with auth headers redacted in logs.
+- [ ] 432. Test web-fetch with a HEAD fallback when GET is blocked.
+- [ ] 433. Test browser snapshot redacts password fields.
+- [ ] 434. Test skill with an oversized manifest rejected typed.
+- [ ] 435. Test delegation cycle detection with a typed error.
+- [ ] 436. Snapshot the later-tools-3 decision table.
+- [ ] 437. Verify no later-tool claims a live backend.
+- [ ] 438. Add a no-mock audit for later-tool-3 code.
+- [ ] 439. Add a secret scan for later-tool-3 fixtures.
+- [ ] 440. Document later-tool-3 limits and residual risks.
+
+## O2AI — Fifth rollup (441–450)
+
+- [ ] 441. Add an O2AE–O2AH evidence rollup.
+- [ ] 442. Reconcile the O2Z–O2AD rollups with O2AE–O2AH.
+- [ ] 443. List every deferred executable check with its owner.
+- [ ] 444. Add a no-mock audit for registry/schema/MCP wave-three code.
+- [ ] 445. Add a secret scan for wave-three fixtures.
+- [ ] 446. Verify no later-tool schema claims a live backend.
+- [ ] 447. Verify no registry test uses a live server.
+- [ ] 448. Add a changelog entry for the wave-three edges.
+- [ ] 449. Add a static review matrix for tasks 401–450.
+- [ ] 450. Add a package acceptance check for wave-three work.
+
+## O2AJ — Registry hardening 4 (451–460)
+
+- [ ] 451. Test toolset shadowing prefers the session-local tool.
+- [ ] 452. Test registry iteration order deterministic across runs.
+- [ ] 453. Test unregister then re-register resets enablement.
+- [ ] 454. Test registry with unicode tool names handled.
+- [ ] 455. Test describe output redacts schema examples with secrets.
+- [ ] 456. Snapshot the registry-4 decision table.
+- [ ] 457. Verify registry-4 code has no fake backend.
+- [ ] 458. Add a no-mock audit for registry-4 code.
+- [ ] 459. Add a secret scan for registry-4 fixtures.
+- [ ] 460. Document registry-4 limits and residual risks.
+
+## O2AK — Schema hardening 4 (461–470)
+
+- [ ] 461. Test schema with date-time formats validated.
+- [ ] 462. Test schema with exclusive minimum/maximum edges.
+- [ ] 463. Test schema with dependent-required fields.
+- [ ] 464. Test schema with propertyNames constraints.
+- [ ] 465. Test schema error for wrong-type arrays names the index.
+- [ ] 466. Snapshot the schema-4 decision table.
+- [ ] 467. Verify schema-4 tests use no live service.
+- [ ] 468. Add a no-mock audit for schema-4 code.
+- [ ] 469. Add a secret scan for schema-4 fixtures.
+- [ ] 470. Document schema-4 limits and residual risks.
+
+## O2AL — MCP hardening 4 (471–480)
+
+- [ ] 471. Test MCP roots capability negotiated or skipped typed.
+- [ ] 472. Test MCP sampling requests rejected by default.
+- [ ] 473. Test MCP progress tokens forwarded without blocking.
+- [ ] 474. Test MCP elicitation requests fail closed typed.
+- [ ] 475. Test MCP batch calls each matched by id independently.
+- [ ] 476. Snapshot the MCP-4 decision table.
+- [ ] 477. Verify MCP-4 tests use fixture servers only.
+- [ ] 478. Add a no-mock audit for MCP-4 code.
+- [ ] 479. Add a secret scan for MCP-4 fixtures.
+- [ ] 480. Document MCP-4 limits and residual risks.
+
+## O2AM — Toolsets hardening 2 (481–490)
+
+- [ ] 481. Test toolset activation order affects dispatch precedence.
+- [ ] 482. Test toolset with overlapping names fenced per session.
+- [ ] 483. Test toolset deactivation mid-turn fails closed.
+- [ ] 484. Test toolset listing shows only enabled tools.
+- [ ] 485. Test toolset import of a duplicate set rejected typed.
+- [ ] 486. Snapshot the toolsets-2 decision table.
+- [ ] 487. Verify toolsets-2 code has no fake backend.
+- [ ] 488. Add a no-mock audit for toolsets-2 code.
+- [ ] 489. Add a secret scan for toolsets-2 fixtures.
+- [ ] 490. Document toolsets-2 limits and residual risks.
+
+## O2AN — Sixth rollup (491–500)
+
+- [ ] 491. Add an O2AJ–O2AM evidence rollup.
+- [ ] 492. Reconcile the O2AE–O2AI rollups with O2AJ–O2AM.
+- [ ] 493. List every deferred executable check with its owner.
+- [ ] 494. Add a no-mock audit for registry/schema/MCP wave-four code.
+- [ ] 495. Add a secret scan for wave-four fixtures.
+- [ ] 496. Verify no later-tool schema claims a live backend.
+- [ ] 497. Verify no registry test uses a live server.
+- [ ] 498. Add a changelog entry for the wave-four edges.
+- [ ] 499. Add a static review matrix for tasks 451–500.
+- [ ] 500. Add a package acceptance check for wave-four work.
+
+## O2AO — Web hardening 2 (501–510)
+
+- [ ] 501. Test web-fetch content-type sniffing with a cap.
+- [ ] 502. Test web-fetch charset fallback to UTF-8 lossy.
+- [ ] 503. Test web-fetch with compressed bodies decoded bounded.
+- [ ] 504. Test web-fetch link extraction skips scripts.
+- [ ] 505. Test web-fetch-2 fixtures replay without network.
+- [ ] 506. Snapshot the web-2 decision table.
+- [ ] 507. Verify no web code claims a live backend.
+- [ ] 508. Add a no-mock audit for web-2 code.
+- [ ] 509. Add a secret scan for web-2 fixtures.
+- [ ] 510. Document web-2 limits and residual risks.
+
+## O2AP — Browser hardening 2 (511–520)
+
+- [ ] 511. Test browser navigation with blocked hosts typed.
+- [ ] 512. Test browser snapshot redacts input values.
+- [ ] 513. Test browser click with detached nodes typed.
+- [ ] 514. Test browser with dialog auto-dismissal logged.
+- [ ] 515. Test browser-2 fixtures replay without a browser.
+- [ ] 516. Snapshot the browser-2 decision table.
+- [ ] 517. Verify no browser code claims a live backend.
+- [ ] 518. Add a no-mock audit for browser-2 code.
+- [ ] 519. Add a secret scan for browser-2 fixtures.
+- [ ] 520. Document browser-2 limits and residual risks.
+
+## O2AQ — Skill hardening 2 (521–530)
+
+- [ ] 521. Test skill with circular imports rejected typed.
+- [ ] 522. Test skill version pinning enforced.
+- [ ] 523. Test skill with missing entrypoint rejected typed.
+- [ ] 524. Test skill sandbox denies network by default.
+- [ ] 525. Test skill-2 fixtures replay without services.
+- [ ] 526. Snapshot the skill-2 decision table.
+- [ ] 527. Verify no skill code claims a live backend.
+- [ ] 528. Add a no-mock audit for skill-2 code.
+- [ ] 529. Add a secret scan for skill-2 fixtures.
+- [ ] 530. Document skill-2 limits and residual risks.
+
+## O2AR — Delegation hardening 2 (531–540)
+
+- [ ] 531. Test delegation depth reported in metadata.
+- [ ] 532. Test delegation with denied subtasks fail closed.
+- [ ] 533. Test delegation output schemas validated.
+- [ ] 534. Test delegation with timeout cascading typed.
+- [ ] 535. Test delegation-2 fixtures replay without services.
+- [ ] 536. Snapshot the delegation-2 decision table.
+- [ ] 537. Verify no delegation code claims a live backend.
+- [ ] 538. Add a no-mock audit for delegation-2 code.
+- [ ] 539. Add a secret scan for delegation-2 fixtures.
+- [ ] 540. Document delegation-2 limits and residual risks.
+
+## O2AS — Seventh rollup (541–550)
+
+- [ ] 541. Add an O2AO–O2AR evidence rollup.
+- [ ] 542. Reconcile the O2AE–O2AN rollups with O2AO–O2AR.
+- [ ] 543. List every deferred executable check with its owner.
+- [ ] 544. Add a no-mock audit for web/browser/skill/delegation-2 code.
+- [ ] 545. Add a secret scan for wave-five fixtures.
+- [ ] 546. Verify no later-tool schema claims a live backend.
+- [ ] 547. Verify no registry test uses a live server.
+- [ ] 548. Add a changelog entry for the wave-five edges.
+- [ ] 549. Add a static review matrix for tasks 501–550.
+- [ ] 550. Add a package acceptance check for wave-five work.
+
+## O2AT — Registry hardening 5 (551–560)
+
+- [ ] 551. Test registry export includes versions and caps.
+- [ ] 552. Test registry diff between snapshots reported.
+- [ ] 553. Test registry merge of two sets with conflicts typed.
+- [ ] 554. Test registry with reserved tool names rejected.
+- [ ] 555. Test registry-5 fixtures replay without services.
+- [ ] 556. Snapshot the registry-5 decision table.
+- [ ] 557. Verify registry-5 code has no fake backend.
+- [ ] 558. Add a no-mock audit for registry-5 code.
+- [ ] 559. Add a secret scan for registry-5 fixtures.
+- [ ] 560. Document registry-5 limits and residual risks.
+
+## O2AU — Schema hardening 5 (561–570)
+
+- [ ] 561. Test schema with if/then/else branches.
+- [ ] 562. Test schema with contains and minContains.
+- [ ] 563. Test schema with unevaluatedProperties fenced.
+- [ ] 564. Test schema with multiple types in arrays.
+- [ ] 565. Test schema-5 fixtures replay without services.
+- [ ] 566. Snapshot the schema-5 decision table.
+- [ ] 567. Verify schema-5 tests use no live service.
+- [ ] 568. Add a no-mock audit for schema-5 code.
+- [ ] 569. Add a secret scan for schema-5 fixtures.
+- [ ] 570. Document schema-5 limits and residual risks.
+
+## O2AV — MCP hardening 5 (571–580)
+
+- [ ] 571. Test MCP ping keeps idle sessions alive.
+- [ ] 572. Test MCP shutdown notifies with a typed event.
+- [ ] 573. Test MCP with duplicate ids from servers typed.
+- [ ] 574. Test MCP large id values handled.
+- [ ] 575. Test MCP-5 fixtures replay with fixture servers.
+- [ ] 576. Snapshot the MCP-5 decision table.
+- [ ] 577. Verify MCP-5 tests use fixture servers only.
+- [ ] 578. Add a no-mock audit for MCP-5 code.
+- [ ] 579. Add a secret scan for MCP-5 fixtures.
+- [ ] 580. Document MCP-5 limits and residual risks.
+
+## O2AW — Toolsets hardening 3 (581–590)
+
+- [ ] 581. Test toolset profiles for dev, review, and readonly.
+- [ ] 582. Test toolset with per-tool rate limits.
+- [ ] 583. Test toolset audit log records enable/disable.
+- [ ] 584. Test toolset with expired grants revoked.
+- [ ] 585. Test toolsets-3 fixtures replay without services.
+- [ ] 586. Snapshot the toolsets-3 decision table.
+- [ ] 587. Verify toolsets-3 code has no fake backend.
+- [ ] 588. Add a no-mock audit for toolsets-3 code.
+- [ ] 589. Add a secret scan for toolsets-3 fixtures.
+- [ ] 590. Document toolsets-3 limits and residual risks.
+
+## O2AX — Eighth rollup (591–600)
+
+- [ ] 591. Add an O2AT–O2AW evidence rollup.
+- [ ] 592. Reconcile the O2AO–O2AS rollups with O2AT–O2AW.
+- [ ] 593. List every deferred executable check with its owner.
+- [ ] 594. Add a no-mock audit for registry/schema/MCP wave-five code.
+- [ ] 595. Add a secret scan for wave-five-b fixtures.
+- [ ] 596. Verify no later-tool schema claims a live backend.
+- [ ] 597. Verify no registry test uses a live server.
+- [ ] 598. Add a changelog entry for the wave-five-b edges.
+- [ ] 599. Add a static review matrix for tasks 551–600.
+- [ ] 600. Add a package acceptance check for wave-five-b work.
+
+## O2AY — Web hardening 3 (601–610)
+
+- [ ] 601. Test web-fetch with cookie jars disabled by default.
+- [ ] 602. Test web-fetch with HSTS honored in fixtures.
+- [ ] 603. Test web-fetch with mixed-content blocked typed.
+- [ ] 604. Test web-fetch-3 fixtures replay without network.
+- [ ] 605. Snapshot the web-3 decision table.
+- [ ] 606. Verify no web code claims a live backend.
+- [ ] 607. Add a no-mock audit for web-3 code.
+- [ ] 608. Add a secret scan for web-3 fixtures.
+- [ ] 609. Document web-3 limits and residual risks.
+- [ ] 610. Add a changelog entry for the web-3 edges.
+
+## O2AZ — Browser hardening 3 (611–620)
+
+- [ ] 611. Test browser with file-URL access denied.
+- [ ] 612. Test browser with download events surfaced typed.
+- [ ] 613. Test browser with navigation timeouts typed.
+- [ ] 614. Test browser-3 fixtures replay without a browser.
+- [ ] 615. Snapshot the browser-3 decision table.
+- [ ] 616. Verify no browser code claims a live backend.
+- [ ] 617. Add a no-mock audit for browser-3 code.
+- [ ] 618. Add a secret scan for browser-3 fixtures.
+- [ ] 619. Document browser-3 limits and residual risks.
+- [ ] 620. Add a changelog entry for the browser-3 edges.
+
+## O2BA — Skill hardening 3 (621–630)
+
+- [ ] 621. Test skill with resource limits enforced.
+- [ ] 622. Test skill with capability grants scoped.
+- [ ] 623. Test skill with update checks pinned to versions.
+- [ ] 624. Test skill-3 fixtures replay without services.
+- [ ] 625. Snapshot the skill-3 decision table.
+- [ ] 626. Verify no skill code claims a live backend.
+- [ ] 627. Add a no-mock audit for skill-3 code.
+- [ ] 628. Add a secret scan for skill-3 fixtures.
+- [ ] 629. Document skill-3 limits and residual risks.
+- [ ] 630. Add a changelog entry for the skill-3 edges.
+
+## O2BB — Delegation hardening 3 (631–640)
+
+- [ ] 631. Test delegation with fan-out caps enforced.
+- [ ] 632. Test delegation with result aggregation ordered.
+- [ ] 633. Test delegation with subtask cancellation typed.
+- [ ] 634. Test delegation-3 fixtures replay without services.
+- [ ] 635. Snapshot the delegation-3 decision table.
+- [ ] 636. Verify no delegation code claims a live backend.
+- [ ] 637. Add a no-mock audit for delegation-3 code.
+- [ ] 638. Add a secret scan for delegation-3 fixtures.
+- [ ] 639. Document delegation-3 limits and residual risks.
+- [ ] 640. Add a changelog entry for the delegation-3 edges.
+
+## O2BC — Ninth rollup (641–650)
+
+- [ ] 641. Add an O2AY–O2BB evidence rollup.
+- [ ] 642. Reconcile the O2AT–O2AX rollups with O2AY–O2BB.
+- [ ] 643. List every deferred executable check with its owner.
+- [ ] 644. Add a no-mock audit for web/browser/skill/delegation-3 code.
+- [ ] 645. Add a secret scan for wave-six fixtures.
+- [ ] 646. Verify no later-tool schema claims a live backend.
+- [ ] 647. Verify no registry test uses a live server.
+- [ ] 648. Add a changelog entry for the wave-six edges.
+- [ ] 649. Add a static review matrix for tasks 601–650.
+- [ ] 650. Add a package acceptance check for wave-six work.
+
+## O2BD — Registry hardening 6 (651–660)
+
+- [ ] 651. Test registry with case-insensitive name lookup fenced.
+- [ ] 652. Test registry with alias resolution one level only.
+- [ ] 653. Test registry-6 fixtures replay without services.
+- [ ] 654. Snapshot the registry-6 decision table.
+- [ ] 655. Verify registry-6 code has no fake backend.
+- [ ] 656. Add a no-mock audit for registry-6 code.
+- [ ] 657. Add a secret scan for registry-6 fixtures.
+- [ ] 658. Document registry-6 limits and residual risks.
+- [ ] 659. Verify enablement survives concurrent reloads.
+- [ ] 660. Add a changelog entry for the registry-6 edges.
+
+## O2BE — Schema hardening 6 (661–670)
+
+- [ ] 661. Test schema with custom format validators opt-in.
+- [ ] 662. Test schema error recovery suggests the closest field.
+- [ ] 663. Test schema-6 fixtures replay without services.
+- [ ] 664. Snapshot the schema-6 decision table.
+- [ ] 665. Verify schema-6 tests use no live service.
+- [ ] 666. Add a no-mock audit for schema-6 code.
+- [ ] 667. Add a secret scan for schema-6 fixtures.
+- [ ] 668. Document schema-6 limits and residual risks.
+- [ ] 669. Verify validation never shells out.
+- [ ] 670. Add a changelog entry for the schema-6 edges.
+
+## O2BF — MCP hardening 6 (671–680)
+
+- [ ] 671. Test MCP with compression negotiated or skipped.
+- [ ] 672. Test MCP with session affinity across reconnects.
+- [ ] 673. Test MCP-6 fixtures replay with fixture servers.
+- [ ] 674. Snapshot the MCP-6 decision table.
+- [ ] 675. Verify MCP-6 tests use fixture servers only.
+- [ ] 676. Add a no-mock audit for MCP-6 code.
+- [ ] 677. Add a secret scan for MCP-6 fixtures.
+- [ ] 678. Document MCP-6 limits and residual risks.
+- [ ] 679. Verify no MCP-6 path touches the live network.
+- [ ] 680. Add a changelog entry for the MCP-6 edges.
+
+## O2BG — Audit sweep (681–690)
+
+- [ ] 681. Audit all registry error types for typed completeness.
+- [ ] 682. Audit all schema caps documented in one table.
+- [ ] 683. Audit all MCP timeouts bounded.
+- [ ] 684. Audit all fixtures for secret leakage.
+- [ ] 685. Audit all later-tool schemas inert.
+- [ ] 686. Snapshot the audit-sweep table.
+- [ ] 687. Verify no audit target uses a live service.
+- [ ] 688. Add a no-mock audit for the audit-sweep itself.
+- [ ] 689. Publish the audit-sweep evidence with exact commands.
+- [ ] 690. Document audit-sweep limits and residual risks.
+
+## O2BH — Lane completion rollup (691–700)
+
+- [ ] 691. Add an O2BD–O2BG evidence rollup.
+- [ ] 692. Reconcile all O2 rollups 1–700.
+- [ ] 693. List every deferred executable check with its owner.
+- [ ] 694. Add a no-mock audit for all registry and MCP code.
+- [ ] 695. Add a secret scan for all registry fixtures.
+- [ ] 696. Verify no later-tool schema claims a live backend.
+- [ ] 697. Verify no registry test uses a live server.
+- [ ] 698. Add a changelog entry for the completion wave.
+- [ ] 699. Add a static review matrix for all 700 tasks.
+- [ ] 700. Publish the lane completion report for registry and MCP.

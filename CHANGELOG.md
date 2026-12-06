@@ -369,5 +369,13 @@ each for OpenCode-1, OpenCode-2, and Vibe.
   composition); ticked 32 proven boxes (O1 301–305/310–314/320,
   O2 102/151–154/157–158/181–187/212–214/216/232/234, H69).
 - +250 open boxes: O1 O1AE–O1AI (401–450), O2 O2Z–O2AD (351–400),
-  Hermes H35–H39 (351–400), Vibe-1 V35–V39 (351–400), Vibe-2 W30–W34
+  Hermes H35–H39 (351–400),  Vibe-1 V35–V39 (351–400), Vibe-2 W30–W34
   (301–350). All independent, same-file batchable, max 3 per PR.
+
+## Wave-three expansion — 3570 active tasks
+
+- +300 boxes per lane (+1500 total): O1 O1AJ–O1BM (451–750), O2 O2AE–O2BH
+  (401–700), Hermes H40–H69 (401–700), Vibe-1 V40–V69 (401–700),
+  Vibe-2 W35–W64 (351–650). Lowest-open-first, same-file batchable,
+  max 3 per PR; headers, TASK-INDEX, ASSIGNMENTS, and the docs gate
+  updated in lockstep.

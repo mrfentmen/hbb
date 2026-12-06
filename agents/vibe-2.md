@@ -1,4 +1,4 @@
-# Vibe-2 — 350 tasks
+# Vibe-2 — 650 tasks
 
 Owner: Vibe-2. Branch prefix: `agent/vibe-2/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -479,6 +479,396 @@ W0–W5 against current `main`. Never touch another lane's paths.
 - [ ] 348. Record final counts with date and main commit.
 - [ ] 349. Hand off remaining gaps to the next block.
 - [ ] 350. Publish the lane wave-two report.
+
+## W35 — Loop hardening 3 (351–360)
+
+- [ ] 351. Test loop with tool errors retrying to a capped budget.
+- [ ] 352. Test loop with empty provider response ending typed.
+- [ ] 353. Test loop context compaction at the token threshold.
+- [ ] 354. Test loop with parallel tool calls joined in order.
+- [ ] 355. Test loop-3 fixtures replay without a provider.
+- [ ] 356. Snapshot the loop-3 decision table.
+- [ ] 357. Verify no loop file imports provider internals.
+- [ ] 358. Add a no-mock audit for loop-3 code.
+- [ ] 359. Verify no loop test uses a live provider.
+- [ ] 360. Document loop-3 limits and residual risks.
+
+## W36 — Turn hardening 3 (361–370)
+
+- [ ] 361. Test turn with tool timeout and typed recovery.
+- [ ] 362. Test turn with provider retry then success.
+- [ ] 363. Test turn usage accounting exact per modality.
+- [ ] 364. Test turn with finish reason mapped for all stops.
+- [ ] 365. Test turn-3 fixtures replay without a provider.
+- [ ] 366. Snapshot the turn-3 decision table.
+- [ ] 367. Verify no turn file imports CLI code.
+- [ ] 368. Add a no-mock audit for turn-3 code.
+- [ ] 369. Verify no turn test uses a live provider.
+- [ ] 370. Document turn-3 limits and residual risks.
+
+## W37 — Event hardening 3 (371–380)
+
+- [ ] 371. Test event subscribers with slow consumers isolated.
+- [ ] 372. Test event log compaction preserves terminal events.
+- [ ] 373. Test event filtering by turn id.
+- [ ] 374. Test event serialization stable across versions.
+- [ ] 375. Test event-3 fixtures replay in order.
+- [ ] 376. Snapshot the event-3 decision table.
+- [ ] 377. Verify no event file imports provider internals.
+- [ ] 378. Add a no-mock audit for event-3 code.
+- [ ] 379. Verify no event test uses a live provider.
+- [ ] 380. Document event-3 limits and residual risks.
+
+## W38 — Approval hardening 3 (381–390)
+
+- [ ] 381. Test approval queue with mixed allow and deny.
+- [ ] 382. Test approval timeout defaults to deny with an event.
+- [ ] 383. Test approval audit log redacts secrets.
+- [ ] 384. Test approval with scoped allow for one tool only.
+- [ ] 385. Test approval-3 fixtures replay without a provider.
+- [ ] 386. Snapshot the approval-3 decision table.
+- [ ] 387. Verify no approval file imports CLI code.
+- [ ] 388. Add a no-mock audit for approval-3 code.
+- [ ] 389. Verify no approval test auto-allows.
+- [ ] 390. Document approval-3 limits and residual risks.
+
+## W39 — Wave-three rollup (391–400)
+
+- [ ] 391. Add a W35–W38 evidence rollup.
+- [ ] 392. Reconcile the W30–W34 rollups with W35–W38.
+- [ ] 393. List every deferred executable check with its owner.
+- [ ] 394. Verify no loop file imports provider, tool, or CLI code.
+- [ ] 395. Verify no loop test uses a live provider.
+- [ ] 396. Add a package acceptance check for the wave-three work.
+- [ ] 397. Add a changelog entry for the W35–W38 edges.
+- [ ] 398. Record counts with date and main commit.
+- [ ] 399. Hand off remaining gaps to the next block.
+- [ ] 400. Publish the lane wave-three report.
+
+## W40 — Dispatch hardening 3 (401–410)
+
+- [ ] 401. Test dispatch with tool aliases resolved first.
+- [ ] 402. Test dispatch arg validation before enablement checks.
+- [ ] 403. Test dispatch with shadowed names fenced per session.
+- [ ] 404. Test dispatch latency under a cap with 1k tools.
+- [ ] 405. Test dispatch-3 fixtures replay without a provider.
+- [ ] 406. Snapshot the dispatch-3 decision table.
+- [ ] 407. Verify no dispatch file imports provider internals.
+- [ ] 408. Add a no-mock audit for dispatch-3 code.
+- [ ] 409. Verify no dispatch test uses a live provider.
+- [ ] 410. Document dispatch-3 limits and residual risks.
+
+## W41 — Budget hardening 3 (411–420)
+
+- [ ] 411. Test combined token and turn budgets enforced together.
+- [ ] 412. Test budget warnings fire once per threshold.
+- [ ] 413. Test zero-budget turns rejected before dispatch.
+- [ ] 414. Test budget reset semantics per turn documented.
+- [ ] 415. Test budget-3 fixtures replay without a provider.
+- [ ] 416. Snapshot the budget-3 decision table.
+- [ ] 417. Verify no budget file imports CLI code.
+- [ ] 418. Add a no-mock audit for budget-3 code.
+- [ ] 419. Verify no budget test uses a live provider.
+- [ ] 420. Document budget-3 limits and residual risks.
+
+## W42 — Interrupt hardening 3 (421–430)
+
+- [ ] 421. Test double-interrupt forces stop with an event.
+- [ ] 422. Test interrupt during approval defaults to deny.
+- [ ] 423. Test interrupt during dispatch cancels the call.
+- [ ] 424. Test post-interrupt state resumable or terminal typed.
+- [ ] 425. Test interrupt-3 fixtures replay without a provider.
+- [ ] 426. Snapshot the interrupt-3 decision table.
+- [ ] 427. Verify no interrupt file imports CLI code.
+- [ ] 428. Add a no-mock audit for interrupt-3 code.
+- [ ] 429. Verify no interrupt test uses a live provider.
+- [ ] 430. Document interrupt-3 limits and residual risks.
+
+## W43 — Recovery hardening 1 (431–440)
+
+- [ ] 431. Test provider 429 mapped to retryable with backoff.
+- [ ] 432. Test provider 5xx mapped to retryable with a cap.
+- [ ] 433. Test provider 401 mapped to fatal with a typed error.
+- [ ] 434. Test network failure mid-stream marked unknown.
+- [ ] 435. Test recovery-1 fixtures replay without a provider.
+- [ ] 436. Snapshot the recovery-1 decision table.
+- [ ] 437. Verify no recovery file imports provider internals.
+- [ ] 438. Add a no-mock audit for recovery-1 code.
+- [ ] 439. Verify no recovery test uses a live provider.
+- [ ] 440. Document recovery-1 limits and residual risks.
+
+## W44 — Wave-four rollup (441–450)
+
+- [ ] 441. Add a W40–W43 evidence rollup.
+- [ ] 442. Reconcile the W35–W39 rollups with W40–W43.
+- [ ] 443. List every deferred executable check with its owner.
+- [ ] 444. Verify no loop file imports provider, tool, or CLI code.
+- [ ] 445. Verify no loop test uses a live provider.
+- [ ] 446. Add a package acceptance check for the wave-four work.
+- [ ] 447. Add a changelog entry for the W40–W43 edges.
+- [ ] 448. Record counts with date and main commit.
+- [ ] 449. Hand off remaining gaps to the next block.
+- [ ] 450. Publish the lane wave-four report.
+
+## W45 — Loop hardening 4 (451–460)
+
+- [ ] 451. Test loop with mixed success and failure tool calls.
+- [ ] 452. Test loop with provider latency spikes bounded.
+- [ ] 453. Test loop with context window pressure shedding oldest.
+- [ ] 454. Test loop with per-tool timeouts cascading.
+- [ ] 455. Test loop-4 fixtures replay without a provider.
+- [ ] 456. Snapshot the loop-4 decision table.
+- [ ] 457. Verify no loop file imports provider internals.
+- [ ] 458. Add a no-mock audit for loop-4 code.
+- [ ] 459. Verify no loop test uses a live provider.
+- [ ] 460. Document loop-4 limits and residual risks.
+
+## W46 — Turn hardening 4 (461–470)
+
+- [ ] 461. Test turn with multi-modal tool results ordered.
+- [ ] 462. Test turn with partial tool failures aggregated.
+- [ ] 463. Test turn with usage over-reporting clamped.
+- [ ] 464. Test turn with duplicate tool calls deduped.
+- [ ] 465. Test turn-4 fixtures replay without a provider.
+- [ ] 466. Snapshot the turn-4 decision table.
+- [ ] 467. Verify no turn file imports CLI code.
+- [ ] 468. Add a no-mock audit for turn-4 code.
+- [ ] 469. Verify no turn test uses a live provider.
+- [ ] 470. Document turn-4 limits and residual risks.
+
+## W47 — Event hardening 4 (471–480)
+
+- [ ] 471. Test event bus with subscriber panics isolated.
+- [ ] 472. Test event replay from a persisted log.
+- [ ] 473. Test event with redacted payloads in traces.
+- [ ] 474. Test event throughput under a burst cap.
+- [ ] 475. Test event-4 fixtures replay in order.
+- [ ] 476. Snapshot the event-4 decision table.
+- [ ] 477. Verify no event file imports provider internals.
+- [ ] 478. Add a no-mock audit for event-4 code.
+- [ ] 479. Verify no event test uses a live provider.
+- [ ] 480. Document event-4 limits and residual risks.
+
+## W48 — Approval hardening 4 (481–490)
+
+- [ ] 481. Test approval with batched prompts decided together.
+- [ ] 482. Test approval with risk escalation on conflict.
+- [ ] 483. Test approval history queryable per session.
+- [ ] 484. Test approval with policy file reload.
+- [ ] 485. Test approval-4 fixtures replay without a provider.
+- [ ] 486. Snapshot the approval-4 decision table.
+- [ ] 487. Verify no approval file imports CLI code.
+- [ ] 488. Add a no-mock audit for approval-4 code.
+- [ ] 489. Verify no approval test auto-allows.
+- [ ] 490. Document approval-4 limits and residual risks.
+
+## W49 — Wave-five rollup (491–500)
+
+- [ ] 491. Add a W45–W48 evidence rollup.
+- [ ] 492. Reconcile the W40–W44 rollups with W45–W48.
+- [ ] 493. List every deferred executable check with its owner.
+- [ ] 494. Verify no loop file imports provider, tool, or CLI code.
+- [ ] 495. Verify no loop test uses a live provider.
+- [ ] 496. Add a package acceptance check for the wave-five work.
+- [ ] 497. Add a changelog entry for the W45–W48 edges.
+- [ ] 498. Record counts with date and main commit.
+- [ ] 499. Hand off remaining gaps to the next block.
+- [ ] 500. Publish the lane wave-five report.
+
+## W50 — Dispatch hardening 4 (501–510)
+
+- [ ] 501. Test dispatch with per-session tool overrides.
+- [ ] 502. Test dispatch with wildcard tool patterns fenced.
+- [ ] 503. Test dispatch failure attribution to tool or args.
+- [ ] 504. Test dispatch with dry-run validation only.
+- [ ] 505. Test dispatch-4 fixtures replay without a provider.
+- [ ] 506. Snapshot the dispatch-4 decision table.
+- [ ] 507. Verify no dispatch file imports provider internals.
+- [ ] 508. Add a no-mock audit for dispatch-4 code.
+- [ ] 509. Verify no dispatch test uses a live provider.
+- [ ] 510. Document dispatch-4 limits and residual risks.
+
+## W51 — Budget hardening 4 (511–520)
+
+- [ ] 511. Test budget with per-tool cost weights.
+- [ ] 512. Test budget with rollover across turns disabled.
+- [ ] 513. Test budget exhaustion mid-tool-call fails closed.
+- [ ] 514. Test budget-4 fixtures replay without a provider.
+- [ ] 515. Snapshot the budget-4 decision table.
+- [ ] 516. Verify no budget file imports CLI code.
+- [ ] 517. Add a no-mock audit for budget-4 code.
+- [ ] 518. Verify no budget test uses a live provider.
+- [ ] 519. Document budget-4 limits and residual risks.
+- [ ] 520. Add a changelog entry for the budget-4 edges.
+
+## W52 — Interrupt hardening 4 (521–530)
+
+- [ ] 521. Test interrupt propagation to nested tool calls.
+- [ ] 522. Test interrupt with cleanup handlers running bounded.
+- [ ] 523. Test interrupt storm debounced to one event.
+- [ ] 524. Test interrupt-4 fixtures replay without a provider.
+- [ ] 525. Snapshot the interrupt-4 decision table.
+- [ ] 526. Verify no interrupt file imports CLI code.
+- [ ] 527. Add a no-mock audit for interrupt-4 code.
+- [ ] 528. Verify no interrupt test uses a live provider.
+- [ ] 529. Document interrupt-4 limits and residual risks.
+- [ ] 530. Add a changelog entry for the interrupt-4 edges.
+
+## W53 — Tracing hardening 1 (531–540)
+
+- [ ] 531. Test turn traces include redacted tool args.
+- [ ] 532. Test trace ids propagate across nested calls.
+- [ ] 533. Test trace export redacts secrets by default.
+- [ ] 534. Test trace sampling with a fixed rate.
+- [ ] 535. Test tracing-1 fixtures replay without a provider.
+- [ ] 536. Snapshot the tracing-1 decision table.
+- [ ] 537. Verify no tracing file imports provider internals.
+- [ ] 538. Add a no-mock audit for tracing-1 code.
+- [ ] 539. Verify no tracing test uses a live provider.
+- [ ] 540. Document tracing-1 limits and residual risks.
+
+## W54 — Wave-six rollup (541–550)
+
+- [ ] 541. Add a W50–W53 evidence rollup.
+- [ ] 542. Reconcile the W45–W49 rollups with W50–W53.
+- [ ] 543. List every deferred executable check with its owner.
+- [ ] 544. Verify no loop file imports provider, tool, or CLI code.
+- [ ] 545. Verify no loop test uses a live provider.
+- [ ] 546. Add a package acceptance check for the wave-six work.
+- [ ] 547. Add a changelog entry for the W50–W53 edges.
+- [ ] 548. Record counts with date and main commit.
+- [ ] 549. Hand off remaining gaps to the next block.
+- [ ] 550. Publish the lane wave-six report.
+
+## W55 — Loop hardening 5 (551–560)
+
+- [ ] 551. Test loop with skill-augmented tools fenced.
+- [ ] 552. Test loop with MCP tools multiplexed by session.
+- [ ] 553. Test loop-5 fixtures replay without a provider.
+- [ ] 554. Snapshot the loop-5 decision table.
+- [ ] 555. Verify no loop file imports provider internals.
+- [ ] 556. Add a no-mock audit for loop-5 code.
+- [ ] 557. Verify no loop test uses a live provider.
+- [ ] 558. Document loop-5 limits and residual risks.
+- [ ] 559. Verify turn budget accounting exact.
+- [ ] 560. Add a changelog entry for the loop-5 edges.
+
+## W56 — Turn hardening 5 (561–570)
+
+- [ ] 561. Test turn with redacted reasoning preserved.
+- [ ] 562. Test turn with multi-provider fallback typed.
+- [ ] 563. Test turn-5 fixtures replay without a provider.
+- [ ] 564. Snapshot the turn-5 decision table.
+- [ ] 565. Verify no turn file imports CLI code.
+- [ ] 566. Add a no-mock audit for turn-5 code.
+- [ ] 567. Verify no turn test uses a live provider.
+- [ ] 568. Document turn-5 limits and residual risks.
+- [ ] 569. Verify stop reasons exhaustive.
+- [ ] 570. Add a changelog entry for the turn-5 edges.
+
+## W57 — Event hardening 5 (571–580)
+
+- [ ] 571. Test event export formats stable.
+- [ ] 572. Test event with redacted deltas only.
+- [ ] 573. Test event-5 fixtures replay in order.
+- [ ] 574. Snapshot the event-5 decision table.
+- [ ] 575. Verify no event file imports provider internals.
+- [ ] 576. Add a no-mock audit for event-5 code.
+- [ ] 577. Verify no event test uses a live provider.
+- [ ] 578. Document event-5 limits and residual risks.
+- [ ] 579. Verify subscriber backpressure bounded.
+- [ ] 580. Add a changelog entry for the event-5 edges.
+
+## W58 — Approval hardening 5 (581–590)
+
+- [ ] 581. Test approval with hardware-key sign-off stubbed.
+- [ ] 582. Test approval with quorum rules enforced.
+- [ ] 583. Test approval-5 fixtures replay without a provider.
+- [ ] 584. Snapshot the approval-5 decision table.
+- [ ] 585. Verify no approval file imports CLI code.
+- [ ] 586. Add a no-mock audit for approval-5 code.
+- [ ] 587. Verify no approval test auto-allows.
+- [ ] 588. Document approval-5 limits and residual risks.
+- [ ] 589. Verify denial events always emitted.
+- [ ] 590. Add a changelog entry for the approval-5 edges.
+
+## W59 — Wave-seven rollup (591–600)
+
+- [ ] 591. Add a W55–W58 evidence rollup.
+- [ ] 592. Reconcile the W50–W54 rollups with W55–W58.
+- [ ] 593. List every deferred executable check with its owner.
+- [ ] 594. Verify no loop file imports provider, tool, or CLI code.
+- [ ] 595. Verify no loop test uses a live provider.
+- [ ] 596. Add a package acceptance check for the wave-seven work.
+- [ ] 597. Add a changelog entry for the W55–W58 edges.
+- [ ] 598. Record counts with date and main commit.
+- [ ] 599. Hand off remaining gaps to the next block.
+- [ ] 600. Publish the lane wave-seven report.
+
+## W60 — Dispatch hardening 5 (601–610)
+
+- [ ] 601. Test dispatch with versioned tool schemas.
+- [ ] 602. Test dispatch with deprecated tools warned.
+- [ ] 603. Test dispatch-5 fixtures replay without a provider.
+- [ ] 604. Snapshot the dispatch-5 decision table.
+- [ ] 605. Verify no dispatch file imports provider internals.
+- [ ] 606. Add a no-mock audit for dispatch-5 code.
+- [ ] 607. Verify no dispatch test uses a live provider.
+- [ ] 608. Document dispatch-5 limits and residual risks.
+- [ ] 609. Verify arg validation precedes enablement.
+- [ ] 610. Add a changelog entry for the dispatch-5 edges.
+
+## W61 — Budget hardening 5 (611–620)
+
+- [ ] 611. Test budget with cost dashboards redacted.
+- [ ] 612. Test budget with per-session rollups.
+- [ ] 613. Test budget-5 fixtures replay without a provider.
+- [ ] 614. Snapshot the budget-5 decision table.
+- [ ] 615. Verify no budget file imports CLI code.
+- [ ] 616. Add a no-mock audit for budget-5 code.
+- [ ] 617. Verify no budget test uses a live provider.
+- [ ] 618. Document budget-5 limits and residual risks.
+- [ ] 619. Verify warning thresholds configurable.
+- [ ] 620. Add a changelog entry for the budget-5 edges.
+
+## W62 — Interrupt hardening 5 (621–630)
+
+- [ ] 621. Test interrupt with in-flight tool results marked.
+- [ ] 622. Test interrupt with partial streams discarded typed.
+- [ ] 623. Test interrupt-5 fixtures replay without a provider.
+- [ ] 624. Snapshot the interrupt-5 decision table.
+- [ ] 625. Verify no interrupt file imports CLI code.
+- [ ] 626. Add a no-mock audit for interrupt-5 code.
+- [ ] 627. Verify no interrupt test uses a live provider.
+- [ ] 628. Document interrupt-5 limits and residual risks.
+- [ ] 629. Verify resume-after-interrupt typed.
+- [ ] 630. Add a changelog entry for the interrupt-5 edges.
+
+## W63 — Audit sweep (631–640)
+
+- [ ] 631. Audit all loop error types typed.
+- [ ] 632. Audit all event redaction paths.
+- [ ] 633. Audit all budget caps in one table.
+- [ ] 634. Audit all fixtures for secret leakage.
+- [ ] 635. Audit all stop reasons exhaustive.
+- [ ] 636. Snapshot the audit-sweep table.
+- [ ] 637. Verify no audit target uses a live provider.
+- [ ] 638. Add a no-mock audit for the audit-sweep itself.
+- [ ] 639. Publish the audit-sweep evidence.
+- [ ] 640. Document audit-sweep limits and residual risks.
+
+## W64 — Lane completion rollup (641–650)
+
+- [ ] 641. Add a W60–W63 evidence rollup.
+- [ ] 642. Reconcile all W rollups 1–650.
+- [ ] 643. List every deferred executable check with its owner.
+- [ ] 644. Verify no loop file imports provider, tool, or CLI code.
+- [ ] 645. Verify no loop test uses a live provider.
+- [ ] 646. Add a package acceptance matrix for the loop.
+- [ ] 647. Add a changelog entry for the completion wave.
+- [ ] 648. Record final counts with date and main commit.
+- [ ] 649. Hand off remaining gaps to the next block.
+- [ ] 650. Publish the lane completion report for the loop.
 
 Acceptance per task: its code or documented evidence is complete; no cross-lane
 stub. Executable checks are deferred to CI/Buffy because agent execution is

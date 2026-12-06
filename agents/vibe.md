@@ -1,4 +1,4 @@
-# Vibe — 400 tasks
+# Vibe — 700 tasks
 
 Owner: Vibe. Branch prefix: `agent/vibe/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -553,3 +553,393 @@ other adapter is explicitly blocked, not passed.
 - [ ] 398. Add a changelog entry for the V35–V38 edges.
 - [ ] 399. Add a static review matrix for all 400 tasks.
 - [ ] 400. Add a package acceptance matrix for batch and platforms.
+
+## V40 — Batch hardening 3 (401–410)
+
+- [ ] 401. Test batch FIFO ordering preserved under load.
+- [ ] 402. Test batch priority lanes drain before default.
+- [ ] 403. Test batch deduplication by idempotency key.
+- [ ] 404. Test batch poison items quarantined typed.
+- [ ] 405. Test batch progress callbacks fire in order.
+- [ ] 406. Snapshot the batch-3 decision table.
+- [ ] 407. Verify no batch code imports gateway server code.
+- [ ] 408. Add a no-mock audit for batch-3 code.
+- [ ] 409. Add a secret scan for batch-3 fixtures.
+- [ ] 410. Document batch-3 limits and residual risks.
+
+## V41 — Trajectory hardening 3 (411–420)
+
+- [ ] 411. Test trajectory with interleaved batch items ordered.
+- [ ] 412. Test trajectory checksums detect tampering typed.
+- [ ] 413. Test trajectory compaction preserves redaction.
+- [ ] 414. Test trajectory export redacts secrets by default.
+- [ ] 415. Test trajectory with zero events valid and empty.
+- [ ] 416. Snapshot the trajectory-3 decision table.
+- [ ] 417. Verify no trajectory test uses live credentials.
+- [ ] 418. Add a no-mock audit for trajectory-3 code.
+- [ ] 419. Add a secret scan for trajectory-3 fixtures.
+- [ ] 420. Document trajectory-3 limits and residual risks.
+
+## V42 — Platform hardening 3 (421–430)
+
+- [ ] 421. Test adapter startup with missing config typed.
+- [ ] 422. Test adapter shutdown drains in-flight messages.
+- [ ] 423. Test adapter with duplicate deliveries deduped.
+- [ ] 424. Test adapter with clock skew tolerated typed.
+- [ ] 425. Test adapter health endpoint reports status.
+- [ ] 426. Snapshot the platform-3 decision table.
+- [ ] 427. Verify no adapter claims support without a real caller.
+- [ ] 428. Add a no-mock audit for platform-3 code.
+- [ ] 429. Add a secret scan for platform-3 fixtures.
+- [ ] 430. Document platform-3 limits and residual risks.
+
+## V43 — Messaging hardening 3 (431–440)
+
+- [ ] 431. Test inbound threading preserved across replies.
+- [ ] 432. Test outbound attachments size-capped typed.
+- [ ] 433. Test message edit and delete propagation.
+- [ ] 434. Test presence and typing indicators best-effort.
+- [ ] 435. Test messaging-3 fixtures replay without network.
+- [ ] 436. Snapshot the messaging-3 decision table.
+- [ ] 437. Verify no platform test touches the live network.
+- [ ] 438. Add a no-mock audit for messaging-3 code.
+- [ ] 439. Add a secret scan for messaging-3 fixtures.
+- [ ] 440. Document messaging-3 limits and residual risks.
+
+## V44 — Fifth rollup (441–450)
+
+- [ ] 441. Add a V40–V43 evidence rollup.
+- [ ] 442. Reconcile the V35–V39 rollups with V40–V43.
+- [ ] 443. List every deferred executable check with its owner.
+- [ ] 444. Add a no-mock audit for batch/platform wave-three code.
+- [ ] 445. Add a secret scan for wave-three fixtures.
+- [ ] 446. Verify no adapter claims support without a real caller.
+- [ ] 447. Verify no platform test uses live credentials.
+- [ ] 448. Add a changelog entry for the wave-three edges.
+- [ ] 449. Add a static review matrix for tasks 401–450.
+- [ ] 450. Add a package acceptance check for wave-three work.
+
+## V45 — Batch hardening 4 (451–460)
+
+- [ ] 451. Test batch with mixed priorities and starvation-free drain.
+- [ ] 452. Test batch pause and resume preserves position.
+- [ ] 453. Test batch with oversized items rejected typed.
+- [ ] 454. Test batch deadline propagation to items.
+- [ ] 455. Test batch result pagination with stable cursors.
+- [ ] 456. Snapshot the batch-4 decision table.
+- [ ] 457. Verify no batch code imports gateway server code.
+- [ ] 458. Add a no-mock audit for batch-4 code.
+- [ ] 459. Add a secret scan for batch-4 fixtures.
+- [ ] 460. Document batch-4 limits and residual risks.
+
+## V46 — Trajectory hardening 4 (461–470)
+
+- [ ] 461. Test trajectory filters by item status.
+- [ ] 462. Test trajectory redaction of new secret patterns.
+- [ ] 463. Test trajectory with concurrent writers ordered.
+- [ ] 464. Test trajectory retention caps prune oldest.
+- [ ] 465. Test trajectory import validates schema version.
+- [ ] 466. Snapshot the trajectory-4 decision table.
+- [ ] 467. Verify no trajectory test uses live credentials.
+- [ ] 468. Add a no-mock audit for trajectory-4 code.
+- [ ] 469. Add a secret scan for trajectory-4 fixtures.
+- [ ] 470. Document trajectory-4 limits and residual risks.
+
+## V47 — Platform hardening 4 (471–480)
+
+- [ ] 471. Test second adapter behind the same trait.
+- [ ] 472. Test adapter failover with a typed outcome.
+- [ ] 473. Test adapter message ordering per conversation.
+- [ ] 474. Test adapter with expired credentials refreshes once.
+- [ ] 475. Test adapter-4 fixtures replay without network.
+- [ ] 476. Snapshot the platform-4 decision table.
+- [ ] 477. Verify no adapter claims support without a real caller.
+- [ ] 478. Add a no-mock audit for platform-4 code.
+- [ ] 479. Add a secret scan for platform-4 fixtures.
+- [ ] 480. Document platform-4 limits and residual risks.
+
+## V48 — Messaging hardening 4 (481–490)
+
+- [ ] 481. Test rich-text payloads sanitized of scripts.
+- [ ] 482. Test reply chains resolve parent ids typed.
+- [ ] 483. Test broadcast with per-recipient failure isolation.
+- [ ] 484. Test rate-limit backoff with bounded retries.
+- [ ] 485. Test messaging-4 fixtures replay without network.
+- [ ] 486. Snapshot the messaging-4 decision table.
+- [ ] 487. Verify no platform test touches the live network.
+- [ ] 488. Add a no-mock audit for messaging-4 code.
+- [ ] 489. Add a secret scan for messaging-4 fixtures.
+- [ ] 490. Document messaging-4 limits and residual risks.
+
+## V49 — Sixth rollup (491–500)
+
+- [ ] 491. Add a V45–V48 evidence rollup.
+- [ ] 492. Reconcile the V40–V44 rollups with V45–V48.
+- [ ] 493. List every deferred executable check with its owner.
+- [ ] 494. Add a no-mock audit for batch/platform wave-four code.
+- [ ] 495. Add a secret scan for wave-four fixtures.
+- [ ] 496. Verify no adapter claims support without a real caller.
+- [ ] 497. Verify no platform test uses live credentials.
+- [ ] 498. Add a changelog entry for the wave-four edges.
+- [ ] 499. Add a static review matrix for tasks 451–500.
+- [ ] 500. Add a package acceptance check for wave-four work.
+
+## V50 — Batch hardening 5 (501–510)
+
+- [ ] 501. Test batch with dependency-ordered items.
+- [ ] 502. Test batch with transactional item groups.
+- [ ] 503. Test batch with per-item retry policies.
+- [ ] 504. Test batch dry-run reporting planned items.
+- [ ] 505. Test batch-5 fixtures replay without services.
+- [ ] 506. Snapshot the batch-5 decision table.
+- [ ] 507. Verify no batch code imports gateway server code.
+- [ ] 508. Add a no-mock audit for batch-5 code.
+- [ ] 509. Add a secret scan for batch-5 fixtures.
+- [ ] 510. Document batch-5 limits and residual risks.
+
+## V51 — Trajectory hardening 5 (511–520)
+
+- [ ] 511. Test trajectory with per-item cost attribution.
+- [ ] 512. Test trajectory streaming with bounded buffers.
+- [ ] 513. Test trajectory with redacted diffs only.
+- [ ] 514. Test trajectory retention by age and count.
+- [ ] 515. Test trajectory-5 fixtures replay without services.
+- [ ] 516. Snapshot the trajectory-5 decision table.
+- [ ] 517. Verify no trajectory test uses live credentials.
+- [ ] 518. Add a no-mock audit for trajectory-5 code.
+- [ ] 519. Add a secret scan for trajectory-5 fixtures.
+- [ ] 520. Document trajectory-5 limits and residual risks.
+
+## V52 — Platform hardening 5 (521–530)
+
+- [ ] 521. Test platform broadcast to many conversations.
+- [ ] 522. Test platform with edited-message propagation.
+- [ ] 523. Test platform with deleted-message tombstones.
+- [ ] 524. Test platform with reaction events best-effort.
+- [ ] 525. Test platform-5 fixtures replay without network.
+- [ ] 526. Snapshot the platform-5 decision table.
+- [ ] 527. Verify no adapter claims support without a real caller.
+- [ ] 528. Add a no-mock audit for platform-5 code.
+- [ ] 529. Add a secret scan for platform-5 fixtures.
+- [ ] 530. Document platform-5 limits and residual risks.
+
+## V53 — Messaging hardening 5 (531–540)
+
+- [ ] 531. Test messaging with quoted replies resolved.
+- [ ] 532. Test messaging with attachment virus-scan hooks stubbed.
+- [ ] 533. Test messaging with scheduled sends.
+- [ ] 534. Test messaging with do-not-disturb windows.
+- [ ] 535. Test messaging-5 fixtures replay without network.
+- [ ] 536. Snapshot the messaging-5 decision table.
+- [ ] 537. Verify no platform test touches the live network.
+- [ ] 538. Add a no-mock audit for messaging-5 code.
+- [ ] 539. Add a secret scan for messaging-5 fixtures.
+- [ ] 540. Document messaging-5 limits and residual risks.
+
+## V54 — Seventh rollup (541–550)
+
+- [ ] 541. Add a V50–V53 evidence rollup.
+- [ ] 542. Reconcile the V45–V49 rollups with V50–V53.
+- [ ] 543. List every deferred executable check with its owner.
+- [ ] 544. Add a no-mock audit for batch/platform wave-five code.
+- [ ] 545. Add a secret scan for wave-five fixtures.
+- [ ] 546. Verify no adapter claims support without a real caller.
+- [ ] 547. Verify no platform test uses live credentials.
+- [ ] 548. Add a changelog entry for the wave-five edges.
+- [ ] 549. Add a static review matrix for tasks 501–550.
+- [ ] 550. Add a package acceptance check for wave-five work.
+
+## V55 — Batch hardening 6 (551–560)
+
+- [ ] 551. Test batch with cron-triggered schedules.
+- [ ] 552. Test batch with webhook-triggered runs.
+- [ ] 553. Test batch with manual approval gates.
+- [ ] 554. Test batch with SLA deadlines and alerts.
+- [ ] 555. Test batch-6 fixtures replay without services.
+- [ ] 556. Snapshot the batch-6 decision table.
+- [ ] 557. Verify no batch code imports gateway server code.
+- [ ] 558. Add a no-mock audit for batch-6 code.
+- [ ] 559. Add a secret scan for batch-6 fixtures.
+- [ ] 560. Document batch-6 limits and residual risks.
+
+## V56 — Webhook hardening 1 (561–570)
+
+- [ ] 561. Test webhook registration with secret rotation.
+- [ ] 562. Test webhook delivery retries with backoff.
+- [ ] 563. Test webhook signature verification enforced.
+- [ ] 564. Test webhook with replay attacks rejected.
+- [ ] 565. Test webhook-1 fixtures replay without network.
+- [ ] 566. Snapshot the webhook-1 decision table.
+- [ ] 567. Verify no webhook test touches the live network.
+- [ ] 568. Add a no-mock audit for webhook-1 code.
+- [ ] 569. Add a secret scan for webhook-1 fixtures.
+- [ ] 570. Document webhook-1 limits and residual risks.
+
+## V57 — Receipts hardening 1 (571–580)
+
+- [ ] 571. Test delivery receipts tracked per message.
+- [ ] 572. Test read receipts best-effort without blocking.
+- [ ] 573. Test receipt ordering with out-of-order arrivals.
+- [ ] 574. Test receipt gaps detected and reported.
+- [ ] 575. Test receipts-1 fixtures replay without network.
+- [ ] 576. Snapshot the receipts-1 decision table.
+- [ ] 577. Verify no receipts test touches the live network.
+- [ ] 578. Add a no-mock audit for receipts-1 code.
+- [ ] 579. Add a secret scan for receipts-1 fixtures.
+- [ ] 580. Document receipts-1 limits and residual risks.
+
+## V58 — Multiplatform hardening 1 (581–590)
+
+- [ ] 581. Test two adapters behind one router.
+- [ ] 582. Test cross-platform message forwarding redacted.
+- [ ] 583. Test per-platform caps enforced independently.
+- [ ] 584. Test platform outage isolates one adapter.
+- [ ] 585. Test multiplatform-1 fixtures replay without network.
+- [ ] 586. Snapshot the multiplatform-1 decision table.
+- [ ] 587. Verify no adapter claims support without a real caller.
+- [ ] 588. Add a no-mock audit for multiplatform-1 code.
+- [ ] 589. Add a secret scan for multiplatform-1 fixtures.
+- [ ] 590. Document multiplatform-1 limits and residual risks.
+
+## V59 — Eighth rollup (591–600)
+
+- [ ] 591. Add a V55–V58 evidence rollup.
+- [ ] 592. Reconcile the V50–V54 rollups with V55–V58.
+- [ ] 593. List every deferred executable check with its owner.
+- [ ] 594. Add a no-mock audit for batch/webhook/receipts wave-five code.
+- [ ] 595. Add a secret scan for wave-five-b fixtures.
+- [ ] 596. Verify no adapter claims support without a real caller.
+- [ ] 597. Verify no platform test uses live credentials.
+- [ ] 598. Add a changelog entry for the wave-five-b edges.
+- [ ] 599. Add a static review matrix for tasks 551–600.
+- [ ] 600. Add a package acceptance check for wave-five-b work.
+
+## V60 — Batch hardening 7 (601–610)
+
+- [ ] 601. Test batch with recurring schedules versioned.
+- [ ] 602. Test batch with timezone-aware fire times.
+- [ ] 603. Test batch-7 fixtures replay without services.
+- [ ] 604. Snapshot the batch-7 decision table.
+- [ ] 605. Verify no batch code imports gateway server code.
+- [ ] 606. Add a no-mock audit for batch-7 code.
+- [ ] 607. Add a secret scan for batch-7 fixtures.
+- [ ] 608. Document batch-7 limits and residual risks.
+- [ ] 609. Verify schedule edits re-baseline cleanly.
+- [ ] 610. Add a changelog entry for the batch-7 edges.
+
+## V61 — Platform hardening 6 (611–620)
+
+- [ ] 611. Test platform with thread-safe client reuse.
+- [ ] 612. Test platform with connection pooling bounded.
+- [ ] 613. Test platform-6 fixtures replay without network.
+- [ ] 614. Snapshot the platform-6 decision table.
+- [ ] 615. Verify no adapter claims support without a real caller.
+- [ ] 616. Add a no-mock audit for platform-6 code.
+- [ ] 617. Add a secret scan for platform-6 fixtures.
+- [ ] 618. Document platform-6 limits and residual risks.
+- [ ] 619. Verify adapter errors typed per platform.
+- [ ] 620. Add a changelog entry for the platform-6 edges.
+
+## V62 — Messaging hardening 6 (621–630)
+
+- [ ] 621. Test messaging with ephemeral messages expiring.
+- [ ] 622. Test messaging with pinned messages listed.
+- [ ] 623. Test messaging-6 fixtures replay without network.
+- [ ] 624. Snapshot the messaging-6 decision table.
+- [ ] 625. Verify no platform test touches the live network.
+- [ ] 626. Add a no-mock audit for messaging-6 code.
+- [ ] 627. Add a secret scan for messaging-6 fixtures.
+- [ ] 628. Document messaging-6 limits and residual risks.
+- [ ] 629. Verify edit history preserved typed.
+- [ ] 630. Add a changelog entry for the messaging-6 edges.
+
+## V63 — Adapter matrix (631–640)
+
+- [ ] 631. Publish the adapter capability matrix.
+- [ ] 632. Verify each adapter row links a real caller.
+- [ ] 633. Verify matrix-3 cites per-adapter evidence.
+- [ ] 634. Test adapter-3 fixtures replay without network.
+- [ ] 635. Snapshot the adapter-matrix table.
+- [ ] 636. Verify no adapter claims support without a real caller.
+- [ ] 637. Add a no-mock audit for adapter-matrix code.
+- [ ] 638. Add a secret scan for adapter-matrix fixtures.
+- [ ] 639. Document adapter-matrix limits and residual risks.
+- [ ] 640. Add a changelog entry for the adapter matrix.
+
+## V64 — Ninth rollup (641–650)
+
+- [ ] 641. Add a V60–V63 evidence rollup.
+- [ ] 642. Reconcile the V55–V59 rollups with V60–V63.
+- [ ] 643. List every deferred executable check with its owner.
+- [ ] 644. Add a no-mock audit for batch/platform wave-six code.
+- [ ] 645. Add a secret scan for wave-six fixtures.
+- [ ] 646. Verify no adapter claims support without a real caller.
+- [ ] 647. Verify no platform test uses live credentials.
+- [ ] 648. Add a changelog entry for the wave-six edges.
+- [ ] 649. Add a static review matrix for tasks 601–650.
+- [ ] 650. Add a package acceptance check for wave-six work.
+
+## V65 — Scale hardening 1 (651–660)
+
+- [ ] 651. Test batch with 10k items paginated.
+- [ ] 652. Test trajectory with 10k events compacted.
+- [ ] 653. Test scale-1 fixtures replay without services.
+- [ ] 654. Snapshot the scale-1 decision table.
+- [ ] 655. Verify no scale test touches the live network.
+- [ ] 656. Add a no-mock audit for scale-1 code.
+- [ ] 657. Add a secret scan for scale-1 fixtures.
+- [ ] 658. Document scale-1 limits and residual risks.
+- [ ] 659. Verify memory caps hold under load notes.
+- [ ] 660. Add a changelog entry for the scale-1 edges.
+
+## V66 — Reliability hardening 1 (661–670)
+
+- [ ] 661. Test adapter reconnect storms debounced.
+- [ ] 662. Test batch worker crashes restart cleanly.
+- [ ] 663. Test reliability-1 fixtures replay without services.
+- [ ] 664. Snapshot the reliability-1 decision table.
+- [ ] 665. Verify no reliability test uses live credentials.
+- [ ] 666. Add a no-mock audit for reliability-1 code.
+- [ ] 667. Add a secret scan for reliability-1 fixtures.
+- [ ] 668. Document reliability-1 limits and residual risks.
+- [ ] 669. Verify failure modes mapped typed.
+- [ ] 670. Add a changelog entry for the reliability-1 edges.
+
+## V67 — Docs sweep (671–680)
+
+- [ ] 671. Document every batch error with recovery steps.
+- [ ] 672. Document every platform error with retry guidance.
+- [ ] 673. Document adapter setup per platform.
+- [ ] 674. Verify docs-1 examples replay from fixtures.
+- [ ] 675. Snapshot the docs-sweep table.
+- [ ] 676. Verify no docs example uses live credentials.
+- [ ] 677. Add a no-mock audit for docs-1 code samples.
+- [ ] 678. Add a secret scan for docs-1 fixtures.
+- [ ] 679. Publish the docs-sweep evidence.
+- [ ] 680. Add a changelog entry for the docs sweep.
+
+## V68 — Audit sweep (681–690)
+
+- [ ] 681. Audit all batch error types typed.
+- [ ] 682. Audit all platform caps in one table.
+- [ ] 683. Audit all redaction paths cover new fields.
+- [ ] 684. Audit all fixtures for secret leakage.
+- [ ] 685. Audit all adapters link real callers.
+- [ ] 686. Snapshot the audit-sweep table.
+- [ ] 687. Verify no audit target uses live credentials.
+- [ ] 688. Add a no-mock audit for the audit-sweep itself.
+- [ ] 689. Publish the audit-sweep evidence.
+- [ ] 690. Document audit-sweep limits and residual risks.
+
+## V69 — Lane completion rollup (691–700)
+
+- [ ] 691. Add a V65–V68 evidence rollup.
+- [ ] 692. Reconcile all V rollups 1–700.
+- [ ] 693. List every deferred executable check with its owner.
+- [ ] 694. Add a no-mock audit for all batch/platform code.
+- [ ] 695. Add a secret scan for all batch/platform fixtures.
+- [ ] 696. Verify no adapter claims support without a real caller.
+- [ ] 697. Verify no platform test uses live credentials.
+- [ ] 698. Add a changelog entry for the completion wave.
+- [ ] 699. Add a static review matrix for all 700 tasks.
+- [ ] 700. Publish the lane completion report for batch and platforms.
