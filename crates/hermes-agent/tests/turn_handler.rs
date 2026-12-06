@@ -513,8 +513,10 @@ fn live_nous_turn_prints_event_names_and_final_text() {
         }
     };
     let _guard = ENV_MUTEX.lock().unwrap_or_else(PoisonError::into_inner);
-    let mut handler =
-        ProviderTurnHandler::new("nous", "Hermes-4-453B").expect("nous handler builds");
+    // Model from the environment so a runner without paid-tier access can
+    // substitute a free-tier model id; default preserves the original pin.
+    let model = std::env::var("HBB_LIVE_MODEL").unwrap_or_else(|_| "Hermes-4-453B".into());
+    let mut handler = ProviderTurnHandler::new("nous", &model).expect("nous handler builds");
     let mut events = Vec::new();
     let snapshot = handler
         .run_turn("live-smoke", "Reply with exactly: ok", &mut |event| {
