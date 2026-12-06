@@ -57,7 +57,7 @@ impl DiscordAdapter {
             .header("Content-Type", "application/json")
             .body(body.to_string())
             .send()
-            .map_err(transport)?;
+            .map_err(|e| transport_with(e, &self.token))?;
         parse_response(path, resp)
     }
 
@@ -67,13 +67,17 @@ impl DiscordAdapter {
             .header("Content-Type", "application/json")
             .body(body.to_string())
             .send()
-            .map_err(transport)?;
+            .map_err(|e| transport_with(e, &self.token))?;
         parse_response(path, resp)
     }
 }
 
-fn transport(e: reqwest::Error) -> PlatformError {
+fn transport_plain(e: reqwest::Error) -> PlatformError {
     PlatformError::Transport(e.to_string())
+}
+
+fn transport_with(e: reqwest::Error, token: &str) -> PlatformError {
+    PlatformError::Transport(crate::adapter::scrub_secret(e.to_string(), token))
 }
 
 /// Parse a Discord REST response into `T`, mapping HTTP errors onto the
@@ -83,7 +87,7 @@ fn parse_response<T: DeserializeOwned>(
     resp: reqwest::blocking::Response,
 ) -> Result<T, PlatformError> {
     let status = resp.status().as_u16();
-    let body = resp.text().map_err(transport)?;
+    let body = resp.text().map_err(transport_plain)?;
     if !(200..300).contains(&status) {
         return Err(error_from_response(status, &body));
     }
@@ -284,10 +288,10 @@ impl PlatformAdapter for DiscordAdapter {
                 target.chat, target.message_id
             ))))
             .send()
-            .map_err(transport)?;
+            .map_err(|e| transport_with(e, &self.token))?;
         let status = resp.status().as_u16();
         if !(200..300).contains(&status) {
-            let body = resp.text().map_err(transport)?;
+            let body = resp.text().map_err(transport_plain)?;
             return Err(error_from_response(status, &body));
         }
         Ok(())
@@ -314,13 +318,19 @@ impl PlatformAdapter for DiscordAdapter {
     fn download_media(&self, id: &MediaId) -> Result<Vec<u8>, PlatformError> {
         // Attachments download by URL; the id here is the attachment URL
         // captured at receive time.
-        let resp = self.client.get(&id.0).send().map_err(transport)?;
+        let resp = self
+            .client
+            .get(&id.0)
+            .send()
+            .map_err(|e| transport_with(e, &self.token))?;
         let status = resp.status().as_u16();
         if !(200..300).contains(&status) {
             let body = resp.text().unwrap_or_default();
             return Err(error_from_response(status, &body));
         }
-        resp.bytes().map(|b| b.to_vec()).map_err(transport)
+        resp.bytes()
+            .map(|b| b.to_vec())
+            .map_err(|e| transport_with(e, &self.token))
     }
 }
 
@@ -422,7 +432,7 @@ mod tests {
     }
 
     #[test]
-    fn send_rejects_media_named_not_faked() {
+    fn send_rejects_media_with_named_blocker() {
         let adapter = DiscordAdapter::new("tok");
         let msg = OutboundMessage {
             chat: "555".into(),

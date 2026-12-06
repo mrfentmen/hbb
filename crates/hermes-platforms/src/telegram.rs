@@ -66,7 +66,7 @@ impl TelegramAdapter {
             .header("Content-Type", "application/json")
             .body(payload)
             .send()
-            .map_err(transport)?;
+            .map_err(|e| transport_with(e, &self.token))?;
         self.parse_response(method, resp)
     }
 
@@ -80,7 +80,7 @@ impl TelegramAdapter {
             .get(self.url(method))
             .query(query)
             .send()
-            .map_err(transport)?;
+            .map_err(|e| transport_with(e, &self.token))?;
         self.parse_response(method, resp)
     }
 
@@ -90,7 +90,7 @@ impl TelegramAdapter {
         resp: reqwest::blocking::Response,
     ) -> Result<T, PlatformError> {
         let status = resp.status().as_u16();
-        let body = resp.text().map_err(transport)?;
+        let body = resp.text().map_err(|e| transport_with(e, &self.token))?;
         if !(200..300).contains(&status) {
             return Err(error_from_response(status, &body));
         }
@@ -166,13 +166,20 @@ impl PlatformAdapter for TelegramAdapter {
             self.token,
             path
         );
-        let resp = self.client.get(&url).send().map_err(transport)?;
+        let resp = self
+            .client
+            .get(&url)
+            .send()
+            .map_err(|e| transport_with(e, &self.token))?;
         let status = resp.status().as_u16();
         if !(200..300).contains(&status) {
-            let body = resp.text().map_err(transport)?;
+            let body = resp.text().map_err(|e| transport_with(e, &self.token))?;
             return Err(error_from_response(status, &body));
         }
-        Ok(resp.bytes().map_err(transport)?.to_vec())
+        Ok(resp
+            .bytes()
+            .map_err(|e| transport_with(e, &self.token))?
+            .to_vec())
     }
 }
 
@@ -212,8 +219,8 @@ fn parse_int_id(id: &str) -> Result<i64, PlatformError> {
         .map_err(|_| PlatformError::InvalidInput(format!("telegram: bad integer id {id:?}")))
 }
 
-fn transport(e: reqwest::Error) -> PlatformError {
-    PlatformError::Transport(e.to_string())
+fn transport_with(e: reqwest::Error, token: &str) -> PlatformError {
+    PlatformError::Transport(crate::adapter::scrub_secret(e.to_string(), token))
 }
 
 fn error_from_response(status: u16, body: &str) -> PlatformError {

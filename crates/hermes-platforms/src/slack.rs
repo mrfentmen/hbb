@@ -72,7 +72,7 @@ impl SlackAdapter {
             .header("Content-Type", "application/json")
             .body(body.to_string())
             .send()
-            .map_err(transport)?;
+            .map_err(|e| transport_with(e, &self.token))?;
         parse_response(method, resp)
     }
 
@@ -173,13 +173,15 @@ impl PlatformAdapter for SlackAdapter {
         let resp = self
             .authed(self.client.get(id.0.as_str()))
             .send()
-            .map_err(transport)?;
+            .map_err(|e| transport_with(e, &self.token))?;
         let status = resp.status().as_u16();
         if !(200..300).contains(&status) {
-            let body = resp.text().map_err(transport)?;
+            let body = resp.text().map_err(transport_plain)?;
             return Err(error_from_response(status, &body, None));
         }
-        resp.bytes().map(|b| b.to_vec()).map_err(transport)
+        resp.bytes()
+            .map(|b| b.to_vec())
+            .map_err(|e| transport_with(e, &self.token))
     }
 }
 
@@ -214,7 +216,7 @@ fn parse_response<T: DeserializeOwned>(
         .get("Retry-After")
         .and_then(|v| v.to_str().ok())
         .and_then(|v| v.parse::<u64>().ok());
-    let body = resp.text().map_err(transport)?;
+    let body = resp.text().map_err(transport_plain)?;
     if !(200..300).contains(&status) {
         return Err(error_from_response(status, &body, retry_after));
     }
@@ -269,8 +271,12 @@ fn ratelimited(retry_after_secs: u64) -> PlatformError {
     }
 }
 
-fn transport(e: reqwest::Error) -> PlatformError {
+fn transport_plain(e: reqwest::Error) -> PlatformError {
     PlatformError::Transport(e.to_string())
+}
+
+fn transport_with(e: reqwest::Error, token: &str) -> PlatformError {
+    PlatformError::Transport(crate::adapter::scrub_secret(e.to_string(), token))
 }
 
 /// Map a Slack file mimetype onto a media kind.
@@ -791,7 +797,7 @@ mod tests {
     }
 
     #[test]
-    fn send_rejects_media_named_not_faked() {
+    fn send_rejects_media_with_named_blocker() {
         let msg = OutboundMessage {
             chat: "C0123".into(),
             text: "with media".into(),

@@ -76,9 +76,11 @@ impl MatrixAdapter {
                 PlatformError::InvalidInput(format!("matrix: serialize {path}: {e}"))
             })?)
             .send()
-            .map_err(transport)?;
+            .map_err(transport_plain)?;
         let status = resp.status().as_u16();
-        let text = resp.text().map_err(transport)?;
+        let text = resp
+            .text()
+            .map_err(|e| transport_with(e, self.access_token.as_deref().unwrap_or("")))?;
         if !(200..300).contains(&status) {
             return Err(error_from_response(status, &text));
         }
@@ -100,9 +102,11 @@ impl MatrixAdapter {
                 PlatformError::InvalidInput(format!("matrix: serialize {path}: {e}"))
             })?)
             .send()
-            .map_err(transport)?;
+            .map_err(|e| transport_with(e, self.access_token.as_deref().unwrap_or("")))?;
         let status = resp.status().as_u16();
-        let text = resp.text().map_err(transport)?;
+        let text = resp
+            .text()
+            .map_err(|e| transport_with(e, self.access_token.as_deref().unwrap_or("")))?;
         if !(200..300).contains(&status) {
             return Err(error_from_response(status, &text));
         }
@@ -121,7 +125,7 @@ fn parse_response<T: DeserializeOwned>(
     resp: reqwest::blocking::Response,
 ) -> Result<T, PlatformError> {
     let status = resp.status().as_u16();
-    let body = resp.text().map_err(transport)?;
+    let body = resp.text().map_err(transport_plain)?;
     if !(200..300).contains(&status) {
         return Err(error_from_response(status, &body));
     }
@@ -193,8 +197,12 @@ struct MatrixUploadResponse {
     content_uri: String,
 }
 
-fn transport(e: reqwest::Error) -> PlatformError {
+fn transport_plain(e: reqwest::Error) -> PlatformError {
     PlatformError::Transport(e.to_string())
+}
+
+fn transport_with(e: reqwest::Error, token: &str) -> PlatformError {
+    PlatformError::Transport(crate::adapter::scrub_secret(e.to_string(), token))
 }
 
 impl PlatformAdapter for MatrixAdapter {
@@ -285,7 +293,7 @@ impl PlatformAdapter for MatrixAdapter {
             .timeout(timeout + Duration::from_secs(5))
             .header("Authorization", format!("Bearer {token}"))
             .send()
-            .map_err(transport)?;
+            .map_err(|e| transport_with(e, self.access_token.as_deref().unwrap_or("")))?;
         let sync: MatrixSyncResponse = parse_response(resp)?;
         let mut inbound = Vec::new();
         for (room_id, room) in sync.rooms.join {
@@ -320,7 +328,7 @@ impl PlatformAdapter for MatrixAdapter {
             .header("Content-Type", content_type)
             .body(media.data.clone())
             .send()
-            .map_err(transport)?;
+            .map_err(|e| transport_with(e, self.access_token.as_deref().unwrap_or("")))?;
         let uploaded: MatrixUploadResponse = parse_response(resp)?;
         Ok(MediaId(uploaded.content_uri))
     }
@@ -342,13 +350,15 @@ impl PlatformAdapter for MatrixAdapter {
             )))
             .header("Authorization", format!("Bearer {token}"))
             .send()
-            .map_err(transport)?;
+            .map_err(|e| transport_with(e, self.access_token.as_deref().unwrap_or("")))?;
         let status = resp.status().as_u16();
         if !(200..300).contains(&status) {
-            let body = resp.text().map_err(transport)?;
+            let body = resp.text().map_err(transport_plain)?;
             return Err(error_from_response(status, &body));
         }
-        resp.bytes().map(|b| b.to_vec()).map_err(transport)
+        resp.bytes()
+            .map(|b| b.to_vec())
+            .map_err(|e| transport_with(e, self.access_token.as_deref().unwrap_or("")))
     }
 }
 
