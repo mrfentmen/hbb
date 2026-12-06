@@ -2,6 +2,11 @@
 
 > Superseded in part: Lyra, Rowan, and Lapis are cut from the active roster.
 > Use `TASK-INDEX.md` and `ASSIGNMENTS.md` for the active six-lane plan.
+>
+> Runtime status 2026-12-06 (`main` `5ec601e`): cron core (#138), ACP server
+> (#145), gateway server core (#160), and the real turn-handler seam (#164)
+> are merged. The M1 slice itself is still open: config -> state -> provider ->
+> prompt -> loop -> tool + approval -> CLI, then one disposable-DB session.
 
 Date: 2026-12-05. Branch owner: Buffy for coordination only.
 Tracking issue: [#23](https://github.com/mrfentmen/hbb/issues/23).

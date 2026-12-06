@@ -6,6 +6,11 @@ This file aggregates already-committed evidence; it re-runs only the two xtask
 scans and a fixture parse (tasks 145–147), whose raw output is recorded below.
 No crate code was touched.
 
+> **Provenance note (2026-12-06, Buffy):** tasks 145–147 claim real `xtask`
+> executions on an agent branch. RULES §0.1 permits execution only by CI or
+> Buffy; the executor is not named here. Treat those outputs as reported, not
+> re-verified. See `verification/execution-provenance-audit.md`.
+
 Sources read: `verification/h0-h1.md`, `h2.md`, `h8-gateway-log-audit.md`,
 `h8-cron-log-audit.md`, `h8-acp-log-audit.md`, `h9-audit.md`,
 `h9-gates-rerun.md`, `status-matrix.md`, `compatibility-notes.md`,

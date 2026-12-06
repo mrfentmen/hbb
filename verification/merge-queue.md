@@ -9,20 +9,21 @@ Integrator: Buffy. Open PRs: 21. Merged since `383ed62`: 20 PRs — #171,
 
 | Group | PRs | Merge state | Queue decision |
 |---|---|---|---|
-| Superseded Codex | #69, #71, #73, #75, #102, #103 | UNKNOWN | Hold. Close only after the Vibe-2 re-cuts (#136/#137) land green. |
-| Vibe-2 re-cuts | #136, #137 | UNKNOWN | Owner rebases on `5ec601e` and re-pushes; first in queue once green. |
-| Vibe-2 edges | #141, #142, #151, #166, #168, #169, #178, #206, #207, #209 | UNKNOWN | Owner rebase required; the event/turn files moved under them in #195/#208/#217. |
-| OpenCode-2 | #163 | UNKNOWN | Owner rebase on `5ec601e`. |
-| OpenCode-1 | #226 | UNKNOWN | Owner rebase; #219–#222 already merged, so composition edges rebase on new `main`. |
-| Cut lane | #74 (Lapis) | UNKNOWN | Left open; no merge while the lane is cut. |
+| Superseded Codex | #69, #71, #73, #75, #102, #103 | DIRTY | Hold. Close only after the Vibe-2 re-cuts (#136/#137) land green. |
+| Vibe-2 re-cuts | #136 (DIRTY), #137 (UNSTABLE) | conflicts / checks | Owner rebases on `5ec601e` and re-pushes; #137 first once green. |
+| Vibe-2 edges | #141, #151, #166, #168, #169, #178, #206, #209 (DIRTY); #142, #207 (UNSTABLE) | conflicts / checks | Owner rebase required; the event/turn files moved under them in #195/#208/#217. |
+| OpenCode-2 | #163 | DIRTY | Owner rebase on `5ec601e`. |
+| OpenCode-1 | #226 | DIRTY | Owner rebase; #219–#222 already merged, so composition edges rebase on new `main`. |
+| Cut lane | #74 (Lapis) | DIRTY | Left open; no merge while the lane is cut. |
+| Buffy own | #227 (this doc wave) | UNSTABLE, checks pending | Flagged; author does not merge. |
 
 Merged this wave: **#108** (B12 `hermes-contracts` drift tests) squash-landed
 at `5ec601e`; repo gates, rust macOS, and rust Ubuntu all passed on the head
 that landed (`5ec601e`). Closed this wave: **#185** — an old doc snapshot whose
 gates went red; superseded by #196–#200; closure comment points at `5ec601e`.
 
-All 21 remaining PRs report `mergeStateStatus: UNKNOWN` at the GitHub edge
-(mergeability/checks not reported). No PR is CLEAN, so no merge is due. The
+Wave-eight re-check (2026-12-06): 17 DIRTY, 3 UNSTABLE (#137, #142, #207),
+plus #227 pending on its own checks. No PR is CLEAN, so no merge is due. The
 desk re-checks states each wave; owners must rebase and push, not wait.
 
 ## Gate rule
@@ -54,6 +55,8 @@ Only after the PR is merged and the merge commit is on `main`:
   abandoned or re-cut.
 
 ## Worktree cleanup, caches only
+
+There are 81 registered worktrees (measured 2026-12-06).
 
 - Remove only `target/`, `__pycache__/`, and `.pytest_cache/` inside a
   worktree. Never remove the worktree root, `.git`, `.upstream-pin`, docs,

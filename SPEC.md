@@ -154,6 +154,9 @@ same runtime, not a separate Python process.
 | `hermes-platforms` | Vibe | Messaging adapters (later) |
 | `hermes-cron` | Hermes | Scheduler (later) |
 | `hermes-acp` | Hermes | ACP server (later) |
+| `hermes-contracts` | Buffy | Compile-time drift tests for the frozen interfaces |
+| `hermes-jev` | INACTIVE | Base-imported efficiency helpers; no active owner |
+| `xtask` | Buffy | Repo gates, inventory/ledger, oracle harness |
 | `hermes-desktop` | Unassigned | Desktop shell (last) |
 
 Dependency direction is bottom-up. `hermes-agent` does not depend on

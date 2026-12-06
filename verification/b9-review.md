@@ -2,7 +2,8 @@
 
 Date: 2026-12-05. Lane: Buffy. No gate command was executed
 (RULES §0.1); every row is sourced from commits merged to `main` or open
-PRs with green CI. Status values: done (evidence on `main`), pending
+PRs with green CI. Counts in this file (1410 tasks, 92/530 = 17.4%) are the
+2026-12-05 snapshot; current counts are in `agents/TASK-INDEX.md` (3570). Status values: done (evidence on `main`), pending
 (done, PR open, awaiting maintainer merge), open.
 
 ## B0 — Base and retarget (1–6): done

@@ -355,3 +355,17 @@ landed since `383ed62`: #171, #180, #181, #183, #184, #193–#200, #208, #217,
   "locally passed/green", "cargo test/clippy/fmt passed"). Result: 0 of 192
   merged PR bodies claims a locally executed gate, consistent with RULES
   §0.1. Bodies describe scope and defer the gate to CI.
+
+## Triage — 2026-12-06 (Buffy, wave eight)
+
+Re-checked all 21 open PRs after #108 landed. No merge was due:
+
+- 17 DIRTY: #69, #71, #73, #74, #75, #102, #103, #136, #141, #151, #163,
+  #166, #168, #169, #178, #206, #209, #226 (count includes the six
+  superseded Codex PRs and the cut Lapis #74).
+- 3 UNSTABLE: #137 (re-cut events), #142 (dispatch seam), #207 (turn/event
+  wave two) — checks failing or pending on stale heads.
+- #227 (Buffy own docs wave) is UNSTABLE while its rust jobs are pending;
+  author does not merge it.
+- Gate-claim audit re-confirmed: 0 of 192 merged PR bodies claims a locally
+  executed gate.

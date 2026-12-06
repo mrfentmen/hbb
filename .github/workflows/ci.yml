@@ -37,5 +37,7 @@ jobs:
         run: cargo run -q -p xtask -- scan-secrets
       - name: No-mock scan
         run: cargo run -q -p xtask -- scan-no-mock
+      - name: Fixture scan
+        run: cargo run -q -p xtask -- oracle-scan
       - name: Docs gate
         run: cargo run -q -p xtask -- docs
