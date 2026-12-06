@@ -137,3 +137,41 @@ fn dialog_id_and_prompt_text_forward_verbatim() {
     let calls = supervisor.calls.lock().unwrap();
     assert_eq!(calls[0].2.as_deref(), Some("dlg-9"));
 }
+
+#[test]
+fn successful_dismiss_logs_action_and_dialog() {
+    // O2AP-514: the success object records the dismissal (action + dialog
+    // echo). No auto-dismiss branch exists in the port — a supervisor-side
+    // auto-dismissal would surface only as its result dict, which this tool
+    // passes through verbatim.
+    let supervisor = install_default();
+    let result = browser_dialog("dismiss", None, None, None);
+    let parsed: Value = serde_json::from_str(&result).unwrap();
+    assert_eq!(parsed["success"], true);
+    assert_eq!(parsed["action"], "dismiss");
+    assert_eq!(parsed["dialog"]["id"], "d1");
+    assert_eq!(supervisor.calls.lock().unwrap()[0].0, "dismiss");
+}
+
+/// Minimal upstream result shape: `{"ok": false}` with no `error` field.
+struct BareFailSupervisor;
+
+impl DialogResponder for BareFailSupervisor {
+    fn respond_to_dialog(&self, _: &str, _: Option<&str>, _: Option<&str>) -> Value {
+        json!({"ok": false})
+    }
+}
+
+#[test]
+fn bare_failure_replays_as_unknown_error_without_browser() {
+    // O2AP-515: a recorded minimal result dict replays through the injected
+    // lookup with no browser and no network; a missing `error` defaults to
+    // "unknown error".
+    set_supervisor_lookup(Some(Arc::new(|_: &str| {
+        Some(Arc::new(BareFailSupervisor) as Arc<dyn DialogResponder>)
+    })));
+    let result = browser_dialog("accept", None, None, None);
+    let parsed: Value = serde_json::from_str(&result).unwrap();
+    assert_eq!(parsed["success"], false);
+    assert_eq!(parsed["error"], "unknown error");
+}
