@@ -192,3 +192,34 @@ Blocked, not merged:
 | #66 | Rowan | Lane cut/inactive; CLI paths frozen. Left open, not merged. |
 | #74 | Lapis | Lane cut/inactive; provider paths frozen. Left open, not merged. |
 | #70 | Buffy | Integrator's own roster branch; Buffy does not merge its own PR. |
+
+## Triage — 2026-12-06 (Vibe-2 merge desk, agent execution disabled)
+
+Source: per-head GitHub check-runs API (`api.github.com/.../commits/<head>/check-runs`,
+read via the gateway MCP; no gh, no local execution). 54 open PRs against
+`origin/main` `383ed62`. No new merges since the Buffy B10 snapshot, so no
+adopted W-box ticks are due (Vibe-2 W0–W249 tick only on adopter merge).
+Confirms Buffy's triage with fresh check runs; #197 and #199 are green
+again (UNSTABLE earlier today), everything else unchanged.
+
+Green + CLEAN, ready for the maintainer, lowest-open first: #108 (Buffy
+own), #171, #179, #180, #181, #182, #184, #185 (Buffy own), #186, #187,
+#188, #189, #190, #191, #192, #193, #195, #197, #199, #201, #202, #203,
+#204, #205, #208, #209, #210, #211, #212.
+
+UNSTABLE (rust FAILURE, owner fixes, no merge): #74 (both OS; also
+lane-cut), #136, #137, #141, #142, #151, #166, #168, #169, #174, #178,
+#183, #194, #198 (both OS), #196 (macOS only, Ubuntu green), #200 (macOS
+only, Ubuntu green), #206, #207. Repo gates pass on every one of these;
+only the rust jobs fail.
+
+CONFLICTING / DIRTY (owner rebases; Buffy never rebases another lane):
+#163 (DIRTY, checks SUCCESS); superseded Codex #69, #71, #73, #75, #102,
+#103 (DIRTY, checks SUCCESS, superseded by Vibe-2 re-cuts #136/#137 —
+maintainer closes them only after the re-cuts land green); #74 Lapis
+(DIRTY + red, lane cut, left open, never merged).
+
+Merge order (CLEAN first, lowest-open): #108, #171, #179, #180, #181,
+#182, #184, #186–#193, #195, #197, #199, #201–#205, #208–#212, with #185
+and #108 flagged for the maintainer and never self-merged. Vibe-2 green
+own PRs #195, #208, #209 flagged on the PR for the maintainer.
