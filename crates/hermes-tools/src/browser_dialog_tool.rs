@@ -16,6 +16,12 @@
 //! `_browser_dialog_check` CDP-reachability gate lives with
 //! `browser_cdp_tool` (PENDING) — the Rust port exports the toolset name
 //! and registration for the same surface.
+//!
+//! O2AP-514/515: dismiss-success echo and bare-failure default are pinned in
+//! `tests/parity_browser_dialog.rs` via the injected `DialogResponder` seam
+//! (no browser, no network). O2AP-516: no browser-2 decision table exists in
+//! this tool or in `browser.rs` (schema-only, no backend) — nothing to
+//! snapshot, so none is invented here.
 
 use std::sync::{Arc, Mutex, OnceLock};
 
