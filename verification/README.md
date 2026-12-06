@@ -12,6 +12,7 @@ that every gate has landed.
 | `h0-h1.md`, `h2.md`, `m0.md`, `m1-status.md` | oracle harness, Rust-vs-oracle, M0/M1 milestones |
 | `h8-gateway-log-audit.md`, `h8-cron-log-audit.md`, `h8-acp-log-audit.md` | secret-leakage audits per surface |
 | `h9-audit.md`, `h9-gates-rerun.md`, `release-checklist.md` | H9 static audit, gate rerun record, release checklist |
+| `wire-flake.md` | macOS wire-test flake evidence and static diagnosis |
 | `acp-contract.md`, `cron-contract.md`, `gateway-contract.md` | frozen surface contracts |
 | `acp-*.md`, `h11`–`h48` files | ACP hardening and Hermes probe waves 11–48 |
 | `compatibility-notes.md`, `compatibility-notes-wave2.md`, `redaction-wave2.md` | client/adapter notes and wave-two audits |

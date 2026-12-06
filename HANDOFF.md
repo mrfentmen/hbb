@@ -58,10 +58,14 @@ through `xtask`; see `tools/README.md`.
    `chat_request_and_response_cross_the_wire`
    (`crates/hermes-providers/tests/wire.rs:67:56`, transport send error;
    2 passed, 1 failed). Ubuntu and repo gates passed. The failed job reran
-   green on the same head; the merge freeze is lifted.
+   green on the same head; the merge freeze is lifted. Static diagnosis:
+   `verification/wire-flake.md` (macOS-only; loopback proxy is the leading
+   hypothesis; proposed CI fix is `NO_PROXY=127.0.0.1,localhost`).
 2. **Open PR rebases.** 21 of the 22 open PRs are DIRTY or UNSTABLE on state.
    The Vibe-2 event/turn PRs moved under #195/#208/#217; the Codex six
    (#69, #71, #73, #75, #102, #103) stay superseded until #136/#137 land green.
+   Conflict map: `turn.rs` blocks 10 PRs, `event.rs` four; #137/#142/#207 have
+   no content conflicts (Format only), so #137 is the first re-cut candidate.
 3. **Oracle failure.** `tests/test_hermes_logging.py` at the pin fails one case,
    `test_routed_records_follow_their_own_profiles_redaction_policy[routed-env-opt-out]`,
    under both Python 3.15.2 and 3.14.8. 119 passed, 1 failed, 10 skipped.

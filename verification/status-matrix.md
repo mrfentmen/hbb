@@ -27,7 +27,9 @@ Clippy on #136/#168; Format on #137/#141/#142/#151/#166/#169/#178/#206/
 #207/#74; conflicts only on #69/#71/#73/#75/#102/#103/#163/#209; #226 adds
 a pending macOS job. Main `5ec601e` had the known wire flake: run 47688519436
 failed macOS `Tests` at `wire.rs:67`, then the failed job reran green on the
-same head. No integrator merge is due until a head is CLEAN. #108 (B12 drift) merged at `5ec601e` with repo gates, rust macOS,
+same head. Static diagnosis in `verification/wire-flake.md`: macOS-only,
+loopback proxy is the leading hypothesis; no product code changed. No
+integrator merge is due until a head is CLEAN. #108 (B12 drift) merged at `5ec601e` with repo gates, rust macOS,
 and rust Ubuntu all green; Buffy #185 (roster snapshot) was closed as
 superseded after its old head went red. H3 tasks 31–37 stay BLOCKED (§0.1);
 no open PR carries new live-run evidence. Full per-PR triage:

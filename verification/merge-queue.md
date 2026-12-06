@@ -38,6 +38,12 @@ Wave-ten re-check (2026-12-06): #227 is CLEAN at `7c0356e2`; the other 21 are
 job. Main `5ec601e` hit the known wire flake; the failed macOS job reran
 green on the same head. No merge until an owner rebase lands.
 
+Conflict map (`git merge-tree`, 2026-12-06): `turn.rs` blocks 10 PRs
+(#102/#103/#136/#151/#166/#168/#169/#178/#206/#209); `event.rs` blocks four
+(#69/#71/#73/#75); `approval.rs` #141; `registry.rs` + toolsets paths #163;
+`terminal.rs` #226; `CHANGELOG.md` #74. #137/#142/#207 have no content
+conflicts — Format only. #137 is the first Vibe-2 re-cut candidate.
+
 ## Gate rule
 
 1. Only a `CLEAN` PR with every required check green on its current head may

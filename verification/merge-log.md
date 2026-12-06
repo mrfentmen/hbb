@@ -429,5 +429,33 @@ Re-checked all 22 open PRs after #108 landed. No merge was due:
 | #226 | `1669e98a` | DIRTY | conflicts; rust macOS pending |
 | #74 | `4cfa477c` | DIRTY | rust Format fails |
 
+### Content conflicts (git merge-tree origin/main <head>)
+
+| PR | Conflicting path(s) |
+|---|---|
+| #69 | `crates/hermes-agent/src/event.rs` |
+| #71 | `crates/hermes-agent/src/event.rs` |
+| #73 | `crates/hermes-agent/src/event.rs` |
+| #75 | `crates/hermes-agent/src/event.rs` |
+| #102 | `crates/hermes-agent/src/turn.rs` |
+| #103 | `crates/hermes-agent/src/turn.rs` |
+| #136 | `crates/hermes-agent/src/turn.rs` |
+| #141 | `crates/hermes-agent/src/approval.rs` |
+| #151 | `crates/hermes-agent/src/turn.rs` |
+| #163 | `crates/hermes-tools/src/registry.rs`, `crates/hermes-toolsets/src/toolsets.rs`, `crates/hermes-toolsets/tests/parity_toolsets.rs` |
+| #166 | `crates/hermes-agent/src/turn.rs` |
+| #168 | `crates/hermes-agent/src/turn.rs` |
+| #169 | `crates/hermes-agent/src/turn.rs` |
+| #178 | `crates/hermes-agent/src/turn.rs` |
+| #206 | `crates/hermes-agent/src/turn.rs` |
+| #209 | `crates/hermes-agent/src/turn.rs` |
+| #226 | `crates/hermes-tools/src/terminal.rs` |
+| #74 | `CHANGELOG.md` |
+
+`turn.rs` is the hotspot: 10 DIRTY PRs (#102, #103, #136, #151, #166, #168,
+#169, #178, #206, #209). `event.rs` blocks the four Codex event PRs. #137,
+#142, and #207 have **no content conflicts**; only Format fails on their heads.
+#137 is the first Vibe-2 re-cut candidate.
+
 - No other PR is CLEAN; no merge is due. The Codex six remain superseded by
   the Vibe-2 re-cuts; #74 stays held as a cut-lane PR.
