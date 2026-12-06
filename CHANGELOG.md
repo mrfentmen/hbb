@@ -7,6 +7,12 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed — 2026-12-06 (lockfile integrity)
+
+- Added the missing `hermes-contracts` workspace package to `Cargo.lock`
+  (13 lines, no version changes). CI now passes `--locked` to Clippy, Tests,
+  and all repo-gate `cargo run` commands, so a stale lock fails the job.
+
 ### Fixed — 2026-12-06 (CI loopback proxy guard)
 
 - The CI `Tests` step now adds `127.0.0.1,localhost` to the inherited

@@ -3,8 +3,11 @@
 Date: 2026-12-06. `main` at `5ec601e` (B12 contract drift tests, #108).
 3570 active tasks across six lanes; 22 open PRs; 192 merged PRs.
 CI repo gates now also run `xtask oracle-scan` (fixture scan); it passed on
-PR #227 head `2dea581`. Main CI recovered: the `wire.rs:67` flake failed the
+PR #227 head `46fc989`. Main CI recovered: the `wire.rs:67` flake failed the
 first macOS job and passed on rerun at the same head.
+- `Cargo.lock` now includes the `hermes-contracts` workspace member; CI passes
+  `--locked` to Clippy, Tests, and every repo-gate `cargo run`, so drift fails
+  instead of being silently rewritten.
 
 Repo gates are Rust (`cargo run -p xtask -- docs|scan-secrets|scan-no-mock`).
 No Python or shell file is linked into `hbb`; verification-only probes remain
@@ -23,8 +26,8 @@ through `xtask`; see `tools/README.md`.
   tests for the eight frozen interfaces, squash at `5ec601e`) plus the six
   O2 pin PRs (#194, #196–#200) and the O1/O2/Vibe-2 wave (#171, #180, #181,
   #183, #184, #193, #208, #217, #219–#222).
-- 22 PRs remain open. #227 (Buffy docs + CI loopback guard) was CLEAN at the
-  pre-guard head `2dea581`; the author does not merge it. The other 21 are 18 DIRTY and
+- 22 PRs remain open. #227 (Buffy docs + CI loopback guard + lock sync) has
+  been CLEAN through `46fc989`; the author does not merge it. The other 21 are 18 DIRTY and
   3 UNSTABLE: Clippy fails on #136/#168; Format on #137/#141/#142/#151/#166/
   #169/#178/#206/#207/#74; conflicts only on #69/#71/#73/#75/#102/#103/#163/
   #209; #226 adds a pending macOS job. All need an owner rebase on `5ec601e`.
@@ -35,7 +38,7 @@ through `xtask`; see `tools/README.md`.
   (`05bd6c7c`, `821bf349`, `2cd17c22`, `504380fd`, `e5e8e675`); `wire.rs`
   was unchanged on every merged head, so the failures were environmental.
 - Buffy B10 review matrix, wave-seven–ten merge audit, execution-provenance
-  audit, and the B10 67 flake record are in PR #227 (CLEAN at `7c0356e2`;
+  audit, and the B10 67 flake record  are in PR #227 (CLEAN through `46fc989`;
   author does not merge it).
 - Ledger last recorded at the retarget: **66 / 18,093 rows** (0.36% strict;
   1.03% of 6,383 production modules). Not regenerated since; treat as the last
