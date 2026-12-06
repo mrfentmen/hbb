@@ -773,6 +773,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "hermes-cron"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "chrono-tz",
+ "log",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
 name = "hermes-desktop"
 version = "0.1.0"
 dependencies = [
