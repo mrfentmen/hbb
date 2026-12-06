@@ -26,6 +26,8 @@ fancy-regex.workspace = true
 hermes-constants = { path = "../hermes-constants" }
 hermes-utils = { path = "../hermes-utils" }
 hermes-time = { path = "../hermes-time" }
+hermes-config = { path = "../hermes-config" }
+hermes-state = { path = "../hermes-state" }
 regex.workspace = true
 serde_json = { workspace = true }
 log.workspace = true
@@ -33,5 +35,6 @@ parking_lot.workspace = true
 
 [dev-dependencies]
 hermes-utils = { path = "../hermes-utils" }
+hermes-state = { path = "../hermes-state" }
 regex.workspace = true
 tempfile.workspace = true

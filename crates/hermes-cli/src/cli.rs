@@ -31,10 +31,35 @@ pub enum Command {
         #[command(subcommand)]
         command: ConfigCommand,
     },
+    /// Inspect sessions from the state store (read-only copy).
+    Sessions {
+        #[command(subcommand)]
+        command: SessionsCommand,
+    },
+}
+
+#[derive(Subcommand)]
+pub enum SessionsCommand {
+    /// List sessions: id, title, model, updated time, message count.
+    List,
+    /// Show one session's stable columns.
+    Show {
+        /// Session id, or a unique id prefix.
+        id: String,
+    },
 }
 
 #[derive(Subcommand)]
 pub enum ConfigCommand {
     /// Print the config path for the selected profile.
     Path,
+    /// Print the config with secrets masked (YAML, or JSON with --json).
+    Show {
+        /// Mask secret values (the default; accepted for explicitness).
+        #[arg(long)]
+        masked: bool,
+        /// Print masked JSON instead of masked YAML.
+        #[arg(long)]
+        json: bool,
+    },
 }
