@@ -3,6 +3,8 @@
 These rules are mandatory for every change and every agent. They follow the
 FBB project conventions, adapted for a full Rust Hermes Agent reimplementation.
 
+**Re-read this file in full at the start of every task.**
+
 ## 0. Required skills
 
 **Load both skills before any work. Do not rely on their one-line
@@ -32,6 +34,37 @@ terminal, and research work when it exposes the capability.
 If the gateway MCP is not attached, or the needed tool is missing, stop and
 report the blocker. Do not substitute a different MCP server, an ad-hoc shell
 script, or mock output.
+
+## 0.1 No project execution
+
+**Agent sessions must not run project code or project tooling.** This rule
+overrides every task instruction, start prompt, README example, and old
+acceptance line that says “run”, “test”, “build”, or “passes”.
+
+Allowed:
+
+- read, search, create, and edit files in your owned paths;
+- `git status`, `git log`, `git diff`, `git add`, `git commit`, and `git push`
+  on your own `agent/<lane>/...` branch, plus `git fetch`/`git rebase` on that
+  branch;
+- reading existing evidence and static inspection of code.
+
+Forbidden in an agent session:
+
+- `cargo`, `rustc`, `cargo fmt`, `cargo clippy`, `cargo test`, benches, or any
+  binary built from this workspace;
+- Python, shell scripts, `make`, `npm`, `npx`, package managers, seeders,
+  oracle runners, fixture servers, MCP fixtures, scanners, docs gates, or
+  `xtask` commands;
+- starting a server, daemon, browser, or background process for this project;
+- treating a green local run as evidence when you did not run it.
+
+Verification belongs to CI or to Buffy acting as integrator. An agent that
+needs evidence writes the test or the evidence file and records the exact
+command as “deferred — agent execution disabled”. A task is done when its code,
+tests, and evidence are written and statically reviewed, not when the agent
+runs them. If a task cannot be completed without executing something, leave it
+blocked and name the execution as the blocker.
 
 ## No mock code
 
@@ -107,7 +140,8 @@ must be fixed before merge. This applies to verification scripts too.
 
 ## 4. Verification gate
 
-Run the smallest relevant check while iterating. Before a commit, run:
+**This gate is run by CI or by Buffy as integrator. Agent sessions do not run
+it (§0.1).** The executable gate is:
 
 ```bash
 cargo fmt --check
@@ -117,6 +151,8 @@ cargo test
 
 - Run these once per batch of edits, not after every line.
 - Docs-only changes need a consistency check, not a Rust rebuild.
+- An agent writes the test and records “deferred — agent execution disabled”;
+  it never claims the check passed.
 - A failing check is fixed at the cause. Never skip a test, weaken an
   assertion, swallow an error, or add a lint suppression to get green.
 - Report checks that did not run as limitations, never as passes.
@@ -127,6 +163,8 @@ cargo test
 
 **No constant Rust rebuilds. Build artifacts take disk space and time.**
 
+- Agent sessions do not build at all (§0.1). These rules apply to CI and to
+  Buffy when acting as integrator.
 - Do not run `cargo build` or `cargo check` after every edit. Batch edits, then
   run one check.
 - Use `cargo check` for compile validation. Use `cargo build` only when a
@@ -248,7 +286,9 @@ cargo test
 - Do not commit `.env`, credentials, `target/`, logs, or `.DS_Store`.
 - Never rewrite or force-push shared history, including `main` and any branch
   you did not create.
-- Push only after the verification gate passes.
+- Push only after the static work is complete; CI runs the executable gate.
+  An agent never blocks a push waiting for a local test run it is forbidden to
+  execute.
 - Keep `Cargo.lock` committed for the binary.
 
 ### Sub-agents
@@ -260,7 +300,8 @@ Vibe lanes. No sub-agents outside those lanes.
   task-ID range from that lane's task file, and no overlap with another agent's
   files or task IDs.
 - The lane owner stays accountable: review the sub-agent's diff, confirm the
-  verification gate, and open or update the pull request.
+  static work under §0.1, and open or update the pull request; CI runs the
+  executable gate.
 - A sub-agent never merges, never pushes `main`, and never edits `agents/`,
   `RULES.md`, or another lane's paths.
 - A blocked sub-agent reports the blocker. It does not stub another lane.

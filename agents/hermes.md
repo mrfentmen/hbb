@@ -1,4 +1,4 @@
-# Hermes — 100 tasks
+# Hermes — 350 tasks
 
 Owner: Hermes. Branch prefix: `agent/hermes/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -16,6 +16,22 @@ another lane's unmerged branch; use `hermes-config`, `hermes-providers`, and
 record `blocked`, never a fake pass.
 
 No production code in the M1 lanes.
+
+> **Execution disabled:** re-read `RULES.md` §0.1 before every task. Do not run
+> `cargo`, tests, scripts, binaries, package managers, the oracle, fixture
+> servers, or project code. Write fixtures and evidence; CI or Buffy runs them.
+
+## Velocity protocol (standing — applies to every task, not a task box)
+
+- Small PRs: max 3 task boxes per PR. One PR per branch; one branch per PR.
+- Before push: `cargo fmt --check` clean, rebased on latest `origin/main`,
+  zero conflicts.
+- After push: watch CI to green in the same session. Fix red (fmt, clippy,
+  test) and re-push the same day — never leave a PR red overnight.
+- A red or conflicted PR older than 1 day gets re-cut fresh off `main`;
+  do not stack fixes on a stale base.
+- Tick a box only when its PR is merged to `main`. Work sitting in an open
+  PR stays unticked.
 
 ## H0 — Oracle harness (1–10)
 
@@ -147,6 +163,331 @@ No production code in the M1 lanes.
 - [x] 99. Audit no-mock and secret scans for owned paths.
 - [x] 100. Re-run workspace fmt, clippy, and tests; record output.
 
+## H10 — Gateway hardening (101–110)
+
+- [ ] 101. Fuzz gateway frame parsing with malformed frames.
+- [ ] 102. Test oversized payload rejection before buffering.
+- [ ] 103. Test unknown-method handling with a typed error.
+- [ ] 104. Test concurrent sessions with isolated state.
+- [ ] 105. Test session cleanup after abrupt disconnect.
+- [ ] 106. Audit gateway error text for leaked paths and secrets.
+- [ ] 107. Test auth-token expiry mid-session.
+- [ ] 108. Test rapid reconnect without session duplication.
+- [ ] 109. Snapshot the gateway protocol error catalog.
+- [ ] 110. Publish gateway hardening evidence.
+
+## H11 — Cron hardening (111–120)
+
+- [ ] 111. Test overlapping run prevention for the same job.
+- [ ] 112. Test missed-run catch-up policy.
+- [ ] 113. Test timezone transitions for scheduled jobs.
+- [ ] 114. Test run-history rotation and caps.
+- [ ] 115. Audit cron logs for payload and secret leakage.
+- [ ] 116. Test job timeout and forced termination.
+- [ ] 117. Test scheduler restart with persisted jobs.
+- [ ] 118. Test disabled-job semantics.
+- [ ] 119. Snapshot the cron status and history schema.
+- [ ] 120. Publish cron hardening evidence.
+
+## H12 — ACP hardening (121–130)
+
+- [ ] 121. Test ACP capability renegotiation.
+- [ ] 122. Test session load with a missing session id.
+- [ ] 123. Test prompt submit after session close.
+- [ ] 124. Test tool-call notification ordering.
+- [ ] 125. Test permission-request timeout defaults to deny.
+- [ ] 126. Audit ACP transcripts for credential leakage.
+- [ ] 127. Test cancel during a streamed update.
+- [ ] 128. Test client disconnect with an open session.
+- [ ] 129. Snapshot the ACP error catalog.
+- [ ] 130. Publish ACP hardening evidence.
+
+## H13 — Cross-surface evidence (131–140)
+
+- [ ] 131. Compare gateway, cron, and ACP auth handling.
+- [ ] 132. Compare redaction behavior across all three surfaces.
+- [ ] 133. Compare shutdown and cleanup behavior.
+- [ ] 134. Record a cross-surface failure-mode matrix.
+- [ ] 135. Test fixture reuse without cross-surface leakage.
+- [ ] 136. Verify scan tooling covers all three surfaces.
+- [ ] 137. Record latency numbers on one machine with date.
+- [ ] 138. Document which surfaces are contract-only versus runtime.
+- [ ] 139. Mark every untested path blocked, never passed.
+- [ ] 140. Publish the cross-surface evidence rollup.
+
+## H14 — Verification rollup (141–150)
+
+- [ ] 141. Add an H0–H9 evidence rollup.
+- [ ] 142. Add an H10–H13 evidence rollup.
+- [ ] 143. List every deferred executable check with its owner.
+- [ ] 144. Verify the oracle reproduces from a clean clone.
+- [ ] 145. Add a fixture-inventory audit.
+- [ ] 146. Add a no-mock audit for verification-owned paths.
+- [ ] 147. Add a secret scan for all verification fixtures.
+- [ ] 148. Add a changelog entry for the verification work.
+- [ ] 149. Add a static review matrix for all 200 tasks.
+- [ ] 150. Add a package acceptance matrix for verification.
+
 Acceptance per task: its command and raw result are recorded. Package
 acceptance: the oracle is reproducible, fixtures are clean, and every shipped
 surface has a real-client or real-job test.
+
+## H15 — Gateway runtime probes (151–160)
+
+- [ ] 151. Probe gateway handshake against a fixture server.
+- [ ] 152. Probe session create/resume against recorded fixtures.
+- [ ] 153. Probe prompt submit/stream against recorded fixtures.
+- [ ] 154. Record approval round-trip latency with date and machine.
+- [ ] 155. Probe unknown-method handling (-32601) with fixtures.
+- [ ] 156. Probe reconnect replay ordering with fixtures.
+- [ ] 157. Record which gateway methods are contract-only versus probed.
+- [ ] 158. Add a no-mock audit for gateway probe code.
+- [ ] 159. Add a secret scan for all gateway probe fixtures.
+- [ ] 160. Publish the gateway probe matrix.
+
+## H16 — Cron runtime evidence (161–170)
+
+- [ ] 161. Record a real cron job schedule/trigger cycle with evidence.
+- [ ] 162. Record missed-tick and catch-up behavior with fixtures.
+- [ ] 163. Record cron health endpoint responses with dates.
+- [ ] 164. Compare cron auth handling against gateway auth.
+- [ ] 165. Record cron cleanup behavior on job delete.
+- [ ] 166. Mark every unprobed cron path blocked, not passed.
+- [ ] 167. Add a no-mock audit for cron evidence code.
+- [ ] 168. Add a secret scan for all cron fixtures.
+- [ ] 169. Record cron failure-mode matrix.
+- [ ] 170. Publish the cron runtime evidence rollup.
+
+## H17 — ACP runtime evidence (171–180)
+
+- [ ] 171. Replay ACP golden fixtures against the frozen surface.
+- [ ] 172. Record ACP method coverage with per-method verdicts.
+- [ ] 173. Record ACP error-path fixtures for every error code.
+- [ ] 174. Compare ACP redaction against gateway redaction.
+- [ ] 175. Record ACP fixture freshness dates and pin.
+- [ ] 176. Mark every untested ACP method blocked, not passed.
+- [ ] 177. Add a no-mock audit for ACP evidence code.
+- [ ] 178. Add a secret scan for all ACP fixtures.
+- [ ] 179. Record the ACP failure-mode matrix.
+- [ ] 180. Publish the ACP runtime evidence rollup.
+
+## H18 — Ledger and docs hardening (181–190)
+
+- [ ] 181. Reconcile the conversion ledger against the current tree.
+- [ ] 182. Audit every PROVENANCE.md for pin, date, and scope.
+- [ ] 183. Verify all fixture JSON parses with a committed script.
+- [ ] 184. Record per-surface fixture counts with dates.
+- [ ] 185. Document the fixture freshness policy.
+- [ ] 186. Add a broken-link audit for verification docs.
+- [ ] 187. Record the oracle runtime on one machine with date.
+- [ ] 188. Mark stale-ledger rows blocked until re-verified.
+- [ ] 189. Add a changelog entry for the ledger work.
+- [ ] 190. Publish the ledger audit rollup.
+
+## H19 — Second verification rollup (191–200)
+
+- [ ] 191. Add an H15–H18 evidence rollup.
+- [ ] 192. Reconcile the H0–H14 rollups with H15–H18.
+- [ ] 193. List every deferred executable check with its owner.
+- [ ] 194. Verify the oracle reproduces from a clean clone.
+- [ ] 195. Add a fixture-inventory audit for the new surfaces.
+- [ ] 196. Add a no-mock audit for verification-owned paths.
+- [ ] 197. Add a secret scan for all verification fixtures.
+- [ ] 198. Add a changelog entry for the verification work.
+- [ ] 199. Add a static review matrix for all 250 tasks.
+- [ ] 200. Add a package acceptance matrix for verification.
+
+## H20 — Gateway probe hardening (201–210)
+
+- [ ] 201. Probe every gateway method family with a recorded fixture.
+- [ ] 202. Record unknown-method and malformed-frame rejections.
+- [ ] 203. Probe approval round-trip with redaction verified.
+- [ ] 204. Probe session resume after server restart with fixtures.
+- [ ] 205. Snapshot the gateway probe coverage table.
+- [ ] 206. Mark every unprobed method blocked, not passed.
+- [ ] 207. Add a no-mock audit for probe code.
+- [ ] 208. Add a secret scan for all probe fixtures.
+- [ ] 209. Record probe machine, date, and pin with every run.
+- [ ] 210. Publish the gateway probe rollup.
+
+## H21 — Cron probe hardening (211–220)
+
+- [ ] 211. Probe schedule trigger with a recorded fixture.
+- [ ] 212. Probe missed-tick catch-up with fixtures.
+- [ ] 213. Probe overlap policies with fixtures.
+- [ ] 214. Probe retry ladder with a bounded fixture run.
+- [ ] 215. Snapshot the cron probe coverage table.
+- [ ] 216. Mark every unprobed cron path blocked, not passed.
+- [ ] 217. Add a no-mock audit for cron probe code.
+- [ ] 218. Add a secret scan for all cron probe fixtures.
+- [ ] 219. Record probe machine, date, and pin with every run.
+- [ ] 220. Publish the cron probe rollup.
+
+## H22 — ACP probe hardening (221–230)
+
+- [ ] 221. Probe ACP initialize negotiation with fixtures.
+- [ ] 222. Probe session new/load with golden fixtures.
+- [ ] 223. Probe prompt submit with streamed updates recorded.
+- [ ] 224. Probe permission request/denial round trips.
+- [ ] 225. Snapshot the ACP probe coverage table.
+- [ ] 226. Mark every unprobed ACP method blocked, not passed.
+- [ ] 227. Add a no-mock audit for ACP probe code.
+- [ ] 228. Add a secret scan for all ACP probe fixtures.
+- [ ] 229. Record probe machine, date, and pin with every run.
+- [ ] 230. Publish the ACP probe rollup.
+
+## H23 — Fixture lifecycle (231–240)
+
+- [ ] 231. Record fixture freshness dates for every surface.
+- [ ] 232. Re-record stale fixtures against the current pin.
+- [ ] 233. Document the fixture refresh cadence.
+- [ ] 234. Audit fixture provenance files for pin and scope.
+- [ ] 235. Snapshot per-surface fixture counts with dates.
+- [ ] 236. Mark unrefreshable fixtures blocked, not passed.
+- [ ] 237. Add a no-mock audit for fixture tooling.
+- [ ] 238. Add a secret scan for all refreshed fixtures.
+- [ ] 239. Record the refresh machine, date, and pin.
+- [ ] 240. Publish the fixture lifecycle rollup.
+
+## H24 — Third verification rollup (241–250)
+
+- [ ] 241. Add an H20–H23 evidence rollup.
+- [ ] 242. Reconcile the H0–H19 rollups with H20–H23.
+- [ ] 243. List every deferred executable check with its owner.
+- [ ] 244. Verify the oracle reproduces from a clean clone.
+- [ ] 245. Add a fixture-inventory audit for the new surfaces.
+- [ ] 246. Add a no-mock audit for verification-owned paths.
+- [ ] 247. Add a secret scan for all verification fixtures.
+- [ ] 248. Add a changelog entry for the verification work.
+- [ ] 249. Add a static review matrix for all 300 tasks.
+- [ ] 250. Add a package acceptance matrix for verification.
+
+## H25 — Second gateway probe wave (251–260)
+
+- [ ] 251. Probe error-code paths with recorded fixtures.
+- [ ] 252. Probe reconnect ordering with fixtures.
+- [ ] 253. Probe capability re-advertisement on reconnect.
+- [ ] 254. Record per-method latency with machine and date.
+- [ ] 255. Snapshot the extended probe coverage table.
+- [ ] 256. Mark every still-unprobed method blocked, not passed.
+- [ ] 257. Add a no-mock audit for probe code.
+- [ ] 258. Add a secret scan for all probe fixtures.
+- [ ] 259. Record probe pin and upstream paths cited.
+- [ ] 260. Publish the second gateway probe rollup.
+
+## H26 — Second cron probe wave (261–270)
+
+- [ ] 261. Probe retry-ladder exhaustion with fixtures.
+- [ ] 262. Probe run-history pagination with fixtures.
+- [ ] 263. Probe overlapping-job policies with fixtures.
+- [ ] 264. Record cron probe latency with machine and date.
+- [ ] 265. Snapshot the extended cron coverage table.
+- [ ] 266. Mark every still-unprobed cron path blocked, not passed.
+- [ ] 267. Add a no-mock audit for cron probe code.
+- [ ] 268. Add a secret scan for all cron probe fixtures.
+- [ ] 269. Record probe pin and upstream paths cited.
+- [ ] 270. Publish the second cron probe rollup.
+
+## H27 — Second ACP probe wave (271–280)
+
+- [ ] 271. Probe cancel and session-close paths with fixtures.
+- [ ] 272. Probe tool-call notification shapes.
+- [ ] 273. Probe permission-denial defaults matrix.
+- [ ] 274. Record ACP probe latency with machine and date.
+- [ ] 275. Snapshot the extended ACP coverage table.
+- [ ] 276. Mark every still-unprobed ACP method blocked, not passed.
+- [ ] 277. Add a no-mock audit for ACP probe code.
+- [ ] 278. Add a secret scan for all ACP probe fixtures.
+- [ ] 279. Record probe pin and upstream paths cited.
+- [ ] 280. Publish the second ACP probe rollup.
+
+## H28 — Ledger automation (281–290)
+
+- [ ] 281. Automate ledger regeneration with one committed command.
+- [ ] 282. Audit ledger rows against the current tree.
+- [ ] 283. Record ledger run machine, date, and pin.
+- [ ] 284. Document the ledger refresh cadence.
+- [ ] 285. Snapshot ledger outputs with fixtures.
+- [ ] 286. Mark stale rows blocked until re-verified.
+- [ ] 287. Add a no-mock audit for ledger tooling.
+- [ ] 288. Add a secret scan for ledger fixtures.
+- [ ] 289. Publish the ledger automation rollup.
+- [ ] 290. Add a changelog entry for the ledger work.
+
+## H29 — Third verification rollup (291–300)
+
+- [ ] 291. Add an H25–H28 evidence rollup.
+- [ ] 292. Reconcile the H0–H24 rollups with H25–H28.
+- [ ] 293. List every deferred executable check with its owner.
+- [ ] 294. Verify the oracle reproduces from a clean clone.
+- [ ] 295. Add a fixture-inventory audit for the new surfaces.
+- [ ] 296. Add a no-mock audit for verification-owned paths.
+- [ ] 297. Add a secret scan for all verification fixtures.
+- [ ] 298. Add a changelog entry for the verification work.
+- [ ] 299. Add a static review matrix for all 350 tasks.
+- [ ] 300. Add a package acceptance matrix for verification.
+
+## H30 — Redaction audit wave two (301–310)
+
+- [ ] 301. Re-audit gateway fixtures for credential leakage.
+- [ ] 302. Re-audit cron fixtures for credential leakage.
+- [ ] 303. Re-audit ACP fixtures for credential leakage.
+- [ ] 304. Audit probe scripts for hardcoded secrets.
+- [ ] 305. Snapshot the second redaction matrix.
+- [ ] 306. Mark any leaking fixture blocked until re-redacted.
+- [ ] 307. Add a no-mock audit for redaction tooling.
+- [ ] 308. Add a secret scan for all re-audited fixtures.
+- [ ] 309. Record audit machine, date, and pin.
+- [ ] 310. Publish the second redaction rollup.
+
+## H31 — Compatibility notes wave two (311–320)
+
+- [ ] 311. Record client-visible changes since the first notes.
+- [ ] 312. Record adapter-visible changes with examples.
+- [ ] 313. Document deprecations with migration paths.
+- [ ] 314. Snapshot the compatibility table with dates.
+- [ ] 315. Mark unverified claims blocked, not passed.
+- [ ] 316. Verify notes match the frozen contracts.
+- [ ] 317. Add a no-mock audit for notes tooling.
+- [ ] 318. Add a secret scan for notes fixtures.
+- [ ] 319. Publish the second compatibility rollup.
+- [ ] 320. Add a changelog entry for the notes work.
+
+## H32 — Oracle harness hardening (321–330)
+
+- [ ] 321. Pin the oracle venv python version with a check.
+- [ ] 322. Test preflight failure on a missing pin tree.
+- [ ] 323. Test preflight failure on a wrong python version.
+- [ ] 324. Snapshot preflight outputs with fixtures.
+- [ ] 325. Document the oracle setup procedure.
+- [ ] 326. Mark unrunnable setups blocked, not passed.
+- [ ] 327. Add a no-mock audit for harness scripts.
+- [ ] 328. Add a secret scan for harness fixtures.
+- [ ] 329. Record harness machine, date, and pin.
+- [ ] 330. Publish the harness hardening rollup.
+
+## H33 — Failure-mode matrices (331–340)
+
+- [ ] 331. Record gateway failure modes with fixtures.
+- [ ] 332. Record cron failure modes with fixtures.
+- [ ] 333. Record ACP failure modes with fixtures.
+- [ ] 334. Record oracle failure modes with fixtures.
+- [ ] 335. Snapshot the cross-surface failure matrix.
+- [ ] 336. Mark untestable modes blocked, not passed.
+- [ ] 337. Add a no-mock audit for matrix tooling.
+- [ ] 338. Add a secret scan for matrix fixtures.
+- [ ] 339. Record matrix machine, date, and pin.
+- [ ] 340. Publish the failure-mode rollup.
+
+## H34 — Fourth verification rollup (341–350)
+
+- [ ] 341. Add an H30–H33 evidence rollup.
+- [ ] 342. Reconcile the H0–H29 rollups with H30–H33.
+- [ ] 343. List every deferred executable check with its owner.
+- [ ] 344. Verify the oracle reproduces from a clean clone.
+- [ ] 345. Add a fixture-inventory audit for the new surfaces.
+- [ ] 346. Add a no-mock audit for verification-owned paths.
+- [ ] 347. Add a secret scan for all verification fixtures.
+- [ ] 348. Add a changelog entry for the verification work.
+- [ ] 349. Add a static review matrix for all 350 tasks.
+- [ ] 350. Add a package acceptance matrix for verification.
