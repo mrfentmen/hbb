@@ -297,10 +297,26 @@ fn pin_commit() -> String {
     "unknown".to_string()
 }
 
-fn pin_dir() -> Result<PathBuf, String> {
-    let want = pin_commit();
-    let base = root().join(".upstream-pin");
-    let entries = fs::read_dir(&base)
+/// Oracle python pin: major/minor must match exactly. Patch releases are
+/// accepted; 3.13 and 4.0 are not.
+const ORACLE_PYTHON_MAJOR: u32 = 3;
+const ORACLE_PYTHON_MINOR: u32 = 14;
+
+fn python_is_supported(version: &str) -> bool {
+    let mut parts = version.split('.');
+    let major = parts
+        .next()
+        .and_then(|part| part.parse::<u32>().ok())
+        .unwrap_or(0);
+    let minor = parts
+        .next()
+        .and_then(|part| part.parse::<u32>().ok())
+        .unwrap_or(0);
+    (major, minor) == (ORACLE_PYTHON_MAJOR, ORACLE_PYTHON_MINOR)
+}
+
+fn find_pin_tree(base: &Path, want: &str) -> Result<PathBuf, String> {
+    let entries = fs::read_dir(base)
         .map_err(|error| format!("pin tree missing: {} ({error})", base.display()))?;
     let mut names: Vec<String> = entries
         .filter_map(|entry| entry.ok())
@@ -319,6 +335,10 @@ fn pin_dir() -> Result<PathBuf, String> {
     ))
 }
 
+fn pin_dir() -> Result<PathBuf, String> {
+    find_pin_tree(&root().join(".upstream-pin"), &pin_commit())
+}
+
 fn stamp() -> String {
     // HBB_FROZEN_CLOCK pins log timestamps so reruns are byte-identical.
     std::env::var("HBB_FROZEN_CLOCK")
@@ -327,18 +347,9 @@ fn stamp() -> String {
 
 fn preflight(python: &str) -> Result<(), String> {
     let version = python_version(python);
-    let mut parts = version.split('.');
-    let major = parts
-        .next()
-        .and_then(|part| part.parse::<u32>().ok())
-        .unwrap_or(0);
-    let minor = parts
-        .next()
-        .and_then(|part| part.parse::<u32>().ok())
-        .unwrap_or(0);
-    if (major, minor) < (3, 14) {
+    if !python_is_supported(&version) {
         return Err(format!(
-            "need python >=3.14, have {version} (use HBB_ORACLE_PYTHON)"
+            "need python {ORACLE_PYTHON_MAJOR}.{ORACLE_PYTHON_MINOR}.x, have {version} (use HBB_ORACLE_PYTHON)"
         ));
     }
     Ok(())
@@ -592,5 +603,51 @@ pub fn scan() -> i32 {
     } else {
         println!("scan clean: no secrets in {}", fixtures.display());
         0
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn oracle_python_pin_is_exact_major_minor() {
+        let fixture: Value = serde_json::from_str(
+            &fs::read_to_string(root().join("verification/fixtures/oracle/preflight.json"))
+                .expect("preflight fixture"),
+        )
+        .expect("preflight json");
+        assert_eq!(fixture["python"], "3.14");
+        for case in fixture["cases"].as_array().expect("cases") {
+            let version = case["version"].as_str().expect("version");
+            assert_eq!(
+                python_is_supported(version),
+                case["supported"].as_bool().expect("supported"),
+                "{version}"
+            );
+        }
+        assert!(!python_is_supported("3.13.9"));
+        assert!(!python_is_supported("4.0.0"));
+        assert!(!python_is_supported("unknown"));
+    }
+
+    #[test]
+    fn missing_pin_tree_and_wrong_pin_are_typed_errors() {
+        let base = std::env::temp_dir().join(format!("hbb-pin-test-{}", std::process::id()));
+        let missing = base.join("does-not-exist");
+        let error = find_pin_tree(&missing, "a6d60ed").expect_err("missing base fails");
+        assert!(error.contains("pin tree missing"), "{error}");
+
+        let empty = base.join("empty");
+        fs::create_dir_all(&empty).expect("temp base");
+        let error = find_pin_tree(&empty, "a6d60ed").expect_err("empty base fails");
+        assert!(error.contains("not found"), "{error}");
+
+        fs::create_dir_all(empty.join("a6d60ed")).expect("pin dir");
+        assert_eq!(
+            find_pin_tree(&empty, "a6d60eda2aa6d0bf59189a79647ca8e35600a141").unwrap(),
+            empty.join("a6d60ed")
+        );
+        let _ = fs::remove_dir_all(&base);
     }
 }

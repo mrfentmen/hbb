@@ -7,6 +7,26 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — 2026-12-06 (H29 verification wave)
+
+- Added `verification/h29-rollup.md`: H25-H28 evidence rollup, H0-H24
+  reconciliation, deferred-check ownership, a 26-fixture parse inventory, and
+  a 350-task range-level static review matrix.
+- Added `verification/h30-oracle-failure.md`: exact Python 3.14.x oracle pin,
+  missing-pin and wrong-version unit tests, a seven-case preflight fixture,
+  and gateway/cron failure-mode tables. Clean-clone oracle and cron runtime
+  dispatch remain blocked and are not counted as passes.
+
+### Added — 2026-12-06 (ledger automation, H28)
+
+- Added `cargo run -q -p xtask -- ledger --refresh`, which regenerates the
+  inventory from the pinned tree and then the conversion ledger in one
+  command, refusing a missing `.upstream-pin/a6d60ed`.
+- Added `verification/probes/ledger_audit.py` and a hash snapshot at
+  `verification/fixtures/ledger/summary.json`. The audit verifies 18,093
+  ledger rows, the 68/105/17,920 counts, eight real crate paths, and blocks
+  32 stale `port_status` keys that no longer exist in the inventory.
+
 ### Fixed — 2026-12-06 (lockfile integrity)
 
 - Added the missing `hermes-contracts` workspace package to `Cargo.lock`

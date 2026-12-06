@@ -1,0 +1,32 @@
+{
+  "_comment": "Tool-call session/update shape and order for H27 task 272. Synthetic, derived from the frozen ACP contract and the server's TurnEvent mapping; no process was run.",
+  "provenance": {
+    "oracle": "a6d60eda2aa6d0bf59189a79647ca8e35600a141",
+    "sources": [
+      "verification/acp-contract.md:49-53 (session/update payloads)",
+      "crates/hermes-acp/src/server/turn.rs:135-175 (tool_call / tool_call_update constructors)",
+      "crates/hermes-acp/src/server/mod.rs:414-418 (TurnEvent to session/update mapping)"
+    ]
+  },
+  "events": [
+    {
+      "type": "tool_call",
+      "id": "t1",
+      "title": "read file",
+      "kind": "read",
+      "expected": {"sessionUpdate": "tool_call", "toolCallId": "t1", "title": "read file", "kind": "read", "status": "pending"}
+    },
+    {
+      "type": "tool_call_update",
+      "id": "t1",
+      "status": "in_progress",
+      "expected": {"sessionUpdate": "tool_call_update", "toolCallId": "t1", "status": "in_progress"}
+    },
+    {
+      "type": "tool_call_update",
+      "id": "t1",
+      "status": "completed",
+      "expected": {"sessionUpdate": "tool_call_update", "toolCallId": "t1", "status": "completed"}
+    }
+  ]
+}

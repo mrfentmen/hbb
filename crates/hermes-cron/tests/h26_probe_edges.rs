@@ -8,7 +8,13 @@
 //!   over the retained window. No offset/limit history API exists, so true
 //!   pagination remains blocked.
 
-use hermes_cron::{rotate, MAX_TERMINAL_EXECUTIONS, RUN_OUTPUT_KEEP};
+use std::time::Instant;
+
+use chrono::{Duration, Utc};
+use hermes_cron::{
+    advance_tick, fire_claim_is_stale, inflight_allowance_seconds, rotate, FIRE_CLAIM_SKEW_SECONDS,
+    FIRE_CLAIM_TTL_SECONDS, MAX_TERMINAL_EXECUTIONS, RUN_OUTPUT_KEEP, TICKER_INTERVAL_SECONDS,
+};
 use serde_json::Value;
 
 const FIXTURE_DIR: &str = concat!(
@@ -105,6 +111,88 @@ fn retry_ladder_exhaustion_is_fixture_bounded() {
         .as_str()
         .expect("spend expectation")
         .contains("never bumped twice"));
+}
+
+#[test]
+fn overlap_policies_are_fixture_bounded() {
+    // Task 263.
+    let f = fixture("overlap");
+    assert_eq!(f["provenance"]["oracle"], PIN);
+    let summary = f["provenance"]["policy_summary"]
+        .as_str()
+        .expect("policy summary");
+    assert!(summary.contains("replace: none"), "{summary}");
+    assert!(
+        summary.to_lowercase().contains("extra fire"),
+        "queue is an extra fire"
+    );
+    assert!(summary.contains("leaves the pending slot"), "{summary}");
+
+    assert_eq!(FIRE_CLAIM_TTL_SECONDS, 300);
+    assert_eq!(FIRE_CLAIM_SKEW_SECONDS, 60);
+    assert_eq!(TICKER_INTERVAL_SECONDS, 60);
+    assert_eq!(
+        f["constants"]["fire_claim_ttl_seconds"].as_i64(),
+        Some(FIRE_CLAIM_TTL_SECONDS)
+    );
+    assert_eq!(
+        f["constants"]["fire_claim_skew_seconds"].as_i64(),
+        Some(FIRE_CLAIM_SKEW_SECONDS)
+    );
+    assert_eq!(
+        f["constants"]["ticker_interval_seconds"].as_i64(),
+        Some(TICKER_INTERVAL_SECONDS)
+    );
+
+    let cases = f["cases"].as_array().expect("cases");
+    assert_eq!(cases.len(), 9, "nine recorded overlap cases");
+    for required in [
+        "running-set-prevents-double-dispatch",
+        "claim-acquired-only-when-worker-starts",
+        "misfire-backstop-respects-fresh-external-claim",
+        "forced-release-never-spends-repeat-budget",
+        "multiplex-release-under-registering-key",
+    ] {
+        let _ = case(&f, required);
+    }
+
+    // Claim boundary: fresh at exactly the TTL, stale one second past it.
+    let now = Utc::now();
+    assert!(!fire_claim_is_stale(now - Duration::seconds(300), now));
+    assert!(fire_claim_is_stale(now - Duration::seconds(301), now));
+    // Future-dated claims are fresh only inside the 60s skew window.
+    assert!(!fire_claim_is_stale(now + Duration::seconds(59), now));
+    assert!(fire_claim_is_stale(now + Duration::seconds(61), now));
+
+    // In-flight allowance is max(2 x cadence, 30m floor).
+    assert_eq!(inflight_allowance_seconds(6 * 3600), 43_200.0);
+    assert_eq!(inflight_allowance_seconds(7 * 24 * 3600), 1_209_600.0);
+    assert_eq!(inflight_allowance_seconds(60), 1_800.0);
+}
+
+#[test]
+fn cron_core_latency_is_recorded() {
+    // Task 264: one loopback-free sample of the pure cron helpers. This is
+    // a record, not a threshold; scheduler contention is not in this path.
+    let start = Utc::now();
+    let tick_start = Instant::now();
+    let mut next = start;
+    for _ in 0..10_000 {
+        let (advanced, _wait) = advance_tick(next, Duration::seconds(60), start);
+        next = advanced;
+    }
+    let tick_ns = tick_start.elapsed().as_nanos() as f64 / 10_000.0;
+
+    let rotate_start = Instant::now();
+    for _ in 0..10_000 {
+        let kept = rotate((0..57).collect::<Vec<u32>>(), RUN_OUTPUT_KEEP);
+        assert_eq!(kept.len(), 50);
+    }
+    let rotate_ns = rotate_start.elapsed().as_nanos() as f64 / 10_000.0;
+
+    println!("cron latency: advance_tick={tick_ns:.0} ns/op, rotate(57,50)={rotate_ns:.0} ns/op");
+    assert!(tick_ns.is_finite() && tick_ns > 0.0);
+    assert!(rotate_ns.is_finite() && rotate_ns > 0.0);
 }
 
 #[test]

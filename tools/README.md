@@ -10,6 +10,16 @@ cargo run -q -p xtask -- inventory .upstream-pin/a6d60ed --out tools/inventory.j
 cargo run -q -p xtask -- ledger
 ```
 
+One-command ledger refresh (inventory from the pinned tree, then the ledger):
+
+```bash
+cargo run -q -p xtask -- ledger --refresh
+```
+
+The refresh refuses a missing `.upstream-pin/a6d60ed`. After it changes either
+generated file, re-run `python3 verification/probes/ledger_audit.py` and update
+`verification/fixtures/ledger/summary.json` hashes if the change is intended.
+
 Production tooling is Rust: no Python or shell script is linked into `hbb`.
 Legacy verification helpers (`verification/parse_all_fixtures.py`,
 `verification/run_gates.sh`) remain test-only. The former `inventory.py`,

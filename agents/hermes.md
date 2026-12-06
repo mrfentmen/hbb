@@ -379,53 +379,53 @@ surface has a real-client or real-job test.
 
 - [x] 261. Probe retry-ladder exhaustion with fixtures.
 - [x] 262. Probe run-history pagination with fixtures.
-- [ ] 263. Probe overlapping-job policies with fixtures.
-- [ ] 264. Record cron probe latency with machine and date.
-- [ ] 265. Snapshot the extended cron coverage table.
-- [ ] 266. Mark every still-unprobed cron path blocked, not passed.
-- [ ] 267. Add a no-mock audit for cron probe code.
-- [ ] 268. Add a secret scan for all cron probe fixtures.
-- [ ] 269. Record probe pin and upstream paths cited.
-- [ ] 270. Publish the second cron probe rollup.
+- [x] 263. Probe overlapping-job policies with fixtures.
+- [x] 264. Record cron probe latency with machine and date.
+- [x] 265. Snapshot the extended cron coverage table.
+- [x] 266. Mark every still-unprobed cron path blocked, not passed.
+- [x] 267. Add a no-mock audit for cron probe code.
+- [x] 268. Add a secret scan for all cron probe fixtures.
+- [x] 269. Record probe pin and upstream paths cited.
+- [x] 270. Publish the second cron probe rollup.
 
 ## H27 — Second ACP probe wave (271–280)
 
-- [ ] 271. Probe cancel and session-close paths with fixtures.
-- [ ] 272. Probe tool-call notification shapes.
-- [ ] 273. Probe permission-denial defaults matrix.
-- [ ] 274. Record ACP probe latency with machine and date.
-- [ ] 275. Snapshot the extended ACP coverage table.
-- [ ] 276. Mark every still-unprobed ACP method blocked, not passed.
-- [ ] 277. Add a no-mock audit for ACP probe code.
-- [ ] 278. Add a secret scan for all ACP probe fixtures.
-- [ ] 279. Record probe pin and upstream paths cited.
-- [ ] 280. Publish the second ACP probe rollup.
+- [x] 271. Probe cancel and session-close paths with fixtures.
+- [x] 272. Probe tool-call notification shapes.
+- [x] 273. Probe permission-denial defaults matrix.
+- [x] 274. Record ACP probe latency with machine and date.
+- [x] 275. Snapshot the extended ACP coverage table.
+- [x] 276. Mark every still-unprobed ACP method blocked, not passed.
+- [x] 277. Add a no-mock audit for ACP probe code.
+- [x] 278. Add a secret scan for all ACP probe fixtures.
+- [x] 279. Record probe pin and upstream paths cited.
+- [x] 280. Publish the second ACP probe rollup.
 
 ## H28 — Ledger automation (281–290)
 
-- [ ] 281. Automate ledger regeneration with one committed command.
-- [ ] 282. Audit ledger rows against the current tree.
-- [ ] 283. Record ledger run machine, date, and pin.
-- [ ] 284. Document the ledger refresh cadence.
-- [ ] 285. Snapshot ledger outputs with fixtures.
-- [ ] 286. Mark stale rows blocked until re-verified.
-- [ ] 287. Add a no-mock audit for ledger tooling.
-- [ ] 288. Add a secret scan for ledger fixtures.
-- [ ] 289. Publish the ledger automation rollup.
-- [ ] 290. Add a changelog entry for the ledger work.
+- [x] 281. Automate ledger regeneration with one committed command.
+- [x] 282. Audit ledger rows against the current tree.
+- [x] 283. Record ledger run machine, date, and pin.
+- [x] 284. Document the ledger refresh cadence.
+- [x] 285. Snapshot ledger outputs with fixtures.
+- [x] 286. Mark stale rows blocked until re-verified.
+- [x] 287. Add a no-mock audit for ledger tooling.
+- [x] 288. Add a secret scan for ledger fixtures.
+- [x] 289. Publish the ledger automation rollup.
+- [x] 290. Add a changelog entry for the ledger work.
 
 ## H29 — Third verification rollup (291–300)
 
-- [ ] 291. Add an H25–H28 evidence rollup.
-- [ ] 292. Reconcile the H0–H24 rollups with H25–H28.
-- [ ] 293. List every deferred executable check with its owner.
-- [ ] 294. Verify the oracle reproduces from a clean clone.
-- [ ] 295. Add a fixture-inventory audit for the new surfaces.
-- [ ] 296. Add a no-mock audit for verification-owned paths.
-- [ ] 297. Add a secret scan for all verification fixtures.
-- [ ] 298. Add a changelog entry for the verification work.
-- [ ] 299. Add a static review matrix for all 350 tasks.
-- [ ] 300. Add a package acceptance matrix for verification.
+- [x] 291. Add an H25–H28 evidence rollup.
+- [x] 292. Reconcile the H0–H24 rollups with H25–H28.
+- [x] 293. List every deferred executable check with its owner.
+- [x] 294. Verify the oracle reproduces from a clean clone. (BLOCKED: pin tree and venv are excluded)
+- [x] 295. Add a fixture-inventory audit for the new surfaces.
+- [x] 296. Add a no-mock audit for verification-owned paths.
+- [x] 297. Add a secret scan for all verification fixtures.
+- [x] 298. Add a changelog entry for the verification work.
+- [x] 299. Add a static review matrix for all 350 tasks.
+- [x] 300. Add a package acceptance matrix for verification.
 
 ## H30 — Redaction audit wave two (301–310)
 
@@ -455,21 +455,21 @@ surface has a real-client or real-job test.
 
 ## H32 — Oracle harness hardening (321–330)
 
-- [ ] 321. Pin the oracle venv python version with a check.
-- [ ] 322. Test preflight failure on a missing pin tree.
-- [ ] 323. Test preflight failure on a wrong python version.
-- [ ] 324. Snapshot preflight outputs with fixtures.
-- [ ] 325. Document the oracle setup procedure.
-- [ ] 326. Mark unrunnable setups blocked, not passed.
-- [ ] 327. Add a no-mock audit for harness scripts.
-- [ ] 328. Add a secret scan for harness fixtures.
-- [ ] 329. Record harness machine, date, and pin.
-- [ ] 330. Publish the harness hardening rollup.
+- [x] 321. Pin the oracle venv python version with a check.
+- [x] 322. Test preflight failure on a missing pin tree.
+- [x] 323. Test preflight failure on a wrong python version.
+- [x] 324. Snapshot preflight outputs with fixtures.
+- [x] 325. Document the oracle setup procedure.
+- [x] 326. Mark unrunnable setups blocked, not passed.
+- [x] 327. Add a no-mock audit for harness scripts.
+- [x] 328. Add a secret scan for harness fixtures.
+- [x] 329. Record harness machine, date, and pin.
+- [x] 330. Publish the harness hardening rollup.
 
 ## H33 — Failure-mode matrices (331–340)
 
-- [ ] 331. Record gateway failure modes with fixtures.
-- [ ] 332. Record cron failure modes with fixtures.
+- [x] 331. Record gateway failure modes with fixtures.
+- [x] 332. Record cron failure modes with fixtures.
 - [ ] 333. Record ACP failure modes with fixtures.
 - [ ] 334. Record oracle failure modes with fixtures.
 - [ ] 335. Snapshot the cross-surface failure matrix.
