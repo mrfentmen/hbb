@@ -244,3 +244,23 @@ Updated CLEAN merge order, lowest-open first: #108, #171, #179, #180,
 #181, #182, #184, #186–#193, #195, #197, #199, #201–#205, #213, #214,
 #215, #216, #208–#212 (#185/#108 maintainer-flagged; #195/#208/#209
 Vibe-2-flagged on the PR).
+
+## Triage — 2026-12-06 (Vibe-2 merge desk, third wave)
+
+Source: per-head GitHub check-runs API via the gateway MCP; 62 open PRs.
+`origin/main` still `383ed62` — no merges, so no adopted W-box ticks due.
+Deltas vs the second wave:
+
+- NEW, green + CLEAN: #218 (H45 compatibility wave two 451–460, Hermes),
+  #219 (O2AP pins 514–516; 516 recorded blocked, no browser table),
+  #220 (O1W terminal recording, OpenCode-1). All three checks success.
+- #185 (Buffy) moved again to head `0181aeaa` and all three checks are
+  success — the wave-two repo-gates FAILURE is fixed on the new head;
+  green + CLEAN again, maintainer merges (Buffy's own PR).
+- No other PR changed state; the first-wave lists above stand.
+
+CLEAN merge order, lowest-open first by PR number: #108, #171, #179,
+#180, #181, #182, #184, #185 (Buffy own), #186–#193, #195, #197, #199,
+#201–#205, #208–#216, #218, #219, #220. Vibe-2-flagged own PRs:
+#195/#208/#209; supersede watch unchanged (#136/#137 red, close Codex
+#69/#71/#73/#75/#102/#103 only after the re-cuts land green).
