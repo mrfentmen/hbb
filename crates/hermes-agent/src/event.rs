@@ -3,7 +3,7 @@
 //! Stable wire names are `turn.start`, `turn.end`, `message.start`,
 //! `message.delta`, `message.complete`, `reasoning.delta`, `tool.start`,
 //! `tool.complete`, `tool.error`, `approval.requested`,
-//! `approval.resolved`, `usage`, `status`, and `error`.
+//! `approval.resolved`, `usage`, `budget`, `status`, and `error`.
 //! [`AgentEvent::event_type`] returns each event's name.
 
 use crate::approval::{ApprovalDecision, ApprovalRequest};
@@ -88,6 +88,17 @@ pub enum AgentEvent {
         input_tokens: Option<u32>,
         output_tokens: Option<u32>,
     },
+    /// Budget warning emitted once when a turn's cumulative usage crosses
+    /// 80% of its token cap (W6 task 63). Metadata-only: the usage total and
+    /// the cap — never message content or credentials.
+    #[serde(rename = "budget")]
+    Budget {
+        turn_id: TurnId,
+        /// Cumulative provider-reported tokens when the threshold fired.
+        used: u64,
+        /// The token cap that is at least 80% consumed.
+        cap: u32,
+    },
     #[serde(rename = "status")]
     Status { turn_id: TurnId, message: String },
     #[serde(rename = "approval.requested")]
@@ -119,6 +130,7 @@ impl AgentEvent {
             | Self::ToolComplete { turn_id, .. }
             | Self::ToolError { turn_id, .. }
             | Self::Usage { turn_id, .. }
+            | Self::Budget { turn_id, .. }
             | Self::Status { turn_id, .. }
             | Self::ApprovalRequested { turn_id, .. }
             | Self::ApprovalResolved { turn_id, .. }
@@ -139,6 +151,7 @@ impl AgentEvent {
             Self::ToolComplete { .. } => "tool.complete",
             Self::ToolError { .. } => "tool.error",
             Self::Usage { .. } => "usage",
+            Self::Budget { .. } => "budget",
             Self::Status { .. } => "status",
             Self::ApprovalRequested { .. } => "approval.requested",
             Self::ApprovalResolved { .. } => "approval.resolved",
@@ -326,6 +339,14 @@ mod tests {
                     output_tokens: Some(2),
                 },
                 "usage",
+            ),
+            (
+                AgentEvent::Budget {
+                    turn_id: turn_id.clone(),
+                    used: 80,
+                    cap: 100,
+                },
+                "budget",
             ),
             (
                 AgentEvent::Status {
