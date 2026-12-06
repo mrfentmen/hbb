@@ -564,7 +564,7 @@ fn v37_372_send_round_trips_over_loopback_fixture() {
     assert!(
         seen[0].starts_with("POST /bot"),
         "request line: {}",
-        &seen[0]
+        seen[0]
     );
     assert!(seen[0].contains("/sendMessage"));
     assert!(seen[0].contains(r#""text":"fixture ping""#));
@@ -595,11 +595,7 @@ fn v37_372_receive_round_trips_over_loopback_fixture() {
 
     let seen = server.join().unwrap();
     assert_eq!(seen.len(), 1);
-    assert!(
-        seen[0].starts_with("GET /bot"),
-        "request line: {}",
-        &seen[0]
-    );
+    assert!(seen[0].starts_with("GET /bot"), "request line: {}", seen[0]);
     assert!(seen[0].contains("/getUpdates"));
 }
 
@@ -861,7 +857,10 @@ enum AdapterState {
 /// V37 task 376: the platform wave-two table, snapshotted. One row per
 /// package entry in `src/platforms/mod.rs`; the state column records
 /// whether a real adapter body exists behind the entry.
-const WAVE2_TABLE: &[(&str, fn(&dyn PluginCtx), AdapterState)] = &[
+/// One row of the wave-two capability table.
+type Wave2Row = (&'static str, fn(&dyn PluginCtx), AdapterState);
+
+const WAVE2_TABLE: &[Wave2Row] = &[
     (
         platforms::a2a::PLATFORM_NAME,
         platforms::a2a::register,
