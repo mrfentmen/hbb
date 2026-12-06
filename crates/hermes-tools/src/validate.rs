@@ -1,5 +1,6 @@
 //! Strict pre-execution argument validation (O22 tasks 21-30; O2F/O2L
-//! schema edges 102, 151-154, 157-158, 212-214, 216).
+//! schema edges 102, 151-154, 157-158, 212-214, 216; O2A edge tests
+//! 101, 103, 106).
 //!
 //! The base `model_tools::coerce_tool_args` is lenient by design (it
 //! coerces). This module is the strict gate: validate a call against a
@@ -372,9 +373,51 @@ mod tests {
         assert!(validate_args(&schema(), &json!({"path": "a", "tags": [1]})).is_err());
     }
 
+    // Task 101: nested arrays (array-of-array, array-of-object) validate
+    // recursively and a failure names the typed field path — index segments
+    // plus the expected type.
+    #[test]
+    fn nested_arrays_report_typed_field_path() {
+        let matrix = json!({
+            "type": "array",
+            "items": {"type": "array", "items": {"type": "integer"}}
+        });
+        assert!(validate_args(&matrix, &json!([[1, 2], [3]])).is_ok());
+        let err = validate_args(&matrix, &json!([[1, 2], [3, "x"]])).unwrap_err();
+        assert!(matches!(err, ToolError::InvalidArgs(m) if m == "$[1][1] must be integer"));
+
+        let rows = json!({
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {"name": {"type": "string"}},
+                "required": ["name"]
+            }
+        });
+        assert!(validate_args(&rows, &json!([{"name": "a"}])).is_ok());
+        let err = validate_args(&rows, &json!([{"name": 1}])).unwrap_err();
+        assert!(matches!(err, ToolError::InvalidArgs(m) if m == "$[0].name must be string"));
+    }
+
     #[test]
     fn rejects_additional_where_forbidden() {
         assert!(validate_args(&schema(), &json!({"path": "a", "zzz": 1})).is_err());
+    }
+
+    // Task 103: additionalProperties:false also holds inside nested objects
+    // and in schemas with no `properties` map at all.
+    #[test]
+    fn rejects_nested_and_schemaless_additional() {
+        let err = validate_args(
+            &schema(),
+            &json!({"path": "a", "opts": {"deep": true, "extra": 1}}),
+        )
+        .unwrap_err();
+        assert!(matches!(err, ToolError::InvalidArgs(m) if m == "$.opts forbids field: extra"));
+
+        let no_props = json!({"type": "object", "additionalProperties": false});
+        assert!(validate_args(&no_props, &json!({})).is_ok());
+        assert!(validate_args(&no_props, &json!({"x": 1})).is_err());
     }
 
     #[test]
@@ -398,6 +441,20 @@ mod tests {
         assert_eq!(first, second);
         let back: Value = serde_json::from_slice(&first).expect("parse");
         assert_eq!(serde_json::to_vec(&back).expect("reserialize"), first);
+    }
+
+    // Task 106: beyond byte stability, property keys must keep insertion
+    // order (serde_json preserve_order) — a HashMap-backed map would
+    // reorder these across runs and fail this check.
+    #[test]
+    fn schema_property_order_is_stable() {
+        let text = serde_json::to_string(&schema()).expect("serialize");
+        let mut last = 0;
+        for key in ["path", "count", "mode", "opts", "tags"] {
+            let at = text.find(&format!("\"{key}\":")).expect("key present");
+            assert!(at > last, "property {key} out of insertion order");
+            last = at;
+        }
     }
 
     // Task 151 (upstream parity): unknown and unenforced keywords are
