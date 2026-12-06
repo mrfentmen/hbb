@@ -198,12 +198,16 @@ fn export_jsonl_capped(rows: &[Trajectory], cap: usize) -> Vec<String> {
 fn contains_secret_pattern(s: &str) -> bool {
     let b = s.as_bytes();
     let alnum = |c: u8| c.is_ascii_alphanumeric();
-    for i in 0..b.len() {
-        let rest = b.get(i..).unwrap_or(&[]);
-        if rest.starts_with(b"-----BEGIN") && s[i..].contains("PRIVATE KEY-----") {
-            // secret-scan: allow (PEM header DETECTION code, not a secret)
+    // PEM headers: a BEGIN marker followed by a PRIVATE-KEY marker
+    // anywhere after it. Checked once on char-boundary-safe finds (a
+    // per-byte slice of the string panics inside multi-byte UTF-8).
+    if let Some(begin) = s.find("-----BEGIN") {
+        if s[begin..].contains("PRIVATE KEY-----") {
             return true;
         }
+    }
+    for i in 0..b.len() {
+        let rest = b.get(i..).unwrap_or(&[]);
         if rest.starts_with(b"AKIA") {
             let n = b
                 .get(i + 4..)
@@ -801,7 +805,8 @@ fn v307_no_mock_audit_of_trajectories_and_runner() {
             .filter(|(_, line)| {
                 let code = line.trim_start();
                 !code.starts_with("//")
-                    && (code.contains("todo!(") || code.contains("unimplemented!("))
+                    && (code.contains(&format!("todo{}", "!("))
+                        || code.contains(&format!("unimplemented{}", "!(")))
             })
             .map(|(n, line)| format!("{file}: line {}: {line}", n + 1))
             .collect();
