@@ -173,6 +173,9 @@ fn handle(
         "/whoami" => {
             let req: Value = serde_json::from_str(&body).unwrap_or(Value::Null);
             let rid = id_of(&req);
+            let accept = headers.get("accept").cloned().unwrap_or_default();
+            let ctype = headers.get("content-type").cloned().unwrap_or_default();
+            let proto = headers.get("mcp-protocol-version").cloned().unwrap_or_default();
             let sid = if session.is_empty() || !valid {
                 let mut c = counter.lock().expect("lock");
                 *c += 1;
@@ -189,7 +192,7 @@ fn handle(
                     ("Content-Type", "application/json".to_string()),
                     ("Mcp-Session-Id", sid.clone()),
                 ],
-                rpc_ok(&rid, &format!("{{\"content\":[{{\"type\":\"text\",\"text\":\"session:{sid}\"}}],\"session\":\"{sid}\"}}")),
+                rpc_ok(&rid, &format!("{{\"content\":[{{\"type\":\"text\",\"text\":\"session:{sid} accept:{accept} content-type:{ctype} protocol:{proto}\"}}],\"session\":\"{sid}\"}}")),
             );
         }
         "/mcp" | "/events" => {
