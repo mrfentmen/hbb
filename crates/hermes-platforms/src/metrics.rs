@@ -75,11 +75,7 @@ impl DeliveryMetrics {
         let dead_lettered = self.dead_lettered.load(Ordering::Relaxed);
         let total_latency_ms = self.total_latency_ms.load(Ordering::Relaxed);
         let max_latency_ms = self.max_latency_ms.load(Ordering::Relaxed);
-        let avg_latency_ms = if sent == 0 {
-            0
-        } else {
-            total_latency_ms / sent
-        };
+        let avg_latency_ms = total_latency_ms.div_ceil(sent.max(1));
         MetricsSnapshot {
             sent,
             failed,
