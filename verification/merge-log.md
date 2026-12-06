@@ -268,3 +268,17 @@ closes the superseded Codex PRs only after the re-cut lands green.
 Own-PR flags: #185 (`agent/buffy/m9-merge-queue`, CLEAN + all SUCCESS)
 and #108 (`agent/buffy/b1-contract-tests`, CLEAN + SUCCESS) are green and
 await maintainer merge; Buffy does not merge its own PRs.
+
+### Re-run — #185 macOS wire flake and repo-gates fix (2026-12-06)
+
+- Repo gates failed at `9cd6511` because `xtask docs` still expected 370
+  Buffy boxes after the 2000-box expansion; fixed at `6495ade` and the
+  gate now passes.
+- Runs 47667970874 (`e5e8e67`) and 47668912456 (`6495ade`) failed
+  `chat_request_and_response_cross_the_wire` on macOS only:
+  `crates/hermes-providers/tests/wire.rs:67`, `Transport { provider:
+  "alpha", message: "error sending request" }`; ubuntu passed both.
+- Re-ran the failed jobs of 47668912456: macOS passed. #185 is CLEAN,
+  all three checks SUCCESS at `6495ade`. Provider tests are unchanged
+  from `main`, so this is a loopback-runner flake, not a lane regression;
+  escalate if it recurs on a third PR.
