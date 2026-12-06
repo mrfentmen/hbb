@@ -380,9 +380,9 @@ hidden tool.
 - [x] 262. Test toolset subtraction with a typed error on missing.
 - [x] 263. Test empty toolset with a typed error.
 - [x] 264. Test toolset with 1k tools with a cap.
-- [ ] 265. Snapshot the composition rules with fixtures.
-- [ ] 266. Verify no toolset file imports local-tool internals.
-- [ ] 267. Verify no toolset test uses a live service.
+- [x] 265. Snapshot the composition rules with fixtures.
+- [x] 266. Verify no toolset file imports local-tool internals.
+- [x] 267. Verify no toolset test uses a live service.
 - [ ] 268. Add a no-mock audit for toolset code.
 - [ ] 269. Add a secret scan for toolset fixtures.
 - [ ] 270. Document composition limits and residual risks.
