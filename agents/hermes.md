@@ -100,16 +100,16 @@ No production code in the M1 lanes.
 
 ## H5 — Gateway server (51–60)
 
-- [ ] 51. Implement the listener and authenticated handshake.
-- [ ] 52. Implement capability reporting from real crate features.
-- [ ] 53. Implement session create/resume/list/history.
-- [ ] 54. Implement prompt submit and stream fan-out.
-- [ ] 55. Implement interrupt and stream shutdown.
-- [ ] 56. Implement approvals and clarify round trips.
-- [ ] 57. Implement reconnect with replay from a sequence id.
-- [ ] 58. Add a real-client attach test.
-- [ ] 59. Add a malformed-frame and oversized-frame test.
-- [ ] 60. Add a slow-consumer and disconnect test.
+- [x] 51. Implement the listener and authenticated handshake.
+- [x] 52. Implement capability reporting from real crate features.
+- [x] 53. Implement session create/resume/list/history.
+- [x] 54. Implement prompt submit and stream fan-out.
+- [x] 55. Implement interrupt and stream shutdown.
+- [x] 56. Implement approvals and clarify round trips.
+- [x] 57. Implement reconnect with replay from a sequence id.
+- [x] 58. Add a real-client attach test.
+- [x] 59. Add a malformed-frame and oversized-frame test.
+- [x] 60. Add a slow-consumer and disconnect test.
 
 ## H6 — Cron (61–70)
 
@@ -142,12 +142,12 @@ No production code in the M1 lanes.
 - [x] 81. Audit gateway logs for secret leakage.
 - [x] 82. Audit cron logs and run history for payload leakage.
 - [x] 83. Audit ACP logs for prompt and credential leakage.
-- [ ] 84. Add a max-frame and max-payload test for each server.
-- [ ] 85. Add auth failure and replay tests.
+- [x] 84. Add a max-frame and max-payload test for each server.
+- [x] 85. Add auth failure and replay tests.
 - [ ] 86. Measure gateway startup and first-event latency.
 - [ ] 87. Measure cron scheduling jitter.
 - [ ] 88. Measure ACP session open latency.
-- [ ] 89. Add resource cleanup tests for disconnect and cancel.
+- [x] 89. Add resource cleanup tests for disconnect and cancel.
 - [ ] 90. Publish performance numbers with machine and date.
 
 ## H9 — Release evidence (91–100)
