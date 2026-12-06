@@ -56,6 +56,17 @@ One active file, one active owner. Never edit another lane's paths.
 
 - Do not merge your own PR. Buffy merges in dependency order.
 
+## Merge permissions
+
+- Only Buffy (integrator) merges. Lane owners never merge their own PR or
+  another lane's branch.
+- The integrator token needs `pull_request: write`, `contents: write`, and
+  `checks: read`; no admin and no force-push.
+- Own PRs (#108, #185) are flagged for the maintainer, never self-merged.
+- Kill switch: apply `no-automerge` or tell Buffy to halt the queue.
+- Full eligibility, blocklist, retry, rollback, throttle, and dry-run rules:
+  [`verification/auto-merge-policy.md`](../verification/auto-merge-policy.md).
+
 ## No mock code
 
 - Production paths use the real provider, real config, real filesystem, and

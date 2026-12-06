@@ -2,6 +2,29 @@
 
 Date: 2026-12-05. Integrator: Buffy.
 
+## Entry template (task 91)
+
+Every merged PR gets one row:
+
+| PR | Lane | Package/tasks | Merge commit | CI run | Changelog | Evidence |
+|---:|---|---|---|---|---|---|
+
+Minimum fields: PR number, lane, package/task IDs, merge commit SHA, CI
+run/job result, `CHANGELOG.md` section, and the evidence file or open PR.
+A row is written in the same session as the merge. Open PRs are recorded in
+the queue tables, never in the merged rows.
+
+## Per-week summary format (task 97)
+
+```text
+Week ending YYYY-MM-DD (main abcd123):
+- merged: N PRs (list by PR, lane, boxes ticked)
+- blocked: N PRs (UNSTABLE / CONFLICTING / own-PR / cut-lane)
+- flake watch: failing job/test + run IDs
+- gate: main green / red at commit
+- next queue: lowest open PRs by lane
+```
+
 ## Merged
 
 - PR #22, base import and retarget: merge commit `f3f3897` on `main`.
@@ -65,7 +88,12 @@ Date: 2026-12-05. Integrator: Buffy.
   Vibe-1 700 (V40–V69), Vibe-2 650 (W35–W64). Numbering verified
   1..N per file; gate counts match.
 
-## Open pull requests — 2026-12-06 snapshot (commit `383ed62`, 32 open)
+## Archived — pre-import #11–#21 stack (snapshot 2026-12-06, commit `383ed62`)
+
+Archived 2026-12-06. This table is the pre-import review stack, kept for
+history. None of #11–#21 is an active merge candidate; #12–#18 landed
+through their re-cut PRs and #21 targeted the removed `hb-cli` scaffold.
+The live queue is in the triage sections at the end of this file.
 
 Audited 2026-12-06 against `origin/main` `383ed62`. All 32 branch names
 match `agent/<name>/<package>-<slug>`. No cross-lane path edit found in
@@ -282,3 +310,139 @@ await maintainer merge; Buffy does not merge its own PRs.
   all three checks SUCCESS at `6495ade`. Provider tests are unchanged
   from `main`, so this is a loopback-runner flake, not a lane regression;
   escalate if it recurs on a third PR.
+
+## Wave record — #152–#177 (tasks 64, 92)
+
+Twenty PRs merged into `main` in this wave. Each row has its changelog
+entry in [`../CHANGELOG.md`](../CHANGELOG.md).
+
+| PR | Lane | Change | Merge commit |
+|---:|---|---|---|
+| #152 | Hermes | Cron hardening 111–120 | `7124bef` |
+| #153 | Buffy | Tick O2A 101/103/106 | `4c1c814` |
+| #154 | OpenCode-2 | O2A registration/schema gate 104/105/108 | `f002303` |
+| #155 | OpenCode-2 | O2E fixture no-Python audit 141–143 | `371d91a` |
+| #156 | OpenCode-1 | O1Z terminal capability edges | `ab1f857` |
+| #157 | Buffy | Wave-three +300/lane (3570 active) | `f5c2503` |
+| #158 | Hermes | H18 ledger + docs hardening 181–190 | `85e06a0` |
+| #159 | OpenCode-2 | O2L golden error snapshots 217/219/220 | `62be46f` |
+| #160 | Hermes | Gateway server core 51–59 partial | `f00a5e1` |
+| #161 | OpenCode-2 | O2H parity-rejection pins 171–173 | `c91b56f` |
+| #162 | Hermes | ACP hardening 121–130 | `6e8ac8d` |
+| #164 | Hermes | Provider turn-handler bind | `d72e631` |
+| #165 | OpenCode-1 | O1X exactness edges | `d2865e1` |
+| #167 | Hermes | H14 verification rollup 141–150 | `07c0288` |
+| #170 | OpenCode-1 | O1X guard precedence | `8db1b89` |
+| #172 | OpenCode-2 | O2B evidence citations 111–120 | `a20a826` |
+| #173 | Hermes | Redaction audit wave two 301–310 | `75a3b53` |
+| #175 | Hermes | Compatibility notes wave two 311–320 | `5e6a2c7` |
+| #176 | Hermes | H3 live evidence 31–38 | `f00b9d3` |
+| #177 | Hermes | H15 gateway runtime probes 151–160 minus 154 | `383ed62` |
+
+## Wave-3 queue — #170–#184 (task 93)
+
+Merged rows are already in the wave record above; the queue state is
+repeated here so no open PR is counted as merged.
+
+| PR | Lane | State | Notes |
+|---:|---|---|---|
+| #170 | OpenCode-1 | merged `8db1b89` | guard precedence |
+| #171 | OpenCode-1 | open CLEAN | edit dry-run |
+| #172 | OpenCode-2 | merged `a20a826` | O2B evidence |
+| #173 | Hermes | merged `75a3b53` | redaction wave two |
+| #174 | OpenCode-2 | open UNSTABLE | O2B pins 111–113 |
+| #175 | Hermes | merged `5e6a2c7` | compat notes |
+| #176 | Hermes | merged `f00b9d3` | H3 evidence |
+| #177 | Hermes | merged `383ed62` | H15 probes |
+| #178 | Vibe-2 | open UNSTABLE | W12 outcomes |
+| #179 | Hermes | open CLEAN | live-model env |
+| #180 | OpenCode-1 | open CLEAN | wave-3 error tables |
+| #181 | OpenCode-2 | open CLEAN | O20 contract pins |
+| #182 | Hermes | open CLEAN | evidence tick wave |
+| #183 | OpenCode-2 | open UNSTABLE | O21 registry pins |
+| #184 | OpenCode-2 | open CLEAN | O22 validate-before-execute |
+
+## Hermes evidence queue — #186–#192 (task 94)
+
+All seven are open and CLEAN as of 2026-12-06; none is merged. They carry
+fixture/probe evidence only, with live runs deferred (RULES §0.1).
+
+| PR | Tasks | Evidence | State |
+|---:|---|---|---|
+| #186 | gateway replay cap | replay ring 512 fix | open CLEAN |
+| #187 | H17 ACP 171–180 | replay map, coverage, failure matrix | open CLEAN |
+| #188 | H16 cron 162, 164–170 | catch-up, auth compare, failure matrix | open CLEAN |
+| #189 | H32 321–330 | harness preflight, setup, rollup | open CLEAN |
+| #190 | H19 191–200 | H15–H18 index, deferred deltas | open CLEAN |
+| #191 | H33 331–340 | failure-mode tables + snapshot matrix | open CLEAN |
+| #192 | H13 131–140 | auth/redaction/shutdown compare | open CLEAN |
+
+## Reconciliation — 147 merged PRs (task 95)
+
+Checked 2026-12-06 against `gh pr list --state merged` and
+`git merge-base --is-ancestor` for every commit SHA cited in this file.
+
+- Merged PRs: **147**. Merge-log rows before backfill: 96. Missing rows:
+  51, backfilled below. Result: **147/147 have a row** (task 99).
+- Non-`main` refs cited in this file are not merge commits: `09c3003` is
+the imported base pin, `a6d60ed` is the upstream oracle pin,
+`47512531694`/`47515636609` are CI run IDs, and `6495ade`/`9cd6511`/
+`e5e8e67` are this branch's own commits. Every cited *merge* SHA is an
+ancestor of `origin/main`.
+
+### Backfill — merged PRs without a prior row (task 99)
+
+| PR | Title | Merge commit |
+|---:|---|---|
+| #1 | Add multi-agent rules, work orders, and expanded spec | `2c0fe96` |
+| #2 | Spec dual CLI/TUI frontends and harness research | `8da17c9` |
+| #3 | Pivot hbb to a full Rust agent rewrite | `c88bbae` |
+| #4 | Add 300-task agent breakdown and split OpenCode | `846ee50` |
+| #5 | Merge provider and prompt lanes into Lyra and Rowan | `cdb50b7` |
+| #6 | Add explicit no-mock-code rule | `586920e` |
+| #7 | Split provider and prompt tasks into Lapis | `a76db61` |
+| #8 | Require ponytail and caveman skills before work | `d5e1848` |
+| #9 | Add per-agent start prompts and gateway MCP rule | `bf38948` |
+| #10 | Move start prompts to Desktop | `7b66c28` |
+| #26 | Record PR #25 in the merge log | `7bdf733` |
+| #27 | Limit sub-agents to the OpenCode, Hermes, Codex, and Vibe lanes | `9cdc841` |
+| #28 | LA0: provider contract (tasks 1-6) | `1161ee0` |
+| #29 | LA1 (partial): chat-completions transport, tasks 10-12 | `badd0fe` |
+| #30 | Lyra L1: hermes-config (tasks 7-16), fixed per review | `5d49157` |
+| #31 | H0/H1: oracle runner, redacted fixtures, M1 test evidence | `f42b47d` |
+| #32 | LA2: streaming (tasks 13-18) | `343d578` |
+| #33 | LA5: prompt slots (tasks 31-36) | `a5fccdb` |
+| #34 | R0 re-cut: hbb binary, typed exit codes, clap root, doctor, config path under crates/hermes-cli | `e6dc446` |
+| #35 | LA3: provider reliability (tasks 19-24) | `989bc2a` |
+| #36 | LA6: prompt safety (tasks 37-42) | `18b059a` |
+| #37 | LA4: catalog and evidence (tasks 25-30) | `456e232` |
+| #38 | Fix the secret scan on fake prompt-test credentials | `48dddac` |
+| #39 | LA7: tools and history (tasks 43-48) | `72afa12` |
+| #40 | Codex C0: typed event IDs and sequencing | `b7fe2b3` |
+| #41 | LA8: budget and truncation (tasks 49-54) | `4a491db` |
+| #42 | Rust repo gates and 650 independent task work orders | `479e6b2` |
+| #43 | LA9: prompt tests and evidence (tasks 55-60) | `e25e3d7` |
+| #44 | O20: migration-target tool contract with handler adapter (tasks 1-10) | `0b93362` |
+| #45 | O21: session-enabled dispatch over base registry (tasks 11-20) | `a4a002e` |
+| #46 | O22: strict pre-execution schema validation (tasks 21-30) | `b5db912` |
+| #48 | O11 terminal hardening | `3223f5a` |
+| #49 | V0: hermes-batch contract crate (tasks 1-10) | `d206aa8` |
+| #51 | O14 search round 2 | `76ac805` |
+| #52 | O16 todo round 2 | `02d43e2` |
+| #53 | O17 guards round 2 | `95b4cc0` |
+| #54 | O18 approval round 2 | `210eabe` |
+| #55 | O19 handlers, dispatch, and evidence | `cb8b9ce` |
+| #56 | Port remaining Python/shell tooling to Rust | `06c48d0` |
+| #57 | Port H2 evidence onto the Rust oracle harness | `7fe081d` |
+| #58 | O26: read-only skill loader | `0209404` |
+| #61 | O27: web fetch and browser-schema tools (ported to main) | `874e682` |
+| #62 | O24: stdio process-group shutdown and crash-restart | `87bc58d` |
+| #63 | O24: output rendering and permission matrix (ported to main) | `442f5cf` |
+| #65 | utils.files: complete cache, publish, cleanup, and YAML cache port | `a52edf7` |
+| #67 | Require cache cleanup at session end | `b5cd4d5` |
+| #68 | utils.git: timeout-bounded git runner | `0b11f15` |
+| #146 | Buffy: tick Hermes 72-77 (#145), lane start pointers, merge-log | `49d87e4` |
+| #149 | Buffy: wave-two +250 boxes (2070 active), tick 32 merged, merge-log | `3bb3cc6` |
+| #153 | Buffy: tick O2A 101/103/106 (#150) | `4c1c814` |
+| #157 | Buffy: wave-three +300/lane (3570 active) | `f5c2503` |
+

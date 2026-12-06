@@ -135,76 +135,76 @@ counts reconcile across TASK-INDEX, lane files, and the changelog.
 
 ## B10 — Lane support (61–70)
 
-- [ ] 61. Assign the next block within one session of a lane dropping below 25 open tasks.
-- [ ] 62. Keep the docs-gate counts in sync with every expansion.
-- [ ] 63. Refresh stale verification docs when the evidence they cite lands.
-- [ ] 64. Publish the per-wave merge record before starting new lane work.
-- [ ] 65. Keep the changelog merge-train section in merge order.
-- [ ] 66. Flag fully-green own PRs for the maintainer within one session.
-- [ ] 67. Record recurring CI flakes with exact failing test and commit.
-- [ ] 68. Never touch another lane's paths; route findings via PR comments.
-- [ ] 69. Verify new task blocks target contracts already on `main`.
-- [ ] 70. Add a static review matrix for all 70 Buffy tasks.
+- [x] 61. Assign the next block within one session of a lane dropping below 25 open tasks.
+- [x] 62. Keep the docs-gate counts in sync with every expansion.
+- [x] 63. Refresh stale verification docs when the evidence they cite lands.
+- [x] 64. Publish the per-wave merge record before starting new lane work.
+- [x] 65. Keep the changelog merge-train section in merge order.
+- [x] 66. Flag fully-green own PRs for the maintainer within one session.
+- [x] 67. Record recurring CI flakes with exact failing test and commit.
+- [x] 68. Never touch another lane's paths; route findings via PR comments.
+- [x] 69. Verify new task blocks target contracts already on `main`.
+- [x] 70. Add a static review matrix for all 70 Buffy tasks.
 
 ## B11 — Auto-merge policy (71–80)
 
 Branch: `agent/buffy/b11-automerge-policy`
 
-- [ ] 71. Publish the auto-merge eligibility rule: green + CLEAN + Buffy-triage note only.
-- [ ] 72. Define the auto-merge blocklist: own-PR rule, cut-lane paths, CONFLICTING branches.
-- [ ] 73. Define the UNSTABLE retry rule: how many CI re-runs before owner ping.
-- [ ] 74. Document the auto-merge order: CLEAN queue first, Hermes evidence before lane code.
-- [ ] 75. Add the auto-merge kill-switch procedure (label or config flag).
-- [ ] 76. Record the auto-merge actor and permissions in `agents/README.md`.
-- [ ] 77. Define post-merge verification: merge-log entry required per auto-merge.
-- [ ] 78. Define auto-merge rollback: revert procedure for a red main.
-- [ ] 79. Publish auto-merge hours: only merge when CI queue is drained.
-- [ ] 80. Add a static review matrix for tasks 71–80.
+- [x] 71. Publish the auto-merge eligibility rule: green + CLEAN + Buffy-triage note only.
+- [x] 72. Define the auto-merge blocklist: own-PR rule, cut-lane paths, CONFLICTING branches.
+- [x] 73. Define the UNSTABLE retry rule: how many CI re-runs before owner ping.
+- [x] 74. Document the auto-merge order: CLEAN queue first, Hermes evidence before lane code.
+- [x] 75. Add the auto-merge kill-switch procedure (label or config flag).
+- [x] 76. Record the auto-merge actor and permissions in `agents/README.md`.
+- [x] 77. Define post-merge verification: merge-log entry required per auto-merge.
+- [x] 78. Define auto-merge rollback: revert procedure for a red main.
+- [x] 79. Publish auto-merge hours: only merge when CI queue is drained.
+- [x] 80. Add a static review matrix for tasks 71–80.
 
 ## B12 — Auto-merge guardrails (81–90)
 
 Branch: `agent/buffy/b12-automerge-guards`
 
-- [ ] 81. Pin the protected-branch ruleset review (required checks list).
-- [ ] 82. Audit CODEOWNERS coverage for Buffy-owned coordination paths.
-- [ ] 83. Verify the docs gate runs inside auto-merge (counts + links).
-- [ ] 84. Verify secret/no-mock scans run inside auto-merge.
-- [ ] 85. Add the path-ownership check to the auto-merge precondition list.
-- [ ] 86. Define the max-PR-per-hour auto-merge throttle.
-- [ ] 87. Define the auto-merge conflict window: rebase required after N main commits.
-- [ ] 88. Document what auto-merge must never do: rebase another lane's branch.
-- [ ] 89. Add the auto-merge dry-run checklist for the maintainer.
-- [ ] 90. Add a static review matrix for tasks 81–90.
+- [x] 81. Pin the protected-branch ruleset review (required checks list).
+- [x] 82. Audit CODEOWNERS coverage for Buffy-owned coordination paths.
+- [x] 83. Verify the docs gate runs inside auto-merge (counts + links).
+- [x] 84. Verify secret/no-mock scans run inside auto-merge.
+- [x] 85. Add the path-ownership check to the auto-merge precondition list.
+- [x] 86. Define the max-PR-per-hour auto-merge throttle.
+- [x] 87. Define the auto-merge conflict window: rebase required after N main commits.
+- [x] 88. Document what auto-merge must never do: rebase another lane's branch.
+- [x] 89. Add the auto-merge dry-run checklist for the maintainer.
+- [x] 90. Add a static review matrix for tasks 81–90.
 
 ## B13 — Merge-log automation support (91–100)
 
 Branch: `agent/buffy/b13-mergelog-auto`
 
-- [ ] 91. Define the merge-log entry template for auto-merges (PR, commit, lane).
-- [ ] 92. Backfill merge-log entries for the #152–#177 wave in merge order.
-- [ ] 93. Backfill merge-log entries for the O1/O2 wave-3 queue (#170–#184).
-- [ ] 94. Backfill merge-log entries for the Hermes evidence queue (#186–#192).
-- [ ] 95. Reconcile merge-log merge commits against `git log origin/main`.
-- [ ] 96. Archive the stale #11–#21 stack section with a pointer to history.
-- [ ] 97. Add the per-week merge summary format to the merge-log.
-- [ ] 98. Cross-link merge-log entries to CHANGELOG entries by PR number.
-- [ ] 99. Verify every merged PR has a merge-log row (CI-checkable list).
-- [ ] 100. Add a static review matrix for tasks 91–100.
+- [x] 91. Define the merge-log entry template for auto-merges (PR, commit, lane).
+- [x] 92. Backfill merge-log entries for the #152–#177 wave in merge order.
+- [x] 93. Backfill merge-log entries for the O1/O2 wave-3 queue (#170–#184).
+- [x] 94. Backfill merge-log entries for the Hermes evidence queue (#186–#192).
+- [x] 95. Reconcile merge-log merge commits against `git log origin/main`.
+- [x] 96. Archive the stale #11–#21 stack section with a pointer to history.
+- [x] 97. Add the per-week merge summary format to the merge-log.
+- [x] 98. Cross-link merge-log entries to CHANGELOG entries by PR number.
+- [x] 99. Verify every merged PR has a merge-log row (CI-checkable list).
+- [x] 100. Add a static review matrix for tasks 91–100.
 
 ## B14 — Changelog upkeep (101–110)
 
 Branch: `agent/buffy/b14-changelog`
 
-- [ ] 101. Verify CHANGELOG wave entries are in merge order through #177.
-- [ ] 102. Add the O1/O2 wave-3 changelog entry (pins + decision tables).
-- [ ] 103. Add the Hermes evidence-queue changelog entry (#186–#192).
-- [ ] 104. Add the auto-merge policy changelog entry.
-- [ ] 105. Add the wave-four 10070 changelog entry (already on main, verify).
-- [ ] 106. Verify Keep-a-Changelog section order (Added/Changed/Fixed).
-- [ ] 107. Link each changelog entry to its merge-log row.
-- [ ] 108. Prune duplicate changelog rows from overlapping waves.
-- [ ] 109. Verify no changelog entry claims unmerged work as merged.
-- [ ] 110. Add a static review matrix for tasks 101–110.
+- [x] 101. Verify CHANGELOG wave entries are in merge order through #177.
+- [x] 102. Add the O1/O2 wave-3 changelog entry (pins + decision tables).
+- [x] 103. Add the Hermes evidence-queue changelog entry (#186–#192).
+- [x] 104. Add the auto-merge policy changelog entry.
+- [x] 105. Add the wave-four 10070 changelog entry (already on main, verify).
+- [x] 106. Verify Keep-a-Changelog section order (Added/Changed/Fixed).
+- [x] 107. Link each changelog entry to its merge-log row.
+- [x] 108. Prune duplicate changelog rows from overlapping waves.
+- [x] 109. Verify no changelog entry claims unmerged work as merged.
+- [x] 110. Add a static review matrix for tasks 101–110.
 
 ## B15 — Status-matrix upkeep (111–120)
 

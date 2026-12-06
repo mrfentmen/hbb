@@ -7,6 +7,41 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+> Newest first within `[Unreleased]`; every entry uses a Keep a Changelog
+> type heading (Added/Changed/Deprecated/Removed/Fixed/Security). Merge and
+> gate detail: [verification/merge-log.md](verification/merge-log.md).
+
+### Added — 2026-12-06 auto-merge policy and B10–B14 upkeep
+
+- Added [`verification/auto-merge-policy.md`](verification/auto-merge-policy.md):
+  eligibility, blocklist, UNSTABLE retry, merge order, kill switch, actor
+  permissions, post-merge records, rollback, hours, required checks,
+  CODEOWNERS audit, path ownership, throttle, conflict window, and the
+  dry-run checklist (B11–B12, tasks 71–89).
+- Added [`verification/b11-b14-review.md`](verification/b11-b14-review.md)
+  and refreshed [`verification/b10-review.md`](verification/b10-review.md)
+  for tasks 61–110.
+- Merge log now carries an entry template, a per-week summary format, the
+  #152–#177 wave record, O1/O2 and Hermes queue tables, and a 51-row
+  backfill so all 147 merged PRs have a row (tasks 91–100).
+- Two enforcement gaps are recorded, not hidden: `main` has no branch
+  protection (G1) and `.github/CODEOWNERS` is absent (G2).
+
+### Added — 2026-12-06 O1/O2 wave-3 queue recorded
+
+- Merged on `main`: #170 (O1X guard precedence) and #172 (O2B evidence).
+- Open, **not merged**: #171, #174, #178, #180, #181, #183, #184. Queue
+  state and evidence are in the
+  [merge log](verification/merge-log.md#wave-3-queue--170184-task-93).
+
+### Added — 2026-12-06 Hermes evidence queue recorded
+
+- Open, **not merged**: #179, #182, and #186–#192 (gateway replay, H17
+  ACP, H16 cron, H32 harness, H19 rollup, H33 failure modes, H13
+  cross-surface). All carry fixture/probe evidence only; live runs stay
+  deferred under RULES §0.1. See the
+  [merge log](verification/merge-log.md#hermes-evidence-queue--186192-task-94).
+
 ### Changed — 2026-12-06 Buffy to 2000 boxes, six-lane roster
 
 - Buffy's ledger is 2000 boxes: B0–B40 (370), B41 (371–490, the folded Lyra,
@@ -332,7 +367,7 @@ each for OpenCode-1, OpenCode-2, and Vibe.
 - Added short new-chat prompts for all nine lanes; the working copy now lives
   on the user's Desktop outside this repo.
 
-### Added
+### Added — pre-Option-B spec and work orders
 
 - Deep `SPEC.md` product contract for a shared backend with a default CLI and
   an opt-in TUI: requirement IDs, lifecycle flows, protocol obligations,
@@ -371,7 +406,7 @@ each for OpenCode-1, OpenCode-2, and Vibe.
 
 ## [0.1.0] - 2026-12-05
 
-### Added
+### Added — 0.1.0 workspace
 
 - Cargo workspace with the `hb` binary.
 - Offline `hb doctor` and `hb config path`.
@@ -400,15 +435,15 @@ each for OpenCode-1, OpenCode-2, and Vibe.
 
 ### Changed — 2026-12-06 merge wave #152–#177 (20 merged)
 
-- Merged 20 PRs into `main` in order: #152 (cron hardening), #154 (O2A
-  104/105/108), #155 (O2E 141–143), #156 (O1Z capability), #122 (H9
-  matrix refresh), #158 (ledger audit), #159 (O2L 217/219/220), #160
-  (gateway server core), #161 (O2H 171–173), #162 (ACP hardening),
-  #164 (turn-handler), #165 (exactness), #167 (H14 rollup), #66 (Rowan
-  cut-lane closeout), #170 (guard precedence), #172 (O2B evidence),
-  #173 (redaction wave two), #175 (compat notes wave two), #176 (H3
-  live evidence), #177 (H15 gateway probes). Every merged PR had green
-  repo-gate, macOS, and Ubuntu checks.
+- Merged 20 PRs into `main` in order: #152 (cron hardening), #153 (O2A
+  tick), #154 (O2A registration/schema gate), #155 (O2E fixture audit),
+  #156 (O1Z capability), #157 (wave-three roster), #158 (ledger audit),
+  #159 (O2L error snapshots), #160 (gateway server core), #161 (O2H pins),
+  #162 (ACP hardening), #164 (turn-handler), #165 (exactness), #167 (H14
+  rollup), #170 (guard precedence), #172 (O2B evidence), #173 (redaction
+  wave two), #175 (compat notes wave two), #176 (H3 live evidence), #177
+  (H15 gateway probes). Every merged PR had green repo-gate, macOS, and
+  Ubuntu checks. Detail: [merge log](verification/merge-log.md).
 - Left conflicted for owner rebase: #69/#71/#73/#75 (superseded by red
   #137), #102/#103 (superseded by red #136), #108 (own, rebased here),
   #163, #171. Left red-rust for owner fix: #168/#169/#174 (O1/O2),
