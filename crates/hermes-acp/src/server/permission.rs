@@ -7,9 +7,11 @@
 //! timeout, error, and dismissal all deny; allow requires an explicit
 //! offered allow option echoed back by the client.
 
+use serde_json::Value;
+
 use crate::types::{
     KnownToolCallStatus, PermissionOption, PermissionOutcome, PermissionOutcomeKind,
-    RequestPermissionResult, SessionUpdate, ToolCallStatus,
+    RequestPermissionParams, RequestPermissionResult, SessionUpdate, ToolCallStatus,
 };
 
 /// Verdict for one permission request.
@@ -93,6 +95,93 @@ pub fn decide(reply: &PermissionReply, options: &[PermissionOption]) -> Decision
             }
         }
     }
+}
+
+/// Task 433: build the permission wire payload with command arguments and
+/// secret-shaped values redacted. The command name and argument count stay
+/// (enough to judge risk); argument bytes never cross the wire (same rule as
+/// [`hermes_tools` terminal approval metadata]).
+pub fn redact_permission_params(params: &RequestPermissionParams) -> Value {
+    let mut value = serde_json::to_value(params).expect("permission params serialize");
+    let command = params
+        .tool_call
+        .raw_input
+        .as_ref()
+        .and_then(|raw| raw.get("command"))
+        .and_then(Value::as_str);
+    let replacement = command.map(redact_command);
+    redact_value(&mut value, command, replacement.as_deref());
+    value
+}
+
+/// Redacted one-line command: program name plus argument count. Never
+/// renders argument bytes (they may hold secrets).
+fn redact_command(command: &str) -> String {
+    let mut parts = command.split_whitespace();
+    match parts.next() {
+        Some(program) => {
+            let args = parts.count();
+            if args == 0 {
+                program.to_string()
+            } else {
+                format!("{program} ({args} args)")
+            }
+        }
+        None => command.to_string(),
+    }
+}
+
+fn redact_value(value: &mut Value, command: Option<&str>, replacement: Option<&str>) {
+    match value {
+        Value::String(text) => {
+            let text = match (command, replacement) {
+                (Some(command), Some(replacement)) if !command.is_empty() => {
+                    text.replace(command, replacement)
+                }
+                _ => std::mem::take(text),
+            };
+            *value = Value::String(redact_secrets(&text));
+        }
+        Value::Array(items) => {
+            for item in items {
+                redact_value(item, command, replacement);
+            }
+        }
+        Value::Object(map) => {
+            for (_, item) in map.iter_mut() {
+                redact_value(item, command, replacement);
+            }
+        }
+        _ => {}
+    }
+}
+
+/// Redact secret-shaped values in model-facing text; `[REDACTED]` marks the
+/// replacement. Covers `key = value` credentials, bearer tokens, and known
+/// token formats (AWS, GitHub, Slack, `sk-`).
+fn redact_secrets(text: &str) -> String {
+    use std::sync::OnceLock;
+    struct Rules {
+        kv: regex::Regex,
+        bearer: regex::Regex,
+        token: regex::Regex,
+    }
+    static RULES: OnceLock<Rules> = OnceLock::new();
+    let rules = RULES.get_or_init(|| Rules {
+        kv: regex::Regex::new(
+            r#"(?i)\b(api[_-]?key|secret|token|passwd|password|auth[_-]?token|access[_-]?key)\s*([:=])\s*("[^"]*"|'[^']*'|\S+)"#,
+        )
+        .expect("key=value redaction"),
+        bearer: regex::Regex::new(r#"(?i)\bBearer\s+[A-Za-z0-9\-._~+/=]+"#)
+            .expect("bearer redaction"),
+        token: regex::Regex::new(
+            r#"\b(AKIA[0-9A-Z]{16}|gh[po]_[A-Za-z0-9]{36}|xox[baprs]-[A-Za-z0-9-]{10,}|sk-[A-Za-z0-9]{20,})\b"#,
+        )
+        .expect("token redaction"),
+    });
+    let text = rules.kv.replace_all(text, "$1$2[REDACTED]");
+    let text = rules.bearer.replace_all(&text, "Bearer [REDACTED]");
+    rules.token.replace_all(&text, "[REDACTED]").into_owned()
 }
 
 /// Terminal update for the permission tool-call bubble: allowed ->
@@ -212,6 +301,44 @@ mod tests {
         let d = decide(&PermissionReply::Timeout, &options());
         assert_eq!(d, Decision::Timeout);
         assert!(!d.is_allow(), "timeout must not be an allow");
+    }
+
+    #[test]
+    fn permission_prompt_redacts_command_args_and_secrets() {
+        let params: RequestPermissionParams = serde_json::from_value(json!({
+            "sessionId": "s1",
+            "toolCall": {
+                "sessionUpdate": "tool_call_update",
+                "toolCallId": "perm-check-7",
+                "title": "run: curl -H 'Authorization: Bearer sk-live-SECRETVALUE1234567890' https://example.test",
+                "kind": "execute",
+                "status": "pending",
+                "content": [
+                    {"type": "content", "content": {"type": "text", "text": "run: curl -H 'Authorization: Bearer sk-live-SECRETVALUE1234567890' https://example.test"}}
+                ],
+                "rawInput": {"command": "curl -H 'Authorization: Bearer sk-live-SECRETVALUE1234567890' https://example.test", "description": "token=SUPERSECRET123"}
+            },
+            "options": [
+                {"optionId": "allow_once", "kind": "allow_once", "name": "Allow once"},
+                {"optionId": "deny", "kind": "reject_once", "name": "Deny"}
+            ]
+        }))
+        .unwrap();
+        let wire = redact_permission_params(&params);
+        let rendered = wire.to_string();
+        assert!(
+            !rendered.contains("SECRETVALUE"),
+            "secret leaked on permission wire: {rendered}"
+        );
+        assert!(
+            !rendered.contains("-H 'Authorization"),
+            "command args leaked on permission wire: {rendered}"
+        );
+        assert_eq!(
+            wire["toolCall"]["rawInput"]["command"],
+            json!("curl (5 args)")
+        );
+        assert!(rendered.contains("[REDACTED]"), "mask marker missing");
     }
 
     #[test]

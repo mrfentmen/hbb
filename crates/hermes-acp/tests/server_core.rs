@@ -188,9 +188,15 @@ fn permission_denied_fixture_round_trip_and_fail_closed_defaults() {
     assert_eq!(wire["jsonrpc"], "2.0");
     assert_eq!(wire["id"], 42);
     assert_eq!(wire["method"], "session/request_permission");
+    let expected = hermes_acp::server::permission::redact_permission_params(&params);
+    assert_eq!(wire["params"], expected, "permission request params");
     assert_eq!(
-        wire["params"], request["params"],
-        "permission request params"
+        wire["params"]["toolCall"]["rawInput"]["command"], "rm (2 args)",
+        "command args are redacted"
+    );
+    assert!(
+        !wire.to_string().contains("rm -rf /"),
+        "full command leaked on the permission wire"
     );
 
     // Client replies deny (fixture client_reply): decision is deny.

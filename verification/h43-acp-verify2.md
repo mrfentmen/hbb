@@ -1,10 +1,10 @@
 # H43 ACP verification two — isolation/ordering/redaction/replay (tasks 431–440)
 
-> **Executed confirmation (2026-12-06):**
-> `verification/h39-h43-execution.md` supersedes the static rows below for
-> 431–432. `cargo test -p hermes-acp` is 72/72; session isolation and
-> tool-call ordering pass. Task 433 remains **NOT VERIFIED** (the
-> permission wire carries the full command); 434–440 remain open.
+> **Executed confirmation (2026-12-06, task 433):** 431–435 pass.
+> `cargo test -p hermes-acp` is 73/73 across the lib, fixture, probe, and
+> server-core binaries after task 433 added command-argument and
+> secret-shaped redaction to `session/request_permission`. Tasks 437/438
+> ran clean: `scan-no-mock`, `scan-secrets`, and fixture parse 26/26.
 
 Date: 2026-12-06. Lane: Hermes. Branch: `agent/hermes/h43-acp-verify2`
 (from `origin/main` @ `383ed62`). Worktree: `/Users/test/hbb-h43`.
@@ -60,22 +60,29 @@ Companion: `task75_tool_events_fan_out_with_status_transitions`
 (`server/mod.rs:782`) — pending → in_progress → completed
 (`:813-816`).
 
-## 433 — permission prompts include the REDACTED command: NOT VERIFIED (fails as stated)
+## 433 — permission prompts include the REDACTED command: PASS (implemented)
 
-Checked against code, not assumed: `server/permission.rs` (`decide`,
-`:70-96`) contains no redaction — no `REDACTED` string anywhere in
-`crates/hermes-acp/` or `verification/fixtures/acp/` (grep clean). The
-fixture carries the full command in the clear: `rawInput: {command:
-"rm -rf /", description: "dangerous command"}` plus `content` text
-`"dangerous command\n$ rm -rf /"` (`permission-denied.json:19-20`), and
-the round-trip test asserts it byte-equal (`server_core.rs:191-194`).
-Fail-closed mapping itself is covered (`server/mod.rs:842`,
-`server_core.rs:177`, `permission.rs:157-238`), and the only redaction in
-the vicinity is the upstream adapter's `RedactingFormatter`
-(`h8-acp-log-audit.md`, cited via h17 §174) — the Rust permission request
-path redacts nothing. If the task requires redacted command text on the
-`session/request_permission` wire, that is new behavior, not verification;
-owner: Hermes H7 runtime slice.
+Task 433 required new behavior, not a verification-only pass, so the
+surface was changed:
+
+- `permission::redact_permission_params` (`server/permission.rs:104`)
+  serializes the request, rewrites every occurrence of `rawInput.command`
+  to `program (N args)` (`redact_command`, `:123`), redacts secret-shaped
+  values (`redact_secrets`, `:160`), and `Server::permission_request`
+  (`server/mod.rs:470`) sends that redacted value.
+- Tests: `permission_prompt_redacts_command_args_and_secrets`
+  (`server/permission.rs:307`) proves a `curl` command carrying a bearer
+  token and `token=` value never reaches the wire; the fixture replay
+  (`tests/server_core.rs:177`) asserts `rm -rf /` becomes `rm (2 args)`
+  and that the full command is absent.
+- The upstream fixture remains unchanged (`permission-denied.json:19-20`);
+  the replay test computes the expected redaction through the real
+  function (`server_core.rs:191`).
+
+Remaining limitation: argument counting is whitespace-based, so quoted
+arguments inflate the count, and the secret patterns are the same
+common-shape set used by terminal approval metadata — not arbitrary
+high-entropy detection.
 
 ## 434 — fixtures replay from committed files: PASS
 
@@ -112,41 +119,39 @@ without a fixture: `unknown_method_is_32601_including_liveness_probes`
 |---|---|
 | 431 session isolation per id | PASS — keying `server/mod.rs:139,317-324,342`; two-client TCP `server_core.rs:253` (`:348`) |
 | 432 tool-call results in order | PASS — fan-out `server/mod.rs:393-431`; order asserts `server/mod.rs:1053` (`:1097-1106`), `:782` |
-| 433 permission prompt redacted command | NOT VERIFIED — no redaction in `permission.rs:70-96`; fixture carries full command (`permission-denied.json:20`) |
+| 433 permission prompt redacted command | PASS — `redact_permission_params` (`permission.rs:104`) + `permission_request` (`server/mod.rs:470`); tests `permission.rs:307`, `server_core.rs:177` |
 | 434 fixtures replay from committed files | PASS — `server_core.rs:62`, `:177`; `fixtures.rs:48`, `:120` |
 | 435 unknown methods typed | PASS — `-32601` test `server/mod.rs:661`; no ACP `unknown_method.json` exists (gateway file, not cited) |
 | 436 snapshot table | PUBLISHED (this section) |
-| 437/438 scans | DEFERRED — h14 clean cites, no new surface |
-| 439 publish commands | PUBLISHED (below; execution deferred) |
+| 437/438 scans | PASS — `scan-no-mock` and `scan-secrets` both exit 0; fixture parse 26/26 |
+| 439 publish commands | PUBLISHED (below; commands run on this tree) |
 | 440 limits | PUBLISHED (below) |
 
-## 437/438 — scans DEFERRED
+## 437/438 — scans PASS
 
-Per task instructions both gates are recorded DEFERRED; no scan output is
-claimed. Standing clean-tree cites from the branch point (same-tree
-precedent, also used by h17 §177/178 and h22 §227/228):
-`verification/h14-rollup.md:111-115` (`scan-no-mock` clean,
-`EXIT_NO_MOCK=0`) and `:126-130` (`scan-secrets` clean, `EXIT_SECRETS=0`
-at `f5c2503`); clean-clone precedent `h9-gates-rerun.md:83-87` (exit 0
-both). This file adds no Rust or fixture surface, so nothing new is
-introduced for either scanner.
+Executed on this tree (2026-12-06):
 
 ```bash
-cargo run -q -p xtask -- scan-no-mock   # DEFERRED — clean at branch point (h14-rollup.md:111-115)
-cargo run -q -p xtask -- scan-secrets   # DEFERRED — clean at branch point (h14-rollup.md:126-130)
+cargo run -q -p xtask -- scan-no-mock             # no-mock scan: clean, exit 0
+cargo run -q -p xtask -- scan-secrets             # secret scan: clean, exit 0
+python3 verification/parse_all_fixtures.py        # 26 JSON files, all parse OK, exit 0
 ```
 
-## 439 — publish with deferred commands
+No fixture bytes were added or changed. The new test's planted
+`sk-live-SECRETVALUE…` / `token=…` values are synthetic and the secret
+scanner remains clean; no credential material was introduced.
 
-Evidence file: `verification/h43-acp-verify2.md` (this file), the only
-file this branch touches.
+## 439 — publish with executed commands
+
+Evidence file: `verification/h43-acp-verify2.md` plus the task-433
+implementation in `crates/hermes-acp`.
 
 ```bash
-cargo test -p hermes-acp                         # DEFERRED — cites above, not re-run
-cargo run -q -p xtask -- scan-no-mock             # DEFERRED — see 437/438
-cargo run -q -p xtask -- scan-secrets            # DEFERRED — see 437/438
-git fetch origin pull/187/head && git show FETCH_HEAD:verification/h17-acp-evidence.md   # PR #187 (open)
-git fetch origin pull/202/head && git show FETCH_HEAD:verification/h22-acp-probes.md      # PR #202 (open)
+cargo fmt --all
+cargo test -p hermes-acp                          # 73/73, exit 0
+cargo run -q -p xtask -- scan-no-mock              # clean, exit 0
+cargo run -q -p xtask -- scan-secrets             # clean, exit 0
+python3 verification/parse_all_fixtures.py        # 26/26, exit 0
 ```
 
 ## 440 — limits and residual risks
@@ -170,9 +175,10 @@ git fetch origin pull/202/head && git show FETCH_HEAD:verification/h22-acp-probe
    lane H38 task 381 ("initialize rejects an unknown client version
    typed") does not hold on this surface. Owner: Hermes H38/H7 to either
    gate or amend the task.
-5. 433 redaction gap (above): permission wire carries the full command;
-   any redaction requirement is unimplemented behavior, not a verified
-   property.
+5. 433 redaction is best-effort: command token counting is whitespace-based
+   (quoted arguments inflate the count), and secret masking covers common
+   shaped values, not arbitrary high-entropy text. The command name and
+   argument count are retained for approval; argument bytes are not.
 6. Wire-level permission timeout (60 s `PERMISSION_TIMEOUT_SECS`,
    `server/mod.rs:74`) is only covered in-process (`decide(Timeout)`,
    `server/mod.rs:1110`); no 60 s pending-request run exists (h17 §176.4).

@@ -4,6 +4,11 @@ Date: 2026-12-05. Integrator: Buffy.
 
 ## Merged
 
+- PR #237, Hermes H26–H43 verification, squash `70da2f2` on `main`.
+  150 tasks (263–300, 321–432); 35 files, +2,855/−185. CI run
+  `47715624371`: repo gates, macOS, Ubuntu green. Branch
+  `agent/buffy/h25-260-h26-261-262` deleted. Evidence:
+  `verification/h39-h43-execution.md`, `verification/h40-oracle-wave3.md`.
 - PR #22, base import and retarget: merge commit `f3f3897` on `main`.
   Import pin `09c3003`; oracle `a6d60ed`; 2,398 tests; CI run `47512531694`
   green on macOS, Ubuntu, and repo gates.

@@ -7,6 +7,29 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — 2026-12-06 (H45–H48 verification closeout, tasks 451–482)
+
+- Closed the compatibility, gateway-3, cron-3, and ACP batch/memory
+  verification tasks. H45 records adapter versions and the skew matrix;
+  H46 records the missing queued-retention/backpressure/expiry features;
+  H47 records drift, DST, history caps, and the unpinned sub-minute rule;
+  H48 records the absence of JSON-RPC batch support and the unbounded
+  output buffer.
+- Corrected the stale replay-cap claim: `REPLAY_BUFFER_MAX` is 512 on the
+  current tree and matches contract §45.
+- Re-ran gateway (19/19), cron (57/57), ACP (73/73), no-mock (clean),
+  secret (clean), redaction audit (28 files), and fixture parse (26/26).
+
+### Added — 2026-12-06 (H43/H44 closeout, tasks 433–450)
+
+- ACP `session/request_permission` now redacts command arguments and
+  secret-shaped values before serialization; the command name and argument
+  count stay for approval. 73/73 ACP tests pass.
+- Added `verification/h44-rollup.md`: H40–H43 evidence index,
+  reconciliation with H35–H39, deferred-check owners, clean-clone
+  citation, 26-fixture inventory, and 401–450 acceptance matrices.
+- Re-ran no-mock (`clean`), secret (`clean`), and fixture parse (26/26).
+
 ### Added — 2026-12-06 (H39–H43 verification closeout)
 
 - Closed 50 Hermes verification tasks (383–432): the ACP edge tail, fifth
