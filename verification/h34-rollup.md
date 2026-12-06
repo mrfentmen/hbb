@@ -1,5 +1,9 @@
 # H34 fourth verification rollup — H30–H33 index, reconciliation, matrices (tasks 341–350)
 
+> **Executed confirmation (2026-12-06):**
+> `verification/h33-h38-execution.md` supersedes every DEFERRED and
+> test-gap verdict below with real run output.
+
 Date: 2026-12-06. Lane: Hermes. Branch: `agent/hermes/h34-rollup` (from
 `origin/main` at `383ed62`). Machine: macOS arm64 (macOS 27.0.1).
 Static index only: no gate, probe, or oracle command executed in this

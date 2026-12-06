@@ -86,6 +86,22 @@ fn non_object_message_is_invalid_request() {
     assert_eq!(v[0]["error"]["code"], -32600);
 }
 
+#[test]
+fn typed_contract_violation_and_session_not_found_codes() {
+    let mut s = ServerCore::new(AuthConfig::default());
+    // Missing required session_id: typed 4000 (CONTRACT_VIOLATION).
+    let v =
+        parse(&s.handle_line(r#"{"jsonrpc":"2.0","id":61,"method":"session.resume","params":{}}"#));
+    assert_eq!(v[0]["error"]["code"], 4000);
+    assert_eq!(v[0]["error"]["message"], "session_id required");
+    // Unknown session id: typed 4001 (SESSION_NOT_FOUND).
+    let v = parse(&s.handle_line(
+        r#"{"jsonrpc":"2.0","id":62,"method":"session.resume","params":{"session_id":"sess_missing"}}"#,
+    ));
+    assert_eq!(v[0]["error"]["code"], 4001);
+    assert_eq!(v[0]["error"]["message"], "session not found");
+}
+
 // ---------------------------------------------------------------------
 // Fixture round-trip: handshake.json + session.json + prompt.json shapes
 // ---------------------------------------------------------------------

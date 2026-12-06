@@ -7,6 +7,24 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — 2026-12-06 (H33–H38 verification closeout)
+
+- Closed 50 Hermes verification tasks (333–382): ACP/oracle failure modes,
+  the fourth rollup, the oracle compatibility wave, and gateway/cron/ACP
+  edge verification.
+- Ran the oracle on pin `a6d60ed` with Python 3.14.8: 525 passed, 6
+  skipped, exit 0. A bare clean clone still exits 2 with the typed
+  missing-pin preflight, recorded as blocked rather than passed.
+- Added gateway tests for typed `4000` `CONTRACT_VIOLATION` and `4001`
+  `SESSION_NOT_FOUND`; `server_core` is 17/17 and all five contract error
+  modes now have assertions.
+- Recorded clean runs: cron 57/57 from a clean clone, ACP 72/72, gateway
+  17/17, fixture parse 26/26, redaction 28 files, and
+  `scan-no-mock`/`scan-secrets`/`oracle-scan`/`docs` all exit 0.
+- Added `verification/h35-oracle-compat.md` and
+  `verification/h33-h38-execution.md`; fixture inventory is now 26 JSON /
+  111 cases (+6 files / +20 cases).
+
 ### Added — 2026-12-06 (H29 verification wave)
 
 - Added `verification/h29-rollup.md`: H25-H28 evidence rollup, H0-H24

@@ -470,71 +470,71 @@ surface has a real-client or real-job test.
 
 - [x] 331. Record gateway failure modes with fixtures.
 - [x] 332. Record cron failure modes with fixtures.
-- [ ] 333. Record ACP failure modes with fixtures.
-- [ ] 334. Record oracle failure modes with fixtures.
-- [ ] 335. Snapshot the cross-surface failure matrix.
-- [ ] 336. Mark untestable modes blocked, not passed.
-- [ ] 337. Add a no-mock audit for matrix tooling.
-- [ ] 338. Add a secret scan for matrix fixtures.
-- [ ] 339. Record matrix machine, date, and pin.
-- [ ] 340. Publish the failure-mode rollup.
+- [x] 333. Record ACP failure modes with fixtures.
+- [x] 334. Record oracle failure modes with fixtures.
+- [x] 335. Snapshot the cross-surface failure matrix.
+- [x] 336. Mark untestable modes blocked, not passed.
+- [x] 337. Add a no-mock audit for matrix tooling.
+- [x] 338. Add a secret scan for matrix fixtures.
+- [x] 339. Record matrix machine, date, and pin.
+- [x] 340. Publish the failure-mode rollup.
 
 ## H34 — Fourth verification rollup (341–350)
 
-- [ ] 341. Add an H30–H33 evidence rollup.
-- [ ] 342. Reconcile the H0–H29 rollups with H30–H33.
-- [ ] 343. List every deferred executable check with its owner.
-- [ ] 344. Verify the oracle reproduces from a clean clone.
-- [ ] 345. Add a fixture-inventory audit for the new surfaces.
-- [ ] 346. Add a no-mock audit for verification-owned paths.
-- [ ] 347. Add a secret scan for all verification fixtures.
-- [ ] 348. Add a changelog entry for the verification work.
-- [ ] 349. Add a static review matrix for all 350 tasks.
-- [ ] 350. Add a package acceptance matrix for verification.
+- [x] 341. Add an H30–H33 evidence rollup.
+- [x] 342. Reconcile the H0–H29 rollups with H30–H33.
+- [x] 343. List every deferred executable check with its owner.
+- [x] 344. Verify the oracle reproduces from a clean clone.
+- [x] 345. Add a fixture-inventory audit for the new surfaces.
+- [x] 346. Add a no-mock audit for verification-owned paths.
+- [x] 347. Add a secret scan for all verification fixtures.
+- [x] 348. Add a changelog entry for the verification work.
+- [x] 349. Add a static review matrix for all 350 tasks.
+- [x] 350. Add a package acceptance matrix for verification.
 
 ## H35 — Oracle compatibility wave (351–360)
 
-- [ ] 351. Record oracle pass/fail on the newest pinned module set.
-- [ ] 352. Diff fixture inventory against the previous pin; document deltas.
-- [ ] 353. Add a compatibility note for version-skewed clients.
-- [ ] 354. Verify redaction covers the new fixture fields.
-- [ ] 355. Snapshot the oracle compat table.
-- [ ] 356. Verify no oracle fixture contains a secret.
-- [ ] 357. Add a no-mock audit for oracle wave-two fixtures.
-- [ ] 358. Publish the compat evidence with exact commands.
-- [ ] 359. Document oracle wave-two limits and residual risks.
-- [ ] 360. Add a changelog entry for the oracle compat wave.
+- [x] 351. Record oracle pass/fail on the newest pinned module set.
+- [x] 352. Diff fixture inventory against the previous pin; document deltas.
+- [x] 353. Add a compatibility note for version-skewed clients.
+- [x] 354. Verify redaction covers the new fixture fields.
+- [x] 355. Snapshot the oracle compat table.
+- [x] 356. Verify no oracle fixture contains a secret.
+- [x] 357. Add a no-mock audit for oracle wave-two fixtures.
+- [x] 358. Publish the compat evidence with exact commands.
+- [x] 359. Document oracle wave-two limits and residual risks.
+- [x] 360. Add a changelog entry for the oracle compat wave.
 
 ## H36 — Gateway edge verification (361–370)
 
-- [ ] 361. Verify handshake rejects unknown protocol versions typed.
-- [ ] 362. Verify session resume with an unknown id returns typed.
-- [ ] 363. Verify interrupt mid-stream leaves no orphaned turn.
-- [ ] 364. Verify approval-denied prompts never reach the provider.
-- [ ] 365. Verify error codes match the frozen contract for five modes.
-- [ ] 366. Snapshot the gateway edge table.
-- [ ] 367. Add a no-mock audit for gateway edge fixtures.
-- [ ] 368. Add a secret scan for gateway edge fixtures.
-- [ ] 369. Publish the gateway edge evidence with exact commands.
-- [ ] 370. Document gateway edge limits and residual risks.
+- [x] 361. Verify handshake rejects unknown protocol versions typed.
+- [x] 362. Verify session resume with an unknown id returns typed.
+- [x] 363. Verify interrupt mid-stream leaves no orphaned turn.
+- [x] 364. Verify approval-denied prompts never reach the provider.
+- [x] 365. Verify error codes match the frozen contract for five modes.
+- [x] 366. Snapshot the gateway edge table.
+- [x] 367. Add a no-mock audit for gateway edge fixtures.
+- [x] 368. Add a secret scan for gateway edge fixtures.
+- [x] 369. Publish the gateway edge evidence with exact commands.
+- [x] 370. Document gateway edge limits and residual risks.
 
 ## H37 — Cron edge verification (371–380)
 
-- [ ] 371. Verify schedule parse rejects five malformed inputs typed.
-- [ ] 372. Verify next-fire across a DST fold with fixture timestamps.
-- [ ] 373. Verify overlap skip/queue/replace with fixture histories.
-- [ ] 374. Verify missed-run recovery classifies on_time/late/catch_up.
-- [ ] 375. Verify cron evidence commands reproduce on a clean checkout.
-- [ ] 376. Snapshot the cron edge table.
-- [ ] 377. Add a no-mock audit for cron edge fixtures.
-- [ ] 378. Add a secret scan for cron edge fixtures.
-- [ ] 379. Publish the cron edge evidence with exact commands.
-- [ ] 380. Document cron edge limits and residual risks.
+- [x] 371. Verify schedule parse rejects five malformed inputs typed.
+- [x] 372. Verify next-fire across a DST fold with fixture timestamps.
+- [x] 373. Verify overlap skip/queue/replace with fixture histories.
+- [x] 374. Verify missed-run recovery classifies on_time/late/catch_up.
+- [x] 375. Verify cron evidence commands reproduce on a clean checkout.
+- [x] 376. Snapshot the cron edge table.
+- [x] 377. Add a no-mock audit for cron edge fixtures.
+- [x] 378. Add a secret scan for cron edge fixtures.
+- [x] 379. Publish the cron edge evidence with exact commands.
+- [x] 380. Document cron edge limits and residual risks.
 
 ## H38 — ACP edge verification (381–390)
 
-- [ ] 381. Verify initialize rejects an unknown client version typed.
-- [ ] 382. Verify session close releases resources with no leak.
+- [x] 381. Verify initialize rejects an unknown client version typed.
+- [x] 382. Verify session close releases resources with no leak.
 - [ ] 383. Verify cancel mid-prompt stops streaming.
 - [ ] 384. Verify permission-denied defaults for five destructive actions.
 - [ ] 385. Verify the ACP evidence session replays from fixtures.
