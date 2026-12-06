@@ -6,7 +6,7 @@ clippy `-D warnings` enforced. M0 is closed on base, retarget, contracts, CI,
 and ledger. One post-M0 hardening task (B1-12, compile-time contract tests)
 stays open until the lane types exist. Open lane PRs need rebases onto the
 merged tree.
-Date: 2026-12-05.
+Date: 2026-12-06 (refreshed at `e46df33`; merge workflow in §12).
 
 ## 0. Decision
 
@@ -26,7 +26,7 @@ is not a runnable agent yet.
 Retargeted the oracle from its pin `5d59366` (Hermes v0.21.3) to the locally
 installed Hermes v0.23.6 at `a6d60ed` on 2026-12-05. 126 done rows reopened:
 96 line-count drifts and 30 modules absent at the new pin. After regeneration:
-66 / 18,093 rows done (0.36% strict; 1.03% of production modules). See
+68 / 18,093 rows done (0.38% strict; 1.07% of production modules). See
 [`research/option-b/retarget.md`](research/option-b/retarget.md) and
 [`verification/m0.md`](verification/m0.md).
 
@@ -233,3 +233,21 @@ The pivot is complete when:
 - one real provider turn with one tool and an approval passes;
 - the evidence is in `verification/week-one.md`;
 - `TODO.md` and `CHANGELOG.md` reflect what actually merged.
+
+## 12. Merge train and auto-merge
+
+Only Buffy acts as integrator; lane owners never merge, and the integrator
+never merges its own PR (RULES §10). Eligibility, blocklist, throttle, and the
+kill switch live in [`verification/auto-merge-policy.md`](verification/auto-merge-policy.md).
+
+- A PR enters the queue only when `mergeStateStatus` is `CLEAN`, all three
+  required checks are `SUCCESS`, and every changed path is owned by the PR's
+  lane in [`agents/ASSIGNMENTS.md`](agents/ASSIGNMENTS.md).
+- Merge one at a time; wait for the prior `main` CI run to start before the
+  next. Record the row in [`verification/merge-log.md`](verification/merge-log.md)
+  before starting the next merge.
+- `UNSTABLE` retries are limited to environmental flakes, twice; a
+  deterministic fmt/clippy/test failure goes back to the owner.
+- `DIRTY` branches are never rebased by the integrator; the owner rebases.
+- Two enforcement gaps are stated, not hidden: `main` has no server-side
+  branch protection (G1) and there is no `.github/CODEOWNERS` (G2).

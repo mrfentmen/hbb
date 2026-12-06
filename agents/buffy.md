@@ -585,9 +585,9 @@ Branch: `agent/buffy/b39-matrices`
 
 Branch: `agent/buffy/b40-release`
 
-- [ ] 361. Verify `HANDOFF.md` checkpoint matches current main. STALE: says `48dddac` and 650 boxes; current is `e46df33` with 14500. Gap G10.
-- [ ] 362. Verify `PLAN.md` reflects the auto-merge workflow. MISSING: no auto-merge/merge-queue text. Gap G11.
-- [ ] 363. Verify `FILEMAP.md` covers new crates and paths. PARTIAL: crates named, no rows for `tool.rs`/`validate.rs`/`browser_dialog_tool.rs`. Gap G12.
+- [x] 361. Verify `HANDOFF.md` checkpoint matches current main. Rewritten at `e46df33`; G10 closed.
+- [x] 362. Verify `PLAN.md` reflects the auto-merge workflow. §12 added; G11 closed.
+- [x] 363. Verify `FILEMAP.md` covers new crates and paths. Appendix rows added; G12 closed.
 - [x] 364. Verify `README.md` ledger counts match regenerated output.
 - [x] 365. Verify `AGENTS.md` entry contract matches RULES.
 - [x] 366. Verify `.github/` workflows cover fmt/clippy/tests/docs/scans.

@@ -185,3 +185,11 @@ one owner. Do not create a file outside your lane.
 The old `crates/hb-cli`, `hb-core`, `hb-protocol`, `hb-rpc`, `hb-tui`, and
 `hb-compat` crates were removed in the base import. `hermes-cli` is the base's
 library of ported leaf modules; Rowan adds the real `hbb` binary later.
+
+## Appendix — files merged after the original map
+
+| Path | State | Owner | Purpose |
+|---|---|---|---|
+| `crates/hermes-tools/src/tool.rs` | exists | OpenCode-2 | `Tool` contract and `ToolHandler` adapter (PR #181) |
+| `crates/hermes-tools/src/validate.rs` | exists | OpenCode-2 | Validate-before-execute seam (PR #184) |
+| `crates/hermes-tools/src/browser_dialog_tool.rs` | exists | OpenCode-2 | Browser dialog contract pins (PR #219) |
