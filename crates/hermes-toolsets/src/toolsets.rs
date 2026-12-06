@@ -62,6 +62,34 @@
 //!   `resolve_multiple_toolsets_capped`, which fails with
 //!   `ToolsetCompositionOverflow`. The parity function
 //!   `resolve_multiple_toolsets` is deliberately left uncapped.
+//! - Duplicate toolset members (task 171): upstream never rejects a
+//!   duplicated member. `create_custom_toolset` stores `list(tools)` /
+//!   `list(includes)` verbatim (toolsets.py:526–528), the static
+//!   `get_toolset` view copies both lists verbatim (line 311), the merged
+//!   view dedupes tools only (`sorted(set | set)`, lines 318–325) while
+//!   includes still pass through untouched (`{**toolset, ...}`), and
+//!   resolution collapses duplicates silently — `set(toolset["tools"])`
+//!   (line 424) plus the include loop's `visited` guard (lines 415–418,
+//!   425–426). This port mirrors all four surfaces; no typed
+//!   duplicate-member error exists.
+//! - Unknown members (task 172): upstream keeps unknown members visible
+//!   instead of recording explicit blocked entries. An unregistered tool
+//!   name in `tools` resolves verbatim (the selection layer filters
+//!   availability later — `_select_tool_names` returns names "before
+//!   check_fn filtering", toolsets.py:614–615), and an include naming an
+//!   unknown toolset silently contributes nothing (`get_toolset` → None →
+//!   `_plugin_platform_bundle` fail-open `[]`, lines 420–422). The only
+//!   explicit unknown-name record upstream is the distribution warning
+//!   (toolset_distributions.py:83–85), already pinned by
+//!   `oracle_invalid_member_skips_whole_entry_with_warning`. No
+//!   blocked-entry structure exists; none is added here.
+//! - Empty distribution (task 173): upstream never rejects an entry-less
+//!   distribution. The fallback arm is guarded by `dist["toolsets"]`
+//!   truthiness (toolset_distributions.py:88 — so `max()` never runs on an
+//!   empty dict), sampling an empty distribution returns `[]` silently,
+//!   and `validate_distribution` still accepts the name (lines 58–59).
+//!   `distributions.rs` mirrors this; the note lives here because O2H
+//!   tasking groups it with the toolset composition rules.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::{Mutex, OnceLock};
