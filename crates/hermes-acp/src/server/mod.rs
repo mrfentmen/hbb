@@ -989,9 +989,9 @@ mod tests {
     // ---- H2 hardening (tasks 121–128) ----
 
     fn session(s: &mut Server, id: u64) -> String {
-        let v = parse(&s.handle_line(
-            &format!(r#"{{"jsonrpc":"2.0","id":{id},"method":"session/new","params":{{"cwd":"."}}}}"#),
-        ));
+        let v = parse(&s.handle_line(&format!(
+            r#"{{"jsonrpc":"2.0","id":{id},"method":"session/new","params":{{"cwd":"."}}}}"#
+        )));
         v[0]["result"]["sessionId"].as_str().unwrap().to_string()
     }
 
@@ -1006,7 +1006,10 @@ mod tests {
         assert_eq!(v.len(), 1);
         assert_eq!(v[0]["result"]["protocolVersion"], 1);
         assert_eq!(v[0]["result"]["agentCapabilities"]["loadSession"], true);
-        assert_eq!(v[0]["result"]["agentCapabilities"]["sessionCapabilities"]["fork"], json!({}));
+        assert_eq!(
+            v[0]["result"]["agentCapabilities"]["sessionCapabilities"]["fork"],
+            json!({})
+        );
         assert_eq!(s.protocol_version(), 1);
         assert_eq!(s.session_count(), 1);
         // The renegotiated session still prompts.
@@ -1022,9 +1025,9 @@ mod tests {
         s.handle_line(&init_line());
         // Missing field: -32602. Empty id parses but is unknown ⇒ null
         // result (frozen contract behavior), never an error.
-        let v = parse(&s.handle_line(
-            r#"{"jsonrpc":"2.0","id":3,"method":"session/load","params":{}}"#,
-        ));
+        let v = parse(
+            &s.handle_line(r#"{"jsonrpc":"2.0","id":3,"method":"session/load","params":{}}"#),
+        );
         assert_eq!(v[0]["error"]["code"], error_code::INVALID_PARAMS);
         let v = parse(&s.handle_line(
             r#"{"jsonrpc":"2.0","id":4,"method":"session/load","params":{"sessionId":""}}"#,
@@ -1092,7 +1095,12 @@ mod tests {
             .collect();
         assert_eq!(
             order,
-            ["tool_call:t1", "tool_call:t2", "tool_call_update:t1", "tool_call_update:t2"]
+            [
+                "tool_call:t1",
+                "tool_call:t2",
+                "tool_call_update:t1",
+                "tool_call_update:t2"
+            ]
         );
         assert_eq!(v[4]["result"]["stopReason"], "end_turn");
     }
@@ -1110,17 +1118,16 @@ mod tests {
         let d = s.permission_decide(&PermissionReply::Timeout, &opts);
         assert!(!d.is_allow(), "timeout must not allow");
         // Denied terminal bubble: failed (same rule the deny decision uses).
-        let tool_call =
-            serde_json::from_value::<crate::types::SessionUpdate>(json!({
+        let tool_call = serde_json::from_value::<crate::types::SessionUpdate>(json!({
             "sessionUpdate": "tool_call_update",
             "toolCallId": "perm-t",
             "title": "t", "kind": "execute", "status": "pending"
         }))
         .unwrap();
         assert_eq!(
-            serde_json::to_value(
-                crate::server::permission::terminal_tool_update(&tool_call, &d)
-            )
+            serde_json::to_value(crate::server::permission::terminal_tool_update(
+                &tool_call, &d
+            ))
             .unwrap()["status"],
             json!("failed")
         );
