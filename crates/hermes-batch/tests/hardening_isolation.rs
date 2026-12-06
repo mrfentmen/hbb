@@ -339,8 +339,7 @@ impl ItemExecutor for Recorder {
     }
 }
 
-impl Recorder {
-}
+impl Recorder {}
 
 /// Counts executions; used by the quota test to prove that rejection happens
 /// before any execution and that the quota itself is runnable.
