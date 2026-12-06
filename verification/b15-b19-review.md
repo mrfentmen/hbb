@@ -8,7 +8,7 @@ branch, merged commits, or open PRs read with `gh`.
 
 | Task | Status | Evidence |
 |---|---|---|
-| 111 | done | H0–H9 rollup 80 PASS / 20 BLOCKED; Hermes 1–100 box state is 81 checked / 19 open; one blocked box is ticked as a record, not a pass |
+| 111 | done | H0–H9 rollup 80 PASS / 20 BLOCKED; Hermes 1–100 box state is 80 checked / 20 open; blocked box 69 unticked to match the matrix |
 | 112 | done | #186 (replay ring 512) recorded in the H5 57–60 row and pending queue; open, not merged |
 | 113 | done | #187 recorded in the H7 80 row and pending queue; open, not merged |
 | 114 | done | #188 recorded in the H6 69 row and pending queue; open, not merged |

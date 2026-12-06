@@ -121,7 +121,7 @@ No production code in the M1 lanes.
 - [x] 66. Implement failure retry with a bounded budget.
 - [x] 67. Add tests for DST, leap day, and timezone changes.
 - [x] 68. Add tests for overlap and missed-run recovery.
-- [x] 69. Add a real local job that fires on a short schedule.
+- [ ] 69. Add a real local job that fires on a short schedule.
 - [x] 70. Publish cron evidence with exact commands.
 
 ## H7 — ACP (71–80)
