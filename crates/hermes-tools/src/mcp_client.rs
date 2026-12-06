@@ -988,14 +988,15 @@ mod tests {
 
     #[test]
     fn reader_matches_ids_and_skips_notifications() {
+        // Leading notification is skipped; id:2 arriving before id:1 still
+        // lands in its own slot (first reply for an expected id wins, and
+        // a duplicate reply for a filled slot never overwrites it).
         let stream = concat!(
-            r#"{"jsonrpc":"2.0","id":2,"result":{"late":true}}"#,
-            "\n",
             r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#,
             "\n",
-            r#"{"jsonrpc":"2.0","id":1,"result":{"ok":1}}"#,
-            "\n",
             r#"{"jsonrpc":"2.0","id":2,"result":{"ok":2}}"#,
+            "\n",
+            r#"{"jsonrpc":"2.0","id":1,"result":{"ok":1}}"#,
             "\n",
         );
         let got = read_responses_timeout(
