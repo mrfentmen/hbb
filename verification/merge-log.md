@@ -283,3 +283,27 @@ CLEAN merge order, lowest-open first by PR number: #108, #171, #179,
 #201–#205, #208–#216, #218, #219, #220, #221. Vibe-2-flagged own PRs:
 #195/#208/#209; supersede watch unchanged (#136/#137 red, close Codex
 #69/#71/#73/#75/#102/#103 only after the re-cuts land green).
+
+## Triage — 2026-12-06 (Vibe-2 merge desk, fifth wave)
+
+Source: per-head GitHub check-runs API via the gateway MCP; 64 open PRs.
+`origin/main` still `383ed62` — no merges, so no adopted W-box ticks due.
+Deltas vs the fourth wave:
+
+- NEW, green + CLEAN: #222 (O1S todo export with stable listing order,
+  OpenCode-1). All three checks success.
+- RECOVERED, green + CLEAN: #194 (O24 MCP contract pins 41–43) — new
+  head `abe4cfd8`, rust both OS + gates success; was UNSTABLE.
+- STILL UNSTABLE: #183 (O21 pins) re-pushed to `885c9b2d`, rust FAILURE
+  both OS again; owner keeps fixing.
+- AWAITING CI on fresh heads: #174 (`22791898`), #185 (`a46a22da`),
+  #198 (`f469e0c9`) — repo gates success, rust jobs not reported yet;
+  re-check next wave before queueing.
+- No other PR changed state; earlier wave lists stand.
+
+CLEAN merge order, lowest-open first by PR number: #108, #171, #179,
+#180, #181, #182, #184, #185 (Buffy own, rust pending), #186–#193, #194,
+#195, #197, #199, #201–#205, #208–#216, #218, #219, #220, #221, #222.
+Vibe-2-flagged own PRs: #195/#208/#209; supersede watch unchanged
+(#136/#137 red, close Codex #69/#71/#73/#75/#102/#103 only after the
+re-cuts land green).
