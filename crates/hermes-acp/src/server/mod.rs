@@ -1012,11 +1012,12 @@ mod tests {
         );
         assert_eq!(s.protocol_version(), 1);
         assert_eq!(s.session_count(), 1);
-        // The renegotiated session still prompts.
+        // The renegotiated session still prompts (one update + response).
         let v = parse(&s.handle_line(&format!(
             r#"{{"jsonrpc":"2.0","id":9,"method":"session/prompt","params":{{"sessionId":"{sid}","prompt":[{{"type":"text","text":"hi"}}]}}}}"#
         )));
-        assert_eq!(v[0]["result"]["stopReason"], "end_turn");
+        assert_eq!(v.len(), 2);
+        assert_eq!(v[1]["result"]["stopReason"], "end_turn");
     }
 
     #[test]
