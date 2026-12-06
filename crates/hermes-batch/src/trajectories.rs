@@ -19,7 +19,6 @@
 
 use serde::{Deserialize, Serialize};
 use std::fs;
-use std::io;
 use std::path::{Path, PathBuf};
 use thiserror::Error;
 
@@ -29,9 +28,15 @@ use crate::Usage;
 /// accepts only this version.
 pub const TRAJECTORY_FORMAT_VERSION: u32 = 1;
 
+/// Cap for one serialized trajectory in bytes (vibe.md V2/V16 tasks 163, 166).
+pub const MAX_TRAJECTORY_BYTES: usize = 2 * 1024 * 1024;
+
 /// Typed trajectory errors (vibe.md V2 tasks 23, 27, 28).
 #[derive(Debug, Error)]
 pub enum TrajectoryError {
+    /// The serialized trajectory exceeds MAX_TRAJECTORY_BYTES (tasks 163, 166).
+    #[error("trajectory too large: {size} bytes > {max}")]
+    TooLarge { size: usize, max: usize },
     /// The input is JSON but not a valid v1 trajectory: a required field is
     /// missing or mistyped, or `format_version` is unknown (task 26).
     #[error("invalid trajectory format: {0}")]
@@ -115,12 +120,28 @@ impl Trajectory {
     /// Write atomically (vibe.md V2 task 24): serialize to `<path>.tmp` in
     /// the same directory, then rename over `path`, so a concurrent reader
     /// sees either the old file or the new one, never a partial write.
-    pub fn write_atomic(&self, path: &Path) -> io::Result<()> {
+    pub fn write_atomic(&self, path: &Path) -> Result<(), TrajectoryError> {
+        let json = self.to_json_capped()?;
         let mut tmp = path.as_os_str().to_os_string();
         tmp.push(".tmp");
         let tmp = PathBuf::from(tmp);
-        fs::write(&tmp, self.to_json())?;
-        fs::rename(&tmp, path)
+        fs::write(&tmp, json)?;
+        fs::rename(&tmp, path)?;
+        Ok(())
+    }
+
+    /// Serialized size, capped at MAX_TRAJECTORY_BYTES (tasks 163, 166):
+    /// an oversized trajectory is refused with its measured size instead of
+    /// silently truncated.
+    pub fn to_json_capped(&self) -> Result<String, TrajectoryError> {
+        let json = self.to_json();
+        if json.len() > MAX_TRAJECTORY_BYTES {
+            return Err(TrajectoryError::TooLarge {
+                size: json.len(),
+                max: MAX_TRAJECTORY_BYTES,
+            });
+        }
+        Ok(json)
     }
 
     /// Read and parse a trajectory file (vibe.md V2 task 27).
@@ -232,10 +253,39 @@ fn redact_text(input: &str) -> (String, usize) {
 /// Redact one whitespace-delimited word. Returns the redacted word, the
 /// number of redactions, and whether the word ends with a secret key whose
 /// value lives in the next word (`Authorization:`, `"api_key":`, ...).
+/// Redact `user:password@` credentials inside URLs. Returns the rewritten
+/// word and the number of redactions.
+fn redact_userinfo(word: &str) -> (String, usize) {
+    let mut out = String::new();
+    let mut count = 0;
+    let mut rest = word;
+    while let Some(pos) = rest.find("://") {
+        let after = &rest[pos + 3..];
+        let auth_end = after.find('/').unwrap_or(after.len());
+        let authority = &after[..auth_end];
+        if let Some(at) = authority.rfind('@') {
+            if let Some(colon) = authority[..at].find(':') {
+                out.push_str(&rest[..pos + 3 + colon + 1]);
+                out.push_str(REDACTED);
+                count += 1;
+                rest = &after[auth_end..];
+                continue;
+            }
+        }
+        out.push_str(&rest[..pos + 3 + auth_end]);
+        rest = &after[auth_end..];
+    }
+    out.push_str(rest);
+    (out, count)
+}
+
 fn redact_word(word: &str) -> (String, usize, bool) {
+    // URL userinfo first: scheme://user:password@host — the password is a
+    // credential even when no secret-keyword names it (task 165).
+    let (word, userinfo_count) = redact_userinfo(word);
     let bytes = word.as_bytes();
     let mut out = String::with_capacity(word.len());
-    let mut count = 0;
+    let mut count = userinfo_count;
     let mut arms_next = false;
     let mut copied = 0; // bytes of `word` already appended to `out`
     let mut i = 0;
