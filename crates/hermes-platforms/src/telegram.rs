@@ -1,14 +1,15 @@
 //! Telegram Bot API adapter (`vibe.md` V4).
 //!
 //! Maps the [`PlatformAdapter`] contract onto `https://api.telegram.org`
-//! over a blocking reqwest client: outbound text via `sendMessage`,
-//! inbound via long-poll `getUpdates`, media download via `getFile` +
-//! `/file/bot<token>/<path>`.
+//! over a blocking reqwest client: `getMe`, outbound text via
+//! `sendMessage`, multipart media via `sendPhoto`/`sendAudio`/`sendVideo`/
+//! `sendDocument`, inbound via long-poll `getUpdates` or webhook parsing,
+//! media download via `getFile` + `/file/bot<token>/<path>`.
 //!
-//! V4 scope cuts: media *upload* is not wired (`upload_media` only mints
-//! an offline handle from the filename; multipart sendPhoto/sendDocument
-//! lands later), and `receive` passes no getUpdates `offset`, so
-//! unconfirmed updates re-deliver until a caller tracks `update_id`.
+//! V4 scope cuts: `receive` passes no getUpdates `offset`, so unconfirmed
+//! updates re-deliver until a caller tracks `update_id`; `upload_media`
+//! has no standalone Bot API method and returns a typed error (attach media
+//! to `send` instead).
 
 use crate::adapter::{
     Backoff, InboundMessage, MediaId, MediaKind, MediaRef, MediaUpload, MessageRef,
@@ -16,16 +17,45 @@ use crate::adapter::{
 };
 use serde::de::DeserializeOwned;
 use serde::Deserialize;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 /// Adapter name as registered.
 pub const NAME: &str = "telegram";
 
 /// Telegram adapter: blocking Bot API client ([`PlatformAdapter`]).
+/// Bot identity returned by `getMe`.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct BotIdentity {
+    pub id: i64,
+    pub is_bot: bool,
+    pub first_name: String,
+    #[serde(default)]
+    pub username: Option<String>,
+}
+
+/// Bounded retry policy for Telegram 429 responses.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RetryPolicy {
+    pub max_attempts: u32,
+    pub max_delay_secs: u64,
+}
+
+impl Default for RetryPolicy {
+    fn default() -> Self {
+        Self {
+            max_attempts: 2,
+            max_delay_secs: 5,
+        }
+    }
+}
+
+/// Telegram adapter: blocking Bot API client ([`PlatformAdapter`]).
 pub struct TelegramAdapter {
     token: String,
     base_url: String,
     client: reqwest::blocking::Client,
+    retry: RetryPolicy,
 }
 
 impl TelegramAdapter {
@@ -40,7 +70,60 @@ impl TelegramAdapter {
             token: token.into(),
             base_url: base_url.into(),
             client: reqwest::blocking::Client::new(),
+            retry: RetryPolicy::default(),
         }
+    }
+
+    /// Override the bounded 429 retry policy.
+    pub fn with_retry_policy(mut self, retry: RetryPolicy) -> Self {
+        self.retry = retry;
+        self
+    }
+
+    /// Real Bot API authentication: calls `getMe` with the token in the URL.
+    pub fn get_me(&self) -> Result<BotIdentity, PlatformError> {
+        self.get_json("getMe", &[])
+    }
+
+    fn with_retry<T>(
+        &self,
+        mut call: impl FnMut() -> Result<T, PlatformError>,
+    ) -> Result<T, PlatformError> {
+        let attempts = self.retry.max_attempts.max(1);
+        let mut attempt = 0;
+        loop {
+            attempt += 1;
+            match call() {
+                Err(PlatformError::RateLimited {
+                    retry_after_secs, ..
+                }) if attempt < attempts => {
+                    let delay = retry_after_secs.min(self.retry.max_delay_secs);
+                    if delay > 0 {
+                        std::thread::sleep(Duration::from_secs(delay));
+                    }
+                }
+                result => return result,
+            }
+        }
+    }
+
+    fn post_multipart<T: DeserializeOwned>(
+        &self,
+        method: &str,
+        request: MultipartRequest,
+    ) -> Result<T, PlatformError> {
+        let content_type = request.content_type;
+        let body = request.body;
+        self.with_retry(|| {
+            let resp = self
+                .client
+                .post(self.url(method))
+                .header("Content-Type", content_type.as_str())
+                .body(body.clone())
+                .send()
+                .map_err(transport)?;
+            self.parse_response(method, resp)
+        })
     }
 
     fn url(&self, method: &str) -> String {
@@ -60,14 +143,16 @@ impl TelegramAdapter {
         let payload = serde_json::to_vec(&body).map_err(|e| {
             PlatformError::InvalidInput(format!("telegram: serialize {method}: {e}"))
         })?;
-        let resp = self
-            .client
-            .post(self.url(method))
-            .header("Content-Type", "application/json")
-            .body(payload)
-            .send()
-            .map_err(transport)?;
-        self.parse_response(method, resp)
+        self.with_retry(|| {
+            let resp = self
+                .client
+                .post(self.url(method))
+                .header("Content-Type", "application/json")
+                .body(payload.clone())
+                .send()
+                .map_err(transport)?;
+            self.parse_response(method, resp)
+        })
     }
 
     fn get_json<T: DeserializeOwned>(
@@ -75,13 +160,15 @@ impl TelegramAdapter {
         method: &str,
         query: &[(&str, &str)],
     ) -> Result<T, PlatformError> {
-        let resp = self
-            .client
-            .get(self.url(method))
-            .query(query)
-            .send()
-            .map_err(transport)?;
-        self.parse_response(method, resp)
+        self.with_retry(|| {
+            let resp = self
+                .client
+                .get(self.url(method))
+                .query(query)
+                .send()
+                .map_err(transport)?;
+            self.parse_response(method, resp)
+        })
     }
 
     fn parse_response<T: DeserializeOwned>(
@@ -112,8 +199,13 @@ impl PlatformAdapter for TelegramAdapter {
     }
 
     fn send(&self, msg: &OutboundMessage) -> Result<MessageRef, PlatformError> {
-        let body = send_body(msg)?;
-        let sent: TgMessageRef = self.post_json("sendMessage", body)?;
+        if msg.media.is_empty() {
+            let body = send_body(msg)?;
+            let sent: TgMessageRef = self.post_json("sendMessage", body)?;
+            return Ok(sent.to_message_ref());
+        }
+        let (method, request) = multipart_request(msg)?;
+        let sent: TgMessageRef = self.post_multipart(method, request)?;
         Ok(sent.to_message_ref())
     }
 
@@ -146,10 +238,12 @@ impl PlatformAdapter for TelegramAdapter {
         Ok(inbound_from_updates(&updates))
     }
 
-    fn upload_media(&self, media: &MediaUpload) -> Result<MediaId, PlatformError> {
-        // V4: no multipart upload — the filename doubles as the opaque
-        // handle; real uploads land with multipart support.
-        Ok(MediaId(media.filename.clone()))
+    fn upload_media(&self, _media: &MediaUpload) -> Result<MediaId, PlatformError> {
+        // Bot API has no standalone upload method: files are attached to a
+        // chat by sendPhoto/sendAudio/sendVideo/sendDocument.
+        Err(PlatformError::InvalidInput(
+            "telegram: no standalone media upload; attach media to send()".into(),
+        ))
     }
 
     fn download_media(&self, id: &MediaId) -> Result<Vec<u8>, PlatformError> {
@@ -179,12 +273,6 @@ impl PlatformAdapter for TelegramAdapter {
 /// Wire body for `sendMessage`: numeric chat ids go as numbers,
 /// `reply_to_message_id` only when a parseable reply anchor is set.
 fn send_body(msg: &OutboundMessage) -> Result<serde_json::Value, PlatformError> {
-    if !msg.media.is_empty() {
-        return Err(PlatformError::InvalidInput(
-            "telegram: sendMessage takes text only; media needs multipart (out of scope for v4)"
-                .into(),
-        ));
-    }
     let mut body = serde_json::json!({
         "chat_id": chat_id_value(&msg.chat),
         "text": msg.text,
@@ -198,6 +286,88 @@ fn send_body(msg: &OutboundMessage) -> Result<serde_json::Value, PlatformError> 
         body["reply_to_message_id"] = serde_json::json!(reply_to);
     }
     Ok(body)
+}
+
+/// Multipart request body for one media send.
+struct MultipartRequest {
+    content_type: String,
+    body: Vec<u8>,
+}
+
+fn multipart_request(
+    msg: &OutboundMessage,
+) -> Result<(&'static str, MultipartRequest), PlatformError> {
+    if msg.media.len() != 1 {
+        return Err(PlatformError::InvalidInput(format!(
+            "telegram: send takes exactly one media item, got {}",
+            msg.media.len()
+        )));
+    }
+    let media = &msg.media[0];
+    let (method, field) = match media.kind {
+        MediaKind::Image => ("sendPhoto", "photo"),
+        MediaKind::Audio => ("sendAudio", "audio"),
+        MediaKind::Video => ("sendVideo", "video"),
+        MediaKind::Document => ("sendDocument", "document"),
+    };
+    let boundary = unique_boundary();
+    let mut body = Vec::new();
+    add_text_part(&mut body, &boundary, "chat_id", &msg.chat);
+    if !msg.text.is_empty() {
+        add_text_part(&mut body, &boundary, "caption", &msg.text);
+    }
+    if let Some(reply_to) = msg
+        .reply
+        .reply_to
+        .as_ref()
+        .and_then(|r| r.message_id.parse::<i64>().ok())
+    {
+        add_text_part(
+            &mut body,
+            &boundary,
+            "reply_to_message_id",
+            &reply_to.to_string(),
+        );
+    }
+    add_file_part(&mut body, &boundary, field, &media.filename, &media.data);
+    body.extend_from_slice(format!("--{boundary}--\r\n").as_bytes());
+    Ok((
+        method,
+        MultipartRequest {
+            content_type: format!("multipart/form-data; boundary={boundary}"),
+            body,
+        },
+    ))
+}
+
+fn unique_boundary() -> String {
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    format!(
+        "hbb-telegram-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    )
+}
+
+fn add_text_part(body: &mut Vec<u8>, boundary: &str, name: &str, value: &str) {
+    body.extend_from_slice(
+        format!("--{boundary}\r\nContent-Disposition: form-data; name=\"{name}\"\r\n\r\n")
+            .as_bytes(),
+    );
+    body.extend_from_slice(value.as_bytes());
+    body.extend_from_slice(b"\r\n");
+}
+
+fn add_file_part(body: &mut Vec<u8>, boundary: &str, field: &str, filename: &str, data: &[u8]) {
+    let filename = filename.replace(['"', '\r', '\n'], "_");
+    body.extend_from_slice(
+        format!(
+            "--{boundary}\r\nContent-Disposition: form-data; name=\"{field}\"; filename=\"{filename}\"\r\nContent-Type: application/octet-stream\r\n\r\n"
+        )
+        .as_bytes(),
+    );
+    body.extend_from_slice(data);
+    body.extend_from_slice(b"\r\n");
 }
 
 fn chat_id_value(chat: &str) -> serde_json::Value {
@@ -222,8 +392,10 @@ fn error_from_response(status: u16, body: &str) -> PlatformError {
         .description
         .unwrap_or_else(|| format!("telegram http {status}"));
     match status {
-        401 => PlatformError::Auth(desc),
+        400 | 409 | 422 => PlatformError::InvalidInput(format!("telegram http {status}: {desc}")),
+        401 | 403 => PlatformError::Auth(desc),
         404 => PlatformError::NotFound(desc),
+        500..=599 => PlatformError::Transport(format!("telegram http {status}: {desc}")),
         429 => {
             let retry = env.parameters.and_then(|p| p.retry_after).unwrap_or(0);
             PlatformError::RateLimited {
@@ -239,10 +411,21 @@ fn error_from_response(status: u16, body: &str) -> PlatformError {
     }
 }
 
+/// Parse one Telegram webhook update body; non-message updates are `None`.
+pub fn parse_webhook_update(body: &str) -> Result<Option<InboundMessage>, PlatformError> {
+    let update: TgUpdate = serde_json::from_str(body)
+        .map_err(|e| PlatformError::InvalidInput(format!("telegram: bad webhook update: {e}")))?;
+    Ok(update_message(&update).map(inbound_from_message))
+}
+
+fn update_message(update: &TgUpdate) -> Option<&TgApiMessage> {
+    update.message.as_ref().or(update.channel_post.as_ref())
+}
+
 fn inbound_from_updates(updates: &[TgUpdate]) -> Vec<InboundMessage> {
     updates
         .iter()
-        .filter_map(|u| u.message.as_ref().map(inbound_from_message))
+        .filter_map(|u| update_message(u).map(inbound_from_message))
         .collect()
 }
 
@@ -286,9 +469,12 @@ fn media_of(m: &TgApiMessage) -> Vec<MediaRef> {
     }
     for (file, kind) in [
         (m.video.as_ref(), MediaKind::Video),
+        (m.animation.as_ref(), MediaKind::Video),
+        (m.video_note.as_ref(), MediaKind::Video),
         (m.audio.as_ref(), MediaKind::Audio),
         (m.voice.as_ref(), MediaKind::Audio),
         (m.document.as_ref(), MediaKind::Document),
+        (m.sticker.as_ref(), MediaKind::Image),
     ] {
         if let Some(f) = file {
             out.push(MediaRef {
@@ -333,6 +519,8 @@ struct TgErrorParams {
 struct TgUpdate {
     #[serde(default)]
     message: Option<TgApiMessage>,
+    #[serde(default)]
+    channel_post: Option<TgApiMessage>,
 }
 
 #[derive(Deserialize)]
@@ -357,6 +545,12 @@ struct TgApiMessage {
     voice: Option<TgFileLike>,
     #[serde(default)]
     document: Option<TgFileLike>,
+    #[serde(default)]
+    animation: Option<TgFileLike>,
+    #[serde(default)]
+    video_note: Option<TgFileLike>,
+    #[serde(default)]
+    sticker: Option<TgFileLike>,
 }
 
 #[derive(Deserialize)]
@@ -529,13 +723,13 @@ mod tests {
     }
 
     #[test]
-    fn send_with_media_is_rejected() {
+    fn multipart_request_maps_photo_and_caption() {
         let msg = OutboundMessage {
-            chat: "1".into(),
-            text: String::new(),
+            chat: "42".into(),
+            text: "hello".into(),
             media: vec![MediaUpload {
                 kind: MediaKind::Image,
-                data: vec![],
+                data: b"png".to_vec(),
                 filename: "x.png".into(),
             }],
             reply: ReplyRef {
@@ -543,7 +737,34 @@ mod tests {
                 thread: None,
             },
         };
-        assert!(send_body(&msg).is_err());
+        let (method, request) = multipart_request(&msg).unwrap();
+        assert_eq!(method, "sendPhoto");
+        let body = String::from_utf8(request.body).unwrap();
+        assert!(body.contains("name=\"chat_id\""));
+        assert!(body.contains("name=\"caption\""));
+        assert!(body.contains("name=\"photo\"; filename=\"x.png\""));
+    }
+
+    #[test]
+    fn multipart_request_rejects_multiple_media() {
+        let media = |filename: &str| MediaUpload {
+            kind: MediaKind::Image,
+            data: vec![],
+            filename: filename.into(),
+        };
+        let msg = OutboundMessage {
+            chat: "1".into(),
+            text: String::new(),
+            media: vec![media("a.png"), media("b.png")],
+            reply: ReplyRef {
+                reply_to: None,
+                thread: None,
+            },
+        };
+        assert!(matches!(
+            multipart_request(&msg),
+            Err(PlatformError::InvalidInput(_))
+        ));
     }
 
     #[test]
@@ -580,7 +801,19 @@ mod tests {
     #[test]
     fn non_json_error_body_falls_back_to_status_message() {
         let err = error_from_response(500, "<html>boom</html>");
-        assert!(matches!(err, PlatformError::InvalidInput(m) if m.contains("500")));
+        assert!(matches!(err, PlatformError::Transport(m) if m.contains("500")));
+    }
+
+    #[test]
+    fn maps_403_and_500_to_typed_errors() {
+        assert!(matches!(
+            error_from_response(403, r#"{"ok":false,"description":"Forbidden"}"#),
+            PlatformError::Auth(_)
+        ));
+        assert!(matches!(
+            error_from_response(500, r#"{"ok":false,"description":"boom"}"#),
+            PlatformError::Transport(_)
+        ));
     }
 
     #[test]
