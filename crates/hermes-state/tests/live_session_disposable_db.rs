@@ -97,7 +97,9 @@ fn live_disposable_db_sessions() {
     assert_eq!(messages[1].role, "assistant");
     println!(
         "created={} listed=1 resume_messages={} model={:?}",
-        session_id, messages.len(), row.model
+        session_id,
+        messages.len(),
+        row.model
     );
     println!("disposable-db session lifecycle ok");
     listed.close();
