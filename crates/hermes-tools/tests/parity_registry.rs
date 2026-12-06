@@ -522,7 +522,12 @@ fn toolset_alias_collision_overwrites_deterministically() {
 fn registry_stores_names_verbatim_name_gate_is_policy_layer() {
     let t = _ToolRegistry::new();
     register(&t, "", "test", Arc::new(DummyHandler::plain()));
-    register(&t, &"x".repeat(200), "test", Arc::new(DummyHandler::plain()));
+    register(
+        &t,
+        &"x".repeat(200),
+        "test",
+        Arc::new(DummyHandler::plain()),
+    );
     assert_eq!(
         t.get_all_tool_names(),
         vec!["".to_string(), "x".repeat(200)]
