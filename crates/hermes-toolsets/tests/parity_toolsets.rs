@@ -752,13 +752,14 @@ fn duplicate_toolset_members_are_never_rejected() {
     let merged = get_toolset("_dup_members_o2h_171", true).expect("merged");
     assert_eq!(merged["tools"], serde_json::json!(["t1", "web_search"]));
     assert_eq!(merged["includes"], serde_json::json!(["web", "web"]));
-    // Resolution: every duplicate collapses (set + visited guard).
+    // Resolution: every duplicate collapses (set + visit guard) and the
+    // union comes back sorted (upstream `sorted(set | set)`).
     assert_eq!(
         resolve_toolset("_dup_members_o2h_171", None, true),
         vec![
             "t1".to_string(),
-            "web_search".to_string(),
-            "web_extract".to_string()
+            "web_extract".to_string(),
+            "web_search".to_string()
         ]
     );
     remove_custom_toolset("_dup_members_o2h_171");
