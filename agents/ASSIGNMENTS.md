@@ -73,7 +73,7 @@ merges.
 ### Buffy — base, contracts, integration
 
 Branch: `agent/buffy/b0-base-retarget`
-Tasks: `buffy.md` 1–70 (B0–B10; B10 9/10 done, task 67 open pending a failed-run log).
+Tasks: `buffy.md` 1–70 (B0–B10; B10 10/10 done).
 
 - Import the parity base at a pinned commit; keep MIT notices.
 - Pin upstream `a6d60ed` and regenerate the ledger.

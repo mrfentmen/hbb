@@ -131,13 +131,13 @@ counts reconcile across TASK-INDEX, lane files, and the changelog.
 
 ## B10 — Lane support (61–70)
 
-- [x] 61. Assign the next block within one session of a lane dropping below 25 open tasks. Evaluated 2026-12-06: min open lane is Buffy 10, then Hermes 576; no trigger.
+- [x] 61. Assign the next block within one session of a lane dropping below 25 open tasks. Evaluated 2026-12-06: min open lane is Buffy 0 (B10 complete), then Hermes 576; no trigger.
 - [x] 62. Keep the docs-gate counts in sync with every expansion. 3570 stated in TASK-INDEX, ASSIGNMENTS, README, CHANGELOG.
 - [x] 63. Refresh stale verification docs when the evidence they cite lands. Status-matrix, compatibility notes, h9 audit, week-one, HANDOFF refreshed 2026-12-06.
-- [x] 64. Publish the per-wave merge record before starting new lane work. Merge-log waves one–seven.
+- [x] 64. Publish the per-wave merge record before starting new lane work. Merge-log waves one–nine.
 - [x] 65. Keep the changelog merge-train section in merge order. #132…$#108 in landing order.
 - [x] 66. Flag fully-green own PRs for the maintainer within one session. #185 flagged, then closed superseded after going red.
-- [ ] 67. Record recurring CI flakes with exact failing test and commit. BLOCKED: desk has check states, not job logs; #183 rust FAILURE `885c9b2d` recorded by state only.
+- [x] 67. Record recurring CI flakes with exact failing test and commit. `chat_request_and_response_cross_the_wire` failed at `crates/hermes-providers/tests/wire.rs:67` on five heads 2026-12-06; test file unchanged on every merged head — see `verification/b10-review.md`.
 - [x] 68. Never touch another lane's paths; route findings via PR comments. Buffy commits touch base/docs/verification/hermes-contracts only.
 - [x] 69. Verify new task blocks target contracts already on `main`. Stated per wave in CHANGELOG and TASK-INDEX dependency order.
 - [x] 70. Add a static review matrix for all 70 Buffy tasks. `verification/b10-review.md` (61–70) + `verification/b9-review.md` (1–60).

@@ -15,19 +15,21 @@ Verdict vocabulary:
   no provisioned credentials.
 - FAIL — none known.
 
-Open PRs referenced (2026-12-06 seventh wave, 21 open, `origin/main`
+Open PRs referenced (2026-12-06 ninth wave, 22 open, `origin/main`
 `5ec601e`; merges since `383ed62`: #171, #180, #181, #183, #184, #193–
-#200, #208, #217, #219–#222, #108): every remaining open PR reports
-`mergeStateStatus: UNKNOWN` — #69/#71/#73/#75/#102/#103 (superseded
-Codex), #136/#137 (re-cuts), #141/#142/#151/#166/#168/#169/#178 (Vibe-2
-edges), #206/#207/#209 (Vibe-2 wave two), #163 (O2), #226 (O1), #74
-(Lapis, cut lane). None is CLEAN, so no merge is due this wave. #108 (B12
-drift) merged at `5ec601e` with repo gates, rust macOS, and rust Ubuntu all
-green; Buffy #185 (roster snapshot) was closed as superseded after its old
-head went red. H3 tasks 31–37 stay BLOCKED (§0.1); no open PR carries new
-live-run evidence. Full per-PR triage:
+#200, #208, #217, #219–#222, #108): 18 report DIRTY and 3 report UNSTABLE
+(#137, #142, #207) — #69/#71/#73/#75/#102/#103 (superseded Codex),
+#136/#137 (re-cuts), #141/#142/#151/#166/#168/#169/#178 (Vibe-2 edges),
+#206/#207/#209 (Vibe-2 wave two), #163 (O2), #226 (O1), #74 (Lapis, cut
+lane). #227 (Buffy B10 docs) reached CLEAN at `51079ec` with repo gates and
+both rust jobs green; it is flagged for the maintainer, and the B10-close
+commit re-triggers CI. No other PR is CLEAN, so no integrator merge is due
+this wave. #108 (B12 drift) merged at `5ec601e` with repo gates, rust macOS,
+and rust Ubuntu all green; Buffy #185 (roster snapshot) was closed as
+superseded after its old head went red. H3 tasks 31–37 stay BLOCKED (§0.1);
+no open PR carries new live-run evidence. Full per-PR triage:
 `verification/merge-log.md` (Vibe-2 merge desk, 2026-12-06, waves one
-to seven).
+to nine).
 
 ## Status update — 2026-12-06
 

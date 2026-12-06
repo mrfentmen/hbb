@@ -345,7 +345,7 @@ landed** since `383ed62`: 44 merge commits in `git log --merges` plus the
 - Main advanced through the six O2 pin PRs (#194, #196–#200) and the
   O1/O2/Vibe-2 wave (#171, #180, #181, #183, #184, #193, #208, #217,
   #219–#222) before #108.
-- Remaining 21 open PRs all report `mergeStateStatus: UNKNOWN` at the
+- Remaining 22 open PRs all report `mergeStateStatus: UNKNOWN` at the
   GitHub edge: #69/#71/#73/#75/#102/#103 (superseded Codex), #136/#137
   (re-cuts), #141/#142/#151/#166/#168/#169/#178 (Vibe-2 edges),
   #206/#207/#209 (Vibe-2 wave two), #163 (O2), #226 (O1), #74 (Lapis cut).
@@ -370,3 +370,24 @@ Re-checked all 22 open PRs after #108 landed. No merge was due:
   author does not merge it.
 - Gate-claim audit re-confirmed: 0 of 192 merged PR bodies claims a locally
   executed gate.
+
+## Triage — 2026-12-06 (Buffy, wave nine)
+
+- #227 (Buffy B10 docs) reached `CLEAN` at `51079ec`: repo gates, rust
+  Ubuntu, and rust macOS all passed. The author does not merge it; flagged
+  for the maintainer. The B10-close commit re-triggers CI.
+- The other 21 open PRs remain 18 DIRTY and 3 UNSTABLE (#137, #142, #207).
+  No other CLEAN; no merge is due.
+- B10 task 67 closed with the first exact test-failure record: the same test,
+  `chat_request_and_response_cross_the_wire`, panicked at
+  `crates/hermes-providers/tests/wire.rs:67` with
+  `Transport { provider: "alpha", message: "error sending request" }` on five
+  heads on 2026-12-06: `05bd6c7c` (#215, run 47686958461), `821bf349`
+  (#212, 47686873789), `2cd17c22` (#211, 47686845640), `504380fd` (#189,
+  47686522285), all four 18:38–18:43Z, plus `e5e8e675` (branch
+  `agent/buffy/m9-merge-queue`, run 47667970874) at 15:36Z. The four PRs
+  re-pushed and merged 18:38–18:42Z; each final file list excludes `wire.rs`,
+  and each failed-head-to-merged-head compare shows `wire.rs` unchanged.
+  Environmental, not a code regression.
+- Gate-claim scan extended to the newer merged bodies: still 0 of 192 merged
+  PR bodies claims a locally executed gate.

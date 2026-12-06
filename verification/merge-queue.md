@@ -15,7 +15,7 @@ merge commits + the #108 squash) — named here: #171, #180, #181, #183, #184,
 | OpenCode-2 | #163 | DIRTY | Owner rebase on `5ec601e`. |
 | OpenCode-1 | #226 | DIRTY | Owner rebase; #219–#222 already merged, so composition edges rebase on new `main`. |
 | Cut lane | #74 (Lapis) | DIRTY | Left open; no merge while the lane is cut. |
-| Buffy own | #227 (this doc wave) | UNSTABLE, checks pending | Flagged; author does not merge. |
+| Buffy own | #227 (this doc wave) | CLEAN at `51079ec`; B10-close commit re-triggers CI | Flagged; author does not merge. |
 
 Merged this wave: **#108** (B12 `hermes-contracts` drift tests) squash-landed
 at `5ec601e`; repo gates, rust macOS, and rust Ubuntu all passed on the head
@@ -25,6 +25,11 @@ gates went red; superseded by #196–#200; closure comment points at `5ec601e`.
 Wave-eight re-check (2026-12-06): 22 open — 18 DIRTY, 3 UNSTABLE (#137,
 #142, #207), plus #227 pending. No PR is CLEAN, so no merge is due. The
 desk re-checks states each wave; owners must rebase and push, not wait.
+
+Wave-nine re-check (2026-12-06): #227 reached CLEAN at `51079ec` with repo
+gates, rust Ubuntu, and rust macOS green; the author flags it and does not
+merge. The other 21 open PRs remain 18 DIRTY + 3 UNSTABLE (#137, #142, #207),
+so no other merge is due. The B10-close commit re-triggers #227's CI.
 
 ## Gate rule
 

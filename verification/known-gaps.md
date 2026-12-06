@@ -25,7 +25,7 @@ and H9 changelog drafts (`verification/changelog-drafts.md`, PR #116).
 | 6 | `verification/live-evidence` / `verification/latency` absent | 31–38 | No runtime to produce them | Hermes H3 lane work |
 | 7 | Tasks #97/#98/#100 blocked | 97, 98, 100 | Agent execution disabled (RULES §0.1) | Hermes lane / Hermes release-verification crate |
 | 8 | H1/H2 fixture TODOs (no `input_schema`/`tool_results` in H1; H2 json/latency fixture TODOs) | H1 fixture, H2 fixture gaps | Same | Hermes lane fixture work |
-| 9 | ACP runtime halves of tasks 78–79 | 78, 79 (runtime half) | Fixture halves committed; `crates/hermes-acp` absent so nothing executes them | Gap 2 (ACP crate) |
+| 9 | ACP runtime halves of tasks 78–79 | 78, 79 (runtime half) | Fixture halves committed; ACP server is on main (#145/#162), but no live ACP client session exercises the runtime halves | Gap 2 (live ACP session) |
 | 10 | Final release entries for H9 task 95 | 95 (final form) | Drafts committed; no shipped surface released yet | First Hermes surface release |
 
 ## Gaps in detail
@@ -57,7 +57,8 @@ and H9 changelog drafts (`verification/changelog-drafts.md`, PR #116).
    `tool_results`; H2 json/latency fixture TODOs are open; Hermes lane to
    resolve with its next fixture work.
 9. **ACP runtime halves.** Tasks 78–79 read PASS (static, fixture half) in
-   the status matrix; the executing halves wait on gap 2. The fixture
-   files are the whole claim — no runtime implied.
+   the status matrix; the executing halves wait on gap 2. The ACP server is
+   on main (#145/#162); the fixture files are the whole claim — no live
+   session is implied.
 10. **Final release entries.** Task 95 reads PASS (static, drafts);
     final per-release entries follow the first shipped Hermes surface.

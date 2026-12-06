@@ -6,8 +6,9 @@ CI repo gates now also run `xtask oracle-scan` (fixture scan); it passed on
 PR #227 head `b661d3c`.
 
 Repo gates are Rust (`cargo run -p xtask -- docs|scan-secrets|scan-no-mock`).
-No Python or shell file is tracked; the oracle runs the pinned upstream Python
-tree through `xtask`; see `tools/README.md`.
+No Python or shell file is linked into `hbb`; verification-only probes remain
+under `verification/`, and the oracle runs the pinned upstream Python tree
+through `xtask`; see `tools/README.md`.
 
 ## State
 
@@ -15,18 +16,23 @@ tree through `xtask`; see `tools/README.md`.
 - Oracle retargeted to `a6d60eda2aa6d0bf59189a79647ca8e35600a141`
   (Hermes Agent v0.23.6). Pin record: `upstream/PINNED`.
 - Checkbox state measured on this tree (2026-12-06):
-  Buffy 69/70, OpenCode-1 19/750, OpenCode-2 35/700, Hermes 124/700,
+  Buffy 70/70, OpenCode-1 19/750, OpenCode-2 35/700, Hermes 124/700,
   Vibe-1 0/700, Vibe-2 0/650. `TODO.md` milestone view: 16 done, 66 open.
 - 192 PRs merged in total. This wave: #108 (B12 `hermes-contracts` drift
   tests for the eight frozen interfaces, squash at `5ec601e`) plus the six
   O2 pin PRs (#194, #196–#200) and the O1/O2/Vibe-2 wave (#171, #180, #181,
   #183, #184, #193, #208, #217, #219–#222).
-- 21 PRs remain open; every one reports `mergeStateStatus: UNKNOWN` and needs
-  an owner rebase on `5ec601e`. #185 (old B10 roster snapshot) was closed as
-  superseded after its gate went red.
-- Buffy B10 review matrix, seventh/eighth-wave merge audit, and the stale-doc
-  reconciliation are in PR #227 (head `b661d3c`, open; author does not merge
-  it).
+- 22 PRs remain open. #227 (Buffy docs) was CLEAN with all three checks green
+  at `51079ec`; the B10-close commit re-triggers its CI. The other 21 are
+  DIRTY or UNSTABLE and need an owner rebase on `5ec601e`. #185 (old B10
+  roster snapshot) was closed as superseded after its gate went red.
+- B10 is 10/10: task 67 records `chat_request_and_response_cross_the_wire`
+  panicking at `crates/hermes-providers/tests/wire.rs:67` on five heads
+  (`05bd6c7c`, `821bf349`, `2cd17c22`, `504380fd`, `e5e8e675`); `wire.rs`
+  was unchanged on every merged head, so the failures were environmental.
+- Buffy B10 review matrix, wave-seven–nine merge audit, execution-provenance
+  audit, and the B10 67 flake record are in PR #227 (last green head
+  `51079ec`; author does not merge it).
 - Ledger last recorded at the retarget: **66 / 18,093 rows** (0.36% strict;
   1.03% of 6,383 production modules). Not regenerated since; treat as the last
   recorded figure, not a fresh measurement.
@@ -44,9 +50,10 @@ tree through `xtask`; see `tools/README.md`.
 
 ## Blockers
 
-1. **Open PR rebases.** All 22 open PRs are UNKNOWN or DIRTY on state. The Vibe-2
-   event/turn PRs moved under #195/#208/#217; the Codex six (#69, #71, #73,
-   #75, #102, #103) stay superseded until #136/#137 land green.
+1. **Open PR rebases.** 21 of the 22 open PRs are DIRTY or UNSTABLE on state;
+   #227 was CLEAN at `51079ec` before its final docs commit re-triggered CI.
+   The Vibe-2 event/turn PRs moved under #195/#208/#217; the Codex six
+   (#69, #71, #73, #75, #102, #103) stay superseded until #136/#137 land green.
 2. **Oracle failure.** `tests/test_hermes_logging.py` at the pin fails one case,
    `test_routed_records_follow_their_own_profiles_redaction_policy[routed-env-opt-out]`,
    under both Python 3.15.2 and 3.14.8. 119 passed, 1 failed, 10 skipped.
@@ -62,13 +69,12 @@ tree through `xtask`; see `tools/README.md`.
 
 ## Next unit
 
-1. Owners rebase the 22 open PRs on `5ec601e` and re-push; the desk merges
-   lowest-open first only when a head is CLEAN and green.
-2. Maintainer merges or rejects #227 (B10 matrix + wave-seven audit).
+1. Owners rebase the 21 stale open PRs on `5ec601e` and re-push; the desk
+   merges lowest-open first only when a head is CLEAN and green.
+2. Maintainer merges or rejects #227 (B10 matrix + wave-seven–nine audit;
+   green at `51079ec` before the B10-close commit).
 3. Land the `hermes-config`/session-store slice, then resume the real-type
    contract parity that B12's drift tests cannot cover.
-4. Record `gh run view --log-failed` output for the next red run so B10 task 67
-   (recurring CI flakes with exact failing test) can close.
 
 ## Reproduce
 
