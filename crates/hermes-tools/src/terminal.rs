@@ -277,6 +277,144 @@ impl crate::registry::ToolHandler for TerminalTool {
     }
 }
 
+/// Maximum transcript entries kept; older calls are evicted first and
+/// counted in [`Transcript::evicted`].
+pub const MAX_TRANSCRIPT_ENTRIES: usize = 100;
+
+/// One recorded terminal call. The command line is redacted at capture
+/// (`argv0 (N args)` — argument bytes are never stored) and output is
+/// the sanitized capped bytes [`run`] returns, so secret-bearing values
+/// never reach the transcript.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TranscriptEntry {
+    /// Redacted command line.
+    pub command: String,
+    /// Exit code when the child exited normally.
+    pub code: Option<i32>,
+    /// Typed-error kind when the call failed (`timeout`, `spawn`, …).
+    pub error: Option<String>,
+    /// Sanitized stdout, capped at the call's `max_bytes`.
+    pub stdout: Vec<u8>,
+    /// Sanitized stderr, capped at the call's `max_bytes`.
+    pub stderr: Vec<u8>,
+    /// True when either stream exceeded the cap.
+    pub truncated: bool,
+}
+
+/// Bounded in-memory transcript of terminal calls. Entries replay in
+/// order; this is not a shell history — every call ran standalone with
+/// no shared state, and the transcript only observes.
+#[derive(Debug, Default)]
+pub struct Transcript {
+    entries: Vec<TranscriptEntry>,
+    evicted: u64,
+}
+
+impl Transcript {
+    /// Empty transcript.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Recorded entries, oldest first.
+    pub fn entries(&self) -> &[TranscriptEntry] {
+        &self.entries
+    }
+
+    /// Calls dropped past [`MAX_TRANSCRIPT_ENTRIES`].
+    pub fn evicted(&self) -> u64 {
+        self.evicted
+    }
+
+    /// Append one entry, evicting the oldest past the cap.
+    fn push(&mut self, entry: TranscriptEntry) {
+        if self.entries.len() >= MAX_TRANSCRIPT_ENTRIES {
+            self.entries.remove(0);
+            self.evicted += 1;
+        }
+        self.entries.push(entry);
+    }
+
+    /// Deterministic text rendering, one block per entry, for snapshots:
+    /// `$ <command>`, then `exit <code>` or `error <kind>`, then the
+    /// stdout text, a `[truncated]` marker when capped, then stderr.
+    pub fn render(&self) -> String {
+        let mut out = String::new();
+        for e in &self.entries {
+            out.push_str("$ ");
+            out.push_str(&e.command);
+            out.push('\n');
+            match (e.code, &e.error) {
+                (Some(code), _) => {
+                    out.push_str(&format!("exit {code}\n"));
+                }
+                (None, Some(kind)) => {
+                    out.push_str(&format!("error {kind}\n"));
+                }
+                (None, None) => out.push_str("exit unknown\n"),
+            }
+            out.push_str("out: ");
+            out.push_str(&String::from_utf8_lossy(&e.stdout));
+            if !e.stdout.ends_with(b"\n") {
+                out.push('\n');
+            }
+            if e.truncated {
+                out.push_str("[truncated]\n");
+            }
+            out.push_str("err: ");
+            out.push_str(&String::from_utf8_lossy(&e.stderr));
+            if !e.stderr.ends_with(b"\n") {
+                out.push('\n');
+            }
+        }
+        out
+    }
+}
+
+/// Run `argv` and append a redacted entry to `transcript`. Identical to
+/// [`run`] otherwise: the transcript observes, never alters, the call.
+pub fn run_recorded(
+    argv: &[String],
+    config: &TerminalConfig,
+    transcript: &mut Transcript,
+) -> Result<TerminalOutput, TerminalError> {
+    let command = redacted_cmd(argv);
+    let result = run(argv, config);
+    let entry = match &result {
+        Ok(out) => TranscriptEntry {
+            command,
+            code: out.code,
+            error: None,
+            stdout: out.stdout.clone(),
+            stderr: out.stderr.clone(),
+            truncated: out.truncated,
+        },
+        Err(e) => TranscriptEntry {
+            command,
+            code: None,
+            error: Some(error_kind(e).to_owned()),
+            stdout: Vec::new(),
+            stderr: Vec::new(),
+            truncated: false,
+        },
+    };
+    transcript.push(entry);
+    result
+}
+
+/// Stable kind label for a terminal failure (transcript + logs).
+fn error_kind(e: &TerminalError) -> &'static str {
+    match e {
+        TerminalError::EmptyArgv => "empty-argv",
+        TerminalError::Cwd(_) => "cwd",
+        TerminalError::BadBinary(_) => "bad-binary",
+        TerminalError::Spawn(_) => "spawn",
+        TerminalError::Timeout { .. } => "timeout",
+        TerminalError::Signal { .. } => "signal",
+        TerminalError::NonZero { .. } => "non-zero",
+    }
+}
+
 /// Run `argv` directly (no shell) under `config`. Returns capped output on
 /// success; non-zero exit, timeout, and signal are typed errors.
 pub fn run(argv: &[String], config: &TerminalConfig) -> Result<TerminalOutput, TerminalError> {
@@ -1217,6 +1355,113 @@ mod tests {
         assert!(out.truncated);
         assert_eq!(out.stdout, b"xxxxxxxxxx");
         fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn transcript_captures_with_caps() {
+        // Task 321: every recorded call keeps redacted command, outcome,
+        // and capped output; the transcript holds at most the cap.
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let cfg = sh_config(sb, root);
+        let mut t = Transcript::new();
+        let argv = vec![String::from("/bin/echo"), String::from("hi")];
+        run_recorded(&argv, &cfg, &mut t).expect("echo runs");
+        assert_eq!(t.entries().len(), 1);
+        assert_eq!(t.evicted(), 0);
+        let e = &t.entries()[0];
+        assert_eq!(e.command, "/bin/echo (1 args)");
+        assert_eq!(e.code, Some(0));
+        assert_eq!(e.error, None);
+        assert!(!e.truncated);
+        // Failures record the kind, not the output.
+        let bad = vec![String::from("/nonexistent-binary-xyz")];
+        assert!(run_recorded(&bad, &cfg, &mut t).is_err());
+        assert_eq!(t.entries().len(), 2);
+        assert_eq!(t.entries()[1].error.as_deref(), Some("bad-binary"));
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn transcript_evicts_oldest_first() {
+        // The cap bounds memory; the evicted count says how much history
+        // was dropped.
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let cfg = sh_config(sb, root);
+        let mut t = Transcript::new();
+        for i in 0..(MAX_TRANSCRIPT_ENTRIES + 5) {
+            let argv = vec![String::from("/bin/echo"), format!("n{i}")];
+            run_recorded(&argv, &cfg, &mut t).expect("echo runs");
+        }
+        assert_eq!(t.entries().len(), MAX_TRANSCRIPT_ENTRIES);
+        assert_eq!(t.evicted(), 5);
+        // Oldest evicted first: the first kept entry is n5.
+        assert!(t.entries()[0].stdout.starts_with(b"n5\n"));
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn transcript_redacts_secrets() {
+        // Task 322: token-shaped output is masked at capture; argument
+        // bytes are never stored at all.
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let cfg = sh_config(sb, root);
+        let mut t = Transcript::new();
+        let secret = format!("sk-{}", "A".repeat(20));
+        let argv = vec![String::from("/bin/echo"), secret.clone()];
+        run_recorded(&argv, &cfg, &mut t).expect("echo runs");
+        let rendered = t.render();
+        assert!(!rendered.contains(&secret), "secret leaked: {rendered}");
+        assert!(rendered.contains("[REDACTED]"), "mask marker missing");
+        assert!(!rendered.contains(&secret[3..]), "arg bytes leaked");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn transcript_replay_is_deterministic() {
+        // Task 323: the same call sequence renders byte-identically.
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let run_two = |t: &mut Transcript| {
+            let cfg = sh_config(sb.clone(), root.clone());
+            run_recorded(&[String::from("/bin/echo"), String::from("one")], &cfg, t).unwrap();
+            run_recorded(&[String::from("/bin/false-x")], &cfg, t).unwrap_err();
+        };
+        let mut a = Transcript::new();
+        run_two(&mut a);
+        let mut b = Transcript::new();
+        run_two(&mut b);
+        assert_eq!(a.render(), b.render());
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn transcript_schema_snapshot() {
+        // Task 324: the rendering format is pinned, field by field.
+        let mut t = Transcript::new();
+        t.push(TranscriptEntry {
+            command: "/bin/echo (1 args)".to_owned(),
+            code: Some(0),
+            error: None,
+            stdout: b"hi\n".to_vec(),
+            stderr: Vec::new(),
+            truncated: false,
+        });
+        t.push(TranscriptEntry {
+            command: "/bin/sleep (1 args)".to_owned(),
+            code: None,
+            error: Some("timeout".to_owned()),
+            stdout: Vec::new(),
+            stderr: Vec::new(),
+            truncated: true,
+        });
+        assert_eq!(
+            t.render(),
+            "$ /bin/echo (1 args)\nexit 0\nout: hi\nerr: \n\
+             $ /bin/sleep (1 args)\nerror timeout\nout: \n[truncated]\nerr: \n"
+        );
     }
 
     #[test]
