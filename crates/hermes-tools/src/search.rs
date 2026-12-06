@@ -29,6 +29,12 @@
 //! binary files. Directory walk holds one open handle at a time, so
 //! peak memory is bounded by the largest single directory listing,
 //! not by the size of the tree.
+//!
+//! Include/exclude filtering ([`PathFilter`], [`glob_filtered`],
+//! [`grep_filtered`]) applies to sandbox-relative paths after the walk,
+//! so symlink and secret guards still decide first. Filtered-out files
+//! are silent like per-dir-cap drops: never opened, never counted.
+//! Filter lists are capped at [`MAX_FILTER_PATTERNS`] patterns.
 
 use std::fmt;
 use std::path::{Path, PathBuf};
@@ -89,6 +95,8 @@ pub enum SearchError {
     Guard(crate::guard::GuardError),
     /// Empty glob pattern or query.
     BadPattern,
+    /// Filter list is empty-patterned or over the pattern cap.
+    BadFilter(String),
     /// Regex failed to compile; the message is the crate's error text.
     BadRegex(String),
     /// Underlying I/O failure (kind only).
@@ -100,6 +108,7 @@ impl fmt::Display for SearchError {
         match self {
             SearchError::Guard(e) => write!(f, "search: denied: {e}"),
             SearchError::BadPattern => write!(f, "search: empty pattern"),
+            SearchError::BadFilter(e) => write!(f, "search: bad filter: {e}"),
             SearchError::BadRegex(e) => write!(f, "search: bad regex: {e}"),
             SearchError::Io(e) => write!(f, "search: i/o failed: {e}"),
         }
@@ -216,6 +225,49 @@ impl crate::registry::ToolHandler for SearchTool {
     }
 }
 
+/// Maximum include/exclude patterns in one [`PathFilter`]. Bounds the
+/// per-file match work a filter list can demand.
+pub const MAX_FILTER_PATTERNS: usize = 64;
+
+/// Include/exclude glob lists over sandbox-relative paths, matched with
+/// the same rules as [`glob_names`]. An empty include list means everything;
+/// any exclude match drops the path, so exclude wins ties.
+#[derive(Debug, Clone, Default)]
+pub struct PathFilter {
+    include: Vec<String>,
+    exclude: Vec<String>,
+}
+
+impl PathFilter {
+    /// Build a filter. Empty patterns and over-long lists are rejected
+    /// with [`SearchError::BadFilter`]; nothing is walked here.
+    pub fn new(include: &[&str], exclude: &[&str]) -> Result<Self, SearchError> {
+        if include.len() + exclude.len() > MAX_FILTER_PATTERNS {
+            return Err(SearchError::BadFilter(format!(
+                "too many patterns (max {MAX_FILTER_PATTERNS})"
+            )));
+        }
+        for p in include.iter().chain(exclude.iter()) {
+            if p.is_empty() {
+                return Err(SearchError::BadFilter("empty pattern".to_owned()));
+            }
+        }
+        Ok(PathFilter {
+            include: include.iter().map(|s| s.to_string()).collect(),
+            exclude: exclude.iter().map(|s| s.to_string()).collect(),
+        })
+    }
+
+    /// True when `rel` survives both lists.
+    pub fn passes(&self, rel: &Path) -> bool {
+        let s = rel.to_string_lossy();
+        if !self.include.is_empty() && !self.include.iter().any(|p| glob_match(p, &s)) {
+            return false;
+        }
+        !self.exclude.iter().any(|p| glob_match(p, &s))
+    }
+}
+
 /// List file names under `dir` matching `pattern`, relative to the sandbox
 /// root, sorted. `*` spans within one segment, `?` one character, `**`
 /// zero or more whole segments.
@@ -225,12 +277,36 @@ pub fn glob_names(
     pattern: &str,
     max_results: usize,
 ) -> Result<(Vec<PathBuf>, bool), SearchError> {
+    glob_core(sandbox, dir, pattern, max_results, None)
+}
+
+/// [`glob_names`] with an include/exclude [`PathFilter`] applied to the
+/// walked paths before matching. Filtered-out files are neither returned
+/// nor counted: like the per-directory cap, filtering is silent.
+pub fn glob_filtered(
+    sandbox: &Sandbox,
+    dir: &Path,
+    pattern: &str,
+    max_results: usize,
+    filter: &PathFilter,
+) -> Result<(Vec<PathBuf>, bool), SearchError> {
+    glob_core(sandbox, dir, pattern, max_results, Some(filter))
+}
+
+fn glob_core(
+    sandbox: &Sandbox,
+    dir: &Path,
+    pattern: &str,
+    max_results: usize,
+    filter: Option<&PathFilter>,
+) -> Result<(Vec<PathBuf>, bool), SearchError> {
     if pattern.is_empty() {
         return Err(SearchError::BadPattern);
     }
     let (files, _) = walk_files(sandbox, dir, DEFAULT_MAX_FILE_BYTES, DEFAULT_MAX_PER_DIR)?;
     let mut names: Vec<PathBuf> = files
         .into_iter()
+        .filter(|rel| filter.is_none_or(|f| f.passes(rel)))
         .filter(|rel| glob_match(pattern, &rel.to_string_lossy()))
         .collect();
     names.sort();
@@ -255,6 +331,49 @@ pub fn grep(
     max_per_file: usize,
     max_per_dir: usize,
 ) -> Result<Outcome, SearchError> {
+    grep_core(FilteredGrep {
+        sandbox,
+        dir,
+        query,
+        mode,
+        max_results,
+        max_per_file,
+        max_per_dir,
+        filter: None,
+    })
+}
+
+/// Arguments for [`grep_filtered`]: [`grep`] inputs plus a [`PathFilter`].
+/// A `None` filter behaves exactly like [`grep`].
+pub struct FilteredGrep<'a> {
+    pub sandbox: &'a Sandbox,
+    pub dir: &'a Path,
+    pub query: &'a str,
+    pub mode: Mode,
+    pub max_results: usize,
+    pub max_per_file: usize,
+    pub max_per_dir: usize,
+    pub filter: Option<&'a PathFilter>,
+}
+
+/// [`grep`] with an include/exclude [`PathFilter`] applied to walked paths
+/// before reading. Filtered-out files are never opened and never counted
+/// in `files_scanned` or `files_skipped`.
+pub fn grep_filtered(q: FilteredGrep<'_>) -> Result<Outcome, SearchError> {
+    grep_core(q)
+}
+
+fn grep_core(q: FilteredGrep<'_>) -> Result<Outcome, SearchError> {
+    let FilteredGrep {
+        sandbox,
+        dir,
+        query,
+        mode,
+        max_results,
+        max_per_file,
+        max_per_dir,
+        filter,
+    } = q;
     if query.is_empty() {
         return Err(SearchError::BadPattern);
     }
@@ -284,6 +403,11 @@ pub fn grep(
         files_skipped: skipped_dirs,
     };
     for rel in files {
+        if let Some(f) = filter {
+            if !f.passes(&rel) {
+                continue;
+            }
+        }
         if outcome.hits.len() >= max_results {
             outcome.truncated = true;
             break;
@@ -1006,6 +1130,136 @@ mod tests {
             assert_eq!(out.hits.len(), 2);
         }
         fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn include_exclude_filters() {
+        // Task 381: include narrows, exclude drops, exclude wins ties.
+        let (dir, sb) = sandbox();
+        fs::write(dir.join("a.txt"), b"needle\n").unwrap();
+        fs::write(dir.join("b.log"), b"needle\n").unwrap();
+        fs::create_dir_all(dir.join("sub")).unwrap();
+        fs::write(dir.join("sub/c.txt"), b"needle\n").unwrap();
+        let inc = PathFilter::new(&["**/*.txt"], &[]).unwrap();
+        let out = grep_filtered(FilteredGrep {
+            sandbox: &sb,
+            dir: Path::new("."),
+            query: "needle",
+            mode: Mode::Literal,
+            max_results: 100,
+            max_per_file: DEFAULT_MAX_PER_FILE,
+            max_per_dir: DEFAULT_MAX_PER_DIR,
+            filter: Some(&inc),
+        })
+        .unwrap();
+        assert_eq!(out.hits.len(), 2);
+        let exc = PathFilter::new(&["**"], &["**/*.log", "sub/**"]).unwrap();
+        let out = grep_filtered(FilteredGrep {
+            sandbox: &sb,
+            dir: Path::new("."),
+            query: "needle",
+            mode: Mode::Literal,
+            max_results: 100,
+            max_per_file: DEFAULT_MAX_PER_FILE,
+            max_per_dir: DEFAULT_MAX_PER_DIR,
+            filter: Some(&exc),
+        })
+        .unwrap();
+        assert_eq!(out.hits.len(), 1);
+        assert_eq!(out.hits[0].path, PathBuf::from("a.txt"));
+        // Same rules on the name search.
+        let (names, _) = glob_filtered(&sb, Path::new("."), "*", 100, &exc).unwrap();
+        assert_eq!(names, vec![PathBuf::from("a.txt")]);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn empty_filter_result_reports_counts() {
+        // Task 383: an include matching nothing is an empty success with
+        // exact zeros, not an error and not a silent miscount.
+        let (dir, sb) = sandbox();
+        fs::write(dir.join("a.txt"), b"needle\n").unwrap();
+        let f = PathFilter::new(&["*.md"], &[]).unwrap();
+        let out = grep_filtered(FilteredGrep {
+            sandbox: &sb,
+            dir: Path::new("."),
+            query: "needle",
+            mode: Mode::Literal,
+            max_results: 100,
+            max_per_file: DEFAULT_MAX_PER_FILE,
+            max_per_dir: DEFAULT_MAX_PER_DIR,
+            filter: Some(&f),
+        })
+        .unwrap();
+        assert!(out.hits.is_empty());
+        assert_eq!(out.files_scanned, 0);
+        assert_eq!(out.files_skipped, 0);
+        assert!(!out.truncated);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn filters_never_bypass_symlink_guards() {
+        // Task 382: filters run after the walk, which never follows
+        // symlinks — an include cannot smuggle an outside target in.
+        let (dir, sb) = sandbox();
+        fs::create_dir_all(dir.join("sub")).unwrap();
+        fs::write(dir.join("sub/in.txt"), b"needle\n").unwrap();
+        #[cfg(unix)]
+        std::os::unix::fs::symlink("/etc/passwd", dir.join("sub/link")).unwrap();
+        let f = PathFilter::new(&["sub/**"], &[]).unwrap();
+        let out = grep_filtered(FilteredGrep {
+            sandbox: &sb,
+            dir: Path::new("."),
+            query: "root",
+            mode: Mode::Literal,
+            max_results: 100,
+            max_per_file: DEFAULT_MAX_PER_FILE,
+            max_per_dir: DEFAULT_MAX_PER_DIR,
+            filter: Some(&f),
+        })
+        .unwrap();
+        assert!(out.hits.is_empty());
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn filter_rules_snapshot() {
+        // Task 384: the include/exclude semantics pinned to a table.
+        let f = PathFilter::new(&["**/*.txt", "sub/**"], &["**/secret*"]).unwrap();
+        let rows: Vec<(&str, bool)> = vec![
+            ("a.txt", true),
+            ("sub/c.txt", true),
+            ("sub/deep/d.txt", true),
+            ("a.log", false),
+            ("secret.txt", false),
+            ("sub/secret.txt", false),
+        ];
+        for (path, want) in rows {
+            assert_eq!(f.passes(&PathBuf::from(path)), want, "path {path}");
+        }
+        // Empty include means everything (minus excludes).
+        let open = PathFilter::new(&[], &[]).unwrap();
+        assert!(open.passes(&PathBuf::from("anything.bin")));
+    }
+
+    #[test]
+    fn filter_cap_rejects_with_typed_error() {
+        // Task 389: over-long lists and empty patterns are typed errors,
+        // never silent truncation of the filter itself.
+        let many: Vec<&str> = vec!["*"; MAX_FILTER_PATTERNS + 1];
+        assert!(matches!(
+            PathFilter::new(&many, &[]),
+            Err(SearchError::BadFilter(_))
+        ));
+        assert!(matches!(
+            PathFilter::new(&[""], &[]),
+            Err(SearchError::BadFilter(_))
+        ));
+        assert!(matches!(
+            PathFilter::new(&[], &["ok", ""]),
+            Err(SearchError::BadFilter(_))
+        ));
     }
 
     #[test]
