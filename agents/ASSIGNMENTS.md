@@ -115,7 +115,7 @@ stay open for the maintainer to close or hand to Vibe-2 for re-cut.
 ### Vibe-2 — agent loop
 
 Branch: `agent/vibe-2/`
-Tasks: `vibe-2.md` 1–300 (W0–W29).
+Tasks: `vibe-2.md` 1–350 (W0–W34).
 
 - Turn lifecycle: accept prompt, build context, call provider, stream, tool
   calls, finalize, persist.
@@ -134,7 +134,7 @@ interrupt test passes; approval-denied turn stops safely.
 ### OpenCode-1 — local tools
 
 Branch: `agent/opencode-1/o10-terminal`
-Tasks: `opencode-1.md` 1–400 (O10–O19, O1A–O1AD).
+Tasks: `opencode-1.md` 1–450 (O10–O19, O1A–O1AI).
 
 - Terminal argv, cwd, environment allowlist, timeout, output cap.
 - Read/write/edit, search, todo.
@@ -146,7 +146,7 @@ Acceptance: local tool tests pass; no shell string, path escape, or unbounded ou
 ### OpenCode-2 — registry, toolsets, MCP
 
 Branch: `agent/opencode-2/o20-registry`
-Tasks: `opencode-2.md` 1–350 (O20–O29, O2A–O2Y).
+Tasks: `opencode-2.md` 1–400 (O20–O29, O2A–O2AD).
 
 - Tool trait, schema validation, and registry.
 - Toolsets and per-session enable/disable.
@@ -158,7 +158,7 @@ Acceptance: registry, toolset, and MCP tests pass; no fake server or hidden tool
 ### Hermes — oracle and verification
 
 Branch: `agent/hermes/h1-oracle`
-Tasks: `hermes.md` 1–350 (H0–H34).
+Tasks: `hermes.md` 1–400 (H0–H39).
 
 - Extract upstream tests and fixtures for the week-one modules.
 - Run the Python oracle and record exact commands and versions.
@@ -174,7 +174,7 @@ cannot be oracle-tested.
 ### Vibe-1 — batch and platforms
 
 Branch: `agent/vibe/v1-batch`
-Tasks: `vibe.md` 1–350 (V0–V9, V10–V34).
+Tasks: `vibe.md` 1–400 (V0–V9, V10–V39).
 
 - Week one: idle unless `hermes-batch` is needed for fixture generation.
 - Next: batch/trajectory helpers, then messaging platform adapters.
@@ -193,7 +193,11 @@ Acceptance: no work merged without a real caller and test.
   H8 remainder (84–90). ACP 72–77 merged, do not redo.
 - Vibe-1: start at box 1 (V0 batch contract).
 - Vibe-2: start at box 1 (W0); W0–W5 overlap open PRs #136/#137 —
-  coordinate there first, do not duplicate those branches.
+  coordinate there first, do not duplicate those branches. Fresh boxes:
+  W30–W34 (301–350).
+- Fresh boxes per lane (lowest open from 1 still first): O1 O1AE–O1AI
+  (401–450), O2 O2Z–O2AD (351–400), Hermes H35–H39 (351–400),
+  Vibe-1 V35–V39 (351–400).
 
 ## Integration order
 

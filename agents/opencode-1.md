@@ -1,4 +1,4 @@
-# OpenCode-1 — 400 tasks
+# OpenCode-1 — 450 tasks
 
 Owner: OpenCode-1. Branch prefix: `agent/opencode-1/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -428,29 +428,29 @@ shell string, no path escape, no unbounded output, and every denial is tested.
 
 ## O1U — Todo workflow edges (301–310)
 
-- [ ] 301. Test todo add/complete/reopen round-trip.
-- [ ] 302. Test todo priority reorder with stable ids.
-- [ ] 303. Test todo bulk import with a cap and typed error.
-- [ ] 304. Test todo persistence across sessions.
-- [ ] 305. Snapshot the todo state table.
+- [x] 301. Test todo add/complete/reopen round-trip.
+- [x] 302. Test todo priority reorder with stable ids.
+- [x] 303. Test todo bulk import with a cap and typed error.
+- [x] 304. Test todo persistence across sessions.
+- [x] 305. Snapshot the todo state table.
 - [ ] 306. Verify no todo file imports registry or MCP code.
 - [ ] 307. Verify no todo test uses a live service.
 - [ ] 308. Add a no-mock audit for todo code.
 - [ ] 309. Add a secret scan for todo fixtures.
-- [ ] 310. Document todo limits and residual risks.
+- [x] 310. Document todo limits and residual risks.
 
 ## O1V — Guard composition (311–320)
 
-- [ ] 311. Test stacked guards with first-deny-wins semantics.
-- [ ] 312. Test guard bypass attempts via nested symlinks.
-- [ ] 313. Test guard decisions logged without secret content.
-- [ ] 314. Snapshot the composed guard table.
+- [x] 311. Test stacked guards with first-deny-wins semantics.
+- [x] 312. Test guard bypass attempts via nested symlinks.
+- [x] 313. Test guard decisions logged without secret content.
+- [x] 314. Snapshot the composed guard table.
 - [ ] 315. Verify guard composition never imports registry or MCP code.
 - [ ] 316. Verify no guard test uses a live service.
 - [ ] 317. Add a no-mock audit for guard composition code.
 - [ ] 318. Add a secret scan for guard fixtures.
 - [ ] 319. Test guard fail-closed on internal error.
-- [ ] 320. Document composition limits and residual risks.
+- [x] 320. Document composition limits and residual risks.
 
 ## O1W — Terminal recording (321–330)
 
@@ -555,3 +555,68 @@ shell string, no path escape, no unbounded output, and every denial is tested.
 - [ ] 398. Add a changelog entry for the O1Z–O1AC edges.
 - [ ] 399. Add a static review matrix for all 400 tasks.
 - [ ] 400. Add a package acceptance matrix for local tools.
+
+## O1AE — Terminal wave two (401–410)
+
+- [ ] 401. Reject NUL bytes in argv with a typed error before spawn.
+- [ ] 402. Re-validate cwd after canonicalization at spawn time.
+- [ ] 403. Snapshot the spawn environment allowlist with redacted values.
+- [ ] 404. Test timeout kill signals the whole process group first.
+- [ ] 405. Test escalation to SIGKILL leaves no zombie process.
+- [ ] 406. Verify the child is reaped after timeout and cancellation.
+- [ ] 407. Cap stdin bytes and report truncation.
+- [ ] 408. Add a no-mock audit for terminal wave-two code.
+- [ ] 409. Add a secret scan for terminal wave-two fixtures.
+- [ ] 410. Document terminal wave-two limits and residual risks.
+
+## O1AF — Read/write wave two (411–420)
+
+- [ ] 411. Test read of a file replaced by a directory mid-read.
+- [ ] 412. Test write under disk-full with a typed error and no torn file.
+- [ ] 413. Reject edits that span hardlinked inodes.
+- [ ] 414. Test concurrent edits to one file with conflict detection.
+- [ ] 415. Cap read-ahead buffers and report truncation.
+- [ ] 416. Snapshot the read/write wave-two table.
+- [ ] 417. Verify no read/write file imports registry or MCP code.
+- [ ] 418. Add a no-mock audit for read/write wave-two code.
+- [ ] 419. Add a secret scan for read/write wave-two fixtures.
+- [ ] 420. Document read/write wave-two limits and residual risks.
+
+## O1AG — Search wave two (421–430)
+
+- [ ] 421. Test regex with adversarial input finishes in bounded time.
+- [ ] 422. Test search over unreadable files with counted skips.
+- [ ] 423. Test search cancellation mid-walk with a typed outcome.
+- [ ] 424. Cap per-file match context lines and report truncation.
+- [ ] 425. Test binary detection on mixed-content files.
+- [ ] 426. Snapshot the search wave-two table.
+- [ ] 427. Verify no search file imports registry or MCP code.
+- [ ] 428. Add a no-mock audit for search wave-two code.
+- [ ] 429. Add a secret scan for search wave-two fixtures.
+- [ ] 430. Document search wave-two limits and residual risks.
+
+## O1AH — Todo/guard wave two (431–440)
+
+- [ ] 431. Test todo import with duplicate ids rejected all-or-nothing.
+- [ ] 432. Test todo reorder with an out-of-range index clamped.
+- [ ] 433. Test guard decision caching invalidated on symlink change.
+- [ ] 434. Test guard against case-variant secret filenames.
+- [ ] 435. Test guard error text never echoes file contents.
+- [ ] 436. Snapshot the todo/guard wave-two table.
+- [ ] 437. Verify no todo/guard file imports registry or MCP code.
+- [ ] 438. Add a no-mock audit for todo/guard wave-two code.
+- [ ] 439. Add a secret scan for todo/guard wave-two fixtures.
+- [ ] 440. Document todo/guard wave-two limits and residual risks.
+
+## O1AI — Fifth rollup (441–450)
+
+- [ ] 441. Add an O1AE–O1AH evidence rollup.
+- [ ] 442. Reconcile the O1A–O1AD rollups with O1AE–O1AH.
+- [ ] 443. List every deferred executable check with its owner.
+- [ ] 444. Add a no-mock audit for all local-tool wave-two code.
+- [ ] 445. Add a secret scan for all local-tool wave-two fixtures.
+- [ ] 446. Verify no local-tool file imports registry or MCP code.
+- [ ] 447. Verify no local-tool test uses a live service.
+- [ ] 448. Add a changelog entry for the O1AE–O1AH edges.
+- [ ] 449. Add a static review matrix for all 450 tasks.
+- [ ] 450. Add a package acceptance matrix for local tools.

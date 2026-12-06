@@ -1,4 +1,4 @@
-# Vibe-2 — 300 tasks
+# Vibe-2 — 350 tasks
 
 Owner: Vibe-2. Branch prefix: `agent/vibe-2/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -414,6 +414,71 @@ W0–W5 against current `main`. Never touch another lane's paths.
 - [ ] 298. Record final counts with date and main commit.
 - [ ] 299. Hand off remaining gaps to the next block.
 - [ ] 300. Publish the lane completion report.
+
+## W30 — Loop wave two (301–310)
+
+- [ ] 301. Test loop max-turns budget enforced with a typed stop.
+- [ ] 302. Test nested tool calls to the depth cap.
+- [ ] 303. Test loop cancellation between turns with a typed outcome.
+- [ ] 304. Test loop provider timeout with typed recovery.
+- [ ] 305. Test loop state snapshot and resume from fixtures.
+- [ ] 306. Snapshot the loop wave-two table.
+- [ ] 307. Verify no loop file imports provider internals.
+- [ ] 308. Add a no-mock audit for loop wave-two code.
+- [ ] 309. Verify no loop test uses a live provider.
+- [ ] 310. Document loop wave-two limits and residual risks.
+
+## W31 — Turn/event wave two (311–320)
+
+- [ ] 311. Test turns with empty tool results and typed handling.
+- [ ] 312. Test turns with oversized tool results truncated and marked.
+- [ ] 313. Test event ordering guarantees with fixture replay.
+- [ ] 314. Test event bus backpressure with bounded queues.
+- [ ] 315. Test cancelled-event delivery exactly once.
+- [ ] 316. Snapshot the turn/event wave-two table.
+- [ ] 317. Verify no turn file imports CLI code.
+- [ ] 318. Add a no-mock audit for turn/event wave-two code.
+- [ ] 319. Verify no turn test uses a live provider.
+- [ ] 320. Document turn/event wave-two limits and residual risks.
+
+## W32 — Approval/dispatch wave two (321–330)
+
+- [ ] 321. Test approval with expired requests and typed denial.
+- [ ] 322. Test concurrent approval requests fenced per session.
+- [ ] 323. Test dispatch with an unknown tool and typed error.
+- [ ] 324. Test dispatch with a disabled tool and typed denial.
+- [ ] 325. Test dispatch with schema-invalid args and typed error.
+- [ ] 326. Snapshot the approval/dispatch wave-two table.
+- [ ] 327. Verify no dispatch file imports provider internals.
+- [ ] 328. Add a no-mock audit for approval/dispatch wave-two code.
+- [ ] 329. Verify no approval test auto-allows.
+- [ ] 330. Document approval/dispatch wave-two limits and residual risks.
+
+## W33 — Budget/interrupt wave two (331–340)
+
+- [ ] 331. Test token budget enforcement with a typed stop.
+- [ ] 332. Test time budget enforcement with a typed stop.
+- [ ] 333. Test interrupt during provider streaming with a typed outcome.
+- [ ] 334. Test interrupt during tool execution with a typed outcome.
+- [ ] 335. Test ambiguous completion marked unknown, never success.
+- [ ] 336. Snapshot the budget/interrupt wave-two table.
+- [ ] 337. Verify no budget file imports CLI code.
+- [ ] 338. Add a no-mock audit for budget/interrupt wave-two code.
+- [ ] 339. Verify no interrupt test uses a live provider.
+- [ ] 340. Document budget/interrupt wave-two limits and residual risks.
+
+## W34 — Wave-two rollup (341–350)
+
+- [ ] 341. Add a W30–W33 evidence rollup.
+- [ ] 342. Reconcile all prior rollups with W30–W33.
+- [ ] 343. List every deferred executable check with its owner.
+- [ ] 344. Verify no loop file imports provider, tool, or CLI code.
+- [ ] 345. Verify no loop test uses a live provider.
+- [ ] 346. Add a package acceptance matrix for the loop wave-two work.
+- [ ] 347. Add a changelog entry for the W30–W33 edges.
+- [ ] 348. Record final counts with date and main commit.
+- [ ] 349. Hand off remaining gaps to the next block.
+- [ ] 350. Publish the lane wave-two report.
 
 Acceptance per task: its code or documented evidence is complete; no cross-lane
 stub. Executable checks are deferred to CI/Buffy because agent execution is

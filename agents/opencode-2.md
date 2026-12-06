@@ -1,4 +1,4 @@
-# OpenCode-2 — 350 tasks
+# OpenCode-2 — 400 tasks
 
 Owner: OpenCode-2. Branch prefix: `agent/opencode-2/`.
 Read [`RULES.md`](../RULES.md), [`ASSIGNMENTS.md`](ASSIGNMENTS.md), [`SPEC.md`](../SPEC.md),
@@ -164,7 +164,7 @@ server, no hidden enablement.
 ## O2A — Contract and schema edges (101–110)
 
 - [ ] 101. Validate nested arrays with a typed field path.
-- [ ] 102. Validate enum and default values.
+- [x] 102. Validate enum and default values.
 - [ ] 103. Reject additional properties where forbidden.
 - [ ] 104. Reject a malformed schema before registration.
 - [ ] 105. Add a compile-time adapter coverage test.
@@ -228,14 +228,14 @@ server, no hidden enablement.
 
 ## O2F — Contract validation (151–160)
 
-- [ ] 151. Reject unsupported schema keywords with a typed error.
-- [ ] 152. Reject `$ref` schemas rather than silently accepting them.
-- [ ] 153. Test integer minimum and maximum bounds.
-- [ ] 154. Test string length and pattern constraints.
+- [x] 151. Reject unsupported schema keywords with a typed error.
+- [x] 152. Reject `$ref` schemas rather than silently accepting them.
+- [x] 153. Test integer minimum and maximum bounds.
+- [x] 154. Test string length and pattern constraints.
 - [ ] 155. Test array item validation at nested depths.
 - [ ] 156. Test object required-field validation.
-- [ ] 157. Distinguish null from missing fields.
-- [ ] 158. Never apply schema defaults during validation.
+- [x] 157. Distinguish null from missing fields.
+- [x] 158. Never apply schema defaults during validation.
 - [ ] 159. Test nested `additionalProperties` rejection.
 - [ ] 160. Publish the supported-schema matrix.
 
@@ -267,13 +267,13 @@ server, no hidden enablement.
 
 ## O2I — MCP transport limits (181–190)
 
-- [ ] 181. Test stdio newline framing with partial writes.
-- [ ] 182. Reject a partial frame at EOF.
-- [ ] 183. Enforce the maximum frame size before allocation.
-- [ ] 184. Reject a response id that does not match the request.
-- [ ] 185. Handle notifications without a pending response.
-- [ ] 186. Map an MCP error response to a typed error.
-- [ ] 187. Test HTTP SSE reconnect after a dropped stream.
+- [x] 181. Test stdio newline framing with partial writes.
+- [x] 182. Reject a partial frame at EOF.
+- [x] 183. Enforce the maximum frame size before allocation.
+- [x] 184. Reject a response id that does not match the request.
+- [x] 185. Handle notifications without a pending response.
+- [x] 186. Map an MCP error response to a typed error.
+- [x] 187. Test HTTP SSE reconnect after a dropped stream.
 - [ ] 188. Redact Authorization headers from transport errors.
 - [ ] 189. Shut down while a request is pending without hanging.
 - [ ] 190. Document MCP request, frame, and shutdown limits.
@@ -307,11 +307,11 @@ server, no hidden enablement.
 ## O2L — Schema deep edges (211–220)
 
 - [ ] 211. Reject schemas with unknown top-level keywords.
-- [ ] 212. Reject recursive schemas beyond the depth cap.
-- [ ] 213. Cap schema size before validation.
-- [ ] 214. Test union and optional field handling.
+- [x] 212. Reject recursive schemas beyond the depth cap.
+- [x] 213. Cap schema size before validation.
+- [x] 214. Test union and optional field handling.
 - [ ] 215. Test additional-properties policies.
-- [ ] 216. Reject a schema that allows arbitrary code.
+- [x] 216. Reject a schema that allows arbitrary code.
 - [ ] 217. Snapshot validation errors for golden tests.
 - [x] 218. Test schema caching with eviction.
 - [ ] 219. Redact example secrets from schema errors.
@@ -333,9 +333,9 @@ server, no hidden enablement.
 ## O2N — MCP deep edges (231–240)
 
 - [ ] 231. Test stdio server crash mid-request.
-- [ ] 232. Test HTTP server 5xx with retry caps.
+- [x] 232. Test HTTP server 5xx with retry caps.
 - [ ] 233. Reject an MCP server that ignores shutdown.
-- [ ] 234. Test capability renegotiation on reconnect.
+- [x] 234. Test capability renegotiation on reconnect.
 - [ ] 235. Cap pending MCP requests with a typed error.
 - [ ] 236. Test interleaved responses from two servers.
 - [ ] 237. Redact all transport headers from stored evidence.
@@ -490,3 +490,68 @@ hidden tool.
 - [ ] 348. Add a changelog entry for the O2U–O2X edges.
 - [ ] 349. Add a static review matrix for all 350 tasks.
 - [ ] 350. Add a package acceptance matrix for registry and MCP.
+
+## O2Z — Registry wave two (351–360)
+
+- [ ] 351. Test duplicate names across toolsets fenced per session.
+- [ ] 352. Test enable/disable round-trip preserves tool order.
+- [ ] 353. Test registry snapshot and restore with drift detection.
+- [ ] 354. Cap registry size and reject overflow with a typed error.
+- [ ] 355. Test concurrent enable calls with last-writer-wins semantics.
+- [ ] 356. Snapshot the registry wave-two table.
+- [ ] 357. Verify registry wave-two code has no fake backend.
+- [ ] 358. Add a no-mock audit for registry wave-two code.
+- [ ] 359. Add a secret scan for registry wave-two fixtures.
+- [ ] 360. Document registry wave-two limits and residual risks.
+
+## O2AA — Schema wave two (361–370)
+
+- [ ] 361. Test nested union schemas to the depth cap.
+- [ ] 362. Test combined pattern, length, and range constraints.
+- [ ] 363. Test validation never mutates the input value.
+- [ ] 364. Test error paths name the failing field.
+- [ ] 365. Cap schema error message length.
+- [ ] 366. Snapshot the schema wave-two table.
+- [ ] 367. Verify schema wave-two tests use no live service.
+- [ ] 368. Add a no-mock audit for schema wave-two code.
+- [ ] 369. Add a secret scan for schema wave-two fixtures.
+- [ ] 370. Document schema wave-two limits and residual risks.
+
+## O2AB — MCP wave two (371–380)
+
+- [ ] 371. Test MCP reconnect with bounded backoff and a cap.
+- [ ] 372. Test MCP timeout with a typed error and no hang.
+- [ ] 373. Test MCP malformed envelopes with a typed error.
+- [ ] 374. Test MCP large results with bounded memory.
+- [ ] 375. Test MCP server exit mid-call with a typed error.
+- [ ] 376. Snapshot the MCP wave-two table.
+- [ ] 377. Verify MCP wave-two tests use fixture servers only.
+- [ ] 378. Add a no-mock audit for MCP wave-two code.
+- [ ] 379. Add a secret scan for MCP wave-two fixtures.
+- [ ] 380. Document MCP wave-two limits and residual risks.
+
+## O2AC — Later-tool wave two (381–390)
+
+- [ ] 381. Test web-fetch redirect loops capped and reported.
+- [ ] 382. Test browser actions with invalid selectors typed.
+- [ ] 383. Test skill load with a missing manifest typed.
+- [ ] 384. Test delegation depth cap enforced.
+- [ ] 385. Test later-tool schemas stay inert data with no code execution.
+- [ ] 386. Snapshot the later-tools wave-two table.
+- [ ] 387. Verify no later-tool claims a live backend.
+- [ ] 388. Add a no-mock audit for later-tool wave-two code.
+- [ ] 389. Add a secret scan for later-tool wave-two fixtures.
+- [ ] 390. Document later-tool wave-two limits and residual risks.
+
+## O2AD — Fourth rollup (391–400)
+
+- [ ] 391. Add an O2Z–O2AC evidence rollup.
+- [ ] 392. Reconcile the O2A–O2Y rollups with O2Z–O2AC.
+- [ ] 393. List every deferred executable check with its owner.
+- [ ] 394. Add a no-mock audit for registry, schema, and MCP wave-two code.
+- [ ] 395. Add a secret scan for all registry wave-two fixtures.
+- [ ] 396. Verify no later-tool schema claims a live backend.
+- [ ] 397. Verify no registry test uses a live server.
+- [ ] 398. Add a changelog entry for the O2Z–O2AC edges.
+- [ ] 399. Add a static review matrix for all 400 tasks.
+- [ ] 400. Add a package acceptance matrix for registry and MCP.
