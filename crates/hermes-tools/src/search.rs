@@ -537,6 +537,30 @@ mod tests {
     }
 
     #[test]
+    fn leading_dash_pattern_is_literal() {
+        // Task 501: a query starting with '-' is data, not a flag. The
+        // library takes the pattern as a plain argument, so no CLI-style
+        // dash handling can misfire; this pins it.
+        let (dir, sb) = sandbox();
+        fs::write(dir.join("flags.txt"), b"--verbose\n--help\nplain\n").unwrap();
+        let out = grep(
+            &sb,
+            Path::new("."),
+            "--help",
+            Mode::Literal,
+            100,
+            DEFAULT_MAX_PER_FILE,
+            DEFAULT_MAX_PER_DIR,
+        )
+        .unwrap();
+        assert_eq!(out.hits.len(), 1);
+        assert_eq!(out.hits[0].line, 2);
+        let names = glob_names(&sb, Path::new("."), "--*.txt", 100).unwrap();
+        assert!(names.0.is_empty(), "no file is named with dashes");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
     fn grep_literal() {
         let (dir, sb) = sandbox();
         tree(&dir);
