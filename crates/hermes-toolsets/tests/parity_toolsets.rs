@@ -755,7 +755,11 @@ fn duplicate_toolset_members_are_never_rejected() {
     // Resolution: every duplicate collapses (set + visited guard).
     assert_eq!(
         resolve_toolset("_dup_members_o2h_171", None, true),
-        vec!["t1".to_string(), "web_search".to_string(), "web_extract".to_string()]
+        vec![
+            "t1".to_string(),
+            "web_search".to_string(),
+            "web_extract".to_string()
+        ]
     );
     remove_custom_toolset("_dup_members_o2h_171");
 }
@@ -778,7 +782,10 @@ fn unknown_members_pass_through_without_blocked_record() {
     create_custom_toolset(
         "_unknown_members_o2h_172",
         "unknown members pass through",
-        vec!["web_search".to_string(), "__not_a_registered_tool__".to_string()],
+        vec![
+            "web_search".to_string(),
+            "__not_a_registered_tool__".to_string(),
+        ],
         vec!["__not_a_toolset__".to_string(), "vision".to_string()],
     );
     assert!(validate_toolset("_unknown_members_o2h_172"));
@@ -813,7 +820,10 @@ fn empty_distribution_samples_empty_silently() {
         "an entry-less distribution is still a valid distribution"
     );
     let dist = get_distribution("_empty_dist_o2h_173").expect("dist");
-    assert_eq!(dist["description"].as_str(), Some("entry-less distribution"));
+    assert_eq!(
+        dist["description"].as_str(),
+        Some("entry-less distribution")
+    );
     assert_eq!(dist["toolsets"], serde_json::json!({}));
     let (selected, warnings) =
         sample_toolsets_from_distribution_verbose("_empty_dist_o2h_173", Some(&mut || 0.0))
