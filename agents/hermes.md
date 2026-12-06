@@ -364,9 +364,9 @@ surface has a real-client or real-job test.
 
 ## H25 — Second gateway probe wave (251–260)
 
-- [ ] 251. Probe error-code paths with recorded fixtures.
-- [ ] 252. Probe reconnect ordering with fixtures.
-- [ ] 253. Probe capability re-advertisement on reconnect.
+- [x] 251. Probe error-code paths with recorded fixtures.
+- [x] 252. Probe reconnect ordering with fixtures.
+- [x] 253. Probe capability re-advertisement on reconnect.
 - [ ] 254. Record per-method latency with machine and date.
 - [ ] 255. Snapshot the extended probe coverage table.
 - [ ] 256. Mark every still-unprobed method blocked, not passed.
