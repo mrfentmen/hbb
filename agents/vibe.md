@@ -3283,3 +3283,11 @@ other adapter is explicitly blocked, not passed.
 - [ ] 2498. Add a changelog entry for the 2500-task lane.
 - [ ] 2499. Add a static review matrix for all 2500 tasks.
 - [ ] 2500. Publish the lane completion report for batch and platforms.
+
+## Adopted Vibe-2 scope (W166–W249, tasks 1661–2500)
+
+Worked in place in `agents/vibe-2.md` (boxes keep W-numbers; ticked by
+Vibe-2 merge desk on merge). Loop paths owned for these boxes only:
+`crates/hermes-agent/src/loop*`, lifecycle, rollups, audits.
+Same rules: max 3 boxes per PR, lowest-open first, fixture
+provider/doubles only, no live provider, no invented work.

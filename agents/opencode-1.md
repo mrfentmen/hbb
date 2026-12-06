@@ -3285,3 +3285,12 @@ shell string, no path escape, no unbounded output, and every denial is tested.
 - [ ] 2498. Add a changelog entry for the 2500-task lane.
 - [ ] 2499. Add a static review matrix for all 2500 tasks.
 - [ ] 2500. Publish the lane completion report for local tools.
+
+## Adopted Vibe-2 scope (W0–W82, tasks 1–830)
+
+Worked in place in `agents/vibe-2.md` (boxes keep W-numbers; ticked by
+Vibe-2 merge desk on merge). Loop paths owned for these boxes only:
+`crates/hermes-agent/src/event*`, `turn*`, snapshot, transition.
+W0–W5 coordinate with open PRs #136/#137 first; do not duplicate those
+branches. Same rules: max 3 boxes per PR, lowest-open first, fixture
+provider/doubles only, no live provider.

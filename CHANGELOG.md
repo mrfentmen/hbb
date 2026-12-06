@@ -399,6 +399,19 @@ each for OpenCode-1, OpenCode-2, and Vibe.
   gateway-server wire-real surfaces with adapter examples, plus 4 live
   contract deviations for the gateway lane to reconcile.
 
+## Vibe-2 merge desk + loop-ledger adoption — 12870 active (ledger shared)
+
+- Vibe-2 moves to merge desk (triage, merge-log, status-matrix, green-PR
+  flags; no loop code, no rebases of other lanes, no own-PR merges).
+- W0–W249 (2500 boxes) adopted out, worked in place in `vibe-2.md`:
+  W0–W82 OpenCode-1, W83–W165 OpenCode-2, W166–W249 Vibe-1. One owner
+  per box; Vibe-2 ticks on adopter merge. Hermes stays verification-only.
+- O1/O2/Vibe-1 lane files gain an adoption-scope note each; no box text
+  moved, numbering untouched, docs-gate counts per file unchanged.
+  Active total stays 12870 (Buffy 370 + 5 × 2500, ledger shared).
+  Adopted workload: O1 2500 own + 830 adopted, O2 2500 own + 830
+  adopted, Vibe-1 2500 own + 840 adopted — every lane holds 2500+.
+
 ## Wave-five expansion — 12870 active tasks
 
 - +500 boxes per working lane (+2500 total): O1 O1HI–O1JF (2001–2500),

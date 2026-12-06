@@ -3273,3 +3273,11 @@ hidden tool.
 - [ ] 2498. Add a changelog entry for the O2 2500-box wave.
 - [ ] 2499. Add a static review matrix for all 2500 O2 tasks.
 - [ ] 2500. Publish the lane completion report for registry and MCP.
+
+## Adopted Vibe-2 scope (W83–W165, tasks 831–1660)
+
+Worked in place in `agents/vibe-2.md` (boxes keep W-numbers; ticked by
+Vibe-2 merge desk on merge). Loop paths owned for these boxes only:
+`crates/hermes-agent/src/approval*`, `dispatch*`, budget, outcome.
+Same rules: max 3 boxes per PR, lowest-open first, fixture
+provider/doubles only, no live provider.
