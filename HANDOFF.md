@@ -3,7 +3,7 @@
 Date: 2026-12-06. `main` at `5ec601e` (B12 contract drift tests, #108).
 3570 active tasks across six lanes; 22 open PRs; 192 merged PRs.
 CI repo gates now also run `xtask oracle-scan` (fixture scan); it passed on
-PR #227 head `b661d3c`.
+PR #227 head `51079ec`.
 
 Repo gates are Rust (`cargo run -p xtask -- docs|scan-secrets|scan-no-mock`).
 No Python or shell file is linked into `hbb`; verification-only probes remain
@@ -17,7 +17,7 @@ through `xtask`; see `tools/README.md`.
   (Hermes Agent v0.23.6). Pin record: `upstream/PINNED`.
 - Checkbox state measured on this tree (2026-12-06):
   Buffy 70/70, OpenCode-1 19/750, OpenCode-2 35/700, Hermes 124/700,
-  Vibe-1 0/700, Vibe-2 0/650. `TODO.md` milestone view: 16 done, 66 open.
+  Vibe-1 0/700, Vibe-2 0/650. `TODO.md` milestone view: 15 done, 65 open.
 - 192 PRs merged in total. This wave: #108 (B12 `hermes-contracts` drift
   tests for the eight frozen interfaces, squash at `5ec601e`) plus the six
   O2 pin PRs (#194, #196–#200) and the O1/O2/Vibe-2 wave (#171, #180, #181,
