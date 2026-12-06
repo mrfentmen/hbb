@@ -15,7 +15,7 @@ Verdict vocabulary:
   no provisioned credentials.
 - FAIL — none known.
 
-Open PRs referenced (2026-12-06 third wave, 62 open, `origin/main`
+Open PRs referenced (2026-12-06 fourth wave, 63 open, `origin/main`
 `383ed62`; Vibe-2 merge-desk refresh): Hermes verification queue green +
 CLEAN: #179 (live-model env), #182 (evidence tick wave), #186 (gateway
 replay cap), #187 (H17 ACP evidence), #188 (H16 cron evidence), #189
@@ -29,14 +29,15 @@ edges), #212 (H38 ACP edges). No Hermes PR is UNSTABLE. Codex conflicts
 #69, #71, #73, #75, #102, #103 stay superseded by Vibe-2 re-cuts
 #136/#137 (both UNSTABLE, rust FAILURE both OS — maintainer closes the
 superseded six only after the re-cuts land green). Buffy #185 (roster,
-own PR) is green + CLEAN again on new head `0181aeaa` (wave-two
-repo-gates FAILURE fixed); #108 (B12 drift) green + CLEAN; non-Hermes
-lane additions this wave: #219 (O2AP 514–516, 516 blocked no table),
-#220 (O1W terminal recording) — both green + CLEAN; cut lanes: #74
+own PR) is green + CLEAN on head `597c1d4a` (wave-two repo-gates FAILURE
+fixed, head re-pushed twice, still green); #108 (B12 drift) green +
+CLEAN; non-Hermes lane additions waves three to four: #219 (O2AP
+514–516, 516 blocked no table), #220 (O1W terminal recording), #221
+(O1AC search filters) — all green + CLEAN; cut lanes: #74
 Lapis (DIRTY + red, left open), #66 Rowan merged closeout. H3 tasks
 31–37 stay BLOCKED (§0.1); no open PR carries new live-run evidence.
 Full per-PR triage: `verification/merge-log.md` (Vibe-2 merge desk,
-2026-12-06, waves one to three).
+2026-12-06, waves one to four).
 
 ## Sources
 

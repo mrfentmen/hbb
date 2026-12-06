@@ -264,3 +264,22 @@ CLEAN merge order, lowest-open first by PR number: #108, #171, #179,
 #201–#205, #208–#216, #218, #219, #220. Vibe-2-flagged own PRs:
 #195/#208/#209; supersede watch unchanged (#136/#137 red, close Codex
 #69/#71/#73/#75/#102/#103 only after the re-cuts land green).
+
+## Triage — 2026-12-06 (Vibe-2 merge desk, fourth wave)
+
+Source: per-head GitHub check-runs API via the gateway MCP; 63 open PRs.
+`origin/main` still `383ed62` — no merges, so no adopted W-box ticks due.
+Deltas vs the third wave:
+
+- NEW, green + CLEAN: #221 (O1AC search filters: PathFilter
+  include/exclude, filtered entry points, rule table, OpenCode-1). All
+  three checks success.
+- #185 (Buffy) head `0181aeaa` → `597c1d4a`; all three checks success —
+  still green + CLEAN, maintainer merges (Buffy's own PR).
+- No other PR changed state; earlier wave lists stand.
+
+CLEAN merge order, lowest-open first by PR number: #108, #171, #179,
+#180, #181, #182, #184, #185 (Buffy own), #186–#193, #195, #197, #199,
+#201–#205, #208–#216, #218, #219, #220, #221. Vibe-2-flagged own PRs:
+#195/#208/#209; supersede watch unchanged (#136/#137 red, close Codex
+#69/#71/#73/#75/#102/#103 only after the re-cuts land green).
