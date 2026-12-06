@@ -24,7 +24,10 @@ jobs:
       - name: Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Tests
-        run: cargo test --workspace --no-fail-fast -- --test-threads=1
+        run: |
+          export NO_PROXY="${NO_PROXY:+$NO_PROXY,}127.0.0.1,localhost"
+          export no_proxy="$NO_PROXY"
+          cargo test --workspace --no-fail-fast -- --test-threads=1
 
   gates:
     name: repo gates

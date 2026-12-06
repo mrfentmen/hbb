@@ -7,6 +7,13 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed — 2026-12-06 (CI loopback proxy guard)
+
+- The CI `Tests` step now adds `127.0.0.1,localhost` to the inherited
+  `NO_PROXY`/`no_proxy`, so loopback wire tests bypass any ambient proxy.
+  Under a forced dead proxy, 3/3 `hermes-providers` wire tests failed without
+  loopback bypass and passed 3/3 with it.
+
 ### Merged — 2026-12-06 (B12 contract drift, #108)
 
 - Merged #108 (`5ec601e`): `hermes-contracts` gains compile-time drift

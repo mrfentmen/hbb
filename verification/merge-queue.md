@@ -15,7 +15,7 @@ merge commits + the #108 squash) — named here: #171, #180, #181, #183, #184,
 | OpenCode-2 | #163 | DIRTY | Owner rebase on `5ec601e`. |
 | OpenCode-1 | #226 | DIRTY | Owner rebase; #219–#222 already merged, so composition edges rebase on new `main`. |
 | Cut lane | #74 (Lapis) | DIRTY | Left open; no merge while the lane is cut. |
-| Buffy own | #227 (this doc wave) | CLEAN at `7c0356e2` | Flagged; author does not merge. |
+| Buffy own | #227 (this doc wave) | CLEAN at `2dea581` (pre-guard) | Flagged; author does not merge. |
 
 Merged this wave: **#108** (B12 `hermes-contracts` drift tests) squash-landed
 at `5ec601e`; repo gates, rust macOS, and rust Ubuntu all passed on the head
@@ -43,6 +43,12 @@ Conflict map (`git merge-tree`, 2026-12-06): `turn.rs` blocks 10 PRs
 (#69/#71/#73/#75); `approval.rs` #141; `registry.rs` + toolsets paths #163;
 `terminal.rs` #226; `CHANGELOG.md` #74. #137/#142/#207 have no content
 conflicts — Format only. #137 is the first Vibe-2 re-cut candidate.
+
+Wave-eleven re-check (2026-12-06): #227 adds a CI-only loopback proxy guard.
+Controlled local reproduction under a forced proxy: 3/3 `hermes-providers` wire
+tests failed without loopback `NO_PROXY` and passed 3/3 with it. No product or
+test code changed;
+the author does not merge.
 
 ## Gate rule
 

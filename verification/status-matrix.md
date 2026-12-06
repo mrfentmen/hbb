@@ -17,9 +17,9 @@ Verdict vocabulary:
 
 Open PRs referenced (2026-12-06 tenth wave, 22 open, `origin/main`
 `5ec601e`; merges since `383ed62`: #171, #180, #181, #183, #184, #193–
-#200, #208, #217, #219–#222, #108): #227 (Buffy B10 docs) is CLEAN at
-`7c0356e2` with repo gates and both rust jobs green; it is flagged for the
-maintainer. The other 21 are 18 DIRTY and 3 UNSTABLE (#137, #142, #207):
+#200, #208, #217, #219–#222, #108): #227 (Buffy B10 docs + CI loopback
+guard) was CLEAN at `2dea581` with repo gates and both rust jobs green before
+the guard commit; it is flagged for the maintainer. The other 21 are 18 DIRTY and 3 UNSTABLE (#137, #142, #207):
 #69/#71/#73/#75/#102/#103 (superseded Codex), #137 (re-cut), #141/#142/
 #151/#166/#168/#169/#178 (Vibe-2 edges), #206/#207/#209 (Vibe-2 wave two),
 #136 (re-cut), #163 (O2), #226 (O1), #74 (Lapis, cut lane). Exact blockers:
@@ -27,8 +27,9 @@ Clippy on #136/#168; Format on #137/#141/#142/#151/#166/#169/#178/#206/
 #207/#74; conflicts only on #69/#71/#73/#75/#102/#103/#163/#209; #226 adds
 a pending macOS job. Main `5ec601e` had the known wire flake: run 47688519436
 failed macOS `Tests` at `wire.rs:67`, then the failed job reran green on the
-same head. Static diagnosis in `verification/wire-flake.md`: macOS-only,
-loopback proxy is the leading hypothesis; no product code changed. No
+same head. Diagnosis and controlled reproduction in `verification/wire-flake.md`: under a
+forced proxy, three wire tests failed 3/3 without loopback `NO_PROXY` and
+passed 3/3 with it; no product code changed. No
 integrator merge is due until a head is CLEAN. #108 (B12 drift) merged at `5ec601e` with repo gates, rust macOS,
 and rust Ubuntu all green; Buffy #185 (roster snapshot) was closed as
 superseded after its old head went red. H3 tasks 31–37 stay BLOCKED (§0.1);

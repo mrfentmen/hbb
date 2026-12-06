@@ -3,7 +3,7 @@
 Date: 2026-12-06. `main` at `5ec601e` (B12 contract drift tests, #108).
 3570 active tasks across six lanes; 22 open PRs; 192 merged PRs.
 CI repo gates now also run `xtask oracle-scan` (fixture scan); it passed on
-PR #227 head `7c0356e2`. Main CI recovered: the `wire.rs:67` flake failed the
+PR #227 head `2dea581`. Main CI recovered: the `wire.rs:67` flake failed the
 first macOS job and passed on rerun at the same head.
 
 Repo gates are Rust (`cargo run -p xtask -- docs|scan-secrets|scan-no-mock`).
@@ -23,8 +23,8 @@ through `xtask`; see `tools/README.md`.
   tests for the eight frozen interfaces, squash at `5ec601e`) plus the six
   O2 pin PRs (#194, #196–#200) and the O1/O2/Vibe-2 wave (#171, #180, #181,
   #183, #184, #193, #208, #217, #219–#222).
-- 22 PRs remain open. #227 (Buffy docs) is CLEAN at `7c0356e2` with all three
-  checks green; the author does not merge it. The other 21 are 18 DIRTY and
+- 22 PRs remain open. #227 (Buffy docs + CI loopback guard) was CLEAN at the
+  pre-guard head `2dea581`; the author does not merge it. The other 21 are 18 DIRTY and
   3 UNSTABLE: Clippy fails on #136/#168; Format on #137/#141/#142/#151/#166/
   #169/#178/#206/#207/#74; conflicts only on #69/#71/#73/#75/#102/#103/#163/
   #209; #226 adds a pending macOS job. All need an owner rebase on `5ec601e`.
@@ -58,9 +58,9 @@ through `xtask`; see `tools/README.md`.
    `chat_request_and_response_cross_the_wire`
    (`crates/hermes-providers/tests/wire.rs:67:56`, transport send error;
    2 passed, 1 failed). Ubuntu and repo gates passed. The failed job reran
-   green on the same head; the merge freeze is lifted. Static diagnosis:
-   `verification/wire-flake.md` (macOS-only; loopback proxy is the leading
-   hypothesis; proposed CI fix is `NO_PROXY=127.0.0.1,localhost`).
+   green on the same head; the merge freeze is lifted. Diagnosis and controlled
+   reproduction: `verification/wire-flake.md`. The CI `Tests` step now appends
+   `127.0.0.1,localhost` to the existing `NO_PROXY`/`no_proxy`.
 2. **Open PR rebases.** 21 of the 22 open PRs are DIRTY or UNSTABLE on state.
    The Vibe-2 event/turn PRs moved under #195/#208/#217; the Codex six
    (#69, #71, #73, #75, #102, #103) stay superseded until #136/#137 land green.
