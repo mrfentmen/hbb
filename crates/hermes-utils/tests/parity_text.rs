@@ -50,9 +50,9 @@ fn unit_strip_ansi_strings_and_eight_bit_controls() {
         assert_eq!(strip_ansi(raw), "", "{raw:?}");
     }
     assert_eq!(strip_ansi("\x1bP+q\x1b\\"), "");
-    assert_eq!(strip_ansi("\x9b31m"), "");
-    assert_eq!(strip_ansi("\x9b38;2;255;0;0m"), "");
-    for raw in ["\x9c", "\x9d", "\x90"] {
+    assert_eq!(strip_ansi("\u{9b}31m"), "");
+    assert_eq!(strip_ansi("\u{9b}38;2;255;0;0m"), "");
+    for raw in ["\u{9c}", "\u{9d}", "\u{90}"] {
         assert_eq!(strip_ansi(raw), "", "{raw:?}");
     }
 }
@@ -81,7 +81,7 @@ fn unit_sanitize_display_text_bare_controls() {
         "_count_rows\tindent\ntwo"
     );
     assert_eq!(
-        sanitize_display_text("hello \x1b[2J\x1b]0;pwned\x07 world \x9b31m red\x07"),
+        sanitize_display_text("hello \x1b[2J\x1b]0;pwned\x07 world \u{9b}31m red\x07"),
         "hello  world  red"
     );
     assert_eq!(sanitize_display_text("a\r\nb\rc"), "a\nb\nc");

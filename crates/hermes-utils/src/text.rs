@@ -193,7 +193,9 @@ pub fn strip_tool_metadata_text(text: &str) -> String {
 pub fn strip_unicode_tags_deep(value: Value) -> Value {
     match value {
         Value::String(s) => Value::String(strip_unicode_tags(&s)),
-        Value::Array(items) => Value::Array(items.into_iter().map(strip_unicode_tags_deep).collect()),
+        Value::Array(items) => {
+            Value::Array(items.into_iter().map(strip_unicode_tags_deep).collect())
+        }
         Value::Object(map) => Value::Object(
             map.into_iter()
                 .map(|(k, v)| (strip_unicode_tags(&k), strip_unicode_tags_deep(v)))

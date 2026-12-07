@@ -102,7 +102,11 @@ pub fn sanitize_no_proxy_entries(no_proxy_value: Option<&str>) -> String {
             }
         }
     }
-    if rewritten.iter().map(String::as_str).eq(entries.iter().copied()) {
+    if rewritten
+        .iter()
+        .map(String::as_str)
+        .eq(entries.iter().copied())
+    {
         return raw.to_string();
     }
     rewritten.join(",")

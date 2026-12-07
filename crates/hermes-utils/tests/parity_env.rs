@@ -119,8 +119,14 @@ fn mock_normalize_proxy_env_vars_rewrites_both_casings() {
     unsafe { std::env::set_var("no_proxy", clash) };
     unsafe { std::env::set_var("HTTPS_PROXY", "socks://127.0.0.1:7890") };
     hermes_utils::normalize_proxy_env_vars();
-    assert_eq!(std::env::var("NO_PROXY").unwrap(), "127.0.0.1,localhost,::1");
-    assert_eq!(std::env::var("no_proxy").unwrap(), "127.0.0.1,localhost,::1");
+    assert_eq!(
+        std::env::var("NO_PROXY").unwrap(),
+        "127.0.0.1,localhost,::1"
+    );
+    assert_eq!(
+        std::env::var("no_proxy").unwrap(),
+        "127.0.0.1,localhost,::1"
+    );
     assert_eq!(
         std::env::var("HTTPS_PROXY").unwrap(),
         "socks5://127.0.0.1:7890"
