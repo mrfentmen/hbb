@@ -266,6 +266,13 @@ impl fmt::Debug for ToolCallFingerprint {
 }
 
 /// Current phase of a turn.
+///
+/// Phase machine (W16 task 164): `Queued -> Prompting -> Streaming ->
+/// Tools -> Prompting` (the tool loop returns to prompting), any non-`Done`
+/// phase -> `Done`. Everything else — self-transitions, backwards moves,
+/// skipped phases such as `Queued -> Streaming` — is rejected with
+/// [`TurnTransitionError`], leaving the phase unchanged. The loop drives
+/// the transitions; budget stops jump straight to `Done`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TurnPhase {
     Queued,
@@ -300,7 +307,7 @@ pub enum TurnOutcome {
 }
 
 /// State owned by one agent turn.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct TurnState {
     pub id: TurnId,
     pub prompt: String,
@@ -315,6 +322,22 @@ pub struct TurnState {
     /// Set once the 80%-of-cap budget warning has been emitted (task 63).
     budget_warned: bool,
     tool_call_fingerprints: HashSet<ToolCallFingerprint>,
+}
+
+impl std::fmt::Debug for TurnState {
+    /// Redacted for diagnostics (task 166): ids, phases, and counts only —
+    /// never the prompt or message content.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("TurnState")
+            .field("id", &self.id)
+            .field("phase", &self.phase)
+            .field("outcome", &self.outcome)
+            .field("message_count", &self.messages.len())
+            .field("provider_turns", &self.provider_turns)
+            .field("tool_calls", &self.tool_calls)
+            .field("reported_tokens", &self.reported_tokens)
+            .finish()
+    }
 }
 
 /// Invalid request to move a turn between phases.
@@ -509,6 +532,9 @@ impl TurnState {
     }
 
     /// Advance the turn to a valid next phase.
+    ///
+    /// Logs the transition with the turn id only — phase names and ids, no
+    /// prompt or message content (W16 tasks 163, 166).
     pub fn transition_to(&mut self, next: TurnPhase) -> Result<(), TurnTransitionError> {
         let from = self.phase;
         let valid = (next == TurnPhase::Done && from != TurnPhase::Done)
@@ -524,6 +550,7 @@ impl TurnState {
             return Err(TurnTransitionError { from, to: next });
         }
         self.phase = next;
+        log::debug!("turn {}: phase {:?} -> {:?}", self.id.as_str(), from, next);
         Ok(())
     }
 
@@ -2146,5 +2173,106 @@ mod tests {
                 reason: TurnStopReason::TokenLimit
             })
         );
+    }
+
+    #[test]
+    fn phase_transition_matrix_is_pinned_exhaustively() {
+        let phases = [
+            TurnPhase::Queued,
+            TurnPhase::Prompting,
+            TurnPhase::Streaming,
+            TurnPhase::Tools,
+            TurnPhase::Done,
+        ];
+        for from in phases {
+            for to in phases {
+                let mut turn = TurnState::new("hello", test_budget());
+                // Drive `from` legally from Queued.
+                let path: &[TurnPhase] = match from {
+                    TurnPhase::Queued => &[],
+                    TurnPhase::Prompting => &[TurnPhase::Prompting],
+                    TurnPhase::Streaming => &[TurnPhase::Prompting, TurnPhase::Streaming],
+                    TurnPhase::Tools => {
+                        &[TurnPhase::Prompting, TurnPhase::Streaming, TurnPhase::Tools]
+                    }
+                    TurnPhase::Done => {
+                        &[TurnPhase::Prompting, TurnPhase::Streaming, TurnPhase::Done]
+                    }
+                };
+                for step in path {
+                    turn.transition_to(*step).unwrap();
+                }
+                let valid = (to == TurnPhase::Done && from != TurnPhase::Done)
+                    || matches!(
+                        (from, to),
+                        (TurnPhase::Queued, TurnPhase::Prompting)
+                            | (TurnPhase::Prompting, TurnPhase::Streaming)
+                            | (TurnPhase::Streaming, TurnPhase::Tools)
+                            | (TurnPhase::Tools, TurnPhase::Prompting)
+                    );
+                assert_eq!(
+                    turn.transition_to(to).is_ok(),
+                    valid,
+                    "matrix mismatch: {from:?} -> {to:?}"
+                );
+                assert_eq!(turn.phase(), if valid { to } else { from });
+            }
+        }
+    }
+
+    #[test]
+    fn skipped_phases_are_rejected_with_typed_errors() {
+        let mut turn = TurnState::new("hello", test_budget());
+        // Queued -> Streaming skips Prompting.
+        assert_eq!(
+            turn.transition_to(TurnPhase::Streaming),
+            Err(TurnTransitionError {
+                from: TurnPhase::Queued,
+                to: TurnPhase::Streaming,
+            })
+        );
+        assert_eq!(turn.phase(), TurnPhase::Queued);
+
+        // Done is the terminal sink: `transition_to` accepts it from any
+        // non-Done phase, so Queued -> Done is legal by design. The rejected
+        // skip is a jump between working phases (Queued -> Streaming above).
+        turn.transition_to(TurnPhase::Done).unwrap();
+        assert_eq!(turn.phase(), TurnPhase::Done);
+    }
+
+    #[test]
+    fn transitions_are_idempotent_on_retry() {
+        let mut turn = TurnState::new("hello", test_budget());
+        turn.transition_to(TurnPhase::Prompting).unwrap();
+        // Same-phase retry: rejected, no double effect.
+        assert_eq!(
+            turn.transition_to(TurnPhase::Prompting),
+            Err(TurnTransitionError {
+                from: TurnPhase::Prompting,
+                to: TurnPhase::Prompting,
+            })
+        );
+        assert_eq!(turn.phase(), TurnPhase::Prompting);
+
+        // A rejected retry of a backward move fails identically twice.
+        let first = turn.transition_to(TurnPhase::Queued);
+        let second = turn.transition_to(TurnPhase::Queued);
+        assert_eq!(first, second);
+        assert_eq!(turn.phase(), TurnPhase::Prompting);
+    }
+
+    #[test]
+    fn transition_errors_never_leak_content() {
+        let secret = "test-secret-value";
+        let mut turn = TurnState::new(format!("prompt with {secret}"), test_budget());
+
+        let error = turn.transition_to(TurnPhase::Streaming).unwrap_err();
+        let rendered = format!("{error:?} {error}");
+        assert!(!rendered.contains(secret));
+
+        // The logged line (capture via log target is not asserted here — the
+        // log macro receives ids and phase names only; pinned by construction
+        // in transition_to) — assert the turn's Debug stays clean too.
+        assert!(!format!("{turn:?}").contains(secret));
     }
 }
