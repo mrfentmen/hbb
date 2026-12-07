@@ -7,6 +7,85 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — 2026-12-06 Vibe docs sweep (V67, tasks 671–680)
+
+- Added the docs-sweep evidence, test-only, no production Rust:
+  `crates/hermes-platforms/tests/wave8_docs_sweep.rs` +
+  `crates/hermes-platforms/tests/fixtures/wave8_docs_sweep/` — the
+  documentation deliverable over the real error types: every `BatchError`
+  and `RunnerError` variant (hermes-batch, enumerated and fs-pinned — the
+  crate is not a dependency of hermes-platforms, so the batch examples
+  replay at the data level with source-pinned display formats) and every
+  `PlatformError` variant (hermes-platforms, pinned by an exhaustive
+  match) documented with meaning, caller-side recovery and retry guidance
+  grounded in the crate's real `RetryPolicy` (5 attempts, 1 s base
+  doubling to a 60 s cap), the real `DeadLetter` bound and the webhook
+  verify window; per-platform adapter setup (constructor, default base,
+  credential source, loopback construction) grounded in the real
+  constructors and `load_credentials`, with the eighteen entry-only
+  platforms pinned as registry refusals; the docs-1 runnable examples
+  replayed through the real APIs from the committed corpus over
+  127.0.0.1-only scripted listeners; the docs-sweep decision table
+  snapshot; the no-live-credentials audit; the no-test-double audit for
+  the docs-1 code samples; the fixture secret scan; and the published
+  evidence record. All examples synthetic; no network beyond 127.0.0.1;
+  no environment reads.
+
+### Added — 2026-12-06 Vibe reliability hardening 1 (V66, tasks 661–670)
+
+- Added the batch reliability hardening 1 evidence, test-only, no
+  production Rust: `crates/hermes-batch/tests/wave8_reliability.rs` +
+  `crates/hermes-batch/tests/fixtures/wave8_reliability/` (adapter
+  reconnect storms debounced — the adapters' absent reconnect surface
+  pinned through the fs channel (`hermes-platforms`: stateless REST plus a
+  poll loop, one client per adapter, `RetryPolicy` unwired, the caller's
+  attempt loop), the storm driven over the unroutable 127.0.0.1:1 seam
+  with typed per-item transport failures and caller-side bounded pacing
+  mirroring the pinned backoff curve, recovery on the next poll over a
+  real scripted 127.0.0.1 seam with no state poisoned; batch worker
+  crash/restart over the real `resume_completed` path with the
+  dropped-mid-run simulation — Done prefix resumed from the checkpoint
+  directory, failed and never-started items re-run exactly once, the
+  failed checkpoint rewritten Done, completed checkpoints byte-identical;
+  the reliability-1 fixture corpus replayed offline through the real
+  loader, runner and atomic checkpoints; the reliability-1 decision table
+  published and serde-pinned; the live-credentials audit over both
+  reliability test trees with the two documented proxy guards pinned as
+  the only env reads; the no-marker audit with the executor census; the
+  secret scan over the reliability-1 fixtures; the documented limits and
+  residual risks; the failure-mode taxonomy mapped typed over
+  `BatchError`/`RunnerError` driven live and the five `PlatformError`
+  variants fs-pinned with the caller-side retry classes; and the changelog
+  entry pinned in place). All gaps pinned with owners; no network beyond
+  127.0.0.1; no environment reads.
+
+### Added — 2026-12-06 Vibe scale hardening 1 (V65, tasks 651–660)
+
+- Added the batch scale hardening 1 evidence, test-only, no production Rust:
+  `crates/hermes-batch/tests/wave8_scale.rs` +
+  `crates/hermes-batch/tests/fixtures/wave8_scale/` (the scale-1 corpus: the
+  deterministic 10k-item generation manifest and the commands markdown; the
+  10k-job corpus itself is generated at test time from the manifest). A
+  10k-item batch — exactly the crate's MAX_ITEMS cap — runs through the real
+  runner and pages over the full result set with the stable index cursors
+  (twenty pages of five hundred, boundaries exact, no loss, no duplication);
+  a 10k-event trajectory rides the real capped write/read/replay path whole
+  under the two-mebibyte cap with byte-size and timing assertions, with
+  context compaction pinned absent from the batch crate and owned by the
+  agent crate's compression module; the scale-1 fixtures replay offline
+  without services; the scale-1 decision table is published and
+  serde-pinned; the no-live-network audit covers the scale file and
+  fixtures; the no-marker audit re-runs; the secret scan covers the scale-1
+  fixtures; the scale-1 limits and residual risks are documented; the
+  memory-cap reality is pinned as documented notes, not a runtime enforcer
+  — MAX_ITEMS and MAX_TRAJECTORY_BYTES proven live at and one past their
+  boundaries, the wave-five streaming one-slot pattern re-proven at scale,
+  and the platform crate's bounded dead-letter store (V57) fs-pinned with
+  its 1000-entry evict-oldest bound mirrored caller-side; and the changelog
+  entry pinned in place. All gaps pinned with owners; no network, no
+  environment reads.
+
+
 ### Added — 2026-12-06 Vibe wave-six hardening (V60–V63) and the ninth rollup (641–650)
 
 - Added the ninth rollup `crates/hermes-platforms/tests/rollup_v64.rs`

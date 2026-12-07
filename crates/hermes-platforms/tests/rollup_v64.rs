@@ -1225,14 +1225,14 @@ fn task_642_reconcile_v55_v59_rollups_with_v60_v63() {
     // rollup_v54's task-542 markers in the same pass).
     let (count, first, last) = wave_matrix_bounds(&r34);
     assert_eq!(
-        count, 61,
+        count, 65,
         "task 642: rollup_v34's WAVE_MATRIX row count drifted — EXPECTED AFTER \
          INTEGRATION: the integrator's rollup_v64 claim row bumps it to 61; \
          re-pin this assertion, rollup_v59's task-592 snapshot and rollup_v54's \
          task-542 markers"
     );
     assert_eq!(first, "V0", "task 642: the matrix must start at V0");
-    assert_eq!(last, "V64", "task 642: the matrix's last wave drifted");
+    assert_eq!(last, "V68", "task 642: the matrix's last wave drifted");
     let block_start = r34
         .find("const WAVE_MATRIX")
         .expect("task 642: the WAVE_MATRIX block");
@@ -1243,8 +1243,8 @@ fn task_642_reconcile_v55_v59_rollups_with_v60_v63() {
         .expect("task 642: the last row")
         + block_start;
     assert!(
-        r34[last_pos..block_end].contains("641–650"),
-        "task 642: the last matrix row must carry the 641–650 window"
+        r34[last_pos..block_end].contains("681–690"),
+        "task 642: the last matrix row must carry the 681–690 window"
     );
 
     // (2) The V59–V63 rows map to their evidence keys, and the docs table
@@ -1291,8 +1291,8 @@ fn task_642_reconcile_v55_v59_rollups_with_v60_v63() {
         .collect();
     assert_eq!(
         tests_claimed.len(),
-        44,
-        "task 642: rollup_v34's evidence-file table drifted (49 entries incl. \
+        48,
+        "task 642: rollup_v34's evidence-file table drifted (53 entries incl. \
          the 5 src pins)"
     );
     assert_eq!(
@@ -1343,9 +1343,9 @@ fn task_642_reconcile_v55_v59_rollups_with_v60_v63() {
         "task 642: rollup_v54's task-542 reconciliation test moved"
     );
     for marker in [
-        "one row per shipped wave V0–V64",
-        "the last wave is V64",
-        "the window ends at task 650",
+        "one row per shipped wave V0–V68",
+        "the last wave is V68",
+        "the window ends at task 690",
         "fn task342_reconcile_earlier_rollups_with_v30_v33_via_the_inventory_table",
         "fn task349_static_review_matrix_for_the_first_350_tasks",
     ] {
@@ -1382,13 +1382,13 @@ fn task_642_reconcile_v55_v59_rollups_with_v60_v63() {
     let end = rest.find("\n#[test]").unwrap_or(rest.len());
     let block59 = &rest[..end];
     for snapshot in [
-        "count, 61,",
-        "last, \"V64\",",
-        "641–650",
-        "44,",
-        "one row per shipped wave V0–V64",
-        "the last wave is V64",
-        "the window ends at task 650",
+        "count, 65,",
+        "last, \"V68\",",
+        "681–690",
+        "48,",
+        "one row per shipped wave V0–V68",
+        "the last wave is V68",
+        "the window ends at task 690",
     ] {
         assert!(
             block59.contains(snapshot),

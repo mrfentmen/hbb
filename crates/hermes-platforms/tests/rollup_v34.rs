@@ -163,6 +163,10 @@
 //! | V62 | 621–630 | messaging hardening 6 | platforms: tests/wave7_messaging.rs | integration |
 //! | V63 | 631–640 | adapter matrix | platforms: tests/wave7_adapter_matrix.rs | integration |
 //! | V64 | 641–650 | ninth rollup | platforms: tests/rollup_v64.rs | integration (rollup_v64) |
+//! | V65 | 651–660 | scale hardening 1 | batch: tests/wave8_scale.rs | integration |
+//! | V66 | 661–670 | reliability hardening 1 | batch: tests/wave8_reliability.rs | integration |
+//! | V67 | 671–680 | docs sweep | platforms: tests/wave8_docs_sweep.rs | integration |
+//! | V68 | 681–690 | audit sweep | platforms: tests/wave8_audit_sweep.rs | integration |
 //!
 //! ## Task 350 — the package acceptance matrix
 //!
@@ -433,6 +437,22 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/wave7_adapter_matrix.rs",
     ),
     ("rollup_v64", "hermes-platforms", "tests/rollup_v64.rs"),
+    ("wave8_scale", "hermes-batch", "tests/wave8_scale.rs"),
+    (
+        "wave8_reliability",
+        "hermes-batch",
+        "tests/wave8_reliability.rs",
+    ),
+    (
+        "wave8_docs_sweep",
+        "hermes-platforms",
+        "tests/wave8_docs_sweep.rs",
+    ),
+    (
+        "wave8_audit_sweep",
+        "hermes-platforms",
+        "tests/wave8_audit_sweep.rs",
+    ),
 ];
 
 /// One row per shipped wave: (wave, tasks, package, status, evidence file
@@ -866,6 +886,34 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "ninth rollup",
         "integration (rollup_v64)",
         &["rollup_v64"],
+    ),
+    (
+        "V65",
+        "651–660",
+        "scale hardening 1",
+        "integration",
+        &["wave8_scale"],
+    ),
+    (
+        "V66",
+        "661–670",
+        "reliability hardening 1",
+        "integration",
+        &["wave8_reliability"],
+    ),
+    (
+        "V67",
+        "671–680",
+        "docs sweep",
+        "integration",
+        &["wave8_docs_sweep"],
+    ),
+    (
+        "V68",
+        "681–690",
+        "audit sweep",
+        "integration",
+        &["wave8_audit_sweep"],
     ),
 ];
 
@@ -2022,13 +2070,13 @@ fn task349_static_review_matrix_for_the_first_350_tasks() {
     // The matrix spans the shipped waves V0–V51.
     assert_eq!(
         WAVE_MATRIX.len(),
-        61,
-        "task 349: one row per shipped wave V0–V64 (gap waves have no row)"
+        65,
+        "task 349: one row per shipped wave V0–V68 (gap waves have no row)"
     );
     assert_eq!(WAVE_MATRIX[0].0, "V0");
     let last = &WAVE_MATRIX[WAVE_MATRIX.len() - 1];
-    assert_eq!(last.0, "V64", "task 349: the last wave is V64");
-    assert_eq!(last.1, "641–650", "task 349: the window ends at task 650");
+    assert_eq!(last.0, "V68", "task 349: the last wave is V68");
+    assert_eq!(last.1, "681–690", "task 349: the window ends at task 690");
 
     // vibe.md carries all 35 wave headers (the documentation being
     // reviewed) and this file implements the final window.
