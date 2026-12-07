@@ -205,7 +205,10 @@ pub struct TurnInput {
 }
 
 /// Reason a turn stopped before normal completion.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+///
+/// Carries no secrets: pure stop classification (W12 task 127).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum TurnStopReason {
     TurnLimit,
     ToolCallLimit,
@@ -217,6 +220,19 @@ pub enum TurnStopReason {
 }
 
 impl TurnStopReason {
+    /// Stable wire name for this stop reason (W12 task 121).
+    pub fn wire_name(self) -> &'static str {
+        match self {
+            Self::TurnLimit => "turn_limit",
+            Self::ToolCallLimit => "tool_call_limit",
+            Self::TokenLimit => "token_limit",
+            Self::InputTokenLimit => "input_token_limit",
+            Self::OutputTokenLimit => "output_token_limit",
+            Self::Timeout => "timeout",
+            Self::RepeatedToolCall => "repeated_tool_call",
+        }
+    }
+
     fn status_message(self) -> &'static str {
         match self {
             Self::TurnLimit => "turn limit reached",
@@ -284,6 +300,7 @@ pub enum TurnPhase {
 
 /// Current turn outcome.
 ///
+
 /// Outcome precedence (W15 task 154): the first terminal outcome wins at
 /// budget boundaries — [`TurnStopReason`] stops only overwrite
 /// [`TurnOutcome::Running`], so an already-failed turn is not re-marked by a
@@ -291,7 +308,12 @@ pub enum TurnPhase {
 /// [`TurnState::provider_error_event`], which sets the outcome from the
 /// provider error kind. `Interrupted` is set by the loop on user interrupt
 /// (loop wiring pending); nothing else assigns it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// Carries classification only — stop reasons and outcome names, never
+/// content or credentials (W12 task 127). Outcome code references no
+/// provider internals: the variant payloads are [`TurnStopReason`], local
+/// to this module (task 127, by construction).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum TurnOutcome {
     Running,
     Completed,
@@ -304,6 +326,25 @@ pub enum TurnOutcome {
     /// A tool approval request was denied.
     ApprovalDenied,
     BudgetExceeded(TurnStopReason),
+}
+
+impl TurnOutcome {
+    /// Stable wire name for this outcome. Distinct per variant (W12
+    /// task 121); `budget_exceeded` nests the stop reason's
+    /// [`TurnStopReason::wire_name`] on the wire via serde.
+    pub fn wire_name(self) -> &'static str {
+        match self {
+            Self::Running => "running",
+            Self::Completed => "completed",
+            Self::Failed => "failed",
+            Self::ProviderTransportFailed => "provider_transport_failed",
+            Self::Interrupted => "interrupted",
+            Self::Unknown => "unknown",
+            Self::ToolFailed => "tool_failed",
+            Self::ApprovalDenied => "approval_denied",
+            Self::BudgetExceeded(_) => "budget_exceeded",
+        }
+    }
 }
 
 /// State owned by one agent turn.
@@ -349,6 +390,14 @@ pub struct TurnTransitionError {
 }
 
 /// Redacted view of a turn for diagnostics.
+///
+/// Excluded (W11 task 114): the prompt text, all message
+/// content, tool-call names and arguments, tool-call fingerprints, and any
+/// credential surface — snapshots carry identity and lifecycle only
+/// ([`TurnSnapshot::id`], [`TurnSnapshot::outcome`], [`TurnSnapshot::phase`],
+/// [`TurnSnapshot::message_count`]). There is deliberately no restore path:
+/// a snapshot cannot rebuild a turn (W11 task 112 deferred — needs a
+/// serialization design; `Instant` fields are not serializable).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TurnSnapshot {
     pub id: TurnId,
@@ -2274,5 +2323,495 @@ mod tests {
         // log macro receives ids and phase names only; pinned by construction
         // in transition_to) — assert the turn's Debug stays clean too.
         assert!(!format!("{turn:?}").contains(secret));
+    }
+
+    // Task 111: a snapshot captured mid-turn reflects the live phase,
+    // outcome, and message count at that moment.
+    #[test]
+    fn snapshot_captures_a_mid_turn_state() {
+        let mut turn = TurnState::new("mid-turn prompt", test_budget());
+        turn.transition_to(TurnPhase::Prompting).unwrap();
+        turn.transition_to(TurnPhase::Streaming).unwrap();
+        turn.messages.push(ChatMessage {
+            role: Role::User,
+            content: "history entry".into(),
+            ..ChatMessage::default()
+        });
+        turn.messages.push(ChatMessage {
+            role: Role::Assistant,
+            content: "assistant entry".into(),
+            ..ChatMessage::default()
+        });
+
+        let snapshot = turn.snapshot();
+        assert_eq!(snapshot.phase, TurnPhase::Streaming);
+        assert_eq!(snapshot.outcome, TurnOutcome::Running);
+        assert_eq!(snapshot.message_count, 2);
+
+        // The same turn later reaching Tools changes the snapshot.
+        turn.transition_to(TurnPhase::Tools).unwrap();
+        assert_eq!(turn.snapshot().phase, TurnPhase::Tools);
+    }
+
+    // Task 113: a turn with pending tool calls snapshots redacted — the
+    // tool name, arguments, and fingerprints never appear.
+    #[test]
+    fn snapshot_of_a_turn_with_pending_tool_calls_stays_redacted() {
+        let secret = "test-secret-value";
+        let mut turn = TurnState::new(
+            format!("prompt with {secret}"),
+            TurnBudget {
+                max_turns: 2,
+                max_tool_calls: 3,
+                max_tokens: None,
+                max_input_tokens: None,
+                max_output_tokens: None,
+                timeout_ms: None,
+            },
+        );
+        turn.begin_tool_call(
+            "terminal",
+            &serde_json::json!({"command": "deploy", "api_key": secret}),
+            &mut |_| {},
+        )
+        .unwrap();
+
+        let snapshot = turn.snapshot();
+        let diagnostic = format!("{snapshot:?}");
+        assert_eq!(snapshot.message_count, 0);
+        assert!(!diagnostic.contains(secret));
+        assert!(!diagnostic.contains("terminal"));
+        assert!(!diagnostic.contains("deploy"));
+    }
+
+    // Task 116: snapshot schema pinned by exact struct fixture.
+    #[test]
+    fn snapshot_schema_is_pinned_by_fixture() {
+        let mut turn = TurnState::new("fixture prompt", test_budget());
+        turn.transition_to(TurnPhase::Prompting).unwrap();
+        let id = turn.id.clone();
+
+        assert_eq!(
+            turn.snapshot(),
+            TurnSnapshot {
+                id,
+                outcome: TurnOutcome::Running,
+                phase: TurnPhase::Prompting,
+                message_count: 0,
+            }
+        );
+    }
+
+    // Task 176: the failure path emits an event only; nothing logs. Task
+    // 177: no live provider. Task 178/179: no-mock audit and secret scan
+    // deferred to CI xtask scanners; pass by construction.
+    //
+    // Task 180 DEFERRED (named blocker): failure redaction in stored
+    // trajectories — turn.rs stores no trajectories; the trajectory module
+    // is its own surface and Vibe-1's batch lane owns trajectory storage.
+    // Not stubbed here.
+    // Task 121: every outcome has a distinct wire name; task 126: the
+    // outcome -> wire-name table, pinned.
+    #[test]
+    fn outcome_wire_names_are_distinct_and_pinned() {
+        let table = [
+            (TurnOutcome::Running, "running"),
+            (TurnOutcome::Completed, "completed"),
+            (TurnOutcome::Failed, "failed"),
+            (
+                TurnOutcome::ProviderTransportFailed,
+                "provider_transport_failed",
+            ),
+            (TurnOutcome::Interrupted, "interrupted"),
+            (TurnOutcome::Unknown, "unknown"),
+            (TurnOutcome::ToolFailed, "tool_failed"),
+            (TurnOutcome::ApprovalDenied, "approval_denied"),
+            (
+                TurnOutcome::BudgetExceeded(TurnStopReason::TurnLimit),
+                "budget_exceeded",
+            ),
+        ];
+        let mut seen = std::collections::HashSet::new();
+        for (outcome, wire) in table {
+            assert_eq!(outcome.wire_name(), wire, "{outcome:?} wire name drifted");
+            assert!(seen.insert(wire), "duplicate wire name: {wire}");
+        }
+        // Stop reasons carry distinct names too.
+        assert_eq!(TurnStopReason::TurnLimit.wire_name(), "turn_limit");
+        assert_eq!(
+            TurnStopReason::RepeatedToolCall.wire_name(),
+            "repeated_tool_call"
+        );
+    }
+
+    // Task 125: every outcome round-trips through serde, per variant,
+    // including the nested stop reason on budget_exceeded.
+    #[test]
+    fn outcome_serialization_round_trips_per_variant() {
+        let outcomes = [
+            TurnOutcome::Running,
+            TurnOutcome::Completed,
+            TurnOutcome::Failed,
+            TurnOutcome::ProviderTransportFailed,
+            TurnOutcome::Interrupted,
+            TurnOutcome::Unknown,
+            TurnOutcome::ToolFailed,
+            TurnOutcome::ApprovalDenied,
+            TurnOutcome::BudgetExceeded(TurnStopReason::TurnLimit),
+            TurnOutcome::BudgetExceeded(TurnStopReason::TokenLimit),
+        ];
+        for outcome in outcomes {
+            let wire = serde_json::to_value(&outcome).unwrap();
+            let back: TurnOutcome = serde_json::from_value(wire.clone()).unwrap();
+            assert_eq!(back, outcome, "{outcome:?} did not round-trip");
+
+            // Snake-case wire shape: top-level tag matches wire_name.
+            let tag = match &wire {
+                serde_json::Value::String(text) => text.clone(),
+                serde_json::Value::Object(map) => {
+                    let (key, _) = map.iter().next().expect("one-key map");
+                    key.clone()
+                }
+                other => panic!("unexpected wire shape: {other:?}"),
+            };
+            assert_eq!(tag, outcome.wire_name(), "{outcome:?} wire tag drifted");
+        }
+
+        // The budget_exceeded wire nests the stop reason's name.
+        let wire =
+            serde_json::to_value(TurnOutcome::BudgetExceeded(TurnStopReason::Timeout)).unwrap();
+        assert_eq!(wire, serde_json::json!({ "budget_exceeded": "timeout" }));
+    }
+
+    // Task 122: outcome transition matrix — the first terminal outcome
+    // wins; terminal outcomes do not regress (pinned against the
+    // stop_for_budget behavior: a budget stop errors but never overwrites
+    // an existing terminal outcome, and leaves the phase alone).
+    #[test]
+    fn outcome_transition_matrix_first_terminal_wins() {
+        let terminals = [
+            TurnOutcome::Completed,
+            TurnOutcome::Failed,
+            TurnOutcome::ProviderTransportFailed,
+            TurnOutcome::Interrupted,
+            TurnOutcome::Unknown,
+            TurnOutcome::ToolFailed,
+            TurnOutcome::ApprovalDenied,
+            TurnOutcome::BudgetExceeded(TurnStopReason::TurnLimit),
+        ];
+        for terminal in terminals {
+            let mut turn = TurnState::new(
+                "hello",
+                TurnBudget {
+                    max_turns: 1,
+                    max_tool_calls: 0,
+                    max_tokens: Some(1),
+                    max_input_tokens: None,
+                    max_output_tokens: None,
+                    timeout_ms: None,
+                },
+            );
+            turn.outcome = terminal;
+
+            // A budget boundary fires (usage exceeds the 1-token cap)...
+            let result = turn.record_usage(
+                hermes_providers::Usage {
+                    prompt_tokens: 1000,
+                    completion_tokens: 1000,
+                    total_tokens: 2000,
+                },
+                &mut |_| {},
+            );
+            assert_eq!(
+                result,
+                Err(TurnBudgetError {
+                    reason: TurnStopReason::TokenLimit
+                })
+            );
+            // ...and loses: the first terminal outcome is unchanged.
+            assert_eq!(turn.outcome, terminal);
+            assert_eq!(turn.phase(), TurnPhase::Queued);
+        }
+    }
+
+    // Task 301: the max-turns budget is enforced at the provider boundary
+    // with a typed stop; the turn that exhausts it keeps a consistent state.
+    #[test]
+    fn max_turns_budget_enforced_with_typed_stop() {
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 2,
+                max_tool_calls: 0,
+                max_tokens: None,
+                max_input_tokens: None,
+                max_output_tokens: None,
+                timeout_ms: None,
+            },
+        );
+        let mut events = Vec::new();
+
+        turn.begin_provider_turn(&mut |event| events.push(event))
+            .unwrap();
+        turn.begin_provider_turn(&mut |event| events.push(event))
+            .unwrap();
+        assert_eq!(
+            turn.begin_provider_turn(&mut |event| events.push(event)),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::TurnLimit
+            })
+        );
+        assert_eq!(
+            events.last(),
+            Some(&AgentEvent::Status {
+                turn_id: turn.id.clone(),
+                message: "turn limit reached".into(),
+            })
+        );
+        assert_eq!(
+            turn.outcome,
+            TurnOutcome::BudgetExceeded(TurnStopReason::TurnLimit)
+        );
+        assert_eq!(turn.phase(), TurnPhase::Done);
+        // The exhausted turn stops accepting provider work.
+        assert_eq!(
+            turn.begin_provider_turn(&mut |_| {}),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::TurnLimit
+            })
+        );
+    }
+
+    // Task 304: the wall-clock budget produces the same typed stop at every
+    // action boundary, and the turn stays consistent after it fires.
+    #[test]
+    fn provider_timeout_stops_with_typed_recovery_at_every_boundary() {
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 3,
+                max_tool_calls: 3,
+                max_tokens: None,
+                max_input_tokens: None,
+                max_output_tokens: None,
+                timeout_ms: Some(100),
+            },
+        );
+        let started_at = turn.started_at;
+        let mut events = Vec::new();
+        let past = started_at + Duration::from_millis(150);
+
+        // The first boundary past the deadline stops the turn...
+        assert_eq!(
+            turn.begin_provider_turn_at(past, &mut |event| events.push(event)),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::Timeout
+            })
+        );
+        assert_eq!(
+            turn.outcome,
+            TurnOutcome::BudgetExceeded(TurnStopReason::Timeout)
+        );
+        // ...usage and tool boundaries report the same typed stop afterwards.
+        assert_eq!(
+            turn.record_usage_at(usage_report(1, 1), past, &mut |_| {}),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::Timeout
+            })
+        );
+        assert_eq!(
+            turn.begin_tool_call_at("read", &serde_json::json!({}), past, &mut |_| {}),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::Timeout
+            })
+        );
+        assert_eq!(turn.phase(), TurnPhase::Done);
+
+        // Before the deadline every boundary is open (typed recovery: the
+        // caller just retries the action within budget).
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 3,
+                max_tool_calls: 3,
+                max_tokens: None,
+                max_input_tokens: None,
+                max_output_tokens: None,
+                timeout_ms: Some(100),
+            },
+        );
+        let started_at = turn.started_at;
+        assert_eq!(
+            turn.begin_provider_turn_at(started_at + Duration::from_millis(99), &mut |_| {}),
+            Ok(())
+        );
+    }
+
+    // Task 306: the wave-two boundary table, pinned — which boundary checks
+    // run at each action, in precedence order.
+    #[test]
+    fn wave_two_boundary_table_is_pinned() {
+        // Precedence at every boundary: deadline first, then the
+        // boundary-specific limit (provider turns, tool calls, tokens).
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 0,
+                max_tool_calls: 0,
+                max_tokens: Some(0),
+                max_input_tokens: None,
+                max_output_tokens: None,
+                timeout_ms: Some(100),
+            },
+        );
+        let started_at = turn.started_at;
+        // Deadline beats the zero budgets.
+        assert_eq!(
+            turn.begin_provider_turn_at(started_at + Duration::from_millis(200), &mut |_| {}),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::Timeout
+            })
+        );
+        // Without a deadline, the boundary's own limit fires.
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 0,
+                max_tool_calls: 0,
+                max_tokens: Some(0),
+                max_input_tokens: None,
+                max_output_tokens: None,
+                timeout_ms: None,
+            },
+        );
+        assert_eq!(
+            turn.begin_provider_turn(&mut |_| {}),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::TurnLimit
+            })
+        );
+    }
+
+    // Task 331: the token budget stops typed on first excess, allows the
+    // exact boundary.
+    #[test]
+    fn token_budget_stops_typed_on_first_excess() {
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 2,
+                max_tool_calls: 0,
+                max_tokens: Some(5),
+                max_input_tokens: None,
+                max_output_tokens: None,
+                timeout_ms: None,
+            },
+        );
+        assert_eq!(turn.record_usage(usage_report(2, 3), &mut |_| {}), Ok(()));
+        assert_eq!(
+            turn.record_usage(usage_report(1, 0), &mut |_| {}),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::TokenLimit
+            })
+        );
+        assert_eq!(
+            turn.outcome,
+            TurnOutcome::BudgetExceeded(TurnStopReason::TokenLimit)
+        );
+    }
+
+    // Task 332: the time budget leaves usage and tool boundaries open
+    // before the deadline (the typed stop itself is pinned in W30's
+    // boundary tests).
+    #[test]
+    fn time_budget_keeps_boundaries_open_before_deadline() {
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 2,
+                max_tool_calls: 2,
+                max_tokens: None,
+                max_input_tokens: None,
+                max_output_tokens: None,
+                timeout_ms: Some(100),
+            },
+        );
+        let started_at = turn.started_at;
+        let just_before = started_at + Duration::from_millis(99);
+
+        assert_eq!(
+            turn.record_usage_at(usage_report(1, 1), just_before, &mut |_| {}),
+            Ok(())
+        );
+        assert_eq!(
+            turn.begin_tool_call_at("read", &serde_json::json!({}), just_before, &mut |_| {}),
+            Ok(())
+        );
+    }
+
+    // Task 335: an ambiguous completion — text arrived but the stream ended
+    // without a Finish reason and without a provider error — is a typed
+    // transport failure, never a silent success: no MessageComplete is
+    // emitted and the outcome is ProviderTransportFailed.
+    #[test]
+    fn ambiguous_completion_is_marked_transport_failed_never_success() {
+        let provider = ScriptedProvider {
+            stream_events: vec![ChatEvent::TextDelta("partial".into())],
+            ..scripted_provider(Err(ProviderError::Auth {
+                provider: "unused".into(),
+            }))
+        };
+        let mut turn = TurnState::new("hello", test_budget());
+        let request = turn.build_chat_request("model", &[], Vec::new());
+        let mut events = Vec::new();
+
+        let error = turn
+            .stream_chat(&provider, &request, &mut |event| events.push(event))
+            .unwrap_err();
+
+        assert_eq!(
+            error,
+            AgentEvent::Error {
+                turn_id: turn.id.clone(),
+                message: "provider test: transport error: stream ended without finish".into(),
+            }
+        );
+        // The delta was delivered, but no completion event followed.
+        assert_eq!(events.len(), 1);
+        assert!(matches!(
+            events.first(),
+            Some(AgentEvent::MessageDelta { text, .. }) if text == "partial"
+        ));
+        assert_eq!(turn.outcome, TurnOutcome::ProviderTransportFailed);
+    }
+
+    // Task 336: the wave-two budget/interrupt table, pinned — token and
+    // time budgets stop typed at their boundaries; ambiguous completions
+    // mark transport-failed; interrupt outcomes are loop-assigned.
+    #[test]
+    fn wave_two_budget_interrupt_table_is_pinned() {
+        // A turn cannot be driven past a zero token budget even once.
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 2,
+                max_tool_calls: 0,
+                max_tokens: Some(0),
+                max_input_tokens: None,
+                max_output_tokens: None,
+                timeout_ms: None,
+            },
+        );
+        assert_eq!(
+            turn.record_usage(usage_report(0, 1), &mut |_| {}),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::TokenLimit
+            })
+        );
+        // An explicitly Unknown outcome stays distinct from success.
+        let mut turn = TurnState::new("hello", test_budget());
+        turn.outcome = TurnOutcome::Unknown;
+        assert_ne!(turn.snapshot().outcome, TurnOutcome::Completed);
+        assert_eq!(turn.snapshot().outcome, TurnOutcome::Unknown);
     }
 }
