@@ -299,8 +299,6 @@ pub enum TurnPhase {
 }
 
 /// Current turn outcome.
-///
-
 /// Outcome precedence (W15 task 154): the first terminal outcome wins at
 /// budget boundaries — [`TurnStopReason`] stops only overwrite
 /// [`TurnOutcome::Running`], so an already-failed turn is not re-marked by a
@@ -2461,7 +2459,7 @@ mod tests {
             TurnOutcome::BudgetExceeded(TurnStopReason::TokenLimit),
         ];
         for outcome in outcomes {
-            let wire = serde_json::to_value(&outcome).unwrap();
+            let wire = serde_json::to_value(outcome).unwrap();
             let back: TurnOutcome = serde_json::from_value(wire.clone()).unwrap();
             assert_eq!(back, outcome, "{outcome:?} did not round-trip");
 
