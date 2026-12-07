@@ -1123,18 +1123,12 @@ mod tests {
         cfg.timeout = Duration::from_secs(3);
         let argv = vec![String::from("/bin/sleep"), String::from("60")];
         let first = Instant::now();
-        assert!(matches!(
-            run(&argv, &cfg),
-            Err(TerminalError::Timeout { .. })
-        ));
+        assert!(matches!(run(&argv, &cfg), Err(TerminalError::Timeout { .. })));
         let first_elapsed = first.elapsed();
         // A second identical run behaves the same: no wedged state, the
         // first child was reaped instead of lingering as a zombie.
         let second = Instant::now();
-        assert!(matches!(
-            run(&argv, &cfg),
-            Err(TerminalError::Timeout { .. })
-        ));
+        assert!(matches!(run(&argv, &cfg), Err(TerminalError::Timeout { .. })));
         assert!(first_elapsed < Duration::from_secs(9));
         assert!(second.elapsed() < Duration::from_secs(9));
         fs::remove_dir_all(&dir).ok();
@@ -1563,6 +1557,109 @@ mod tests {
         cfg.cwd = PathBuf::from("../escape");
         assert!(matches!(run(&argv, &cfg), Err(TerminalError::Cwd(_))));
         assert!(!marker.exists(), "denied spawn must not run");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn rewrite_sequences_never_reach_the_model() {
+        // O1P 254: cursor-up, cursor-addressing, and erase-line sequences
+        // rewrite earlier lines in a real terminal. They never reach the
+        // model: every CSI/OSC sequence is stripped before sanitizing.
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let cfg = sh_config(sb, root);
+        let argv = vec![
+            String::from("/bin/sh"),
+            String::from("-c"),
+            String::from("printf 'line1\\033[2A\\033[4;1H\\033[2Kline2\\033]0;t\\007\\r'"),
+        ];
+        let out = run(&argv, &cfg).expect("printf runs");
+        assert_eq!(out.code, Some(0));
+        let text = String::from_utf8_lossy(&out.stdout).into_owned();
+        assert!(!text.contains('\u{1b}'), "ESC byte survived: {text:?}");
+        for seq in ["[2A", "[4;1H", "[2K", "]0;"] {
+            assert!(!text.contains(seq), "rewrite sequence {seq} survived: {text:?}");
+        }
+        assert!(text.contains("line1"), "visible text lost: {text:?}");
+        assert!(text.contains("line2"), "visible text lost: {text:?}");
+        assert!(!text.contains('\r'), "CR survived: {text:?}");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn killed_session_cleans_up_and_is_reusable() {
+        // O1P 255: a killed session leaves no process behind — the whole
+        // group is reaped — and the next call in the same sandbox runs
+        // immediately: no lock, no orphan, no residue.
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let pidfile = root.join("pid");
+        let mut cfg = sh_config(sb, root.clone());
+        cfg.timeout = Duration::from_millis(300);
+        let argv = vec![
+            String::from("/bin/sh"),
+            String::from("-c"),
+            format!("echo $$ > '{}'; exec sleep 30", pidfile.display()),
+        ];
+        assert!(matches!(run(&argv, &cfg), Err(TerminalError::Timeout { .. })));
+        // The recorded pid must be gone: group killed, child reaped.
+        let pid: i32 = fs::read_to_string(&pidfile)
+            .expect("child wrote its pid")
+            .trim()
+            .parse()
+            .expect("pid parses");
+        assert_eq!(unsafe { libc::kill(pid, 0) }, -1, "child still alive");
+        // Reusable: the very next call in the same sandbox runs normally.
+        let argv = vec![String::from("/bin/echo"), String::from("again")];
+        let out = run(&argv, &cfg).expect("session reusable after kill");
+        assert_eq!(out.code, Some(0));
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn multiplex_state_table() {
+        // O1P 256: the multiplex model pinned as a table. Concurrent calls
+        // are independent OS processes: same-sandbox calls stay isolated,
+        // two writers to one file leave one whole payload (like any two
+        // processes; write_expected adds stale-checking), and the only
+        // shared surface, the transcript, stays under its entry cap.
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let cfg = sh_config(sb.clone(), root.clone());
+        // Row 1: same sandbox, two concurrent calls, isolated output.
+        let argv_a = vec![String::from("/bin/echo"), String::from("alpha")];
+        let argv_b = vec![String::from("/bin/echo"), String::from("beta")];
+        let (ra, rb) = std::thread::scope(|s| {
+            let a = s.spawn(|| run(&argv_a, &cfg));
+            let b = s.spawn(|| run(&argv_b, &cfg));
+            (a.join().unwrap().expect("a runs"), b.join().unwrap().expect("b runs"))
+        });
+        assert_eq!(ra.code, Some(0));
+        assert_eq!(rb.code, Some(0));
+        assert_eq!(ra.stdout, b"alpha\n");
+        assert_eq!(rb.stdout, b"beta\n");
+        // Row 2: two concurrent writers, one file: a whole payload wins,
+        // never a torn mix of both.
+        let file = root.join("shared.txt");
+        let cmd_a = format!("printf '%s' payloadA > '{}'", file.display());
+        let cmd_b = format!("printf '%s' payloadB > '{}'", file.display());
+        std::thread::scope(|s| {
+            let a = s.spawn(|| run(&[String::from("/bin/sh"), String::from("-c"), cmd_a], &cfg));
+            let b = s.spawn(|| run(&[String::from("/bin/sh"), String::from("-c"), cmd_b], &cfg));
+            a.join().unwrap().expect("writer a runs");
+            b.join().unwrap().expect("writer b runs");
+        });
+        let bytes = fs::read(&file).expect("file written");
+        assert!(bytes == b"payloadA" || bytes == b"payloadB", "torn write: {bytes:?}");
+        // Row 3: the transcript below its cap records every call, evicts
+        // nothing (the past-cap eviction row lives in its own test).
+        let mut t = Transcript::new();
+        for i in 0..3 {
+            let argv = vec![String::from("/bin/echo"), format!("row{i}")];
+            run_recorded(&argv, &cfg, &mut t).expect("echo runs");
+        }
+        assert_eq!(t.entries().len(), 3);
+        assert_eq!(t.evicted(), 0);
         fs::remove_dir_all(&dir).ok();
     }
 }
