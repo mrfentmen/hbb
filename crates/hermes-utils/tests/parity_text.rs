@@ -127,8 +127,14 @@ fn unit_strip_unicode_tags_preserves_emoji_flags() {
             .map(|c| char::from_u32(0xE0000 + c as u32).unwrap())
             .collect::<String>()
     );
-    assert_eq!(strip_unicode_tags(&format!("{wales}\u{E0041}\u{E0042}")), wales);
-    assert_eq!(strip_unicode_tags("\u{1F3F4}\u{E0067}\u{E0062}"), "\u{1F3F4}");
+    assert_eq!(
+        strip_unicode_tags(&format!("{wales}\u{E0041}\u{E0042}")),
+        wales
+    );
+    assert_eq!(
+        strip_unicode_tags("\u{1F3F4}\u{E0067}\u{E0062}"),
+        "\u{1F3F4}"
+    );
 }
 
 // TIER: unit — ZWJ emoji sequences and other invisibles are untouched.
