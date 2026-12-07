@@ -464,3 +464,31 @@ Re-checked all 22 open PRs after #108 landed. No merge was due:
 
 - No other PR is CLEAN; no merge is due. The Codex six remain superseded by
   the Vibe-2 re-cuts; #74 stays held as a cut-lane PR.
+
+## Wave twelve — red main reverted, Vibe-2 re-cuts landed (2026-12-07)
+
+- **#240** reverted the red #228 Vibe-lane merge (`89108da`). That merge
+  landed with its own CI failing: 28 new test files (95,640 added lines)
+  contradicted the shipped adapter (telegram 5xx→Transport, media via
+  multipart) and the fixture inventory. The revert restores the exact
+  `666c8a4` tree, verified empty against `git diff 666c8a4 HEAD`; CI green
+  on macOS, Ubuntu, and repo gates. Landed as `bf1930c`.
+- **#142** (W8 dispatch) rustfmt + `ToolHandler` import moved into the test
+  module; green; landed `be77158`.
+- **#207** (W31 turn/event wave two) rustfmt; the macOS rerun of
+  `parity_daemon_pool::max_workers_is_respected` passed (peak-width race,
+  ubuntu green on the first run); landed.
+- **#137** (W2–W5 event re-cuts) rustfmt; macOS `wire.rs:67` loopback flake
+  reran green per `wire-flake.md`; landed.
+- **#136** (W0–W1 registry) `turn.rs` conflict was append-only at EOF
+  (main's provider-outcome tests vs the branch's registry tests) — both
+  sides kept; `assert_eq!` on `ActiveSessionTurn` replaced with `matches!`
+  because the Ok type has no `PartialEq`; landed `09efa68`.
+- **#166** (W16 transitions) rebased, then reverted the rebased head to the
+  green `e60a454` after a botched union left an unclosed delimiter. It
+  conflicts with `main` again (registry tests) and needs a fresh re-cut.
+- Superseded Codex PRs **#69, #71, #73, #75** closed against merged #137;
+  **#102, #103** closed against merged #136.
+- Pushed for CI: #151, #168, #169, #206, #141, #209 (rebased; local
+  `parity_verify_runner`/`parity_daemon_pool` failures are environment
+  probes, not compiled failures, so CI decides).
