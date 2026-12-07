@@ -472,6 +472,8 @@ fn turn_budget_stops_past_the_limit_with_a_typed_error() {
         max_tool_calls: 0,
         max_tokens: None,
         timeout_ms: None,
+        max_output_tokens: None,
+        max_input_tokens: None,
     };
     let mut turn = hermes_agent::turn::TurnState::new("hello", budget);
     let mut events = Vec::new();
