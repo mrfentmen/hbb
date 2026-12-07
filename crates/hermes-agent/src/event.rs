@@ -222,8 +222,8 @@ impl AgentEvent {
         name: impl Into<String>,
         arguments: &Value,
     ) -> Self {
-        let text = serde_json::to_string(arguments)
-            .unwrap_or_else(|_| REDACTION_UNAVAILABLE.to_string());
+        let text =
+            serde_json::to_string(arguments).unwrap_or_else(|_| REDACTION_UNAVAILABLE.to_string());
         let arguments = serde_json::from_value::<RedactedArguments>(Value::String(text))
             .expect("a JSON string deserializes into RedactedArguments");
         Self::ToolCall {

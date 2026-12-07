@@ -46,12 +46,7 @@ fn every_event_variant_round_trips_through_serde() {
             call_id: "call".into(),
             message: "failed".into(),
         },
-        AgentEvent::tool_call(
-            turn_id.clone(),
-            "call",
-            "tool",
-            &json!({"query": "safe"}),
-        ),
+        AgentEvent::tool_call(turn_id.clone(), "call", "tool", &json!({"query": "safe"})),
         AgentEvent::ToolResult {
             turn_id: turn_id.clone(),
             call_id: "call".into(),
