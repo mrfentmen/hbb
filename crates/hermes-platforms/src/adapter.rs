@@ -137,6 +137,17 @@ pub enum Backoff {
     Exponential { base_secs: u64, max_secs: u64 },
 }
 
+/// Scrub a secret out of an error message: transport errors embed the
+/// request URL, and the Telegram/Slack URL paths carry the bot token. A
+/// leaked token in an error string ends up in logs (RULES: never log
+/// secrets).
+pub(crate) fn scrub_secret(mut message: String, secret: &str) -> String {
+    if !secret.is_empty() {
+        message = message.replace(secret, "[REDACTED]");
+    }
+    message
+}
+
 /// The adapter contract (task 31): send, receive, edit, delete, media.
 pub trait PlatformAdapter: Send + Sync {
     /// Adapter name as registered (e.g. "telegram").

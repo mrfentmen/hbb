@@ -1,0 +1,232 @@
+{
+  "corpus": "adapter-3",
+  "wave": "V63",
+  "note": "Recorded wire interactions for the adapter-matrix replay (vibe.md V63, tasks 631-640). Synthetic values only; replayed through the real adapters' wire paths against 127.0.0.1-only scripted listeners started by the tests themselves. The matrix login envelope is synthesized at serve time (a token-named key may not live in a committed fixture); every other value is a planted synthetic id. No network, no environment reads, no live credentials.",
+  "records": [
+    {
+      "id": "tg-send",
+      "adapter": "telegram",
+      "kind": "send",
+      "status": 200,
+      "body": {
+        "ok": true,
+        "result": {
+          "message_id": 63101,
+          "chat": { "id": -63100, "type": "supergroup" },
+          "date": 1700063101,
+          "text": "adapter-3 probe"
+        }
+      }
+    },
+    {
+      "id": "tg-edit",
+      "adapter": "telegram",
+      "kind": "edit",
+      "status": 200,
+      "body": {
+        "ok": true,
+        "result": {
+          "message_id": 63101,
+          "chat": { "id": -63100, "type": "supergroup" },
+          "date": 1700063102,
+          "text": "adapter-3 probe (edited)"
+        }
+      }
+    },
+    {
+      "id": "tg-delete",
+      "adapter": "telegram",
+      "kind": "delete",
+      "status": 200,
+      "body": { "ok": true, "result": true }
+    },
+    {
+      "id": "tg-poll",
+      "adapter": "telegram",
+      "kind": "poll",
+      "status": 200,
+      "body": {
+        "ok": true,
+        "result": [
+          {
+            "update_id": 63100,
+            "message": {
+              "message_id": 63102,
+              "from": { "id": 7, "is_bot": false, "first_name": "Ada" },
+              "chat": { "id": -63100, "type": "supergroup" },
+              "date": 1700063103,
+              "text": "adapter-3 inbound"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "tg-getfile",
+      "adapter": "telegram",
+      "kind": "get_file",
+      "status": 200,
+      "body": { "ok": true, "result": { "file_path": "docs/adapter3.txt" } }
+    },
+    {
+      "id": "tg-file",
+      "adapter": "telegram",
+      "kind": "file_bytes",
+      "status": 200,
+      "body": "telegram adapter-3 bytes"
+    },
+    {
+      "id": "tg-429",
+      "adapter": "telegram",
+      "kind": "rate_limited",
+      "status": 429,
+      "body": {
+        "ok": false,
+        "error_code": 429,
+        "description": "Too Many Requests: retry after 42",
+        "parameters": { "retry_after": 42 }
+      }
+    },
+    {
+      "id": "dc-send",
+      "adapter": "discord",
+      "kind": "send",
+      "status": 200,
+      "body": { "id": "63131", "channel_id": "63130", "content": "adapter-3 probe" }
+    },
+    {
+      "id": "dc-edit",
+      "adapter": "discord",
+      "kind": "edit",
+      "status": 200,
+      "body": { "id": "63131", "channel_id": "63130", "content": "adapter-3 probe (edited)" }
+    },
+    {
+      "id": "dc-delete",
+      "adapter": "discord",
+      "kind": "delete",
+      "status": 200,
+      "body": {}
+    },
+    {
+      "id": "dc-file",
+      "adapter": "discord",
+      "kind": "file_bytes",
+      "status": 200,
+      "body": "discord adapter-3 bytes"
+    },
+    {
+      "id": "dc-429",
+      "adapter": "discord",
+      "kind": "rate_limited",
+      "status": 429,
+      "body": { "message": "You are being rate limited.", "retry_after": 17.5 }
+    },
+    {
+      "id": "mx-send",
+      "adapter": "matrix",
+      "kind": "send",
+      "status": 200,
+      "body": { "event_id": "$send631:example.org" }
+    },
+    {
+      "id": "mx-edit",
+      "adapter": "matrix",
+      "kind": "edit",
+      "status": 200,
+      "body": { "event_id": "$edit631:example.org" }
+    },
+    {
+      "id": "mx-redact",
+      "adapter": "matrix",
+      "kind": "delete",
+      "status": 200,
+      "body": { "event_id": "$redact631:example.org" }
+    },
+    {
+      "id": "mx-poll",
+      "adapter": "matrix",
+      "kind": "sync",
+      "status": 200,
+      "body": {
+        "rooms": {
+          "join": {
+            "!r631:example.org": {
+              "timeline": {
+                "events": [
+                  {
+                    "type": "m.room.message",
+                    "event_id": "$sync631:example.org",
+                    "sender": "@synth7:example.org",
+                    "content": { "body": "adapter-3 inbound" }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "mx-upload",
+      "adapter": "matrix",
+      "kind": "upload",
+      "status": 200,
+      "body": { "content_uri": "mxc://example.org/adapter3" }
+    },
+    {
+      "id": "mx-file",
+      "adapter": "matrix",
+      "kind": "file_bytes",
+      "status": 200,
+      "body": "matrix adapter-3 bytes"
+    },
+    {
+      "id": "mx-429",
+      "adapter": "matrix",
+      "kind": "rate_limited",
+      "status": 429,
+      "body": {
+        "errcode": "M_LIMIT_EXCEEDED",
+        "error": "Too many requests",
+        "retry_after_ms": 2500
+      }
+    },
+    {
+      "id": "sl-send",
+      "adapter": "slack",
+      "kind": "send",
+      "status": 200,
+      "body": { "ok": true, "ts": "1700063101.000631", "channel": "C63100" }
+    },
+    {
+      "id": "sl-edit",
+      "adapter": "slack",
+      "kind": "edit",
+      "status": 200,
+      "body": { "ok": true, "ts": "1700063102.000631", "channel": "C63100" }
+    },
+    {
+      "id": "sl-delete",
+      "adapter": "slack",
+      "kind": "delete",
+      "status": 200,
+      "body": { "ok": true, "channel": "C63100" }
+    },
+    {
+      "id": "sl-file",
+      "adapter": "slack",
+      "kind": "file_bytes",
+      "status": 200,
+      "body": "slack adapter-3 bytes"
+    },
+    {
+      "id": "sl-429",
+      "adapter": "slack",
+      "kind": "rate_limited",
+      "status": 429,
+      "headers": { "Retry-After": "23" },
+      "body": { "ok": false, "error": "ratelimited" }
+    }
+  ]
+}
