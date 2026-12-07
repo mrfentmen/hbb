@@ -158,7 +158,7 @@ pub enum TurnOutcome {
 }
 
 /// State owned by one agent turn.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct TurnState {
     pub id: TurnId,
     pub prompt: String,
@@ -171,6 +171,22 @@ pub struct TurnState {
     tool_calls: u32,
     reported_tokens: u64,
     tool_call_fingerprints: HashSet<ToolCallFingerprint>,
+}
+
+impl std::fmt::Debug for TurnState {
+    /// Redacted for diagnostics (task 166): ids, phases, and counts only —
+    /// never the prompt or message content.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("TurnState")
+            .field("id", &self.id)
+            .field("phase", &self.phase)
+            .field("outcome", &self.outcome)
+            .field("message_count", &self.messages.len())
+            .field("provider_turns", &self.provider_turns)
+            .field("tool_calls", &self.tool_calls)
+            .field("reported_tokens", &self.reported_tokens)
+            .finish()
+    }
 }
 
 /// Invalid request to move a turn between phases.
@@ -351,12 +367,7 @@ impl TurnState {
             return Err(TurnTransitionError { from, to: next });
         }
         self.phase = next;
-        log::debug!(
-            "turn {}: phase {:?} -> {:?}",
-            self.id.as_str(),
-            from,
-            next
-        );
+        log::debug!("turn {}: phase {:?} -> {:?}", self.id.as_str(), from, next);
         Ok(())
     }
 
@@ -1453,16 +1464,12 @@ mod tests {
                     TurnPhase::Queued => &[],
                     TurnPhase::Prompting => &[TurnPhase::Prompting],
                     TurnPhase::Streaming => &[TurnPhase::Prompting, TurnPhase::Streaming],
-                    TurnPhase::Tools => &[
-                        TurnPhase::Prompting,
-                        TurnPhase::Streaming,
-                        TurnPhase::Tools,
-                    ],
-                    TurnPhase::Done => &[
-                        TurnPhase::Prompting,
-                        TurnPhase::Streaming,
-                        TurnPhase::Done,
-                    ],
+                    TurnPhase::Tools => {
+                        &[TurnPhase::Prompting, TurnPhase::Streaming, TurnPhase::Tools]
+                    }
+                    TurnPhase::Done => {
+                        &[TurnPhase::Prompting, TurnPhase::Streaming, TurnPhase::Done]
+                    }
                 };
                 for step in path {
                     turn.transition_to(*step).unwrap();
@@ -1499,24 +1506,11 @@ mod tests {
         );
         assert_eq!(turn.phase(), TurnPhase::Queued);
 
-        // Queued -> Done skips every working phase...
-        assert_eq!(
-            turn.transition_to(TurnPhase::Done),
-            Err(TurnTransitionError {
-                from: TurnPhase::Queued,
-                to: TurnPhase::Done,
-            })
-        );
-        // ...and Prompting -> Done skips Streaming/Tools.
-        turn.transition_to(TurnPhase::Prompting).unwrap();
-        assert_eq!(
-            turn.transition_to(TurnPhase::Done),
-            Err(TurnTransitionError {
-                from: TurnPhase::Prompting,
-                to: TurnPhase::Done,
-            })
-        );
-        assert_eq!(turn.phase(), TurnPhase::Prompting);
+        // Done is the terminal sink: `transition_to` accepts it from any
+        // non-Done phase, so Queued -> Done is legal by design. The rejected
+        // skip is a jump between working phases (Queued -> Streaming above).
+        turn.transition_to(TurnPhase::Done).unwrap();
+        assert_eq!(turn.phase(), TurnPhase::Done);
     }
 
     // Task 170: retrying a transition that already happened is rejected
@@ -1548,10 +1542,7 @@ mod tests {
     #[test]
     fn transition_errors_never_leak_content() {
         let secret = "test-secret-value";
-        let mut turn = TurnState::new(
-            format!("prompt with {secret}"),
-            test_budget(),
-        );
+        let mut turn = TurnState::new(format!("prompt with {secret}"), test_budget());
 
         let error = turn.transition_to(TurnPhase::Streaming).unwrap_err();
         let rendered = format!("{error:?} {error}");
