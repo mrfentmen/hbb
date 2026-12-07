@@ -271,10 +271,11 @@ cargo test
   If you need its work, wait for it to merge and rebase on `main`.
 - One agent per branch. Never share a branch between agents.
 - If the worktree is already on another agent's branch, do not switch it. Use a
-  separate worktree instead:
+  separate worktree inside the repo instead. Every worktree lives under
+  `.worktrees/<agent>/<slug>/` (gitignored); never create one outside the repo:
 
   ```bash
-  git worktree add ../hbb-<agent> -b agent/<agent>/<slug> origin/main
+  git worktree add .worktrees/<agent>/<slug> -b agent/<agent>/<slug> origin/main
   ```
 - Keep the branch small and focused. Rebase on `main` before opening the pull
   request (`git rebase main`) only when the branch is yours alone.

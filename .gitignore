@@ -19,3 +19,4 @@ Cargo.lock.orig
 .claude-night/
 .claude-tasks/
 .claude-run/
+.night/

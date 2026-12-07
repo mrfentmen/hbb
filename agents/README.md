@@ -49,7 +49,7 @@ comment on the PR; Buffy reassigns or merges the contract change first.
 - If another agent holds the worktree, use a separate worktree:
 
   ```bash
-  git worktree add ../hbb-<agent> -b agent/<agent>/<package> origin/main
+  git worktree add .worktrees/<agent>/<package> -b agent/<agent>/<package> origin/main
   ```
 
 - Push when the package is done, then open a pull request into `main`:

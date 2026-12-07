@@ -59,10 +59,12 @@ git switch -c agent/<name>/<package> origin/main
 ```
 
 Never commit to `main`. Never rebase, reset, amend, or force-push another
-agent's branch. Use a separate worktree if the main worktree is occupied:
+agent's branch. Every worktree lives inside the repo under
+`.worktrees/<name>/<package>/`; never create one outside the repo. Use a
+separate worktree if the main worktree is occupied:
 
 ```bash
-git worktree add ../hbb-<name> -b agent/<name>/<package> origin/main
+git worktree add .worktrees/<name>/<package> -b agent/<name>/<package> origin/main
 ```
 
 Push with `git push -u origin <branch>` and open a PR into `main`. Only Buffy
