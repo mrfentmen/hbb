@@ -427,8 +427,12 @@ mod tests {
         let mut events = Vec::new();
 
         assert_eq!(
-            state.resolve(TurnId::new(), &request, ApprovalInput::Timeout, &mut |event| events
-                .push(event)),
+            state.resolve(
+                TurnId::new(),
+                &request,
+                ApprovalInput::Timeout,
+                &mut |event| events.push(event)
+            ),
             ApprovalDecision::Deny
         );
         assert!(!state.is_allowed(&request));
@@ -472,7 +476,11 @@ mod tests {
             (ApprovalInput::Dismissed, ApprovalDecision::Deny),
         ];
         for (input, decision) in expected {
-            assert_eq!(input.decision(), decision, "{input:?} must deny fail-closed");
+            assert_eq!(
+                input.decision(),
+                decision,
+                "{input:?} must deny fail-closed"
+            );
         }
     }
 
