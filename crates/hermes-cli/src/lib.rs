@@ -6,9 +6,12 @@
 
 pub mod build_info;
 pub mod cli_output;
+pub mod cli_tui_wrap;
 pub mod colors;
+pub mod config_key_notices;
 pub mod dashboard_auth;
 pub mod default_soul;
+pub mod gateway_migrate_backends_timeouts;
 pub mod git_revision;
 pub mod input_sanitize;
 pub mod lifecycle;
@@ -20,6 +23,12 @@ pub mod timefmt;
 pub mod timeouts;
 pub mod toolset_validation;
 pub mod utf8;
+
+pub use cli_tui_wrap::{prefix_wrapped_rows, wrap_rows};
+pub use config_key_notices::unknown_subkey_refusal;
+pub use gateway_migrate_backends_timeouts::{
+    RESTART_HANDOFF_SECONDS, ROLLBACK_VERIFY_SECONDS, VERIFY_SECONDS,
+};
 
 /// PARITY: `hermes_cli.__version__` (upstream `hermes_cli/__init__.py` line 17),
 /// the single string `scripts/release.py` regex-bumps at release time.
