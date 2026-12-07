@@ -121,7 +121,7 @@ impl TelegramAdapter {
                 .header("Content-Type", content_type.as_str())
                 .body(body.clone())
                 .send()
-                .map_err(|e| transport_with(e, &self.token))?;
+                .map_err(transport)?;
             self.parse_response(method, resp)
         })
     }
@@ -150,7 +150,7 @@ impl TelegramAdapter {
                 .header("Content-Type", "application/json")
                 .body(payload.clone())
                 .send()
-                .map_err(|e| transport_with(e, &self.token))?;
+                .map_err(transport)?;
             self.parse_response(method, resp)
         })
     }
@@ -166,7 +166,7 @@ impl TelegramAdapter {
                 .get(self.url(method))
                 .query(query)
                 .send()
-                .map_err(|e| transport_with(e, &self.token))?;
+                .map_err(transport)?;
             self.parse_response(method, resp)
         })
     }
@@ -177,7 +177,7 @@ impl TelegramAdapter {
         resp: reqwest::blocking::Response,
     ) -> Result<T, PlatformError> {
         let status = resp.status().as_u16();
-        let body = resp.text().map_err(|e| transport_with(e, &self.token))?;
+        let body = resp.text().map_err(transport)?;
         if !(200..300).contains(&status) {
             return Err(error_from_response(status, &body));
         }
@@ -260,20 +260,13 @@ impl PlatformAdapter for TelegramAdapter {
             self.token,
             path
         );
-        let resp = self
-            .client
-            .get(&url)
-            .send()
-            .map_err(|e| transport_with(e, &self.token))?;
+        let resp = self.client.get(&url).send().map_err(transport)?;
         let status = resp.status().as_u16();
         if !(200..300).contains(&status) {
-            let body = resp.text().map_err(|e| transport_with(e, &self.token))?;
+            let body = resp.text().map_err(transport)?;
             return Err(error_from_response(status, &body));
         }
-        Ok(resp
-            .bytes()
-            .map_err(|e| transport_with(e, &self.token))?
-            .to_vec())
+        Ok(resp.bytes().map_err(transport)?.to_vec())
     }
 }
 
@@ -389,8 +382,8 @@ fn parse_int_id(id: &str) -> Result<i64, PlatformError> {
         .map_err(|_| PlatformError::InvalidInput(format!("telegram: bad integer id {id:?}")))
 }
 
-fn transport_with(e: reqwest::Error, token: &str) -> PlatformError {
-    PlatformError::Transport(crate::adapter::scrub_secret(e.to_string(), token))
+fn transport(e: reqwest::Error) -> PlatformError {
+    PlatformError::Transport(e.to_string())
 }
 
 fn error_from_response(status: u16, body: &str) -> PlatformError {
