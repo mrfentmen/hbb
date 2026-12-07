@@ -1692,7 +1692,7 @@ mod tests {
                 usage_report(200, 200),
                 started_at + Duration::from_millis(200),
                 &mut |_| {},
-            );
+            ),
             Err(TurnBudgetError {
                 reason: TurnStopReason::Timeout
             })
