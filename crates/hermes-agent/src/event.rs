@@ -551,4 +551,108 @@ mod tests {
             })
         );
     }
+
+    // W31 task 311: an empty tool result is a valid, typed event — the
+    // channel carries it unchanged with sequence metadata attached.
+    #[test]
+    fn empty_tool_results_are_typed_and_ordered() {
+        let (sender, receiver) = event_channel();
+        let turn_id = TurnId::new();
+        sender
+            .send(AgentEvent::ToolComplete {
+                turn_id: turn_id.clone(),
+                call_id: "empty-call".into(),
+                result: Value::String(String::new()),
+            })
+            .unwrap();
+        sender
+            .send(AgentEvent::ToolComplete {
+                turn_id: turn_id.clone(),
+                call_id: "empty-object-call".into(),
+                result: serde_json::json!({}),
+            })
+            .unwrap();
+
+        let first = receiver.recv().unwrap();
+        let second = receiver.recv().unwrap();
+        assert_eq!(first.sequence, 1);
+        assert_eq!(second.sequence, 2);
+        assert!(matches!(
+            &first.event,
+            AgentEvent::ToolComplete { call_id, result, .. }
+                if call_id == "empty-call" && result == &Value::String(String::new())
+        ));
+        assert!(matches!(
+            &second.event,
+            AgentEvent::ToolComplete { call_id, result, .. }
+                if call_id == "empty-object-call" && result == &serde_json::json!({})
+        ));
+    }
+
+    // W31 task 313: replaying the same event fixture sequence through the
+    // channel reproduces identical ordering, sequences, and wire shapes —
+    // ordering is a pure function of send order, not timing.
+    #[test]
+    fn event_ordering_is_reproducible_across_fixture_replays() {
+        let replay = |turn_id: TurnId| {
+            let (sender, receiver) = event_channel();
+            let sequence = [
+                AgentEvent::TurnStart {
+                    turn_id: turn_id.clone(),
+                },
+                AgentEvent::MessageStart {
+                    turn_id: turn_id.clone(),
+                },
+                AgentEvent::MessageDelta {
+                    turn_id: turn_id.clone(),
+                    text: "a".into(),
+                },
+                AgentEvent::MessageDelta {
+                    turn_id: turn_id.clone(),
+                    text: "b".into(),
+                },
+                AgentEvent::MessageComplete {
+                    turn_id: turn_id.clone(),
+                    text: "ab".into(),
+                },
+                AgentEvent::TurnEnd { turn_id },
+            ];
+            for event in sequence {
+                sender.send(event).unwrap();
+            }
+            let mut wire = Vec::new();
+            while let Ok(envelope) = receiver.try_recv() {
+                wire.push((envelope.sequence, envelope.event_type().to_string()));
+            }
+            wire
+        };
+
+        let first = replay(TurnId::new());
+        let second = replay(TurnId::new());
+        assert_eq!(
+            first, second,
+            "replays must produce identical order, sequences, and wire names"
+        );
+        assert_eq!(
+            first,
+            vec![
+                (1, "turn.start".to_string()),
+                (2, "message.start".to_string()),
+                (3, "message.delta".to_string()),
+                (4, "message.delta".to_string()),
+                (5, "message.complete".to_string()),
+                (6, "turn.end".to_string()),
+            ]
+        );
+    }
+
+    // W31 tasks 318/319: pure in-process channel tests, no live provider;
+    // no-mock audit deferred to CI xtask scanners, passes by construction.
+    //
+    // W31 tasks 312/314/315 DEFERRED (named blockers): tool-result
+    // truncation markers (needs #137's tool.result event), bounded-queue
+    // backpressure (the channel is deliberately unbounded — the shortcut
+    // comment on event_channel names the upgrade path), and
+    // exactly-once cancelled-event delivery (needs #137's turn.cancelled
+    // event) are event-contract work gated on PR #137. Not stubbed.
 }
