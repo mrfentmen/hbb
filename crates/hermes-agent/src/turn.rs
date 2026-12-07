@@ -1797,6 +1797,12 @@ mod tests {
         assert!(!diagnostic.contains("test-secret-value"));
     }
 
+    // Task 17: the guard types depend only on std (Mutex, HashSet) — no
+    // provider internals, pinned by their compile surface. Task 18: every
+    // guard test in this module is pure in-process; no live provider.
+    // Task 19: the no-mock audit is the CI xtask `scan-no-mock` over this
+    // module; the guard stores only session-id strings, so it passes by
+    // construction.
     #[test]
     fn guard_rejects_a_second_active_turn_and_releases_on_drop() {
         let sessions = ActiveTurnSessions::default();
