@@ -28,7 +28,9 @@ pub mod atomic;
 pub mod files;
 pub mod git;
 pub mod json;
+pub mod path_safety;
 pub mod proxy;
+pub mod spill_safety;
 pub mod truthy;
 pub mod url_safety;
 pub mod urls;
@@ -50,7 +52,11 @@ pub use files::{
 };
 pub use git::{run_git, GitError, GitOutput, DEFAULT_GIT};
 pub use json::{read_json_or_empty, safe_json_loads, safe_json_loads_typed};
+pub use path_safety::{has_traversal_component, has_unsafe_path_chars, validate_within_dir};
 pub use proxy::{normalize_proxy_env_vars, normalize_proxy_url, PROXY_ENV_KEYS};
+pub use spill_safety::{
+    ensure_owned_private_dir, ensure_spill_dir, open_exclusive, write_text_exclusive,
+};
 pub use truthy::{
     env_bool, env_float, env_int, env_var_enabled, is_truthy, is_truthy_value, TruthyValue,
     TRUTHY_STRINGS,
@@ -62,7 +68,8 @@ pub use url_safety::{
     StdResolver, UrlPolicy, DEFAULT_USER_AGENT, MAX_SSRF_CONNECT_IPS,
 };
 pub use urls::{
-    base_url_host_matches, base_url_hostname, base_url_origin, model_forces_max_completion_tokens,
+    base_url_host_matches, base_url_hostname, base_url_origin, base_url_path,
+    model_forces_max_completion_tokens, same_base_url_origin,
 };
 pub use yaml::{
     atomic_roundtrip_yaml_save, atomic_roundtrip_yaml_update, atomic_yaml_write, fast_safe_load,
