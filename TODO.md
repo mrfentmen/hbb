@@ -15,6 +15,25 @@ every task and does not run project code (RULES §0.1). CI or Buffy verifies.
 Contract: [`SPEC.md`](SPEC.md). Week one:
 [`research/option-b/week-one.md`](research/option-b/week-one.md).
 
+## Production push order (2026-12-07 — overrides numeric order)
+
+CUT sections B–E, H, and J79 stay excluded from the 39-task percentage, but
+their runtime paths are required for a shippable binary. Buffy reassigns those
+paths to active lanes before work starts. Work lowest-open first inside each
+step; never batch a lane's PRs.
+
+1. **Merge queue first.** Land every green `MERGEABLE` PR one at a time under
+   [`verification/slow-merge-protocol.md`](verification/slow-merge-protocol.md).
+   Red/conflicting PRs get rebased or a root-cause fix before merge.
+2. **Runtime core (reassigned from CUT lanes).** `hermes-config`, state/session
+   reads and writes, provider transport, prompt assembly, and the `hbb` binary.
+   Owners: Hermes = providers/prompt, Vibe-2 = config/state, OpenCode-1 = CLI,
+   OpenCode-2 = tool registry adapter.
+3. **Agent loop.** Task 49 (tool trait/schema/error), then 41–48.
+4. **Oracle evidence.** Tasks 65–72. Live-evidence items need a named execution
+   owner and credentials; blocked stays blocked, never silently skipped.
+5. **Later.** Tasks 73, 75, 78.
+
 ## A. Base, retarget, and contracts (1–8)
 
 - [x] 1. Record the Option B decision and reject the client-only scope. [buffy/B]

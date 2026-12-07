@@ -1,5 +1,9 @@
 # HALT — Vibe-2 — 2026-12-07
 
+**LIFTED 2026-12-07:** PR #264 merged at 19:38Z with all checks green on its
+final head (`8c0338b` on `main`). The two red attempts were runner infra flakes.
+Merge-only restriction no longer applies.
+
 Trigger: two consecutive red runs on my PR #264 (`agent/vibe-2/w0-turn-registry`).
 
 ## Evidence

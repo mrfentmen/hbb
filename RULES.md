@@ -280,7 +280,10 @@ cargo test
 - Keep the branch small and focused. Rebase on `main` before opening the pull
   request (`git rebase main`) only when the branch is yours alone.
 - Push your branch with `git push -u origin <branch>`, then open a pull request
-  into `main`. Do not merge your own pull request unless the user asks.
+  into `main`. The owning agent may merge its own PR under the
+  [slow self-merge protocol](verification/slow-merge-protocol.md): one PR at a
+  time, global lock, 10-minute cooldown, all CI checks green. Never batch
+  merges or force a red PR.
 - A package is done only when its branch is pushed to `origin` and a pull
   request is open. Unpushed commits are not done.
 - Commit small, coherent changes with a descriptive message.
