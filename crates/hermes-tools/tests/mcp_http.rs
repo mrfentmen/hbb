@@ -253,3 +253,47 @@ fn dropped_sse_stream_is_typed_and_next_call_reconnects() {
     let _ = child.kill();
     let _ = child.wait();
 }
+
+#[test]
+fn required_headers_and_session_id_are_sent() {
+    // Tasks 51-52: Streamable HTTP POST sends Content-Type, an Accept
+    // covering JSON+SSE, and the protocol version, and echoes the
+    // minted session id on later calls.
+    let port = 18242;
+    let mut child = spawn(port);
+    let base = format!("http://127.0.0.1:{port}");
+    wait_ready(&format!("{base}/mcp"));
+    let w = client(&format!("{base}/whoami"), 5000);
+    let out = w
+        .call_tool("fixture_echo", serde_json::json!({}))
+        .expect("whoami");
+    let first = match out {
+        hermes_tools::registry::ToolResult::Text(s) => s,
+        other => panic!("unexpected: {other:?}"),
+    };
+    assert!(first.contains("session:s-"), "got {first}");
+    assert!(first.contains("accept:application/json"), "got {first}");
+    assert!(first.contains("text/event-stream"), "got {first}");
+    assert!(
+        first.contains("content-type:application/json"),
+        "got {first}"
+    );
+    assert!(first.contains("protocol:2024-11-05"), "got {first}");
+    let sid = first
+        .split_whitespace()
+        .find_map(|t| t.strip_prefix("session:"))
+        .expect("session token");
+    let out2 = w
+        .call_tool("fixture_echo", serde_json::json!({}))
+        .expect("whoami again");
+    let second = match out2 {
+        hermes_tools::registry::ToolResult::Text(s) => s,
+        other => panic!("unexpected: {other:?}"),
+    };
+    assert!(
+        second.contains(&format!("session:{sid}")),
+        "session id must round-trip, got {second}"
+    );
+    let _ = child.kill();
+    let _ = child.wait();
+}

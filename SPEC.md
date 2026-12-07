@@ -1,8 +1,8 @@
 # hbb — Product Specification
 
-Status: Option B pivot. Specification only; the runtime base is not imported
-yet.
-Date: 2026-12-05.
+Status: Option B pivot. Parity base imported at `09c3003`; contracts frozen
+and drift-tested; M1 runtime slice in progress. `main` at `5ec601e`.
+Date: 2026-12-06.
 Repository: `https://github.com/mrfentmen/hbb` (public).
 Binary: `hbb`; a `hermes` compatibility alias is added after the command
 surface is stable.
@@ -131,6 +131,10 @@ same runtime, not a separate Python process.
 
 ## 6. Crate map
 
+> The Owner column records the original M1 assignment. Lyra, Rowan, Lapis, and
+> Codex are cut; active path ownership is in
+> [`agents/ASSIGNMENTS.md`](agents/ASSIGNMENTS.md).
+
 | Crate | Owner | Responsibility |
 |---|---|---|
 | `hermes-constants` | Lyra | Paths, platform, values, reasoning constants |
@@ -150,6 +154,9 @@ same runtime, not a separate Python process.
 | `hermes-platforms` | Vibe | Messaging adapters (later) |
 | `hermes-cron` | Hermes | Scheduler (later) |
 | `hermes-acp` | Hermes | ACP server (later) |
+| `hermes-contracts` | Buffy | Compile-time drift tests for the frozen interfaces |
+| `hermes-jev` | INACTIVE | Base-imported efficiency helpers; no active owner |
+| `xtask` | Buffy | Repo gates, inventory/ledger, oracle harness |
 | `hermes-desktop` | Unassigned | Desktop shell (last) |
 
 Dependency direction is bottom-up. `hermes-agent` does not depend on
@@ -493,13 +500,15 @@ Open questions:
 ## 21. Ownership
 
 - Buffy: spec, plan, backlog, base/retarget, contracts, CI, merge train.
-- Lyra: foundation, config, state.
-- Rowan: CLI, later TUI.
-- Lapis: providers, prompt/context.
-- Codex: agent loop, events, approvals.
-- OpenCode: tools and toolsets.
+- Vibe-2: agent loop, turn, events, approvals, dispatch.
+- OpenCode-1: local tools (terminal, read, write, edit, search, todo, guards).
+- OpenCode-2: registry, schemas, toolsets, MCP.
 - Hermes: oracle, verification, gateway/cron/ACP later.
-- Vibe: batch, platforms later.
+- Vibe-1: batch, platforms later.
+
+Lyra (foundation/config/state), Rowan (CLI), Lapis (providers), and Codex
+(loop) are cut; their historical assignments are frozen in `agents/*.md` and
+are not active owners.
 
 Path ownership is in [`agents/ASSIGNMENTS.md`](agents/ASSIGNMENTS.md). One file,
 one owner.

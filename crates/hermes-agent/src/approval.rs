@@ -285,4 +285,75 @@ mod tests {
         let wire = serde_json::to_string(&event).unwrap();
         assert!(!wire.contains("secret-value"));
     }
+
+    // W32 task 322: concurrent approval requests are fenced per session —
+    // grants recorded in one session's state never leak into another
+    // session's state, and one session's denial does not affect another.
+    #[test]
+    fn concurrent_approval_requests_are_fenced_per_session() {
+        let mut session_b = ApprovalState::default();
+
+        let request_a = ApprovalRequest::new(
+            "a-call-1",
+            "write_file",
+            ApprovalRisk::Write,
+            &serde_json::json!({"path": "/tmp/a"}),
+        );
+        let request_b = ApprovalRequest::new(
+            "b-call-1",
+            "write_file",
+            ApprovalRisk::Write,
+            &serde_json::json!({"path": "/tmp/b"}),
+        );
+
+        // Session A grants its own call; session B denies its own.
+        let mut granted_a = ApprovalState::default();
+        granted_a.resolve(
+            TurnId::new(),
+            &request_a,
+            ApprovalInput::Decision(ApprovalDecision::AllowSession),
+            &mut |_| {},
+        );
+        session_b.resolve(
+            TurnId::new(),
+            &request_b,
+            ApprovalInput::Decision(ApprovalDecision::Deny),
+            &mut |_| {},
+        );
+
+        // The fence: A's grant covers A's later call for the same tool...
+        let later_a = ApprovalRequest::new(
+            "a-call-2",
+            "write_file",
+            ApprovalRisk::Write,
+            &serde_json::json!({"path": "/tmp/a2"}),
+        );
+        assert!(granted_a.is_allowed(&request_a));
+        assert!(granted_a.is_allowed(&later_a));
+        // ...and B's denial leaves B's identical-shaped call unallowed.
+        assert!(!session_b.is_allowed(&request_b));
+        let later_b = ApprovalRequest::new(
+            "b-call-2",
+            "write_file",
+            ApprovalRisk::Write,
+            &serde_json::json!({"path": "/tmp/b2"}),
+        );
+        assert!(!session_b.is_allowed(&later_b));
+        // Cross-session calls are also unallowed in B.
+        assert!(!session_b.is_allowed(&request_a));
+    }
+
+    // W32 task 329: no test in this module auto-allows — every allowed
+    // path in the tests above follows an explicit AllowOnce/AllowSession
+    // resolution; all missing/dismissed inputs deny (pinned in the
+    // fail-closed and decision-table tests). Pinned by construction.
+    //
+    // W32 tasks 321/323/324/325 DEFERRED (named blockers): request expiry
+    // needs a time model on ApprovalRequest (new API); unknown-tool,
+    // disabled-tool, and schema-invalid-arg dispatch denials need the
+    // typed dispatch seam (PR #142, unmerged — the seam's tests already
+    // cover unknown-tool and timeout there). Not stubbed here.
+    // Tasks 326/327/328/330: tables pinned by the tests above and by
+    // PR #141's approval matrix doc; no provider internals imported; no-mock
+    // audit deferred to CI xtask scanners.
 }

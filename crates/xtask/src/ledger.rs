@@ -388,12 +388,17 @@ read this file whole."
     text
 }
 
-fn parse_args(args: &[String]) -> Result<(PathBuf, PathBuf), String> {
+fn parse_args(args: &[String]) -> Result<(PathBuf, PathBuf, bool), String> {
     let mut inventory = root().join("tools/inventory.json");
     let mut output = root().join("CONVERSION-LEDGER.md");
+    let mut refresh = false;
     let mut index = 0;
     while index < args.len() {
         match args[index].as_str() {
+            "--refresh" => {
+                refresh = true;
+                index += 1;
+            }
             "--inventory" => {
                 inventory = PathBuf::from(
                     args.get(index + 1)
@@ -411,17 +416,36 @@ fn parse_args(args: &[String]) -> Result<(PathBuf, PathBuf), String> {
             other => return Err(format!("unknown argument: {other}")),
         }
     }
-    Ok((inventory, output))
+    Ok((inventory, output, refresh))
 }
 
 pub fn run(args: &[String]) -> i32 {
-    let (inventory, output) = match parse_args(args) {
+    let (inventory, output, refresh) = match parse_args(args) {
         Ok(parsed) => parsed,
         Err(message) => {
             eprintln!("{message}");
             return 2;
         }
     };
+    if refresh {
+        let pin = root().join(".upstream-pin/a6d60ed");
+        if !pin.is_dir() {
+            eprintln!(
+                "ledger refresh: pinned tree missing at {} (create the a6d60ed pin first)",
+                pin.display()
+            );
+            return 1;
+        }
+        let status = crate::inventory::run(&[
+            pin.to_string_lossy().into_owned(),
+            "--out".to_string(),
+            inventory.to_string_lossy().into_owned(),
+        ]);
+        if status != 0 {
+            eprintln!("ledger refresh: inventory regeneration failed ({status})");
+            return status;
+        }
+    }
     let (entries, generated_at, generated_from) = match load(&inventory) {
         Ok(loaded) => loaded,
         Err(message) => {

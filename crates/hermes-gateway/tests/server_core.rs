@@ -15,7 +15,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 
 use hermes_gateway::server::tcp;
-use hermes_gateway::server::{AuthConfig, Outbound, ServerCore, MAX_LINE};
+use hermes_gateway::server::{AuthConfig, Outbound, ServerCore, TurnHandler, MAX_LINE};
 use serde_json::{json, Value};
 
 #[allow(dead_code)]
@@ -86,6 +86,22 @@ fn non_object_message_is_invalid_request() {
     assert_eq!(v[0]["error"]["code"], -32600);
 }
 
+#[test]
+fn typed_contract_violation_and_session_not_found_codes() {
+    let mut s = ServerCore::new(AuthConfig::default());
+    // Missing required session_id: typed 4000 (CONTRACT_VIOLATION).
+    let v =
+        parse(&s.handle_line(r#"{"jsonrpc":"2.0","id":61,"method":"session.resume","params":{}}"#));
+    assert_eq!(v[0]["error"]["code"], 4000);
+    assert_eq!(v[0]["error"]["message"], "session_id required");
+    // Unknown session id: typed 4001 (SESSION_NOT_FOUND).
+    let v = parse(&s.handle_line(
+        r#"{"jsonrpc":"2.0","id":62,"method":"session.resume","params":{"session_id":"sess_missing"}}"#,
+    ));
+    assert_eq!(v[0]["error"]["code"], 4001);
+    assert_eq!(v[0]["error"]["message"], "session not found");
+}
+
 // ---------------------------------------------------------------------
 // Fixture round-trip: handshake.json + session.json + prompt.json shapes
 // ---------------------------------------------------------------------
@@ -127,6 +143,111 @@ fn fixture_session_create_shape_round_trips() {
     assert_eq!(v[1]["method"], "event");
     assert_eq!(v[1]["params"]["type"], "gateway.ready");
     assert!(v[1]["params"]["payload"]["replay_epoch"].is_string());
+}
+
+#[test]
+fn history_export_preserves_order_and_session_fixture_shapes() {
+    struct FixtureAnswer;
+    impl TurnHandler for FixtureAnswer {
+        fn run_turn(&mut self, _session_id: &str, _prompt: &str) -> String {
+            "fixture answer".into()
+        }
+    }
+
+    let fixture = fixture("session.json");
+    let names: Vec<&str> = fixture["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|case| case["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        names,
+        [
+            "session.create",
+            "session.resume",
+            "session.list",
+            "session.history"
+        ]
+    );
+
+    let mut s = ServerCore::new(AuthConfig::default());
+    s.set_turn_handler(Box::new(FixtureAnswer));
+    let create = &fixture["cases"][0]["request"];
+    let v = parse(&s.handle_line(&serde_json::to_string(create).unwrap()));
+    let sid = v[0]["result"]["session_id"].as_str().unwrap().to_string();
+    assert_eq!(sid, "sess_00000001");
+
+    let prompt = json!({
+        "jsonrpc": "2.0", "id": 20, "method": "prompt.submit",
+        "params": {"session_id": sid, "text": "fixture question"}
+    });
+    s.handle_line(&serde_json::to_string(&prompt).unwrap());
+
+    // History is insertion order, row ids ascend, prompt then answer.
+    let history = json!({
+        "jsonrpc": "2.0", "id": 21, "method": "session.history",
+        "params": {"session_id": sid}
+    });
+    let v = parse(&s.handle_line(&serde_json::to_string(&history).unwrap()));
+    assert_eq!(v[0]["result"]["count"], 2);
+    assert_eq!(v[0]["result"]["messages"][0]["role"], "user");
+    assert_eq!(v[0]["result"]["messages"][0]["text"], "fixture question");
+    assert_eq!(v[0]["result"]["messages"][0]["row_id"], 1);
+    assert_eq!(v[0]["result"]["messages"][1]["role"], "assistant");
+    assert_eq!(v[0]["result"]["messages"][1]["text"], "fixture answer");
+    assert_eq!(v[0]["result"]["messages"][1]["row_id"], 2);
+
+    // Resume returns the same order/count for the live session.
+    let resume = json!({
+        "jsonrpc": "2.0", "id": 22, "method": "session.resume",
+        "params": {"session_id": sid}
+    });
+    let v = parse(&s.handle_line(&serde_json::to_string(&resume).unwrap()));
+    assert_eq!(v[0]["result"]["session_id"], sid);
+    assert_eq!(v[0]["result"]["message_count"], 2);
+    assert_eq!(v[0]["result"]["messages"][0]["row_id"], 1);
+    assert_eq!(v[0]["result"]["messages"][1]["row_id"], 2);
+
+    // List carries metadata + last reply preview, never prompt content.
+    let v = parse(&s.handle_line(r#"{"jsonrpc":"2.0","id":23,"method":"session.list"}"#));
+    let row = &v[0]["result"]["sessions"][0];
+    assert_eq!(row["id"], sid);
+    assert_eq!(row["message_count"], 2);
+    assert_eq!(row["preview"], "fixture answer");
+    assert!(row.get("text").is_none(), "list row must not expose text");
+    assert!(
+        row.get("messages").is_none(),
+        "list row must not expose messages"
+    );
+}
+
+#[test]
+fn fixture_stream_and_error_files_load() {
+    let stream = fixture("stream.json");
+    let frames = stream["frames"].as_array().expect("stream frames");
+    assert_eq!(frames.len(), 8);
+    assert_eq!(frames[0]["params"]["type"], "gateway.ready");
+    for (i, frame) in frames.iter().skip(1).enumerate() {
+        assert_eq!(frame["method"], "event");
+        assert_eq!(frame["params"]["seq"], (i + 1) as u64);
+        assert!(frame["params"]["session_id"].as_str().is_some());
+        assert!(frame["params"]["type"].as_str().is_some());
+    }
+
+    let error = fixture("error.json");
+    let errs = error["error_frames"].as_array().expect("error frames");
+    assert_eq!(errs.len(), 6);
+    let codes: Vec<i64> = errs
+        .iter()
+        .filter_map(|f| f["error"]["code"].as_i64())
+        .collect();
+    assert_eq!(codes, [-32601, 4000, 4064, 5035]);
+    assert_eq!(
+        error["reconnect"]["request"]["method"],
+        "session.events.since"
+    );
+    assert_eq!(error["limits"]["_REPLAY_BUFFER_MAX"], 512);
 }
 
 #[test]
@@ -273,6 +394,8 @@ fn replay_ring_evicts_fifo_and_reports_truncation() {
     let mut s = ServerCore::new(AuthConfig::default());
     s.handle_line(r#"{"jsonrpc":"2.0","id":10,"method":"session.create","params":{}}"#);
     let cap = hermes_gateway::server::REPLAY_BUFFER_MAX;
+    // Frozen contract §45: the ring is 512 frames, not more.
+    assert_eq!(cap, 512, "upstream event_replay.py:29-37");
     for i in 0..(cap + 5) {
         let _ = s.session_event_for_test("sess_00000001", "notice", json!({"n": i}));
     }

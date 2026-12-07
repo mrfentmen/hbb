@@ -1,8 +1,12 @@
 # H9 secret + no-mock audit — Hermes crates
 
 Audit type: static code review mimicking the xtask gates; no gate was
-executed. Date: 2026-12-05. Commit audited: `cda074f` (origin/main HEAD,
-post-dates the prompt's `0b11f15` pin).
+executed. Date: 2026-12-05. Commit audited: `cda074f` (origin/main HEAD at
+the time, post-dates the prompt's `0b11f15` pin).
+
+> Historical snapshot: `cda074f` predates the runtime merges. Cron (#138),
+> ACP (#145), and the gateway server core (#160) now exist, so the
+> "NOT PRESENT" notes below describe that commit, not current `main`.
 
 ## Scanner behavior (source: `crates/xtask/src/main.rs`)
 

@@ -158,20 +158,12 @@ impl crate::registry::ToolHandler for EditTool {
     }
 }
 
-/// Replace the single occurrence of `old` with `new` in `path`.
+/// Read `path` through the sandbox for an edit-like operation.
 ///
-/// When `expected` is `Some`, disk content must equal it or [`EditError::Conflict`]
-/// is returned before any match counting.
-pub fn replace(
-    sandbox: &Sandbox,
-    path: &Path,
-    old: &str,
-    new: &str,
-    expected: Option<&[u8]>,
-) -> Result<EditStats, EditError> {
-    if old.is_empty() {
-        return Err(EditError::EmptyPattern);
-    }
+/// Resolves, rejects directories, re-checks after resolve, and refuses
+/// binary content — the same front half [`replace`] and
+/// [`count_matches`] share. Returns the canonical path and the text.
+fn load_text(sandbox: &Sandbox, path: &Path) -> Result<(PathBuf, String), EditError> {
     let resolved = sandbox.resolve(path).map_err(EditError::Guard)?;
     let meta = std::fs::metadata(&resolved).map_err(|e| {
         if e.kind() == std::io::ErrorKind::NotFound {
@@ -188,12 +180,42 @@ pub fn replace(
     if bytes.contains(&0) || std::str::from_utf8(&bytes).is_err() {
         return Err(EditError::Binary(resolved));
     }
+    let current = String::from_utf8(bytes).expect("checked valid UTF-8 above");
+    Ok((resolved, current))
+}
+
+/// Count occurrences of `old` in `path` without changing anything.
+///
+/// Task 484's dry run: same guards and binary checks as [`replace`], but
+/// any count — zero, one, or many — is data, not an error.
+pub fn count_matches(sandbox: &Sandbox, path: &Path, old: &str) -> Result<usize, EditError> {
+    if old.is_empty() {
+        return Err(EditError::EmptyPattern);
+    }
+    let (_, current) = load_text(sandbox, path)?;
+    Ok(current.matches(old).count())
+}
+
+/// Replace the single occurrence of `old` with `new` in `path`.
+///
+/// When `expected` is `Some`, disk content must equal it or [`EditError::Conflict`]
+/// is returned before any match counting.
+pub fn replace(
+    sandbox: &Sandbox,
+    path: &Path,
+    old: &str,
+    new: &str,
+    expected: Option<&[u8]>,
+) -> Result<EditStats, EditError> {
+    if old.is_empty() {
+        return Err(EditError::EmptyPattern);
+    }
+    let (resolved, current) = load_text(sandbox, path)?;
     if let Some(want) = expected {
-        if bytes.as_slice() != want {
+        if current.as_bytes() != want {
             return Err(EditError::Conflict);
         }
     }
-    let current = String::from_utf8(bytes).expect("checked valid UTF-8 above");
     let count = current.matches(old).count();
     if count == 0 {
         return Err(EditError::Missing);
@@ -262,6 +284,30 @@ mod tests {
         let stats = replace(&sb, Path::new("e.txt"), "(a+b).*", "X", None).unwrap();
         assert_eq!(stats.replacements, 1);
         assert_eq!(fs::read(dir.join("e.txt")).unwrap(), b"call X now");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn dry_run_counts_without_changing() {
+        // Task 484: zero, one, and many are all data, and the file is
+        // never touched.
+        let (dir, sb) = sandbox();
+        fs::write(dir.join("e.txt"), b"a a a").unwrap();
+        assert_eq!(count_matches(&sb, Path::new("e.txt"), "a").unwrap(), 3);
+        assert_eq!(count_matches(&sb, Path::new("e.txt"), "zzz").unwrap(), 0);
+        assert_eq!(fs::read(dir.join("e.txt")).unwrap(), b"a a a");
+        assert!(matches!(
+            count_matches(&sb, Path::new("e.txt"), ""),
+            Err(EditError::EmptyPattern)
+        ));
+        assert!(matches!(
+            count_matches(&sb, Path::new("ghost.txt"), "a"),
+            Err(EditError::NotFound(_))
+        ));
+        assert!(matches!(
+            count_matches(&sb, Path::new("/etc/hosts"), "a"),
+            Err(EditError::Guard(_))
+        ));
         fs::remove_dir_all(&dir).ok();
     }
 

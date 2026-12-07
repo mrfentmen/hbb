@@ -31,55 +31,55 @@ applies to Vibe-2 branches as well)
 
 ## V0 — Batch contract (1–10)
 
-- [ ] 1. Freeze the batch input format and job id rules.
-- [ ] 2. Define batch job states: queued, running, done, failed, cancelled.
-- [ ] 3. Define a batch result with per-item status and usage.
-- [ ] 4. Define a typed batch error.
-- [ ] 5. Define input discovery from a file and a directory.
-- [ ] 6. Reject an empty batch with a typed error.
-- [ ] 7. Reject duplicate job ids.
-- [ ] 8. Enforce a maximum item count.
-- [ ] 9. Add contract tests for ids, states, and errors.
-- [ ] 10. Document the batch contract.
+- [x] 1. Freeze the batch input format and job id rules.
+- [x] 2. Define batch job states: queued, running, done, failed, cancelled.
+- [x] 3. Define a batch result with per-item status and usage.
+- [x] 4. Define a typed batch error.
+- [x] 5. Define input discovery from a file and a directory.
+- [x] 6. Reject an empty batch with a typed error.
+- [x] 7. Reject duplicate job ids.
+- [x] 8. Enforce a maximum item count.
+- [x] 9. Add contract tests for ids, states, and errors.
+- [x] 10. Document the batch contract.
 
 ## V1 — Batch runner (11–20)
 
-- [ ] 11. Implement a sequential runner with one item at a time.
-- [ ] 12. Implement a bounded parallel runner.
-- [ ] 13. Preserve input order in results.
-- [ ] 14. Cancel all in-flight items on request.
-- [ ] 15. Stop scheduling new items after a fatal error.
-- [ ] 16. Report progress per completed item.
-- [ ] 17. Enforce per-item timeout.
-- [ ] 18. Enforce a total batch budget.
-- [ ] 19. Add tests for success, failure, cancel, and timeout.
-- [ ] 20. Add a resume from a completed item.
+- [x] 11. Implement a sequential runner with one item at a time.
+- [x] 12. Implement a bounded parallel runner.
+- [x] 13. Preserve input order in results.
+- [x] 14. Cancel all in-flight items on request.
+- [x] 15. Stop scheduling new items after a fatal error.
+- [x] 16. Report progress per completed item.
+- [x] 17. Enforce per-item timeout.
+- [x] 18. Enforce a total batch budget.
+- [x] 19. Add tests for success, failure, cancel, and timeout.
+- [x] 20. Add a resume from a completed item.
 
 ## V2 — Trajectories (21–30)
 
-- [ ] 21. Capture one trajectory per item.
-- [ ] 22. Record prompt, events, tool calls, usage, and outcome.
-- [ ] 23. Redact secrets before writing a trajectory.
-- [ ] 24. Write trajectories atomically.
-- [ ] 25. Cap trajectory size and report truncation.
-- [ ] 26. Add a stable trajectory format version.
-- [ ] 27. Add a trajectory reader for replay.
-- [ ] 28. Add a corrupt-trajectory rejection test.
-- [ ] 29. Add a redaction test with planted secrets.
+- [x] 21. Capture one trajectory per item.
+- [x] 22. Record prompt, events, tool calls, usage, and outcome.
+- [x] 23. Redact secrets before writing a trajectory.
+- [x] 24. Write trajectories atomically.
+- [x] 25. Cap trajectory size and report truncation.
+- [x] 26. Add a stable trajectory format version.
+- [x] 27. Add a trajectory reader for replay.
+- [x] 28. Add a corrupt-trajectory rejection test.
+- [x] 29. Add a redaction test with planted secrets.
 - [ ] 30. Save batch fixtures and exact commands.
 
 ## V3 — Platform contract (31–40)
 
-- [ ] 31. Freeze `PlatformAdapter`: send, receive, edit, delete, media.
-- [ ] 32. Define a normalized inbound message.
-- [ ] 33. Define a normalized outbound message.
-- [ ] 34. Define reply and thread references.
-- [ ] 35. Define typed platform errors.
-- [ ] 36. Define rate-limit and retry metadata.
-- [ ] 37. Define credential loading from config.
-- [ ] 38. Implement the adapter registry.
-- [ ] 39. Reject duplicate adapter names.
-- [ ] 40. Add contract tests with a test adapter only in tests.
+- [x] 31. Freeze `PlatformAdapter`: send, receive, edit, delete, media.
+- [x] 32. Define a normalized inbound message.
+- [x] 33. Define a normalized outbound message.
+- [x] 34. Define reply and thread references.
+- [x] 35. Define typed platform errors.
+- [x] 36. Define rate-limit and retry metadata.
+- [x] 37. Define credential loading from config.
+- [x] 38. Implement the adapter registry.
+- [x] 39. Reject duplicate adapter names.
+- [x] 40. Add contract tests with a test adapter only in tests.
 
 ## V4 — Telegram (41–50)
 

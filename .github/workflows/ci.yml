@@ -22,9 +22,12 @@ jobs:
       - name: Format
         run: cargo fmt --all --check
       - name: Clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - name: Tests
-        run: cargo test --workspace --no-fail-fast -- --test-threads=1
+        run: |
+          export NO_PROXY="${NO_PROXY:+$NO_PROXY,}127.0.0.1,localhost"
+          export no_proxy="$NO_PROXY"
+          cargo test --locked --workspace --no-fail-fast -- --test-threads=1
 
   gates:
     name: repo gates
@@ -34,8 +37,10 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Secret scan
-        run: cargo run -q -p xtask -- scan-secrets
+        run: cargo run --locked -q -p xtask -- scan-secrets
       - name: No-mock scan
-        run: cargo run -q -p xtask -- scan-no-mock
+        run: cargo run --locked -q -p xtask -- scan-no-mock
+      - name: Fixture scan
+        run: cargo run --locked -q -p xtask -- oracle-scan
       - name: Docs gate
-        run: cargo run -q -p xtask -- docs
+        run: cargo run --locked -q -p xtask -- docs

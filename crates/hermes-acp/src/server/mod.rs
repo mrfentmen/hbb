@@ -467,7 +467,7 @@ impl Server {
             jsonrpc: "2.0".into(),
             id,
             method: method::REQUEST_PERMISSION.into(),
-            params: serde_json::to_value(params).expect("permission params serialize"),
+            params: permission::redact_permission_params(params),
         })
     }
 

@@ -280,6 +280,123 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - Reconciled `crates/hermes-platforms/tests/rollup_v34.rs` with the
   V45–V55 evidence files (task-342/349 pins, docs table, V49 docs-only
   row).
+### Added — 2026-12-06 (H49–H53 verification four, tasks 483–532)
+
+- Closed the ACP-3 tail, seventh rollup, oracle wave four, gateway-4,
+  cron-4, and ACP-4 progress/cancel checks. The lane is now 399 checked
+  / 301 unchecked.
+- Re-ran the committed 13-file oracle at pin `a6d60ed`: 525 passed, 6
+  skipped, exit 0. Pinned all six skip reasons: 4 Windows-only, 1
+  macOS-only, 1 missing release stamp.
+- Recorded a real capture-determinism finding: repeated capture+redact
+  runs produce identical redacted fixtures, but the regenerated prompt
+  fixture differs from the committed one in the conversation date and
+  host Python-toolchain probe. The fixture was not re-captured.
+- Added H51/H52 findings: gateway has no retained queue, concurrent
+  prompts, server-request emission, or history pagination; cron has no
+  persisted missed marker, ordered catch-up planner, or disabled-job due
+  scan. Findings are recorded as blocked, not passed.
+- Verified ACP progress order (task 124) and single-outcome cancellation
+  (tasks 77/127); true multi-threaded cancel races remain unconstructible.
+
+### Added — 2026-12-06 (H45–H48 verification closeout, tasks 451–482)
+
+- Closed the compatibility, gateway-3, cron-3, and ACP batch/memory
+  verification tasks. H45 records adapter versions and the skew matrix;
+  H46 records the missing queued-retention/backpressure/expiry features;
+  H47 records drift, DST, history caps, and the unpinned sub-minute rule;
+  H48 records the absence of JSON-RPC batch support and the unbounded
+  output buffer.
+- Corrected the stale replay-cap claim: `REPLAY_BUFFER_MAX` is 512 on the
+  current tree and matches contract §45.
+- Re-ran gateway (19/19), cron (57/57), ACP (73/73), no-mock (clean),
+  secret (clean), redaction audit (28 files), and fixture parse (26/26).
+
+### Added — 2026-12-06 (H43/H44 closeout, tasks 433–450)
+
+- ACP `session/request_permission` now redacts command arguments and
+  secret-shaped values before serialization; the command name and argument
+  count stay for approval. 73/73 ACP tests pass.
+- Added `verification/h44-rollup.md`: H40–H43 evidence index,
+  reconciliation with H35–H39, deferred-check owners, clean-clone
+  citation, 26-fixture inventory, and 401–450 acceptance matrices.
+- Re-ran no-mock (`clean`), secret (`clean`), and fixture parse (26/26).
+
+### Added — 2026-12-06 (H39–H43 verification closeout)
+
+- Closed 50 Hermes verification tasks (383–432): the ACP edge tail, fifth
+  rollup, oracle wave three, gateway-2, cron-2, and ACP-2.
+- Oracle wave three ran twice on pin `a6d60ed` with Python 3.14.8 / pytest
+  9.2.0: 525 passed, 6 skipped, exit 0 both times. Per-module counts
+  reconcile to 525/6, and a clean clone at `1f69000` with a copied pin
+  also passes 525/6.
+- Fixed oracle capture to run from a neutral temp directory, so the prompt
+  `context` slot no longer snapshots host git state. Two post-fix captures
+  are byte-identical in `stable`, `volatile`, `context`, `tool`, and
+  `provider` after temp-path normalization.
+- Added gateway tests for history ordering and for loading `stream.json`
+  and `error.json`; `server_core` is 19/19 and the 412/415 gaps are closed.
+- Recorded clean runs: cron 57/57, ACP 72/72, gateway 19/19, fixture parse
+  26/26, redaction 28 files, and `scan-no-mock`/`scan-secrets`/
+  `oracle-scan` all exit 0. Lane is 299 checked / 401 unchecked.
+
+### Added — 2026-12-06 (H33–H38 verification closeout)
+
+- Closed 50 Hermes verification tasks (333–382): ACP/oracle failure modes,
+  the fourth rollup, the oracle compatibility wave, and gateway/cron/ACP
+  edge verification.
+- Ran the oracle on pin `a6d60ed` with Python 3.14.8: 525 passed, 6
+  skipped, exit 0. A bare clean clone still exits 2 with the typed
+  missing-pin preflight, recorded as blocked rather than passed.
+- Added gateway tests for typed `4000` `CONTRACT_VIOLATION` and `4001`
+  `SESSION_NOT_FOUND`; `server_core` is 17/17 and all five contract error
+  modes now have assertions.
+- Recorded clean runs: cron 57/57 from a clean clone, ACP 72/72, gateway
+  17/17, fixture parse 26/26, redaction 28 files, and
+  `scan-no-mock`/`scan-secrets`/`oracle-scan`/`docs` all exit 0.
+- Added `verification/h35-oracle-compat.md` and
+  `verification/h33-h38-execution.md`; fixture inventory is now 26 JSON /
+  111 cases (+6 files / +20 cases).
+
+### Added — 2026-12-06 (H29 verification wave)
+
+- Added `verification/h29-rollup.md`: H25-H28 evidence rollup, H0-H24
+  reconciliation, deferred-check ownership, a 26-fixture parse inventory, and
+  a 350-task range-level static review matrix.
+- Added `verification/h30-oracle-failure.md`: exact Python 3.14.x oracle pin,
+  missing-pin and wrong-version unit tests, a seven-case preflight fixture,
+  and gateway/cron failure-mode tables. Clean-clone oracle and cron runtime
+  dispatch remain blocked and are not counted as passes.
+
+### Added — 2026-12-06 (ledger automation, H28)
+
+- Added `cargo run -q -p xtask -- ledger --refresh`, which regenerates the
+  inventory from the pinned tree and then the conversion ledger in one
+  command, refusing a missing `.upstream-pin/a6d60ed`.
+- Added `verification/probes/ledger_audit.py` and a hash snapshot at
+  `verification/fixtures/ledger/summary.json`. The audit verifies 18,093
+  ledger rows, the 68/105/17,920 counts, eight real crate paths, and blocks
+  32 stale `port_status` keys that no longer exist in the inventory.
+
+### Fixed — 2026-12-06 (lockfile integrity)
+
+- Added the missing `hermes-contracts` workspace package to `Cargo.lock`
+  (13 lines, no version changes). CI now passes `--locked` to Clippy, Tests,
+  and all repo-gate `cargo run` commands, so a stale lock fails the job.
+
+### Fixed — 2026-12-06 (CI loopback proxy guard)
+
+- The CI `Tests` step now adds `127.0.0.1,localhost` to the inherited
+  `NO_PROXY`/`no_proxy`, so loopback wire tests bypass any ambient proxy.
+  Under a forced dead proxy, 3/3 `hermes-providers` wire tests failed without
+  loopback bypass and passed 3/3 with it.
+
+### Merged — 2026-12-06 (B12 contract drift, #108)
+
+- Merged #108 (`5ec601e`): `hermes-contracts` gains compile-time drift
+  tests for the eight frozen interfaces, so a shape change fails the build
+  instead of drifting silently. CI: repo gates, rust macOS, rust Ubuntu all
+  pass on the landed head.
 
 ### Added — 2026-12-05 Hermes fifth block (301–350)
 

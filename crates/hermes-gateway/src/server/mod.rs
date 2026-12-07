@@ -46,9 +46,11 @@ use serde_json::{json, Value};
 pub const MAX_LINE: usize = 16 * 1024 * 1024;
 
 /// Bounded replay buffer per session (frames retained for reconnect).
-/// Upstream caps at 512 frames / 4 MiB (`event_replay.py:29-37`); this
-/// port keeps the frame-count bound with FIFO eviction.
-pub const REPLAY_BUFFER_MAX: usize = 1024;
+/// Frozen contract §45: upstream caps at 512 frames / 4 MiB
+/// (`event_replay.py:29-37`). This port enforces the 512-frame bound with
+/// FIFO eviction; per-session byte caps and the process-wide cap are not
+/// ported yet (named gap, see verification/compatibility-notes-wave2.md §316).
+pub const REPLAY_BUFFER_MAX: usize = 512;
 
 /// Typed JSON-RPC error codes observed in the upstream dispatch path
 /// (`tui_gateway/rpc_dispatch.py:10-45` via gateway-contract.md §45).

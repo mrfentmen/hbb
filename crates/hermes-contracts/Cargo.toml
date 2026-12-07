@@ -1,0 +1,16 @@
+[package]
+name = "hermes-contracts"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Compile-time contract tests: fail the build if a frozen interface signature drifts (Buffy B12)"
+
+[dependencies]
+anyhow.workspace = true
+hermes-agent = { path = "../hermes-agent" }
+hermes-config = { path = "../hermes-config" }
+hermes-providers = { path = "../hermes-providers" }
+hermes-state = { path = "../hermes-state" }
+hermes-tools = { path = "../hermes-tools" }
+serde_json.workspace = true

@@ -4,6 +4,11 @@ Date: 2026-12-05. Integrator: Buffy.
 
 ## Merged
 
+- PR #237, Hermes H26–H43 verification, squash `70da2f2` on `main`.
+  150 tasks (263–300, 321–432); 35 files, +2,855/−185. CI run
+  `47715624371`: repo gates, macOS, Ubuntu green. Branch
+  `agent/buffy/h25-260-h26-261-262` deleted. Evidence:
+  `verification/h39-h43-execution.md`, `verification/h40-oracle-wave3.md`.
 - PR #22, base import and retarget: merge commit `f3f3897` on `main`.
   Import pin `09c3003`; oracle `a6d60ed`; 2,398 tests; CI run `47512531694`
   green on macOS, Ubuntu, and repo gates.
@@ -192,3 +197,270 @@ Blocked, not merged:
 | #66 | Rowan | Lane cut/inactive; CLI paths frozen. Left open, not merged. |
 | #74 | Lapis | Lane cut/inactive; provider paths frozen. Left open, not merged. |
 | #70 | Buffy | Integrator's own roster branch; Buffy does not merge its own PR. |
+
+## Triage — 2026-12-06 (Vibe-2 merge desk, agent execution disabled)
+
+Source: per-head GitHub check-runs API (`api.github.com/.../commits/<head>/check-runs`,
+read via the gateway MCP; no gh, no local execution). 54 open PRs against
+`origin/main` `383ed62`. No new merges since the Buffy B10 snapshot, so no
+adopted W-box ticks are due (Vibe-2 W0–W249 tick only on adopter merge).
+Confirms Buffy's triage with fresh check runs; #197 and #199 are green
+again (UNSTABLE earlier today), everything else unchanged.
+
+Green + CLEAN, ready for the maintainer, lowest-open first: #108 (Buffy
+own), #171, #179, #180, #181, #182, #184, #185 (Buffy own), #186, #187,
+#188, #189, #190, #191, #192, #193, #195, #197, #199, #201, #202, #203,
+#204, #205, #208, #209, #210, #211, #212.
+
+UNSTABLE (rust FAILURE, owner fixes, no merge): #74 (both OS; also
+lane-cut), #136, #137, #141, #142, #151, #166, #168, #169, #174, #178,
+#183, #194, #198 (both OS), #196 (macOS only, Ubuntu green), #200 (macOS
+only, Ubuntu green), #206, #207. Repo gates pass on every one of these;
+only the rust jobs fail.
+
+CONFLICTING / DIRTY (owner rebases; Buffy never rebases another lane):
+#163 (DIRTY, checks SUCCESS); superseded Codex #69, #71, #73, #75, #102,
+#103 (DIRTY, checks SUCCESS, superseded by Vibe-2 re-cuts #136/#137 —
+maintainer closes them only after the re-cuts land green); #74 Lapis
+(DIRTY + red, lane cut, left open, never merged).
+
+Merge order (CLEAN first, lowest-open): #108, #171, #179, #180, #181,
+#182, #184, #186–#193, #195, #197, #199, #201–#205, #208–#212, with #185
+and #108 flagged for the maintainer and never self-merged. Vibe-2 green
+own PRs #195, #208, #209 flagged on the PR for the maintainer.
+
+## Triage — 2026-12-06 (Vibe-2 merge desk, second wave)
+
+Source: per-head GitHub check-runs API via the gateway MCP; 59 open PRs.
+`origin/main` still `383ed62` — no merges, so no adopted W-box ticks due.
+All 54 PRs hold their 15:37 states from the triage section above, with
+three changes:
+
+- NEW, green + CLEAN, Hermes queue, lowest-open first after #205: #213
+  (H39 fifth rollup), #214 (H43 ACP verification two), #215 (H42 cron
+  verification two), #216 (H41 gateway verification two).
+- #185 (Buffy B10 roster) moved to head `9cd6511` (closed-lane adoption,
+  14500 active) and its repo-gates check went FAILURE — UNSTABLE, Buffy
+  fixes on its own branch; do not merge the old flag on the stale head.
+- Supersede watch unchanged: #136/#137 red; Codex #69/#71/#73/#75/#102/
+  #103 stay open until the re-cuts land green.
+
+Updated CLEAN merge order, lowest-open first: #108, #171, #179, #180,
+#181, #182, #184, #186–#193, #195, #197, #199, #201–#205, #213, #214,
+#215, #216, #208–#212 (#185/#108 maintainer-flagged; #195/#208/#209
+Vibe-2-flagged on the PR).
+
+## Triage — 2026-12-06 (Vibe-2 merge desk, third wave)
+
+Source: per-head GitHub check-runs API via the gateway MCP; 62 open PRs.
+`origin/main` still `383ed62` — no merges, so no adopted W-box ticks due.
+Deltas vs the second wave:
+
+- NEW, green + CLEAN: #218 (H45 compatibility wave two 451–460, Hermes),
+  #219 (O2AP pins 514–516; 516 recorded blocked, no browser table),
+  #220 (O1W terminal recording, OpenCode-1). All three checks success.
+- #185 (Buffy) moved again to head `0181aeaa` and all three checks are
+  success — the wave-two repo-gates FAILURE is fixed on the new head;
+  green + CLEAN again, maintainer merges (Buffy's own PR).
+- No other PR changed state; the first-wave lists above stand.
+
+CLEAN merge order, lowest-open first by PR number: #108, #171, #179,
+#180, #181, #182, #184, #185 (Buffy own), #186–#193, #195, #197, #199,
+#201–#205, #208–#216, #218, #219, #220. Vibe-2-flagged own PRs:
+#195/#208/#209; supersede watch unchanged (#136/#137 red, close Codex
+#69/#71/#73/#75/#102/#103 only after the re-cuts land green).
+
+## Triage — 2026-12-06 (Vibe-2 merge desk, fourth wave)
+
+Source: per-head GitHub check-runs API via the gateway MCP; 63 open PRs.
+`origin/main` still `383ed62` — no merges, so no adopted W-box ticks due.
+Deltas vs the third wave:
+
+- NEW, green + CLEAN: #221 (O1AC search filters: PathFilter
+  include/exclude, filtered entry points, rule table, OpenCode-1). All
+  three checks success.
+- #185 (Buffy) head `0181aeaa` → `597c1d4a`; all three checks success —
+  still green + CLEAN, maintainer merges (Buffy's own PR).
+- No other PR changed state; earlier wave lists stand.
+
+CLEAN merge order, lowest-open first by PR number: #108, #171, #179,
+#180, #181, #182, #184, #185 (Buffy own), #186–#193, #195, #197, #199,
+#201–#205, #208–#216, #218, #219, #220, #221. Vibe-2-flagged own PRs:
+#195/#208/#209; supersede watch unchanged (#136/#137 red, close Codex
+#69/#71/#73/#75/#102/#103 only after the re-cuts land green).
+
+## Triage — 2026-12-06 (Vibe-2 merge desk, fifth wave)
+
+Source: per-head GitHub check-runs API via the gateway MCP; 64 open PRs.
+`origin/main` still `383ed62` — no merges, so no adopted W-box ticks due.
+Deltas vs the fourth wave:
+
+- NEW, green + CLEAN: #222 (O1S todo export with stable listing order,
+  OpenCode-1). All three checks success.
+- RECOVERED, green + CLEAN: #194 (O24 MCP contract pins 41–43) — new
+  head `abe4cfd8`, rust both OS + gates success; was UNSTABLE.
+- STILL UNSTABLE: #183 (O21 pins) re-pushed to `885c9b2d`, rust FAILURE
+  both OS again; owner keeps fixing.
+- AWAITING CI on fresh heads: #174 (`22791898`), #185 (`a46a22da`),
+  #198 (`f469e0c9`) — repo gates success, rust jobs not reported yet;
+  re-check next wave before queueing.
+- No other PR changed state; earlier wave lists stand.
+
+CLEAN merge order, lowest-open first by PR number: #108, #171, #179,
+#180, #181, #182, #184, #185 (Buffy own, rust pending), #186–#193, #194,
+#195, #197, #199, #201–#205, #208–#216, #218, #219, #220, #221, #222.
+Vibe-2-flagged own PRs: #195/#208/#209; supersede watch unchanged
+(#136/#137 red, close Codex #69/#71/#73/#75/#102/#103 only after the
+re-cuts land green).
+
+## Triage — 2026-12-06 (Vibe-2 merge desk, sixth wave)
+
+Source: per-head GitHub check-runs API via the gateway MCP; 64 open PRs.
+`origin/main` still `383ed62` — no merges, so no adopted W-box ticks due.
+Deltas vs the fifth wave:
+
+- RECOVERED, green + CLEAN: #174 (O2B parity pins, `22791898`), #183
+  (O21 pins, new head `98e9d76b` after two red pushes), #185 (Buffy
+  roster own PR, `a46a22da` — rust jobs now reported, all success), and
+  #198 (O25 transport, `f469e0c9`). All three checks success on each.
+- The AWAITING-CI watchlist from the fifth wave is fully resolved.
+- No new PRs; no other PR changed state; earlier wave lists stand.
+
+CLEAN merge order, lowest-open first by PR number: #108, #171, #179,
+#180, #181, #182, #184, #185 (Buffy own), #186–#194, #195, #197, #199,
+#201–#205, #208–#216, #218–#222. Vibe-2-flagged own PRs: #195/#208/#209;
+supersede watch unchanged (#136/#137 red, close Codex #69/#71/#73/#75/
+#102/#103 only after the re-cuts land green).
+
+## Merge — 2026-12-06 (Buffy integrator, seventh wave)
+
+Source: per-PR GitHub state; `origin/main` `383ed62` → `5ec601e`. **45 PRs
+landed** since `383ed62`: 44 merge commits in `git log --merges` plus the
+#108 squash. Named in this log: #171, #180, #181, #183, #184, #193–#200,
+#208, #217, #219–#222, and #108.
+
+- MERGED #108 (B12 hermes-contracts drift tests) by squash at `5ec601e`;
+  head checks all passed (repo gates, rust macOS, rust Ubuntu). Eight frozen
+  interfaces now fail the build on shape drift.
+- CLOSED #185 (Buffy B10 roster snapshot, old head `a46a22da`) as
+  superseded: its gate went red (repo gates fail, rust pending) and it
+  clashed with the 8.4% doc state already on `main`. Comment points at
+  `5ec601e` and #196–#200; re-cut from current `main` if the B10 ledger text
+  is still wanted.
+- Main advanced through the six O2 pin PRs (#194, #196–#200) and the
+  O1/O2/Vibe-2 wave (#171, #180, #181, #183, #184, #193, #208, #217,
+  #219–#222) before #108.
+- Remaining 22 open PRs all report `mergeStateStatus: UNKNOWN` at the
+  GitHub edge: #69/#71/#73/#75/#102/#103 (superseded Codex), #136/#137
+  (re-cuts), #141/#142/#151/#166/#168/#169/#178 (Vibe-2 edges),
+  #206/#207/#209 (Vibe-2 wave two), #163 (O2), #226 (O1), #74 (Lapis cut).
+  None is CLEAN; owners must rebase on `5ec601e` and re-push. No further
+  merge is due until a head goes green.
+- Gate-claim audit (same session): every merged PR body was scanned for
+  past-tense local-execution claims ("I/we ran", "ran the gate/cargo/tests",
+  "locally passed/green", "cargo test/clippy/fmt passed"). Result: 0 of 192
+  merged PR bodies claims a locally executed gate, consistent with RULES
+  §0.1. Bodies describe scope and defer the gate to CI.
+
+## Triage — 2026-12-06 (Buffy, wave eight)
+
+Re-checked all 22 open PRs after #108 landed. No merge was due:
+
+- 18 DIRTY: #69, #71, #73, #74, #75, #102, #103, #136, #141, #151, #163,
+  #166, #168, #169, #178, #206, #209, #226 (count includes the six
+  superseded Codex PRs and the cut Lapis #74).
+- 3 UNSTABLE: #137 (re-cut events), #142 (dispatch seam), #207 (turn/event
+  wave two) — checks failing or pending on stale heads.
+- #227 (Buffy own docs wave) is UNSTABLE while its rust jobs are pending;
+  author does not merge it.
+- Gate-claim audit re-confirmed: 0 of 192 merged PR bodies claims a locally
+  executed gate.
+
+## Triage — 2026-12-06 (Buffy, wave nine)
+
+- #227 (Buffy B10 docs) reached `CLEAN` at `51079ec`: repo gates, rust
+  Ubuntu, and rust macOS all passed. The author does not merge it; flagged
+  for the maintainer. The B10-close commit re-triggers CI.
+- The other 21 open PRs remain 18 DIRTY and 3 UNSTABLE (#137, #142, #207).
+  No other CLEAN; no merge is due.
+- B10 task 67 closed with the first exact test-failure record: the same test,
+  `chat_request_and_response_cross_the_wire`, panicked at
+  `crates/hermes-providers/tests/wire.rs:67` with
+  `Transport { provider: "alpha", message: "error sending request" }` on five
+  heads on 2026-12-06: `05bd6c7c` (#215, run 47686958461), `821bf349`
+  (#212, 47686873789), `2cd17c22` (#211, 47686845640), `504380fd` (#189,
+  47686522285), all four 18:38–18:43Z, plus `e5e8e675` (branch
+  `agent/buffy/m9-merge-queue`, run 47667970874) at 15:36Z. The four PRs
+  re-pushed and merged 18:38–18:42Z; each final file list excludes `wire.rs`,
+  and each failed-head-to-merged-head compare shows `wire.rs` unchanged.
+  Environmental, not a code regression.
+- Gate-claim scan extended to the newer merged bodies: still 0 of 192 merged
+  PR bodies claims a locally executed gate.
+
+## Triage — 2026-12-06 (Buffy, wave ten)
+
+- **Main is red at `5ec601e`.** Run 47688519436 failed the macOS `Tests` step;
+  Ubuntu and repo gates passed. The failure is the known wire flake:
+  `chat_request_and_response_cross_the_wire` at
+  `crates/hermes-providers/tests/wire.rs:67:56` with
+  `Transport { provider: "alpha", message: "error sending request" }`
+  (`2 passed; 1 failed`). The failed job reran green on the same head;
+  main is green.
+- #227 (Buffy B10 docs) is CLEAN at `7c0356e2`: repo gates, rust Ubuntu, and
+  rust macOS all passed. Author does not merge; flagged for the maintainer.
+- The other 21 open PRs are 18 DIRTY and 3 UNSTABLE. Exact blockers:
+
+| PR | Head | State | Failed step / blocker |
+|---|---|---|---|
+| #69 | `428eabb9` | DIRTY | conflicts only; checks pass |
+| #71 | `d2ab7abc` | DIRTY | conflicts only; checks pass |
+| #73 | `5b967630` | DIRTY | conflicts only; checks pass |
+| #75 | `bfab6a9a` | DIRTY | conflicts only; checks pass |
+| #102 | `512a6824` | DIRTY | conflicts only; checks pass |
+| #103 | `f8296b1d` | DIRTY | conflicts only; checks pass |
+| #136 | `472b0b3e` | DIRTY | rust Clippy fails |
+| #137 | `5f53f2e6` | UNSTABLE | rust Format fails |
+| #141 | `2c113370` | DIRTY | rust Format fails |
+| #142 | `1a6d834b` | UNSTABLE | rust Format fails |
+| #151 | `d3c9e463` | DIRTY | rust Format fails |
+| #163 | `a7cf6ad8` | DIRTY | conflicts only; checks pass |
+| #166 | `c42d90a2` | DIRTY | rust Format fails |
+| #168 | `f17072e1` | DIRTY | rust Clippy fails |
+| #169 | `19c4b891` | DIRTY | rust Format fails |
+| #178 | `a6ee6e8c` | DIRTY | rust Format fails |
+| #206 | `af48730c` | DIRTY | rust Format fails |
+| #207 | `c722cd66` | UNSTABLE | rust Format fails |
+| #209 | `b2cb9660` | DIRTY | conflicts only; checks pass |
+| #226 | `1669e98a` | DIRTY | conflicts; rust macOS pending |
+| #74 | `4cfa477c` | DIRTY | rust Format fails |
+
+### Content conflicts (git merge-tree origin/main <head>)
+
+| PR | Conflicting path(s) |
+|---|---|
+| #69 | `crates/hermes-agent/src/event.rs` |
+| #71 | `crates/hermes-agent/src/event.rs` |
+| #73 | `crates/hermes-agent/src/event.rs` |
+| #75 | `crates/hermes-agent/src/event.rs` |
+| #102 | `crates/hermes-agent/src/turn.rs` |
+| #103 | `crates/hermes-agent/src/turn.rs` |
+| #136 | `crates/hermes-agent/src/turn.rs` |
+| #141 | `crates/hermes-agent/src/approval.rs` |
+| #151 | `crates/hermes-agent/src/turn.rs` |
+| #163 | `crates/hermes-tools/src/registry.rs`, `crates/hermes-toolsets/src/toolsets.rs`, `crates/hermes-toolsets/tests/parity_toolsets.rs` |
+| #166 | `crates/hermes-agent/src/turn.rs` |
+| #168 | `crates/hermes-agent/src/turn.rs` |
+| #169 | `crates/hermes-agent/src/turn.rs` |
+| #178 | `crates/hermes-agent/src/turn.rs` |
+| #206 | `crates/hermes-agent/src/turn.rs` |
+| #209 | `crates/hermes-agent/src/turn.rs` |
+| #226 | `crates/hermes-tools/src/terminal.rs` |
+| #74 | `CHANGELOG.md` |
+
+`turn.rs` is the hotspot: 10 DIRTY PRs (#102, #103, #136, #151, #166, #168,
+#169, #178, #206, #209). `event.rs` blocks the four Codex event PRs. #137,
+#142, and #207 have **no content conflicts**; only Format fails on their heads.
+#137 is the first Vibe-2 re-cut candidate.
+
+- No other PR is CLEAN; no merge is due. The Codex six remain superseded by
+  the Vibe-2 re-cuts; #74 stays held as a cut-lane PR.

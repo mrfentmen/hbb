@@ -1,7 +1,12 @@
 # ACP fixture provenance
 
 Fixtures: `verification/fixtures/acp/ide-client-session.json`,
-`verification/fixtures/acp/permission-denied.json` (tasks 78–79).
+`verification/fixtures/acp/permission-denied.json` (tasks 78–79), plus the
+H27 probe fixtures `h27_cancel_close.json`, `h27_tool_notifications.json`, and
+`h27_permission_matrix.json` (tasks 271–273). The H27 files are synthetic
+contract fixtures read by `crates/hermes-acp/tests/h27_probe_edges.rs`; they
+reuse the H27 option list from `permission-denied.json` and cite the same pin.
+No process was run.
 
 Pin: upstream `a6d60eda2aa6d0bf59189a79647ca8e35600a141`
 (Hermes Agent v0.23.6), per `upstream/PINNED`; pin tree read-only at

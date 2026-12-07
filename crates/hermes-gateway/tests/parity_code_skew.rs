@@ -7,7 +7,19 @@
 //! stand in for the upstream tests' `monkeypatch` of `_fingerprint` and the
 //! autouse `_reset_boot_fingerprint` fixture.
 
+use std::sync::{Mutex, MutexGuard};
+
 use hermes_gateway::code_skew;
+
+/// These tests mutate the module-wide boot fingerprint / override globals;
+/// cargo runs test functions in parallel, so the file serializes itself.
+static TEST_LOCK: Mutex<()> = Mutex::new(());
+
+fn lock() -> MutexGuard<'static, ()> {
+    TEST_LOCK
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
 
 fn set_fp(value: &str) {
     code_skew::set_fingerprint_override_for_tests(Some(Some(value.to_string())));
@@ -15,6 +27,7 @@ fn set_fp(value: &str) {
 
 #[test]
 fn no_boot_fingerprint_means_no_skew() {
+    let _guard = lock();
     code_skew::reset_for_tests();
     // Nothing recorded (e.g. non-git install) -> never a false positive.
     set_fp("git:refs/heads/main:def456");
@@ -23,6 +36,7 @@ fn no_boot_fingerprint_means_no_skew() {
 
 #[test]
 fn drift_is_detected_with_short_revs() {
+    let _guard = lock();
     code_skew::reset_for_tests();
     set_fp("git:refs/heads/main:abc1234567890");
     code_skew::record_boot_fingerprint();
@@ -35,6 +49,7 @@ fn drift_is_detected_with_short_revs() {
 
 #[test]
 fn unchanged_fingerprint_is_not_skew() {
+    let _guard = lock();
     code_skew::reset_for_tests();
     set_fp("git:refs/heads/main:abc1234567890");
     code_skew::record_boot_fingerprint();
@@ -45,6 +60,7 @@ fn unchanged_fingerprint_is_not_skew() {
 fn unreadable_disk_fingerprint_after_boot_is_not_skew() {
     // `current is None` arm — a removed checkout mid-process never yields a
     // partial comparison.
+    let _guard = lock();
     code_skew::reset_for_tests();
     set_fp("git:refs/heads/main:abc1234567890");
     code_skew::record_boot_fingerprint();
@@ -54,6 +70,7 @@ fn unreadable_disk_fingerprint_after_boot_is_not_skew() {
 
 #[test]
 fn record_boot_fingerprint_is_idempotent() {
+    let _guard = lock();
     code_skew::reset_for_tests();
     set_fp("git:refs/heads/main:abc1234567890");
     code_skew::record_boot_fingerprint();

@@ -73,24 +73,32 @@ fn handle_connection(
             .unwrap_or_else(|_| "\"\"".into())
     )?;
     let mut session_ids: Vec<String> = Vec::new();
-    for line in lines.by_ref() {
-        let Ok(line) = line else { break };
-        if line.trim().is_empty() {
-            continue;
-        }
-        for out in lock(server).handle_line(&line) {
-            if let Outbound::Event { session_id, .. } = &out {
-                if !session_ids.contains(session_id) {
-                    session_ids.push(session_id.clone());
-                }
+    let write_result: std::io::Result<()> = (|| {
+        for line in lines.by_ref() {
+            let Ok(line) = line else { break };
+            if line.trim().is_empty() {
+                continue;
             }
-            writeln!(writer, "{}", out.to_line())?;
+            // Release the server lock before socket writes: a slow
+            // consumer must not stall every other connection (task 60).
+            let outbounds = lock(server).handle_line(&line);
+            for out in outbounds {
+                if let Outbound::Event { session_id, .. } = &out {
+                    if !session_ids.contains(session_id) {
+                        session_ids.push(session_id.clone());
+                    }
+                }
+                writeln!(writer, "{}", out.to_line())?;
+            }
         }
-    }
-    // Disconnect: deny pending approvals/clarify (fail-closed) and reap
-    // close_on_disconnect sessions — no leaked state (task 55/56).
+        Ok(())
+    })();
+    // Disconnect or write failure: deny pending approvals/clarify
+    // (fail-closed) and reap close_on_disconnect sessions — no leaked
+    // state (tasks 55/56/60). A slow consumer can break the socket while
+    // a frame is being written; cleanup must still run.
     lock(server).drop_client(&session_ids);
-    Ok(())
+    write_result
 }
 
 fn lock(server: &Arc<Mutex<ServerCore>>) -> std::sync::MutexGuard<'_, ServerCore> {
