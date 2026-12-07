@@ -1653,11 +1653,16 @@ mod tests {
         let mut cfg = sh_config(sb, root);
         cfg.max_bytes = 4096;
         cfg.timeout = Duration::from_secs(20);
-        let burst = "x".repeat(128 * 1024);
+        // 128 KiB per stream, generated inside the child: a burst this size
+        // exceeds both the pipe buffer and the cap, without a giant argv
+        // (Linux rejects a single argument at MAX_ARG_STRLEN).
         let argv = vec![
             String::from("/bin/sh"),
             String::from("-c"),
-            format!("printf '%s' '{burst}'; printf '%s' '{burst}' >&2"),
+            String::from(
+                "tr '\\000' 'x' </dev/zero | head -c 131072; \
+                 tr '\\000' 'x' </dev/zero | head -c 131072 >&2",
+            ),
         ];
         let start = Instant::now();
         let out = run(&argv, &cfg).expect("burst must drain, not deadlock");
