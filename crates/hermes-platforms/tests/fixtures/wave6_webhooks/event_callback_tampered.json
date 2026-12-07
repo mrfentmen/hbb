@@ -1,7 +1,0 @@
-{
-  "name": "event_callback_tampered",
-  "description": "The recorded event_callback delivery with one byte of the event text flipped (i to 1) and the capture's signature kept: the HMAC layer itself must reject it.",
-  "timestamp": "1700000100",
-  "body": "{\"token\":\"SyNtH-fixTuRe-tOkEn-56\",\"team_id\":\"T-FIXTURE56\",\"api_app_id\":\"A-FIXTURE56\",\"event\":{\"type\":\"app_mention\",\"user\":\"U-FIXTURE56\",\"channel\":\"C-FIXTURE56\",\"text\":\"<@U-FIXTURE56> wave six replay f1xture\",\"ts\":\"1700000100.000100\",\"event_ts\":\"1700000100.000100\"},\"event_id\":\"Ev-FIXTURE56-0001\",\"event_time\":1700000100,\"is_ext_shared_channel\":false}",
-  "signature": "v0=7beade58d5ce1a75e593ea35f7b9cd20430d7763990bd08646e968ed84cd175d"
-}

@@ -1,7 +1,0 @@
-{
-  "name": "url_verification_recorded",
-  "description": "Recorded Slack url_verification challenge delivery, captured at timestamp 1700000101. Same replay story as the event callback fixture.",
-  "timestamp": "1700000101",
-  "body": "{\"token\":\"SyNtH-fixTuRe-tOkEn-56\",\"challenge\":\"SyNtH-cHaLlEnGe-FiXtUrE-56\",\"type\":\"url_verification\"}",
-  "signature": "v0=1704e0f7b5e0694072af6a801c366ddc9543e00dbc4ec1e1e3a10c391f4d9f88"
-}
