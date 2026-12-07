@@ -1738,7 +1738,9 @@ mod tests {
         // does not overwrite the existing terminal outcome or phase.
         let mut turn = TurnState::new("hello", test_budget());
         turn.outcome = TurnOutcome::ToolFailed;
-        assert!(turn.begin_tool_call("x", &serde_json::json!({}), &mut |_| {}).is_err());
+        assert!(turn
+            .begin_tool_call("x", &serde_json::json!({}), &mut |_| {})
+            .is_err());
         assert_eq!(turn.outcome, TurnOutcome::ToolFailed);
         assert_eq!(turn.phase(), TurnPhase::Queued);
     }
