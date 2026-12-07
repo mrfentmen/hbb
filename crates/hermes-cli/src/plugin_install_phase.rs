@@ -14,11 +14,7 @@ pub enum InstallPhase {
 }
 
 impl InstallPhase {
-    pub const ALL: [Self; 3] = [
-        Self::Downloading,
-        Self::PythonPackages,
-        Self::LoadingTools,
-    ];
+    pub const ALL: [Self; 3] = [Self::Downloading, Self::PythonPackages, Self::LoadingTools];
 
     /// The lowercase id carried on the connector-operation wire.
     pub fn as_str(self) -> &'static str {

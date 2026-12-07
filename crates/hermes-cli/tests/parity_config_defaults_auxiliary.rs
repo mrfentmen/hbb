@@ -35,12 +35,29 @@ fn unit_aux_defaults_can_omit_reasoning_effort() {
 // TIER: unit — extra keys are appended after standard keys and override in place.
 #[test]
 fn unit_aux_defaults_extra_keys() {
-    let block = auxiliary_defaults(12, false, &[("depth", json!(2)), ("provider", json!("custom"))]);
+    let block = auxiliary_defaults(
+        12,
+        false,
+        &[("depth", json!(2)), ("provider", json!("custom"))],
+    );
     assert_eq!(block.get("provider"), Some(&json!("custom")));
     assert_eq!(block.get("depth"), Some(&json!(2)));
-    let keys: Vec<&str> = block.as_object().unwrap().keys().map(String::as_str).collect();
+    let keys: Vec<&str> = block
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect();
     assert_eq!(
         keys,
-        vec!["provider", "model", "base_url", "api_key", "timeout", "extra_body", "depth"]
+        vec![
+            "provider",
+            "model",
+            "base_url",
+            "api_key",
+            "timeout",
+            "extra_body",
+            "depth"
+        ]
     );
 }
