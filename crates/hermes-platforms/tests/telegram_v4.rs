@@ -1,6 +1,6 @@
 //! V4 Telegram integration tests: getMe auth, webhook shapes, multipart
 //! send, bounded 429 retry, and typed error mapping. The HTTP fixture is a
-//! single-request TCP listener; production code is not mocked.
+//! scripted-response TCP listener; production code is not mocked.
 
 use hermes_platforms::telegram::{parse_webhook_update, BotIdentity, RetryPolicy, TelegramAdapter};
 use hermes_platforms::{

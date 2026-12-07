@@ -243,6 +243,17 @@ pub fn load_credentials(
     }))
 }
 
+/// Scrub a secret out of an error message: transport errors embed the
+/// request URL, and the Telegram/Slack URL paths carry the bot token. A
+/// leaked token in an error string ends up in logs (RULES: never log
+/// secrets).
+pub(crate) fn scrub_secret(mut message: String, secret: &str) -> String {
+    if !secret.is_empty() {
+        message = message.replace(secret, "[REDACTED]");
+    }
+    message
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
