@@ -55,3 +55,7 @@ if an active task needs a change there, stop and let Buffy reassign the path.
 - `TODO.md` is the milestone view; these files are the granular work orders.
 - No fake task completion. A blocked task stays open with the blocker named.
 - A package branch covers five tasks; one branch per agent per package.
+
+## Loan — OpenCode-1 boxes 251–750 (2026-12-07)
+
+Vibe-1 holds boxes 251–750 of [`opencode-1.md`](opencode-1.md) for this run, loaned 2026-12-07. Boxes 1–250 stay OpenCode-1's and are never edited or ticked by Vibe-1. Loan terms: max 3 boxes per PR, one module per PR, owned paths `crates/hermes-tools/**` (terminal, read, write, edit, search, todo, guards) for the loan window. Ticks require merged evidence on `main`.
