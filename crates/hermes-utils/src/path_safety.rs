@@ -43,7 +43,7 @@ pub fn has_traversal_component(path_str: &str) -> bool {
 
 /// True when the path contains control characters or Unicode line separators.
 pub fn has_unsafe_path_chars(path_str: &str) -> bool {
-    path_str.chars().any(|c| {
-        matches!(c as u32, 0..=0x1f | 0x7f | 0x85 | 0x2028 | 0x2029)
-    })
+    path_str
+        .chars()
+        .any(|c| matches!(c as u32, 0..=0x1f | 0x7f | 0x85 | 0x2028 | 0x2029))
 }

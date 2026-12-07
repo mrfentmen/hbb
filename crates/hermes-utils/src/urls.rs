@@ -116,7 +116,11 @@ pub fn base_url_host_matches(base_url: &str, domain: &str) -> bool {
 /// PARITY: `base_url_path` @ a6d60ed.
 pub fn base_url_path(base_url: &str) -> String {
     match parse_base_url(base_url) {
-        Some((_, parsed)) => parsed.path().to_lowercase().trim_end_matches('/').to_string(),
+        Some((_, parsed)) => parsed
+            .path()
+            .to_lowercase()
+            .trim_end_matches('/')
+            .to_string(),
         None => String::new(),
     }
 }
