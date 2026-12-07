@@ -1,0 +1,52 @@
+{
+  "corpus": "multiplatform-1 recorded wire arc (vibe.md V58, tasks 581-590)",
+  "steps": [
+    {
+      "step": 1,
+      "platform": "telegram",
+      "kind": "inbound_update",
+      "body": {
+        "update_id": 58100,
+        "message": {
+          "message_id": 4200,
+          "from": { "id": 7, "is_bot": false, "first_name": "Ada" },
+          "chat": { "id": -58100, "type": "supergroup" },
+          "date": 1700058100,
+          "text": "relay: the multiplatform arc is live"
+        }
+      }
+    },
+    {
+      "step": 2,
+      "platform": "slack",
+      "kind": "send_receipt",
+      "body": { "ok": true, "ts": "1700058100.000100", "channel": "C58100" }
+    },
+    {
+      "step": 3,
+      "platform": "slack",
+      "kind": "edit_receipt",
+      "body": { "ok": true, "ts": "1700058101.000100", "channel": "C58100" }
+    },
+    {
+      "step": 4,
+      "platform": "telegram",
+      "kind": "send_receipt",
+      "body": {
+        "ok": true,
+        "result": {
+          "message_id": 58101,
+          "chat": { "id": -58100, "type": "supergroup" },
+          "date": 1700058102,
+          "text": "relay ack: the multiplatform arc is live"
+        }
+      }
+    },
+    {
+      "step": 5,
+      "platform": "telegram",
+      "kind": "delete_ack",
+      "body": { "ok": true, "result": true }
+    }
+  ]
+}

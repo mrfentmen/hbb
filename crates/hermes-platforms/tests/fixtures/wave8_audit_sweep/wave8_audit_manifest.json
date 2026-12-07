@@ -1,0 +1,177 @@
+{
+  "corpus": "wave8-audit-sweep",
+  "record_version": 1,
+  "notes": "The audit-sweep target inventory (vibe.md V68): every directory the sweep audits, with the exact file set each held when the sweep was written. The pinning test re-runs every declared inventory against the tree; a moved, added or removed file fails loudly and forces a conscious re-pin.",
+  "audit_targets": [
+    {
+      "key": "batch_sources",
+      "dir": "crates/hermes-batch/src",
+      "files": [
+        "lib.rs",
+        "runner.rs",
+        "trajectories.rs"
+      ]
+    },
+    {
+      "key": "platforms_sources",
+      "dir": "crates/hermes-platforms/src",
+      "files": [
+        "adapter.rs",
+        "discord.rs",
+        "lib.rs",
+        "matrix.rs",
+        "metrics.rs",
+        "security.rs",
+        "slack.rs",
+        "telegram.rs"
+      ]
+    },
+    {
+      "key": "platform_entry_sources",
+      "dir": "crates/hermes-platforms/src/platforms",
+      "files": [
+        "mod.rs",
+        "a2a.rs",
+        "buzz.rs",
+        "dingtalk.rs",
+        "discord.rs",
+        "email.rs",
+        "feishu.rs",
+        "google_chat.rs",
+        "homeassistant.rs",
+        "irc.rs",
+        "line.rs",
+        "matrix.rs",
+        "mattermost.rs",
+        "ntfy.rs",
+        "photon.rs",
+        "raft.rs",
+        "simplex.rs",
+        "slack.rs",
+        "sms.rs",
+        "teams.rs",
+        "telegram.rs",
+        "wecom.rs",
+        "whatsapp.rs"
+      ]
+    },
+    {
+      "key": "platforms_fixtures_flat",
+      "dir": "crates/hermes-platforms/tests/fixtures",
+      "files": [
+        "telegram_update_photo_message.json",
+        "telegram_update_reply_to_message.json",
+        "telegram_update_text_message.json"
+      ]
+    },
+    {
+      "key": "platforms_fixtures_wave6",
+      "dir": "crates/hermes-platforms/tests/fixtures/wave6",
+      "files": [
+        "receipts1_commands.md",
+        "receipts1_corpus.json"
+      ]
+    },
+    {
+      "key": "platforms_fixtures_wave6_multiplatform",
+      "dir": "crates/hermes-platforms/tests/fixtures/wave6_multiplatform",
+      "files": [
+        "multiplatform6_arc.json"
+      ]
+    },
+    {
+      "key": "platforms_fixtures_wave6_webhooks",
+      "dir": "crates/hermes-platforms/tests/fixtures/wave6_webhooks",
+      "files": [
+        "event_callback_recorded.json",
+        "event_callback_tampered.json",
+        "url_verification_recorded.json"
+      ]
+    },
+    {
+      "key": "platforms_fixtures_wave7_adapter",
+      "dir": "crates/hermes-platforms/tests/fixtures/wave7_adapter",
+      "files": [
+        "adapter3_commands.md",
+        "adapter3_corpus.json"
+      ]
+    },
+    {
+      "key": "platforms_fixtures_wave7_messaging",
+      "dir": "crates/hermes-platforms/tests/fixtures/wave7_messaging",
+      "files": [
+        "messaging6_commands.md",
+        "messaging6_edit_arc.json"
+      ]
+    },
+    {
+      "key": "platforms_fixtures_wave7_platforms",
+      "dir": "crates/hermes-platforms/tests/fixtures/wave7_platforms",
+      "files": [
+        "platform6_commands.md",
+        "platform6_corpus.json"
+      ]
+    },
+    {
+      "key": "platforms_fixtures_wave8_docs_sweep",
+      "dir": "crates/hermes-platforms/tests/fixtures/wave8_docs_sweep",
+      "files": [
+        "docs1_commands.md",
+        "docs1_corpus.json"
+      ]
+    },
+    {
+      "key": "platforms_fixtures_wave8_audit_sweep",
+      "dir": "crates/hermes-platforms/tests/fixtures/wave8_audit_sweep",
+      "files": [
+        "wave8_audit_commands.md",
+        "wave8_audit_manifest.json"
+      ]
+    },
+    {
+      "key": "batch_fixtures_flat",
+      "dir": "crates/hermes-batch/tests/fixtures",
+      "files": [
+        "PROVENANCE.md",
+        "batch.jsonl",
+        "batch_commands.md",
+        "sample_batch.jsonl",
+        "trajectory.json"
+      ]
+    },
+    {
+      "key": "batch_fixtures_wave6",
+      "dir": "crates/hermes-batch/tests/fixtures/wave6",
+      "files": [
+        "batch6_commands.md",
+        "batch6_jobs.jsonl"
+      ]
+    },
+    {
+      "key": "batch_fixtures_wave7",
+      "dir": "crates/hermes-batch/tests/fixtures/wave7",
+      "files": [
+        "wave7_commands.md",
+        "wave7_jobs.jsonl",
+        "wave7_schedule.json"
+      ]
+    },
+    {
+      "key": "batch_fixtures_wave8_scale",
+      "dir": "crates/hermes-batch/tests/fixtures/wave8_scale",
+      "files": [
+        "scale1_commands.md",
+        "scale1_manifest.json"
+      ]
+    },
+    {
+      "key": "batch_fixtures_wave8_reliability",
+      "dir": "crates/hermes-batch/tests/fixtures/wave8_reliability",
+      "files": [
+        "wave8_reliability_commands.md",
+        "wave8_reliability_jobs.jsonl",
+        "wave8_reliability_recovery.json"
+      ]
+    }
+  ]
+}

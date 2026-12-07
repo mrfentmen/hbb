@@ -7,6 +7,279 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — 2026-12-06 Vibe lane completion rollup (V69, tasks 691–700)
+
+- Added the tenth rollup `crates/hermes-platforms/tests/rollup_v69.rs`
+  (tasks 691–700) — the lane completion record for both crates' full
+  700-task lane (V0–V69): the V65–V68 evidence inventory with exact test
+  counts (40 across the four wave-8 files — batch scale hardening 1
+  `crates/hermes-batch/tests/wave8_scale.rs` +
+  `crates/hermes-batch/tests/fixtures/wave8_scale/`, batch reliability
+  hardening 1 `crates/hermes-batch/tests/wave8_reliability.rs` +
+  `crates/hermes-batch/tests/fixtures/wave8_reliability/`, the docs sweep
+  `crates/hermes-platforms/tests/wave8_docs_sweep.rs` +
+  `crates/hermes-platforms/tests/fixtures/wave8_docs_sweep/`, and the
+  audit sweep `crates/hermes-platforms/tests/wave8_audit_sweep.rs` +
+  `crates/hermes-platforms/tests/fixtures/wave8_audit_sweep/`, which had
+  no changelog entry of its own — V68 carries no changelog task), the
+  all-lane reconciliation pin (`tests/rollup_v34.rs` at its 65-row V68
+  state with its 53-entry evidence table, `tests/rollup_v54.rs`'s
+  task-542 markers, `tests/rollup_v59.rs`'s re-pinned task-592 snapshots
+  and `tests/rollup_v64.rs`'s task-642 snapshot, with the found drifts
+  recorded: rollup_v34's V21/V22 matrix windows trail vibe.md's headers
+  by one task each and its V25/V27/V30 docs-table rows trail its own
+  matrix), the final consolidated deferred-check owner table (the Buffy
+  rows, the user-owned live round trips, the hermes-cron edge), the
+  no-test-double audit over both crates' full production trees (34
+  files), the secret scan over both crates' full fixture trees (31
+  files, the audit-sweep manifest's inventories re-run), the final
+  adapter-support census re-run, the final live-credentials sweep, this
+  changelog pin, the 70-wave static review matrix over all 700 tasks
+  (contiguous V0–V69, vibe.md's windows authoritative, the five gap
+  waves carried honestly), and the lane completion report (packages
+  shipped, tests shipped, gaps with owners, and the honest not-done
+  rows: the live round trips the user owns and the Buffy-gated items).
+  All gaps pinned with owners; no network beyond 127.0.0.1; no
+  environment reads.
+
+### Added — 2026-12-06 Vibe docs sweep (V67, tasks 671–680)
+
+- Added the docs-sweep evidence, test-only, no production Rust:
+  `crates/hermes-platforms/tests/wave8_docs_sweep.rs` +
+  `crates/hermes-platforms/tests/fixtures/wave8_docs_sweep/` — the
+  documentation deliverable over the real error types: every `BatchError`
+  and `RunnerError` variant (hermes-batch, enumerated and fs-pinned — the
+  crate is not a dependency of hermes-platforms, so the batch examples
+  replay at the data level with source-pinned display formats) and every
+  `PlatformError` variant (hermes-platforms, pinned by an exhaustive
+  match) documented with meaning, caller-side recovery and retry guidance
+  grounded in the crate's real `RetryPolicy` (5 attempts, 1 s base
+  doubling to a 60 s cap), the real `DeadLetter` bound and the webhook
+  verify window; per-platform adapter setup (constructor, default base,
+  credential source, loopback construction) grounded in the real
+  constructors and `load_credentials`, with the eighteen entry-only
+  platforms pinned as registry refusals; the docs-1 runnable examples
+  replayed through the real APIs from the committed corpus over
+  127.0.0.1-only scripted listeners; the docs-sweep decision table
+  snapshot; the no-live-credentials audit; the no-test-double audit for
+  the docs-1 code samples; the fixture secret scan; and the published
+  evidence record. All examples synthetic; no network beyond 127.0.0.1;
+  no environment reads.
+
+### Added — 2026-12-06 Vibe reliability hardening 1 (V66, tasks 661–670)
+
+- Added the batch reliability hardening 1 evidence, test-only, no
+  production Rust: `crates/hermes-batch/tests/wave8_reliability.rs` +
+  `crates/hermes-batch/tests/fixtures/wave8_reliability/` (adapter
+  reconnect storms debounced — the adapters' absent reconnect surface
+  pinned through the fs channel (`hermes-platforms`: stateless REST plus a
+  poll loop, one client per adapter, `RetryPolicy` unwired, the caller's
+  attempt loop), the storm driven over the unroutable 127.0.0.1:1 seam
+  with typed per-item transport failures and caller-side bounded pacing
+  mirroring the pinned backoff curve, recovery on the next poll over a
+  real scripted 127.0.0.1 seam with no state poisoned; batch worker
+  crash/restart over the real `resume_completed` path with the
+  dropped-mid-run simulation — Done prefix resumed from the checkpoint
+  directory, failed and never-started items re-run exactly once, the
+  failed checkpoint rewritten Done, completed checkpoints byte-identical;
+  the reliability-1 fixture corpus replayed offline through the real
+  loader, runner and atomic checkpoints; the reliability-1 decision table
+  published and serde-pinned; the live-credentials audit over both
+  reliability test trees with the two documented proxy guards pinned as
+  the only env reads; the no-marker audit with the executor census; the
+  secret scan over the reliability-1 fixtures; the documented limits and
+  residual risks; the failure-mode taxonomy mapped typed over
+  `BatchError`/`RunnerError` driven live and the five `PlatformError`
+  variants fs-pinned with the caller-side retry classes; and the changelog
+  entry pinned in place). All gaps pinned with owners; no network beyond
+  127.0.0.1; no environment reads.
+
+### Added — 2026-12-06 Vibe scale hardening 1 (V65, tasks 651–660)
+
+- Added the batch scale hardening 1 evidence, test-only, no production Rust:
+  `crates/hermes-batch/tests/wave8_scale.rs` +
+  `crates/hermes-batch/tests/fixtures/wave8_scale/` (the scale-1 corpus: the
+  deterministic 10k-item generation manifest and the commands markdown; the
+  10k-job corpus itself is generated at test time from the manifest). A
+  10k-item batch — exactly the crate's MAX_ITEMS cap — runs through the real
+  runner and pages over the full result set with the stable index cursors
+  (twenty pages of five hundred, boundaries exact, no loss, no duplication);
+  a 10k-event trajectory rides the real capped write/read/replay path whole
+  under the two-mebibyte cap with byte-size and timing assertions, with
+  context compaction pinned absent from the batch crate and owned by the
+  agent crate's compression module; the scale-1 fixtures replay offline
+  without services; the scale-1 decision table is published and
+  serde-pinned; the no-live-network audit covers the scale file and
+  fixtures; the no-marker audit re-runs; the secret scan covers the scale-1
+  fixtures; the scale-1 limits and residual risks are documented; the
+  memory-cap reality is pinned as documented notes, not a runtime enforcer
+  — MAX_ITEMS and MAX_TRAJECTORY_BYTES proven live at and one past their
+  boundaries, the wave-five streaming one-slot pattern re-proven at scale,
+  and the platform crate's bounded dead-letter store (V57) fs-pinned with
+  its 1000-entry evict-oldest bound mirrored caller-side; and the changelog
+  entry pinned in place. All gaps pinned with owners; no network, no
+  environment reads.
+
+
+### Added — 2026-12-06 Vibe wave-six hardening (V60–V63) and the ninth rollup (641–650)
+
+- Added the ninth rollup `crates/hermes-platforms/tests/rollup_v64.rs`
+  (tasks 641–650) — the rollup record for the four wave-seven evidence
+  entries recorded below (batch hardening 7, platform hardening 6,
+  messaging hardening 6, the adapter matrix), each with its fixture
+  directory (`crates/hermes-batch/tests/fixtures/wave7/`,
+  `crates/hermes-platforms/tests/fixtures/wave7_platforms/`,
+  `crates/hermes-platforms/tests/fixtures/wave7_messaging/`,
+  `crates/hermes-platforms/tests/fixtures/wave7_adapter/`): the V60–V63
+  evidence inventory with exact test counts (40 across the four files),
+  the V55–V59 reconciliation pin (`tests/rollup_v34.rs` at its 60-row V63
+  state with its 48-entry evidence table, `tests/rollup_v54.rs`'s task-542
+  markers, `tests/rollup_v59.rs`'s re-pinned task-592 snapshots), the
+  deferred-check ledger with owners, the no-test-double audit over the
+  wave-seven sources, the secret scan over the wave-seven fixture dirs,
+  the adapter-support census re-run, the live-credentials audit, this
+  changelog pin, the 601–650 review matrix, and the wave-six acceptance
+  matrix (executable gate deferred, blockers Buffy-owned). All gaps pinned
+  with owners; no network beyond 127.0.0.1; no environment reads.
+
+### Added — 2026-12-06 Vibe batch hardening 7 (V60, tasks 601–610)
+
+- Added the batch hardening 7 evidence, test-only, no production Rust:
+  `crates/hermes-batch/tests/wave7_batch.rs` +
+  `crates/hermes-batch/tests/fixtures/wave7/` (recurring schedules versioned
+  as the caller-side schedule ledger — format version 1, unknown and missing
+  versions rejected, the persisted schedule shape in `hermes-cron` pinned
+  through the fs channel with its missing version field owned there;
+  timezone-aware fire times with fixed-offset conversion caller-side and the
+  real zone order, fold probing and cron fire computation fs-pinned to
+  `hermes-cron`; the batch-7 fixture corpus replayed offline through the
+  real loader, runner and atomic checkpoints; the batch-7 decision table
+  published and serde-pinned; the gateway decoupling re-audited both
+  directions; the no-marker audit re-run with the executor census; the
+  secret scan over the batch-7 fixtures; the documented limits and residual
+  risks; schedule edits re-baselining cleanly over the real runner; and the
+  changelog entry pinned in place). All gaps pinned with owners; no network,
+  no environment reads.
+
+### Added — 2026-12-06 Vibe adapter matrix (V63, tasks 631–640)
+
+- Added the adapter capability matrix evidence, test-only, no production
+  Rust: `crates/hermes-platforms/tests/wave7_adapter_matrix.rs` +
+  `crates/hermes-platforms/tests/fixtures/wave7_adapter/` (the adapter-3
+  corpus: 24 recorded wire interactions across the four real adapters plus
+  the commands markdown). The matrix covers all 22 platform entries — four
+  real adapter rows (telegram, discord, matrix, slack) and 18 entry-only
+  rows — across the send, receive, edit, delete, media, webhook-verification
+  and rate-window columns, every cell stateful (wired / offline handle /
+  blocked / absent / entry-only) and evidence-cited, every wired cell driven
+  by a live caller over 127.0.0.1-only scripted listeners. The matrix
+  platform's two documented defects are pinned live (outbound calls carry
+  no Authorization header; the sync/media paths double the r0 prefix).
+  All gaps pinned with owners; no network beyond 127.0.0.1; no environment
+  reads.
+
+### Added — 2026-12-06 Vibe messaging hardening 6 (V62, tasks 621–630)
+
+- Added the messaging-6 hardening evidence, test-only, no production Rust:
+  `crates/hermes-platforms/tests/wave7_messaging.rs` +
+  `crates/hermes-platforms/tests/fixtures/wave7_messaging/` (the recorded
+  edit arc): ephemeral/expiring messages pinned absent with the real
+  time-adjacent surfaces pinned live (the V23 scrub, the RetryPolicy
+  backoff windows, the slack 300 s signature staleness window and the
+  two-sided webhook replay window) and the expiring outbox composed
+  caller-side over the real send path (task 621); pinned messages listed
+  pinned absent with the typed anchor contract, the adapter-registry
+  inventory and the caller-side pin book live (task 622); the messaging-6
+  fixture arc committed and replayed through the real adapters' edit wire
+  paths without network (task 623); the messaging-6 decision table
+  published and pinned (tasks 624, 628); the no-live-network, no-replacement
+  and secret scans over the whole platform tests tree, the messaging
+  sources and the fixtures tree (tasks 625, 626 and 627); edit history
+  preservation pinned absent with edit propagation re-pinned typed per
+  adapter and the matrix m.replace relation pinned as the one
+  server-side history-preserving shape (task 629); this entry added and
+  pinned (task 630). All gaps pinned with owners; no network beyond
+  127.0.0.1.
+
+### Added — 2026-12-06 Vibe platform hardening 6 (V61, tasks 611–620)
+
+- Added the platform-6 hardening evidence, test-only, no production Rust:
+  `crates/hermes-platforms/tests/wave7_platforms.rs` +
+  `crates/hermes-platforms/tests/fixtures/wave7_platforms/` (the recorded
+  platform-6 wire corpus and its command notes): thread-safe client reuse
+  pinned by concurrent send/receive through the shared adapters over
+  loopback; the connection-pool reality pinned live (keep-alive reuse
+  through one pooled connection per adapter client) with the bounding gap
+  owned — no pool bound is configured anywhere in the crate (Buffy, vibe.md task 612);
+  the platform-6 corpus replayed offline through the real wire paths; the
+  platform-6 decision table, the no-claims audit, the no-replacement
+  audit, the fixture secret scan, per-platform typed error mapping over
+  the wire and the unroutable seam, and the limits and residual-risk
+  docs. All gaps pinned with owners; no network beyond 127.0.0.1.
+
+
+### Added — 2026-12-06 Vibe wave-five-b hardening (V55–V58) and the eighth rollup (591–600)
+
+- Added the wave-six platform hardening evidence, test-only, no production
+  Rust: webhook hardening 1
+  (`crates/hermes-platforms/tests/wave6_webhooks.rs` +
+  `crates/hermes-platforms/tests/fixtures/wave6_webhooks/`: webhook
+  registration rotates the signing secret by hard cutover, delivery retries
+  follow the real RetryPolicy curve into the bounded dead letter, signature
+  verification is enforced on every webhook path, replay attacks are
+  rejected by both layers, three recorded deliveries replay offline);
+  receipts hardening 1 (`crates/hermes-platforms/tests/wave6_receipts.rs` +
+  `crates/hermes-platforms/tests/fixtures/wave6/`: no per-message receipt
+  surface exists — pinned; send receipts, metrics, the webhook gate and
+  dead-letter accounting driven caller-side; out-of-order and gap detection
+  over the real paths); multiplatform hardening 1
+  (`crates/hermes-platforms/tests/wave6_multiplatform.rs` +
+  `crates/hermes-platforms/tests/fixtures/wave6_multiplatform/`: a
+  caller-side router over two real adapters, cross-platform forwarding
+  redacted through the real scrub, independent per-platform caps from real
+  429 bodies, outage isolation). All gaps pinned with owners; no network
+  beyond 127.0.0.1.
+- Added the eighth rollup `crates/hermes-platforms/tests/rollup_v59.rs`
+  (tasks 591–600): the V55–V58 evidence inventory with test counts and the
+  four wave-six fixture dirs, the V50–V54 reconciliation pin
+  (`tests/rollup_v34.rs` at its 55-row V58 state, `tests/rollup_v54.rs`'s
+  task-542 markers), the deferred-check ledger with owners, the
+  no-test-double audit over the wave-six sources, the secret scan over the
+  wave-five-b fixtures, the adapter-support census re-run, the
+  live-credentials audit, the changelog pin, the 551–600 review matrix, and
+  the wave-five-b acceptance matrix (executable gate deferred, blockers
+  Buffy-owned).
+
+### Added — 2026-12-06 Vibe wave five hardening (V50–V53) and the seventh rollup (541–550)
+
+- Added the wave-five hardening evidence, test-only, no production Rust:
+  `hermes-batch` batch hardening 5 (`crates/hermes-batch/tests/wave5_batch.rs`,
+  dependency order, transactional groups, per-item retry policies, and
+  dry-run pinned caller-side over the real runner, four gaps owned with
+  build instructions) and trajectory hardening 5
+  (`crates/hermes-batch/tests/wave5_trajectory.rs`, per-item cost
+  attribution, streaming, redacted diffs, age-and-count retention);
+  `hermes-platforms` platform hardening 5
+  (`crates/hermes-platforms/tests/wave5_platforms.rs`, broadcast,
+  edits, deletes, and reaction drops over the four real adapters) and
+  messaging hardening 5 (`crates/hermes-platforms/tests/wave5_messaging.rs`,
+  quoted-reply anchors, scan-hook boundaries, scheduled sends, quiet
+  hours). All gaps pinned with owners; no network beyond 127.0.0.1.
+- Added the wave-six batch evidence shipped in the same push
+  (`crates/hermes-batch/tests/wave6_batch.rs` +
+  `crates/hermes-batch/tests/fixtures/wave6/`: cron/webhook/approval
+  triggers and SLA alerts caller-side over the runner's real deadlines,
+  with the gap ledger).
+- Added the seventh rollup `crates/hermes-platforms/tests/rollup_v54.rs`
+  (tasks 541–550): the V50–V53 evidence inventory with test counts, the
+  V45–V49 reconciliation pin against `tests/rollup_v34.rs`, the
+  deferred-check ledger with owners, the no-test-double and secret scans
+  over the wave sources and fixtures, the adapter-support census re-run,
+  the changelog pin, the 501–550 review matrix, and the wave-five
+  acceptance matrix (executable gate deferred, blockers Buffy-owned).
+- Reconciled `crates/hermes-platforms/tests/rollup_v34.rs` with the
+  V45–V55 evidence files (task-342/349 pins, docs table, V49 docs-only
+  row).
 ### Added — 2026-12-06 (H49–H53 verification four, tasks 483–532)
 
 - Closed the ACP-3 tail, seventh rollup, oracle wave four, gateway-4,

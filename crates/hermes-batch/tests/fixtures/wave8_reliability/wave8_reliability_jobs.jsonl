@@ -1,0 +1,6 @@
+{"id": "job-w8-01", "prompt": "reliability-1: steady item, completes and checkpoints before the crash"}
+{"id": "job-w8-02", "prompt": "reliability-1: steady item, completes and checkpoints before the crash"}
+{"id": "job-w8-03", "prompt": "reliability-1: transient failure recorded before the crash, re-runs exactly once after the restart"}
+{"id": "job-w8-04", "prompt": "reliability-1: in flight when the worker dropped; no checkpoint survived"}
+{"id": "job-w8-05", "prompt": "reliability-1: queued behind the crash, never started in the interrupted run"}
+{"id": "job-w8-06", "prompt": "reliability-1: queued behind the crash, never started in the interrupted run"}
