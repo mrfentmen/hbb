@@ -42,7 +42,7 @@ use std::collections::HashMap;
 use std::sync::{mpsc, RwLock};
 use std::time::Duration;
 
-use hermes_tools::{ToolHandler, ToolRegistry, ToolResult};
+use hermes_tools::{ToolRegistry, ToolResult};
 use serde_json::Value;
 
 /// Typed dispatch failure. Every variant carries the tool name only — never
@@ -166,6 +166,7 @@ mod tests {
     use std::sync::Arc;
 
     use super::*;
+    use hermes_tools::ToolHandler;
 
     /// Returns a fixed payload so tests can tell which handler ran.
     struct Fixed(&'static str);
