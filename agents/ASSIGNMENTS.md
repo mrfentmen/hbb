@@ -28,10 +28,12 @@ change first. No active lane may stub an inactive path.
 | `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml` | Buffy | Workspace membership, toolchain, dependency policy |
 | `SPEC.md`, `PLAN.md`, `TODO.md`, `RULES.md`, `FILEMAP.md`, `AGENTS.md` | Buffy | Product contract, backlog, rules |
 | `agents/**`, `verification/**`, `research/**`, `upstream/**`, `tools/**` | Buffy | Coordination, evidence, pin, parity scripts |
+| `tools/port_status.json` (status writes only) | Port driver | Ledger row status in the same commit as each ported module |
+| `PLAN.md` (§7 divergence notes only) | Port driver | Document each intentional module divergence |
 | `.github/**` | Buffy | CI, PR template, branch protection |
 | `crates/hermes-constants/**` | INACTIVE | Paths, platform values, reasoning constants |
 | `crates/hermes-time/**` | INACTIVE | Time and timezone behavior |
-| `crates/hermes-utils/**` | INACTIVE | Atomic writes, YAML/JSON, env, paths |
+| `crates/hermes-utils/**` | Port driver | Ledger-driven `utils.*` ports; reassigned from INACTIVE 2026-12-07 for the P1 rows |
 | `crates/hermes-logging/**` | INACTIVE | Logging, rotation, redaction |
 | `crates/hermes-state/**` | INACTIVE | SQLite schema, sessions, messages, FTS, portability |
 | `crates/hermes-config/**` | INACTIVE | `HERMES_HOME`, profiles, config, `.env`, auth presence |
@@ -42,7 +44,7 @@ change first. No active lane may stub an inactive path.
 | `crates/hermes-tools/src/lib.rs`, `registry.rs`, `schema.rs`, `mcp.rs`, `web.rs`, `browser.rs`, `skill.rs`; `crates/hermes-toolsets/**`; registry/MCP tests | OpenCode-2 | Registry, schemas, toolsets, MCP, later tools |
 | `crates/hermes-batch/**` | Vibe-1 | Batch/trajectory helpers |
 | `crates/hermes-platforms/**` | Vibe-1 | Messaging platform adapters, later |
-| `crates/hermes-cli/**` | INACTIVE | `hbb` binary, command tree, output, CLI chat |
+| `crates/hermes-cli/**` | Port driver | Pure CLI helpers with ledger rows; reassigned from INACTIVE 2026-12-07. Binary/command-tree/TUI paths stay frozen |
 | `crates/hermes-tui/**` | INACTIVE | TUI, later; not week one |
 | `crates/hermes-gateway/**` | Hermes | Gateway server and protocol, later |
 | `crates/hermes-cron/**` | Hermes | Scheduler, later |
@@ -83,6 +85,25 @@ Tasks: `buffy.md` 1–70 (B0–B10; B10 10/10 done).
 - Do not write provider, prompt, loop, tool, or CLI implementation code.
 
 Acceptance: base builds; ledger regenerates; contracts merged; CI green.
+
+### Port driver — ledger porting
+
+Branch: `agent/port/<module-slug>`. Work order: `agents/port.md` and
+`CONVERSION-LEDGER.md` § "Recommended next production units".
+
+- Reassigned `crates/hermes-utils/**` from INACTIVE to Port driver above; the
+  `utils.*` P1 rows are active under this lane.
+- Reassigned the pure-helper surface of `crates/hermes-cli/**` from INACTIVE to
+  Port driver for ledger rows with a real upstream function; the binary,
+  command tree, and TUI paths stay frozen.
+- Narrow exceptions: `tools/port_status.json` status writes and `PLAN.md` §7
+  divergence notes only. Inventory and ledger regeneration stay with CI/Buffy.
+- Every other frozen path stays frozen. Do not stub or squat another lane.
+- Ground truth is the ledger; a row earns credit only at `done`.
+
+Acceptance: pinned upstream module and tests read, parity tests written first,
+contract implemented, divergences documented, row status set in the same
+commit, branch pushed and PR open. All executable checks deferred to CI.
 
 ### Lyra — CUT (inactive)
 

@@ -12,6 +12,7 @@ pub mod default_soul;
 pub mod git_revision;
 pub mod input_sanitize;
 pub mod lifecycle;
+pub mod main_query_file;
 pub mod model_search;
 pub mod secret_prompt;
 pub mod setup_hidden_env;
@@ -20,6 +21,10 @@ pub mod timefmt;
 pub mod timeouts;
 pub mod toolset_validation;
 pub mod utf8;
+
+pub use main_query_file::{
+    query_file_error_message, read_query_file, QueryFileError, QUERY_FILE_EXIT_CODE,
+};
 
 /// PARITY: `hermes_cli.__version__` (upstream `hermes_cli/__init__.py` line 17),
 /// the single string `scripts/release.py` regex-bumps at release time.

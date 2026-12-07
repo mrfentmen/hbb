@@ -184,6 +184,19 @@ The base already has a strict ledger. Keep it strict.
 
 A stale ledger or a percentage without a pin is a process failure.
 
+### Port-driver divergence log — `hermes_cli.main_query_file` (a6d60ed)
+
+- Upstream mutates an argparse namespace and calls `sys.exit(2)`; this port
+  returns `Option<String>` or a typed `QueryFileError` with the same stderr
+  message and `QUERY_FILE_EXIT_CODE = 2`. The CLI owner applies the exit.
+- File reads use `String::from_utf8_lossy` plus BOM stripping, the Rust
+  equivalent of `encoding="utf-8-sig", errors="replace"`.
+- No dedicated upstream test file exists at pin; four derived unit tests pin
+  the documented transport with no oracle claim.
+- Row `hermes_cli.main_query_file` set to `done` in `tools/port_status.json`.
+  Inventory and ledger regeneration are deferred — agent execution disabled
+  (RULES §0.1).
+
 ## 8. Retarget procedure
 
 Because the local install is v0.23.6 and the base is pinned to v0.21.3:
