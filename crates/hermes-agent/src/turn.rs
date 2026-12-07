@@ -1515,7 +1515,10 @@ mod tests {
                 reason: TurnStopReason::InputTokenLimit
             })
         );
-        assert_eq!(turn.outcome, TurnOutcome::BudgetExceeded(TurnStopReason::InputTokenLimit));
+        assert_eq!(
+            turn.outcome,
+            TurnOutcome::BudgetExceeded(TurnStopReason::InputTokenLimit)
+        );
         assert!(matches!(
             events.as_slice(),
             [AgentEvent::Status { message, .. }] if message == "input token limit reached"
@@ -1539,7 +1542,10 @@ mod tests {
                 reason: TurnStopReason::OutputTokenLimit
             })
         );
-        assert_eq!(turn.outcome, TurnOutcome::BudgetExceeded(TurnStopReason::OutputTokenLimit));
+        assert_eq!(
+            turn.outcome,
+            TurnOutcome::BudgetExceeded(TurnStopReason::OutputTokenLimit)
+        );
         assert!(matches!(
             events.as_slice(),
             [AgentEvent::Status { message, .. }] if message == "output token limit reached"
@@ -1557,10 +1563,7 @@ mod tests {
                 timeout_ms: None,
             },
         );
-        assert_eq!(
-            turn.record_usage(usage_report(10, 10), &mut |_| {}),
-            Ok(())
-        );
+        assert_eq!(turn.record_usage(usage_report(10, 10), &mut |_| {}), Ok(()));
     }
 
     // Task 63: one budget warning when cumulative usage crosses 80% of the
@@ -1590,7 +1593,11 @@ mod tests {
         // 85 of 100 — the warning fires once with the running total.
         assert!(matches!(
             events.as_slice(),
-            [AgentEvent::Budget { used: 85, cap: 100, .. }]
+            [AgentEvent::Budget {
+                used: 85,
+                cap: 100,
+                ..
+            }]
         ));
 
         // A later report does not repeat the warning.
