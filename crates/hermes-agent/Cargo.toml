@@ -19,6 +19,7 @@ hermes-logging = { path = "../hermes-logging" }
 hermes-providers = { path = "../hermes-providers" }
 hermes-jev = { path = "../hermes-jev" }
 hermes-utils = { path = "../hermes-utils" }
+hermes-tools = { path = "../hermes-tools" }
 log.workspace = true
 rand.workspace = true
 reqwest.workspace = true
