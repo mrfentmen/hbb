@@ -1,13 +1,19 @@
 //! Stable event contract and non-blocking event channel for agent turns.
 //!
-//! Stable wire names are `turn.start`, `turn.end`, `message.start`,
-//! `message.delta`, `message.complete`, `reasoning.delta`, `tool.start`,
-//! `tool.complete`, `tool.error`, `approval.requested`,
-//! `approval.resolved`, `usage`, `status`, and `error`.
+//! Stable wire names are `turn.start`, `turn.end`, `turn.cancelled`,
+//! `message.start`, `message.delta`, `message.complete`, `reasoning.delta`,
+//! `tool.start`, `tool.call`, `tool.complete`, `tool.result`, `tool.error`,
+//! `approval.requested`, `approval.resolved`, `retry`, `usage`, `status`,
+//! and `error`.
 //! [`AgentEvent::event_type`] returns each event's name.
+//!
+//! Retry, cancellation, and tool-audit events carry metadata only — a turn
+//! or call id, counters, and a redaction-safe classification — never a
+//! provider payload or raw tool arguments.
 
-use crate::approval::{ApprovalDecision, ApprovalRequest};
+use crate::approval::{ApprovalDecision, ApprovalRequest, RedactedArguments};
 use crate::turn::TurnId;
+use hermes_logging::REDACTION_UNAVAILABLE;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::HashMap;
@@ -48,6 +54,24 @@ struct TurnEventSequence {
     delta_group: Option<DeltaCoalescing>,
 }
 
+/// Why a provider call is being retried.
+///
+/// Retry taxonomy: the two recovery families the turn retry bookkeeping
+/// (`turn_retry_state`) distinguishes. Rate limits (`has_retried_429` and
+/// the per-provider credential refreshes they trigger) are quota-driven;
+/// everything transport-shaped — connection failure, stream stall, auth
+/// failover, or a restart signal such as `primary_recovery_attempted` —
+/// is a transport recovery.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RetryReasonClass {
+    /// Provider returned a rate-limit/quota response (HTTP 429 family).
+    RateLimit,
+    /// Transport-level failure or recovery restart (connection, stream
+    /// stall, credential failover, rebuilt request).
+    Transport,
+}
+
 /// Events emitted while an agent turn runs.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type")]
@@ -56,6 +80,15 @@ pub enum AgentEvent {
     TurnStart { turn_id: TurnId },
     #[serde(rename = "turn.end")]
     TurnEnd { turn_id: TurnId },
+    /// Terminal marker for a turn cancelled before it completed.
+    ///
+    /// Cancellation state: only the turn id survives on the wire — it stays
+    /// valid for correlation with earlier events, but the cancelled turn
+    /// never reaches `turn.end`, and no event for this turn follows this
+    /// one. Whether a loop emits the marker is loop wiring (deferred to the
+    /// Vibe-2 loop lane).
+    #[serde(rename = "turn.cancelled")]
+    TurnCancelled { turn_id: TurnId },
     #[serde(rename = "message.start")]
     MessageStart { turn_id: TurnId },
     #[serde(rename = "message.delta")]
@@ -82,6 +115,35 @@ pub enum AgentEvent {
         call_id: String,
         message: String,
     },
+    /// Audit record of one tool invocation with redacted arguments.
+    ///
+    /// Redaction rules: arguments never enter the event raw. They are
+    /// serialized once and passed through the approval contract's
+    /// `RedactedArguments` (`monitoring::redaction::redact_for_export`,
+    /// fail-closed), and redacted again whenever the event is deserialized.
+    /// The tool `name` is a structural identifier and carries no secret.
+    /// Build this variant only through [`AgentEvent::tool_call`], the sole
+    /// path that applies redaction.
+    #[serde(rename = "tool.call")]
+    ToolCall {
+        turn_id: TurnId,
+        call_id: String,
+        name: String,
+        arguments: RedactedArguments,
+    },
+    /// Metadata-only completion record for one tool call.
+    ///
+    /// Taxonomy: `output_size` counts bytes of the tool output as produced
+    /// and `truncated` reports whether a cap was applied to it; the output
+    /// text itself is never carried here (it is untrusted and may contain
+    /// secrets). A failed call is reported by `tool.error`, not this event.
+    #[serde(rename = "tool.result")]
+    ToolResult {
+        turn_id: TurnId,
+        call_id: String,
+        output_size: u64,
+        truncated: bool,
+    },
     #[serde(rename = "usage")]
     Usage {
         turn_id: TurnId,
@@ -90,6 +152,23 @@ pub enum AgentEvent {
     },
     #[serde(rename = "status")]
     Status { turn_id: TurnId, message: String },
+    /// A provider call is being retried after a failure.
+    ///
+    /// Retry taxonomy: `attempt` is the one-based number of the attempt
+    /// about to run (the failed attempt is `attempt - 1`), `delay_ms` is
+    /// the backoff applied before it, and `reason_class` splits the
+    /// recovery into quota ([`RetryReasonClass::RateLimit`]) and
+    /// transport-shaped ([`RetryReasonClass::Transport`]) causes. Retry
+    /// exhaustion is a loop outcome: the terminal event for a turn that
+    /// stops retrying is [`AgentEvent::Error`]. Loop-level emission is
+    /// deferred to the Vibe-2 loop lane.
+    #[serde(rename = "retry")]
+    Retry {
+        turn_id: TurnId,
+        attempt: u32,
+        delay_ms: u64,
+        reason_class: RetryReasonClass,
+    },
     #[serde(rename = "approval.requested")]
     ApprovalRequested {
         turn_id: TurnId,
@@ -111,6 +190,7 @@ impl AgentEvent {
         match self {
             Self::TurnStart { turn_id }
             | Self::TurnEnd { turn_id }
+            | Self::TurnCancelled { turn_id }
             | Self::MessageStart { turn_id }
             | Self::MessageDelta { turn_id, .. }
             | Self::MessageComplete { turn_id, .. }
@@ -118,11 +198,39 @@ impl AgentEvent {
             | Self::ToolStart { turn_id, .. }
             | Self::ToolComplete { turn_id, .. }
             | Self::ToolError { turn_id, .. }
+            | Self::ToolCall { turn_id, .. }
+            | Self::ToolResult { turn_id, .. }
             | Self::Usage { turn_id, .. }
             | Self::Status { turn_id, .. }
+            | Self::Retry { turn_id, .. }
             | Self::ApprovalRequested { turn_id, .. }
             | Self::ApprovalResolved { turn_id, .. }
             | Self::Error { turn_id, .. } => turn_id,
+        }
+    }
+
+    /// Build a `tool.call` event with arguments redacted through the
+    /// approval contract.
+    ///
+    /// The arguments `Value` is serialized once and handed to
+    /// [`crate::approval::RedactedArguments`]'s redacting deserializer — the
+    /// crate's single redaction implementation; this constructor adds no
+    /// redaction logic of its own and never retains the raw value.
+    pub fn tool_call(
+        turn_id: TurnId,
+        call_id: impl Into<String>,
+        name: impl Into<String>,
+        arguments: &Value,
+    ) -> Self {
+        let text =
+            serde_json::to_string(arguments).unwrap_or_else(|_| REDACTION_UNAVAILABLE.to_string());
+        let arguments = serde_json::from_value::<RedactedArguments>(Value::String(text))
+            .expect("a JSON string deserializes into RedactedArguments");
+        Self::ToolCall {
+            turn_id,
+            call_id: call_id.into(),
+            name: name.into(),
+            arguments,
         }
     }
 
@@ -131,6 +239,7 @@ impl AgentEvent {
         match self {
             Self::TurnStart { .. } => "turn.start",
             Self::TurnEnd { .. } => "turn.end",
+            Self::TurnCancelled { .. } => "turn.cancelled",
             Self::MessageStart { .. } => "message.start",
             Self::MessageDelta { .. } => "message.delta",
             Self::MessageComplete { .. } => "message.complete",
@@ -138,8 +247,11 @@ impl AgentEvent {
             Self::ToolStart { .. } => "tool.start",
             Self::ToolComplete { .. } => "tool.complete",
             Self::ToolError { .. } => "tool.error",
+            Self::ToolCall { .. } => "tool.call",
+            Self::ToolResult { .. } => "tool.result",
             Self::Usage { .. } => "usage",
             Self::Status { .. } => "status",
+            Self::Retry { .. } => "retry",
             Self::ApprovalRequested { .. } => "approval.requested",
             Self::ApprovalResolved { .. } => "approval.resolved",
             Self::Error { .. } => "error",
@@ -269,6 +381,12 @@ mod tests {
                 "turn.end",
             ),
             (
+                AgentEvent::TurnCancelled {
+                    turn_id: turn_id.clone(),
+                },
+                "turn.cancelled",
+            ),
+            (
                 AgentEvent::MessageStart {
                     turn_id: turn_id.clone(),
                 },
@@ -320,6 +438,24 @@ mod tests {
                 "tool.error",
             ),
             (
+                AgentEvent::tool_call(
+                    turn_id.clone(),
+                    "c",
+                    "tool",
+                    &serde_json::json!({"query": "safe"}),
+                ),
+                "tool.call",
+            ),
+            (
+                AgentEvent::ToolResult {
+                    turn_id: turn_id.clone(),
+                    call_id: "c".into(),
+                    output_size: 12,
+                    truncated: false,
+                },
+                "tool.result",
+            ),
+            (
                 AgentEvent::Usage {
                     turn_id: turn_id.clone(),
                     input_tokens: Some(1),
@@ -333,6 +469,15 @@ mod tests {
                     message: "running".into(),
                 },
                 "status",
+            ),
+            (
+                AgentEvent::Retry {
+                    turn_id: turn_id.clone(),
+                    attempt: 2,
+                    delay_ms: 500,
+                    reason_class: RetryReasonClass::RateLimit,
+                },
+                "retry",
             ),
             (
                 AgentEvent::ApprovalRequested {

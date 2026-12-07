@@ -1,4 +1,6 @@
-use hermes_agent::{event::AgentEvent, turn::TurnId};
+use hermes_agent::approval::{ApprovalDecision, ApprovalRequest, ApprovalRisk};
+use hermes_agent::event::{AgentEvent, RetryReasonClass};
+use hermes_agent::turn::TurnId;
 use serde_json::json;
 
 #[test]
@@ -9,6 +11,9 @@ fn every_event_variant_round_trips_through_serde() {
             turn_id: turn_id.clone(),
         },
         AgentEvent::TurnEnd {
+            turn_id: turn_id.clone(),
+        },
+        AgentEvent::TurnCancelled {
             turn_id: turn_id.clone(),
         },
         AgentEvent::MessageStart {
@@ -41,6 +46,13 @@ fn every_event_variant_round_trips_through_serde() {
             call_id: "call".into(),
             message: "failed".into(),
         },
+        AgentEvent::tool_call(turn_id.clone(), "call", "tool", &json!({"query": "safe"})),
+        AgentEvent::ToolResult {
+            turn_id: turn_id.clone(),
+            call_id: "call".into(),
+            output_size: 12,
+            truncated: false,
+        },
         AgentEvent::Usage {
             turn_id: turn_id.clone(),
             input_tokens: None,
@@ -49,6 +61,26 @@ fn every_event_variant_round_trips_through_serde() {
         AgentEvent::Status {
             turn_id: turn_id.clone(),
             message: "running".into(),
+        },
+        AgentEvent::Retry {
+            turn_id: turn_id.clone(),
+            attempt: 2,
+            delay_ms: 500,
+            reason_class: RetryReasonClass::RateLimit,
+        },
+        AgentEvent::ApprovalRequested {
+            turn_id: turn_id.clone(),
+            request: ApprovalRequest::new(
+                "call",
+                "web_search",
+                ApprovalRisk::Network,
+                &json!({"query": "safe"}),
+            ),
+        },
+        AgentEvent::ApprovalResolved {
+            turn_id: turn_id.clone(),
+            call_id: "call".into(),
+            decision: ApprovalDecision::AllowOnce,
         },
         AgentEvent::Error {
             turn_id,
@@ -60,5 +92,158 @@ fn every_event_variant_round_trips_through_serde() {
         let wire = serde_json::to_value(&event).unwrap();
         let decoded: AgentEvent = serde_json::from_value(wire).unwrap();
         assert_eq!(decoded, event, "{} event", event.event_type());
+    }
+}
+
+/// Wire-shape snapshots: exact serde type string, exact field names, no
+/// extra fields, for the W2-W5 re-cut event additions.
+#[test]
+fn recut_event_wire_shapes_are_stable() {
+    fn assert_field_names(wire: &serde_json::Value, expected: &[&str]) {
+        let object = wire.as_object().unwrap();
+        let mut names: Vec<&str> = object.keys().map(String::as_str).collect();
+        names.sort_unstable();
+        assert_eq!(names, expected);
+    }
+
+    let retry = AgentEvent::Retry {
+        turn_id: TurnId::new(),
+        attempt: 2,
+        delay_ms: 500,
+        reason_class: RetryReasonClass::RateLimit,
+    };
+    assert_eq!(retry.event_type(), "retry");
+    let retry_wire = serde_json::to_value(&retry).unwrap();
+    assert_eq!(retry_wire["type"], "retry");
+    assert_eq!(retry_wire["attempt"], 2);
+    assert_eq!(retry_wire["delay_ms"], 500);
+    assert_eq!(retry_wire["reason_class"], "rate_limit");
+    assert_field_names(
+        &retry_wire,
+        &["attempt", "delay_ms", "reason_class", "turn_id", "type"],
+    );
+
+    let cancelled = AgentEvent::TurnCancelled {
+        turn_id: TurnId::new(),
+    };
+    assert_eq!(cancelled.event_type(), "turn.cancelled");
+    let cancelled_wire = serde_json::to_value(&cancelled).unwrap();
+    assert_eq!(cancelled_wire["type"], "turn.cancelled");
+    assert_field_names(&cancelled_wire, &["turn_id", "type"]);
+
+    let call = AgentEvent::tool_call(
+        TurnId::new(),
+        "call",
+        "web_search",
+        &json!({"query": "safe"}),
+    );
+    assert_eq!(call.event_type(), "tool.call");
+    let call_wire = serde_json::to_value(&call).unwrap();
+    assert_eq!(call_wire["type"], "tool.call");
+    assert_eq!(call_wire["call_id"], "call");
+    assert_eq!(call_wire["name"], "web_search");
+    assert_eq!(call_wire["arguments"], r#"{"query":"safe"}"#);
+    assert_field_names(
+        &call_wire,
+        &["arguments", "call_id", "name", "turn_id", "type"],
+    );
+
+    let result = AgentEvent::ToolResult {
+        turn_id: TurnId::new(),
+        call_id: "call".into(),
+        output_size: 4096,
+        truncated: true,
+    };
+    assert_eq!(result.event_type(), "tool.result");
+    let result_wire = serde_json::to_value(&result).unwrap();
+    assert_eq!(result_wire["type"], "tool.result");
+    assert_eq!(result_wire["call_id"], "call");
+    assert_eq!(result_wire["output_size"], 4096);
+    assert!(result_wire["truncated"].as_bool().unwrap());
+    assert_field_names(
+        &result_wire,
+        &["call_id", "output_size", "truncated", "turn_id", "type"],
+    );
+
+    // The transport recovery class serializes under the same shape.
+    let transport = serde_json::to_value(AgentEvent::Retry {
+        turn_id: TurnId::new(),
+        attempt: 1,
+        delay_ms: 250,
+        reason_class: RetryReasonClass::Transport,
+    })
+    .unwrap();
+    assert_eq!(transport["reason_class"], "transport");
+}
+
+/// Redaction: a planted fake secret in tool arguments never reaches the
+/// serialized event or its Debug output, while non-secret fields survive.
+#[test]
+fn tool_call_redacts_the_planted_secret_on_wire_and_debug() {
+    let turn_id = TurnId::new();
+    let event = AgentEvent::tool_call(
+        turn_id,
+        "call-1",
+        "web_search",
+        &json!({"api_key": "test-secret-value", "query": "safe"}),
+    );
+
+    let wire = serde_json::to_string(&event).unwrap();
+    assert!(wire.contains("tool.call"));
+    assert!(wire.contains("safe"), "non-secret arguments survive");
+    assert!(!wire.contains("test-secret-value"), "wire: {wire}");
+
+    let debug = format!("{event:?}");
+    assert!(!debug.contains("test-secret-value"), "debug: {debug}");
+
+    // Deserializing redacts again, so a smuggled secret cannot round-trip.
+    let decoded: AgentEvent = serde_json::from_str(&wire).unwrap();
+    let wire_again = serde_json::to_string(&decoded).unwrap();
+    assert!(!wire_again.contains("test-secret-value"));
+    assert!(wire_again.contains("safe"));
+    assert_eq!(decoded, event);
+}
+
+/// The retry, turn.cancelled, and tool.result events carry only metadata:
+/// counters, ids, and classifications — no free-text field a credential
+/// could ride on beyond the shared turn/call ids.
+#[test]
+fn retry_and_result_events_carry_only_metadata() {
+    let turn_id = TurnId::new();
+    for (event, wire_type) in [
+        (
+            AgentEvent::Retry {
+                turn_id: turn_id.clone(),
+                attempt: 3,
+                delay_ms: 250,
+                reason_class: RetryReasonClass::Transport,
+            },
+            "retry",
+        ),
+        (
+            AgentEvent::TurnCancelled {
+                turn_id: turn_id.clone(),
+            },
+            "turn.cancelled",
+        ),
+        (
+            AgentEvent::ToolResult {
+                turn_id: turn_id.clone(),
+                call_id: "call-1".into(),
+                output_size: 0,
+                truncated: false,
+            },
+            "tool.result",
+        ),
+    ] {
+        let wire = serde_json::to_string(&event).unwrap();
+        assert!(wire.contains(wire_type));
+        assert!(!wire.contains("test-secret-value"));
+        assert_eq!(
+            event.turn_id().as_str(),
+            turn_id.as_str(),
+            "{} turn id",
+            wire_type
+        );
     }
 }
