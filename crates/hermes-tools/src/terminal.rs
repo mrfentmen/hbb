@@ -1594,9 +1594,15 @@ mod tests {
         let ta = String::from_utf8_lossy(&a.stdout).into_owned();
         let tb = String::from_utf8_lossy(&b.stdout).into_owned();
         assert!(ta.contains("session-alpha"), "own marker missing: {ta}");
-        assert!(!ta.contains("session-beta"), "cross-talk in session a: {ta}");
+        assert!(
+            !ta.contains("session-beta"),
+            "cross-talk in session a: {ta}"
+        );
         assert!(tb.contains("session-beta"), "own marker missing: {tb}");
-        assert!(!tb.contains("session-alpha"), "cross-talk in session b: {tb}");
+        assert!(
+            !tb.contains("session-alpha"),
+            "cross-talk in session b: {tb}"
+        );
         fs::remove_dir_all(&dir_a).ok();
         fs::remove_dir_all(&dir_b).ok();
     }
@@ -1618,7 +1624,10 @@ mod tests {
         let out = run(&argv, &cfg).expect("sh runs");
         assert_eq!(out.code, Some(0));
         let text = String::from_utf8_lossy(&out.stdout);
-        assert_eq!(text, "|", "piped session must expose no terminal size: {text}");
+        assert_eq!(
+            text, "|",
+            "piped session must expose no terminal size: {text}"
+        );
         // The bounded redraw surface: render() replays at most
         // MAX_TRANSCRIPT_ENTRIES entries no matter how many calls ran.
         let mut t = Transcript::new();
