@@ -1362,6 +1362,41 @@ mod tests {
     }
 
     #[test]
+    fn grep_hits_read_back_content() {
+        // Task 722: search composes with read — every hit resolves to the
+        // capped content it came from, line numbers included.
+        let (dir, sb) = sandbox();
+        fs::write(dir.join("doc.txt"), b"alpha\nneedle here\nomega\n").unwrap();
+        let out = grep(
+            &sb,
+            Path::new("."),
+            "needle",
+            Mode::Literal,
+            100,
+            DEFAULT_MAX_PER_FILE,
+            DEFAULT_MAX_PER_DIR,
+        )
+        .unwrap();
+        assert_eq!(out.hits.len(), 1);
+        let hit = &out.hits[0];
+        let res = crate::read::read(
+            &sb,
+            &crate::read::ReadRequest {
+                path: hit.path.clone(),
+                start_line: hit.line,
+                limit: Some(1),
+                end_line: None,
+                max_bytes: crate::read::DEFAULT_MAX_BYTES,
+            },
+        )
+        .unwrap();
+        assert_eq!(res.lines.len(), 1);
+        assert_eq!(res.lines[0].text, hit.text);
+        assert_eq!(res.lines[0].number, hit.line);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
     fn ranking_snapshot() {
         // Task 285: the ranking rule (sorted path, then line order) pinned
         // to an exact hit sequence on a fixed fixture.
