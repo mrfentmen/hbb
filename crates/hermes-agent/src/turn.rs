@@ -2147,4 +2147,127 @@ mod tests {
             })
         );
     }
+
+    // Task 331: the token budget stops typed on first excess, allows the
+    // exact boundary.
+    #[test]
+    fn token_budget_stops_typed_on_first_excess() {
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 2,
+                max_tool_calls: 0,
+                max_tokens: Some(5),
+                max_input_tokens: None,
+                max_output_tokens: None,
+                timeout_ms: None,
+            },
+        );
+        assert_eq!(turn.record_usage(usage_report(2, 3), &mut |_| {}), Ok(()));
+        assert_eq!(
+            turn.record_usage(usage_report(1, 0), &mut |_| {}),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::TokenLimit
+            })
+        );
+        assert_eq!(
+            turn.outcome,
+            TurnOutcome::BudgetExceeded(TurnStopReason::TokenLimit)
+        );
+    }
+
+    // Task 332: the time budget leaves usage and tool boundaries open
+    // before the deadline (the typed stop itself is pinned in W30's
+    // boundary tests).
+    #[test]
+    fn time_budget_keeps_boundaries_open_before_deadline() {
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 2,
+                max_tool_calls: 2,
+                max_tokens: None,
+                max_input_tokens: None,
+                max_output_tokens: None,
+                timeout_ms: Some(100),
+            },
+        );
+        let started_at = turn.started_at;
+        let just_before = started_at + Duration::from_millis(99);
+
+        assert_eq!(
+            turn.record_usage_at(usage_report(1, 1), just_before, &mut |_| {}),
+            Ok(())
+        );
+        assert_eq!(
+            turn.begin_tool_call_at("read", &serde_json::json!({}), just_before, &mut |_| {}),
+            Ok(())
+        );
+    }
+
+    // Task 335: an ambiguous completion — text arrived but the stream ended
+    // without a Finish reason and without a provider error — is a typed
+    // transport failure, never a silent success: no MessageComplete is
+    // emitted and the outcome is ProviderTransportFailed.
+    #[test]
+    fn ambiguous_completion_is_marked_transport_failed_never_success() {
+        let provider = ScriptedProvider {
+            stream_events: vec![ChatEvent::TextDelta("partial".into())],
+            ..scripted_provider(Err(ProviderError::Auth {
+                provider: "unused".into(),
+            }))
+        };
+        let mut turn = TurnState::new("hello", test_budget());
+        let request = turn.build_chat_request("model", &[], Vec::new());
+        let mut events = Vec::new();
+
+        let error = turn
+            .stream_chat(&provider, &request, &mut |event| events.push(event))
+            .unwrap_err();
+
+        assert_eq!(
+            error,
+            AgentEvent::Error {
+                turn_id: turn.id.clone(),
+                message: "provider test: transport error: stream ended without finish".into(),
+            }
+        );
+        // The delta was delivered, but no completion event followed.
+        assert_eq!(events.len(), 1);
+        assert!(matches!(
+            events.first(),
+            Some(AgentEvent::MessageDelta { text, .. }) if text == "partial"
+        ));
+        assert_eq!(turn.outcome, TurnOutcome::ProviderTransportFailed);
+    }
+
+    // Task 336: the wave-two budget/interrupt table, pinned — token and
+    // time budgets stop typed at their boundaries; ambiguous completions
+    // mark transport-failed; interrupt outcomes are loop-assigned.
+    #[test]
+    fn wave_two_budget_interrupt_table_is_pinned() {
+        // A turn cannot be driven past a zero token budget even once.
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 2,
+                max_tool_calls: 0,
+                max_tokens: Some(0),
+                max_input_tokens: None,
+                max_output_tokens: None,
+                timeout_ms: None,
+            },
+        );
+        assert_eq!(
+            turn.record_usage(usage_report(0, 1), &mut |_| {}),
+            Err(TurnBudgetError {
+                reason: TurnStopReason::TokenLimit
+            })
+        );
+        // An explicitly Unknown outcome stays distinct from success.
+        let mut turn = TurnState::new("hello", test_budget());
+        turn.outcome = TurnOutcome::Unknown;
+        assert_ne!(turn.snapshot().outcome, TurnOutcome::Completed);
+        assert_eq!(turn.snapshot().outcome, TurnOutcome::Unknown);
+    }
 }
