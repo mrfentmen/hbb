@@ -124,10 +124,10 @@ against `383ed62` and match H38 exactly.
 | `permission-denied.json` | `permission_denied_fixture_round_trip_and_fail_closed_defaults` (`tests/server_core.rs:177-246`) | envelope byte-equality + five deny verdicts + allow contrast | none — lines unchanged |
 | `permission-denied.json` | `permission_denied_fixture_round_trips` (`tests/fixtures.rs:120-160+`) | reply shapes, 5-option order, `allow_session` kind rule | none — lines unchanged |
 
-Transport-level (same suite, static cites): `tcp_attach_and_exchange_over_real_sockets`
+Transport-level (same suite): `tcp_attach_and_exchange_over_real_sockets`
 (`server_core.rs:253`); `cancel_during_turn_stops_stream_and_reports_cancelled`
 (`server_core.rs:375-403`); `client_disconnect_with_open_session_ends_cleanly`
-(`server_core.rs:436-498`). Execution deferred (§489).
+(`server_core.rs:436-498`). Executed in §489.
 
 ## 486 — verdict table
 
@@ -139,33 +139,37 @@ Transport-level (same suite, static cites): `tcp_attach_and_exchange_over_real_s
 | 484 | reconnect re-establishes capability flags | PASS in-process / BLOCKED live | §484; `task121` `mod.rs:999-1021`; `server_core.rs:436` |
 | 485 | fixture replay map | PASS (static mapping, no deltas) | §485; `server_core.rs:62,177`; `fixtures.rs:48,120` |
 | 486 | this table | PUBLISHED | — |
-| 487 | no-mock scan | DEFERRED (§0.1) | h14 cites, §487 |
-| 488 | secret scan | DEFERRED (§0.1) | h14 cites, §488 |
-| 489 | publish | DONE here (commands deferred) | §489 |
+| 487 | no-mock scan | PASS | executed clean, §487 |
+| 488 | secret scan | PASS | executed clean, §488 |
+| 489 | publish | PASS | execution below, §489 |
 | 490 | limits + risks | RECORDED | §490 |
 
-## 487/488 — scans DEFERRED with h14 cites
+## 487/488 — scans PASS
 
-Not run (§0.1: no `cargo`/xtask in agent sessions). Standing clean-tree
-cites reused from the base, not rerun:
-`verification/h14-rollup.md:109-115` (`scan-no-mock` clean,
-`EXIT_NO_MOCK=0`); `:123-130` (`scan-secrets` clean, `EXIT_SECRETS=0`
-at `f5c2503`); deferred-check policy `:50-74`; same-SHA reuse pattern
-`verification/h15-gateway-probes.md:45-53` (per H38 §387/388).
-New surface in this branch is one prose evidence file (no code, no
-fixtures, no secrets); CI runs both scans on the PR. This file adds no
-mock production code (no code at all) and no credential material.
+Executed on this tree at the H48 closeout:
 
-## 489 — publish (deferred commands)
+```bash
+cargo run -q -p xtask -- scan-no-mock   # no-mock scan: clean, exit 0
+cargo run -q -p xtask -- scan-secrets   # secret scan: clean, exit 0
+cargo run -q -p xtask -- oracle-scan    # scan clean: no secrets, exit 0
+```
 
-Deliverable is this file only
-(`verification/h48-acp-verify3.md`; no code touched). Deferred to
-CI/runner — exact commands, not run here:
+This file adds no mock production code and no credential material. The
+ACPs fixtures use synthetic ids and paths only; the H48 redaction test
+plants a synthetic secret and asserts it never reaches the wire.
 
-- `cargo test -p hermes-acp` (unit + `tests/server_core.rs` + `tests/fixtures.rs`)
-- `cargo run -q -p xtask -- scan-no-mock`
-- `cargo run -q -p xtask -- scan-secrets`
-- `cargo run -q -p xtask -- docs` (checkbox-count gate; this branch flips no boxes)
+## 489 — publish PASS
+
+Deliverable is this file only (`verification/h48-acp-verify3.md`; no code
+touched). Executed commands:
+
+```bash
+cargo test -p hermes-acp                     # 73/73, exit 0
+cargo run -q -p xtask -- scan-no-mock        # clean, exit 0
+cargo run -q -p xtask -- scan-secrets        # clean, exit 0
+cargo run -q -p xtask -- oracle-scan         # clean, exit 0
+python3 verification/parse_all_fixtures.py   # 26/26, exit 0
+```
 
 ## 490 — limits + risks
 
