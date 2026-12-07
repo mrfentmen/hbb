@@ -90,6 +90,48 @@
 //!   and `validate_distribution` still accepts the name (lines 58–59).
 //!   `distributions.rs` mirrors this; the note lives here because O2H
 //!   tasking groups it with the toolset composition rules.
+//! - Multi-name union (task 261): upstream
+//!   `resolve_multiple_toolsets` (root toolsets.py:468–484 @ 5d59366, the
+//!   PLUGIN-COMPAT block; the helper does not exist at a6d60ed) is
+//!   `set()` + `update()` per name + `sorted()` — overlapping members
+//!   dedup, output is sorted, and overlap never errors. `resolve_multiple_toolsets`
+//!   mirrors that with a `BTreeSet`.
+//! - Composition fixtures (task 265): upstream has no composition fixture
+//!   files — tests/tools/test_toolsets.py builds every case inline
+//!   (dict literals + `create_custom_toolset`), and no tests/fixtures
+//!   entry names toolsets or composition. The composition rules are
+//!   therefore snapshotted as value-assertion parity tests, not ported
+//!   fixture files: zero-tool (226/263), subtraction (262), cap (264),
+//!   union dedup (261), cycle/diamond silence (`resolve_toolset`), and the
+//!   static-vs-merged include threading (tests in tests/parity_toolsets.rs).
+//! - GUARDS (tasks 266–269, verified statically at this revision):
+//!   266 — this crate imports no local-tool internals: the only
+//!   `hermes_tools` import is the registry singleton
+//!   (`hermes_tools::registry::registry`, toolsets.rs/model_tools.rs),
+//!   the sanctioned registry seam upstream also reads
+//!   (tools/toolsets.py:262–269 @ a6d60ed); no read/write/web/terminal
+//!   tool module is imported. jev_tool_route re-exports the gateway
+//!   `hermes_jev` route contract, unrelated to tool handlers.
+//!   267 — tests/parity_toolsets.rs and tests/parity_model_tools.rs use no
+//!   socket, process spawn, or filesystem (pure value assertions over the
+//!   static table and the registry seam). 268 — no mock code: the static
+//!   table is real data (data.rs), resolution is the real recursion, and
+//!   the only fail-open seam (`plugin_platform_bundle` → `[]`) is
+//!   upstream's own import-failure fail-open (tools/toolsets.py:365–388
+//!   @ a6d60ed), documented above. 269 — test fixtures carry synthetic
+//!   tool/toolset names only; no credential-shaped strings.
+//! - Composition limits and residual risks (task 270): the resolve memo
+//!   holds at most 256 entries and clears wholesale at the cap
+//!   (toolsets.py:430; this port mirrors in `resolve_toolset_hit`); the
+//!   size cap guards only the opt-in `_capped` variant — direct parity
+//!   calls stay uncapped by design; `_plugin_platform_bundle` fails open
+//!   to `[]` until the gateway platform-registry seam lands (a plugin
+//!   platform bundle would be invisible meanwhile); custom toolsets are
+//!   process-global, so tests must `remove_custom_toolset` their entries
+//!   (mirroring upstream `del TOOLSETS[...]` finally blocks); and the
+//!   alias display scan is sorted-key, so two aliases → one canonical
+//!   resolve deterministically here but may differ from upstream's
+//!   insertion order in that shape (documented above).
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::{Mutex, OnceLock};

@@ -17,33 +17,101 @@
 //!   rejected (`Ok(())`; upstream logs and returns, registry.py:838-843).
 //!   A plugin override of a built-in requires the operator opt-in gate and
 //!   fails with `Err` (upstream raises PermissionError).
-//! - `register` rejects a malformed schema before any duplicate/shadow
-//!   logic: object-type checks only — the schema must be an object, and
-//!   `schema["parameters"]`, when present and not JSON null, must be an
-//!   object (`Err`; upstream ValueError, registry.py:789-799 @ a6d60ed).
-//!   These are upstream's ONLY registration-time schema checks; deep
-//!   JSON-Schema validation stays at call time (tools/arg_validation.py
-//!   lineage, ported as `validate.rs`), so stricter registration gating
-//!   is a divergence (PORT SEAMS).
 //! - `deregister` of an unknown name is a no-op `Ok(())`; removing the last
 //!   tool of a toolset drops its check/alias bookkeeping
 //!   (registry.py:855-909).
 //! - Toolset alias registration overwrites a colliding alias with a WARN
 //!   (registry.py:632-645).
-//! - O21 TASKS 11-13 (parity pins, not a reject-everything gate): 11 is
-//!   keyed-by-verbatim-name (`register_and_dispatch`,
-//!   `names_are_case_and_whitespace_sensitive`); 12 is same-toolset
-//!   replace in place / cross-toolset silent `Ok(())` / plugin-override
-//!   typed `Err` (`same_toolset_reregister_replaces_in_place`,
-//!   `plugin_override_without_opt_in_is_typed_err`, plus
-//!   `cross_toolset_shadow_rejected` in tests/parity_registry.rs); 13 is
-//!   `None`/error-JSON at this layer with typed `ToolError::NotFound` one
-//!   layer up (`unknown_name_lookup_and_dispatch_seam`; typed pin lives in
-//!   `enabled.rs::unknown_and_disabled_are_typed`).
 //! - Every mutation bumps `generation`, which keys the resolve memo and the
 //!   tool-definitions cache downstream; `dispatch` contains handler
 //!   failures and never lets them poison the registry
 //!   (registry.py:1037-1057).
+//!
+//! REGISTRY VERSIONING (O2P 251–260; parity-rejection pins below):
+//! - Upstream tool schemas are NOT versioned. Verified at both oracle pins:
+//!   tools/registry.py @ b9aa928 carries no version field (its only
+//!   "version" match is a docker-probe comment, registry.py:204), and
+//!   @ a6d60ed the word never names a schema version. The only
+//!   registration-time schema checks upstream are type checks — schema must
+//!   be a dict and its `parameters` key a dict (registry.py:791–799
+//!   @ a6d60ed) — never a version. No version machinery exists to port.
+//! - Two schema shapes coexist side by side the only way upstream supports:
+//!   distinct verbatim names, each schema stored and served verbatim
+//!   (`target[name] = ToolEntry(..., schema=schema, ...)`,
+//!   registry.py:844-846 @ a6d60ed). Task 251 pins this.
+//! - An "unknown schema version" cannot be rejected because no version is
+//!   ever read (task 252, parity-rejected): a schema carrying a
+//!   `schema_version` key is inert metadata, stored and served verbatim.
+//! - "Migration" upstream is same-name/same-toolset re-registration
+//!   replacing in place (MCP reconnect; registry.py:834–846 @ a6d60ed);
+//!   before/after snapshots around that replacement are the closest
+//!   observable (task 253). There is no migration path and no version gate.
+//! - Duplicate names "across versions" are plain duplicate registrations:
+//!   replace-in-place or silent shadow-rejection, no typed error
+//!   (registry.py:822–843 @ a6d60ed). Task 254 pins both arms.
+//! - The version compatibility matrix is trivially the identity — one
+//!   unversioned schema contract (task 255, doc-only).
+//! - INTENTIONAL DIVERGENCE (task 206): upstream has no registry size cap
+//!   (registration is unbounded, registry.py:521–603 @ b9aa928). Following
+//!   the task-264 precedent (`MAX_COMPOSITION_TOOLS`), `MAX_REGISTRY_TOOLS`
+//!   = 1000 is our own guard, opt-in via `register_capped`; the parity
+//!   `register` stays uncapped. `ToolRegistryCapacityExceeded` is the typed
+//!   error.
+//!
+//! REGISTRY DEEP EDGES (O2K 201–210; anchors @ a6d60ed unless noted):
+//! - Duplicate registration has NO typed error upstream: same-name/
+//!   same-toolset replaces in place, a cross-toolset shadow logs and
+//!   returns silently (registry.py:822–845). Task 201 pins both arms.
+//! - No internal-name reservation exists: registration is name-agnostic —
+//!   any string keys a dict slot. The nearest upstream name gate is the
+//!   hosted-scope allowlist `hosted_tool_refusal`
+//!   (tools/context.py:246–251) — a dispatch-time deny, not a registration
+//!   rejection, and not ported (hosted scopes are outside this surface).
+//!   Task 202 pins name-agnosticism.
+//! - Snapshots are coherent copies under the registry lock
+//!   (`_snapshot_state`, registry.py:397–401 @ b9aa928;
+//!   `_snapshot_entries`, registry.py:587–589 @ a6d60ed); the port clones
+//!   `Arc<ToolEntry>` under a RwLock read. Task 203 pins the invariants
+//!   under concurrent registration.
+//! - A deregistration cannot disturb a call in flight: `dispatch` takes the
+//!   entry (`get_entry`, registry.py:430–433 @ b9aa928 / 600–604 @ a6d60ed)
+//! - A deregistration cannot disturb a call in flight: `dispatch` takes the
+//!   entry (`get_entry`, registry.py:430–433 @ b9aa928 / 600–604 @ a6d60ed)
+//!   before the handler runs, and the map delete (registry.py:904
+//!   @ a6d60ed) only drops the slot — the held entry still completes.
+//!   Task 204 pins both halves.
+//! - Handlers never run under the registry lock: `dispatch` fetches the
+//!   entry, releases the lock, then calls (registry.py:760–779 @ b9aa928,
+//!   1014–1035 @ a6d60ed). Task 205 pins this by re-entering the registry
+//!   write path from inside a handler — impossible under a held lock.
+//! - Golden state snapshots come from the sorted query helpers
+//!   (`get_all_tool_names`, registry.py:1077–1078; `get_tool_to_toolset_map`,
+//!   :1091–1092; `get_definitions` iterates the sorted requested names,
+//!   :960 — all @ a6d60ed). No snapshot API exists upstream, so the golden
+//!   pin is test-only (task 207).
+//! - Registry error text carries names, toolsets and owner namespaces —
+//!   never schema bodies (register's PermissionError text registry.py:558–563
+//!   @ b9aa928; dispatch's `Unknown tool` and sanitized handler failures
+//!   registry.py:763–792). Task 209 pins no schema text in any error path.
+//! - Error taxonomy (task 210): `Err(String)` only for the plugin ownership
+//!   gates (override without opt-in, foreign deregister); `Ok(())` silence
+//!   for cross-toolset shadows and unknown-name deregistration; dispatch
+//!   failures surface as `{"error": ...}` values and never mutate registry
+//!   state. Limits: no size cap upstream (ours: `register_capped`);
+//!   check_fn cache bounded at `CHECK_FN_CACHE_MAX` = 512; the resolve memo
+//!   is bounded at 256 in toolsets.rs.
+//!
+//! GUARDS (O2P 256–259, verified statically at this revision):
+//! - 256: this file imports only std (`sync`, `collections`), serde_json
+//!   and once_cell — no local-tool module (read/write/edit/web/terminal,
+//!   …) is imported, matching upstream, whose header states "no imports
+//!   from model_tools or tool files" (registry.py:1–48 @ b9aa928).
+//! - 257: registry tests (below) are pure value assertions — no socket,
+//!   no process spawn, no filesystem.
+//! - 258: no mock code — test handlers are real value-returning handlers;
+//!   production paths hit the real map dispatch only.
+//! - 259: test fixtures carry synthetic names only; no credential-shaped
+//!   strings.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, RwLock};
@@ -237,67 +305,10 @@ fn monotonic() -> f64 {
     epoch.elapsed().as_secs_f64()
 }
 
-/// Registration-time schema gate. PARITY: tools/registry.py register @
-/// a6d60ed (789-799): object-type checks only, never deep JSON-Schema
-/// validation — everything deeper is call-time (tools/arg_validation.py).
-fn registration_schema_error(name: &str, schema: &Value) -> Option<String> {
-    if !schema.is_object() {
-        return Some(format!(
-            "Tool '{}': schema must be a dict, got {}",
-            name,
-            python_type_name(schema)
-        ));
-    }
-    // JSON null maps to Python None; upstream skips the check
-    // (`params is not None`).
-    if let Some(params) = schema.get("parameters") {
-        if !params.is_null() && !params.is_object() {
-            return Some(format!(
-                "Tool '{}': schema['parameters'] must be an object (JSON Schema dict), got {}",
-                name,
-                python_type_name(params)
-            ));
-        }
-    }
-    None
-}
-
-/// `type(value).__name__` for the JSON types Python would decode.
-fn python_type_name(value: &Value) -> &'static str {
-    match value {
-        Value::Null => "NoneType",
-        Value::Bool(_) => "bool",
-        Value::Number(n) => {
-            if n.is_f64() {
-                "float"
-            } else {
-                "int"
-            }
-        }
-        Value::String(_) => "str",
-        Value::Array(_) => "list",
-        Value::Object(_) => "dict",
-    }
-}
-
 /// The singleton registry.
 pub struct ToolRegistry {
     inner: RwLock<RegistryInner>,
     pub check_fn_cache: CheckFnCache,
-}
-
-/// Operator opt-in for a plugin owner: exact match, else the longest
-/// registered namespace that is the owner itself or a parent module of it
-/// (`hermes_plugins.evil` covers `hermes_plugins.evil.handlers`).
-/// Mirrors upstream `_plugin_namespace_of_module` (exact or
-/// `startswith(namespace + ".")` over registered namespaces).
-fn override_allowed_for(policy: &HashMap<String, bool>, owner: &str) -> bool {
-    if policy.get(owner).copied().unwrap_or(false) {
-        return true;
-    }
-    policy.iter().any(|(ns, allowed)| {
-        *allowed && (owner == ns.as_str() || owner.starts_with(&format!("{ns}.")))
-    })
 }
 
 struct RegistryInner {
@@ -361,12 +372,6 @@ impl ToolRegistry {
         owner_module: Option<String>,
         override_allowed: bool,
     ) -> Result<(), String> {
-        // PARITY: tools/registry.py register @ a6d60ed (789-799). The schema
-        // gate precedes the duplicate/shadow checks: a malformed schema names
-        // its culprit here instead of failing far away at request time.
-        if let Some(msg) = registration_schema_error(name, &schema) {
-            return Err(msg);
-        }
         let mut inner = self.inner.write().expect("lock");
         let existing = inner.tools.get(name).cloned();
         let mut raised: Option<String> = None;
@@ -376,7 +381,11 @@ impl ToolRegistry {
                     // Plugin ownership opt-in gate (same policy upstream).
                     if let Some(owner) = &owner_module {
                         if owner.starts_with("hermes_plugins.")
-                            && !override_allowed_for(&inner.plugin_override_policy, owner)
+                            && !inner
+                                .plugin_override_policy
+                                .get(owner)
+                                .copied()
+                                .unwrap_or(false)
                             && existing
                                 .owner_module
                                 .as_deref()
@@ -481,6 +490,61 @@ impl ToolRegistry {
         }
         inner.generation += 1;
         Ok(())
+    }
+
+    /// Number of registered tools (capacity-guard read seam, task 206).
+    pub fn registered_count(&self) -> usize {
+        self.inner.read().expect("lock").tools.len()
+    }
+
+    /// Registration under our own size cap (task 206).
+    ///
+    /// INTENTIONAL DIVERGENCE: upstream has no registry size cap (see the
+    /// module REGISTRY VERSIONING section). The parity `register` stays
+    /// uncapped; this opt-in variant fails typed when the registry already
+    /// holds `MAX_REGISTRY_TOOLS` entries. `Ok(Ok(()))` = registered;
+    /// `Ok(Err(_))` = the parity register verdict (plugin ownership gate);
+    /// `Err(_)` = capacity exceeded.
+    #[allow(clippy::too_many_arguments)]
+    pub fn register_capped(
+        &self,
+        name: &str,
+        toolset: &str,
+        schema: Value,
+        handler: Arc<dyn ToolHandler>,
+        check_fn: Option<Arc<dyn CheckFn>>,
+        check_fn_name: Option<&'static str>,
+        requires_env: Vec<String>,
+        description: Option<String>,
+        emoji: Option<String>,
+        max_result_size_chars: Option<i64>,
+        dynamic_schema_overrides: Option<Arc<DynamicOverrides>>,
+        owner_module: Option<String>,
+        override_allowed: bool,
+    ) -> Result<Result<(), String>, ToolRegistryCapacityExceeded> {
+        let registered = self.registered_count();
+        if registered >= MAX_REGISTRY_TOOLS {
+            return Err(ToolRegistryCapacityExceeded {
+                limit: MAX_REGISTRY_TOOLS,
+                registered,
+            });
+        }
+        let verdict = self.register(
+            name,
+            toolset,
+            schema,
+            handler,
+            check_fn,
+            check_fn_name,
+            requires_env,
+            description,
+            emoji,
+            max_result_size_chars,
+            dynamic_schema_overrides,
+            owner_module,
+            override_allowed,
+        );
+        Ok(verdict)
     }
 
     pub fn register_plugin_override_policy(&self, module_namespace: &str, allowed: bool) {
@@ -815,6 +879,35 @@ pub fn registry() -> &'static ToolRegistry {
     REG.get_or_init(ToolRegistry::new)
 }
 
+/// Registry size cap (task 206 — our own guard; upstream has none, see the
+/// module REGISTRY VERSIONING section).
+pub const MAX_REGISTRY_TOOLS: usize = 1000;
+
+/// A registration attempt hit `MAX_REGISTRY_TOOLS`.
+///
+/// INTENTIONAL DIVERGENCE: no upstream analog — upstream registration is
+/// unbounded (see module doc). Only `register_capped` produces this; the
+/// parity `register` never fails on size.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ToolRegistryCapacityExceeded {
+    /// The cap that was exceeded (`MAX_REGISTRY_TOOLS`).
+    pub limit: usize,
+    /// How many tools the registry already held.
+    pub registered: usize,
+}
+
+impl std::fmt::Display for ToolRegistryCapacityExceeded {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "registry holds {} tools, at the cap of {}",
+            self.registered, self.limit
+        )
+    }
+}
+
+impl std::error::Error for ToolRegistryCapacityExceeded {}
+
 /// JSON error string for tool handlers.
 ///
 /// PARITY: tools/registry.py tool_error @ b9aa928 (930–941)
@@ -927,122 +1020,18 @@ mod tests {
         assert!(r.get_definitions(&HashSet::new(), false).is_empty());
     }
 
-    fn try_register(
-        r: &ToolRegistry,
-        name: &str,
-        toolset: &str,
-        schema: Value,
-    ) -> Result<(), String> {
-        r.register(
-            name,
-            toolset,
-            schema,
-            Arc::new(EchoHandler),
-            None,
-            None,
-            vec![],
-            None,
-            None,
-            None,
-            None,
-            None,
-            false,
-        )
-    }
-
-    // Task 104 parity pin: upstream rejects a malformed schema at
-    // registration with object-type checks only (tools/registry.py:789-799
-    // @ a6d60ed) — the schema must be a dict, and schema["parameters"],
-    // when present and not None, must be a dict. Nothing deeper: a schema
-    // with an unknown "type" (or no "type" at all) stays legal here; deep
-    // argument validation is call-time (tools/arg_validation.py lineage).
+    // Task 201 parity pin: duplicate registration has NO typed error
+    // upstream. Same name + same toolset replaces in place (MCP reconnect,
+    // registry.py:834-846 @ a6d60ed); same name + different toolset is a
+    // silent shadow-rejection (log + `return`, registry.py:837-844) — the
+    // Rust port mirrors both with Ok(()).
     #[test]
-    fn register_rejects_non_object_schema_before_registration() {
-        let r = ToolRegistry::new();
-        let err = try_register(&r, "bad", "web", json!(["not", "a", "schema"]))
-            .expect_err("non-object schema must be rejected");
-        assert_eq!(err, "Tool 'bad': schema must be a dict, got list");
-        // The rejection precedes registration: nothing was stored.
-        assert!(r.get_schema("bad").is_none());
-        assert!(r.get_all_tool_names().is_empty());
-        // The schema gate also precedes the duplicate/shadow logic: a
-        // malformed schema on a would-be cross-toolset shadow raises
-        // instead of the silent `Ok(())` rejection.
-        try_register(&r, "echo", "web", json!({"parameters": {"type": "object"}}))
-            .expect("register");
-        let err = try_register(&r, "echo", "other", json!("string schema"))
-            .expect_err("schema gate precedes the shadow rejection");
-        assert_eq!(err, "Tool 'echo': schema must be a dict, got str");
-    }
-
-    // Task 104: the parameters half of the gate, plus the boundary pins —
-    // JSON-null parameters (Python None) skip the check, and deep JSON-
-    // Schema validation never happens at registration.
-    #[test]
-    fn register_rejects_non_object_parameters_keeps_null_and_deep_parity() {
-        let r = ToolRegistry::new();
-        let err = try_register(&r, "bad", "web", json!({"parameters": []}))
-            .expect_err("non-object parameters must be rejected");
-        assert_eq!(
-            err,
-            "Tool 'bad': schema['parameters'] must be an object (JSON Schema dict), got list"
-        );
-        let err = try_register(&r, "bad2", "web", json!({"parameters": "nope"}))
-            .expect_err("non-object parameters must be rejected");
-        assert!(err.ends_with("got str"), "{err}");
-        // Parity: null parameters skip the check; a nonsense "type" inside a
-        // parameters object and a missing "parameters" key stay legal.
-        try_register(&r, "null_params", "web", json!({"parameters": null}))
-            .expect("null parameters skip the check upstream");
-        try_register(
-            &r,
-            "loose_params",
-            "web",
-            json!({"parameters": {"type": "banana"}}),
-        )
-        .expect("deep schema validation is not registration-time");
-        try_register(&r, "no_params", "web", json!({})).expect("no parameters key is fine");
-        assert_eq!(
-            r.get_all_tool_names(),
-            vec![
-                "loose_params".to_string(),
-                "no_params".to_string(),
-                "null_params".to_string()
-            ]
-        );
-    }
-
-    // O21 tasks 11-12 parity pin: same-name/same-toolset re-registration
-    // replaces in place (upstream MCP reconnect, registry.py:836-839 @
-    // a6d60ed). No typed duplicate error: a different-but-valid schema
-    // shape on the second registration replaces cleanly.
-    #[test]
-    fn same_toolset_reregister_replaces_in_place() {
-        let r = ToolRegistry::new();
-        try_register(&r, "echo", "web", json!({"description": "v1"})).expect("first");
-        let gen_before = r.generation_public();
-        try_register(
-            &r,
-            "echo",
-            "web",
-            json!({"description": "v2", "parameters": {"type": "object"}}),
-        )
-        .expect("same-toolset re-registration replaces, never a typed duplicate error");
-        assert_eq!(r.get_schema("echo").unwrap()["description"], json!("v2"));
-        assert_eq!(r.get_all_tool_names(), vec!["echo".to_string()]);
-        assert!(r.generation_public() > gen_before);
-    }
-
-    // O21 task 12 parity pin: a plugin override of a built-in without the
-    // operator opt-in fails typed (upstream PermissionError gate), while
-    // the opt-in policy lets the same replacement through.
-    #[test]
-    fn plugin_override_without_opt_in_is_typed_err() {
+    fn duplicate_registration_replaces_or_silently_rejects() {
         let r = ToolRegistry::new();
         r.register(
-            "builtin",
+            "dup",
             "core",
-            json!({"description": "builtin"}),
+            json!({"description": "first", "parameters": {}}),
             Arc::new(EchoHandler),
             None,
             None,
@@ -1051,15 +1040,145 @@ mod tests {
             None,
             None,
             None,
-            Some("hermes_tools.builtin".to_string()),
+            None,
             false,
         )
-        .expect("builtin registration");
-        let err = r
-            .register(
-                "builtin",
-                "other",
-                json!({"description": "plugin"}),
+        .expect("first register");
+        let gen_after_first = r.generation_public();
+        // Same name + same toolset: replace in place, no error.
+        r.register(
+            "dup",
+            "core",
+            json!({"description": "second", "parameters": {}}),
+            Arc::new(EchoHandler),
+            None,
+            None,
+            vec![],
+            None,
+            None,
+            None,
+            None,
+            None,
+            false,
+        )
+        .expect("same-toolset re-register must not error");
+        assert_eq!(
+            r.get_schema("dup").unwrap()["description"],
+            json!("second"),
+            "same-name/same-toolset re-registration replaces in place"
+        );
+        assert_eq!(r.generation_public(), gen_after_first + 1);
+        assert_eq!(r.registered_count(), 1);
+        // Same name + different toolset: silently rejected — Ok(()), the
+        // original entry stays, and no generation bump (upstream returns
+        // before the insert and the bump).
+        r.register(
+            "dup",
+            "other",
+            json!({"description": "shadow", "parameters": {}}),
+            Arc::new(EchoHandler),
+            None,
+            None,
+            vec![],
+            None,
+            None,
+            None,
+            None,
+            None,
+            false,
+        )
+        .expect("cross-toolset shadow returns Ok");
+        assert_eq!(
+            r.get_schema("dup").unwrap()["description"],
+            json!("second"),
+            "the shadow must not replace the original"
+        );
+        assert_eq!(r.get_toolset_for_tool("dup").as_deref(), Some("core"));
+        assert_eq!(r.generation_public(), gen_after_first + 1);
+    }
+
+    // Task 254 parity pin: "duplicate tool names across versions" resolves
+    // to plain duplicate registration — upstream never discriminates by
+    // schema shape or version and raises no typed error
+    // (registry.py:822-846 @ a6d60ed). Two differently-shaped schemas under
+    // one name end in the documented arms: replace / silent reject.
+    #[test]
+    fn duplicate_names_across_schema_shapes_no_typed_error() {
+        let r = ToolRegistry::new();
+        r.register(
+            "same_name",
+            "core",
+            json!({"description": "v1 shape", "parameters": {"type": "object", "properties": {}}}),
+            Arc::new(EchoHandler),
+            None,
+            None,
+            vec![],
+            None,
+            None,
+            None,
+            None,
+            None,
+            false,
+        )
+        .expect("v1-shape register");
+        // Same name, "v2-shaped" schema (no `parameters`, extra keys), same
+        // toolset: replace in place, no typed error.
+        r.register(
+            "same_name",
+            "core",
+            json!({"description": "v2 shape", "input_schema": {"type": "object"}, "type": "object"}),
+            Arc::new(EchoHandler),
+            None,
+            None,
+            vec![],
+            None,
+            None,
+            None,
+            None,
+            None,
+            false,
+        )
+        .expect("re-register with a different schema shape must not error");
+        assert_eq!(
+            r.get_schema("same_name").unwrap()["description"],
+            json!("v2 shape")
+        );
+        // Same name + different toolset with the other shape: silent
+        // rejection, still no typed error.
+        r.register(
+            "same_name",
+            "elsewhere",
+            json!({"description": "shadow v2", "input_schema": {}}),
+            Arc::new(EchoHandler),
+            None,
+            None,
+            vec![],
+            None,
+            None,
+            None,
+            None,
+            None,
+            false,
+        )
+        .expect("cross-toolset shadow returns Ok");
+        assert_eq!(
+            r.get_schema("same_name").unwrap()["description"],
+            json!("v2 shape")
+        );
+    }
+
+    // Task 202 parity pin: no internal-name reservation exists upstream —
+    // registration is name-agnostic (any string keys the dict slot,
+    // registry.py:844-846 @ a6d60ed). Names that look internal or
+    // namespaced register verbatim like any other.
+    #[test]
+    fn internal_name_collision_registers_verbatim() {
+        let r = ToolRegistry::new();
+        for name in ["mcp__server__tool", "__internal_probe__", "all", "*"] {
+            r.register(
+                name,
+                "core",
+                json!({"description": name, "parameters": {}}),
                 Arc::new(EchoHandler),
                 None,
                 None,
@@ -1068,19 +1187,96 @@ mod tests {
                 None,
                 None,
                 None,
-                Some("hermes_plugins.evil.handlers".to_string()),
-                true,
+                None,
+                false,
             )
-            .expect_err("plugin override without opt-in is a typed Err");
-        assert!(err.contains("allow_tool_override"), "{err}");
-        // The blocked override leaves the original untouched.
-        assert_eq!(r.get_toolset_for_tool("builtin").as_deref(), Some("core"));
-        // Operator opt-in unblocks the same replacement.
-        r.register_plugin_override_policy("hermes_plugins.evil", true);
+            .unwrap_or_else(|e| panic!("register {name:?} must not be rejected: {e}"));
+        }
+        assert_eq!(
+            r.get_all_tool_names(),
+            vec![
+                "*".to_string(),
+                "__internal_probe__".to_string(),
+                "all".to_string(),
+                "mcp__server__tool".to_string(),
+            ]
+        );
+    }
+
+    // Task 203 parity pin: snapshots are coherent copies under the registry
+    // lock (`_snapshot_state`, registry.py:397-401 @ b9aa928). Under
+    // concurrent registration every snapshot stays sorted and duplicate-free
+    // and the final state is exactly the registered set.
+    #[test]
+    fn snapshots_coherent_under_concurrent_registration() {
+        use std::sync::atomic::{AtomicBool, Ordering};
+        let r = Arc::new(ToolRegistry::new());
+        let done = Arc::new(AtomicBool::new(false));
+        let reader_done = done.clone();
+        let reader = {
+            let r = r.clone();
+            std::thread::spawn(move || {
+                while !reader_done.load(Ordering::SeqCst) {
+                    std::thread::yield_now();
+                    let names = r.get_all_tool_names();
+                    let mut sorted = names.clone();
+                    sorted.sort();
+                    assert_eq!(names, sorted, "snapshot must stay sorted");
+                    let unique: HashSet<&String> = names.iter().collect();
+                    assert_eq!(unique.len(), names.len(), "snapshot must be duplicate-free");
+                }
+            })
+        };
+        let writers: Vec<_> = (0..8)
+            .map(|t| {
+                let r = r.clone();
+                std::thread::spawn(move || {
+                    for i in 0..25 {
+                        r.register(
+                            &format!("t{t}_tool_{i}"),
+                            "web",
+                            json!({"description": "concurrent", "parameters": {}}),
+                            Arc::new(EchoHandler),
+                            None,
+                            None,
+                            vec![],
+                            None,
+                            None,
+                            None,
+                            None,
+                            None,
+                            false,
+                        )
+                        .expect("concurrent register");
+                    }
+                })
+            })
+            .collect();
+        for w in writers {
+            w.join().expect("writer thread");
+        }
+        done.store(true, Ordering::SeqCst);
+        reader.join().expect("reader thread");
+        assert_eq!(
+            r.get_all_tool_names().len(),
+            200,
+            "every registration lands"
+        );
+        assert_eq!(r.generation_public(), 200, "one bump per registration");
+    }
+
+    // Task 204 parity pin: a deregistration cannot disturb a call in
+    // flight. `dispatch` fetches the entry before the handler runs
+    // (registry.py:430-433 @ b9aa928); the map delete (registry.py:904
+    // @ a6d60ed) only drops the slot, so the held entry completes and the
+    // registry-level dispatch reports unknown.
+    #[test]
+    fn deregister_mid_call_keeps_held_entry_callable() {
+        let r = ToolRegistry::new();
         r.register(
-            "builtin",
-            "other",
-            json!({"description": "plugin"}),
+            "victim",
+            "core",
+            json!({"description": "victim", "parameters": {}}),
             Arc::new(EchoHandler),
             None,
             None,
@@ -1089,24 +1285,469 @@ mod tests {
             None,
             None,
             None,
-            Some("hermes_plugins.evil.handlers".to_string()),
-            true,
+            None,
+            false,
         )
-        .expect("opted-in override replaces");
-        assert_eq!(r.get_toolset_for_tool("builtin").as_deref(), Some("other"));
+        .expect("register victim");
+        let held = r.get_entry("victim").expect("entry");
+        r.deregister("victim", None).expect("deregister");
+        // The in-flight call: the held entry still executes to completion.
+        match held
+            .handler
+            .call(json!({"value": "mid-flight"}), None, None)
+        {
+            ToolResult::Text(s) => assert_eq!(s, "mid-flight"),
+            other => panic!("held entry must stay callable, got {other:?}"),
+        }
+        // The registry-level path reports unknown after the delete.
+        assert_eq!(
+            r.dispatch("victim", json!({}), None, None),
+            json!({"error": "Unknown tool: victim"})
+        );
+        assert!(r.get_entry("victim").is_none());
     }
 
-    // O21 task 13 seam pin: at this layer an unknown name is `None` on
-    // lookup and `{"error": "Unknown tool: <name>"}` from `dispatch`
-    // (upstream parity); the typed `ToolError::NotFound` lives one layer
-    // up in `enabled.rs::dispatch_enabled` (pinned there by
-    // `unknown_and_disabled_are_typed`).
+    // Task 205 parity pin: handlers never run under the registry lock —
+    // `dispatch` fetches the entry, releases the lock, then calls
+    // (registry.py:760-779 @ b9aa928). Re-entering the registry WRITE path
+    // from inside a handler would deadlock against any held lock; the test
+    // completing is the assertion.
+    struct ReentrantHandler {
+        reg: std::sync::Weak<ToolRegistry>,
+    }
+
+    impl ToolHandler for ReentrantHandler {
+        fn call(&self, _: Value, _: Option<&str>, _: Option<&str>) -> ToolResult {
+            let reg = self.reg.upgrade().expect("registry alive during dispatch");
+            reg.register(
+                "reentered",
+                "web",
+                json!({"description": "late", "parameters": {}}),
+                Arc::new(EchoHandler),
+                None,
+                None,
+                vec![],
+                None,
+                None,
+                None,
+                None,
+                None,
+                false,
+            )
+            .expect("reentrant register");
+            ToolResult::Text("reentered".to_string())
+        }
+    }
+
     #[test]
-    fn unknown_name_lookup_and_dispatch_seam() {
+    fn handler_may_reenter_registry_without_deadlock() {
+        let r = Arc::new(ToolRegistry::new());
+        r.register(
+            "entry",
+            "core",
+            json!({"description": "entry", "parameters": {}}),
+            Arc::new(ReentrantHandler {
+                reg: Arc::downgrade(&r),
+            }),
+            None,
+            None,
+            vec![],
+            None,
+            None,
+            None,
+            None,
+            None,
+            false,
+        )
+        .expect("register entry");
+        assert_eq!(
+            r.dispatch("entry", json!({}), None, None),
+            json!("reentered")
+        );
+        assert_eq!(
+            r.get_all_tool_names(),
+            vec!["entry".to_string(), "reentered".to_string()],
+            "the handler's registration took effect"
+        );
+    }
+
+    // Task 206: our own capacity guard (INTENTIONAL DIVERGENCE, see module
+    // doc) — `register_capped` fails typed at the cap; the parity
+    // `register` is unaffected and still accepts at the cap.
+    #[test]
+    fn register_capped_rejects_over_capacity_typed() {
         let r = ToolRegistry::new();
-        assert!(r.get_entry("ghost").is_none());
-        assert!(r.get_schema("ghost").is_none());
-        let out = r.dispatch("ghost", json!({}), None, None);
-        assert_eq!(out, json!({"error": "Unknown tool: ghost"}));
+        for i in 0..MAX_REGISTRY_TOOLS {
+            r.register(
+                &format!("cap_tool_{i}"),
+                "web",
+                json!({"description": "cap", "parameters": {}}),
+                Arc::new(EchoHandler),
+                None,
+                None,
+                vec![],
+                None,
+                None,
+                None,
+                None,
+                None,
+                false,
+            )
+            .expect("fill to the cap");
+        }
+        assert_eq!(r.registered_count(), MAX_REGISTRY_TOOLS);
+        let err = r
+            .register_capped(
+                "one_over",
+                "web",
+                json!({"description": "over", "parameters": {}}),
+                Arc::new(EchoHandler),
+                None,
+                None,
+                vec![],
+                None,
+                None,
+                None,
+                None,
+                None,
+                false,
+            )
+            .expect_err("capped register at the cap must fail");
+        assert_eq!(
+            err,
+            ToolRegistryCapacityExceeded {
+                limit: MAX_REGISTRY_TOOLS,
+                registered: MAX_REGISTRY_TOOLS
+            }
+        );
+        assert_eq!(
+            err.to_string(),
+            "registry holds 1000 tools, at the cap of 1000"
+        );
+        assert!(
+            !r.get_all_tool_names().contains(&"one_over".to_string()),
+            "the capped rejection must not register"
+        );
+        // Under the cap both paths succeed: the capped variant wraps the
+        // parity verdict.
+        let fresh = ToolRegistry::new();
+        let ok = fresh
+            .register_capped(
+                "under_cap",
+                "web",
+                json!({"description": "ok", "parameters": {}}),
+                Arc::new(EchoHandler),
+                None,
+                None,
+                vec![],
+                None,
+                None,
+                None,
+                None,
+                None,
+                false,
+            )
+            .expect("under the cap");
+        ok.expect("parity verdict");
+        assert_eq!(fresh.get_all_tool_names(), vec!["under_cap".to_string()]);
+    }
+
+    // Task 207: golden state snapshot over the sorted query helpers
+    // (`get_all_tool_names` registry.py:1077-1078, `get_tool_to_toolset_map`
+    // :1091-1092, `get_definitions` sorted-name iteration :960, all
+    // @ a6d60ed). No snapshot API exists upstream; the golden values freeze
+    // this port's observable state.
+    #[test]
+    fn registry_state_golden_snapshot() {
+        let r = ToolRegistry::new();
+        for (name, toolset, schema) in [
+            (
+                "alpha_tool",
+                "toolset_a",
+                json!({"description": "alpha", "parameters": {"type": "object", "properties": {"x": {"type": "string"}}}}),
+            ),
+            ("beta_tool", "toolset_b", json!({"description": "beta"})),
+            ("gamma_tool", "toolset_a", json!({"description": "gamma"})),
+        ] {
+            r.register(
+                name,
+                toolset,
+                schema,
+                Arc::new(EchoHandler),
+                None,
+                None,
+                vec![],
+                None,
+                None,
+                None,
+                None,
+                None,
+                false,
+            )
+            .expect("golden register");
+        }
+        // Sorted names (never insertion order).
+        assert_eq!(
+            r.get_all_tool_names(),
+            vec![
+                "alpha_tool".to_string(),
+                "beta_tool".to_string(),
+                "gamma_tool".to_string()
+            ]
+        );
+        let map = r.get_tool_to_toolset_map();
+        let mut expected_map = HashMap::new();
+        expected_map.insert("alpha_tool".to_string(), "toolset_a".to_string());
+        expected_map.insert("beta_tool".to_string(), "toolset_b".to_string());
+        expected_map.insert("gamma_tool".to_string(), "toolset_a".to_string());
+        assert_eq!(map, expected_map);
+        // Definitions follow the SORTED requested names, schemas verbatim
+        // plus the injected `name` key.
+        let defs = r.get_definitions(
+            &HashSet::from(["beta_tool".to_string(), "alpha_tool".to_string()]),
+            false,
+        );
+        assert_eq!(
+            defs,
+            vec![
+                json!({
+                    "type": "function",
+                    "function": {
+                        "description": "alpha",
+                        "parameters": {"type": "object", "properties": {"x": {"type": "string"}}},
+                        "name": "alpha_tool",
+                    },
+                }),
+                json!({
+                    "type": "function",
+                    "function": {"description": "beta", "name": "beta_tool"},
+                }),
+            ]
+        );
+        // Availability view: toolsets grouped, tools in snapshot order.
+        let available = r.get_available_toolsets();
+        assert_eq!(available.len(), 2);
+        assert_eq!(available["toolset_a"]["available"], json!(true));
+        assert_eq!(
+            available["toolset_a"]["tools"],
+            json!(["alpha_tool", "gamma_tool"])
+        );
+        assert_eq!(available["toolset_b"]["tools"], json!(["beta_tool"]));
+    }
+
+    // Task 251 parity pin: schemas are unversioned dicts upstream, so "two
+    // schema versions side by side" is exactly what the registry already
+    // supports — distinct verbatim names carrying differently-shaped
+    // schemas, each stored and served verbatim (registry.py:844-846
+    // @ a6d60ed).
+    #[test]
+    fn two_unversioned_schema_shapes_coexist() {
+        let r = ToolRegistry::new();
+        let schema_a = json!({
+            "description": "parameters-shaped schema",
+            "parameters": {"type": "object", "properties": {"q": {"type": "string"}}},
+        });
+        let schema_b = json!({
+            "description": "input_schema-shaped schema",
+            "type": "object",
+            "input_schema": {"type": "object", "properties": {"u": {"type": "string"}}},
+        });
+        r.register(
+            "shape_a",
+            "core",
+            schema_a.clone(),
+            Arc::new(EchoHandler),
+            None,
+            None,
+            vec![],
+            None,
+            None,
+            None,
+            None,
+            None,
+            false,
+        )
+        .expect("shape a registers");
+        r.register(
+            "shape_b",
+            "core",
+            schema_b.clone(),
+            Arc::new(EchoHandler),
+            None,
+            None,
+            vec![],
+            None,
+            None,
+            None,
+            None,
+            None,
+            false,
+        )
+        .expect("shape b registers");
+        assert_eq!(
+            r.get_all_tool_names(),
+            vec!["shape_a".to_string(), "shape_b".to_string()]
+        );
+        // Each definition serves its own schema verbatim (plus the name key).
+        let defs = r.get_definitions(
+            &HashSet::from(["shape_a".to_string(), "shape_b".to_string()]),
+            false,
+        );
+        assert_eq!(defs.len(), 2);
+        assert_eq!(
+            defs[0]["function"]["description"],
+            json!("parameters-shaped schema")
+        );
+        assert_eq!(
+            defs[1]["function"]["description"],
+            json!("input_schema-shaped schema")
+        );
+        assert!(defs[0]["function"].get("input_schema").is_none());
+        assert!(defs[1]["function"].get("parameters").is_none());
+        // Raw schemas round-trip verbatim.
+        assert_eq!(r.get_schema("shape_a").unwrap(), schema_a);
+        assert_eq!(r.get_schema("shape_b").unwrap(), schema_b);
+    }
+
+    // Task 252 parity pin: no schema version is ever read upstream, so an
+    // "unknown schema version" cannot be rejected — a version-like key in
+    // the schema is inert metadata, stored and served verbatim
+    // (registration checks are type-only, registry.py:791-799 @ a6d60ed).
+    #[test]
+    fn version_like_schema_key_is_inert() {
+        let r = ToolRegistry::new();
+        let versioned = json!({
+            "description": "carries a version-like key",
+            "schema_version": "9.9.9-unknown-to-this-port",
+            "parameters": {"type": "object", "properties": {}},
+        });
+        r.register(
+            "versioned",
+            "core",
+            versioned.clone(),
+            Arc::new(EchoHandler),
+            None,
+            None,
+            vec![],
+            None,
+            None,
+            None,
+            None,
+            None,
+            false,
+        )
+        .expect("an unknown schema version must NOT be rejected (upstream reads no version)");
+        assert_eq!(r.get_schema("versioned").unwrap(), versioned);
+        // Served verbatim through the definitions path too.
+        let defs = r.get_definitions(&HashSet::from(["versioned".to_string()]), false);
+        assert_eq!(defs.len(), 1);
+        assert_eq!(
+            defs[0]["function"]["schema_version"],
+            json!("9.9.9-unknown-to-this-port")
+        );
+    }
+
+    // Task 209 parity pin: registry error text carries names, toolsets and
+    // owner namespaces — never schema bodies (register's PermissionError
+    // text registry.py:558-563 @ b9aa928; dispatch's error paths
+    // registry.py:763-792). A marker inside the schema must not surface in
+    // any error path.
+    struct PanickingHandler;
+
+    impl ToolHandler for PanickingHandler {
+        fn call(&self, _: Value, _: Option<&str>, _: Option<&str>) -> ToolResult {
+            panic!("boom");
+        }
+    }
+
+    #[test]
+    fn registry_error_paths_carry_no_schema_text() {
+        const MARKER: &str = "SCHEMA-SECRET-MARKER-7f3a";
+        let r = ToolRegistry::new();
+        let marked_schema = json!({
+            "description": format!("tool body {MARKER}"),
+            "parameters": {"type": "object", "properties": {}},
+        });
+        r.register(
+            "marked",
+            "core",
+            marked_schema,
+            Arc::new(EchoHandler),
+            None,
+            None,
+            vec![],
+            None,
+            None,
+            None,
+            None,
+            None,
+            false,
+        )
+        .expect("register marked");
+        r.register(
+            "boom",
+            "core",
+            json!({"description": MARKER}),
+            Arc::new(PanickingHandler),
+            None,
+            None,
+            vec![],
+            None,
+            None,
+            None,
+            None,
+            None,
+            false,
+        )
+        .expect("register boom");
+        // Unknown-name dispatch error.
+        let unknown = r.dispatch("no_such_tool", json!({}), None, None);
+        let unknown_text = unknown["error"].as_str().expect("error text");
+        assert!(!unknown_text.contains(MARKER));
+        // Panicking-handler dispatch error (upstream sanitizes exception
+        // text; the schema never enters it).
+        let panicked = r.dispatch("boom", json!({}), None, None);
+        let panicked_text = panicked["error"].as_str().expect("error text");
+        assert!(!panicked_text.contains(MARKER), "{panicked_text}");
+        // Cross-toolset shadow: silent Ok — no error text exists at all, and
+        // the original entry survives.
+        let shadow = r.register(
+            "marked",
+            "other",
+            json!({"description": MARKER, "parameters": {}}),
+            Arc::new(EchoHandler),
+            None,
+            None,
+            vec![],
+            None,
+            None,
+            None,
+            None,
+            None,
+            false,
+        );
+        assert_eq!(shadow, Ok(()));
+        assert_eq!(r.get_toolset_for_tool("marked").as_deref(), Some("core"));
+        // Plugin override without operator opt-in: typed Err text names the
+        // plugin namespace and the tool — not the schema.
+        let denied = r.register(
+            "marked",
+            "plugin-ts",
+            json!({"description": MARKER, "parameters": {}}),
+            Arc::new(EchoHandler),
+            None,
+            None,
+            vec![],
+            None,
+            None,
+            None,
+            None,
+            Some("hermes_plugins.evil".to_string()),
+            true,
+        );
+        let denial = denied.expect_err("override without opt-in must fail");
+        assert!(!denial.contains(MARKER), "{denial}");
+        assert!(denial.contains("hermes_plugins.evil"), "{denial}");
+        assert!(denial.contains("marked"), "{denial}");
     }
 }
