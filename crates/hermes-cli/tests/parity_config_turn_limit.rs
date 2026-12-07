@@ -14,7 +14,10 @@ fn unit_turn_limit_label() {
     assert_eq!(turn_limit_label(25), "25");
     assert_eq!(turn_limit_label(0), "0");
     assert_eq!(turn_limit_label(-1), "-1");
-    assert_eq!(turn_limit_label(TURN_LIMIT_UNLIMITED - 1), "9223372036854775806");
+    assert_eq!(
+        turn_limit_label(TURN_LIMIT_UNLIMITED - 1),
+        "9223372036854775806"
+    );
 }
 
 // TIER: unit — the sentinel matches upstream's platform-sized max int (64-bit here).
