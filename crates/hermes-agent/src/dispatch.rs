@@ -39,7 +39,7 @@
 //! non-production code is the `#[cfg(test)]` handler doubles at the bottom.
 
 use std::collections::HashMap;
-use std::sync::{RwLock, mpsc};
+use std::sync::{mpsc, RwLock};
 use std::time::Duration;
 
 use hermes_tools::{ToolHandler, ToolRegistry, ToolResult};
@@ -86,7 +86,9 @@ impl Dispatcher {
     /// ignored (task 82 — deterministic collision resolution).
     pub fn register_alias(&self, alias: &str, tool: &str) {
         let mut aliases = self.aliases.write().expect("alias lock");
-        aliases.entry(alias.to_string()).or_insert_with(|| tool.to_string());
+        aliases
+            .entry(alias.to_string())
+            .or_insert_with(|| tool.to_string());
     }
 
     /// Snapshot of the alias table (alias -> target tool name).
@@ -116,11 +118,15 @@ impl Dispatcher {
     ) -> Result<Value, DispatchError> {
         let resolved = self
             .resolve(registry, name)
-            .ok_or_else(|| DispatchError::UnknownTool { tool: name.to_string() })?;
+            .ok_or_else(|| DispatchError::UnknownTool {
+                tool: name.to_string(),
+            })?;
         // Re-fetch under the resolved name: an alias target could have been
         // deregistered between resolve and here.
         let Some(entry) = registry.get_entry(&resolved) else {
-            return Err(DispatchError::UnknownTool { tool: name.to_string() });
+            return Err(DispatchError::UnknownTool {
+                tool: name.to_string(),
+            });
         };
         let handler = entry.handler.clone();
         let (tx, rx) = mpsc::channel();
@@ -219,12 +225,16 @@ mod tests {
         let dispatcher = Dispatcher::new();
         assert_eq!(
             dispatcher.route(&reg, "nope", json!({}), None, None, TIMEOUT),
-            Err(DispatchError::UnknownTool { tool: "nope".to_string() })
+            Err(DispatchError::UnknownTool {
+                tool: "nope".to_string()
+            })
         );
         register(&reg, "real", Arc::new(Fixed("real")));
         assert_eq!(
             dispatcher.route(&reg, "still-nope", json!({}), None, None, TIMEOUT),
-            Err(DispatchError::UnknownTool { tool: "still-nope".to_string() })
+            Err(DispatchError::UnknownTool {
+                tool: "still-nope".to_string()
+            })
         );
     }
 
@@ -262,8 +272,17 @@ mod tests {
         register(&reg, "slow", Arc::new(Sleeper));
         let dispatcher = Dispatcher::new();
         assert_eq!(
-            dispatcher.route(&reg, "slow", json!({}), None, None, Duration::from_millis(50)),
-            Err(DispatchError::Timeout { tool: "slow".to_string() })
+            dispatcher.route(
+                &reg,
+                "slow",
+                json!({}),
+                None,
+                None,
+                Duration::from_millis(50)
+            ),
+            Err(DispatchError::Timeout {
+                tool: "slow".to_string()
+            })
         );
     }
 
@@ -328,9 +347,16 @@ mod tests {
 
         assert_eq!(
             unknown,
-            DispatchError::UnknownTool { tool: "sink-tool".to_string() }
+            DispatchError::UnknownTool {
+                tool: "sink-tool".to_string()
+            }
         );
-        assert_eq!(failed, DispatchError::HandlerFailed { tool: "fail".to_string() });
+        assert_eq!(
+            failed,
+            DispatchError::HandlerFailed {
+                tool: "fail".to_string()
+            }
+        );
         for err in [&unknown, &failed] {
             let rendered = format!("{err:?} {err}");
             assert!(
