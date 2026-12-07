@@ -63,12 +63,6 @@ fn unit_prefix_after_wrapping() {
 // TIER: unit — a label that fits stays a single prefixed row.
 #[test]
 fn unit_short_label_single_row() {
-    let rows = prefix_wrapped_rows(
-        |label, width| wrap(label, width, ""),
-        "ok",
-        20,
-        "❯ ",
-        "  ",
-    );
+    let rows = prefix_wrapped_rows(|label, width| wrap(label, width, ""), "ok", 20, "❯ ", "  ");
     assert_eq!(rows, vec!["❯ ok"]);
 }
