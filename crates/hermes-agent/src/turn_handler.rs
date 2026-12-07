@@ -230,6 +230,8 @@ impl ProviderTurnHandler {
             max_tool_calls: 0,
             max_tokens: None,
             timeout_ms: None,
+            max_output_tokens: None,
+            max_input_tokens: None,
         };
         let mut turn = TurnState::new(prompt, budget);
         emit(AgentEvent::TurnStart {
