@@ -17,10 +17,7 @@ fn unit_no_query_file_uses_inline_query() {
         read_query_file(None, Some("inline"), &mut stdin),
         Ok(Some("inline".to_string()))
     );
-    assert_eq!(
-        read_query_file(Some(""), None, &mut stdin),
-        Ok(None)
-    );
+    assert_eq!(read_query_file(Some(""), None, &mut stdin), Ok(None));
 }
 
 // TIER: unit — '-' reads the query from stdin, including whitespace-only content.
