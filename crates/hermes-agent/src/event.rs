@@ -597,8 +597,12 @@ mod tests {
         let replay = |turn_id: TurnId| {
             let (sender, receiver) = event_channel();
             let sequence = [
-                AgentEvent::TurnStart { turn_id: turn_id.clone() },
-                AgentEvent::MessageStart { turn_id: turn_id.clone() },
+                AgentEvent::TurnStart {
+                    turn_id: turn_id.clone(),
+                },
+                AgentEvent::MessageStart {
+                    turn_id: turn_id.clone(),
+                },
                 AgentEvent::MessageDelta {
                     turn_id: turn_id.clone(),
                     text: "a".into(),
@@ -618,10 +622,7 @@ mod tests {
             }
             let mut wire = Vec::new();
             while let Ok(envelope) = receiver.try_recv() {
-                wire.push((
-                    envelope.sequence,
-                    envelope.event_type().to_string(),
-                ));
+                wire.push((envelope.sequence, envelope.event_type().to_string()));
             }
             wire
         };
