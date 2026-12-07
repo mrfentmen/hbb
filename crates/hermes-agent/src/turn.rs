@@ -1528,14 +1528,6 @@ mod tests {
         );
     }
 
-    fn usage_report(prompt: u32, completion: u32) -> hermes_providers::Usage {
-        hermes_providers::Usage {
-            prompt_tokens: prompt,
-            completion_tokens: completion,
-            total_tokens: prompt + completion,
-        }
-    }
-
     // Task 111: a snapshot captured mid-turn reflects the live phase,
     // outcome, and message count at that moment.
     #[test]
