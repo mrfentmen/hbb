@@ -22,7 +22,10 @@ use std::os::unix::fs::{MetadataExt, OpenOptionsExt, PermissionsExt};
 fn not_a_directory(path: &Path) -> io::Error {
     io::Error::new(
         io::ErrorKind::InvalidInput,
-        format!("spill dir is not a directory (symlink?): {}", path.display()),
+        format!(
+            "spill dir is not a directory (symlink?): {}",
+            path.display()
+        ),
     )
 }
 
@@ -57,7 +60,10 @@ pub fn ensure_owned_private_dir(path: &Path) -> io::Result<PathBuf> {
     if !meta.file_type().is_dir() {
         return Err(io::Error::new(
             io::ErrorKind::PermissionDenied,
-            format!("refusing to use {}: not a real directory (symlink?)", path.display()),
+            format!(
+                "refusing to use {}: not a real directory (symlink?)",
+                path.display()
+            ),
         ));
     }
     #[cfg(unix)]

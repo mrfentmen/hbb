@@ -5,8 +5,7 @@
 //! // PARITY: tests/utils/test_utils_atomic_roundtrip_yaml_save.py @ a6d60ed (facade users)
 
 use hermes_utils::{
-    base_url_host_matches, base_url_hostname, base_url_origin, base_url_path,
-    same_base_url_origin,
+    base_url_host_matches, base_url_hostname, base_url_origin, base_url_path, same_base_url_origin,
 };
 
 // TIER: unit — hostname: bare hosts, ports, trailing dots and suffix lookalikes.
@@ -77,7 +76,10 @@ fn unit_same_base_url_origin_contract() {
         "https://other.example/v1"
     ));
     assert!(!same_base_url_origin("", ""));
-    assert!(!same_base_url_origin("https://example.com", "https://example.com:8443"));
+    assert!(!same_base_url_origin(
+        "https://example.com",
+        "https://example.com:8443"
+    ));
 }
 
 // TIER: unit — host matching is exact-host/subdomain, never a substring match.

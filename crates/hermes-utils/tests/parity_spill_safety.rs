@@ -101,7 +101,10 @@ mod unix {
         symlink(&victim, &target).unwrap();
         assert!(write_text_exclusive(&target, "attacker-controlled", true, false).is_err());
         assert_eq!(fs::read_to_string(&victim).unwrap(), "original");
-        assert!(fs::symlink_metadata(&target).unwrap().file_type().is_symlink());
+        assert!(fs::symlink_metadata(&target)
+            .unwrap()
+            .file_type()
+            .is_symlink());
     }
 
     // TIER: mock — dangling symlink fails, its missing target is not created.
@@ -126,7 +129,10 @@ mod unix {
         let target = dir.path().join("spill.txt");
         symlink(&victim, &target).unwrap();
         write_text_exclusive(&target, "redacted copy", true, true).unwrap();
-        assert!(!fs::symlink_metadata(&target).unwrap().file_type().is_symlink());
+        assert!(!fs::symlink_metadata(&target)
+            .unwrap()
+            .file_type()
+            .is_symlink());
         assert_eq!(fs::read_to_string(&target).unwrap(), "redacted copy");
         assert_eq!(fs::read_to_string(&victim).unwrap(), "original");
     }
