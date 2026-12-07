@@ -7,6 +7,25 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — 2026-12-06 (H49–H53 verification four, tasks 483–532)
+
+- Closed the ACP-3 tail, seventh rollup, oracle wave four, gateway-4,
+  cron-4, and ACP-4 progress/cancel checks. The lane is now 399 checked
+  / 301 unchecked.
+- Re-ran the committed 13-file oracle at pin `a6d60ed`: 525 passed, 6
+  skipped, exit 0. Pinned all six skip reasons: 4 Windows-only, 1
+  macOS-only, 1 missing release stamp.
+- Recorded a real capture-determinism finding: repeated capture+redact
+  runs produce identical redacted fixtures, but the regenerated prompt
+  fixture differs from the committed one in the conversation date and
+  host Python-toolchain probe. The fixture was not re-captured.
+- Added H51/H52 findings: gateway has no retained queue, concurrent
+  prompts, server-request emission, or history pagination; cron has no
+  persisted missed marker, ordered catch-up planner, or disabled-job due
+  scan. Findings are recorded as blocked, not passed.
+- Verified ACP progress order (task 124) and single-outcome cancellation
+  (tasks 77/127); true multi-threaded cancel races remain unconstructible.
+
 ### Added — 2026-12-06 (H45–H48 verification closeout, tasks 451–482)
 
 - Closed the compatibility, gateway-3, cron-3, and ACP batch/memory

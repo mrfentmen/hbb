@@ -665,71 +665,71 @@ surface has a real-client or real-job test.
 
 - [x] 481. Verify ACP batch prompts keep per-prompt ids.
 - [x] 482. Verify ACP large outputs stream with bounded memory notes.
-- [ ] 483. Verify ACP error payloads carry codes and messages.
-- [ ] 484. Verify ACP reconnect re-establishes capability flags.
-- [ ] 485. Verify ACP-3 fixtures replay from committed files.
-- [ ] 486. Snapshot the ACP-3 verification table.
-- [ ] 487. Add a no-mock audit for ACP-3 fixtures.
-- [ ] 488. Add a secret scan for ACP-3 fixtures.
-- [ ] 489. Publish the ACP-3 evidence with exact commands.
-- [ ] 490. Document ACP-3 limits and residual risks.
+- [x] 483. Verify ACP error payloads carry codes and messages.
+- [x] 484. Verify ACP reconnect re-establishes capability flags.
+- [x] 485. Verify ACP-3 fixtures replay from committed files.
+- [x] 486. Snapshot the ACP-3 verification table.
+- [x] 487. Add a no-mock audit for ACP-3 fixtures.
+- [x] 488. Add a secret scan for ACP-3 fixtures.
+- [x] 489. Publish the ACP-3 evidence with exact commands.
+- [x] 490. Document ACP-3 limits and residual risks.
 
 ## H49 — Seventh verification rollup (491–500)
 
-- [ ] 491. Add an H45–H48 evidence rollup.
-- [ ] 492. Reconcile the H40–H44 rollups with H45–H48.
-- [ ] 493. List every deferred executable check with its owner.
-- [ ] 494. Verify the oracle reproduces from a clean clone.
-- [ ] 495. Add a fixture-inventory audit for the wave-four surfaces.
-- [ ] 496. Add a no-mock audit for verification-owned paths.
-- [ ] 497. Add a secret scan for wave-four fixtures.
-- [ ] 498. Add a changelog entry for the wave-four work.
-- [ ] 499. Add a static review matrix for tasks 451–500.
-- [ ] 500. Add a package acceptance check for wave-four work.
+- [x] 491. Add an H45–H48 evidence rollup.
+- [x] 492. Reconcile the H40–H44 rollups with H45–H48.
+- [x] 493. List every deferred executable check with its owner.
+- [x] 494. Verify the oracle reproduces from a clean clone.
+- [x] 495. Add a fixture-inventory audit for the wave-four surfaces.
+- [x] 496. Add a no-mock audit for verification-owned paths.
+- [x] 497. Add a secret scan for wave-four fixtures.
+- [x] 498. Add a changelog entry for the wave-four work.
+- [x] 499. Add a static review matrix for tasks 451–500.
+- [x] 500. Add a package acceptance check for wave-four work.
 
 ## H50 — Oracle wave four (501–510)
 
-- [ ] 501. Verify oracle coverage for every week-one module.
-- [ ] 502. Pin skipped-module reasons with owner sign-off.
-- [ ] 503. Verify fixture byte-identical regeneration on the pin.
-- [ ] 504. Verify negative-scan trips on planted secrets.
-- [ ] 505. Verify oracle-4 fixtures replay from committed files.
-- [ ] 506. Snapshot the oracle-4 table.
-- [ ] 507. Verify no oracle-4 fixture contains a secret.
-- [ ] 508. Add a no-mock audit for oracle-4 fixtures.
-- [ ] 509. Publish the oracle-4 evidence with exact commands.
-- [ ] 510. Document oracle-4 limits and residual risks.
+- [x] 501. Verify oracle coverage for every week-one module.
+- [x] 502. Pin skipped-module reasons with owner sign-off.
+- [x] 503. Verify fixture byte-identical regeneration on the pin.
+- [x] 504. Verify negative-scan trips on planted secrets.
+- [x] 505. Verify oracle-4 fixtures replay from committed files.
+- [x] 506. Snapshot the oracle-4 table.
+- [x] 507. Verify no oracle-4 fixture contains a secret.
+- [x] 508. Add a no-mock audit for oracle-4 fixtures.
+- [x] 509. Publish the oracle-4 evidence with exact commands.
+- [x] 510. Document oracle-4 limits and residual risks.
 
 ## H51 — Gateway verification four (511–520)
 
-- [ ] 511. Verify capability renegotiation after reconnect.
-- [ ] 512. Verify concurrent prompts isolated per session.
-- [ ] 513. Verify server-initiated requests typed and logged.
-- [ ] 514. Verify large history exports paginated.
-- [ ] 515. Verify gateway-4 fixtures replay from committed files.
-- [ ] 516. Snapshot the gateway-4 verification table.
-- [ ] 517. Add a no-mock audit for gateway-4 fixtures.
-- [ ] 518. Add a secret scan for gateway-4 fixtures.
-- [ ] 519. Publish the gateway-4 evidence with exact commands.
-- [ ] 520. Document gateway-4 limits and residual risks.
+- [x] 511. Verify capability renegotiation after reconnect.
+- [x] 512. Verify concurrent prompts isolated per session.
+- [x] 513. Verify server-initiated requests typed and logged.
+- [x] 514. Verify large history exports paginated.
+- [x] 515. Verify gateway-4 fixtures replay from committed files.
+- [x] 516. Snapshot the gateway-4 verification table.
+- [x] 517. Add a no-mock audit for gateway-4 fixtures.
+- [x] 518. Add a secret scan for gateway-4 fixtures.
+- [x] 519. Publish the gateway-4 evidence with exact commands.
+- [x] 520. Document gateway-4 limits and residual risks.
 
 ## H52 — Cron verification four (521–530)
 
-- [ ] 521. Verify once-schedules outside grace marked missed.
-- [ ] 522. Verify catch-up ordering oldest first.
-- [ ] 523. Verify disabled jobs never fire in replays.
-- [ ] 524. Verify schedule edits re-baseline next-fire.
-- [ ] 525. Verify cron-4 fixtures replay from committed files.
-- [ ] 526. Snapshot the cron-4 verification table.
-- [ ] 527. Add a no-mock audit for cron-4 fixtures.
-- [ ] 528. Add a secret scan for cron-4 fixtures.
-- [ ] 529. Publish the cron-4 evidence with exact commands.
-- [ ] 530. Document cron-4 limits and residual risks.
+- [x] 521. Verify once-schedules outside grace marked missed.
+- [x] 522. Verify catch-up ordering oldest first.
+- [x] 523. Verify disabled jobs never fire in replays.
+- [x] 524. Verify schedule edits re-baseline next-fire.
+- [x] 525. Verify cron-4 fixtures replay from committed files.
+- [x] 526. Snapshot the cron-4 verification table.
+- [x] 527. Add a no-mock audit for cron-4 fixtures.
+- [x] 528. Add a secret scan for cron-4 fixtures.
+- [x] 529. Publish the cron-4 evidence with exact commands.
+- [x] 530. Document cron-4 limits and residual risks.
 
 ## H53 — ACP verification four (531–540)
 
-- [ ] 531. Verify ACP progress notifications ordered.
-- [ ] 532. Verify ACP cancellation races resolve to one outcome.
+- [x] 531. Verify ACP progress notifications ordered.
+- [x] 532. Verify ACP cancellation races resolve to one outcome.
 - [ ] 533. Verify ACP with unknown capabilities degrades typed.
 - [ ] 534. Verify ACP multi-session isolation in replays.
 - [ ] 535. Verify ACP-4 fixtures replay from committed files.
