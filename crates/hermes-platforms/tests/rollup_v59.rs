@@ -1082,11 +1082,11 @@ fn task_592_reconcile_v50_v54_rollups_with_v55_v58() {
     // and forces the conscious re-pin of this assertion.
     let (count, first, last) = wave_matrix_bounds(&r34);
     assert_eq!(
-        count, 65,
+        count, 66,
         "task 592: rollup_v34's WAVE_MATRIX row count drifted"
     );
     assert_eq!(first, "V0", "task 592: the matrix must start at V0");
-    assert_eq!(last, "V68", "task 592: the matrix's last wave drifted");
+    assert_eq!(last, "V69", "task 592: the matrix's last wave drifted");
     let block_start = r34
         .find("const WAVE_MATRIX")
         .expect("task 592: the WAVE_MATRIX block");
@@ -1097,8 +1097,8 @@ fn task_592_reconcile_v50_v54_rollups_with_v55_v58() {
         .expect("task 592: the last row")
         + block_start;
     assert!(
-        r34[last_pos..block_end].contains("681–690"),
-        "task 592: the last matrix row must carry the 681–690 window"
+        r34[last_pos..block_end].contains("691–700"),
+        "task 592: the last matrix row must carry the 691–700 window"
     );
 
     // (2) The V54–V58 rows map to their evidence keys.
@@ -1131,8 +1131,8 @@ fn task_592_reconcile_v50_v54_rollups_with_v55_v58() {
     let claimed = evidence_file_paths(&r34);
     assert_eq!(
         claimed.len(),
-        48,
-        "task 592: rollup_v34's evidence-file table drifted (49 entries incl. \
+        49,
+        "task 592: rollup_v34's evidence-file table drifted (50 entries incl. \
          the 5 src pins)"
     );
     for key in [
@@ -1169,9 +1169,9 @@ fn task_592_reconcile_v50_v54_rollups_with_v55_v58() {
         "task 592: rollup_v54's task-542 reconciliation test moved"
     );
     for marker in [
-        "one row per shipped wave V0–V68",
-        "the last wave is V68",
-        "the window ends at task 690",
+        "one row per shipped wave V0–V69",
+        "the last wave is V69",
+        "the window ends at task 700",
         "fn task342_reconcile_earlier_rollups_with_v30_v33_via_the_inventory_table",
         "fn task349_static_review_matrix_for_the_first_350_tasks",
     ] {

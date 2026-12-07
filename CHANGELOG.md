@@ -7,6 +7,41 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — 2026-12-06 Vibe lane completion rollup (V69, tasks 691–700)
+
+- Added the tenth rollup `crates/hermes-platforms/tests/rollup_v69.rs`
+  (tasks 691–700) — the lane completion record for both crates' full
+  700-task lane (V0–V69): the V65–V68 evidence inventory with exact test
+  counts (40 across the four wave-8 files — batch scale hardening 1
+  `crates/hermes-batch/tests/wave8_scale.rs` +
+  `crates/hermes-batch/tests/fixtures/wave8_scale/`, batch reliability
+  hardening 1 `crates/hermes-batch/tests/wave8_reliability.rs` +
+  `crates/hermes-batch/tests/fixtures/wave8_reliability/`, the docs sweep
+  `crates/hermes-platforms/tests/wave8_docs_sweep.rs` +
+  `crates/hermes-platforms/tests/fixtures/wave8_docs_sweep/`, and the
+  audit sweep `crates/hermes-platforms/tests/wave8_audit_sweep.rs` +
+  `crates/hermes-platforms/tests/fixtures/wave8_audit_sweep/`, which had
+  no changelog entry of its own — V68 carries no changelog task), the
+  all-lane reconciliation pin (`tests/rollup_v34.rs` at its 65-row V68
+  state with its 53-entry evidence table, `tests/rollup_v54.rs`'s
+  task-542 markers, `tests/rollup_v59.rs`'s re-pinned task-592 snapshots
+  and `tests/rollup_v64.rs`'s task-642 snapshot, with the found drifts
+  recorded: rollup_v34's V21/V22 matrix windows trail vibe.md's headers
+  by one task each and its V25/V27/V30 docs-table rows trail its own
+  matrix), the final consolidated deferred-check owner table (the Buffy
+  rows, the user-owned live round trips, the hermes-cron edge), the
+  no-test-double audit over both crates' full production trees (34
+  files), the secret scan over both crates' full fixture trees (31
+  files, the audit-sweep manifest's inventories re-run), the final
+  adapter-support census re-run, the final live-credentials sweep, this
+  changelog pin, the 70-wave static review matrix over all 700 tasks
+  (contiguous V0–V69, vibe.md's windows authoritative, the five gap
+  waves carried honestly), and the lane completion report (packages
+  shipped, tests shipped, gaps with owners, and the honest not-done
+  rows: the live round trips the user owns and the Buffy-gated items).
+  All gaps pinned with owners; no network beyond 127.0.0.1; no
+  environment reads.
+
 ### Added — 2026-12-06 Vibe docs sweep (V67, tasks 671–680)
 
 - Added the docs-sweep evidence, test-only, no production Rust:

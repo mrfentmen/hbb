@@ -123,16 +123,16 @@
 //! | V18 | 181–190 | adapter resilience | — | not in this tree (sibling trees) |
 //! | V19 | 191–200 | evidence and release | — | docs-only rollup (vibe.md headers; no tree artifact) |
 //! | V20 | 201–210 | batch durability edges | batch: src/runner.rs | unit (src) + integration (V16/V32) |
-//! | V21 | 211–219 | redaction edges | batch: tests/hardening_redaction_edges.rs | integration |
-//! | V22 | 221–229 | platform semantics extensions | platforms: tests/hardening_semantics_ext.rs | integration |
+//! | V21 | 211–220 | redaction edges | batch: tests/hardening_redaction_edges.rs | integration |
+//! | V22 | 221–230 | platform semantics extensions | platforms: tests/hardening_semantics_ext.rs | integration |
 //! | V23 | 231–240 | adapter resilience extensions | platforms: tests/hardening_resilience_ext.rs | integration |
 //! | V24 | 241–250 | rollup and release | — | docs-only rollup (vibe.md headers; no tree artifact) |
-//! | V25 | 251–260 | batch scheduling edges | — | not covered — no evidence in this tree |
+//! | V25 | 251–260 | batch scheduling edges | batch: tests/hardening_scheduling_edges.rs | integration |
 //! | V26 | 261–270 | second adapter batch | platforms: tests/hardening_adapter_batch2.rs | integration |
-//! | V27 | 271–280 | durability and recovery | — | not covered — no evidence in this tree |
+//! | V27 | 271–280 | durability and recovery | batch: tests/hardening_recovery.rs | integration |
 //! | V28 | 281–290 | cost and limits | batch: tests/hardening_cost.rs | integration |
 //! | V29 | 291–300 | second rollup | — | docs-only rollup (vibe.md headers; no tree artifact) |
-//! | V30 | 301–310 | batch provenance | — | gap — provenance API + evidence never built |
+//! | V30 | 301–310 | batch provenance | batch: tests/hardening_provenance.rs | integration (test-side store) |
 //! | V31 | 311–320 | third adapter batch | — | gap — third adapter + evidence never built |
 //! | V32 | 321–330 | batch isolation | batch: tests/hardening_isolation.rs | integration |
 //! | V33 | 331–340 | platform webhooks | platforms: tests/hardening_webhooks.rs | integration |
@@ -167,6 +167,7 @@
 //! | V66 | 661–670 | reliability hardening 1 | batch: tests/wave8_reliability.rs | integration |
 //! | V67 | 671–680 | docs sweep | platforms: tests/wave8_docs_sweep.rs | integration |
 //! | V68 | 681–690 | audit sweep | platforms: tests/wave8_audit_sweep.rs | integration |
+//! | V69 | 691–700 | lane completion rollup | platforms: tests/rollup_v69.rs | integration (rollup_v69) |
 //!
 //! ## Task 350 — the package acceptance matrix
 //!
@@ -453,6 +454,7 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "hermes-platforms",
         "tests/wave8_audit_sweep.rs",
     ),
+    ("rollup_v69", "hermes-platforms", "tests/rollup_v69.rs"),
 ];
 
 /// One row per shipped wave: (wave, tasks, package, status, evidence file
@@ -609,14 +611,14 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
     ),
     (
         "V21",
-        "211–219",
+        "211–220",
         "redaction edges",
         "integration",
         &["redaction"],
     ),
     (
         "V22",
-        "221–229",
+        "221–230",
         "platform semantics extensions",
         "integration",
         &["semantics"],
@@ -914,6 +916,13 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "audit sweep",
         "integration",
         &["wave8_audit_sweep"],
+    ),
+    (
+        "V69",
+        "691–700",
+        "lane completion rollup",
+        "integration (rollup_v69)",
+        &["rollup_v69"],
     ),
 ];
 
@@ -2070,13 +2079,13 @@ fn task349_static_review_matrix_for_the_first_350_tasks() {
     // The matrix spans the shipped waves V0–V51.
     assert_eq!(
         WAVE_MATRIX.len(),
-        65,
-        "task 349: one row per shipped wave V0–V68 (gap waves have no row)"
+        66,
+        "task 349: one row per shipped wave V0–V69 (gap waves have no row)"
     );
     assert_eq!(WAVE_MATRIX[0].0, "V0");
     let last = &WAVE_MATRIX[WAVE_MATRIX.len() - 1];
-    assert_eq!(last.0, "V68", "task 349: the last wave is V68");
-    assert_eq!(last.1, "681–690", "task 349: the window ends at task 690");
+    assert_eq!(last.0, "V69", "task 349: the last wave is V69");
+    assert_eq!(last.1, "691–700", "task 349: the window ends at task 700");
 
     // vibe.md carries all 35 wave headers (the documentation being
     // reviewed) and this file implements the final window.
