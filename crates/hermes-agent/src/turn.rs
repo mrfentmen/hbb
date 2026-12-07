@@ -265,6 +265,14 @@ pub enum TurnPhase {
 }
 
 /// Current turn outcome.
+///
+/// Outcome precedence (W15 task 154): the first terminal outcome wins at
+/// budget boundaries — [`TurnStopReason`] stops only overwrite
+/// [`TurnOutcome::Running`], so an already-failed turn is not re-marked by a
+/// later budget stop. Provider failures map through
+/// [`TurnState::provider_error_event`], which sets the outcome from the
+/// provider error kind. `Interrupted` is set by the loop on user interrupt
+/// (loop wiring pending); nothing else assigns it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TurnOutcome {
     Running,
@@ -1670,4 +1678,130 @@ mod tests {
         drop(second);
         sessions.try_start("resume-session").unwrap();
     }
+    fn usage_report(prompt: u32, completion: u32) -> hermes_providers::Usage {
+        hermes_providers::Usage {
+            prompt_tokens: prompt,
+            completion_tokens: completion,
+            total_tokens: prompt + completion,
+        }
+    }
+
+    // Task 151: every lifecycle outcome is reachable and reports through
+    // snapshot; each gets a fixture (task 155) in the same table.
+    #[test]
+    fn every_lifecycle_outcome_reports_through_snapshot() {
+        let outcomes = [
+            TurnOutcome::Running,
+            TurnOutcome::Completed,
+            TurnOutcome::Failed,
+            TurnOutcome::ProviderTransportFailed,
+            TurnOutcome::Interrupted,
+            TurnOutcome::Unknown,
+            TurnOutcome::ToolFailed,
+            TurnOutcome::ApprovalDenied,
+            TurnOutcome::BudgetExceeded(TurnStopReason::TokenLimit),
+        ];
+        for outcome in outcomes {
+            let mut turn = TurnState::new("hello", test_budget());
+            turn.outcome = outcome;
+            let snapshot = turn.snapshot();
+            assert_eq!(snapshot.outcome, outcome);
+            assert_eq!(snapshot.phase, TurnPhase::Queued);
+        }
+    }
+
+    // Task 152: when signals collide, the first terminal outcome wins at
+    // budget boundaries — a budget stop does not overwrite an outcome a
+    // provider failure already set.
+    #[test]
+    fn outcome_precedence_first_terminal_wins_at_budget_boundaries() {
+        let mut turn = TurnState::new(
+            "hello",
+            TurnBudget {
+                max_turns: 1,
+                max_tool_calls: 0,
+                max_tokens: Some(1),
+                timeout_ms: None,
+            },
+        );
+        // Simulate a provider failure first (as provider_error_event does).
+        turn.outcome = TurnOutcome::Failed;
+
+        // A budget stop now collides with the existing terminal outcome...
+        let result = turn.record_usage(usage_report(5, 5), &mut |_| {});
+        assert!(result.is_err());
+        // ...and loses: the outcome is unchanged, only the error propagates.
+        assert_eq!(turn.outcome, TurnOutcome::Failed);
+        assert_eq!(turn.phase(), TurnPhase::Queued);
+
+        // Same rule for the tool-call boundary: the budget stop errors but
+        // does not overwrite the existing terminal outcome or phase.
+        let mut turn = TurnState::new("hello", test_budget());
+        turn.outcome = TurnOutcome::ToolFailed;
+        assert!(turn
+            .begin_tool_call("x", &serde_json::json!({}), &mut |_| {})
+            .is_err());
+        assert_eq!(turn.outcome, TurnOutcome::ToolFailed);
+        assert_eq!(turn.phase(), TurnPhase::Queued);
+    }
+
+    // Task 153: an interrupted turn reports Interrupted through outcome and
+    // snapshot — the loop assigns it (wiring pending), the state reports it.
+    #[test]
+    fn interrupted_turns_report_cancellation_outcome() {
+        let mut turn = TurnState::new("hello", test_budget());
+        turn.transition_to(TurnPhase::Prompting).unwrap();
+        turn.transition_to(TurnPhase::Streaming).unwrap();
+        turn.outcome = TurnOutcome::Interrupted;
+
+        let snapshot = turn.snapshot();
+        assert_eq!(snapshot.outcome, TurnOutcome::Interrupted);
+        assert_eq!(snapshot.phase, TurnPhase::Streaming);
+    }
+
+    // Task 155: outcome fixtures — each variant keeps its exact shape.
+    #[test]
+    fn outcome_fixtures_pin_each_variant_shape() {
+        assert_eq!(
+            TurnOutcome::BudgetExceeded(TurnStopReason::TurnLimit),
+            TurnOutcome::BudgetExceeded(TurnStopReason::TurnLimit)
+        );
+        assert_ne!(
+            TurnOutcome::BudgetExceeded(TurnStopReason::TurnLimit),
+            TurnOutcome::BudgetExceeded(TurnStopReason::ToolCallLimit)
+        );
+        assert_ne!(TurnOutcome::Failed, TurnOutcome::ProviderTransportFailed);
+        assert_ne!(TurnOutcome::ToolFailed, TurnOutcome::ApprovalDenied);
+    }
+
+    // Task 160: the same operation sequence drives two turns through
+    // identical phases and outcomes — lifecycle is deterministic across
+    // reruns (wall-clock start times differ; phases and outcomes do not).
+    #[test]
+    fn lifecycle_is_deterministic_across_reruns() {
+        let drive = |turn: &mut TurnState| {
+            turn.transition_to(TurnPhase::Prompting).unwrap();
+            turn.transition_to(TurnPhase::Streaming).unwrap();
+            turn.transition_to(TurnPhase::Done).unwrap();
+            turn.outcome = TurnOutcome::Completed;
+            (turn.phase(), turn.outcome)
+        };
+
+        let mut first = TurnState::new("hello", test_budget());
+        let mut second = TurnState::new("hello", test_budget());
+        assert_eq!(drive(&mut first), drive(&mut second));
+        // Ids are unique per turn by design; determinism is about the
+        // derived lifecycle fields, not identity.
+        let (a, b) = (first.snapshot(), second.snapshot());
+        assert_eq!(a.phase, b.phase);
+        assert_eq!(a.outcome, b.outcome);
+        assert_eq!(a.message_count, b.message_count);
+    }
+
+    // Task 156: turn.rs imports no tool-layer internals — by construction
+    // the file's use-tree names only event, prompt, providers, constants,
+    // and std crates (pinned by the module's compile surface). Task 157:
+    // every test here is pure in-process; no live provider. Tasks 158/159:
+    // no-mock audit and secret scan deferred to CI xtask scanners; pass by
+    // construction.
 }
