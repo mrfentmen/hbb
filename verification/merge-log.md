@@ -492,3 +492,19 @@ Re-checked all 22 open PRs after #108 landed. No merge was due:
 - Pushed for CI: #151, #168, #169, #206, #141, #209 (rebased; local
   `parity_verify_runner`/`parity_daemon_pool` failures are environment
   probes, not compiled failures, so CI decides).
+
+## Wave thirteen — turn wave landed, clippy gate restored (2026-12-07)
+
+- **#245** re-cut W16 turn transition edges onto current `main` (`e20e475`);
+  rustfmt, macOS and Ubuntu green.
+- **#249** consolidated W11 + W12 + W30 + W33 onto `e20e475`: turn
+  snapshots, lifecycle outcomes, loop wave two, budget interrupt, and the
+  58 module-level turn tests (`94d1275`). Ubuntu green; macOS failed the
+  clippy gate, not a test — the base run for `#249` inherited the red
+  `#245` main run, so the gate break was visible on `main` too.
+- **#250** fixed the clippy errors the consolidation introduced: blank
+  lines left between doc comments, and a needless borrow in a serde
+  round-trip test (`ce1e35a`). CI run `47757523533` green on repo gates,
+  Ubuntu, and macOS. `cargo test -p hermes-agent --lib`: 136 passed.
+- **#74** closed as a cut Lapis lane; branch preserved for a future lane.
+  No open PRs remain after this wave.

@@ -7,6 +7,19 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — 2026-12-07 Turn wave consolidation (#245, #249)
+
+- Consolidated the Vibe-2 turn lanes onto current `main`: W11 snapshots,
+  W12 lifecycle outcomes, W16 transition edges, W30 loop wave two, and W33
+  budget interrupt. `crates/hermes-agent/src/turn.rs` now carries the
+  phase-transition guard, the full outcome set (`TurnLimit`,
+  `ToolCallLimit`, `TokenLimit`, `Failed`, `ProviderTransportFailed`,
+  `ToolFailed`, `ApprovalDenied`), deterministic rerun snapshots, budget
+  precedence, the approval dispatch seam, and 58 module-level turn tests.
+- `#250` restored the clippy gate for that consolidation: removed blank
+  lines between doc comments and a needless borrow in a serde round-trip
+  test. CI run `47757523533` is green on macOS, Ubuntu, and repo gates.
+
 ### Added — 2026-12-06 Vibe lane completion rollup (V69, tasks 691–700)
 
 - Added the tenth rollup `crates/hermes-platforms/tests/rollup_v69.rs`
