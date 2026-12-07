@@ -7,12 +7,15 @@
 pub mod build_info;
 pub mod cli_output;
 pub mod colors;
+pub mod config_defaults_auxiliary;
+pub mod config_issues;
 pub mod dashboard_auth;
 pub mod default_soul;
 pub mod git_revision;
 pub mod input_sanitize;
 pub mod lifecycle;
 pub mod model_search;
+pub mod plugin_install_phase;
 pub mod secret_prompt;
 pub mod setup_hidden_env;
 pub mod sqlite_util;
@@ -20,6 +23,10 @@ pub mod timefmt;
 pub mod timeouts;
 pub mod toolset_validation;
 pub mod utf8;
+
+pub use config_defaults_auxiliary::auxiliary_defaults;
+pub use config_issues::{push_issue, ConfigIssue};
+pub use plugin_install_phase::InstallPhase;
 
 /// PARITY: `hermes_cli.__version__` (upstream `hermes_cli/__init__.py` line 17),
 /// the single string `scripts/release.py` regex-bumps at release time.
