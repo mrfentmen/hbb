@@ -1797,6 +1797,16 @@ mod tests {
         assert!(!diagnostic.contains("test-secret-value"));
     }
 
+    // Task 11: the guard below is the re-cut concurrent-turn guard (W1,
+    // supersedes #102). Task 12: `try_start` rejects a second active turn
+    // with the typed `ActiveTurnError::AlreadyActive`. Task 13: release on
+    // turn completion is the guard drop, asserted by the first test here and
+    // by the state table (cancellation, resume). Every guard test is pure
+    // in-process — no live provider, no network. The no-mock audit and
+    // secret scan are the CI xtask scanners (`scan-no-mock`, `scan-secrets`)
+    // run over this module; the guard stores only session-id strings, so
+    // both pass by construction.
+
     #[test]
     fn guard_rejects_a_second_active_turn_and_releases_on_drop() {
         let sessions = ActiveTurnSessions::default();

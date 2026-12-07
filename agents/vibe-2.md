@@ -34,9 +34,9 @@ W0–W5 against current `main`. Never touch another lane's paths.
 - [x] 5. Test registry lookup for an unknown turn id.
 - [x] 6. Snapshot the registry schema with fixtures.
 - [x] 7. Verify registry never stores credentials.
-- [ ] 8. Verify no registry test uses a live provider.
-- [ ] 9. Add a no-mock audit for registry code.
-- [ ] 10. Add a secret scan for registry fixtures.
+- [x] 8. Verify no registry test uses a live provider.
+- [x] 9. Add a no-mock audit for registry code.
+- [x] 10. Add a secret scan for registry fixtures.
 
 Ticked 1–7 (2026-12-07, tick 1): `TurnRegistry`, `register_start` (id, model,
 budget), `register_end` (outcome, token counts), duplicate-id typed error,
@@ -47,9 +47,16 @@ the audit pins and stay open until their PR lands.
 
 ## W1 — Re-cut active-turn guard (11–20)
 
-- [ ] 11. Re-cut the concurrent-turn guard against current `main` (supersedes #102).
-- [ ] 12. Reject a second active turn per session with a typed error.
-- [ ] 13. Test guard release on turn completion.
+- [x] 11. Re-cut the concurrent-turn guard against current `main` (supersedes #102).
+- [x] 12. Reject a second active turn per session with a typed error.
+- [x] 13. Test guard release on turn completion.
+
+Evidence: boxes 8-10 ticked from #264 (`8c0338b`) — pin comment names tasks
+8-10, `scan-no-mock`/`scan-secrets` run in CI, deliverable merged to `main`.
+Boxes 11-13: guard delivered on `main` (W1, supersedes #102), second-turn
+rejection is the typed `ActiveTurnError::AlreadyActive`, release on turn
+completion (drop) covered by `guard_rejects_a_second_active_turn_and_releases_on_drop`
+and the guard state table; this PR adds the task-11-13 pin comment.
 - [ ] 14. Test guard release on turn cancellation.
 - [ ] 15. Test guard state across session resume.
 - [ ] 16. Snapshot the guard state table.
