@@ -1524,6 +1524,10 @@ mod tests {
             AgentEvent::Error {
                 turn_id: turn.id,
                 message: "provider test-provider: transport error: exact provider text".into(),
+            }
+        );
+    }
+
     fn usage_report(prompt: u32, completion: u32) -> hermes_providers::Usage {
         hermes_providers::Usage {
             prompt_tokens: prompt,
