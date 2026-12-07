@@ -705,12 +705,21 @@ mod tests {
             TurnOutcome::BudgetExceeded(TurnStopReason::TokenLimit)
         );
         assert!(turn.messages.is_empty());
+        // Reaching the cap emits the 80% budget warning first (task 63),
+        // then the terminal status event.
         assert_eq!(
             events,
-            [AgentEvent::Status {
-                turn_id: turn.id.clone(),
-                message: "token limit reached".into(),
-            }]
+            [
+                AgentEvent::Budget {
+                    turn_id: turn.id.clone(),
+                    used: 10,
+                    cap: 10,
+                },
+                AgentEvent::Status {
+                    turn_id: turn.id.clone(),
+                    message: "token limit reached".into(),
+                }
+            ]
         );
     }
 
