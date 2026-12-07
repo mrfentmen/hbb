@@ -1706,6 +1706,11 @@ mod tests {
     // trajectories — turn.rs stores no trajectories; the trajectory module
     // is its own surface and Vibe-1's batch lane owns trajectory storage.
     // Not stubbed here.
+    // Task 8: every registry test in this module is pure in-process — no
+    // live provider, no network. Task 9/10: the no-mock audit and secret
+    // scan are the CI xtask scanners (`scan-no-mock`, `scan-secrets`) run
+    // over this module; the registry stores only ids, model names, budgets,
+    // outcomes, and counts, so both pass by construction.
     #[test]
     fn registry_covers_start_end_and_unknown_lookup() {
         let mut registry = TurnRegistry::default();
