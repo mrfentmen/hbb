@@ -678,4 +678,41 @@ mod tests {
         }
         fs::remove_dir_all(&dir).ok();
     }
+
+    #[test]
+    fn disk_full_write_is_typed_and_leaves_no_file() {
+        // O1Q 264: a write that cannot complete for lack of space fails as
+        // the typed Io error and leaves neither the target nor tmp litter.
+        // Simulated with RLIMIT_FSIZE; SIGXFSZ is ignored so the limit
+        // surfaces as EFBIG at write_all, the same code path as ENOSPC (an
+        // io error at the write itself), not as process death.
+        //
+        // shortcut: the size limit is process-wide, so a parallel test
+        // writing > 1 KiB inside the two-setrlimit window would also fail;
+        // the window is sub-millisecond, upgrade to a dedicated filesystem
+        // if that ever flakes.
+        let (dir, sb) = sandbox();
+        let rel = PathBuf::from("big.bin");
+        let mut old = libc::rlimit { rlim_cur: 0, rlim_max: 0 };
+        unsafe {
+            assert_eq!(libc::getrlimit(libc::RLIMIT_FSIZE, &mut old), 0);
+            libc::signal(libc::SIGXFSZ, libc::SIG_IGN);
+            let lim = libc::rlimit { rlim_cur: 1024, rlim_max: old.rlim_max };
+            assert_eq!(libc::setrlimit(libc::RLIMIT_FSIZE, &lim), 0);
+        }
+        let big = [b'a'; 4096];
+        let result = write(&sb, &rel, &big);
+        unsafe {
+            assert_eq!(libc::setrlimit(libc::RLIMIT_FSIZE, &old), 0);
+        }
+        assert!(matches!(result, Err(WriteError::Io(_))), "got {result:?}");
+        assert!(!dir.join("big.bin").exists(), "no partial target");
+        let litter: Vec<_> = std::fs::read_dir(&dir)
+            .unwrap()
+            .filter_map(|e| e.ok())
+            .filter(|e| e.file_name().to_string_lossy().starts_with(".hermes-tmp-"))
+            .collect();
+        assert!(litter.is_empty(), "tmp litter: {litter:?}");
+        fs::remove_dir_all(&dir).ok();
+    }
 }

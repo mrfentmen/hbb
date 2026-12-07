@@ -801,4 +801,55 @@ mod tests {
         }
         fs::remove_dir_all(&dir).ok();
     }
+
+    #[test]
+    fn read_after_write_visible_in_one_session() {
+        // O1Q 261: within one sandbox session, a read sees exactly what the
+        // last write put down, after create and after each overwrite. No
+        // cache, no staleness.
+        let (dir, sb) = sandbox();
+        let rel = PathBuf::from("notes.txt");
+        crate::write::write(&sb, &rel, b"alpha\nbeta\n").unwrap();
+        let first = read(&sb, &ReadRequest::whole(rel.clone())).unwrap();
+        assert_eq!(first.total_lines, 2);
+        assert_eq!(first.lines[0].number, 1);
+        assert_eq!(first.lines[0].text, "alpha");
+        assert_eq!(first.lines[1].text, "beta");
+        assert!(!first.truncated);
+        // Overwrite: the next read must see the new bytes, not the old.
+        crate::write::write(&sb, &rel, b"gamma\ndelta\nepsilon\n").unwrap();
+        let second = read(&sb, &ReadRequest::whole(rel.clone())).unwrap();
+        assert_eq!(second.total_lines, 3);
+        assert_eq!(second.lines[0].text, "gamma");
+        assert_eq!(second.lines[2].number, 3);
+        assert_eq!(second.lines[2].text, "epsilon");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn read_of_file_deleted_mid_read_is_typed_or_complete() {
+        // O1Q 263: a deletion racing the read must never panic, hang, or
+        // return torn content. POSIX keeps an open handle alive across
+        // unlink, so the reader either wins (complete content, no
+        // truncation) or loses the race before open (typed NotFound).
+        let (dir, sb) = sandbox();
+        let rel = PathBuf::from("vanishing.txt");
+        let full = "x".repeat(50_000);
+        crate::write::write(&sb, &rel, full.as_bytes()).unwrap();
+        let request = ReadRequest::whole(rel.clone());
+        let reader = std::thread::spawn(move || read(&sb, &request));
+        std::fs::remove_file(dir.join("vanishing.txt")).unwrap();
+        let result = reader.join().expect("reader thread must not panic");
+        match result {
+            Ok(out) => {
+                assert!(!out.truncated, "unlinked handle must read fully");
+                assert_eq!(out.total_bytes, 50_000);
+                assert_eq!(out.lines.len(), 1);
+                assert_eq!(out.lines[0].text, full);
+            }
+            Err(ReadError::NotFound(_)) => {}
+            Err(other) => panic!("unexpected read error: {other:?}"),
+        }
+        fs::remove_dir_all(&dir).ok();
+    }
 }
