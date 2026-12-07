@@ -197,6 +197,24 @@ A stale ledger or a percentage without a pin is a process failure.
   Inventory and ledger regeneration are deferred — agent execution disabled
   (RULES §0.1).
 
+### Port-driver divergence log — `hermes_cli` P3 helpers (a6d60ed)
+
+- `TURN_LIMIT_UNLIMITED` is pinned to `i64::MAX`, the 64-bit value of
+  upstream's platform-dependent `sys.maxsize`.
+- `config_turn_limit` has no dedicated upstream test at pin; its two tests
+  are derived from the one-function contract, with no oracle claim.
+- `toolset_scope` keeps the two restricted keys as a match, not a mutable
+  table: upstream's `_TOOLSET_PLATFORM_RESTRICTIONS` has no runtime mutation
+  path, so no registry is invented.
+- `crates/hermes-cli/**` pure-helper modules are reassigned from INACTIVE to
+  Port driver in `ASSIGNMENTS.md`; the binary, command tree and TUI paths
+  stay frozen. Docstring-only `__init__.py` rows are not claimed: they have no
+  observable contract to port.
+- Rows set to `done`: `hermes_cli.url_utils` (4 unit tests),
+  `hermes_cli.toolset_scope` (3 unit tests), `hermes_cli.config_turn_limit`
+  (2 derived unit tests). Inventory and ledger regeneration are deferred —
+  agent execution disabled (RULES §0.1).
+
 ## 8. Retarget procedure
 
 Because the local install is v0.23.6 and the base is pinned to v0.21.3:

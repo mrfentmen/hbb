@@ -251,6 +251,10 @@
   "retarget_note": "re-certified at 5d59366 (2026-09-16): refactor-only drift (cosmetic restructure, behavior identical); existing parity tests re-run green",
   "status": "done"
  },
+ "hermes_cli.config_turn_limit": {
+  "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): turn_limit_label and the 64-bit sys.maxsize unlimited sentinel; 2 derived unit tests; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
  "hermes_cli.dashboard_auth.__init__": {
   "retarget_note": "retarget a6d60ed: upstream LOC 20 -> 34; re-certify line-by-line before promoting",
   "status": "partial"
@@ -359,9 +363,17 @@
   "retarget_note": "re-certified at 5d59366 (2026-09-16 Wave B): _configured_timeout parameterization is logic-identical (structure differs, behavior same); 6 tests green",
   "status": "done"
  },
+ "hermes_cli.toolset_scope": {
+  "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): discord/discord_admin restricted to the discord platform, all other toolsets unrestricted; 3 unit tests; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
  "hermes_cli.toolset_validation": {
   "retarget_note": "retarget a6d60ed: upstream LOC 90 -> 180; re-certify line-by-line before promoting",
   "status": "partial"
+ },
+ "hermes_cli.url_utils": {
+  "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): format_url_host brackets IPv6 literals, preserves bracketed forms, escapes zone ids once; 4 unit tests from test_ipv6_url_authorities.py; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
  },
  "hermes_constants": {
   "retarget_note": "done-vs-b9aa928 stale at 5d59366; module changed upstream (1481 -> 1293 LOC); re-certify line-by-line before promoting",
