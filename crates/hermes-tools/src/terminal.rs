@@ -45,6 +45,10 @@
 //! resize protocol — a caller that needs ordering runs the calls in order.
 //! Two calls writing one file race like any two processes; use
 //! [`crate::write::write_expected`] when the second write must be stale-checked.
+//!
+//! The multiplex-edge parity tests pin this contract: concurrent calls stay
+//! isolated, no resize or redraw exists to observe, and a rapid output burst
+//! is drained under a bounded cap (endless bursts end in a typed timeout).
 
 use std::fmt;
 use std::io::Read;
@@ -1563,6 +1567,147 @@ mod tests {
         cfg.cwd = PathBuf::from("../escape");
         assert!(matches!(run(&argv, &cfg), Err(TerminalError::Cwd(_))));
         assert!(!marker.exists(), "denied spawn must not run");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn concurrent_sessions_isolated_output() {
+        // O1P 251: two concurrent calls are independent OS processes with no
+        // shared state; each output must contain only its own marker.
+        let (dir_a, sb_a) = test_sandbox();
+        let (dir_b, sb_b) = test_sandbox();
+        let root_a = sb_a.root().to_path_buf();
+        let root_b = sb_b.root().to_path_buf();
+        let cfg_a = sh_config(sb_a, root_a);
+        let cfg_b = sh_config(sb_b, root_b);
+        let run_marker = |cfg: TerminalConfig, marker: &'static str| {
+            std::thread::spawn(move || {
+                let argv = vec![String::from("/bin/echo"), marker.to_owned()];
+                run(&argv, &cfg).expect("echo runs")
+            })
+        };
+        let ha = run_marker(cfg_a, "session-alpha");
+        let hb = run_marker(cfg_b, "session-beta");
+        let (a, b) = (ha.join().expect("join a"), hb.join().expect("join b"));
+        assert_eq!(a.code, Some(0));
+        assert_eq!(b.code, Some(0));
+        let ta = String::from_utf8_lossy(&a.stdout).into_owned();
+        let tb = String::from_utf8_lossy(&b.stdout).into_owned();
+        assert!(ta.contains("session-alpha"), "own marker missing: {ta}");
+        assert!(
+            !ta.contains("session-beta"),
+            "cross-talk in session a: {ta}"
+        );
+        assert!(tb.contains("session-beta"), "own marker missing: {tb}");
+        assert!(
+            !tb.contains("session-alpha"),
+            "cross-talk in session b: {tb}"
+        );
+        fs::remove_dir_all(&dir_a).ok();
+        fs::remove_dir_all(&dir_b).ok();
+    }
+
+    #[test]
+    fn no_resize_no_redraw_piped_session() {
+        // O1P 252: sessions have no terminal and no resize/redraw protocol —
+        // a piped child observes no size, so nothing can redraw. The only
+        // bounded redraw surface is the transcript, capped at
+        // MAX_TRANSCRIPT_ENTRIES.
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let cfg = sh_config(sb, root);
+        let argv = vec![
+            String::from("/bin/sh"),
+            String::from("-c"),
+            String::from("printf '%s|%s' \"$COLUMNS\" \"$LINES\""),
+        ];
+        let out = run(&argv, &cfg).expect("sh runs");
+        assert_eq!(out.code, Some(0));
+        let text = String::from_utf8_lossy(&out.stdout);
+        assert_eq!(
+            text, "|",
+            "piped session must expose no terminal size: {text}"
+        );
+        // The bounded redraw surface: render() replays at most
+        // MAX_TRANSCRIPT_ENTRIES entries no matter how many calls ran.
+        let mut t = Transcript::new();
+        let echo = vec![String::from("/bin/echo"), String::from("tick")];
+        for _ in 0..(MAX_TRANSCRIPT_ENTRIES + 3) {
+            run_recorded(&echo, &cfg, &mut t).expect("echo runs");
+        }
+        let render = t.render();
+        let blocks = render.matches("\n$ ").count() + 1;
+        assert_eq!(blocks, MAX_TRANSCRIPT_ENTRIES, "redraw must stay capped");
+        assert_eq!(t.evicted(), 3);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn rapid_burst_bounded_and_prompt() {
+        // O1P 253 (backpressure side): a burst far past both the pipe buffer
+        // and the cap must not deadlock the child. The drain keeps reading
+        // into the void, so the child never blocks forever and the call
+        // finishes promptly with capped output on both streams.
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let mut cfg = sh_config(sb, root);
+        cfg.max_bytes = 4096;
+        cfg.timeout = Duration::from_secs(20);
+        // 128 KiB per stream, generated inside the child: a burst this size
+        // exceeds both the pipe buffer and the cap, without a giant argv
+        // (Linux rejects a single argument at MAX_ARG_STRLEN).
+        let argv = vec![
+            String::from("/bin/sh"),
+            String::from("-c"),
+            String::from(
+                "tr '\\000' 'x' </dev/zero | head -c 131072; \
+                 tr '\\000' 'x' </dev/zero | head -c 131072 >&2",
+            ),
+        ];
+        let start = Instant::now();
+        let out = run(&argv, &cfg).expect("burst must drain, not deadlock");
+        assert!(
+            start.elapsed() < Duration::from_secs(15),
+            "backpressure stalled the drain"
+        );
+        assert_eq!(out.code, Some(0));
+        assert!(out.truncated);
+        assert!(
+            out.stdout.len() <= 4096,
+            "stdout unbounded: {}",
+            out.stdout.len()
+        );
+        assert!(
+            out.stderr.len() <= 4096,
+            "stderr unbounded: {}",
+            out.stderr.len()
+        );
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn endless_burst_ends_typed_timeout() {
+        // O1P 253 (typed error side): a burst that never stops must end in
+        // the typed Timeout error: both streams flooded, the group killed,
+        // no hang and no panic.
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let mut cfg = sh_config(sb, root);
+        cfg.timeout = Duration::from_millis(500);
+        let argv = vec![
+            String::from("/bin/sh"),
+            String::from("-c"),
+            String::from(
+                "i=0; while :; do printf '%032d' \"$i\"; printf '%032d' \"$i\" >&2; i=$((i+1)); done",
+            ),
+        ];
+        let start = Instant::now();
+        let err = run(&argv, &cfg).expect_err("endless burst must time out");
+        assert!(matches!(err, TerminalError::Timeout { .. }), "got {err}");
+        assert!(
+            start.elapsed() < Duration::from_secs(10),
+            "kill must be prompt"
+        );
         fs::remove_dir_all(&dir).ok();
     }
 }

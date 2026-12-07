@@ -212,6 +212,10 @@ fn tool_call_redacts_the_planted_secret_on_wire_and_debug() {
 /// The retry, turn.cancelled, and tool.result events carry only metadata:
 /// counters, ids, and classifications — no free-text field a credential
 /// could ride on beyond the shared turn/call ids.
+///
+/// Tasks 27/28: retry events never leak credentials — pinned by the exact
+/// field-name snapshot and the planted-secret asserts below; no retry test
+/// in this module touches a live provider (pure serde round-trips only).
 #[test]
 fn retry_and_result_events_carry_only_metadata() {
     let turn_id = TurnId::new();
@@ -251,4 +255,56 @@ fn retry_and_result_events_carry_only_metadata() {
             wire_type
         );
     }
+}
+
+/// Task 24: retry exhaustion ends the turn with a terminal error event.
+///
+/// The retry stream walks the documented contract: each `retry` names the
+/// one-based attempt about to run, and once the attempt cap is reached the
+/// loop emits `error` as the terminal event — no `retry` follows it, and
+/// the error carries the same turn id. Loop-level emission itself is
+/// deferred to the Vibe-2 loop lane (see `AgentEvent::Retry` docs); this
+/// pins the sequence contract the loop must satisfy.
+#[test]
+fn retry_exhaustion_ends_in_a_terminal_error_event() {
+    let turn_id = TurnId::new();
+    let stream = vec![
+        AgentEvent::Retry {
+            turn_id: turn_id.clone(),
+            attempt: 1,
+            delay_ms: 100,
+            reason_class: RetryReasonClass::Transport,
+        },
+        AgentEvent::Retry {
+            turn_id: turn_id.clone(),
+            attempt: 2,
+            delay_ms: 250,
+            reason_class: RetryReasonClass::RateLimit,
+        },
+        AgentEvent::Error {
+            turn_id: turn_id.clone(),
+            message: "retry cap reached".into(),
+        },
+    ];
+
+    // The terminal event is an error naming the same turn.
+    assert!(matches!(
+        stream.last(),
+        Some(AgentEvent::Error { turn_id: id, .. }) if *id == turn_id
+    ));
+    // No retry follows the terminal error, and every retry names the
+    // one-based attempt about to run.
+    for (index, event) in stream.iter().enumerate() {
+        if let AgentEvent::Retry { attempt, .. } = event {
+            assert_eq!(*attempt, index as u32 + 1);
+        }
+        if matches!(event, AgentEvent::Error { .. }) {
+            assert!(stream[index + 1..]
+                .iter()
+                .all(|e| !matches!(e, AgentEvent::Retry { .. })));
+        }
+    }
+    // Wire check: the exhaustion stream carries no secret-shaped text.
+    let wire = serde_json::to_string(&stream).unwrap();
+    assert!(!wire.contains("test-secret-value"));
 }

@@ -33,25 +33,39 @@ bulk-tick a wave.
 
 ## W0 — Re-cut turn registry (1–10)
 
-- [ ] 1. Re-cut the turn registry against post-#121 `main` (supersedes #103).
-- [ ] 2. Register turn start with id, model, and budget.
-- [ ] 3. Register turn end with outcome and token counts.
-- [ ] 4. Reject duplicate turn ids with a typed error.
-- [ ] 5. Test registry lookup for an unknown turn id.
-- [ ] 6. Snapshot the registry schema with fixtures.
-- [ ] 7. Verify registry never stores credentials.
-- [ ] 8. Verify no registry test uses a live provider.
-- [ ] 9. Add a no-mock audit for registry code.
-- [ ] 10. Add a secret scan for registry fixtures.
+- [x] 1. Re-cut the turn registry against post-#121 `main` (supersedes #103).
+- [x] 2. Register turn start with id, model, and budget.
+- [x] 3. Register turn end with outcome and token counts.
+- [x] 4. Reject duplicate turn ids with a typed error.
+- [x] 5. Test registry lookup for an unknown turn id.
+- [x] 6. Snapshot the registry schema with fixtures.
+- [x] 7. Verify registry never stores credentials.
+- [x] 8. Verify no registry test uses a live provider.
+- [x] 9. Add a no-mock audit for registry code.
+- [x] 10. Add a secret scan for registry fixtures.
+
+Ticked 1–7 (2026-12-07, tick 1): `TurnRegistry`, `register_start` (id, model,
+budget), `register_end` (outcome, token counts), duplicate-id typed error,
+unknown-id lookup, schema snapshot test, and the credentials-by-construction
+test are all in `crates/hermes-agent/src/turn.rs` on `main` (landed with the
+#249 turn wave consolidation, clippy-cleanup follow-up #250). Boxes 8–10 are
+the audit pins and stay open until their PR lands.
 
 ## W1 — Re-cut active-turn guard (11–20)
 
-- [ ] 11. Re-cut the concurrent-turn guard against current `main` (supersedes #102).
-- [ ] 12. Reject a second active turn per session with a typed error.
-- [ ] 13. Test guard release on turn completion.
-- [ ] 14. Test guard release on turn cancellation.
-- [ ] 15. Test guard state across session resume.
-- [ ] 16. Snapshot the guard state table.
+- [x] 11. Re-cut the concurrent-turn guard against current `main` (supersedes #102).
+- [x] 12. Reject a second active turn per session with a typed error.
+- [x] 13. Test guard release on turn completion.
+- [x] 14. Test guard release on turn cancellation.
+- [x] 15. Test guard state across session resume.
+- [x] 16. Snapshot the guard state table.
+
+Ticked 8–10 (2026-12-07, tick 2): pins landed with #264 (main 8c0338b).
+Ticked 11–16 (2026-12-07, tick 2): `ActiveTurnSessions` / `ActiveSessionTurn`
+/ `ActiveTurnError` with the typed second-turn rejection, drop-based release
+covering both turn completion and cancellation, and the resume-path state
+table test are in `crates/hermes-agent/src/turn.rs` on `main` (landed with
+#249/#250). Boxes 17–19 are this PR; box 20 (secret-scan pin) stays open.
 - [ ] 17. Verify guard code never imports provider internals.
 - [ ] 18. Verify no guard test uses a live provider.
 - [ ] 19. Add a no-mock audit for guard code.

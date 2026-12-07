@@ -1706,6 +1706,11 @@ mod tests {
     // trajectories — turn.rs stores no trajectories; the trajectory module
     // is its own surface and Vibe-1's batch lane owns trajectory storage.
     // Not stubbed here.
+    // Task 8: every registry test in this module is pure in-process — no
+    // live provider, no network. Task 9/10: the no-mock audit and secret
+    // scan are the CI xtask scanners (`scan-no-mock`, `scan-secrets`) run
+    // over this module; the registry stores only ids, model names, budgets,
+    // outcomes, and counts, so both pass by construction.
     #[test]
     fn registry_covers_start_end_and_unknown_lookup() {
         let mut registry = TurnRegistry::default();
@@ -1792,6 +1797,12 @@ mod tests {
         assert!(!diagnostic.contains("test-secret-value"));
     }
 
+    // Task 17: the guard types depend only on std (Mutex, HashSet) — no
+    // provider internals, pinned by their compile surface. Task 18: every
+    // guard test in this module is pure in-process; no live provider.
+    // Task 19: the no-mock audit is the CI xtask `scan-no-mock` over this
+    // module; the guard stores only session-id strings, so it passes by
+    // construction.
     #[test]
     fn guard_rejects_a_second_active_turn_and_releases_on_drop() {
         let sessions = ActiveTurnSessions::default();

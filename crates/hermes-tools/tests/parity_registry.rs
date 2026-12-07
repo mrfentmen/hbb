@@ -396,3 +396,141 @@ fn singleton_registry_roundtrip() {
     let parsed: Value = serde_json::from_str(out.as_str().unwrap()).expect("parse");
     assert_eq!(parsed, json!({"ok": true}));
 }
+
+// Task 111 parity pin (the silent arm): upstream has no typed duplicate
+// rejection for a same-name/same-toolset re-registration — the replacement
+// is in place, for the MCP reconnect path (tools/registry.py:833-836
+// @ a6d60ed; the module header comment at :82-84 names it). The
+// cross-toolset shadow arm is already pinned by
+// `cross_toolset_shadow_rejected` above.
+#[test]
+fn same_name_same_toolset_reregistration_replaces_in_place() {
+    let t = _ToolRegistry::new();
+    register(&t, "dup", "one", Arc::new(DummyHandler::plain()));
+    t.register(
+        "dup",
+        "one",
+        json!({"description": "re-registered"}),
+        Arc::new(DummyHandler::plain()),
+        None,
+        None,
+        vec![],
+        None,
+        None,
+        None,
+        None,
+        None,
+        false,
+    )
+    .expect("same-name/same-toolset re-registration replaces in place");
+    // The replacement wins; the toolset and the single entry are unchanged.
+    assert_eq!(
+        t.get_schema("dup").unwrap(),
+        json!({"description": "re-registered"})
+    );
+    assert_eq!(t.get_toolset_for_tool("dup").as_deref(), Some("one"));
+    assert_eq!(t.get_all_tool_names(), vec!["dup".to_string()]);
+    // The replacement is a registry mutation: the generation bumps so the
+    // downstream definition cache invalidates.
+    assert_eq!(t.generation_public(), 2);
+}
+
+// Task 111 parity pin (the typed arm): the only typed duplicate rejection
+// upstream is the plugin-override gate — a plugin module replacing a
+// built-in tool needs the operator opt-in even with override=True
+// (tools/registry.py:842-846 @ a6d60ed, PermissionError). The
+// deregister-side twin is pinned by
+// `plugin_override_gate_blocks_unowned_deregister` above.
+#[test]
+fn plugin_override_of_built_in_without_opt_in_is_typed() {
+    let t = _ToolRegistry::new();
+    t.register(
+        "builtin",
+        "core",
+        make_schema("builtin"),
+        Arc::new(DummyHandler::plain()),
+        None,
+        None,
+        vec![],
+        None,
+        None,
+        None,
+        None,
+        Some("hermes_plugins.pkg.handlers".to_string()),
+        false,
+    )
+    .expect("register built-in");
+    // A different plugin module claims the built-in's name with
+    // override=True; the operator opt-in is still required.
+    let err = t
+        .register(
+            "builtin",
+            "plugin",
+            make_schema("builtin2"),
+            Arc::new(DummyHandler::plain()),
+            None,
+            None,
+            vec![],
+            None,
+            None,
+            None,
+            None,
+            Some("hermes_plugins.other.handlers".to_string()),
+            true,
+        )
+        .expect_err("override without opt-in is a typed rejection");
+    assert!(err.contains("cannot override built-in tool"), "{err}");
+    // The built-in is untouched and no mutation happened.
+    assert_eq!(t.get_toolset_for_tool("builtin").as_deref(), Some("core"));
+    assert_eq!(t.generation_public(), 1);
+}
+
+// Task 112 parity pin (registry alias surface): a toolset-alias collision
+// resolves deterministically by overwrite — the last registration for the
+// key wins (tools/registry.py:632-645 @ a6d60ed, WARN + re-insert); a
+// same-target re-registration is silent (no collision). The session policy
+// layer rejects instead — pinned by
+// `alias_collision_is_rejected_deterministically` in `src/enabled.rs`.
+#[test]
+fn toolset_alias_collision_overwrites_deterministically() {
+    let t = _ToolRegistry::new();
+    t.register_toolset_alias("mcp-alias", "one");
+    t.register_toolset_alias("mcp-alias", "two");
+    assert_eq!(
+        t.get_toolset_alias_target("mcp-alias").as_deref(),
+        Some("two")
+    );
+    // Same-target re-registration: no collision, no overwrite.
+    t.register_toolset_alias("mcp-alias", "two");
+    assert_eq!(
+        t.get_toolset_alias_target("mcp-alias").as_deref(),
+        Some("two")
+    );
+    // The alias map is single-valued per key: one entry, deterministic.
+    let aliases = t.get_registered_toolset_aliases();
+    assert_eq!(aliases.len(), 1);
+    assert_eq!(aliases.get("mcp-alias").map(String::as_str), Some("two"));
+}
+
+// Task 113 parity pin (the seam): the raw registry stores names verbatim —
+// no registration-time name gate upstream (tools/registry.py:845 @ a6d60ed
+// stores `target[name] = ToolEntry(...)` unchecked). The empty/over-limit
+// rejection is the session policy layer's job (`src/enabled.rs`,
+// `validate_name` + `MAX_TOOL_NAME_LEN`), so this surface stays
+// name-agnostic and the gate is not duplicated here.
+#[test]
+fn registry_stores_names_verbatim_name_gate_is_policy_layer() {
+    let t = _ToolRegistry::new();
+    register(&t, "", "test", Arc::new(DummyHandler::plain()));
+    register(
+        &t,
+        &"x".repeat(200),
+        "test",
+        Arc::new(DummyHandler::plain()),
+    );
+    assert_eq!(
+        t.get_all_tool_names(),
+        vec!["".to_string(), "x".repeat(200)]
+    );
+    assert!(t.get_schema("").is_some());
+}
