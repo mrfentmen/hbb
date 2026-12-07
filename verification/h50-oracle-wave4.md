@@ -95,7 +95,8 @@ harness (next hardening wave).
 ## 504 — negative scan trips on planted secrets: PASS
 
 ```bash
-printf '%s\n' '{"api_key":"sk-abcdefghijklmnopqrstuvwxyz0123456789"}' \
+key="sk-$(printf 'a%.0s' {1..32})"
+printf '{"api_key":"%s"}\n' "$key" \
   > verification/fixtures/h50-planted-secret.json
 cargo run -q -p xtask -- oracle-scan
 # verification/fixtures/h50-planted-secret.json:1: ...
