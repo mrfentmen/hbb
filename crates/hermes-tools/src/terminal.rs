@@ -1543,4 +1543,26 @@ mod tests {
         }
         fs::remove_dir_all(&dir).ok();
     }
+
+    #[test]
+    fn denied_spawn_never_runs() {
+        // Task 721: terminal composes with the guard — a denied cwd means
+        // no process starts, so the marker a child would create is absent.
+        let (dir, sb) = test_sandbox();
+        let root = sb.root().to_path_buf();
+        let marker = root.join("pwned");
+        let mut cfg = sh_config(sb, PathBuf::from("/etc"));
+        let argv = vec![
+            String::from("/bin/sh"),
+            String::from("-c"),
+            format!("touch {}", marker.display()),
+        ];
+        assert!(matches!(run(&argv, &cfg), Err(TerminalError::Cwd(_))));
+        assert!(!marker.exists(), "denied spawn must not run");
+        // Same for a traversal cwd: denied before exec.
+        cfg.cwd = PathBuf::from("../escape");
+        assert!(matches!(run(&argv, &cfg), Err(TerminalError::Cwd(_))));
+        assert!(!marker.exists(), "denied spawn must not run");
+        fs::remove_dir_all(&dir).ok();
+    }
 }

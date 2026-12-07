@@ -1421,4 +1421,84 @@ mod tests {
             assert!(denied, "unreadable path must fail closed");
         }
     }
+
+    #[test]
+    fn composition_table() {
+        // Task 725: every owned tool denies the same way alone as composed —
+        // one row per tool, each failure typed by its own module.
+        let (tmp, sb) = sandbox();
+        fs::write(tmp.path().join("doc.txt"), b"alpha\n").unwrap();
+        fs::create_dir_all(tmp.path().join("sub")).unwrap();
+        let root = sb.root().to_path_buf();
+        let tcfg = crate::terminal::TerminalConfig::new(sb.clone(), root);
+        let rows: Vec<(&str, &str)> = vec![
+            ("terminal empty argv", "EmptyArgv"),
+            ("terminal bad cwd", "Cwd"),
+            ("read missing", "NotFound"),
+            ("write is-dir", "IsDirectory"),
+            ("edit missing", "Missing"),
+            ("search bad regex", "BadRegex"),
+            ("todo unknown", "UnknownId"),
+            ("guard escape", "Escape"),
+        ];
+        for (label, want) in rows {
+            let got = match label {
+                "terminal empty argv" => match crate::terminal::run(&[], &tcfg) {
+                    Err(crate::terminal::TerminalError::EmptyArgv) => "EmptyArgv",
+                    _ => "OTHER",
+                },
+                "terminal bad cwd" => {
+                    let mut bad =
+                        crate::terminal::TerminalConfig::new(sb.clone(), PathBuf::from("/etc"));
+                    bad.timeout = std::time::Duration::from_secs(5);
+                    match crate::terminal::run(&["/bin/echo".to_owned()], &bad) {
+                        Err(crate::terminal::TerminalError::Cwd(_)) => "Cwd",
+                        _ => "OTHER",
+                    }
+                }
+                "read missing" => match crate::read::read(
+                    &sb,
+                    &crate::read::ReadRequest::whole(PathBuf::from("ghost.txt")),
+                ) {
+                    Err(crate::read::ReadError::NotFound(_)) => "NotFound",
+                    _ => "OTHER",
+                },
+                "write is-dir" => match crate::write::write(&sb, Path::new("sub"), b"x") {
+                    Err(crate::write::WriteError::IsDirectory(_)) => "IsDirectory",
+                    _ => "OTHER",
+                },
+                "edit missing" => {
+                    match crate::edit::replace(&sb, Path::new("doc.txt"), "zzz", "Z", None) {
+                        Err(crate::edit::EditError::Missing) => "Missing",
+                        _ => "OTHER",
+                    }
+                }
+                "search bad regex" => match crate::search::grep(
+                    &sb,
+                    Path::new("."),
+                    "(",
+                    crate::search::Mode::Regex,
+                    10,
+                    crate::search::DEFAULT_MAX_PER_FILE,
+                    crate::search::DEFAULT_MAX_PER_DIR,
+                ) {
+                    Err(crate::search::SearchError::BadRegex(_)) => "BadRegex",
+                    _ => "OTHER",
+                },
+                "todo unknown" => {
+                    let mut st = crate::todo::Store::open(&sb, Path::new("t.json")).unwrap();
+                    match st.complete(999) {
+                        Err(crate::todo::TodoError::UnknownId(_)) => "UnknownId",
+                        _ => "OTHER",
+                    }
+                }
+                _ => match sb.resolve(&PathBuf::from("../../x")) {
+                    Err(GuardError::Escape(_)) => "Escape",
+                    _ => "OTHER",
+                },
+            };
+            assert_eq!(got, want, "row {label}");
+        }
+        let _ = tmp;
+    }
 }
