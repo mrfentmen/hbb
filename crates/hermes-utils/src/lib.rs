@@ -58,8 +58,8 @@ pub use truthy::{
 pub use url_safety::{
     is_always_blocked_ip, is_always_blocked_url, is_always_blocked_url_with, is_blocked_ip,
     is_safe_url, is_safe_url_with, normalize_url_for_request, policy_from_inputs,
-    redirect_target_from_response, resolved_http_connect_ips, DEFAULT_USER_AGENT, DnsResolver,
-    MAX_SSRF_CONNECT_IPS, SsrfConnectionBlocked, StdResolver, UrlPolicy,
+    redirect_target_from_response, resolved_http_connect_ips, DnsResolver, SsrfConnectionBlocked,
+    StdResolver, UrlPolicy, DEFAULT_USER_AGENT, MAX_SSRF_CONNECT_IPS,
 };
 pub use urls::{
     base_url_host_matches, base_url_hostname, base_url_origin, model_forces_max_completion_tokens,

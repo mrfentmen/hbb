@@ -128,9 +128,7 @@ pub fn policy_from_inputs(
             _ => {}
         }
     }
-    let allow = security
-        .filter(|v| config_truthy(v))
-        .is_some()
+    let allow = security.filter(|v| config_truthy(v)).is_some()
         || legacy.filter(|v| config_truthy(v)).is_some();
     UrlPolicy {
         allow_private_urls: allow,
@@ -392,7 +390,8 @@ pub fn is_blocked_ip(ip: IpAddr) -> bool {
                 ([224, 0, 0, 0], 4),
                 ([240, 0, 0, 0], 4),
             ];
-            nets.iter().any(|(base, prefix)| in_v4_net(v4, *base, *prefix))
+            nets.iter()
+                .any(|(base, prefix)| in_v4_net(v4, *base, *prefix))
         }
         IpAddr::V6(v6) => {
             if v6.is_loopback() || v6.is_unspecified() {
@@ -402,13 +401,9 @@ pub fn is_blocked_ip(ip: IpAddr) -> bool {
             let ula = (b[0] & 0xfe) == 0xfc;
             let link_local = b[0] == 0xfe && (b[1] & 0xc0) == 0x80;
             let discard = b[0] == 0x01 && b[1] == 0x00 && b[2..8].iter().all(|x| *x == 0);
-            let benchmark = b[0] == 0x20
-                && b[1] == 0x01
-                && b[2] == 0x00
-                && b[3] == 0x02
-                && b[4..6] == [0, 0];
-            let orchid =
-                b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x00 && (b[3] & 0xf0) == 0x20;
+            let benchmark =
+                b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x00 && b[3] == 0x02 && b[4..6] == [0, 0];
+            let orchid = b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x00 && (b[3] & 0xf0) == 0x20;
             let site_local = b[0] == 0xfe && (b[1] & 0xc0) == 0xc0;
             ula || link_local || discard || benchmark || orchid || site_local
         }

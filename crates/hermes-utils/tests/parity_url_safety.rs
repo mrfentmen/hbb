@@ -12,7 +12,7 @@ use std::net::IpAddr;
 use hermes_utils::url_safety::{
     is_always_blocked_ip, is_always_blocked_url_with, is_blocked_ip, is_safe_url_with,
     normalize_url_for_request, policy_from_inputs, redirect_target_from_response,
-    resolved_http_connect_ips, MAX_SSRF_CONNECT_IPS, SsrfConnectionBlocked, UrlPolicy,
+    resolved_http_connect_ips, SsrfConnectionBlocked, UrlPolicy, MAX_SSRF_CONNECT_IPS,
 };
 
 #[derive(Debug)]
@@ -77,7 +77,12 @@ fn mock_is_safe_url_public_and_unusable() {
         &policy(),
         &dns
     ));
-    for url in ["ftp://example.com/file.txt", "example.com/path", "http://", ""] {
+    for url in [
+        "ftp://example.com/file.txt",
+        "example.com/path",
+        "http://",
+        "",
+    ] {
         assert!(!is_safe_url_with(url, &policy(), &dns), "{url}");
     }
 }
@@ -173,7 +178,10 @@ fn mock_ambiguous_authority_refused() {
         "https://@example.com/",
     ];
     for url in refused {
-        assert!(!is_safe_url_with(url, &policy(), &dns), "must refuse: {url:?}");
+        assert!(
+            !is_safe_url_with(url, &policy(), &dns),
+            "must refuse: {url:?}"
+        );
     }
 }
 
@@ -194,7 +202,10 @@ fn mock_legitimate_authority_allowed() {
         "HTTPS://EXAMPLE.COM/",
         "  https://example.com/  ",
     ] {
-        assert!(is_safe_url_with(url, &policy(), &dns), "must allow: {url:?}");
+        assert!(
+            is_safe_url_with(url, &policy(), &dns),
+            "must allow: {url:?}"
+        );
     }
 }
 
@@ -220,10 +231,7 @@ fn mock_always_blocked_floor_is_metadata_only() {
     ] {
         assert!(!is_always_blocked_url_with(url, &public), "{url:?}");
     }
-    assert!(is_always_blocked_url_with(
-        "http://169.254.42.1/",
-        &public
-    ));
+    assert!(is_always_blocked_url_with("http://169.254.42.1/", &public));
     assert!(is_always_blocked_url_with(
         "http://100.100.100.200/latest/meta-data/",
         &public
@@ -232,14 +240,8 @@ fn mock_always_blocked_floor_is_metadata_only() {
         "http://127.0.0.1:8080/",
         &public
     ));
-    assert!(!is_always_blocked_url_with(
-        "http://100.64.0.1/",
-        &public
-    ));
-    assert!(!is_always_blocked_url_with(
-        "not a url at all",
-        &public
-    ));
+    assert!(!is_always_blocked_url_with("http://100.64.0.1/", &public));
+    assert!(!is_always_blocked_url_with("not a url at all", &public));
     assert!(!is_always_blocked_url_with(
         "http://nonexistent.example.com/",
         &DnsFailure
@@ -270,7 +272,10 @@ fn mock_toggle_allows_private_but_never_metadata() {
     }
     for (answer, url) in [
         ("fd00:ec2::254", "http://[fd00:ec2::254]/latest/"),
-        ("100.100.100.200", "http://100.100.100.200/latest/meta-data/"),
+        (
+            "100.100.100.200",
+            "http://100.100.100.200/latest/meta-data/",
+        ),
         ("::ffff:0:a9fe:a9fe", "http://evil.example/"),
     ] {
         assert!(
@@ -448,11 +453,17 @@ fn unit_fake_ip_declaration_cannot_excuse_reserved_classes() {
 fn unit_policy_precedence() {
     assert!(!policy_from_inputs(None, None, None, None, &[], false).allow_private_urls);
     assert!(policy_from_inputs(None, Some("true"), None, None, &[], false).allow_private_urls);
-    assert!(!policy_from_inputs(None, Some("false"), Some("true"), None, &[], false).allow_private_urls);
+    assert!(
+        !policy_from_inputs(None, Some("false"), Some("true"), None, &[], false).allow_private_urls
+    );
     assert!(!policy_from_inputs(None, None, Some("false"), None, &[], false).allow_private_urls);
     assert!(policy_from_inputs(None, None, None, Some("yes"), &[], false).allow_private_urls);
-    assert!(!policy_from_inputs(Some("false"), Some("true"), None, None, &[], false).allow_private_urls);
-    assert!(policy_from_inputs(Some("true"), Some("false"), None, None, &[], false).allow_private_urls);
+    assert!(
+        !policy_from_inputs(Some("false"), Some("true"), None, None, &[], false).allow_private_urls
+    );
+    assert!(
+        policy_from_inputs(Some("true"), Some("false"), None, None, &[], false).allow_private_urls
+    );
 }
 
 // TIER: unit — redirect target comes from Location even when next_request is absent.
