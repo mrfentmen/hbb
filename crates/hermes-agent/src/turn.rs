@@ -1473,7 +1473,10 @@ mod tests {
             (TurnOutcome::Unknown, "unknown"),
             (TurnOutcome::ToolFailed, "tool_failed"),
             (TurnOutcome::ApprovalDenied, "approval_denied"),
-            (TurnOutcome::BudgetExceeded(TurnStopReason::TurnLimit), "budget_exceeded"),
+            (
+                TurnOutcome::BudgetExceeded(TurnStopReason::TurnLimit),
+                "budget_exceeded",
+            ),
         ];
         let mut seen = std::collections::HashSet::new();
         for (outcome, wire) in table {
@@ -1522,12 +1525,9 @@ mod tests {
         }
 
         // The budget_exceeded wire nests the stop reason's name.
-        let wire = serde_json::to_value(TurnOutcome::BudgetExceeded(TurnStopReason::Timeout))
-            .unwrap();
-        assert_eq!(
-            wire,
-            serde_json::json!({ "budget_exceeded": "timeout" })
-        );
+        let wire =
+            serde_json::to_value(TurnOutcome::BudgetExceeded(TurnStopReason::Timeout)).unwrap();
+        assert_eq!(wire, serde_json::json!({ "budget_exceeded": "timeout" }));
     }
 
     // Task 122: outcome transition matrix — the first terminal outcome
