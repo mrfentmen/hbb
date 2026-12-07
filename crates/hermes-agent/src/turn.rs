@@ -1614,6 +1614,10 @@ mod tests {
                 budget,
                 outcome: TurnOutcome::Running,
                 reported_tokens: 0,
+            })
+        );
+    }
+
     fn usage_report(prompt: u32, completion: u32) -> hermes_providers::Usage {
         hermes_providers::Usage {
             prompt_tokens: prompt,
@@ -1637,8 +1641,10 @@ mod tests {
         );
         let mut events = Vec::new();
 
-        turn.begin_provider_turn(&mut |event| events.push(event)).unwrap();
-        turn.begin_provider_turn(&mut |event| events.push(event)).unwrap();
+        turn.begin_provider_turn(&mut |event| events.push(event))
+            .unwrap();
+        turn.begin_provider_turn(&mut |event| events.push(event))
+            .unwrap();
         assert_eq!(
             turn.begin_provider_turn(&mut |event| events.push(event)),
             Err(TurnBudgetError {
@@ -1652,7 +1658,10 @@ mod tests {
                 message: "turn limit reached".into(),
             })
         );
-        assert_eq!(turn.outcome, TurnOutcome::BudgetExceeded(TurnStopReason::TurnLimit));
+        assert_eq!(
+            turn.outcome,
+            TurnOutcome::BudgetExceeded(TurnStopReason::TurnLimit)
+        );
         assert_eq!(turn.phase(), TurnPhase::Done);
         // The exhausted turn stops accepting provider work.
         assert_eq!(
@@ -1739,7 +1748,10 @@ mod tests {
                 reason: TurnStopReason::Timeout
             })
         );
-        assert_eq!(turn.outcome, TurnOutcome::BudgetExceeded(TurnStopReason::Timeout));
+        assert_eq!(
+            turn.outcome,
+            TurnOutcome::BudgetExceeded(TurnStopReason::Timeout)
+        );
         // ...usage and tool boundaries report the same typed stop afterwards.
         assert_eq!(
             turn.record_usage_at(usage_report(1, 1), past, &mut |_| {}),
