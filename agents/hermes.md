@@ -165,28 +165,28 @@ No production code in the M1 lanes.
 
 ## H10 — Gateway hardening (101–110)
 
-- [ ] 101. Fuzz gateway frame parsing with malformed frames.
-- [ ] 102. Test oversized payload rejection before buffering.
-- [ ] 103. Test unknown-method handling with a typed error.
+- [x] 101. Fuzz gateway frame parsing with malformed frames.
+- [x] 102. Test oversized payload rejection before buffering.
+- [x] 103. Test unknown-method handling with a typed error.
 - [ ] 104. Test concurrent sessions with isolated state.
-- [ ] 105. Test session cleanup after abrupt disconnect.
+- [x] 105. Test session cleanup after abrupt disconnect.
 - [ ] 106. Audit gateway error text for leaked paths and secrets.
 - [ ] 107. Test auth-token expiry mid-session.
-- [ ] 108. Test rapid reconnect without session duplication.
-- [ ] 109. Snapshot the gateway protocol error catalog.
+- [x] 108. Test rapid reconnect without session duplication.
+- [x] 109. Snapshot the gateway protocol error catalog.
 - [ ] 110. Publish gateway hardening evidence.
 
 ## H11 — Cron hardening (111–120)
 
-- [ ] 111. Test overlapping run prevention for the same job.
-- [ ] 112. Test missed-run catch-up policy.
-- [ ] 113. Test timezone transitions for scheduled jobs.
-- [ ] 114. Test run-history rotation and caps.
-- [ ] 115. Audit cron logs for payload and secret leakage.
+- [x] 111. Test overlapping run prevention for the same job.
+- [x] 112. Test missed-run catch-up policy.
+- [x] 113. Test timezone transitions for scheduled jobs.
+- [x] 114. Test run-history rotation and caps.
+- [x] 115. Audit cron logs for payload and secret leakage.
 - [ ] 116. Test job timeout and forced termination.
-- [ ] 117. Test scheduler restart with persisted jobs.
-- [ ] 118. Test disabled-job semantics.
-- [ ] 119. Snapshot the cron status and history schema.
+- [x] 117. Test scheduler restart with persisted jobs.
+- [x] 118. Test disabled-job semantics.
+- [x] 119. Snapshot the cron status and history schema.
 - [ ] 120. Publish cron hardening evidence.
 
 ## H12 — ACP hardening (121–130)
