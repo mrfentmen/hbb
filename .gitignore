@@ -16,3 +16,4 @@ Cargo.lock.orig
 *.swp
 .directory
 .unlazy/
+.night/
