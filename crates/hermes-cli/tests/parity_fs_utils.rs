@@ -19,8 +19,11 @@ fn mock_rmtree_force_removes_readonly_tree() {
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        fs::set_permissions(target.join("nested/file.txt"), fs::Permissions::from_mode(0o444))
-            .unwrap();
+        fs::set_permissions(
+            target.join("nested/file.txt"),
+            fs::Permissions::from_mode(0o444),
+        )
+        .unwrap();
     }
     rmtree_force(&target).unwrap();
     assert!(!target.exists());
