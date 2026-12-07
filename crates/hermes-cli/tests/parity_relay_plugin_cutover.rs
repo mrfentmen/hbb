@@ -30,7 +30,10 @@ fn unit_legacy_relay_plugin_keys() {
 #[test]
 fn unit_legacy_relay_plugin_keys_ignores_non_sequences() {
     assert!(legacy_relay_plugin_keys(&[]).is_empty());
-    assert_eq!(legacy_relay_plugin_keys(&["nemo_relay".to_string()]).len(), 1);
+    assert_eq!(
+        legacy_relay_plugin_keys(&["nemo_relay".to_string()]).len(),
+        1
+    );
 }
 
 // TIER: unit — only non-empty legacy exporter vars are reported, sorted.

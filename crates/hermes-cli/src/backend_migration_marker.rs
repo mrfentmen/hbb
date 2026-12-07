@@ -21,10 +21,11 @@ pub fn backend_retired_by_migration(home: &Path) -> bool {
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return false,
         Err(_) => return path.exists(),
     };
-    let manifest = match serde_json::from_str::<serde_json::Value>(text.trim_start_matches('\u{feff}')) {
-        Ok(value) => value,
-        Err(_) => return path.exists(),
-    };
+    let manifest =
+        match serde_json::from_str::<serde_json::Value>(text.trim_start_matches('\u{feff}')) {
+            Ok(value) => value,
+            Err(_) => return path.exists(),
+        };
     let Some(state) = manifest.as_object().and_then(|map| map.get("state")) else {
         return true;
     };

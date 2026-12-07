@@ -41,7 +41,10 @@ pub fn legacy_relay_plugin_keys(values: &[String]) -> Vec<String> {
 pub fn configured_legacy_relay_env_vars(env: &HashMap<&str, &str>) -> Vec<String> {
     let mut found: Vec<String> = LEGACY_RELAY_EXPORT_ENV_VARS
         .iter()
-        .filter(|name| env.get(**name).is_some_and(|value| !value.trim().is_empty()))
+        .filter(|name| {
+            env.get(**name)
+                .is_some_and(|value| !value.trim().is_empty())
+        })
         .map(|name| name.to_string())
         .collect();
     found.sort();
