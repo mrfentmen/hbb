@@ -9,17 +9,22 @@ pub mod cli_output;
 pub mod colors;
 pub mod dashboard_auth;
 pub mod default_soul;
+pub mod fs_utils;
 pub mod git_revision;
 pub mod input_sanitize;
 pub mod lifecycle;
 pub mod model_search;
 pub mod secret_prompt;
 pub mod setup_hidden_env;
+pub mod sizefmt;
 pub mod sqlite_util;
 pub mod timefmt;
 pub mod timeouts;
 pub mod toolset_validation;
 pub mod utf8;
+
+pub use fs_utils::rmtree_force;
+pub use sizefmt::format_bytes;
 
 /// PARITY: `hermes_cli.__version__` (upstream `hermes_cli/__init__.py` line 17),
 /// the single string `scripts/release.py` regex-bumps at release time.

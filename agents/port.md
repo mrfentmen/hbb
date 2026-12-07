@@ -7,7 +7,8 @@ Owner: Port driver. Branch prefix: `agent/port/`. Read
 > **Execution disabled:** no cargo, rustc, tests, scripts, binaries, or project
 > tooling (RULES §0.1). Write code, tests, and evidence; CI or Buffy verifies.
 
-Owned paths: `crates/hermes-utils/**`, `agents/port.md`, and the narrow
+Owned paths: `crates/hermes-utils/**`, pure-helper modules in
+`crates/hermes-cli/**` (reassigned in `ASSIGNMENTS.md`), `agents/port.md`, and the narrow
 exceptions recorded in `ASSIGNMENTS.md` (`tools/port_status.json` status writes,
 `PLAN.md` divergence notes). Frozen paths stay frozen until explicitly
 reassigned here in the same PR that starts work on them.
