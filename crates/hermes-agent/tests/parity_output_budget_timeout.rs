@@ -24,7 +24,11 @@ fn hop_count_is_a_ceiling_with_a_one_floor() {
         (-1, 1),
         (-32_768, 1),
     ] {
-        assert_eq!(output_budget_hops(Some(&json!(budget))), expected, "budget {budget}");
+        assert_eq!(
+            output_budget_hops(Some(&json!(budget))),
+            expected,
+            "budget {budget}"
+        );
     }
 }
 
@@ -58,7 +62,11 @@ fn non_mapping_payloads_and_extra_body_default_to_one() {
         json!({"extra_body": {}}),
     ];
     for payload in &payloads {
-        assert_eq!(output_budget_stale_multiplier(Some(payload)), 1, "payload {payload}");
+        assert_eq!(
+            output_budget_stale_multiplier(Some(payload)),
+            1,
+            "payload {payload}"
+        );
     }
     assert_eq!(output_budget_stale_multiplier(None), 1);
 }
