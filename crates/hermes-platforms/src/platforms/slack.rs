@@ -7,6 +7,8 @@
 //! The adapter body (`SlackAdapter`, check/setup/standalone fns) is a
 //! separate missing row; `register` here records the entry contract only.
 
+pub mod send_targets;
+
 use crate::{PlatformRegistration, PluginCtx};
 
 /// Upstream `register_platform(name="slack", …)`.
