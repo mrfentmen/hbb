@@ -624,7 +624,10 @@ fn task_454_late_result_after_deadline_is_failed() {
             if item.id.as_str() == "late" {
                 let cap = Instant::now() + Duration::from_secs(5);
                 while !entered_executor.load(Ordering::SeqCst) {
-                    assert!(Instant::now() < cap, "coordinator never entered the callback");
+                    assert!(
+                        Instant::now() < cap,
+                        "coordinator never entered the callback"
+                    );
                     std::thread::yield_now();
                 }
                 returned.store(true, Ordering::SeqCst);
