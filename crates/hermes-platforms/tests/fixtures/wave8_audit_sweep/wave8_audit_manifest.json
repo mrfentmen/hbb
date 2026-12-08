@@ -42,6 +42,7 @@
         "irc.rs",
         "line.rs",
         "matrix.rs",
+        "matrix_session_proxy.rs",
         "mattermost.rs",
         "ntfy.rs",
         "photon.rs",
@@ -51,6 +52,8 @@
         "sms.rs",
         "teams.rs",
         "telegram.rs",
+        "telegram_dice.rs",
+        "telegram_live_gates.rs",
         "wecom.rs",
         "whatsapp.rs"
       ]
