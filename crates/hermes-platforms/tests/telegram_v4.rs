@@ -266,3 +266,127 @@ fn maps_forbidden_to_auth() {
     ));
     let _ = server.join();
 }
+
+// Parity oracles for plugins/platforms/telegram/telegram_dm_topic_send.py
+// @ a6d60ed. Behaviors come from upstream
+// tests/gateway/test_telegram_thread_fallback.py and test_delivery.py.
+use hermes_platforms::telegram::telegram_dm_topic_send::{
+    dead_topic_may_reroute, dead_topic_retry_kwargs, private_chat, topic_gone,
+};
+use serde_json::{json, Value};
+
+fn dm_kw(key: &str, value: Value) -> (String, Value) {
+    (key.to_string(), value)
+}
+
+#[test]
+fn dm_only_positive_numeric_chat_ids_are_private() {
+    for id in ["123", "  +456  ", "0123"] {
+        assert!(private_chat(id), "{id}");
+    }
+    for id in ["-100123", "0", "123abc", "", "None"] {
+        assert!(!private_chat(id), "{id}");
+    }
+}
+
+#[test]
+fn dm_topic_gone_markers_follow_chat_kind() {
+    for error in [
+        "Bad Request: Message thread not found",
+        "TOPIC_DELETED",
+        "topic not found",
+        "direct_messages_topic_id is invalid",
+    ] {
+        assert!(topic_gone("123", error), "{error}");
+    }
+    assert!(topic_gone("-100123", "Message thread not found"));
+    for error in [
+        "TOPIC_DELETED",
+        "topic not found",
+        "direct_messages_topic_id is invalid",
+        "Flood control exceeded",
+        "Forbidden: bot was kicked",
+    ] {
+        assert!(!topic_gone("-100123", error), "{error}");
+    }
+}
+
+#[test]
+fn dm_named_topic_send_fails_closed_instead_of_rerouting() {
+    assert!(dead_topic_may_reroute("123", None));
+
+    let empty = json!({});
+    assert!(dead_topic_may_reroute("123", Some(&empty)));
+
+    let thread_only = json!({"thread_id": "20197"});
+    assert!(dead_topic_may_reroute("123", Some(&thread_only)));
+
+    let flag_off = json!({"telegram_dm_topic_created_for_send": false});
+    assert!(dead_topic_may_reroute("123", Some(&flag_off)));
+
+    let named = json!({"telegram_dm_topic_created_for_send": true});
+    assert!(!dead_topic_may_reroute("123", Some(&named)));
+
+    assert!(!dead_topic_may_reroute("-100123", None));
+}
+
+#[test]
+fn dm_dead_private_topic_retry_drops_route_and_reply_anchor() {
+    let kwargs = vec![
+        dm_kw("chat_id", json!("123")),
+        dm_kw("text", json!("the answer")),
+        dm_kw("message_thread_id", json!(20197)),
+        dm_kw("direct_messages_topic_id", json!("20197")),
+        dm_kw("reply_to_message_id", json!(462)),
+    ];
+
+    assert_eq!(
+        dead_topic_retry_kwargs(&kwargs),
+        vec![
+            dm_kw("chat_id", json!("123")),
+            dm_kw("text", json!("the answer")),
+        ]
+    );
+    assert_eq!(kwargs.len(), 5);
+}
+
+#[test]
+fn dm_group_chat_retry_drops_only_the_dead_route() {
+    let kwargs = vec![
+        dm_kw("chat_id", json!("-100123")),
+        dm_kw("reply_to_message_id", json!(462)),
+        dm_kw("message_thread_id", json!(77)),
+        dm_kw("text", json!("x")),
+    ];
+
+    assert_eq!(
+        dead_topic_retry_kwargs(&kwargs),
+        vec![
+            dm_kw("chat_id", json!("-100123")),
+            dm_kw("reply_to_message_id", json!(462)),
+            dm_kw("text", json!("x")),
+        ]
+    );
+}
+
+#[test]
+fn dm_missing_or_nonnumeric_chat_id_keeps_the_anchor() {
+    let kwargs = vec![
+        dm_kw("reply_to_message_id", json!(462)),
+        dm_kw("direct_messages_topic_id", json!("55")),
+    ];
+    assert_eq!(
+        dead_topic_retry_kwargs(&kwargs),
+        vec![dm_kw("reply_to_message_id", json!(462))]
+    );
+
+    let numeric = vec![
+        dm_kw("chat_id", json!(123)),
+        dm_kw("reply_to_message_id", json!(462)),
+        dm_kw("message_thread_id", json!(20197)),
+    ];
+    assert_eq!(
+        dead_topic_retry_kwargs(&numeric),
+        vec![dm_kw("chat_id", json!(123))]
+    );
+}
