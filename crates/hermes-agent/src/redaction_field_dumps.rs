@@ -39,8 +39,10 @@ const LINE_NUMBER_GUTTER: &str = r"(?:[0-9]+(?:[|:\-]|\t)[ \t]*)?";
 /// docs-placeholder values (`<your token>`, `${API_KEY}`, `%VAR%`) are not
 /// credentials. Anchored: upstream matches with `fullmatch`.
 static DSN_PW_PLACEHOLDER_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^(?:<(?:[a-z][a-z_ -]*|[A-Z][A-Z_ -]*)>|\$\{?[A-Z_][A-Z0-9_]*\}?|%[A-Z_][A-Z0-9_]*%)$")
-        .unwrap()
+    Regex::new(
+        r"^(?:<(?:[a-z][a-z_ -]*|[A-Z][A-Z_ -]*)>|\$\{?[A-Z_][A-Z0-9_]*\}?|%[A-Z_][A-Z0-9_]*%)$",
+    )
+    .unwrap()
 });
 
 /// PARITY: `_LABELLED_FIELD_RE` (upstream lines 21-28): the labelled

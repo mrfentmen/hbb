@@ -43,9 +43,7 @@ fn redact_with(text: &str, policy: &Policy) -> String {
                 || key.to_lowercase().contains("token")
                 || key.to_lowercase().contains("key")
         },
-        |key| {
-            key.to_lowercase().contains("password")
-        },
+        |key| key.to_lowercase().contains("password"),
         |key, value, check_keyword| policy.redact(key, value, check_keyword),
     )
 }
@@ -114,7 +112,10 @@ fn placeholders_and_prose_unchanged() {
 fn typed_dump_switches_the_policy_key_to_api_token() {
     let policy = Policy::new(vec![]);
     redact_with("field token: STRING = \"svckey123\"", &policy);
-    assert_eq!(policy.seen_policy_keys.borrow().last(), Some(&"api_token".to_string()));
+    assert_eq!(
+        policy.seen_policy_keys.borrow().last(),
+        Some(&"api_token".to_string())
+    );
 
     redact_with("field password: CONCEALED = \"svcpass\"", &policy);
     assert_eq!(
