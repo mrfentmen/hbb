@@ -254,7 +254,7 @@ fn long_flood_is_reuploaded_once_without_a_text_notice() {
     assert_eq!(result.raw_response["deferred_upload"], Value::Bool(true));
 
     flood.wait_for_deferred();
-    assert_eq!(uploads.lock().unwrap(), vec![b"hello".to_vec(); 2]);
+    assert_eq!(*uploads.lock().unwrap(), vec![b"hello".to_vec(); 2]);
     assert!(host.events.lock().unwrap().notices.is_empty());
     assert_eq!(flood.pending_deferred(), 0);
 }
@@ -283,7 +283,7 @@ fn deferred_voice_survives_the_caller_deleting_its_clip() {
 
     assert_eq!(result.error.as_deref(), Some("flood_control:0.05"));
     flood.wait_for_deferred();
-    assert_eq!(uploads.lock().unwrap(), vec![b"OggS-voice".to_vec(); 2]);
+    assert_eq!(*uploads.lock().unwrap(), vec![b"OggS-voice".to_vec(); 2]);
     assert!(host.events.lock().unwrap().notices.is_empty());
 }
 
