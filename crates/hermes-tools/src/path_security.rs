@@ -1,13 +1,8 @@
 //! Shared path validation helpers for tool implementations.
 //!
-//! PARITY: tools/path_security.py @ 5d59366 (whole module).
-//!
-//! PLUGIN-COMPAT (upstream lines 24-41, revert-scheduled): the lazy `logger`
-//! re-export (`tools.approval.logger`, PEP 562 `__getattr__`) is PENDING with
-//! the `tools.approval` row (missing) — Rust has no module-`__getattr__`, so
-//! the re-export lands as a plain `pub use` when that module ports. Internal
-//! code must not use it (upstream CI enforces the same via
-//! `check_compat_pointers.py`).
+//! PARITY: tools/path_security.py @ a6d60ed (34-line shim) forwards to
+//! utils/path_safety.py @ a6d60ed (whole module): `validate_within_dir`,
+//! `has_traversal_component`, `has_unsafe_path_chars`.
 
 use std::path::Path;
 
@@ -62,6 +57,7 @@ pub fn has_traversal_component(path_str: &str) -> bool {
 
 /// Ensure *path* resolves to a location within *root*. Returns an error
 /// message string when validation fails, or None when safe.
+/// PARITY: upstream returns `f"Path escapes allowed directory: {exc}"`.
 pub fn validate_within_dir(path: &Path, root: &Path) -> Option<String> {
     match (resolve(path), resolve(root)) {
         (Ok(resolved), Ok(root_resolved)) => {
@@ -69,15 +65,24 @@ pub fn validate_within_dir(path: &Path, root: &Path) -> Option<String> {
                 None
             } else {
                 Some(format!(
-                    "path {} resolves outside the allowed root {}",
+                    "Path escapes allowed directory: {} is not in the subpath of {}",
                     resolved.display(),
                     root_resolved.display()
                 ))
             }
         }
-        (Err(e), _) => Some(format!("failed to resolve path {}: {e}", path.display())),
-        (_, Err(e)) => Some(format!("failed to resolve root {}: {e}", root.display())),
+        (Err(e), _) => Some(format!("Path escapes allowed directory: {e}")),
+        (_, Err(e)) => Some(format!("Path escapes allowed directory: {e}")),
     }
+}
+
+/// True when *path_str* holds control chars or line separators.
+/// PARITY: upstream `_UNSAFE_PATH_CHARS = re.compile(r"[\x00-\x1f\x7f\x85\u2028\u2029]")`;
+/// NEL U+0085 plus LS/PS; newline-bearing names corrupt line-delimited protocols.
+pub fn has_unsafe_path_chars(path_str: &str) -> bool {
+    path_str.chars().any(|c| {
+        matches!(c, '\u{0}'..='\u{1f}' | '\u{7f}' | '\u{85}' | '\u{2028}' | '\u{2029}')
+    })
 }
 
 #[cfg(test)]
