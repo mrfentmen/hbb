@@ -16,4 +16,5 @@ pub mod qqbot;
 pub mod readiness;
 pub mod rich_sent_store;
 pub mod server;
+pub mod session_images;
 pub mod session_stall;
