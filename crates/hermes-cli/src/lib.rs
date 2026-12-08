@@ -11,6 +11,7 @@ pub mod colors;
 pub mod config_turn_limit;
 pub mod dashboard_auth;
 pub mod default_soul;
+pub mod fs_utils;
 pub mod git_revision;
 pub mod input_sanitize;
 pub mod lifecycle;
@@ -19,6 +20,7 @@ pub mod model_search;
 pub mod relay_plugin_cutover;
 pub mod secret_prompt;
 pub mod setup_hidden_env;
+pub mod sizefmt;
 pub mod sqlite_util;
 pub mod timefmt;
 pub mod timeouts;
@@ -29,6 +31,7 @@ pub mod utf8;
 
 pub use backend_migration_marker::{backend_retired_by_migration, MANIFEST_NAME};
 pub use config_turn_limit::{turn_limit_label, TURN_LIMIT_UNLIMITED};
+pub use fs_utils::rmtree_force;
 pub use main_query_file::{
     query_file_error_message, read_query_file, QueryFileError, QUERY_FILE_EXIT_CODE,
 };
@@ -36,6 +39,7 @@ pub use relay_plugin_cutover::{
     configured_legacy_relay_env_vars, legacy_relay_plugin_keys, LEGACY_RELAY_EXPORT_ENV_VARS,
     LEGACY_RELAY_PLUGIN_KEYS, RELAY_PLUGINS_CONFIG_ENV,
 };
+pub use sizefmt::format_bytes;
 pub use toolset_scope::toolset_allowed_for_platform;
 pub use url_utils::format_url_host;
 

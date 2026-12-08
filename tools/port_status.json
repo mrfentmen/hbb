@@ -323,6 +323,10 @@
   "retarget_note": "ported 2026-09-16 autonomous: new DEFAULT_SOUL_MD + 2 legacy entries (prev-gen + ASCII-dashed byte-exact); 5 tests",
   "status": "done"
  },
+ "hermes_cli.fs_utils": {
+  "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): rmtree_force clears Windows read-only bits then removes the tree, POSIX removes directly; 2 derived unit tests; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
  "hermes_cli.input_sanitize": {
   "retarget_note": "re-certified autonomous: _BOUNDARY_SUBS table == same 4 patterns/substitutions in order; 7 tests green",
   "status": "done"
@@ -357,6 +361,10 @@
  },
  "hermes_cli.setup_hidden_env": {
   "retarget_note": "re-certified at 5d59366 (2026-09-16, R1-adjudicated): raw-AST delta is redundant-pass removal in docstring-only bodies only (behavior-neutral); existing parity tests re-run green",
+  "status": "done"
+ },
+ "hermes_cli.sizefmt": {
+  "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): format_bytes tiers B/KB/MB/GB/TB with one decimal and '?' fallback; 3 unit tests from tests/hermes_cli/test_sizefmt.py; ledger regeneration deferred — agent execution disabled",
   "status": "done"
  },
  "hermes_cli.sqlite_util": {

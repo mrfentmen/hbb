@@ -228,6 +228,20 @@ A stale ledger or a percentage without a pin is a process failure.
   Inventory and ledger regeneration are deferred — agent execution disabled
   (RULES §0.1).
 
+### Port-driver divergence log — `hermes_cli.sizefmt`, `hermes_cli.fs_utils` (a6d60ed)
+
+- `format_bytes` takes `Option<&str>` (`None` = upstream `None`/unparseable),
+  not an arbitrary Python object. The tier arithmetic and TB floor follow
+  `tests/hermes_cli/test_sizefmt.py` exactly.
+- `rmtree_force` clears the Windows write bit recursively before
+  `remove_dir_all`; on POSIX it removes directly, matching upstream's
+  `onerror` hook which only fires on failure.
+- No dedicated upstream test file exists for `fs_utils`; its two tests are
+  derived from the module contract with no oracle claim.
+- Rows set to `done`: `hermes_cli.sizefmt` (3 tests),
+  `hermes_cli.fs_utils` (2 tests). Inventory and ledger regeneration are
+  deferred — agent execution disabled (RULES §0.1).
+
 ## 8. Retarget procedure
 
 Because the local install is v0.23.6 and the base is pinned to v0.21.3:
