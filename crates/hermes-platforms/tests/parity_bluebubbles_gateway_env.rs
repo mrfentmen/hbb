@@ -12,7 +12,7 @@ use hermes_platforms::platforms::bluebubbles::{
 };
 use serde_json::json;
 
-fn env(pairs: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> + '_ {
+fn env<'a>(pairs: &'a [(&'a str, &'a str)]) -> impl Fn(&str) -> Option<String> + 'a {
     move |name| {
         pairs
             .iter()
