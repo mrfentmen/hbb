@@ -25,6 +25,7 @@
         "slack.rs",
         "slack_image_batch.rs",
         "telegram.rs",
+        "telegram_album.rs",
         "telegram_media_retry.rs"
       ]
     },
