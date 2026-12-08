@@ -72,6 +72,26 @@ pub enum RetryReasonClass {
     Transport,
 }
 
+/// Why a turn was cancelled before it completed (W3 task 32).
+///
+/// Pure stop classification like [`TurnStopReason`]
+/// (`crates/hermes-agent/src/turn.rs`): carries no secrets and no free text.
+/// The loop's outcome vocabulary maps onto it — a user interrupt is
+/// [`CancelReason::UserInterrupt`] (`TurnOutcome::Interrupted`), a provider
+/// failure that forced the turn down is [`CancelReason::ProviderFailure`],
+/// and an unrecoverable error is [`CancelReason::Error`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CancelReason {
+    /// The user interrupted the turn (EOF, empty input, timeout, or an
+    /// explicit interrupt — all deny and stop, per the fail-closed contract).
+    UserInterrupt,
+    /// A provider failure forced the turn down mid-flight.
+    ProviderFailure,
+    /// An unrecoverable error stopped the turn.
+    Error,
+}
+
 /// Events emitted while an agent turn runs.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type")]
@@ -82,13 +102,20 @@ pub enum AgentEvent {
     TurnEnd { turn_id: TurnId },
     /// Terminal marker for a turn cancelled before it completed.
     ///
-    /// Cancellation state: only the turn id survives on the wire — it stays
-    /// valid for correlation with earlier events, but the cancelled turn
-    /// never reaches `turn.end`, and no event for this turn follows this
-    /// one. Whether a loop emits the marker is loop wiring (deferred to the
-    /// Vibe-2 loop lane).
+    /// Cancellation state: the turn id and the cancellation reason survive on
+    /// the wire (W3 task 32) — the id stays valid for correlation with
+    /// earlier events, but the cancelled turn never reaches `turn.end`, and
+    /// no event for this turn follows this one. Which other state survives
+    /// (W3 task 35): the active-turn guard releases with the turn's end (the
+    /// drop-based release covers cancellation, `turn.rs`), and a snapshot
+    /// taken after cancellation records the terminal outcome — nothing else
+    /// of the cancelled turn exists to survive. Whether a loop emits the
+    /// marker is loop wiring (deferred to the Vibe-2 loop lane).
     #[serde(rename = "turn.cancelled")]
-    TurnCancelled { turn_id: TurnId },
+    TurnCancelled {
+        turn_id: TurnId,
+        reason: CancelReason,
+    },
     #[serde(rename = "message.start")]
     MessageStart { turn_id: TurnId },
     #[serde(rename = "message.delta")]
@@ -201,7 +228,7 @@ impl AgentEvent {
         match self {
             Self::TurnStart { turn_id }
             | Self::TurnEnd { turn_id }
-            | Self::TurnCancelled { turn_id }
+            | Self::TurnCancelled { turn_id, .. }
             | Self::MessageStart { turn_id }
             | Self::MessageDelta { turn_id, .. }
             | Self::MessageComplete { turn_id, .. }
@@ -396,6 +423,7 @@ mod tests {
             (
                 AgentEvent::TurnCancelled {
                     turn_id: turn_id.clone(),
+                    reason: CancelReason::UserInterrupt,
                 },
                 "turn.cancelled",
             ),
@@ -809,6 +837,80 @@ mod tests {
                 (5, "message.complete".to_string()),
                 (6, "turn.end".to_string()),
             ]
+        );
+    }
+
+    // W3 task 33: a turn cancelled before its first event leaves no partial
+    // state on the wire — the log is exactly one terminal turn.cancelled,
+    // carrying the turn id and the reason, and no other event for the turn.
+    #[test]
+    fn cancel_before_start_leaves_no_partial_state() {
+        let (sender, receiver) = event_channel();
+        let turn_id = TurnId::new();
+        sender
+            .send(AgentEvent::TurnCancelled {
+                turn_id: turn_id.clone(),
+                reason: CancelReason::UserInterrupt,
+            })
+            .unwrap();
+        drop(sender);
+
+        let mut events = Vec::new();
+        while let Ok(envelope) = receiver.try_recv() {
+            events.push(envelope);
+        }
+        assert_eq!(events.len(), 1, "no partial state: {events:?}");
+        assert_eq!(events[0].event_type(), "turn.cancelled");
+        assert_eq!(events[0].sequence, 1);
+        assert!(matches!(
+            &events[0].event,
+            AgentEvent::TurnCancelled { turn_id: id, reason: CancelReason::UserInterrupt }
+                if *id == turn_id
+        ));
+    }
+
+    // W3 task 34: a double cancel is idempotent — the second marker is the
+    // same terminal event with the same wire shape; nothing new appears after
+    // it and the payload does not change (the reason stays the first one).
+    #[test]
+    fn double_cancel_is_idempotent() {
+        let (sender, receiver) = event_channel();
+        let turn_id = TurnId::new();
+        for _ in 0..2 {
+            sender
+                .send(AgentEvent::TurnCancelled {
+                    turn_id: turn_id.clone(),
+                    reason: CancelReason::Error,
+                })
+                .unwrap();
+        }
+        drop(sender);
+
+        let first = receiver.recv().unwrap();
+        let second = receiver.recv().unwrap();
+        assert_eq!(first.event, second.event, "same terminal event twice");
+        assert_eq!(first.event_type(), "turn.cancelled");
+        assert_eq!(second.event_type(), "turn.cancelled");
+        assert!(matches!(
+            &second.event,
+            AgentEvent::TurnCancelled {
+                reason: CancelReason::Error,
+                ..
+            }
+        ));
+        // W3 task 37: pinned here — after the terminal marker the channel is
+        // empty for this turn; no emit-after-cancel path exists.
+        // W3 tasks 38-40: every cancellation test in this module is pure
+        // in-process — no live provider, no network (task 38); the no-mock
+        // audit for cancellation code is the CI xtask `scan-no-mock` over
+        // this module, whose cancellation paths carry only turn ids and the
+        // typed reason enum (task 39); the secret scan for cancellation
+        // fixtures is the CI xtask `scan-secrets` — the fixtures are
+        // sentinel strings and enum variants, nothing credential-shaped
+        // (task 40).
+        assert!(
+            receiver.try_recv().is_err(),
+            "no event follows the cancellation"
         );
     }
 

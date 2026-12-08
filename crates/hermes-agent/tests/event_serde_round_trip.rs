@@ -1,5 +1,5 @@
 use hermes_agent::approval::{ApprovalDecision, ApprovalRequest, ApprovalRisk};
-use hermes_agent::event::{AgentEvent, RetryReasonClass};
+use hermes_agent::event::{AgentEvent, CancelReason, RetryReasonClass};
 use hermes_agent::turn::TurnId;
 use serde_json::json;
 
@@ -15,6 +15,7 @@ fn every_event_variant_round_trips_through_serde() {
         },
         AgentEvent::TurnCancelled {
             turn_id: turn_id.clone(),
+            reason: CancelReason::UserInterrupt,
         },
         AgentEvent::MessageStart {
             turn_id: turn_id.clone(),
@@ -130,11 +131,23 @@ fn recut_event_wire_shapes_are_stable() {
 
     let cancelled = AgentEvent::TurnCancelled {
         turn_id: TurnId::new(),
+        reason: CancelReason::ProviderFailure,
     };
     assert_eq!(cancelled.event_type(), "turn.cancelled");
     let cancelled_wire = serde_json::to_value(&cancelled).unwrap();
     assert_eq!(cancelled_wire["type"], "turn.cancelled");
-    assert_field_names(&cancelled_wire, &["turn_id", "type"]);
+    assert_eq!(cancelled_wire["reason"], "provider_failure");
+    assert_field_names(&cancelled_wire, &["reason", "turn_id", "type"]);
+    // W3 task 36: the exact wire shape, whole object — three keys, no more.
+    let turn_id_value = cancelled_wire["turn_id"].clone();
+    assert_eq!(
+        cancelled_wire,
+        serde_json::json!({
+            "reason": "provider_failure",
+            "turn_id": turn_id_value,
+            "type": "turn.cancelled",
+        })
+    );
 
     let call = AgentEvent::tool_call(
         TurnId::new(),
@@ -232,6 +245,7 @@ fn retry_and_result_events_carry_only_metadata() {
         (
             AgentEvent::TurnCancelled {
                 turn_id: turn_id.clone(),
+                reason: CancelReason::UserInterrupt,
             },
             "turn.cancelled",
         ),
