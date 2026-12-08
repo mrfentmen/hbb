@@ -33,7 +33,11 @@ impl Drop for EnvGuard {
 fn served_home(root: &Path, alpha_dotenv: &str) -> PathBuf {
     let alpha = root.join("profiles").join("alpha");
     fs::create_dir_all(&alpha).unwrap();
-    fs::write(root.join(".env"), "HERMES_CRON_TIMEOUT=111\nHERMES_MODEL=default-model\n").unwrap();
+    fs::write(
+        root.join(".env"),
+        "HERMES_CRON_TIMEOUT=111\nHERMES_MODEL=default-model\n",
+    )
+    .unwrap();
     fs::write(alpha.join(".env"), alpha_dotenv).unwrap();
     alpha
 }
@@ -54,7 +58,11 @@ fn served_profile_setting_never_reads_default_profile_environ() {
 
     // Bare tick thread: home override only, no installed secret scope.
     assert_eq!(
-        cron_env_setting("HERMES_CRON_TIMEOUT", "", CronEnvSource::ProfileHome(&alpha)),
+        cron_env_setting(
+            "HERMES_CRON_TIMEOUT",
+            "",
+            CronEnvSource::ProfileHome(&alpha)
+        ),
         "222"
     );
     assert_eq!(
@@ -66,7 +74,11 @@ fn served_profile_setting_never_reads_default_profile_environ() {
     // Fire: the scope installed by the multiplexer is authoritative.
     let scope = build_profile_secret_scope(&alpha);
     assert_eq!(
-        cron_env_setting("HERMES_CRON_TIMEOUT", "", CronEnvSource::SecretScope(&scope)),
+        cron_env_setting(
+            "HERMES_CRON_TIMEOUT",
+            "",
+            CronEnvSource::SecretScope(&scope)
+        ),
         "222"
     );
     assert_eq!(
@@ -75,7 +87,11 @@ fn served_profile_setting_never_reads_default_profile_environ() {
         "a scope miss never falls through to environ"
     );
     assert_eq!(
-        cron_env_setting("HERMES_MODEL", "fallback", CronEnvSource::SecretScope(&scope)),
+        cron_env_setting(
+            "HERMES_MODEL",
+            "fallback",
+            CronEnvSource::SecretScope(&scope)
+        ),
         "fallback"
     );
 }
