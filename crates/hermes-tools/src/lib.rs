@@ -57,6 +57,7 @@ pub mod read_preview_tool;
 pub mod read_terminal_tool;
 pub mod skill;
 pub mod skill_provenance;
+pub mod skills_index_probe;
 pub mod slash_confirm;
 pub mod terminal_hints;
 pub mod thread_context;
