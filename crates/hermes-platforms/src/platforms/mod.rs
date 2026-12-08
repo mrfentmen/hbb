@@ -20,6 +20,5 @@ pub mod slack;
 pub mod sms;
 pub mod teams;
 pub mod telegram;
-pub mod telegram_status;
 pub mod wecom;
 pub mod whatsapp;
