@@ -426,3 +426,23 @@ Strict: 134/18,093 = **0.74%**.
 - Verification: `0ce6842` is Ubuntu-green (fmt, clippy, tests). These two rows
   are pushed on PR #479 and need a run on the new head. Ledger regeneration is
   deferred to the final closeout step.
+
+## Batch 1 addendum 13: host gateway cleanup
+
+Rows closed: **1**. Rows remaining open: **17,958**.
+
+| Row | LOC | PR | Lane |
+|---|---:|---|---|
+| `hermes_cli.gateway_host_record` | 32 | #479 | buffy/port |
+
+`tools/port_status.json` now has 135 done, 121 partial, 17,837 missing.
+Strict: 135/18,093 = **0.75%**.
+
+- `gateway_host_record`: ported the dead-rendezvous retraction and memoized
+  probe invalidation as optional callbacks; a missing callback models the
+  import-failure arm and an `Err` models a raised exception, both fail-open.
+- 3 derived tests pin the `gateway` role, the boolean result, error handling,
+  missing seams, and the probe callback.
+- Verification: `44b1c5d` is Ubuntu-green (fmt, clippy, tests). This row is
+  pushed on PR #479 and needs a run on the new head. Ledger regeneration is
+  deferred to the final closeout step.

@@ -17,6 +17,7 @@ pub mod config_key_notices;
 pub mod config_turn_limit;
 pub mod dashboard_auth;
 pub mod default_soul;
+pub mod gateway_host_record;
 pub mod gateway_migrate_backends_timeouts;
 pub mod gateway_replay_gap;
 pub mod git_revision;
