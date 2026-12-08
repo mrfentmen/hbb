@@ -27,6 +27,7 @@ pub mod credential_store;
 pub mod dispatch;
 pub mod errors;
 pub mod event;
+pub mod image_gen_registry;
 pub mod interrupt_compat;
 pub mod iteration_budget;
 pub mod jev_review;
