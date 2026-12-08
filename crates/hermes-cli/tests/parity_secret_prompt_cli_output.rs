@@ -201,7 +201,12 @@ fn truncated_line_without_count_reports_probe_only_and_no_hint() {
 #[test]
 fn truncated_line_uses_the_injected_catalog() {
     assert_eq!(
-        truncated_line(Some(2), "", &|count| format!("nog {count}"), "meer nie gewys nie"),
+        truncated_line(
+            Some(2),
+            "",
+            &|count| format!("nog {count}"),
+            "meer nie gewys nie"
+        ),
         "  … nog 2"
     );
 }

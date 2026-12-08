@@ -171,7 +171,12 @@ pub fn truncated_line(
 
 /// Print the dim footer of a capped listing (English catalog strings).
 pub fn print_truncated(more: Option<i64>, hint: &str) {
-    let line = truncated_line(more, hint, &|count| format!("{count} more"), "more not shown");
+    let line = truncated_line(
+        more,
+        hint,
+        &|count| format!("{count} more"),
+        "more not shown",
+    );
     println!("{}", color(&line, &[Colors::DIM]));
 }
 

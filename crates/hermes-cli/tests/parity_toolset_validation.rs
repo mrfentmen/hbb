@@ -116,7 +116,9 @@ fn empty_list_warns_for_each_affected_platform() {
         .collect();
     assert_eq!(empty.len(), 2);
     for platform in ["cli", "discord"] {
-        assert!(empty.iter().any(|w| w.contains(&format!("platform '{platform}'"))));
+        assert!(empty
+            .iter()
+            .any(|w| w.contains(&format!("platform '{platform}'"))));
     }
 }
 
@@ -128,7 +130,9 @@ fn empty_list_does_not_mask_unknown_names_on_other_platforms() {
     assert!(warnings
         .iter()
         .any(|w| w.contains("empty toolset list") && w.contains("platform 'cli'")));
-    assert!(warnings.iter().any(|w| w.contains("unknown toolset 'bogus'")));
+    assert!(warnings
+        .iter()
+        .any(|w| w.contains("unknown toolset 'bogus'")));
     assert!(zero_toolsets_warning(&warnings));
 }
 
@@ -148,8 +152,10 @@ fn null_platform_warns_even_when_others_are_valid() {
 fn null_platform_uses_canonical_default_for_alias() {
     let warnings = validate(json!({"whatsapp_cloud": null, "telegram": ["hermes-telegram"]}));
 
-    assert!(warnings.iter().any(|w| w.contains("platform 'whatsapp_cloud'")
-        && w.contains("falling back to 'hermes-whatsapp'")));
+    assert!(warnings
+        .iter()
+        .any(|w| w.contains("platform 'whatsapp_cloud'")
+            && w.contains("falling back to 'hermes-whatsapp'")));
     assert!(!zero_toolsets_warning(&warnings));
 }
 
@@ -201,7 +207,10 @@ fn list_literal_string_is_validated_as_the_list_it_encodes() {
 fn parse_platform_toolsets_value_shapes() {
     // A list passes through unchanged, including non-string elements.
     let list = json!(["web", 5, null]);
-    assert_eq!(parse_platform_toolsets_value(&list), Some(list.as_array().unwrap().clone()));
+    assert_eq!(
+        parse_platform_toolsets_value(&list),
+        Some(list.as_array().unwrap().clone())
+    );
 
     // Literal strings stringify each element the way `str()` does.
     assert_eq!(
@@ -260,8 +269,10 @@ fn null_plugin_platform_uses_synthetic_default() {
         |name| name == platform,
     );
 
-    assert!(warnings.iter().any(|w| w.contains(&format!("platform '{platform}'"))
-        && w.contains(&format!("falling back to 'hermes-{platform}'"))));
+    assert!(warnings
+        .iter()
+        .any(|w| w.contains(&format!("platform '{platform}'"))
+            && w.contains(&format!("falling back to 'hermes-{platform}'"))));
     assert!(!zero_toolsets_warning(&warnings));
 }
 
@@ -270,7 +281,9 @@ fn null_plugin_platform_uses_synthetic_default() {
 fn all_invalid_platform_warns_even_when_others_are_valid() {
     let warnings = validate(json!({"cli": ["bogus"], "telegram": ["hermes-telegram"]}));
 
-    assert!(warnings.iter().any(|w| w.contains("unknown toolset 'bogus'")));
+    assert!(warnings
+        .iter()
+        .any(|w| w.contains("unknown toolset 'bogus'")));
     assert!(warnings
         .iter()
         .any(|w| w.contains("platform 'cli'") && w.contains("no valid toolsets")));
