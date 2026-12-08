@@ -1858,8 +1858,8 @@ fn task_691_v65_v68_wave8_evidence_rollup_and_fixture_inventory() {
     let batch_tests = list_rs(&batch_dir().join("tests"));
     assert_eq!(
         platform_tests.len(),
-        31,
-        "task 691: expected the full platforms test tree (30 evidence files \
+        32,
+        "task 691: expected the full platforms test tree (31 evidence files \
          + this rollup); found {} — a file moved; re-pin",
         platform_tests.len()
     );
@@ -2754,8 +2754,8 @@ fn task_694_no_test_double_audit_for_all_production_code() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        35,
-        "task 694: expected the full production trees (platforms 32 + batch 3); \
+        36,
+        "task 694: expected the full production trees (platforms 33 + batch 3); \
          found {} — a source file moved; re-pin",
         sources.len()
     );
@@ -3138,8 +3138,8 @@ fn task_696_no_adapter_claims_support_without_a_real_caller() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        35,
-        "task 696: the production trees must be the pinned 35 files, found {}",
+        36,
+        "task 696: the production trees must be the pinned 36 files, found {}",
         sources.len()
     );
     for path in &sources {
@@ -3327,8 +3327,8 @@ fn task_697_no_platform_test_uses_live_credentials() {
     files.dedup();
     assert_eq!(
         files.len(),
-        33,
-        "task 697: expected the full platform test tree (31, this rollup \
+        34,
+        "task 697: expected the full platform test tree (32, this rollup \
          included) plus the two batch wave-8 files; found {} — re-pin",
         files.len()
     );
@@ -3737,8 +3737,8 @@ fn task_700_lane_completion_report_published() {
     let batch_tests = list_rs(&batch_dir().join("tests"));
     let test_files = platform_tests.len() + batch_tests.len();
     assert_eq!(
-        test_files, 52,
-        "task 700: the test-file count moved (51 claimed + this rollup) — re-pin"
+        test_files, 53,
+        "task 700: the test-file count moved (52 claimed + this rollup) — re-pin"
     );
     let mut test_fns = 0usize;
     for path in platform_tests.iter().chain(batch_tests.iter()) {

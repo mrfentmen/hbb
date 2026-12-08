@@ -219,9 +219,10 @@ impl MediaSendResult {
 }
 
 /// Host seam for the adapter state this module touches: connection, chat cooldown,
-/// failure notice, and the caller's own failure handling.
+/// failure notice, the temporary root for private copies, and the caller's own failure handling.
 pub trait MediaFloodHost: Send + Sync {
     fn connected(&self) -> bool;
+    fn temp_root(&self) -> PathBuf;
     fn missing_path_error(&self, label: &str, path: &Path) -> String;
     fn flood_remaining(&self, chat: &str) -> Option<f64>;
     fn record_flood_cooldown(&self, chat: &str, wait: f64);
@@ -270,12 +271,11 @@ impl Drop for PrivateCopy {
     }
 }
 
-fn keep_private_copy(source: &Path) -> Option<PrivateCopy> {
+fn keep_private_copy(source: &Path, root: &Path) -> Option<PrivateCopy> {
     let name = source.file_name()?;
     for _ in 0..100 {
         let seq = NEXT_TEMP_SEQ.fetch_add(1, Ordering::Relaxed);
-        let root =
-            std::env::temp_dir().join(format!("hermes-tg-flood-{}-{seq}", std::process::id()));
+        let root = root.join(format!("hermes-tg-flood-{}-{seq}", std::process::id()));
         if fs::create_dir(&root).is_err() {
             continue;
         }
@@ -406,7 +406,9 @@ impl<H: MediaFloodHost + 'static> MediaFlood<H> {
         wait: f64,
         refused: MediaSendResult,
     ) -> MediaSendResult {
-        let kept = source.as_deref().and_then(keep_private_copy);
+        let kept = source
+            .as_deref()
+            .and_then(|path| keep_private_copy(path, &self.host.temp_root()));
         let upload_path = kept
             .as_ref()
             .map(|copy| copy.path.clone())

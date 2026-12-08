@@ -66,6 +66,7 @@ struct Host {
     connected: AtomicBool,
     events: Mutex<Events>,
     windows: Mutex<HashMap<String, Instant>>,
+    pinned: Mutex<HashMap<String, f64>>,
     pending_plan: Mutex<Option<Arc<NoticePlan>>>,
     active_plan: Mutex<Option<Arc<NoticePlan>>>,
 }
@@ -76,6 +77,7 @@ impl Default for Host {
             connected: AtomicBool::new(true),
             events: Mutex::new(Events::default()),
             windows: Mutex::new(HashMap::new()),
+            pinned: Mutex::new(HashMap::new()),
             pending_plan: Mutex::new(None),
             active_plan: Mutex::new(None),
         }
@@ -98,11 +100,19 @@ impl Host {
             Instant::now() + Duration::from_secs_f64(seconds),
         );
     }
+
+    fn pin_window(&self, chat: &str, seconds: f64) {
+        self.pinned.lock().unwrap().insert(chat.to_owned(), seconds);
+    }
 }
 
 impl MediaFloodHost for Host {
     fn connected(&self) -> bool {
         self.connected.load(Ordering::SeqCst)
+    }
+
+    fn temp_root(&self) -> PathBuf {
+        std::env::temp_dir()
     }
 
     fn missing_path_error(&self, label: &str, path: &Path) -> String {
@@ -117,6 +127,9 @@ impl MediaFloodHost for Host {
         if let Some(plan) = self.active_plan.lock().unwrap().as_ref() {
             let seen = plan.checks.fetch_add(1, Ordering::SeqCst);
             return (seen < plan.open_checks).then_some(0.0005);
+        }
+        if let Some(wait) = self.pinned.lock().unwrap().get(chat).copied() {
+            return Some(wait);
         }
         let mut windows = self.windows.lock().unwrap();
         let deadline = *windows.get(chat)?;
@@ -292,7 +305,7 @@ fn known_window_refuses_locally_without_a_request() {
     let file = dir.file("second.txt");
     fs::write(&file, b"two").unwrap();
     let host = Arc::new(Host::default());
-    host.arm_window("12345", 0.05); // a sibling refused while this one was uploading
+    host.pin_window("12345", 0.05); // a sibling refused while this one was uploading
     let flood = MediaFlood::with_inline_cap(host.clone(), 1.0);
     let uploads = Arc::new(Mutex::new(Vec::new()));
     let redo = scripted(vec![Ok(MediaSendResult::delivered("2"))], &uploads);
@@ -374,7 +387,7 @@ fn notice_after_rearmed_window(open_checks: usize, expected_notices: usize) {
     let uploads = Arc::new(Mutex::new(Vec::new()));
     let redo = scripted(
         vec![
-            Err(MediaError::retry_after(0.01)),
+            Err(MediaError::retry_after(0.02)),
             Err(MediaError::new("upload failed")),
         ],
         &uploads,

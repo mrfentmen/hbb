@@ -312,6 +312,7 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/batch_fixtures.rs",
     ),
     ("telegram_v4", "hermes-platforms", "tests/telegram_v4.rs"),
+    ("telegram_media_flood", "hermes-platforms", "tests/telegram_media_flood.rs"),
     (
         "durability",
         "hermes-batch",
@@ -933,7 +934,7 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "691–700",
         "lane completion rollup",
         "integration (rollup_v69)",
-        &["rollup_v69"],
+        &["rollup_v69", "telegram_media_flood"],
     ),
 ];
 
