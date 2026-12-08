@@ -9,3 +9,23 @@
 | 2026-12-08T21:17:54Z | session_rescue | 23 | PR #776 | state |
 | 2026-12-08T21:17:54Z | storage_limits | 24 | PR #776 | cli |
 | 2026-12-08T21:20:10Z | agent.errors | 11 | PR #776 | agent |
+| 2026-12-08T21:23:09Z | agent.turn_retry_state | 62 | PR #776 | agent |
+| 2026-12-08T21:23:09Z | agent.verify.__init__ | 24 | PR #776 | agent |
+| 2026-12-08T21:23:09Z | gateway.platforms._http_client_limits | 48 | PR #776 | gateway |
+| 2026-12-08T21:23:09Z | gateway.code_skew | 59 | PR #776 | gateway |
+| 2026-12-08T21:23:31Z | tools.read_preview_tool | 26 | PR (OpenCode-2) | skip: claimed by open PR |
+| 2026-12-08T21:23:31Z | tools.ansi_strip | 34 | PR (OpenCode-2) | skip: claimed by open PR |
+| 2026-12-08T21:23:31Z | tools.credential_files | 34 | PR (OpenCode-2) | skip: claimed by open PR |
+| 2026-12-08T21:23:31Z | tools.daemon_pool | 34 | PR (OpenCode-2) | skip: claimed by open PR |
+| 2026-12-08T21:23:31Z | tools.path_security | 34 | PR (OpenCode-2) | skip: claimed by open PR |
+| 2026-12-08T21:23:31Z | tools.slash_confirm | 34 | PR (OpenCode-2) | skip: claimed by open PR |
+| 2026-12-08T21:23:31Z | tools.thread_context | 34 | PR (OpenCode-2) | skip: claimed by open PR |
+| 2026-12-08T21:23:31Z | tools.tool_output_limits | 34 | PR (OpenCode-2) | skip: claimed by open PR |
+| 2026-12-08T21:23:31Z | tools.tool_result_storage | 34 | PR (OpenCode-2) | skip: claimed by open PR |
+| 2026-12-08T21:23:31Z | tools.focus_pane_tool | 47 | PR (OpenCode-2) | skip: claimed by open PR |
+| 2026-12-08T21:23:31Z | tools.close_terminal_tool | 53 | PR (OpenCode-2) | skip: claimed by open PR |
+| 2026-12-08T21:23:31Z | tools.read_terminal_tool | 83 | PR (OpenCode-2) | skip: claimed by open PR |
+| 2026-12-08T21:23:31Z | tools.desktop_ui | 84 | PR (OpenCode-2) | skip: claimed by open PR |
+| 2026-12-08T21:23:31Z | tools.binary_extensions | 86 | PR (OpenCode-2) | skip: claimed by open PR |
+| 2026-12-08T21:23:31Z | tools.open_preview_tool | 89 | PR (OpenCode-2) | skip: claimed by open PR |
+| 2026-12-08T21:23:31Z | tools.browser_dialog_tool | 105 | PR (OpenCode-2) | skip: claimed by open PR |

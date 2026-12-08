@@ -1,6 +1,6 @@
 //! Detect when the gateway is running stale code after a hot `git pull`.
 //!
-//! PARITY: `gateway/code_skew.py` @ b9aa928 (whole module).
+//! PARITY: `gateway/code_skew.py` @ a6d60ed (whole module).
 //!
 //! The gateway is a single long-lived process; its module table is frozen at
 //! boot. If the checkout is updated underneath it (a manual `git pull`, or
@@ -71,9 +71,22 @@ fn fingerprint() -> Option<String> {
     fingerprint_at(&project_root())
 }
 
+/// Full SHA for the checkout currently on disk, or `None` when unresolved.
+///
+/// PARITY: `current_code_sha` (upstream lines 42-48).
+pub fn current_code_sha() -> Option<String> {
+    let fingerprint = fingerprint()?;
+    let sha = fingerprint.rsplit(':').next().unwrap_or("");
+    if !sha.is_empty() && sha != "unresolved" {
+        Some(sha.to_string())
+    } else {
+        None
+    }
+}
+
 /// Snapshot the checkout revision at gateway startup (idempotent).
 ///
-/// PARITY: `record_boot_fingerprint` (upstream lines 36-39).
+/// PARITY: `record_boot_fingerprint` (upstream lines 51-54).
 pub fn record_boot_fingerprint() {
     let mut boot = match BOOT_FINGERPRINT.write() {
         Ok(guard) => guard,
@@ -86,7 +99,7 @@ pub fn record_boot_fingerprint() {
 
 /// Render a `git:<ref>:<sha>` fingerprint as a compact label.
 ///
-/// PARITY: `_short` (upstream lines 42-48).
+/// PARITY: `_short` (upstream lines 57-63).
 pub fn short(fingerprint: &str) -> String {
     let sha = fingerprint.rsplit(':').next().unwrap_or("");
     if !sha.is_empty() && sha != "unresolved" && sha.len() > 10 {
@@ -103,7 +116,7 @@ pub fn short(fingerprint: &str) -> String {
 /// Return `(boot_rev, disk_rev)` short labels if the checkout drifted since
 /// boot, else `None`.
 ///
-/// PARITY: `detect_code_skew` (upstream lines 51-58).
+/// PARITY: `detect_code_skew` (upstream lines 66-73).
 pub fn detect_code_skew() -> Option<(String, String)> {
     let boot = BOOT_FINGERPRINT
         .read()

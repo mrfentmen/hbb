@@ -187,15 +187,13 @@
     "status": "partial"
   },
   "agent.turn_retry_state": {
-    "retarget_note": "retarget a6d60ed: upstream LOC 64 -> 62; re-certify line-by-line before promoting",
-    "status": "partial"
+    "status": "done"
   },
   "agent.vault_backends.__init__": {
     "status": "done"
   },
   "agent.verify.__init__": {
-    "retarget_note": "retarget a6d60ed: upstream LOC 15 -> 24; re-certify line-by-line before promoting",
-    "status": "partial"
+    "status": "done"
   },
   "agent.verify.environment": {
     "retarget_note": "re-certified at 5d59366 (2026-09-16 Wave B): wrapped-shape support already present; 18 tests green",
@@ -228,8 +226,7 @@
     "status": "partial"
   },
   "gateway.code_skew": {
-    "retarget_note": "retarget a6d60ed: upstream LOC 48 -> 59; re-certify line-by-line before promoting",
-    "status": "partial"
+    "status": "done"
   },
   "gateway.cwd_placeholder": {
     "retarget_note": "re-certified at 5d59366 (2026-09-16, R1-adjudicated): deleted _truthy_env was dead code at old pin (defined line 15, zero call sites); docker-branch fold is a logic-identical conjunction merge; parity tests re-run green",
@@ -239,8 +236,7 @@
     "status": "done"
   },
   "gateway.platforms._http_client_limits": {
-    "retarget_note": "retarget a6d60ed: upstream LOC 47 -> 48; re-certify line-by-line before promoting",
-    "status": "partial"
+    "status": "done"
   },
   "gateway.platforms.qqbot.constants": {
     "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",

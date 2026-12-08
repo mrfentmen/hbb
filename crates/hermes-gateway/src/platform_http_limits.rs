@@ -22,6 +22,7 @@
 //!
 //! Override via `HERMES_GATEWAY_HTTPX_KEEPALIVE_EXPIRY` /
 //! `HERMES_GATEWAY_HTTPX_MAX_KEEPALIVE` env vars when tuning under load.
+//! Setting `HERMES_GATEWAY_HTTPX_MAX_KEEPALIVE=0` disables keepalive.
 
 /// PARITY: `_DEFAULT_KEEPALIVE_EXPIRY_S` (upstream line 32).
 pub const DEFAULT_KEEPALIVE_EXPIRY_S: f64 = 2.0;
@@ -55,7 +56,8 @@ fn env_float(name: &str, default: f64) -> f64 {
 }
 
 /// PARITY: the `_env_int` closure (upstream lines 59-66). Blank, non-
-/// numeric, and non-positive values all fall back to the default.
+/// numeric, and negative values all fall back to the default; zero is
+/// accepted for `max_keepalive_connections` (`allow_zero=True`).
 fn env_int(name: &str, default: i64) -> i64 {
     let raw = std::env::var(name).unwrap_or_default();
     let raw = raw.trim();
@@ -63,7 +65,7 @@ fn env_int(name: &str, default: i64) -> i64 {
         return default;
     }
     match raw.parse::<i64>() {
-        Ok(val) if val > 0 => val,
+        Ok(val) if val >= 0 => val,
         _ => default,
     }
 }
