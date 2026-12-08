@@ -69,7 +69,7 @@ fn adoptable_log_accepts_only_this_profiles_output_dir() {
     assert_eq!(adoptable_log("/tmp/foreign/proc_owned.log"), "");
 
     assert_eq!(worker_output_log("proc_owned", false), None);
-    assert_eq!(worker_output_log("proc_owned", true), Some(good));
+    assert_eq!(worker_output_log("proc_owned", true), Some(good.clone()));
 
     let file = open_output_log(&good).expect("open log");
     drop(file);
