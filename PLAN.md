@@ -263,6 +263,24 @@ A stale ledger or a percentage without a pin is a process failure.
   tier-labelled parity tests. Inventory and ledger regeneration are deferred —
   agent execution disabled (RULES §0.1); CI or Buffy regenerates them.
 
+### Port-driver divergence log — `utils.spill_safety`, `utils.urls`, `utils.path_safety` (a6d60ed)
+
+- `open_exclusive` returns `std::fs::File`, not a Python text stream with
+  `encoding`/`errors`; UTF-8 byte writes are the equivalent. Python
+  `OSError`/`PermissionError` map to `std::io::Error` with the same fail-closed
+  behavior. Mode and owner checks are POSIX-only.
+- `validate_within_dir` returns an `Option<String>` whose message names the
+  failing path; Python's embedded exception text has no Rust counterpart.
+- The pinned tree has no test file for `utils.path_safety`; its four tests are
+  derived from the module contract and make no oracle claim.
+- `base_url_path` / `same_base_url_origin` join the older (5d59366) hostname
+  and origin helpers, which are unchanged at a6d60ed. Both URL inputs are
+  `&str`; Python's `None` inputs are represented by the empty string.
+- Rows set to `done` in `tools/port_status.json`: `utils.spill_safety` (10
+  tests), `utils.urls` (5 tests), `utils.path_safety` (4 tests). Inventory and
+  ledger regeneration are deferred — agent execution disabled (RULES §0.1);
+  CI or Buffy regenerates them.
+
 ## 8. Retarget procedure
 
 Because the local install is v0.23.6 and the base is pinned to v0.21.3:

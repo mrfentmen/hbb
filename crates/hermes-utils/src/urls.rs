@@ -1,9 +1,10 @@
 //! URL hostname / origin helpers and model capability detection.
 //!
-//! PARITY: utils.py @ 5d59366 — `_parse_base_url` (557–560),
-//! `_hostname_of` (563–564), `base_url_hostname` (567–574),
-//! `model_forces_max_completion_tokens` (577–580),
-//! `base_url_origin` (583–600), `base_url_host_matches` (603–611).
+//! PARITY: the existing helpers were ported from utils.py @ 5d59366
+//! (`_parse_base_url`, `_hostname_of`, `base_url_hostname`,
+//! `model_forces_max_completion_tokens`, `base_url_origin`,
+//! `base_url_host_matches`). `base_url_path` and `same_base_url_origin`
+//! follow utils/urls.py @ a6d60ed; the older helpers are unchanged there.
 
 use url::Url;
 
@@ -108,6 +109,29 @@ pub fn base_url_host_matches(base_url: &str, domain: &str) -> bool {
         return false;
     }
     hostname == domain || hostname.ends_with(&format!(".{domain}"))
+}
+
+/// Lowercased URL path without its trailing slash (`""` for a bare host).
+///
+/// PARITY: `base_url_path` @ a6d60ed.
+pub fn base_url_path(base_url: &str) -> String {
+    match parse_base_url(base_url) {
+        Some((_, parsed)) => parsed
+            .path()
+            .to_lowercase()
+            .trim_end_matches('/')
+            .to_string(),
+        None => String::new(),
+    }
+}
+
+/// True when both URLs parse to one origin, so a credential stored for `a`
+/// may be sent to `b`. Hostnames compare literally, not by resolution.
+///
+/// PARITY: `same_base_url_origin` @ a6d60ed.
+pub fn same_base_url_origin(a: &str, b: &str) -> bool {
+    let origin = base_url_origin(a);
+    !origin.1.is_empty() && origin == base_url_origin(b)
 }
 
 /// Return True for model families that require `max_completion_tokens`.
