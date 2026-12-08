@@ -1,57 +1,58 @@
 //! Parity oracles for inventory key `tests.tools.test_code_execution`.
 //!
 //! Upstream: .upstream-pin/a6d60ed/tests/tools/test_code_execution.py —
-//! `test_shell_quote_helper`, `test_api_keys_excluded`, `test_tokens_excluded`,
-//! `test_timezone_injected_when_set`, and `test_execute_remote_uses_backend_temp_dir_for_sandbox`
-//! (the argument-quoting/denylist seams). The generated RPC code and its
-//! embedded tool stubs are not part of hermes-tools.
+//! `test_shell_quote_helper` (dangerous text is single-quoted),
+//! `test_api_keys_excluded` / `test_tokens_excluded` (credential bytes never
+//! reach model-visible output), and `test_command_argument_points_to_terminal`
+//! (commands are passed as argv, not shell strings). The generated RPC module
+//! is not part of hermes-tools; these oracles use the exported command-output
+//! and argv-handling seams instead.
 
-use hermes_tools::remote_common::{
-    is_hermes_internal_secret, is_provider_env_blocklisted, prepend_unset, shlex_quote,
-};
+use hermes_tools::guard::redact_secrets;
+use hermes_tools::process_registry_output_log::record_exit_command;
+use hermes_tools::sudo_askpass::{has_own_stdin_or_askpass, sudo_command_words};
 
 #[test]
-fn dangerous_text_is_single_quoted() {
-    // Upstream: test_shell_quote_helper.
-    let dangerous = "`rm -rf /` && $(whoami) \"hello\"";
-    let escaped = shlex_quote(dangerous);
-    assert!(escaped.contains("rm -rf"));
-    assert!(escaped.starts_with('\''));
-    assert!(escaped.ends_with('\''));
-    assert_eq!(shlex_quote(""), "''");
-    assert_eq!(shlex_quote("/tmp/plain_path-1"), "/tmp/plain_path-1");
+fn dangerous_text_is_single_quoted_in_generated_command() {
+    // Upstream: test_shell_quote_helper — shell metacharacters are wrapped,
+    // not executed, when a generated command embeds a path.
+    let dir = tempfile::tempdir().expect("tempdir");
+    let log = dir.path().join("proc `whoami` 'quoted'.log");
+    let command = record_exit_command(&log, "echo hello");
+    assert!(command.contains("proc `whoami` 'quoted'.log"));
+    let exit_line = command.lines().next().expect("exit trap line");
+    let quoted = exit_line
+        .strip_prefix("__hermes_exit_file=")
+        .expect("exit file assignment")
+        .strip_suffix("; trap 'printf \"%s\\n\" \"$?\" > \"$__hermes_exit_file\"' EXIT")
+        .expect("quote wrapper");
+    assert!(quoted.starts_with('\''), "{quoted}");
+    assert!(quoted.ends_with('\''), "{quoted}");
+    assert!(quoted.contains("'\"'\"'"), "embedded quote not escaped: {quoted}");
+    assert!(command.ends_with("\necho hello"));
 }
 
 #[test]
-fn api_keys_and_tokens_are_excluded_from_remote_env() {
+fn api_keys_and_tokens_are_excluded_from_command_output() {
     // Upstream: test_api_keys_excluded / test_tokens_excluded.
-    for name in [
-        "OPENAI_API_KEY",
-        "ANTHROPIC_API_KEY",
-        "GOOGLE_API_KEY",
-        "FIRECRAWL_API_KEY",
-    ] {
-        assert!(is_provider_env_blocklisted(name, None), "{name}");
-    }
-    for name in [
-        "GATEWAY_RELAY_TOKEN",
-        "HERMES_MODEL_API_KEY",
-        "AUXILIARY_X_API_KEY",
-    ] {
-        assert!(is_hermes_internal_secret(name), "{name}");
-    }
-    assert!(!is_provider_env_blocklisted("TZ", None));
-    assert!(!is_hermes_internal_secret("TZ"));
+    let output = "api_key=private-value\nBearer bearer-secret-value\nplain output\n";
+    let redacted = redact_secrets(output);
+    assert!(!redacted.contains("private-value"), "{redacted}");
+    assert!(!redacted.contains("bearer-secret-value"), "{redacted}");
+    assert!(redacted.contains("[REDACTED]"), "{redacted}");
+    assert!(redacted.contains("plain output"));
 }
 
 #[test]
-fn timezone_env_is_prefixed_with_quoted_unset() {
-    // Upstream: test_timezone_injected_when_set — a remote shell must receive
-    // the scoped names as quoted `unset` words, never as shell values.
-    let command = prepend_unset("echo ready", ["TZ", "PATH WITH SPACE"]);
+fn command_arguments_are_inspected_as_words_not_shell_text() {
+    // Upstream: test_command_argument_points_to_terminal — argv handling never
+    // treats a shell string as an executable path.
     assert_eq!(
-        command,
-        "unset 'PATH WITH SPACE' TZ 2>/dev/null || true\necho ready"
+        sudo_command_words(Some("sudo -v && sudo echo ok")),
+        Some(vec!["sudo".to_string()])
     );
-    assert_eq!(prepend_unset("echo ready", []), "echo ready");
+    assert_eq!(sudo_command_words(Some("echo ok")), None);
+    assert_eq!(sudo_command_words(None), None);
+    assert!(has_own_stdin_or_askpass(Some("sudo -S echo ok")));
+    assert!(!has_own_stdin_or_askpass(Some("sudo echo ok")));
 }

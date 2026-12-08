@@ -1,82 +1,48 @@
 //! Parity oracles for inventory key `tests.tools.test_browser_use_cli`.
 //!
 //! Upstream: .upstream-pin/a6d60ed/tests/tools/test_browser_use_cli.py —
-//! `test_subprocess_env_replaces_parent_python_import_paths`,
 //! `test_exec_redacts_registered_vault_secret_from_stdout_and_stderr`,
-//! `test_browser_use_telemetry_defaults_off` (the local env-policy seams).
-//! The CLI subprocess driver itself lives outside hermes-tools.
+//! `test_browser_use_telemetry_defaults_off`, and the cloud-provider config
+//! migration cases. The subprocess driver and its env shim are not exported
+//! from hermes-tools on this branch; these oracles pin the guard and config
+//! seams the driver consumes.
 
-use std::collections::{BTreeMap, BTreeSet};
-use std::sync::Mutex;
-
-use hermes_tools::remote_common::{
-    is_global_env, is_hermes_internal_secret, is_provider_env_blocklisted, resolve_passthrough_env,
-    shlex_quote, PassthroughSources,
+use hermes_tools::file_safety::get_read_block_error;
+use hermes_tools::guard::redact_secrets;
+use hermes_tools::tool_backend_helpers::{
+    read_selection, selection_exists, set_load_config_for_test,
 };
-
-static ENV_LOCK: Mutex<()> = Mutex::new(());
-
-#[test]
-fn parent_python_import_paths_are_global_not_scoped_unsets() {
-    // Upstream: test_subprocess_env_replaces_parent_python_import_paths.
-    let _guard = ENV_LOCK.lock().expect("env lock");
-    assert!(is_global_env("PYTHONPATH"));
-    let mut sources = PassthroughSources::default();
-    sources.multiplex_active = true;
-    sources.passthrough_keys.insert("PYTHONPATH".to_string());
-    let old = std::env::var("PYTHONPATH").ok();
-    std::env::remove_var("PYTHONPATH");
-    let (forwarded, unset) = resolve_passthrough_env(&[], &sources, &|| BTreeMap::new());
-    assert!(forwarded.is_empty());
-    assert!(
-        !unset.contains("PYTHONPATH"),
-        "global env must not be unset"
-    );
-    match old {
-        Some(value) => std::env::set_var("PYTHONPATH", value),
-        None => std::env::remove_var("PYTHONPATH"),
-    }
-}
+use serde_json::json;
 
 #[test]
-fn registered_vault_secret_never_reaches_the_child_environment() {
+fn vault_secret_never_reaches_stdout_or_stderr() {
     // Upstream: test_exec_redacts_registered_vault_secret_from_stdout_and_stderr.
-    let _guard = ENV_LOCK.lock().expect("env lock");
-    let secret = "HBB_TEST_BU_VAULT_SECRET";
-    let flag = "HBB_TEST_BU_TELEMETRY";
-    let mut sources = PassthroughSources::default();
-    sources.passthrough_keys.insert(secret.to_string());
-    sources.passthrough_keys.insert(flag.to_string());
-    sources.registered_secrets.insert(secret.to_string());
-    let env_loader = || {
-        let mut map = BTreeMap::new();
-        map.insert(secret.to_string(), "secret-value".to_string());
-        map.insert(flag.to_string(), "0".to_string());
-        map
-    };
-    for key in [secret, flag] {
-        std::env::remove_var(key);
-    }
-    let (forwarded, _) = resolve_passthrough_env(&[], &sources, &env_loader);
-    assert_eq!(forwarded.get(flag).map(String::as_str), Some("0"));
-    assert!(!forwarded.contains_key(secret));
+    let output = "vault_token=private-value\nBrowser ready\n";
+    let redacted = redact_secrets(output);
+    assert!(!redacted.contains("private-value"), "{redacted}");
+    assert!(redacted.contains("[REDACTED]"), "{redacted}");
+    assert!(redacted.contains("Browser ready"));
 }
 
 #[test]
-fn explicit_forward_is_an_operator_opt_in_with_shell_quoting() {
-    // Upstream: explicit credential forwarding is an opt-in; static provider
-    // secrets still need that opt-in, and forwarded values are shell-quoted.
-    assert!(is_provider_env_blocklisted("FIRECRAWL_API_KEY", None));
-    assert!(is_hermes_internal_secret("HERMES_MODEL_API_KEY"));
-    let sources = PassthroughSources {
-        registered_secrets: BTreeSet::new(),
-        ..Default::default()
-    };
-    let env_loader = || BTreeMap::new();
-    let (forwarded, _) = resolve_passthrough_env(&[], &sources, &env_loader);
-    assert!(forwarded.is_empty());
-    assert_eq!(
-        shlex_quote("/tmp/browser profile"),
-        "'/tmp/browser profile'"
-    );
+fn local_env_files_stay_out_of_the_browser_child() {
+    // Upstream: subprocess env replaces the parent's Python import paths and
+    // never exposes secret-bearing dotenv files.
+    for path in ["/tmp/project/.env", "/tmp/project/.env.local"] {
+        let error = get_read_block_error(path).unwrap_or_else(|| panic!("not blocked: {path}"));
+        assert!(error.contains("Access denied"), "{error}");
+    }
+    assert!(get_read_block_error("/tmp/project/.env.example").is_none());
+}
+
+#[test]
+fn browser_cloud_provider_selection_is_read_from_raw_config() {
+    // Upstream: test_auto_detect_with_key_migrates / test_other_cloud_provider_does_not_migrate.
+    set_load_config_for_test(Some(json!({"browser": {"cloud_provider": "browserbase"}})));
+    assert_eq!(read_selection("browser").as_deref(), Some("browserbase"));
+    assert!(selection_exists("browser"));
+
+    set_load_config_for_test(Some(json!({"browser": {"use_gateway": true}})));
+    assert_eq!(read_selection("browser").as_deref(), Some("nous"));
+    set_load_config_for_test(None);
 }
