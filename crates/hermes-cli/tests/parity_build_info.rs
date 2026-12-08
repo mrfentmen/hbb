@@ -1,7 +1,8 @@
 // Tier: unit — mirrors tests/hermes_cli/test_build_info.py for
 // `hermes_cli/build_info.py`.
 
-use hermes_cli::build_info::{get_build_sha_at, get_build_sha_with};
+use hermes_cli::build_info::{get_build_sha_at, get_build_sha_with, get_code_identity};
+use serde_json::Value;
 use std::fs;
 use tempfile::tempdir;
 
@@ -55,4 +56,19 @@ fn truncation_is_character_based_and_whitespace_trimmed() {
         get_build_sha_at(&sha_file, 10).as_deref(),
         Some("\u{1f7e9}abcdef012")
     );
+}
+
+#[test]
+fn code_identity_is_the_unknown_shim_for_both_refresh_values() {
+    for refresh in [false, true] {
+        let identity = get_code_identity(refresh);
+        assert_eq!(identity.len(), 4);
+        assert_eq!(identity.get("sha"), Some(&Value::Null));
+        assert_eq!(identity.get("short_sha"), Some(&Value::Null));
+        assert_eq!(identity.get("version"), Some(&Value::Null));
+        assert_eq!(
+            identity.get("source"),
+            Some(&Value::String("unknown".to_string()))
+        );
+    }
 }
