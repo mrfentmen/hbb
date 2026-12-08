@@ -118,9 +118,17 @@ cancel-before-start no-partial-state test and the double-cancel idempotency
 test are in its test module; the field-name snapshot in
 `crates/hermes-agent/tests/event_serde_round_trip.rs` now pins
 `["reason", "turn_id", "type"]`.
-- [ ] 35. Document which state survives cancellation.
-- [ ] 36. Snapshot the cancellation wire shape.
-- [ ] 37. Verify no event emits after cancellation.
+- [x] 35. Document which state survives cancellation.
+- [x] 36. Snapshot the cancellation wire shape.
+- [x] 37. Verify no event emits after cancellation.
+
+Ticked 35–37 (2026-12-08, tick 9, this PR): 35 is the surviving-state doc on
+`AgentEvent::TurnCancelled` in `crates/hermes-agent/src/event.rs` (guard
+release, snapshot outcome; nothing else survives); 36 is the exact whole-object
+wire snapshot in `crates/hermes-agent/tests/event_serde_round_trip.rs`
+(`reason` + `turn_id` + `type`, no extra keys); 37 is the
+no-emit-after-cancel pin on the double-cancel test in
+`crates/hermes-agent/src/event.rs`.
 - [ ] 38. Verify no cancellation test uses a live provider.
 - [ ] 39. Add a no-mock audit for cancellation code.
 - [ ] 40. Add a secret scan for cancellation fixtures.
