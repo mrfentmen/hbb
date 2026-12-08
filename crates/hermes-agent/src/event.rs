@@ -105,7 +105,11 @@ pub enum AgentEvent {
     /// Cancellation state: the turn id and the cancellation reason survive on
     /// the wire (W3 task 32) — the id stays valid for correlation with
     /// earlier events, but the cancelled turn never reaches `turn.end`, and
-    /// no event for this turn follows this one. Whether a loop emits the
+    /// no event for this turn follows this one. Which other state survives
+    /// (W3 task 35): the active-turn guard releases with the turn's end (the
+    /// drop-based release covers cancellation, `turn.rs`), and a snapshot
+    /// taken after cancellation records the terminal outcome — nothing else
+    /// of the cancelled turn exists to survive. Whether a loop emits the
     /// marker is loop wiring (deferred to the Vibe-2 loop lane).
     #[serde(rename = "turn.cancelled")]
     TurnCancelled {
@@ -894,6 +898,8 @@ mod tests {
                 ..
             }
         ));
+        // W3 task 37: pinned here — after the terminal marker the channel is
+        // empty for this turn; no emit-after-cancel path exists.
         assert!(
             receiver.try_recv().is_err(),
             "no event follows the cancellation"
