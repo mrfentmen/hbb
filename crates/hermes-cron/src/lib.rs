@@ -28,6 +28,7 @@
 
 pub mod cron_expr;
 pub mod error;
+pub mod exports;
 pub mod grace;
 pub mod history;
 pub mod jobs_tristate;
