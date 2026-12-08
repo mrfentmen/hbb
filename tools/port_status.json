@@ -288,8 +288,8 @@
   "status": "partial"
  },
  "hermes_cli.dashboard_auth.middleware": {
-  "retarget_note": "retarget a6d60ed: upstream LOC 251 -> 385; re-certify line-by-line before promoting",
-  "status": "partial"
+  "retarget_note": "done at a6d60ed: page-icon and Webapp OAuth public paths, cookie-write origin refusal, session-token header, plugin/token bypasses, Webapp sign-in binding, peek_session decisions",
+  "status": "done"
  },
  "hermes_cli.dashboard_auth.native_flow": {
   "retarget_note": "re-certified at 5d59366 (2026-09-21): whole module line-by-line (165 LOC); semantics exact (pop-before-check, per-IP/empty-IP cap, GC ordering); non-ASCII s256 path noted unreachable; 2 new consume-semantics tests; header re-pinned",

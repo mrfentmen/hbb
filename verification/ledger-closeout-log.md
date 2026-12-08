@@ -262,6 +262,29 @@ Strict: 95/18,093 = **0.53%**.
   compact display instead of Python `repr`; upstream only ever packs
   strings.
 
+## Batch 1 addendum 7: middleware
+
+Rows closed: **1**. Rows remaining open: **17,997**.
+
+| Row | LOC | PR | Lane |
+|---|---:|---|---|
+| `hermes_cli.dashboard_auth.middleware` | 385 | #479 | buffy/port |
+
+`tools/port_status.json` now has 96 done, 122 partial, 17,875 missing.
+Strict: 96/18,093 = **0.53%**.
+
+- `middleware`: added the exact page-icon and saved-gateway OAuth callback
+  public paths; plugin-activation and token/native-principal passthroughs;
+  the cookie-write refusal table (own-origin and browser-declared other-page,
+  including cookie-consuming logout); the deployment session-token header
+  arm when no cookie exists; Webapp sign-in binding rejection; provider-hint
+  propagation; and `peek_session_decision` with no gate side effects.
+- The unported `webapp_sign_in`, `plugin_activation` and `web_server_surface`
+  rows cross as injected booleans on `GateInputs` / `PeekInputs`.
+- Tests: branch order, all new bypass arms, Fetch Metadata parsing, write
+  refusal matrix, logout ordering, session-token vs auto-SSO, Webapp signed
+  out, hint propagation, and peek decisions.
+
 ## Deferred checks
 
 `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`,
