@@ -79,3 +79,53 @@ fn backend_for_task_probes_in_order_skips_failures_and_falls_back() {
     assert!(list_providers().is_empty());
     assert!(backend_for_task("task-42").is_none());
 }
+
+// TIER: unit — the evaluate ABC row: a backend that carries the contract
+// returns the expression's own value; the default fails closed so a backend
+// that does not implement evaluate can never pretend to.
+// PARITY: agent/browser_page_backend.py @ a6d60ed lines 24-42
+struct EvaluatingBackend;
+
+impl BrowserPageBackend for EvaluatingBackend {
+    fn name(&self) -> &str {
+        "camofox"
+    }
+
+    fn has_page(&self, _task_id: &str) -> Result<bool, String> {
+        Ok(true)
+    }
+
+    fn evaluate(
+        &self,
+        task_id: &str,
+        expression: &str,
+        _secret: bool,
+    ) -> Result<serde_json::Value, String> {
+        // The secret contract is the transport's (loopback/HTTPS only, never
+        // argv, never a redirect, never logged); core wraps the script and
+        // discards exception text on this path.
+        Ok(serde_json::json!({ "task": task_id, "verdict": expression }))
+    }
+}
+
+#[test]
+fn evaluate_returns_the_expression_value_and_defaults_fail_closed() {
+    reset_for_tests();
+    register_provider(Arc::new(EvaluatingBackend));
+    let backend = backend_for_task("task-7").expect("registered");
+    assert_eq!(
+        backend
+            .evaluate("task-7", "document.title", false)
+            .expect("the backend evaluates"),
+        serde_json::json!({ "task": "task-7", "verdict": "document.title" })
+    );
+
+    reset_for_tests();
+    register_provider(backend("bare", Probe::Page(true)));
+    let bare = backend_for_task("task-7").expect("registered");
+    let error = bare
+        .evaluate("task-7", "1+1", true)
+        .expect_err("the default fails closed");
+    assert!(error.contains("does not implement evaluate"), "{error}");
+    assert!(!error.contains("1+1"), "no expression echo: {error}");
+}

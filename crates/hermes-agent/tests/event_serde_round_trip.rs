@@ -183,6 +183,10 @@ fn recut_event_wire_shapes_are_stable() {
 
 /// Redaction: a planted fake secret in tool arguments never reaches the
 /// serialized event or its Debug output, while non-secret fields survive.
+///
+/// W4 task 50 (vibe-2): the secret scan for tool-call fixtures is the CI
+/// xtask `scan-secrets` over this file — the fixtures are sentinel strings
+/// ("test-secret-value") and typed enums, nothing credential-shaped.
 #[test]
 fn tool_call_redacts_the_planted_secret_on_wire_and_debug() {
     let turn_id = TurnId::new();
