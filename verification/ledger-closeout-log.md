@@ -402,3 +402,27 @@ Strict: 132/18,093 = **0.73%**.
   precedence, and duplicate suppression.
 - Verification: pushed on PR #479; CI on the exact head is queued. Ledger
   regeneration is deferred to the final closeout step.
+
+## Batch 1 addendum 12: profile slots and shared-profile advisory
+
+Rows closed: **2**. Rows remaining open: **17,959**.
+
+| Row | LOC | PR | Lane |
+|---|---:|---|---|
+| `hermes_cli.models_profile_cache` | 32 | #479 | buffy/port |
+| `hermes_cli.shared_profile_warning` | 24 | #479 | buffy/port |
+
+`tools/port_status.json` now has 134 done, 121 partial, 17,838 missing.
+Strict: 134/18,093 = **0.74%**.
+
+- `models_profile_cache`: ported launch vs routed slot isolation as
+  `ProfileSlots`; the caller supplies the active override and home key. Tests
+  pin cold defaults, per-home isolation, launch isolation, and per-attribute
+  isolation.
+- `shared_profile_warning`: ported the verified-entry decision with injected
+  install id/home key and the exact advisory text. Tests pin another install,
+  same install, different home, empty/missing ids, missing home, and an
+  arbitrary matching entry.
+- Verification: `0ce6842` is Ubuntu-green (fmt, clippy, tests). These two rows
+  are pushed on PR #479 and need a run on the new head. Ledger regeneration is
+  deferred to the final closeout step.
