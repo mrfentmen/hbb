@@ -28,7 +28,10 @@ fn dangerous_text_is_single_quoted_in_generated_command() {
         .expect("quote wrapper");
     assert!(quoted.starts_with('\''), "{quoted}");
     assert!(quoted.ends_with('\''), "{quoted}");
-    assert!(quoted.contains("'\"'\"'"), "embedded quote not escaped: {quoted}");
+    assert!(
+        quoted.contains("'\"'\"'"),
+        "embedded quote not escaped: {quoted}"
+    );
     assert!(command.ends_with("\necho hello"));
 }
 
