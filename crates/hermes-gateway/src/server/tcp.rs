@@ -47,18 +47,18 @@ fn handle_connection(
     let mut lines = BufReader::new(stream).lines();
     // Handshake: the first line is `Bearer <token>` (or the bare token).
     // Fail-closed on EOF, malformed input, or any mismatch.
-    let authorized = match lines.next() {
+    let auth_header = match lines.next() {
         Some(Ok(first)) => {
             let header = first.trim();
-            let header = if header.starts_with("Bearer ") || header.starts_with("bearer ") {
+            if header.starts_with("Bearer ") || header.starts_with("bearer ") {
                 header.to_string()
             } else {
                 format!("Bearer {header}")
-            };
-            lock(server).authorize_bearer(Some(&header))
+            }
         }
-        _ => false,
+        _ => String::new(),
     };
+    let authorized = lock(server).authorize_bearer(Some(&auth_header));
     if !authorized {
         writeln!(
             writer,
@@ -78,6 +78,16 @@ fn handle_connection(
             let Ok(line) = line else { break };
             if line.trim().is_empty() {
                 continue;
+            }
+            // Revalidate the handshake bearer on every frame: a rotated
+            // or expired token denies the next frame mid-session (task
+            // 107), fail-closed, before any dispatch or state change.
+            if !lock(server).authorize_bearer(Some(&auth_header)) {
+                writeln!(
+                    writer,
+                    r#"{{"jsonrpc":"2.0","error":{{"code":-32001,"message":"unauthorized"}},"id":null}}"#
+                )?;
+                break;
             }
             // Release the server lock before socket writes: a slow
             // consumer must not stall every other connection (task 60).

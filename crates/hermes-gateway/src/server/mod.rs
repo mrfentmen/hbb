@@ -9,7 +9,9 @@
 //! serde types round-trip every fixture case.
 //!
 //! - 51: TCP listener + bearer auth from `GATEWAY_TOKEN` (env,
-//!   fail-closed: unset/empty token rejects every connection).
+//!   fail-closed: unset/empty token rejects every connection); the
+//!   transport revalidates the handshake bearer on every frame, so a
+//!   rotated/expired token denies the next frame mid-session (task 107).
 //! - 52: `gateway.capabilities` advertises `per_session_exclusive_submit`
 //!   from what this build enforces (true — the registry refuses a second
 //!   concurrent prompt per session, it queues).
@@ -327,6 +329,12 @@ impl ServerCore {
     /// Bearer auth check (exposed for the TCP transport and tests).
     pub fn authorize_bearer(&self, header: Option<&str>) -> bool {
         self.auth.authorize_bearer(header)
+    }
+
+    /// Rotate (or expire, with `None`) the bearer token mid-session: the
+    /// next frame on an old connection fails closed (task 107).
+    pub fn rotate_token(&mut self, token: Option<String>) {
+        self.auth.token = token;
     }
 
     /// Handle one wire line: size cap, parse, dispatch.
