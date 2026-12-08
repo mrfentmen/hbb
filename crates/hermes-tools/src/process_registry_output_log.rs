@@ -165,7 +165,7 @@ pub fn record_exit_command(log: &Path, command: &str) -> String {
 /// is missing, unreadable, or not an integer. A UTF-8 BOM is tolerated.
 pub fn recorded_exit_code(log: &Path) -> Option<i32> {
     let raw = fs::read(exit_path(log)).ok()?;
-    let raw = raw.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(raw);
+    let raw = raw.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(&raw);
     std::str::from_utf8(raw).ok()?.trim().parse::<i32>().ok()
 }
 
