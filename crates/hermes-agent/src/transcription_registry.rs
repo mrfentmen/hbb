@@ -115,13 +115,14 @@ pub fn register_provider(
     };
     let fresh = !target.contains_key(&key);
     let existing = target.insert(key.clone(), provider.clone());
-    if scope.is_some() {
-        *state
-            .scoped_generations
-            .entry(scope.unwrap().to_owned())
-            .or_default() += 1;
-    } else {
-        state.generation += 1;
+    match scope {
+        Some(scope) => {
+            *state
+                .scoped_generations
+                .entry(scope.to_owned())
+                .or_default() += 1;
+        }
+        None => state.generation += 1,
     }
     if fresh {
         log::debug!(
@@ -263,13 +264,14 @@ pub fn restore_registration(
         Some(previous) => target.insert(key, previous),
         None => target.remove(&key),
     };
-    if scope.is_some() {
-        *state
-            .scoped_generations
-            .entry(scope.unwrap().to_owned())
-            .or_default() += 1;
-    } else {
-        state.generation += 1;
+    match scope {
+        Some(scope) => {
+            *state
+                .scoped_generations
+                .entry(scope.to_owned())
+                .or_default() += 1;
+        }
+        None => state.generation += 1,
     }
     true
 }
