@@ -130,6 +130,10 @@ pub struct CookieOriginRequest<'a> {
     pub public_url: &'a str,
 }
 
+/// The web server's `_is_accepted_host(host, bound_host, trusted, loopback)`
+/// predicate, injected so this module stays transport-neutral.
+pub type AcceptedHostPredicate<'a> = dyn Fn(&str, &str, &[String], bool) -> bool + 'a;
+
 /// Cookie writes must come from the listener's own origin, not just its site.
 ///
 /// The gate asks only where the surface policy says so
@@ -143,7 +147,7 @@ pub struct CookieOriginRequest<'a> {
 /// `_is_accepted_host` import crosses the seam as a closure.
 pub fn cookie_origin_is_allowed(
     request: &CookieOriginRequest<'_>,
-    is_accepted_host: &dyn Fn(&str, &str, &[String], bool) -> bool,
+    is_accepted_host: &AcceptedHostPredicate<'_>,
 ) -> bool {
     if let Some(bound_host) = request.bound_host {
         if !bound_host.is_empty()
