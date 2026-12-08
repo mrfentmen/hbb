@@ -68,10 +68,7 @@ fn h127_cancel_during_streamed_update_truncates_and_reports_cancelled() {
     // plus the fan-out gate drop everything from the third chunk on.
     let ctx = TurnContext::new();
     let flag = ctx.clone();
-    server.set_turn_handler(Box::new(CancelMidStream {
-        flag,
-        chunks: 6,
-    }));
+    server.set_turn_handler(Box::new(CancelMidStream { flag, chunks: 6 }));
     let out = server.prompt_turn(&params, &ctx);
     assert_eq!(out.notifications.len(), 2, "stream stopped at the poll");
     for n in &out.notifications {
@@ -124,8 +121,7 @@ fn h128_client_disconnect_with_open_session_ends_cleanly() {
     let server_thread = std::thread::spawn(move || {
         let conn = listener.incoming().flatten().next().expect("one client");
         let mut server = Server::new();
-        let mut reader =
-            BufReader::new(conn.try_clone().expect("clone socket"));
+        let mut reader = BufReader::new(conn.try_clone().expect("clone socket"));
         let mut writer = conn;
         let mut line = String::new();
         while reader.read_line(&mut line).unwrap_or(0) > 0 {
