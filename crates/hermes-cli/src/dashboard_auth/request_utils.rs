@@ -59,9 +59,7 @@ type HttpOrigin = (String, String, u16);
 fn http_origin(value: &str) -> Option<HttpOrigin> {
     if value.is_empty()
         || value.chars().any(|c| {
-            (c as u32) <= 32
-                || (c as u32) >= 127
-                || matches!(c, '\\' | ',' | '?' | '#' | '%')
+            (c as u32) <= 32 || (c as u32) >= 127 || matches!(c, '\\' | ',' | '?' | '#' | '%')
         })
     {
         return None;

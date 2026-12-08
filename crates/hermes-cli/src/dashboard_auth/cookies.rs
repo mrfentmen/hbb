@@ -404,12 +404,7 @@ pub fn set_pkce_cookie(
 /// honours the deletion for whichever variant was actually set).
 ///
 /// PARITY: `clear_pkce_cookie` (upstream lines 147-151).
-pub fn clear_pkce_cookie(
-    out: &mut Vec<SetCookie>,
-    use_https: bool,
-    prefix: &str,
-    gateway: &str,
-) {
+pub fn clear_pkce_cookie(out: &mut Vec<SetCookie>, use_https: bool, prefix: &str, gateway: &str) {
     let (_, _, bare_samesite, bare_secure) = pkce_attrs(use_https, prefix);
     let bare = gateway_cookie_name(PKCE_COOKIE, gateway);
     clear_cookie_variants(out, &bare, prefix, "none", &bare_samesite, bare_secure);
@@ -609,10 +604,7 @@ pub fn parse_pkce_payload(raw: &str) -> std::collections::HashMap<String, String
         let padded = format!("{raw}{}", "=".repeat((4 - raw.len() % 4) % 4));
         if let Ok(decoded) = base64_urlsafe_decode(&padded) {
             if let Ok(Value::Object(map)) = serde_json::from_slice::<Value>(&decoded) {
-                return map
-                    .into_iter()
-                    .map(|(k, v)| (k, py_str(&v)))
-                    .collect();
+                return map.into_iter().map(|(k, v)| (k, py_str(&v))).collect();
             }
         }
     }
