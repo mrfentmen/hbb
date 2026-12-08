@@ -61,12 +61,18 @@ fn edit_replaces_a_single_match_and_refuses_ambiguity() {
     write(&sandbox, &path, b"old value here\n").expect("write");
     assert_eq!(count_matches(&sandbox, &path, "old").expect("count"), 1);
     replace(&sandbox, &path, "old", "new", None).expect("replace");
-    assert_eq!(fs::read_to_string(dir.path().join("edit.txt")).expect("read"), "new value here\n");
+    assert_eq!(
+        fs::read_to_string(dir.path().join("edit.txt")).expect("read"),
+        "new value here\n"
+    );
 
     write(&sandbox, &path, b"dup dup\n").expect("rewrite");
     assert_eq!(count_matches(&sandbox, &path, "dup").expect("count"), 2);
     assert!(replace(&sandbox, &path, "dup", "single", None).is_err());
-    assert_eq!(fs::read_to_string(dir.path().join("edit.txt")).expect("read"), "dup dup\n");
+    assert_eq!(
+        fs::read_to_string(dir.path().join("edit.txt")).expect("read"),
+        "dup dup\n"
+    );
 }
 
 #[test]

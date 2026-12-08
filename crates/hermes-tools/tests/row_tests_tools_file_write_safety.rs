@@ -8,8 +8,8 @@
 //! asserted here.
 
 use hermes_tools::file_safety::{
-    classify_write_denial, get_write_denied_error, is_nt_namespace_path, is_write_approval_required,
-    is_write_denied,
+    classify_write_denial, get_write_denied_error, is_nt_namespace_path,
+    is_write_approval_required, is_write_denied,
 };
 
 #[test]
@@ -19,7 +19,10 @@ fn system_and_credential_paths_are_hard_denied() {
         assert_eq!(classify_write_denial(path), Some("credential"), "{path}");
         assert!(is_write_denied(path));
         let error = get_write_denied_error(path, "write").expect("denial message");
-        assert!(error.contains("protected system/credential file"), "{error}");
+        assert!(
+            error.contains("protected system/credential file"),
+            "{error}"
+        );
     }
 }
 
@@ -58,6 +61,9 @@ fn nt_namespace_paths_are_rejected_before_resolution() {
         assert!(is_nt_namespace_path(path), "{path}");
         assert_eq!(classify_write_denial(path), Some("nt_namespace"));
         let error = get_write_denied_error(path, "write").expect("denial message");
-        assert!(error.contains("Windows NT/device namespace prefix"), "{error}");
+        assert!(
+            error.contains("Windows NT/device namespace prefix"),
+            "{error}"
+        );
     }
 }

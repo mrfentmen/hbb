@@ -22,7 +22,8 @@ fn parse(raw: &str) -> Value {
 }
 
 fn seed(db: &SessionDB, id: &str, content: &str) {
-    db.create_session(id, "cli", &NewSession::default()).expect("session");
+    db.create_session(id, "cli", &NewSession::default())
+        .expect("session");
     db.append_message(
         id,
         &MessageInput {
@@ -53,7 +54,16 @@ fn browse_limit_is_bounded_to_ten() {
         seed(&db, &format!("s{i:02}"), "needle in a haystack");
     }
     let result = parse(&session_search(
-        Some(&db), "", None, 99, None, None, 5, None, None, None,
+        Some(&db),
+        "",
+        None,
+        99,
+        None,
+        None,
+        5,
+        None,
+        None,
+        None,
     ));
     assert_eq!(result["success"], json!(true));
     assert_eq!(result["mode"], json!("browse"));

@@ -15,7 +15,10 @@ fn frontmatter_accepts_quoted_values_and_skips_comments() {
     let text = "---\n# leading comment\nname: 'alpha'\ndescription: \"Beta skill\"\nmetadata: ignored\n---\n\nBody.\n";
     let meta = parse_frontmatter(text).expect("frontmatter");
     assert_eq!(meta.get("name").map(String::as_str), Some("alpha"));
-    assert_eq!(meta.get("description").map(String::as_str), Some("Beta skill"));
+    assert_eq!(
+        meta.get("description").map(String::as_str),
+        Some("Beta skill")
+    );
     assert_eq!(meta.get("metadata").map(String::as_str), Some("ignored"));
 }
 

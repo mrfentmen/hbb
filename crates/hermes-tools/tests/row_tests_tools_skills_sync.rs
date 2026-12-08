@@ -19,7 +19,10 @@ fn discovery_finds_skill_dirs_and_ignores_non_skills() {
     }
     fs::create_dir_all(dir.path().join("empty-dir")).expect("mkdir non-skill");
     fs::write(dir.path().join("README.md"), "# index\n").expect("write root file");
-    assert_eq!(list_skills(dir.path()).expect("list"), vec!["alpha", "beta"]);
+    assert_eq!(
+        list_skills(dir.path()).expect("list"),
+        vec!["alpha", "beta"]
+    );
 }
 
 #[test]

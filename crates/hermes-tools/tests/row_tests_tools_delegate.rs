@@ -48,8 +48,9 @@ fn append_output_contract_is_self_contained() {
     assert!(contract.starts_with("Do the task.\n\nOUTPUT CONTRACT (machine-validated):\n"));
     assert!(contract.contains("must be a single JSON object"));
     assert!(contract.contains("\"answer\""));
-    assert!(append_output_contract(None, &schema)
-        .starts_with("OUTPUT CONTRACT (machine-validated):\n"));
+    assert!(
+        append_output_contract(None, &schema).starts_with("OUTPUT CONTRACT (machine-validated):\n")
+    );
 }
 
 #[test]

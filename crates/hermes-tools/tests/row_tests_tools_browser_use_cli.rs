@@ -10,8 +10,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Mutex;
 
 use hermes_tools::remote_common::{
-    is_global_env, is_hermes_internal_secret, is_provider_env_blocklisted,
-    resolve_passthrough_env, shlex_quote, PassthroughSources,
+    is_global_env, is_hermes_internal_secret, is_provider_env_blocklisted, resolve_passthrough_env,
+    shlex_quote, PassthroughSources,
 };
 
 static ENV_LOCK: Mutex<()> = Mutex::new(());
@@ -28,7 +28,10 @@ fn parent_python_import_paths_are_global_not_scoped_unsets() {
     std::env::remove_var("PYTHONPATH");
     let (forwarded, unset) = resolve_passthrough_env(&[], &sources, &|| BTreeMap::new());
     assert!(forwarded.is_empty());
-    assert!(!unset.contains("PYTHONPATH"), "global env must not be unset");
+    assert!(
+        !unset.contains("PYTHONPATH"),
+        "global env must not be unset"
+    );
     match old {
         Some(value) => std::env::set_var("PYTHONPATH", value),
         None => std::env::remove_var("PYTHONPATH"),
@@ -72,5 +75,8 @@ fn explicit_forward_is_an_operator_opt_in_with_shell_quoting() {
     let env_loader = || BTreeMap::new();
     let (forwarded, _) = resolve_passthrough_env(&[], &sources, &env_loader);
     assert!(forwarded.is_empty());
-    assert_eq!(shlex_quote("/tmp/browser profile"), "'/tmp/browser profile'");
+    assert_eq!(
+        shlex_quote("/tmp/browser profile"),
+        "'/tmp/browser profile'"
+    );
 }

@@ -47,10 +47,16 @@ fn definitions_property_name_is_preserved() {
         },
     }));
     let props = params["properties"].as_object().expect("properties object");
-    assert!(props.contains_key("definitions"), "user-facing property renamed");
+    assert!(
+        props.contains_key("definitions"),
+        "user-facing property renamed"
+    );
     assert!(!props.contains_key("$defs"), "property rewritten to $defs");
     assert!(!params.as_object().expect("params").contains_key("$defs"));
-    assert!(!params.as_object().expect("params").contains_key("definitions"));
+    assert!(!params
+        .as_object()
+        .expect("params")
+        .contains_key("definitions"));
 }
 
 #[test]

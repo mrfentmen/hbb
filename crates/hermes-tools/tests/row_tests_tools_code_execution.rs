@@ -33,7 +33,11 @@ fn api_keys_and_tokens_are_excluded_from_remote_env() {
     ] {
         assert!(is_provider_env_blocklisted(name, None), "{name}");
     }
-    for name in ["GATEWAY_RELAY_TOKEN", "HERMES_MODEL_API_KEY", "AUXILIARY_X_API_KEY"] {
+    for name in [
+        "GATEWAY_RELAY_TOKEN",
+        "HERMES_MODEL_API_KEY",
+        "AUXILIARY_X_API_KEY",
+    ] {
         assert!(is_hermes_internal_secret(name), "{name}");
     }
     assert!(!is_provider_env_blocklisted("TZ", None));

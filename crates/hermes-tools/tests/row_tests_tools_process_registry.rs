@@ -56,10 +56,16 @@ fn adoptable_log_accepts_only_this_profiles_output_dir() {
     let token = hermes_constants::set_hermes_home_override(Some(home.path()));
     let dir = hermes_tools::process_registry_output_log::output_dir();
     let good = dir.join("proc_owned.log");
-    assert_eq!(adoptable_log(good.to_str().expect("utf8 path")), good.to_str().expect("utf8 path"));
+    assert_eq!(
+        adoptable_log(good.to_str().expect("utf8 path")),
+        good.to_str().expect("utf8 path")
+    );
     assert_eq!(adoptable_log(""), "");
     assert_eq!(adoptable_log(".log"), "");
-    assert_eq!(adoptable_log(dir.join("proc_owned.exit").to_str().expect("utf8 path")), "");
+    assert_eq!(
+        adoptable_log(dir.join("proc_owned.exit").to_str().expect("utf8 path")),
+        ""
+    );
     assert_eq!(adoptable_log("/tmp/foreign/proc_owned.log"), "");
 
     assert_eq!(worker_output_log("proc_owned", false), None);

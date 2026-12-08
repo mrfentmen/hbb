@@ -37,11 +37,17 @@ fn list_skills_finds_only_skill_packages_in_sorted_order() {
     for name in ["zeta", "alpha"] {
         let skill = dir.path().join(name);
         fs::create_dir_all(&skill).expect("mkdir skill");
-        fs::write(skill.join(SKILL_FILE), "---\nname: probe\ndescription: probe\n---\nBody.\n")
-            .expect("write SKILL.md");
+        fs::write(
+            skill.join(SKILL_FILE),
+            "---\nname: probe\ndescription: probe\n---\nBody.\n",
+        )
+        .expect("write SKILL.md");
     }
     fs::create_dir_all(dir.path().join("not-a-skill")).expect("mkdir non-skill");
-    assert_eq!(list_skills(dir.path()).expect("list"), vec!["alpha", "zeta"]);
+    assert_eq!(
+        list_skills(dir.path()).expect("list"),
+        vec!["alpha", "zeta"]
+    );
 }
 
 #[test]

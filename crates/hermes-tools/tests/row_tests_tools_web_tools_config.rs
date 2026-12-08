@@ -26,7 +26,9 @@ fn explicit_web_backend_is_read_from_raw_config() {
 fn legacy_gateway_flag_maps_to_managed_provider() {
     set_load_config_for_test(Some(json!({"web": {"use_gateway": true}})));
     assert_eq!(read_selection("web").as_deref(), Some("nous"));
-    set_load_config_for_test(Some(json!({"web": {"use_gateway": false, "backend": "firecrawl"}})));
+    set_load_config_for_test(Some(
+        json!({"web": {"use_gateway": false, "backend": "firecrawl"}}),
+    ));
     assert_eq!(read_selection("web").as_deref(), Some("firecrawl"));
     set_load_config_for_test(None);
 }

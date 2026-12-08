@@ -38,7 +38,10 @@ fn action_enum_covers_every_dispatched_action() {
         "list_windows",
         "focus_app",
     ] {
-        assert!(actions.iter().any(|a| a == action), "missing action {action}");
+        assert!(
+            actions.iter().any(|a| a == action),
+            "missing action {action}"
+        );
     }
     assert!(!actions.contains(&"nope"));
 }

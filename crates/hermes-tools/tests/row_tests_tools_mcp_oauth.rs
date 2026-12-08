@@ -44,8 +44,13 @@ fn callback_state_must_match_the_published_state() {
         flow.deliver_callback(Some("code"), Some("wrong"), None, None),
         Err(FlowError::StateMismatch)
     );
-    flow.deliver_callback(Some("code"), Some("expected"), None, Some("https://idp.example"))
-        .expect("deliver");
+    flow.deliver_callback(
+        Some("code"),
+        Some("expected"),
+        None,
+        Some("https://idp.example"),
+    )
+    .expect("deliver");
     assert_eq!(
         flow.deliver_callback(Some("code2"), Some("expected"), None, None),
         Err(FlowError::CallbackAlreadyReceived)
@@ -77,8 +82,10 @@ fn approved_flow_is_terminal_and_worker_done_is_tracked() {
     let flow = flow();
     flow.publish_authorization_url("https://idp.example/authorize?state=s")
         .expect("publish");
-    assert_eq!(flow.wait_for_authorization_url(0.1).expect("url"),
-        "https://idp.example/authorize?state=s");
+    assert_eq!(
+        flow.wait_for_authorization_url(0.1).expect("url"),
+        "https://idp.example/authorize?state=s"
+    );
     flow.mark_approved().expect("approve");
     assert_eq!(flow.snapshot()["status"], json!("approved"));
     assert_eq!(
@@ -99,7 +106,10 @@ fn thread_local_flow_binding_restores_previous_value() {
     assert!(get_dashboard_oauth_flow().is_none());
     {
         let _guard = set_dashboard_oauth_flow(first.clone());
-        assert!(Arc::ptr_eq(&get_dashboard_oauth_flow().expect("first"), &first));
+        assert!(Arc::ptr_eq(
+            &get_dashboard_oauth_flow().expect("first"),
+            &first
+        ));
         let _inner = set_dashboard_oauth_flow(second);
         assert_eq!(
             get_dashboard_oauth_flow().expect("second").snapshot()["flow_id"],

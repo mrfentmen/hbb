@@ -24,7 +24,10 @@ fn provider_and_adapter_secrets_never_reach_children() {
         "GEMINI_API_KEY",
         "FIRECRAWL_API_KEY",
     ] {
-        assert!(is_provider_env_blocklisted(name, None), "not blocklisted: {name}");
+        assert!(
+            is_provider_env_blocklisted(name, None),
+            "not blocklisted: {name}"
+        );
     }
     let mut registered = BTreeSet::new();
     registered.insert("CUSTOM_ADAPTER_SECRET".to_string());
@@ -55,22 +58,36 @@ fn passthrough_filters_implicit_secrets_but_keeps_explicit_opt_in() {
     // Upstream: test_terminal_child_observes_declared_policy.
     let _guard = ENV_LOCK.lock().expect("env lock");
     let mut sources = PassthroughSources::default();
-    sources.passthrough_keys.insert("OPENAI_API_KEY".to_string());
-    sources.passthrough_keys.insert("HBB_TEST_LOCAL_ENV_TOKEN".to_string());
-    sources.registered_secrets.insert("HBB_TEST_LOCAL_ENV_TOKEN".to_string());
+    sources
+        .passthrough_keys
+        .insert("OPENAI_API_KEY".to_string());
+    sources
+        .passthrough_keys
+        .insert("HBB_TEST_LOCAL_ENV_TOKEN".to_string());
+    sources
+        .registered_secrets
+        .insert("HBB_TEST_LOCAL_ENV_TOKEN".to_string());
     let env_loader = || {
         let mut map = BTreeMap::new();
-        map.insert("HBB_TEST_LOCAL_ENV_TOKEN".to_string(), "from-dotenv".to_string());
+        map.insert(
+            "HBB_TEST_LOCAL_ENV_TOKEN".to_string(),
+            "from-dotenv".to_string(),
+        );
         map
     };
     let (forwarded, unset) = resolve_passthrough_env(&[], &sources, &env_loader);
     assert!(forwarded.is_empty(), "secrets leaked: {forwarded:?}");
     assert!(unset.is_empty());
 
-    let (forwarded, _) =
-        resolve_passthrough_env(&["HBB_TEST_LOCAL_ENV_TOKEN".to_string()], &sources, &env_loader);
+    let (forwarded, _) = resolve_passthrough_env(
+        &["HBB_TEST_LOCAL_ENV_TOKEN".to_string()],
+        &sources,
+        &env_loader,
+    );
     assert_eq!(
-        forwarded.get("HBB_TEST_LOCAL_ENV_TOKEN").map(String::as_str),
+        forwarded
+            .get("HBB_TEST_LOCAL_ENV_TOKEN")
+            .map(String::as_str),
         Some("from-dotenv")
     );
 }
