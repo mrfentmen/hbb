@@ -8,6 +8,8 @@
 
 use crate::{PlatformRegistration, PluginCtx};
 
+pub use crate::telegram_flood_window;
+
 /// Upstream `register_platform(name="telegram", …)`.
 pub const PLATFORM_NAME: &str = "telegram";
 
