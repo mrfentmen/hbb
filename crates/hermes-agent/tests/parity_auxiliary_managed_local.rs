@@ -22,10 +22,7 @@ fn state_file(base_url: &str) -> Option<String> {
 // PARITY: agent/auxiliary_managed_local.py lines 27, 42 (urlparse().netloc)
 #[test]
 fn parse_netloc_extracts_host_port_lowercased() {
-    assert_eq!(
-        parse_netloc("http://127.0.0.1:18001/v1"),
-        "127.0.0.1:18001"
-    );
+    assert_eq!(parse_netloc("http://127.0.0.1:18001/v1"), "127.0.0.1:18001");
     assert_eq!(
         parse_netloc("http://User:Pass@LOCALHOST:8080/v1?x=1#f"),
         "localhost:8080"
@@ -49,10 +46,7 @@ fn state_read_failures_read_as_empty() {
     _reset_managed_local_cache_for_tests();
     assert_eq!(managed_local_netloc(|| Some("not json".to_owned())), "");
     _reset_managed_local_cache_for_tests();
-    assert_eq!(
-        managed_local_netloc(|| Some("[1,2]".to_owned())),
-        ""
-    );
+    assert_eq!(managed_local_netloc(|| Some("[1,2]".to_owned())), "");
 }
 
 // TIER: unit — the TTL: a fresh cache answers without re-reading; an expired
@@ -72,10 +66,13 @@ fn ttl_cache_answers_fresh_and_rereads_expired() {
     // Within the TTL: cached, no second read.
     let later = now + Duration::from_secs(14);
     assert_eq!(
-        managed_local_netloc_at(|| {
-            reads.set(reads.get() + 1);
-            None
-        }, later),
+        managed_local_netloc_at(
+            || {
+                reads.set(reads.get() + 1);
+                None
+            },
+            later
+        ),
         "127.0.0.1:18001"
     );
     assert_eq!(reads.get(), 1);
@@ -93,7 +90,10 @@ fn ttl_cache_answers_fresh_and_rereads_expired() {
 fn is_managed_local_endpoint_compares_netlocs() {
     assert!(!is_managed_local_endpoint(None, "127.0.0.1:18001"));
     assert!(!is_managed_local_endpoint(Some(""), "127.0.0.1:18001"));
-    assert!(!is_managed_local_endpoint(Some("http://127.0.0.1:18001/v1"), ""));
+    assert!(!is_managed_local_endpoint(
+        Some("http://127.0.0.1:18001/v1"),
+        ""
+    ));
     assert!(is_managed_local_endpoint(
         Some("http://127.0.0.1:18001/v1"),
         "127.0.0.1:18001"

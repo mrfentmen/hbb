@@ -35,10 +35,7 @@ pub fn parse_netloc(url: &str) -> String {
     let Some((_, rest)) = url.split_once("://") else {
         return String::new();
     };
-    let authority = rest
-        .split(['/', '?', '#'])
-        .next()
-        .unwrap_or("");
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
     let host = match authority.rsplit_once('@') {
         Some((_userinfo, host)) => host,
         None => authority,
