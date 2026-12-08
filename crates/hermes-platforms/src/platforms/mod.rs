@@ -11,6 +11,7 @@ pub mod homeassistant;
 pub mod irc;
 pub mod line;
 pub mod matrix;
+pub mod matrix_send_targets;
 pub mod mattermost;
 pub mod ntfy;
 pub mod photon;
