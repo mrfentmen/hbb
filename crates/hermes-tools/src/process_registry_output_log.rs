@@ -56,11 +56,19 @@ pub fn worker_output_log(session_id: &str, is_worker: bool) -> Option<PathBuf> {
         Ok(()) => {
             #[cfg(unix)]
             if let Err(err) = fs::set_permissions(&directory, fs::Permissions::from_mode(0o700)) {
-                log::warn!("Process output dir {} not owner-only: {}", directory.display(), err);
+                log::warn!(
+                    "Process output dir {} not owner-only: {}",
+                    directory.display(),
+                    err
+                );
             }
         }
         Err(err) => {
-            log::warn!("Process output dir {} unavailable: {}", directory.display(), err);
+            log::warn!(
+                "Process output dir {} unavailable: {}",
+                directory.display(),
+                err
+            );
         }
     }
     prune_exited_logs(&directory);

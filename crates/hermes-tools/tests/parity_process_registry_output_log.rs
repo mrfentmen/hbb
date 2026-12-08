@@ -35,7 +35,10 @@ fn temp_home() -> (tempfile::TempDir, HomeGuard) {
 }
 
 fn set_age(path: &Path, age: Duration) {
-    let file = OpenOptions::new().write(true).open(path).expect("open for times");
+    let file = OpenOptions::new()
+        .write(true)
+        .open(path)
+        .expect("open for times");
     file.set_times(FileTimes::new().set_modified(SystemTime::now() - age))
         .expect("set mtime");
 }
@@ -177,8 +180,14 @@ fn adoptable_log_requires_this_profiles_log_suffix() {
     assert_eq!(adoptable_log(&path), path);
     assert_eq!(adoptable_log(""), "");
     assert_eq!(adoptable_log("/foreign/proc_9.log"), "");
-    assert_eq!(adoptable_log(output_dir().join("proc_9.exit").to_str().unwrap()), "");
-    assert_eq!(adoptable_log(output_dir().join(".log").to_str().unwrap()), "");
+    assert_eq!(
+        adoptable_log(output_dir().join("proc_9.exit").to_str().unwrap()),
+        ""
+    );
+    assert_eq!(
+        adoptable_log(output_dir().join(".log").to_str().unwrap()),
+        ""
+    );
     assert_eq!(
         adoptable_log(output_dir().join("sub/proc_9.log").to_str().unwrap()),
         ""
@@ -255,7 +264,10 @@ fn tail_keeps_a_split_multibyte_and_strips_head_noise() {
     tail_output_log(&log, &host);
 
     let text = host.text();
-    assert!(text.starts_with("x".repeat(65_506).as_str()), "head chunk ingested");
+    assert!(
+        text.starts_with("x".repeat(65_506).as_str()),
+        "head chunk ingested"
+    );
     assert!(text.ends_with("é\nready\n"), "split char is one U+00E9");
     assert!(!text.contains('\u{FFFD}'));
     assert!(!text.contains("no job control"));
@@ -344,13 +356,10 @@ fn final_drain_is_capped_after_the_process_ends() {
     let host = RecordingHost::new(false, false, false);
     tail_output_log(&log, &host);
 
-    let drained: usize = host
-        .ingested
-        .lock()
-        .unwrap()
-        .iter()
-        .map(String::len)
-        .sum();
+    let drained: usize = host.ingested.lock().unwrap().iter().map(String::len).sum();
     assert!(drained >= FINAL_DRAIN_MAX_BYTES);
-    assert!(drained < data.len(), "orphan's trailing writes are not drained");
+    assert!(
+        drained < data.len(),
+        "orphan's trailing writes are not drained"
+    );
 }
