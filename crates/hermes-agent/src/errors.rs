@@ -1,12 +1,15 @@
 //! Agent-layer exception types shared by the transport and streaming paths.
 //!
-//! PARITY: `agent/errors.py` @ b9aa928 (whole module, lines 1-13).
+//! PARITY: `agent/errors.py` @ a6d60ed (whole module).
 //!
-//! The three upstream classes differ only in their Python base class, which
+//! The upstream runtime classes differ only in their Python base class, which
 //! callers use to select a `except` arm; Rust carries that distinction through
 //! [`thiserror`] and the module docs below. The message is preserved verbatim
 //! because the raise sites compose operator-facing hints into it (for example
 //! `agent/ssl_guard.py` line 43 joins the repair hint with a newline).
+//!
+//! `SSLConfigurationError` is retained for the existing `ssl_guard` port;
+//! upstream no longer declares it in this module.
 
 /// PARITY: `SSLConfigurationError(Exception)` (upstream lines 1-4). Raised when
 /// SSL/TLS certificate bundle configuration fails.
@@ -24,11 +27,20 @@ pub struct EmptyStreamError {
     pub message: String,
 }
 
-/// PARITY: `MoAPresetNotFoundError(ValueError)` (upstream lines 14-16). Raised
+/// PARITY: `MoAPresetNotFoundError(ValueError)` (upstream lines 7-8). Raised
 /// when a persisted MoA preset no longer exists in config.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 #[error("{message}")]
 pub struct MoAPresetNotFoundError {
+    pub message: String,
+}
+
+/// PARITY: `InvalidProviderResponseError(RuntimeError)` (upstream lines 11-13).
+/// An HTTP-200 answer with no usable `choices[0].message`; the route cannot
+/// answer this request.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("{message}")]
+pub struct InvalidProviderResponseError {
     pub message: String,
 }
 
@@ -54,3 +66,4 @@ macro_rules! newtype_error {
 newtype_error!(SSLConfigurationError);
 newtype_error!(EmptyStreamError);
 newtype_error!(MoAPresetNotFoundError);
+newtype_error!(InvalidProviderResponseError);

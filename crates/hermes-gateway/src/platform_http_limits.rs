@@ -1,6 +1,6 @@
 //! Shared HTTP client pool limits for long-lived platform adapters.
 //!
-//! PARITY: `gateway/platforms/_http_client_limits.py` @ b9aa928 (whole
+//! PARITY: `gateway/platforms/_http_client_limits.py` @ a6d60ed (whole
 //! module).
 //!
 //! Gateway messaging platforms (QQ Bot, Feishu, WeCom, DingTalk, Signal,
@@ -55,15 +55,16 @@ fn env_float(name: &str, default: f64) -> f64 {
 }
 
 /// PARITY: the `_env_int` closure (upstream lines 59-66). Blank, non-
-/// numeric, and non-positive values all fall back to the default.
-fn env_int(name: &str, default: i64) -> i64 {
+/// numeric, and negative values fall back to the default; zero is accepted
+/// only for `max_keepalive_connections`, where it disables keepalive.
+fn env_int(name: &str, default: i64, allow_zero: bool) -> i64 {
     let raw = std::env::var(name).unwrap_or_default();
     let raw = raw.trim();
     if raw.is_empty() {
         return default;
     }
     match raw.parse::<i64>() {
-        Ok(val) if val > 0 => val,
+        Ok(val) if val > 0 || (allow_zero && val == 0) => val,
         _ => default,
     }
 }
@@ -80,6 +81,7 @@ pub fn platform_http_limits() -> HttpPoolLimits {
         max_keepalive_connections: env_int(
             "HERMES_GATEWAY_HTTPX_MAX_KEEPALIVE",
             DEFAULT_MAX_KEEPALIVE,
+            true,
         ),
     }
 }
