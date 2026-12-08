@@ -8,7 +8,7 @@
 //! reads the process environment through `apply_env_overrides`.
 
 use hermes_platforms::platforms::bluebubbles::{
-    apply_env_overrides_with, PlatformConfig, AUTHZ, ENV_ENABLE_CREDENTIALS, PLATFORM_NAME,
+    apply_env_overrides_with, Authz, PlatformConfig, AUTHZ, ENV_ENABLE_CREDENTIALS, PLATFORM_NAME,
 };
 use serde_json::json;
 
@@ -158,7 +158,12 @@ fn declarations_match_upstream_names() {
         ENV_ENABLE_CREDENTIALS,
         ["BLUEBUBBLES_SERVER_URL", "BLUEBUBBLES_PASSWORD"]
     );
-    assert_eq!(AUTHZ.allowed_users_env, "BLUEBUBBLES_ALLOWED_USERS");
-    assert_eq!(AUTHZ.allow_all_env, "BLUEBUBBLES_ALLOW_ALL_USERS");
-    assert!(AUTHZ.allowlist_suppresses_pairing);
+    assert_eq!(
+        AUTHZ,
+        Authz {
+            allowed_users_env: "BLUEBUBBLES_ALLOWED_USERS",
+            allow_all_env: "BLUEBUBBLES_ALLOW_ALL_USERS",
+            allowlist_suppresses_pairing: true,
+        }
+    );
 }
