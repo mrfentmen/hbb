@@ -146,10 +146,16 @@ fn chunk_indicator_on_a_fence_moves_to_its_own_line() {
 fn open_entities_follow_the_bot_api_parser() {
     assert_eq!(open_mdv2_entities("*bold"), vec!["*".to_owned()]);
     assert_eq!(open_mdv2_entities("*bold*"), Vec::<String>::new());
-    assert_eq!(open_mdv2_entities("__a *b"), vec!["__".to_owned(), "*".to_owned()]);
+    assert_eq!(
+        open_mdv2_entities("__a *b"),
+        vec!["__".to_owned(), "*".to_owned()]
+    );
     assert_eq!(open_mdv2_entities("a \\*literal"), Vec::<String>::new());
     assert_eq!(open_mdv2_entities("`*code` *real"), vec!["*".to_owned()]);
-    assert_eq!(open_mdv2_entities("[*link](url) *real"), vec!["*".to_owned()]);
+    assert_eq!(
+        open_mdv2_entities("[*link](url) *real"),
+        vec!["*".to_owned()]
+    );
     assert_eq!(open_mdv2_entities("**>quoted||"), Vec::<String>::new());
     assert_eq!(
         open_mdv2_entities("||spoiler|| ~strike"),
@@ -173,7 +179,10 @@ fn formatted_split_keeps_inline_entities_balanced() {
     for chunk in &chunks {
         let body = body_of(chunk);
         assert_eq!(open_mdv2_entities(body), Vec::<String>::new(), "{body}");
-        assert!(!body.contains("\\*") && !body.contains("\\~") && !body.contains("\\|"), "{body}");
+        assert!(
+            !body.contains("\\*") && !body.contains("\\~") && !body.contains("\\|"),
+            "{body}"
+        );
         assert!(utf16_len(chunk) <= 4096, "{}", utf16_len(chunk));
         if body.starts_with('*') || body.ends_with('*') {
             carried = true;
@@ -201,8 +210,7 @@ fn raw_split_closes_and_reopens_bold_and_bold_italic() {
     let len = |s: &str| utf16_len(s);
     for (wrapper, styled) in [("**", "**"), ("***", "***")] {
         let content = format!("{wrapper}{}done{wrapper}", "word ".repeat(6000));
-        let (raw, carried) =
-            split_raw_carrying_emphasis(&content, 4096, &truncate, &len, None);
+        let (raw, carried) = split_raw_carrying_emphasis(&content, 4096, &truncate, &len, None);
         assert!(carried.len() > 3, "{}", carried.len());
         assert_eq!(carried.len(), raw.len());
         for chunk in &carried {
@@ -246,7 +254,10 @@ fn dense_punctuation_rescales_the_raw_budget() {
             split_raw_carrying_emphasis(&content, 4096, &truncate, &len, Some(&formatted_len));
         assert!(chunks.len() <= 6, "{}", chunks.len());
         assert!(chunks.iter().all(|c| formatted_len(c) <= 4096));
-        assert_eq!(chunks.iter().map(|c| c.matches('.').count()).sum::<usize>(), 10000);
+        assert_eq!(
+            chunks.iter().map(|c| c.matches('.').count()).sum::<usize>(),
+            10000
+        );
     }
 }
 

@@ -131,7 +131,11 @@ fn mdv2_skip(chars: &[char], i: usize) -> usize {
             while j + 2 < n && !(chars[j] == '`' && chars[j + 1] == '`' && chars[j + 2] == '`') {
                 j += 1;
             }
-            if j + 2 < n { j + 3 } else { n }
+            if j + 2 < n {
+                j + 3
+            } else {
+                n
+            }
         }
         Some('`') => code_span_end(chars, i).unwrap_or(n),
         Some('[') => link_end(chars, i).unwrap_or(i),
@@ -212,7 +216,11 @@ pub fn open_mdv2_entities(text: &str) -> Vec<String> {
 
 /// Byte index of a trailing ` (N/M)` marker, plus its two digit groups.
 fn split_indicator(chunk: &str) -> Option<(usize, &str, &str)> {
-    let end = if chunk.ends_with('\n') { chunk.len() - 1 } else { chunk.len() };
+    let end = if chunk.ends_with('\n') {
+        chunk.len() - 1
+    } else {
+        chunk.len()
+    };
     let tail = &chunk[..end];
     if !tail.ends_with(')') {
         return None;
@@ -241,7 +249,11 @@ fn format_indicator(template: &str, n: &str, m: &str) -> String {
 fn strip_indicator(chunk: &str) -> String {
     match split_indicator(chunk) {
         Some((start, _, _)) => {
-            let end = if chunk.ends_with('\n') { chunk.len() - 1 } else { chunk.len() };
+            let end = if chunk.ends_with('\n') {
+                chunk.len() - 1
+            } else {
+                chunk.len()
+            };
             let mut out = String::with_capacity(chunk.len());
             out.push_str(&chunk[..start]);
             out.push_str(&chunk[end..]);
@@ -253,8 +265,12 @@ fn strip_indicator(chunk: &str) -> String {
 
 fn is_fence_indicator(value: &str) -> bool {
     let value = value.strip_prefix('\\').unwrap_or(value);
-    let Some(rest) = value.strip_prefix('(') else { return false; };
-    let Some((n, rest)) = rest.split_once('/') else { return false; };
+    let Some(rest) = value.strip_prefix('(') else {
+        return false;
+    };
+    let Some((n, rest)) = rest.split_once('/') else {
+        return false;
+    };
     let (m, _) = if let Some(x) = rest.strip_suffix("\\)") {
         (x, true)
     } else if let Some(x) = rest.strip_suffix(')') {
@@ -262,7 +278,10 @@ fn is_fence_indicator(value: &str) -> bool {
     } else {
         return false;
     };
-    !n.is_empty() && !m.is_empty() && n.bytes().all(|b| b.is_ascii_digit()) && m.bytes().all(|b| b.is_ascii_digit())
+    !n.is_empty()
+        && !m.is_empty()
+        && n.bytes().all(|b| b.is_ascii_digit())
+        && m.bytes().all(|b| b.is_ascii_digit())
 }
 
 /// Move a `(N/M)` marker that `truncate_message()` appended to a synthesized closing fence
@@ -271,7 +290,11 @@ pub fn separate_chunk_indicator_from_fence(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for line in text.split_inclusive('\n') {
         let has_nl = line.ends_with('\n');
-        let body = if has_nl { &line[..line.len() - 1] } else { line };
+        let body = if has_nl {
+            &line[..line.len() - 1]
+        } else {
+            line
+        };
         if let Some(indicator) = body.strip_prefix("``` ").filter(|s| is_fence_indicator(s)) {
             out.push_str("```\n");
             out.push_str(indicator);
@@ -330,18 +353,31 @@ where
 
 /// Split already-formatted MarkdownV2: carry entities across cuts and escape the `(N/M)`
 /// markers. Only a split that carries an entity re-cuts with the carry reserve.
-pub fn split_formatted_mdv2(formatted: &str, max_length: usize, truncate: &Truncate) -> Vec<String> {
+pub fn split_formatted_mdv2(
+    formatted: &str,
+    max_length: usize,
+    truncate: &Truncate,
+) -> Vec<String> {
     let chunks = truncate(formatted, max_length);
     if chunks.len() <= 1 {
         return chunks;
     }
-    let mut carried = carry(&chunks, |_, body| open_mdv2_entities(body), ESCAPED_INDICATOR, false);
+    let mut carried = carry(
+        &chunks,
+        |_, body| open_mdv2_entities(body),
+        ESCAPED_INDICATOR,
+        false,
+    );
     // Same comparison as upstream: a chunk that changed length from the plain re-escaped
     // original gained closers/reopeners (or moved a trailing backslash).
     let changed = carried.iter().zip(&chunks).any(|(chunk, original)| {
         let len = match split_indicator(original) {
             Some((start, n, m)) => {
-                let end = if original.ends_with('\n') { original.len() - 1 } else { original.len() };
+                let end = if original.ends_with('\n') {
+                    original.len() - 1
+                } else {
+                    original.len()
+                };
                 let mut normalized = String::with_capacity(original.len());
                 normalized.push_str(&original[..start]);
                 normalized.push_str(&format_indicator(ESCAPED_INDICATOR, n, m));
@@ -355,7 +391,12 @@ pub fn split_formatted_mdv2(formatted: &str, max_length: usize, truncate: &Trunc
     if changed {
         let budget = max_length.saturating_sub(ENTITY_CARRY_RESERVE);
         let recut = truncate(formatted, budget);
-        carried = carry(&recut, |_, body| open_mdv2_entities(body), ESCAPED_INDICATOR, false);
+        carried = carry(
+            &recut,
+            |_, body| open_mdv2_entities(body),
+            ESCAPED_INDICATOR,
+            false,
+        );
     }
     carried
         .iter()
@@ -407,7 +448,12 @@ fn raw_emphasis_tokens(text: &str) -> Vec<(String, bool, bool)> {
     while i < n {
         let (mut mark, end): (String, usize) = if masked[i] == '\n' {
             (
-                if masked.get(i + 1) == Some(&'\n') { "\n\n" } else { "\n" }.into(),
+                if masked.get(i + 1) == Some(&'\n') {
+                    "\n\n"
+                } else {
+                    "\n"
+                }
+                .into(),
                 i + 1,
             )
         } else if masked[i] == '*' {
@@ -480,9 +526,7 @@ fn cut_whitespace(content: &str, pieces: &[String]) -> Vec<String> {
                 candidates.push(&c[..c.len() - 4]);
             }
         }
-        let core = candidates
-            .into_iter()
-            .find(|c| text[pos..].starts_with(c));
+        let core = candidates.into_iter().find(|c| text[pos..].starts_with(c));
         let Some(core) = core else {
             gaps.push("\n".into());
             continue;
@@ -549,7 +593,9 @@ fn raw_carry_plan(pieces: &[String], gaps: &[String]) -> Vec<Vec<String>> {
             let mut left = mark.clone();
             if closes {
                 while !left.is_empty()
-                    && stack.last().is_some_and(|top| left.starts_with(top.0.as_str()))
+                    && stack
+                        .last()
+                        .is_some_and(|top| left.starts_with(top.0.as_str()))
                 {
                     let top = stack.pop().unwrap();
                     closed.insert(top.1);
@@ -671,8 +717,7 @@ pub fn split_raw_carrying_emphasis(
         if formatted <= max_length {
             break;
         }
-        let scaled = budget
-            .saturating_mul(max_length.saturating_sub(ENTITY_CARRY_RESERVE))
+        let scaled = budget.saturating_mul(max_length.saturating_sub(ENTITY_CARRY_RESERVE))
             / formatted.max(1);
         budget = budget.saturating_sub(1).min(scaled).max(1);
     }
