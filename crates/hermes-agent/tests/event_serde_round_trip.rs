@@ -138,6 +138,16 @@ fn recut_event_wire_shapes_are_stable() {
     assert_eq!(cancelled_wire["type"], "turn.cancelled");
     assert_eq!(cancelled_wire["reason"], "provider_failure");
     assert_field_names(&cancelled_wire, &["reason", "turn_id", "type"]);
+    // W3 task 36: the exact wire shape, whole object — three keys, no more.
+    let turn_id_value = cancelled_wire["turn_id"].clone();
+    assert_eq!(
+        cancelled_wire,
+        serde_json::json!({
+            "reason": "provider_failure",
+            "turn_id": turn_id_value,
+            "type": "turn.cancelled",
+        })
+    );
 
     let call = AgentEvent::tool_call(
         TurnId::new(),
