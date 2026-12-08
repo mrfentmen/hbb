@@ -72,7 +72,10 @@ fn slow_callback_is_bounded_by_timeout() {
     let elapsed = start.elapsed();
     drop(release_tx);
 
-    assert!(elapsed >= timeout - Duration::from_millis(10), "{elapsed:?}");
+    assert!(
+        elapsed >= timeout - Duration::from_millis(10),
+        "{elapsed:?}"
+    );
     assert!(elapsed < Duration::from_secs(2), "{elapsed:?}");
 }
 
