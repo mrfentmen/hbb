@@ -29,10 +29,16 @@ fn capturing(seen: Arc<Mutex<Vec<Value>>>, value: &'static str) -> Target {
 fn lazy_attr_resolves_on_each_call() {
     let module = "agent.lazy_forward_test.lazy_attr";
     register(module, "target", returning("first"));
-    assert_eq!(lazy_attr(module, "target").unwrap()(&[]).unwrap(), json!("first"));
+    assert_eq!(
+        lazy_attr(module, "target").unwrap()(&[]).unwrap(),
+        json!("first")
+    );
 
     register(module, "target", returning("second"));
-    assert_eq!(lazy_attr(module, "target").unwrap()(&[]).unwrap(), json!("second"));
+    assert_eq!(
+        lazy_attr(module, "target").unwrap()(&[]).unwrap(),
+        json!("second")
+    );
 
     assert!(matches!(
         lazy_attr(module, "absent"),
@@ -83,7 +89,10 @@ fn bound_forwarder_passes_self_first() {
         Forwarder::Static(_) => panic!("static=false must return a bound method"),
     };
     assert_eq!(result.unwrap(), json!("bound"));
-    assert_eq!(*seen.lock().unwrap(), vec![json!("agent"), json!(7), json!("x")]);
+    assert_eq!(
+        *seen.lock().unwrap(),
+        vec![json!("agent"), json!(7), json!("x")]
+    );
 }
 
 // TIER: unit — static forwarder has no `self` parameter and passes none.
