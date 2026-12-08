@@ -26,7 +26,7 @@
 //!   already reconciled it with the V45–V55 files; task 542 pins that
 //!   reconciliation, it never edits it).
 //! - platforms `src/` (8 root files incl. `security.rs`/`metrics.rs`, plus
-//!   `src/platforms/` with `mod.rs` and the 22 entries; 31 files) and batch
+//!   `src/platforms/` with `mod.rs` and the 22 entries; 32 files) and batch
 //!   `src/` (3 files) — the production trees task 544 audits and task 546
 //!   censuses.
 //! - the batch fixtures tree, `tests/fixtures/` (`sample_batch.jsonl`,
@@ -93,7 +93,7 @@
 //!
 //! Two tiers, both textual and self-avoiding (needles assembled). Tier 1:
 //! the production trees the five wave-five/six files pin (batch `src/` = 3
-//! files, platforms `src/` = 31 files) — code-only views (test-gated code
+//! files, platforms `src/` = 32 files) — code-only views (test-gated code
 //! dropped, comments stripped) are free of the full test-double and
 //! deferred-work vocabulary, and the batch impl-census pin holds (the only
 //! `ItemExecutor` impl is the cfg(test) double in `runner.rs`; the
@@ -1223,7 +1223,7 @@ fn production_sources() -> Vec<PathBuf> {
     files
 }
 
-/// Task 544: tier 1 — the production trees (platforms 32 + batch 3 files)
+/// Task 544: tier 1 — the production trees (platforms 33 + batch 3 files)
 /// are free of the full test-double and deferred-work vocabulary in
 /// code-only views, with the batch impl-census pin holding (the only
 /// `ItemExecutor` impl is the cfg(test) double in runner.rs); tier 2 — the
@@ -1237,8 +1237,8 @@ fn task_544_no_test_double_audit_for_wave_five_code() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        35,
-        "task 544: expected the full production trees (platforms 32 + batch \
+        36,
+        "task 544: expected the full production trees (platforms 33 + batch \
          3); found {} — a source file moved; re-pin",
         sources.len()
     );

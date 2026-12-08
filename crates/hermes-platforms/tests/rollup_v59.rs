@@ -32,7 +32,7 @@
 //!   55 matrix rows, last V58, window 581–590, every test file claimed) and
 //!   `tests/rollup_v54.rs` (whose task-542 markers pin that same truth).
 //! - platforms `src/` (8 root files incl. `security.rs`/`metrics.rs`, plus
-//!   `src/platforms/` with `mod.rs` and the 22 entries; 31 files) and batch
+//!   `src/platforms/` with `mod.rs` and the 22 entries; 32 files) and batch
 //!   `src/` (3 files) — the production trees task 594 audits and task 596
 //!   censuses.
 //! - workspace artifacts, read-only: `agents/vibe.md` (the task list),
@@ -119,7 +119,7 @@
 //!
 //! Two tiers, both textual and self-avoiding (needles assembled). Tier 1:
 //! the production trees the wave-six files pin (batch `src/` = 3 files,
-//! platforms `src/` = 31 files) — code-only views (test-gated code dropped,
+//! platforms `src/` = 32 files) — code-only views (test-gated code dropped,
 //! comments stripped) are free of the full test-double and deferred-work
 //! vocabulary, and the batch impl-census pin holds (the only `ItemExecutor`
 //! impl is the cfg(test) double in `runner.rs`). Tier 2: the FIVE
@@ -1131,8 +1131,8 @@ fn task_592_reconcile_v50_v54_rollups_with_v55_v58() {
     let claimed = evidence_file_paths(&r34);
     assert_eq!(
         claimed.len(),
-        52,
-        "task 592: rollup_v34's evidence-file table drifted (52 entries incl. \
+        53,
+        "task 592: rollup_v34's evidence-file table drifted (53 entries incl. \
          the 5 src pins)"
     );
     for key in [
@@ -1464,8 +1464,8 @@ fn task_594_no_test_double_audit_for_wave_six_code() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        35,
-        "task 594: expected the full production trees (platforms 32 + batch 3); \
+        36,
+        "task 594: expected the full production trees (platforms 33 + batch 3); \
          found {} — a source file moved; re-pin",
         sources.len()
     );
@@ -1863,8 +1863,8 @@ fn task_596_no_adapter_claims_support_without_a_real_caller() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        35,
-        "task 596: the production trees must be the pinned 35 files, found {}",
+        36,
+        "task 596: the production trees must be the pinned 36 files, found {}",
         sources.len()
     );
     for path in &sources {
