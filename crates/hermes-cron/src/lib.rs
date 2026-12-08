@@ -2,8 +2,8 @@
 //! (`cron/jobs.py`), per the frozen contract in
 //! `verification/cron-contract.md` (tasks 61–63 core; starts task 76).
 //!
-//! Scope v1 (pure scheduling math only — no threads, no process spawning,
-//! no file I/O, no dispatch):
+//! Scope v1 (scheduling math plus run-document diagnostics — no threads,
+//! no process spawning, no dispatch, no file I/O beyond the stderr-tail helper):
 //! - schedule parse ([`parse::parse_schedule`], contract §61,
 //!   `cron/jobs.py:791-864`)
 //! - timezone-aware next-fire ([`next_fire::compute_next_run`], §62,
@@ -12,7 +12,7 @@
 //! - deadline ticker math + cadence ([`ticker`], §63)
 //!
 //! Not in v1 (later packages, deliberately not invented here): run ledger,
-//! overlap/claim policy, retry ladders, dispatch, CLI, any I/O.
+//! overlap/claim policy, retry ladders, dispatch, CLI, other I/O.
 //!
 //! Divergences (documented per RULES §2):
 //! - cron matching implements the standard 5-field subset (plus croniter's
@@ -35,6 +35,7 @@ pub mod next_fire;
 pub mod parse;
 pub mod record;
 pub mod schedule;
+pub mod scheduler_diagnostics;
 pub mod ticker;
 pub mod tz;
 
@@ -53,6 +54,9 @@ pub use next_fire::{compute_next_run, schedule_cadence_seconds, ONESHOT_GRACE_SE
 pub use parse::{natural_to_cron, parse_clock, parse_duration, parse_schedule, ClockTime};
 pub use record::{JobRecord, Repeat};
 pub use schedule::Schedule;
+pub use scheduler_diagnostics::{
+    external_worker_stderr_tail, format_run_error, WORKER_STDERR_TAIL_CHARS,
+};
 pub use ticker::{
     advance_tick, fire_claim_is_stale, inactivity_limit, inactivity_timed_out,
     inflight_allowance_seconds, inflight_is_stale, live_owner_stale_after,
