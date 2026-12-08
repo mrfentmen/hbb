@@ -399,6 +399,18 @@
   "retarget_note": "ported 2026-09-16 autonomous: new DEFAULT_SOUL_MD + 2 legacy entries (prev-gen + ASCII-dashed byte-exact); 5 tests",
   "status": "done"
  },
+ "hermes_cli.cli_tui_wrap": {
+  "retarget_note": "ported @ a6d60ed 2026-12-08 (buffy closeout): wrap_rows index propagation + prefix-after-wrap helpers; 3 derived unit tests; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "hermes_cli.gateway_replay_gap": {
+  "retarget_note": "ported @ a6d60ed 2026-12-08 (buffy closeout): pending_status/settled/owed_reply replay-gap decisions; 8 derived unit tests; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "hermes_cli.plugin_compat": {
+  "retarget_note": "ported @ a6d60ed 2026-12-08 (buffy closeout): inert compat_report/removal_in_effect/summary_lines exports; 2 derived unit tests; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
  "hermes_cli.input_sanitize": {
   "retarget_note": "re-certified autonomous: _BOUNDARY_SUBS table == same 4 patterns/substitutions in order; 7 tests green",
   "status": "done"

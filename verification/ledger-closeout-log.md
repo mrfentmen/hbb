@@ -358,3 +358,27 @@ Strict: 128/18,093 = **0.71%**.
 - Skipped rows named by open PRs: `utils.urls`, `utils.path_safety`,
   `utils.spill_safety` are claimed by an open port PR, so this lane did not
   duplicate them.
+
+## Batch 1 addendum 10: CLI wrap, replay gap, and plugin compat
+
+Rows closed: **3**. Rows remaining open: **17,962**.
+
+| Row | LOC | PR | Lane |
+|---|---:|---|---|
+| `hermes_cli.cli_tui_wrap` | 20 | #479 | buffy/port |
+| `hermes_cli.gateway_replay_gap` | 32 | #479 | buffy/port |
+| `hermes_cli.plugin_compat` | 22 | #479 | buffy/port |
+
+`tools/port_status.json` now has 131 done, 121 partial, 17,841 missing.
+Strict: 131/18,093 = **0.72%**.
+
+- `cli_tui_wrap`: ported the two row wrappers; tests pin index propagation,
+  the `subsequent_indent` keyword, and first-prefix-only application.
+- `gateway_replay_gap`: ported `pending_status`, `settled`, and `owed_reply`;
+  tests pin admission matching, non-string statuses, terminal outcomes, exact
+  prefix splicing, and the `[output resumed]` fallback.
+- `plugin_compat`: ported the frozen inert exports; tests pin empty reports,
+  always-true removal, and empty summary lines.
+- Verification: login_page is Ubuntu-green on `226d08f`. These three rows
+  are pushed on PR #479 and await a run on the new head; ledger regeneration
+  is deferred to the final closeout step.
