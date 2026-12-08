@@ -19,7 +19,7 @@ use hermes_utils::url_safety::{
 struct Fixed(Vec<String>);
 
 impl hermes_utils::url_safety::DnsResolver for Fixed {
-    fn resolve(&self, _host: &str, _port: Option<u16>) -> Result<Vec<String>, ()> {
+    fn resolve(&self, _host: &str, _port: Option<u16>) -> Result<Vec<String>, std::io::Error> {
         Ok(self.0.clone())
     }
 }
@@ -28,8 +28,8 @@ impl hermes_utils::url_safety::DnsResolver for Fixed {
 struct DnsFailure;
 
 impl hermes_utils::url_safety::DnsResolver for DnsFailure {
-    fn resolve(&self, _host: &str, _port: Option<u16>) -> Result<Vec<String>, ()> {
-        Err(())
+    fn resolve(&self, _host: &str, _port: Option<u16>) -> Result<Vec<String>, std::io::Error> {
+        Err(std::io::Error::other("DNS failure"))
     }
 }
 

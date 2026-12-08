@@ -44,7 +44,7 @@ const BLOCKED_HOSTNAMES: [&str; 2] = ["metadata.google.internal", "metadata.goog
 const TRUSTED_PRIVATE_IP_HOSTS: [&str; 1] = ["multimedia.nt.qq.com.cn"];
 
 /// The effective SSRF policy for one resolution.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct UrlPolicy {
     /// `security.allow_private_urls` (including the legacy browser key).
     pub allow_private_urls: bool,
@@ -52,16 +52,6 @@ pub struct UrlPolicy {
     pub fake_ip_ranges: Vec<String>,
     /// A proxy is configured: DNS failures delegate resolution to the proxy.
     pub proxy_configured: bool,
-}
-
-impl Default for UrlPolicy {
-    fn default() -> Self {
-        Self {
-            allow_private_urls: false,
-            fake_ip_ranges: Vec::new(),
-            proxy_configured: false,
-        }
-    }
 }
 
 impl UrlPolicy {
@@ -152,7 +142,7 @@ impl Error for SsrfConnectionBlocked {}
 /// DNS resolution for URL checks. Production uses the OS resolver; tests
 /// inject answers the way upstream patches `socket.getaddrinfo`.
 pub trait DnsResolver {
-    fn resolve(&self, host: &str, port: Option<u16>) -> Result<Vec<String>, ()>;
+    fn resolve(&self, host: &str, port: Option<u16>) -> Result<Vec<String>, std::io::Error>;
 }
 
 /// The real OS resolver (`socket.getaddrinfo` equivalent).
@@ -160,11 +150,10 @@ pub trait DnsResolver {
 pub struct StdResolver;
 
 impl DnsResolver for StdResolver {
-    fn resolve(&self, host: &str, port: Option<u16>) -> Result<Vec<String>, ()> {
+    fn resolve(&self, host: &str, port: Option<u16>) -> Result<Vec<String>, std::io::Error> {
         (host, port.unwrap_or(0))
             .to_socket_addrs()
             .map(|addrs| addrs.map(|addr| addr.ip().to_string()).collect())
-            .map_err(|_| ())
     }
 }
 
@@ -196,7 +185,7 @@ fn split_url(url: &str) -> Option<(String, &str, &str)> {
     }
     let rest = &after[2..];
     let auth_end = rest
-        .find(|c| matches!(c, '/' | '?' | '#'))
+        .find(['/', '?', '#'])
         .unwrap_or(rest.len());
     Some((scheme.to_lowercase(), &rest[..auth_end], &rest[auth_end..]))
 }
@@ -655,7 +644,7 @@ fn quote_with_safe(s: &str, safe: &str) -> String {
             && bytes[i + 1].is_ascii_hexdigit()
             && bytes[i + 2].is_ascii_hexdigit()
         {
-            out.push('%' as char);
+            out.push('%');
             out.push(bytes[i + 1] as char);
             out.push(bytes[i + 2] as char);
             i += 3;
