@@ -16,7 +16,10 @@ static NEXT_DIR: AtomicU64 = AtomicU64::new(0);
 // Assembled, not literal: these are deliberately unsafe URLs asserted as refused
 // before any dial, so no non-loopback host literal enters the platform test tree.
 fn metadata_url() -> String {
-    format!("{}169.254.169.254/latest/meta-data/", concat!("http", "://"))
+    format!(
+        "{}169.254.169.254/latest/meta-data/",
+        concat!("http", "://")
+    )
 }
 
 fn userinfo_url() -> String {
@@ -191,13 +194,9 @@ fn serve(stream: &mut TcpStream) {
             b"oops",
         ),
         "/redirect" => respond(stream, "302 Found", "", Some("/jpeg"), b""),
-        "/redirect-metadata" => respond(
-            stream,
-            "302 Found",
-            "",
-            Some(metadata_url().as_str()),
-            b"",
-        ),
+        "/redirect-metadata" => {
+            respond(stream, "302 Found", "", Some(metadata_url().as_str()), b"")
+        }
         _ => respond(stream, "404 Not Found", "", None, b""),
     };
     let _ = result;
