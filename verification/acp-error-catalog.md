@@ -50,3 +50,23 @@ code (lib.rs, server/mod.rs, server/permission.rs). No process run (RULES
   `task125_*`, permission.rs unit tests.
 - Upstream anchors: acp-contract.md:36-57; permissions.py:12-51 at pin
   `a6d60ed`.
+
+## H129 — 2026-12-08 (`agent/hermes/acp-127-129`)
+
+Static re-snapshot, no process run (RULES §0.1). Source re-read:
+`crates/hermes-acp/src/lib.rs` (`error_code`, `AcpError`),
+`server/mod.rs` (dispatch gates, `app_error`, `prompt_turn`),
+`server/turn.rs` (cancel contract). No new codes: the reserved
+table (-32700…-32603), the one app code (-32001), and every
+error-shaped outcome (load `null`, `refusal`, `cancelled`,
+deny/timeout, `failed` bubble) are unchanged from the 2026-12-06
+snapshot. New rows tie the H127/H128 tests to the shapes they pin:
+
+| Shape / code | Test | Verdict |
+|---|---|---|
+| `session/cancel` notification (no `id`) → zero outbound | `h12c_hardening.rs::h127_cancel_during_streamed_update` | accepted and ignored on the sync surface; transport owns the flag |
+| `session/prompt` result `stop_reason: "cancelled"` | same H127 test | pre-cancel streams nothing; mid-stream flip truncates 6 chunks to 2 at the poll; no error object |
+| EOF with an open session (transport `read_line` → 0) | `h12c_hardening.rs::h128_client_disconnect_with_open_session` | prompt before the drop answers `end_turn`; EOF ends the loop, `Server` drops with the registry; join clean within 5s, no panic |
+
+Provenance: `crates/hermes-acp/tests/h12c_hardening.rs` (new),
+real localhost TCP for H128, no mocks/stubs.
