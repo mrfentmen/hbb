@@ -128,7 +128,10 @@ pub mod media_download {
             None
         };
         MediaDownloadRequest {
-            url: format!("{}/{base}/download/{media}", homeserver.trim_end_matches('/')),
+            url: format!(
+                "{}/{base}/download/{media}",
+                homeserver.trim_end_matches('/')
+            ),
             query,
             authorization,
         }
@@ -140,7 +143,10 @@ pub mod media_download {
         client: &reqwest::blocking::Client,
         homeserver: &str,
     ) -> Result<bool, MediaDownloadError> {
-        let url = format!("{}/_matrix/client/versions", homeserver.trim_end_matches('/'));
+        let url = format!(
+            "{}/_matrix/client/versions",
+            homeserver.trim_end_matches('/')
+        );
         let response = client
             .get(url)
             .send()
