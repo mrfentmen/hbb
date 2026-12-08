@@ -44,6 +44,7 @@ pub mod onboarding_facts;
 pub mod output_budget_timeout;
 pub mod portal_tags;
 pub mod prompt;
+pub mod process_transport;
 pub mod proxy_sources;
 pub mod reactions;
 pub mod reasoning_summaries;
