@@ -13,6 +13,7 @@ pub mod cwd_placeholder;
 pub mod platform_http_limits;
 pub mod qqbot;
 pub mod readiness;
+pub mod restart_ack;
 pub mod rich_sent_store;
 pub mod server;
 pub mod session_stall;
