@@ -101,11 +101,15 @@ pub fn strip_ansi(text: &str) -> String {
                 i = j + 1;
                 continue;
             }
+            i += 1;
+            continue;
         } else if c == '\u{9d}' {
             if let Some(end) = string_terminator(&chars, i + 1, &['\u{7}', '\u{9c}']) {
                 i = end;
-                continue;
+            } else {
+                i += 1;
             }
+            continue;
         } else if in_range(c, 0x80, 0x9f) {
             i += 1;
             continue;
