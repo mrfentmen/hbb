@@ -322,11 +322,25 @@ pub fn run_batch(
             };
             match rx.recv_timeout(poll) {
                 Ok((idx, result)) => {
+                    let expired = deadlines
+                        .lock()
+                        .unwrap()
+                        .get(&idx)
+                        .is_some_and(|deadline| *deadline <= Instant::now());
                     in_flight.lock().unwrap().remove(&idx);
                     deadlines.lock().unwrap().remove(&idx);
                     if abandoned.lock().unwrap().contains(&idx) {
                         continue;
                     }
+                    // A late result must not flip a timed-out item back to Done.
+                    let result = if expired {
+                        Err(RunnerError::Failed {
+                            id: items[idx].id.to_string(),
+                            message: "timed out".to_string(),
+                        })
+                    } else {
+                        result
+                    };
                     match result {
                         Ok(usage) => {
                             results[idx].state = JobState::Done;
@@ -568,6 +582,33 @@ mod tests {
         assert_eq!(report.results[0].state, JobState::Failed);
         assert_eq!(report.results[0].error.as_deref(), Some("timed out"));
         assert_eq!(report.results[1].state, JobState::Done);
+    }
+
+    #[test]
+    fn late_result_after_deadline_is_timed_out() {
+        // A descheduled coordinator can receive a late result before its
+        // sweep; the deadline still decides the outcome.
+        let b = batch(2);
+        let report = run_batch(
+            &b,
+            &FnExecutor(|item, _| {
+                if item.id.as_str() == "j1" {
+                    std::thread::sleep(Duration::from_millis(200));
+                }
+                Ok(None)
+            }),
+            &RunConfig {
+                parallelism: 2,
+                item_timeout: Some(Duration::from_millis(50)),
+                ..Default::default()
+            },
+            &CancelToken::new(),
+            &[],
+            Some(&|_, _| std::thread::sleep(Duration::from_millis(500))),
+        );
+        assert_eq!(report.results[0].state, JobState::Done);
+        assert_eq!(report.results[1].state, JobState::Failed);
+        assert_eq!(report.results[1].error.as_deref(), Some("timed out"));
     }
 
     #[test]

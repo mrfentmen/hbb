@@ -29,6 +29,7 @@ pub mod files;
 pub mod git;
 pub mod json;
 pub mod proxy;
+pub mod text;
 pub mod truthy;
 pub mod url_safety;
 pub mod urls;
@@ -50,7 +51,14 @@ pub use files::{
 };
 pub use git::{run_git, GitError, GitOutput, DEFAULT_GIT};
 pub use json::{read_json_or_empty, safe_json_loads, safe_json_loads_typed};
-pub use proxy::{normalize_proxy_env_vars, normalize_proxy_url, PROXY_ENV_KEYS};
+pub use proxy::{
+    normalize_proxy_env_vars, normalize_proxy_url, sanitize_no_proxy_entries, NO_PROXY_ENV_KEYS,
+    PROXY_ENV_KEYS,
+};
+pub use text::{
+    sanitize_display_text, strip_ansi, strip_tool_metadata_text, strip_unicode_tags,
+    strip_unicode_tags_deep,
+};
 pub use truthy::{
     env_bool, env_float, env_int, env_var_enabled, is_truthy, is_truthy_value, TruthyValue,
     TRUTHY_STRINGS,

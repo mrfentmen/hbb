@@ -263,6 +263,26 @@ A stale ledger or a percentage without a pin is a process failure.
   tier-labelled parity tests. Inventory and ledger regeneration are deferred —
   agent execution disabled (RULES §0.1); CI or Buffy regenerates them.
 
+### Port-driver divergence log — `utils.env`, `utils.text`, `utils.__init__` (a6d60ed)
+
+- `strip_ansi` is a small ECMA-48 scanner over chars, not a Python regex; the
+  accepted forms (CSI, OSC with BEL/ST, DCS/SOS/PM/APC, nF, Fp/Fe/Fs, 8-bit
+  C1) and clean-text passthrough are pinned by the upstream vectors.
+- `strip_unicode_tags_deep` walks `serde_json::Value`; Python's tuple has no
+  JSON counterpart and arrives as an array. ZWJ, ZWNJ and valid TR51 emoji
+  tag sequences are preserved.
+- `sanitize_no_proxy_entries` takes an `Option<&str>` and returns a `String`
+  instead of `str | None -> str`; a missing value is the empty string, as
+  upstream's `str(None or "")` is. In-place env normalization still writes
+  both `NO_PROXY` casings with the same byte-stable fast path.
+- The `utils` facade is the `hermes_utils` crate root. It re-exports the
+  symbols available after these three rows; `base_url_path` and
+  `same_base_url_origin` are added with the `utils.urls` row.
+- Rows set to `done` in `tools/port_status.json`: `utils.env` (6 tests),
+  `utils.text` (8 tests), `utils.__init__` (3 tests). Inventory and ledger
+  regeneration are deferred — agent execution disabled (RULES §0.1); CI or
+  Buffy regenerates them.
+
 ## 8. Retarget procedure
 
 Because the local install is v0.23.6 and the base is pinned to v0.21.3:

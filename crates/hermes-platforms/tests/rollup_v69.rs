@@ -3676,7 +3676,7 @@ const COMPLETION_REPORT: &[(&str, &str)] = &[
         "test-file tests",
         "620 (610 across the 50 claimed files + this file's 10)",
     ),
-    ("production src unit tests", "100 (both crates' src trees)"),
+    ("production src unit tests", "101 (both crates' src trees)"),
     ("fixture files", "34 (19 platforms + 15 batch, all scanned)"),
     ("wave-8 evidence tests", "40 (four files × 10)"),
     (
@@ -3767,7 +3767,7 @@ fn task_700_lane_completion_report_published() {
         }
     }
     assert_eq!(
-        src_fns, 100,
+        src_fns, 101,
         "task 700: the production src unit-test count moved — re-pin"
     );
     let mut fixtures = Vec::new();
