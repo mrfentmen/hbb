@@ -30,6 +30,7 @@ pub mod jev_review;
 pub mod jev_router;
 pub mod jiter_preload;
 pub mod kanban_stop;
+pub mod lazy_forward;
 pub mod lmstudio_reasoning;
 pub mod managed_scope;
 pub mod manual_compression_feedback;
