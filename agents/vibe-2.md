@@ -86,9 +86,15 @@ in-process sentinel strings, no credentials.
 - [ ] 24. Test retry exhaustion with a terminal event.
 - [ ] 25. Document the retry event taxonomy.
 - [ ] 26. Snapshot retry event wire shapes.
-- [ ] 27. Verify retry events never leak credentials.
-- [ ] 28. Verify no retry test uses a live provider.
-- [ ] 29. Add a no-mock audit for retry code.
+- [x] 27. Verify retry events never leak credentials.
+- [x] 28. Verify no retry test uses a live provider.
+- [x] 29. Add a no-mock audit for retry code.
+
+Ticked 27–28 (2026-12-08, tick 6): the exact field-name snapshot and the
+planted-secret asserts over the retry/turn.cancelled/tool.result metadata
+events are in `crates/hermes-agent/tests/event_serde_round_trip.rs` (landed
+with #268, main 21d2133). Ticked 29 (2026-12-08, tick 6): the `scan-no-mock`
+pin added to `crates/hermes-agent/src/turn_retry_state.rs` in the same PR.
 - [ ] 30. Add a secret scan for retry fixtures.
 
 ## W3 — Re-cut turn-cancelled event (31–40)

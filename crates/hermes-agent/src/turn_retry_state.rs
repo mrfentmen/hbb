@@ -21,6 +21,12 @@
 //! per `api_call_count`); the `restart_with_*` signals are read by the loop
 //! after the attempt to decide whether to rebuild the request and retry.
 
+// Task 29 (vibe-2 W2): the no-mock audit for retry code is the CI xtask
+// `scan-no-mock` over this module and the `Retry` arm of `event.rs`; both are
+// plain state bookkeeping — no provider/client construction, no fixture
+// selection — so they pass by construction. Task 28: no retry test touches a
+// live provider (pure serde and in-process state tests only).
+
 /// The complete field contract in upstream declaration order, mirroring
 /// `dataclasses.fields(TurnRetryState)`.
 pub const TURN_RETRY_STATE_FIELDS: [&str; 20] = [
