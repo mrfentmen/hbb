@@ -313,6 +313,11 @@ const EVIDENCE_FILES: &[FileRef] = &[
     ),
     ("telegram_v4", "hermes-platforms", "tests/telegram_v4.rs"),
     (
+        "telegram_live_gates",
+        "hermes-platforms",
+        "tests/telegram_live_gates.rs",
+    ),
+    (
         "durability",
         "hermes-batch",
         "tests/hardening_durability.rs",
@@ -527,7 +532,7 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "71–80",
         "additional platforms",
         "parity",
-        &["parity_entries"],
+        &["parity_entries", "telegram_live_gates"],
     ),
     (
         "V8",
