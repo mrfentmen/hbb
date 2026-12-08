@@ -14,6 +14,7 @@ pub mod cwd_placeholder;
 pub mod platform_http_limits;
 pub mod qqbot;
 pub mod readiness;
+pub mod relay;
 pub mod rich_sent_store;
 pub mod runtime_contract;
 pub mod server;
