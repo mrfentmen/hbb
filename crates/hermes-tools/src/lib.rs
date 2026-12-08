@@ -55,6 +55,7 @@ pub mod process_registry_output_log;
 pub mod read_extract;
 pub mod read_preview_tool;
 pub mod read_terminal_tool;
+pub mod releases_upload_summary;
 pub mod skill;
 pub mod skill_provenance;
 pub mod slash_confirm;
