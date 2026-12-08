@@ -8,6 +8,7 @@
 
 pub mod api_server_openai_routes;
 pub mod authz_mixin;
+pub mod base_post_delivery;
 pub mod bot_peer_notices;
 pub mod builtin_hooks;
 pub mod cgroup_cleanup;
