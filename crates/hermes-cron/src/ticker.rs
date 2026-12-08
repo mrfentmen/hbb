@@ -63,3 +63,78 @@ pub fn inflight_is_stale(
 ) -> bool {
     now - claimed_at > Duration::seconds(inflight_allowance_seconds(cadence_seconds) as i64)
 }
+
+// ---------------------------------------------------------------------------
+// Task 116 — job timeout and forced termination (pure predicates; the
+// threads, interrupts, and process-tree kills are the dispatch package).
+// Upstream is inactivity-based, never wall-clock:
+// `_cron_inactivity_seconds` (`cron/scheduler.py:1176-1187`), the watchdog
+// trip + hard interrupt (`cron/scheduler_liveness.py:32-95`,
+// `cron/scheduler.py:1922-1968`), the script tree-kill
+// (`cron/scheduler_script.py:515-527`), and the wedged-row release bound
+// (`cron/executions.py:194-212`).
+// ---------------------------------------------------------------------------
+
+/// `HERMES_CRON_TIMEOUT` default (`cron/scheduler.py:1177-1186`): 600s
+/// inactivity; `0` = unlimited; bad input falls back to 600.
+pub const INACTIVITY_TIMEOUT_DEFAULT_SECONDS: f64 = 600.0;
+/// Pre-run script default (`cron/scheduler.py:1370`,
+/// `cron/scheduler_script.py:68-83`): 3600s.
+pub const SCRIPT_TIMEOUT_DEFAULT_SECONDS: f64 = 3600.0;
+/// Floor for the live-owner stale-claim bound
+/// (`cron/executions.py:36`): 7200s.
+pub const LIVE_OWNER_STALE_CLAIM_FLOOR_SECONDS: f64 = 7200.0;
+
+/// Parse the `HERMES_CRON_TIMEOUT` value (`cron/scheduler.py:1180-1186`):
+/// blank or unparseable → default 600; `0` passes through as unlimited
+/// (resolved by [`inactivity_limit`]).
+pub fn parse_inactivity_timeout(raw: &str) -> f64 {
+    raw.trim()
+        .parse::<f64>()
+        .unwrap_or(INACTIVITY_TIMEOUT_DEFAULT_SECONDS)
+}
+
+/// Resolve the watchdog limit (`cron/scheduler.py:1862-1863`): a finite
+/// positive timeout arms the watchdog; `0`/negative/non-finite means
+/// unlimited (`None`) — never a zero-length trip.
+pub fn inactivity_limit(timeout_secs: f64) -> Option<f64> {
+    if timeout_secs.is_finite() && timeout_secs > 0.0 {
+        Some(timeout_secs)
+    } else {
+        None
+    }
+}
+
+/// Watchdog trip (`cron/scheduler_liveness.py:59-66`): `measured >= limit`
+/// kills the run (hard interrupt + `TimeoutError`,
+/// `cron/scheduler_liveness.py:68-95`).
+pub fn inactivity_timed_out(idle_seconds: f64, limit_secs: f64) -> bool {
+    idle_seconds >= limit_secs
+}
+
+/// Live-owner wedge bound (`cron/executions.py:194-212`):
+/// `max(3 × inactivity, script timeout, 7200)`. Returns `None` (never
+/// reclaim live owners — fail closed) when the inactivity timeout is
+/// unlimited or non-finite: with no bound to derive from there is nothing
+/// to measure silence against.
+pub fn live_owner_stale_after(inactivity_secs: f64, script_timeout_secs: f64) -> Option<f64> {
+    if !inactivity_secs.is_finite() || inactivity_secs <= 0.0 {
+        return None;
+    }
+    Some(
+        (inactivity_secs * CLAIM_TTL_INACTIVITY_HEADROOM as f64)
+            .max(script_timeout_secs)
+            .max(LIVE_OWNER_STALE_CLAIM_FLOOR_SECONDS),
+    )
+}
+
+/// Forced-release gate (`cron/executions.py:535-544`): a live-owned row
+/// silent past the bound is terminalized to `unknown` so the job can fire
+/// again — the wedged worker process itself is NOT killed there. Silence at
+/// exactly the bound still holds (upstream `<= stale_after → continue`).
+pub fn wedged_release_due(silence_seconds: f64, bound_secs: Option<f64>) -> bool {
+    match bound_secs {
+        Some(bound) => silence_seconds > bound,
+        None => false,
+    }
+}
