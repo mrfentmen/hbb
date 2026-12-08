@@ -20,6 +20,7 @@ pub mod completion_notices;
 pub mod compression;
 pub mod config;
 pub mod context;
+pub mod context_compressor_prompt_rules;
 pub mod credential_pool;
 pub mod credential_store;
 pub mod dispatch;
