@@ -26,7 +26,8 @@
         "slack_image_batch.rs",
         "telegram.rs",
         "telegram_media_retry.rs",
-        "telegram_topic_transfer.rs"
+        "telegram_topic_transfer.rs",
+        "telegram_vault_code.rs"
       ]
     },
     {
