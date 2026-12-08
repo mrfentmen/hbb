@@ -166,9 +166,17 @@ on `main` (landed with the W6 re-cut, #242).
 - [ ] 62. Cap output tokens per turn with a typed budget error.
 - [ ] 63. Emit a budget event at 80% of cap.
 - [ ] 64. Test budget reset between turns.
-- [ ] 65. Test zero-budget rejection with a typed error.
-- [ ] 66. Snapshot the budget decision table.
-- [ ] 67. Verify budget code never reads credentials.
+- [x] 65. Test zero-budget rejection with a typed error.
+- [x] 66. Snapshot the budget decision table.
+- [x] 67. Verify budget code never reads credentials.
+
+Ticked 65–67 (2026-12-08, tick 14): the zero-budget rejection test
+(`zero_budgets_reject_with_typed_errors`), the budget decision-table
+precedence test at the usage boundary
+(`budget_decision_table_pins_usage_boundary_precedence`), and the
+no-credential-surface doc on the budget state are all in
+`crates/hermes-agent/src/turn.rs` on `main` (landed with the W6 re-cut,
+#242).
 - [ ] 68. Verify no budget test uses a live provider.
 - [ ] 69. Add a no-mock audit for budget code.
 - [ ] 70. Add a secret scan for budget fixtures.
