@@ -31,6 +31,7 @@ pub mod delivery_origin;
 pub mod error;
 pub mod grace;
 pub mod history;
+pub mod job_args;
 pub mod jobs_tristate;
 pub mod next_fire;
 pub mod parse;
