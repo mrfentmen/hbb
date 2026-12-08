@@ -8,8 +8,8 @@
 
 use hermes_agent::transcription_registry::{
     _reset_for_tests, get_provider, list_providers, lower_key, register_provider,
-    registry_generation, snapshot_registration, restore_registration, BUILTIN_STT_PROVIDERS,
-    TranscriptionProvider, TranscriptionRegistrationError,
+    registry_generation, restore_registration, snapshot_registration, TranscriptionProvider,
+    TranscriptionRegistrationError, BUILTIN_STT_PROVIDERS,
 };
 use std::sync::Arc;
 

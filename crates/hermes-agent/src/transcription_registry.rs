@@ -171,9 +171,7 @@ pub fn get_provider(
 /// The merged provider map: the global map overlaid by the scope's entries.
 ///
 /// PARITY: `ProviderRegistry.merged` (engine lines 107-112).
-pub fn merged(
-    scope: Option<&str>,
-) -> HashMap<String, std::sync::Arc<dyn TranscriptionProvider>> {
+pub fn merged(scope: Option<&str>) -> HashMap<String, std::sync::Arc<dyn TranscriptionProvider>> {
     let state = registry_state();
     let mut merged = state.providers.clone();
     if let Some(scope) = scope {
@@ -189,9 +187,7 @@ pub fn merged(
 /// Providers sorted by their raw `name` (code-point order, stable).
 ///
 /// PARITY: `ProviderRegistry.list_providers` (engine lines 114-116).
-pub fn list_providers(
-    scope: Option<&str>,
-) -> Vec<std::sync::Arc<dyn TranscriptionProvider>> {
+pub fn list_providers(scope: Option<&str>) -> Vec<std::sync::Arc<dyn TranscriptionProvider>> {
     let mut providers: Vec<_> = merged(scope).into_values().collect();
     providers.sort_by(|a, b| a.name().cmp(b.name()));
     providers
