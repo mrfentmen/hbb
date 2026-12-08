@@ -88,15 +88,8 @@ fn first_call_sends_and_caches_then_same_key_edits() {
     let adapter = TelegramAdapter::with_base_url("tok", base);
     let state = StatusBookkeeper::default();
 
-    let first = send_or_update_status(
-        &adapter,
-        &state,
-        "chat-1",
-        "lifecycle",
-        "starting",
-        None,
-    )
-    .unwrap();
+    let first =
+        send_or_update_status(&adapter, &state, "chat-1", "lifecycle", "starting", None).unwrap();
     assert_eq!(first.message_id, "100");
     assert_eq!(
         state.cached_message_id("chat-1", "lifecycle").as_deref(),
@@ -203,38 +196,16 @@ fn failed_edit_evicts_stale_id_and_sends_fresh() {
     let adapter = TelegramAdapter::with_base_url("tok", base);
     let state = StatusBookkeeper::default();
 
-    send_or_update_status(
-        &adapter,
-        &state,
-        "chat-1",
-        "turn",
-        "first",
-        None,
-    )
-    .unwrap();
-    let recovered = send_or_update_status(
-        &adapter,
-        &state,
-        "chat-1",
-        "turn",
-        "recover",
-        None,
-    )
-    .unwrap();
+    send_or_update_status(&adapter, &state, "chat-1", "turn", "first", None).unwrap();
+    let recovered =
+        send_or_update_status(&adapter, &state, "chat-1", "turn", "recover", None).unwrap();
     assert_eq!(recovered.message_id, "101");
     assert_eq!(
         state.cached_message_id("chat-1", "turn").as_deref(),
         Some("101")
     );
-    let after = send_or_update_status(
-        &adapter,
-        &state,
-        "chat-1",
-        "turn",
-        "recovered",
-        None,
-    )
-    .unwrap();
+    let after =
+        send_or_update_status(&adapter, &state, "chat-1", "turn", "recovered", None).unwrap();
     assert_eq!(after.message_id, "101");
 
     let requests = server.join().unwrap();
@@ -264,28 +235,12 @@ fn fifo_half_trim_evicts_oldest_keys() {
 
     for index in 0..6 {
         let key = format!("turn-{index}");
-        let result = send_or_update_status(
-            &adapter,
-            &state,
-            "-100123",
-            &key,
-            "starting",
-            None,
-        )
-        .unwrap();
-        assert_eq!(
-            result.message_id,
-            (100 + index).to_string()
-        );
+        let result =
+            send_or_update_status(&adapter, &state, "-100123", &key, "starting", None).unwrap();
+        assert_eq!(result.message_id, (100 + index).to_string());
     }
-    assert_eq!(
-        state.cached_message_id("-100123", "turn-0"),
-        None
-    );
-    assert_eq!(
-        state.cached_message_id("-100123", "turn-1"),
-        None
-    );
+    assert_eq!(state.cached_message_id("-100123", "turn-0"), None);
+    assert_eq!(state.cached_message_id("-100123", "turn-1"), None);
     assert_eq!(
         state.cached_message_id("-100123", "turn-4").as_deref(),
         Some("104")
@@ -295,15 +250,8 @@ fn fifo_half_trim_evicts_oldest_keys() {
         Some("105")
     );
 
-    let fresh = send_or_update_status(
-        &adapter,
-        &state,
-        "-100123",
-        "turn-0",
-        "again",
-        None,
-    )
-    .unwrap();
+    let fresh =
+        send_or_update_status(&adapter, &state, "-100123", "turn-0", "again", None).unwrap();
     assert_eq!(fresh.message_id, "200");
     let requests = server.join().unwrap();
     assert_eq!(requests.len(), 7);
