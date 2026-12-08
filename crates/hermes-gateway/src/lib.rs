@@ -11,6 +11,7 @@ pub mod builtin_hooks;
 pub mod cgroup_cleanup;
 pub mod code_skew;
 pub mod cwd_placeholder;
+pub mod exports;
 pub mod platform_http_limits;
 pub mod qqbot;
 pub mod readiness;
