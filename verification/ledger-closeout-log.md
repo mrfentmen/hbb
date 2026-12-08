@@ -382,3 +382,23 @@ Strict: 131/18,093 = **0.72%**.
 - Verification: login_page is Ubuntu-green on `226d08f`. These three rows
   are pushed on PR #479 and await a run on the new head; ledger regeneration
   is deferred to the final closeout step.
+
+## Batch 1 addendum 11: platform registry
+
+Rows closed: **1**. Rows remaining open: **17,961**.
+
+| Row | LOC | PR | Lane |
+|---|---:|---|---|
+| `hermes_cli.platforms` | 61 | #479 | buffy/port |
+
+`tools/port_status.json` now has 132 done, 121 partial, 17,840 missing.
+Strict: 132/18,093 = **0.73%**.
+
+- `platforms`: ported the ordered 14-entry builtin registry with exact
+  labels/toolsets, builtin-first label lookup, the gateway plugin label seam
+  (`emoji + two spaces + label`), and duplicate-suppressing merge where
+  plugins append with `hermes-<name>`.
+- 5 derived tests pin order, metadata, fallback, plugin labels, builtin
+  precedence, and duplicate suppression.
+- Verification: pushed on PR #479; CI on the exact head is queued. Ledger
+  regeneration is deferred to the final closeout step.

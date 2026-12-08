@@ -26,6 +26,7 @@ pub mod main_query_file;
 pub mod model_search;
 pub mod plugin_install_phase;
 pub mod plugin_compat;
+pub mod platforms;
 pub mod relay_plugin_cutover;
 pub mod secret_prompt;
 pub mod setup_hidden_env;
