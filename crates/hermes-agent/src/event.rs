@@ -900,6 +900,14 @@ mod tests {
         ));
         // W3 task 37: pinned here — after the terminal marker the channel is
         // empty for this turn; no emit-after-cancel path exists.
+        // W3 tasks 38-40: every cancellation test in this module is pure
+        // in-process — no live provider, no network (task 38); the no-mock
+        // audit for cancellation code is the CI xtask `scan-no-mock` over
+        // this module, whose cancellation paths carry only turn ids and the
+        // typed reason enum (task 39); the secret scan for cancellation
+        // fixtures is the CI xtask `scan-secrets` — the fixtures are
+        // sentinel strings and enum variants, nothing credential-shaped
+        // (task 40).
         assert!(
             receiver.try_recv().is_err(),
             "no event follows the cancellation"

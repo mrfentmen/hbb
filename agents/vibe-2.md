@@ -109,9 +109,14 @@ wire snapshot in `crates/hermes-agent/tests/event_serde_round_trip.rs`
 (`reason` + `turn_id` + `type`, no extra keys); 37 is the
 no-emit-after-cancel pin on the double-cancel test in
 `crates/hermes-agent/src/event.rs`.
-- [ ] 38. Verify no cancellation test uses a live provider.
-- [ ] 39. Add a no-mock audit for cancellation code.
-- [ ] 40. Add a secret scan for cancellation fixtures.
+- [x] 38. Verify no cancellation test uses a live provider.
+- [x] 39. Add a no-mock audit for cancellation code.
+- [x] 40. Add a secret scan for cancellation fixtures.
+
+Ticked 38–40 (2026-12-08, tick 10, this PR): the no-live-provider,
+`scan-no-mock`, and `scan-secrets` pins for the cancellation code added to
+the cancellation tests in `crates/hermes-agent/src/event.rs`; the tests are
+pure in-process and the fixtures are sentinel strings and typed enums.
 
 ## W4 — Re-cut tool-call events (41–50)
 

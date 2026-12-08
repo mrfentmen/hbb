@@ -49,6 +49,7 @@ pub mod redact_command_segments;
 pub mod run_agent;
 pub mod secret_sources;
 pub mod ssl_guard;
+pub mod stream_single_writer;
 pub mod subagents;
 pub mod think_scrubber;
 pub mod tool_result_classification;
