@@ -30,6 +30,7 @@ fn session() -> Session {
         expires_at: 1_800_000_000,
         access_token: "at".to_string(),
         refresh_token: "rt".to_string(),
+        issuer: String::new(),
     }
 }
 

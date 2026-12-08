@@ -40,6 +40,10 @@ pub struct Session {
     pub expires_at: i64,
     pub access_token: String,
     pub refresh_token: String,
+    /// Verified issuer; empty for non-federated providers.
+    ///
+    /// PARITY: `Session.issuer` default (base.py @ a6d60ed).
+    pub issuer: String,
 }
 
 /// A verified non-interactive (service-to-service) caller — the token
@@ -204,6 +208,12 @@ pub trait DashboardAuthProvider: Send + Sync {
     fn supports_token(&self) -> bool {
         false
     }
+    /// Can verify a peer pass (`verify_peer_pass`) for the `/api/peer` route.
+    ///
+    /// PARITY: `supports_peer_pass` (base.py @ a6d60ed, default False).
+    fn supports_peer_pass(&self) -> bool {
+        false
+    }
     /// Does the interactive cookie-session flow (login, verify, refresh).
     fn supports_session(&self) -> bool {
         true
@@ -260,6 +270,13 @@ pub trait DashboardAuthProvider: Send + Sync {
     /// /auth/logout. Best-effort — must not raise.
     async fn revoke_session(&self, refresh_token: &str);
 
+    /// Logout's revoke by the access token, for a provider whose access
+    /// token can outlive the refresh token (and its cookie). Best-effort,
+    /// must not raise; the default does nothing.
+    ///
+    /// PARITY: `revoke_access_session` (base.py @ a6d60ed).
+    async fn revoke_access_session(&self, _access_token: &str) {}
+
     /// Verify a username/password pair and mint a Session. Only called
     /// when [`DashboardAuthProvider::supports_password`] is True.
     ///
@@ -295,6 +312,24 @@ pub trait DashboardAuthProvider: Send + Sync {
         Err(ProviderError(
             "provider does not support token auth (set supports_token = true and \
              override verify_token)"
+                .to_string(),
+        ))
+    }
+
+    /// Verify a pass minted for this agent, for the `/api/peer` route; return
+    /// its holder and every scope it carries. Kept apart from `verify_token`
+    /// so a pass never authorises another provider's token routes. `Ok(None)`
+    /// for a token that is not a pass for this agent; `Err(ProviderError)`
+    /// only for an outage. Default fails loudly.
+    ///
+    /// PARITY: `verify_peer_pass` (base.py @ a6d60ed).
+    async fn verify_peer_pass(
+        &self,
+        _token: &str,
+    ) -> Result<Option<TokenPrincipal>, ProviderError> {
+        Err(ProviderError(
+            "provider does not support peer passes (set supports_peer_pass = true and \
+             override verify_peer_pass)"
                 .to_string(),
         ))
     }

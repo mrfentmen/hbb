@@ -209,6 +209,33 @@ Strict: 92/18,093 = **0.51%**.
 - Tests: no success replay when detection is disabled, dead-token caching
   with detection disabled, and forgetting either end of the rotation chain.
 
+## Batch 1 addendum 5: base and request_utils
+
+Rows closed: **2**. Rows remaining open: **17,999**.
+
+| Row | LOC | PR | Lane |
+|---|---:|---|---|
+| `hermes_cli.dashboard_auth.base` | 195 | #479 | buffy/port |
+| `hermes_cli.dashboard_auth.request_utils` | 169 | #479 | buffy/port |
+
+`tools/port_status.json` now has 94 done, 124 partial, 17,875 missing.
+Strict: 94/18,093 = **0.52%**.
+
+- `base`: added `Session.issuer` (empty for non-federated providers),
+  `supports_peer_pass` (default false), the `verify_peer_pass` seam (default
+  fails loudly, `Ok(None)` is a non-match, `Err` only an outage), and the
+  `revoke_access_session` best-effort no-op hook.
+- `request_utils`: `client_ip` now takes only the ASGI peer (no spoofable
+  `X-Forwarded-For`); added `is_same_origin_path` (backslash/control forms
+  browsers normalise into `//`), the `cookie_origin_is_allowed` gate over
+  `CookieOriginRequest` with Fetch Metadata first and authority fallback
+  (public URL, else request URL), and `_http_origin` validation (scheme,
+  userinfo, path, port, IPv6). The `_is_accepted_host` import crosses as an
+  injected predicate.
+- Tests: peer-only client_ip, backslash/tab/CR redirects, Fetch Metadata
+  same-origin/cross-site/duplicate, authority fallback, no-Origin native
+  shapes, bound-host guard, and malformed-origin rejections including IPv6.
+
 ## Deferred checks
 
 `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`,

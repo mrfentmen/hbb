@@ -51,6 +51,7 @@ impl DashboardAuthProvider for OAuthProvider {
             expires_at: 1_800_000_000,
             access_token: code.to_string(),
             refresh_token: "r1".to_string(),
+            issuer: String::new(),
         })
     }
     async fn verify_session(&self, access_token: &str) -> Result<Option<Session>, ProviderError> {
@@ -66,6 +67,7 @@ impl DashboardAuthProvider for OAuthProvider {
             expires_at: 1_800_000_000,
             access_token: access_token.to_string(),
             refresh_token: String::new(),
+            issuer: String::new(),
         }))
     }
     async fn refresh_session(
@@ -371,6 +373,7 @@ fn session_dataclass_has_required_fields() {
         expires_at: 1234567890,
         access_token: "at".to_string(),
         refresh_token: "rt".to_string(),
+        issuer: String::new(),
     };
     assert_eq!(session.user_id, "u1");
     assert_eq!(session.provider, "test");

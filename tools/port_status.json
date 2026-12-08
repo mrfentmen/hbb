@@ -276,8 +276,8 @@
   "status": "done"
  },
  "hermes_cli.dashboard_auth.base": {
-  "retarget_note": "retarget a6d60ed: upstream LOC 162 -> 195; re-certify line-by-line before promoting",
-  "status": "partial"
+  "retarget_note": "done at a6d60ed: Session.issuer, supports_peer_pass + verify_peer_pass seam, revoke_access_session default hook",
+  "status": "done"
  },
  "hermes_cli.dashboard_auth.cookies": {
   "retarget_note": "retarget a6d60ed: upstream LOC 222 -> 258; re-certify line-by-line before promoting",
@@ -312,8 +312,8 @@
   "status": "partial"
  },
  "hermes_cli.dashboard_auth.request_utils": {
-  "retarget_note": "retarget a6d60ed: upstream LOC 89 -> 169; re-certify line-by-line before promoting",
-  "status": "partial"
+  "retarget_note": "done at a6d60ed: peer-only client_ip, same-origin path hardening, cookie origin gate (Fetch Metadata + authority fallback), scan seam",
+  "status": "done"
  },
  "hermes_cli.dashboard_auth.routes": {
   "retarget_note": "retarget a6d60ed: upstream LOC 519 -> 766; re-certify line-by-line before promoting",
