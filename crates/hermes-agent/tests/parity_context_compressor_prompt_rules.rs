@@ -42,10 +42,11 @@ fn today_for_prompt_is_a_date_in_the_user_timezone() {
     let today = today_for_prompt();
     assert_eq!(today.len(), 10, "{today}");
     assert!(
-        today
-            .chars()
-            .enumerate()
-            .all(|(i, c)| if i == 4 || i == 7 { c == '-' } else { c.is_ascii_digit() }),
+        today.chars().enumerate().all(|(i, c)| if i == 4 || i == 7 {
+            c == '-'
+        } else {
+            c.is_ascii_digit()
+        }),
         "{today}"
     );
 
