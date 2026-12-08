@@ -6,11 +6,12 @@
 //! `"PRIVATE KEY-----" in text`.
 //!
 //! A partial print keeps only one armor line: `head` of a key file has BEGIN
-//! + body, `tail` has body + END. The full-block pattern needs both, so those
-//! body lines leaked verbatim. Walks lines instead of regex-backtracking over
-//! the run, so a megabyte base64 blob with a stray armor line elsewhere stays
-//! linear. A body slice with no armor at all is invisible to any shape rule;
-//! secret-source values cover that case through exact-line registration.
+//! plus body lines, `tail` has body plus END. The full-block pattern needs
+//! both, so those body lines leaked verbatim. Walks lines instead of
+//! regex-backtracking over the run, so a megabyte base64 blob with a stray
+//! armor line elsewhere stays linear. A body slice with no armor at all is
+//! invisible to any shape rule; secret-source values cover that case through
+//! exact-line registration.
 
 use std::sync::LazyLock;
 
