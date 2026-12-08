@@ -17,7 +17,7 @@ fn timeout_budgets_match_upstream_values() {
 
 #[test]
 fn budgets_keep_their_relative_order() {
-    assert!(VERIFY_SECONDS > RESTART_HANDOFF_SECONDS);
-    assert!(RESTART_HANDOFF_SECONDS > ROLLBACK_VERIFY_SECONDS);
-    assert!(ROLLBACK_VERIFY_SECONDS > 0.0);
+    const { assert!(VERIFY_SECONDS > RESTART_HANDOFF_SECONDS) };
+    const { assert!(RESTART_HANDOFF_SECONDS > ROLLBACK_VERIFY_SECONDS) };
+    const { assert!(ROLLBACK_VERIFY_SECONDS > 0.0) };
 }
