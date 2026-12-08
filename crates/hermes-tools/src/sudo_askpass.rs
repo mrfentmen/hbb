@@ -654,13 +654,13 @@ fn counted_sudo_words(command: &str) -> (usize, Vec<Vec<String>>) {
     let mut chunks: Vec<Vec<char>> = Vec::new();
     let mut i = 0;
     while i + prefix.len() <= chars.len() {
-        if &chars[i..i + prefix.len()] != &prefix[..] {
+        if chars[i..i + prefix.len()] != prefix[..] {
             i += 1;
             continue;
         }
         let start = i + prefix.len();
         let mut j = start;
-        while j + prefix.len() <= chars.len() && &chars[j..j + prefix.len()] != &prefix[..] {
+        while j + prefix.len() <= chars.len() && chars[j..j + prefix.len()] != prefix[..] {
             j += 1;
         }
         chunks.push(chars[start..j].to_vec());
