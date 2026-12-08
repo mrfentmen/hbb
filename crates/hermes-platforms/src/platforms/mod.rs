@@ -22,6 +22,7 @@ pub mod teams;
 pub mod telegram;
 pub mod wecom;
 pub mod whatsapp;
+pub mod whatsapp_cloud;
 
 /// BlueBubbles (iMessage) env → gateway config bridge (P4).
 ///
@@ -32,10 +33,28 @@ pub mod whatsapp;
 /// production-tree inventory) or reading the process environment (the crate
 /// audits forbid env reads here).
 pub mod bluebubbles {
+    use crate::{PlatformRegistration, PluginCtx};
     use serde_json::{Map, Value};
 
     /// Upstream `Platform.BLUEBUBBLES` / plugin name.
     pub const PLATFORM_NAME: &str = "bluebubbles";
+
+    /// Upstream `_INSTALL_HINT` from `bluebubbles/adapter.py`.
+    pub const INSTALL_HINT: &str = "BlueBubbles: aiohttp/httpx missing or BLUEBUBBLES_SERVER_URL/BLUEBUBBLES_PASSWORD not configured";
+
+    /// PARITY: `plugins/platforms/bluebubbles/__init__.py` re-exports the
+    /// adapter's `register`; the entry contract records the observable kwargs.
+    pub fn register(ctx: &dyn PluginCtx) {
+        ctx.register_platform(PlatformRegistration {
+            name: PLATFORM_NAME.to_string(),
+            label: "BlueBubbles (iMessage)".to_string(),
+            required_env: vec![
+                "BLUEBUBBLES_SERVER_URL".to_string(),
+                "BLUEBUBBLES_PASSWORD".to_string(),
+            ],
+            install_hint: INSTALL_HINT.to_string(),
+        });
+    }
 
     /// Upstream `ENV_ENABLE_CREDENTIALS`.
     pub const ENV_ENABLE_CREDENTIALS: [&str; 2] =

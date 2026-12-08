@@ -7,6 +7,7 @@
 //! gateway eventually imports.
 
 pub mod bot_peer_notices;
+pub mod base_media_flags;
 pub mod builtin_hooks;
 pub mod cgroup_cleanup;
 pub mod code_skew;
