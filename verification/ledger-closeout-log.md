@@ -1,1 +1,16 @@
 | 2026-12-08T18:08:56Z | status-closeout-33 | 29 | PR #565 | done |
+| 2026-12-08T20:59:30Z | plugins.platforms.buzz.send_targets | 10 | PR #pending | platforms |
+| 2026-12-08T20:59:30Z | plugins.platforms.discord.send_targets | 15 | PR #pending | platforms |
+| 2026-12-08T20:59:30Z | plugins.platforms.matrix.send_targets | 12 | PR #pending | platforms |
+| 2026-12-08T20:59:30Z | plugins.platforms.discord.adapter_hint | 12 | PR #pending | platforms |
+| 2026-12-08T20:59:30Z | plugins.platforms.slack.adapter_hint | 12 | PR #pending | platforms |
+| 2026-12-08T20:59:30Z | plugins.platforms.matrix.adapter_hint | 14 | PR #pending | platforms |
+| 2026-12-08T20:59:30Z | plugins.platforms.telegram.adapter_hint | 22 | PR #pending | platforms |
+| 2026-12-08T20:59:30Z | plugins.platforms.telegram.dashboard_card | 25 | PR #pending | platforms |
+| 2026-12-08T20:59:30Z | plugins.platforms.slack.dashboard_card | 27 | PR #pending | platforms |
+| 2026-12-08T20:59:30Z | plugins.platforms.matrix.session_proxy | 21 | PR #pending | platforms |
+| 2026-12-08T20:59:30Z | plugins.platforms.matrix.adapter_sync | 31 | PR #pending | platforms |
+| 2026-12-08T20:59:30Z | plugins.platforms.telegram.telegram_intake | 18 | PR #pending | platforms |
+| 2026-12-08T20:59:30Z | plugins.platforms.slack.adapter_slash_payload | 39 | PR #pending | platforms |
+| 2026-12-08T20:59:30Z | plugins.platforms.telegram.telegram_draft_budget | 39 | PR #pending | platforms |
+| 2026-12-08T20:59:30Z | plugins.platforms.slack.adapter_reactions_context | 45 | PR #pending | platforms |
