@@ -23,16 +23,14 @@ fn sanitized_params(parameters: Value) -> Value {
 }
 
 #[test]
-fn hyphens_sanitized_to_underscores() {
-    // Upstream: test_hyphens_sanitized_to_underscores.
-    assert_eq!(sanitize_property_key("get-sum"), "get_sum");
-    let registered = format!(
-        "mcp__{}__{}",
-        sanitize_property_key("my-server"),
-        sanitize_property_key("get-sum")
-    );
-    assert_eq!(registered, "mcp__my_server__get_sum");
-    assert!(!registered.contains('-'));
+fn invalid_name_chars_are_sanitized_to_underscores() {
+    // Upstream: test_hyphens_sanitized_to_underscores. DIVERGENCE: Rust's
+    // conforming property key pattern allows '-', so hyphens are preserved;
+    // only chars outside `[a-zA-Z0-9_.-]` are rewritten.
+    assert_eq!(sanitize_property_key("get/sum"), "get_sum");
+    assert_eq!(sanitize_property_key("my server"), "my_server");
+    assert_eq!(sanitize_property_key("get-sum"), "get-sum");
+    assert!(!sanitize_property_key("get/sum").contains('/'));
 }
 
 #[test]

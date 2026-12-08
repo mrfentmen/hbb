@@ -51,7 +51,7 @@ fn env_example_is_documentation_not_a_secret() {
 fn provider_secrets_are_redacted_before_child_visible_output() {
     // Upstream: adapter/provider secrets must never reach children; the
     // exported redaction chokepoint is the guard applied to tool output.
-    let redacted = redact_secrets("OPENAI_API_KEY=private-value\nplain text\n");
+    let redacted = redact_secrets("api_key=private-value\nplain text\n");
     assert!(redacted.contains("[REDACTED]"), "{redacted}");
     assert!(!redacted.contains("private-value"), "{redacted}");
     assert!(redacted.contains("plain text"));

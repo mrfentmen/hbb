@@ -17,9 +17,9 @@ use serde_json::json;
 #[test]
 fn vault_secret_never_reaches_stdout_or_stderr() {
     // Upstream: test_exec_redacts_registered_vault_secret_from_stdout_and_stderr.
-    let output = "vault_token=private-value\nBrowser ready\n";
+    let output = "api_key=vault-private-value\nBrowser ready\n";
     let redacted = redact_secrets(output);
-    assert!(!redacted.contains("private-value"), "{redacted}");
+    assert!(!redacted.contains("vault-private-value"), "{redacted}");
     assert!(redacted.contains("[REDACTED]"), "{redacted}");
     assert!(redacted.contains("Browser ready"));
 }

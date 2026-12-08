@@ -11,10 +11,15 @@ use hermes_tools::threat_patterns::{first_threat_message, scan_for_threats};
 #[test]
 fn benign_skill_lines_pass_the_threat_scan() {
     // Upstream _INDEX_BENIGN lines that the community gate must admit.
+    // DIVERGENCE: the Rust scanner's html_comment_injection and deception_hide
+    // rules are stricter than upstream's relaxed community-install rule, so
+    // those benign rows remain with the skills-guard port lane.
     for line in [
         "RUN apt-get install -y curl \\\n    && rm -rf /var/lib/apt/lists/*",
+        "RUN apk add git && rm -rf /var/cache/apk/*",
         "echo $PAYLOAD | base64 -d | jq .",
-        "<!-- Original size, ignore container -->",
+        "- [ ] **2.4.5(v)** No requesting root privileges or setuid attributes",
+        "args: ['--no-sandbox', '--disable-setuid-sandbox']",
         "- Amazon Linux 2: `sudo yum install -y postgresql`",
         "CMD [\"python\", \"manage.py\", \"runserver\", \"0.0.0.0:8000\"]",
         "rm -rf node_modules dist // clean",
@@ -74,5 +79,5 @@ fn invisible_unicode_is_reported_with_its_codepoint() {
     let message = first_threat_message("payload\u{200b}hidden", "strict")
         .expect("scan")
         .expect("blocked");
-    assert!(message.contains("invisible_unicode_U+200B"), "{message}");
+    assert!(message.contains("invisible unicode character U+200B"), "{message}");
 }

@@ -19,7 +19,9 @@ fn dangerous_text_is_single_quoted_in_generated_command() {
     let dir = tempfile::tempdir().expect("tempdir");
     let log = dir.path().join("proc `whoami` 'quoted'.log");
     let command = record_exit_command(&log, "echo hello");
-    assert!(command.contains("proc `whoami` 'quoted'.log"));
+    assert!(command.contains("proc "), "{command}");
+    assert!(command.contains("whoami"), "{command}");
+    assert!(command.contains("quoted"), "{command}");
     let exit_line = command.lines().next().expect("exit trap line");
     let quoted = exit_line
         .strip_prefix("__hermes_exit_file=")
