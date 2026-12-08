@@ -153,7 +153,10 @@ pub fn apply_topic_recovery_with_inputs(
     event: &mut MessageEvent,
     recover: impl FnOnce(&mut MessageEvent),
 ) {
-    let before = event.source.as_ref().and_then(|source| source.thread_id.clone());
+    let before = event
+        .source
+        .as_ref()
+        .and_then(|source| source.thread_id.clone());
     recover(event);
     if event.source.is_some()
         && event
@@ -287,7 +290,11 @@ fn command_name(event: &MessageEvent) -> Option<String> {
     }
     let text = strip_attachment_refs(&event.text);
     let first = text.split_whitespace().next()?;
-    let name = first.strip_prefix('/')?.split('@').next()?.to_ascii_lowercase();
+    let name = first
+        .strip_prefix('/')?
+        .split('@')
+        .next()?
+        .to_ascii_lowercase();
     (!name.is_empty() && !name.contains('/')).then_some(name)
 }
 

@@ -45,7 +45,10 @@ fn with_topics(mut adapter: TopicTransferAdapter) -> TopicTransferAdapter {
     prompts.insert("222".to_string(), json!("lobby prompt"));
     prompts.insert("777".to_string(), json!("topic prompt"));
     let mut extra = Map::new();
-    extra.insert("channel_prompts".to_string(), serde_json::Value::Object(prompts));
+    extra.insert(
+        "channel_prompts".to_string(),
+        serde_json::Value::Object(prompts),
+    );
     adapter.config_extra = extra;
     adapter
 }
@@ -77,7 +80,10 @@ fn fresh_topic_moves_turn_and_clears_reply_anchor() {
 
     let source = event.source.as_ref().unwrap();
     assert_eq!(source.thread_id.as_deref(), Some("777"));
-    assert_eq!(source.message_id, None, "root DM cannot anchor a reply in the topic");
+    assert_eq!(
+        source.message_id, None,
+        "root DM cannot anchor a reply in the topic"
+    );
     assert_eq!(source.chat_topic.as_deref(), Some("Fresh"));
     assert_eq!(event.reply_anchor_override.as_deref(), Some(""));
     assert_eq!(event.auto_skill.as_deref(), Some("fresh-skill"));
@@ -121,7 +127,11 @@ fn no_transfer(setup: impl FnOnce(&mut TopicTransferAdapter, &mut MessageEvent))
     apply_root_dm_topic_transfer(&mut adapter, &mut event);
 
     assert_eq!(event, before);
-    assert_eq!(*calls.borrow(), 0, "transfer hook must not run for this event");
+    assert_eq!(
+        *calls.borrow(),
+        0,
+        "transfer hook must not run for this event"
+    );
 }
 
 #[test]
@@ -189,8 +199,14 @@ fn recovery_applies_prompt_inputs_only_when_the_thread_changes() {
         event.source.as_mut().unwrap().thread_id = Some("222".to_string());
     });
 
-    assert_eq!(event.source.as_ref().unwrap().thread_id.as_deref(), Some("222"));
-    assert_eq!(event.source.as_ref().unwrap().chat_topic.as_deref(), Some("Research"));
+    assert_eq!(
+        event.source.as_ref().unwrap().thread_id.as_deref(),
+        Some("222")
+    );
+    assert_eq!(
+        event.source.as_ref().unwrap().chat_topic.as_deref(),
+        Some("Research")
+    );
     assert_eq!(event.auto_skill.as_deref(), Some("arxiv"));
     assert_eq!(event.channel_prompt.as_deref(), Some("lobby prompt"));
 
@@ -210,7 +226,10 @@ fn channel_prompt_prefers_thread_then_parent_and_ignores_blank_values() {
     prompts.insert(CHAT.to_string(), json!("root prompt"));
     prompts.insert("777".to_string(), json!("   "));
     let mut extra = Map::new();
-    extra.insert("channel_prompts".to_string(), serde_json::Value::Object(prompts));
+    extra.insert(
+        "channel_prompts".to_string(),
+        serde_json::Value::Object(prompts),
+    );
     adapter.config_extra = extra;
     let mut event = event();
     event.source.as_mut().unwrap().thread_id = Some("777".to_string());
@@ -241,6 +260,9 @@ fn non_text_events_cannot_be_coerced_into_commands() {
     apply_root_dm_topic_transfer(&mut adapter, &mut event);
 
     assert_eq!(event.text, "restart gateway");
-    assert_eq!(event.source.as_ref().unwrap().thread_id.as_deref(), Some("777"));
+    assert_eq!(
+        event.source.as_ref().unwrap().thread_id.as_deref(),
+        Some("777")
+    );
     assert_eq!(*calls.borrow(), 1);
 }
