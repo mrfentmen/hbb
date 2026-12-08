@@ -312,7 +312,11 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/batch_fixtures.rs",
     ),
     ("telegram_v4", "hermes-platforms", "tests/telegram_v4.rs"),
-    ("telegram_topic_transfer", "hermes-platforms", "tests/telegram_topic_transfer.rs"),
+    (
+        "telegram_topic_transfer",
+        "hermes-platforms",
+        "tests/telegram_topic_transfer.rs",
+    ),
     (
         "telegram_retry_src",
         "hermes-platforms",
