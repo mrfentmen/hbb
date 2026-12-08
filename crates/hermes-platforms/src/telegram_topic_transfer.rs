@@ -73,12 +73,18 @@ pub struct MessageEvent {
     pub channel_prompt: Option<String>,
 }
 
+/// Upstream transfer hook seam.
+pub type TopicTransferFn = Box<dyn FnMut(&Source) -> TransferResult>;
+
+/// Upstream sender authorization seam.
+pub type AuthorizationCheckFn = Box<dyn Fn(&str, &str, &str) -> bool>;
+
 /// Seams the upstream module reads off its adapter. All are data or caller-supplied closures;
 /// nothing here reads the process environment, config files, or the network.
 #[derive(Default)]
 pub struct TopicTransferAdapter {
-    pub topic_transfer_fn: Option<Box<dyn FnMut(&Source) -> TransferResult>>,
-    pub authorization_check: Option<Box<dyn Fn(&str, &str, &str) -> bool>>,
+    pub topic_transfer_fn: Option<TopicTransferFn>,
+    pub authorization_check: Option<AuthorizationCheckFn>,
     /// Upstream `adapter.config.extra`, used for `channel_prompts`.
     pub config_extra: Map<String, Value>,
     /// Upstream `adapter._dm_topics`: `(chat_id:topic_name, thread_id)` cache entries.
