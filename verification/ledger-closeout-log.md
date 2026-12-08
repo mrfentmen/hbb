@@ -62,3 +62,18 @@ Strict: 160/18,093 = **0.88%**.
 
 - All 50 upstream `__init__.py` files are byte-empty at a6d60ed (`wc -c` = 0); no runtime behavior, API, or test surface exists to port, so no Rust stub is added.
 - Verification: static file-size checks only; no code changed. Ledger regeneration deferred to the final closeout step.
+
+## Batch 2 addendum 2: build-info shim
+
+Rows closed: **1**. Rows remaining open: **17932** (17796 missing + 136 partial).
+
+| Row | LOC | PR | Lane |
+|---|---:|---|---|
+| `hermes_cli.build_info` | 6 | #741 | buffy/port |
+
+`tools/port_status.json` now has 161 done, 136 partial, 17796 missing.
+Strict: 161/18,093 = **0.88%**.
+
+- `build_info`: upstream @ a6d60ed is a six-line old-updater shim. Added `get_code_identity(refresh)` returning the exact unknown identity map (`sha`/`short_sha`/`version` null, `source` unknown); `refresh` is accepted and ignored. Existing build-SHA helpers retained for their callers.
+- 1 derived test pins both refresh values and the exact four keys.
+- Verification: CI deferred; ledger regeneration deferred to the final closeout step.

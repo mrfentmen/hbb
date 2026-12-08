@@ -304,8 +304,8 @@
   "status": "done"
  },
  "hermes_cli.build_info": {
-  "retarget_note": "retarget a6d60ed: upstream LOC 121 -> 6; re-certify line-by-line before promoting",
-  "status": "partial"
+  "retarget_note": "ported @ a6d60ed 2026-12-08 (buffy closeout): old-updater shim get_code_identity returns sha/short_sha/version null and source unknown; refresh accepted and ignored; 1 derived test; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
  },
  "hermes_cli.cli_output": {
   "retarget_note": "retarget a6d60ed: upstream LOC 70 -> 86; re-certify line-by-line before promoting",

@@ -27,6 +27,7 @@
 //! environment override; every function also has an explicit-path form, which is
 //! the equivalent of the upstream tests patching `_BUILD_SHA_FILE`.
 
+use serde_json::{Map, Value};
 use std::path::{Path, PathBuf};
 
 /// Default truncation width, matching `get_build_sha(short: int = 8)`.
@@ -88,4 +89,20 @@ fn truncate(sha: &str, short: i64) -> String {
         return sha.to_string();
     }
     sha.chars().take(short as usize).collect()
+}
+
+/// PARITY: `get_code_identity` (`hermes_cli/build_info.py` @ a6d60ed, whole
+/// module). The current upstream module is an old-updater shim: it reports no
+/// identity instead of certifying the checkout. `refresh` is accepted for the
+/// old call surface and intentionally ignored.
+pub fn get_code_identity(_refresh: bool) -> Map<String, Value> {
+    [
+        ("sha", Value::Null),
+        ("short_sha", Value::Null),
+        ("version", Value::Null),
+        ("source", Value::String("unknown".to_string())),
+    ]
+    .into_iter()
+    .map(|(key, value)| (key.to_string(), value))
+    .collect()
 }
