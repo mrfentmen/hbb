@@ -153,23 +153,24 @@ fn guarded_events_are_never_moved() {
 
 #[test]
 fn plaintext_restart_is_a_lobby_command_and_is_idempotent() {
-    no_transfer(|_, event| {
-        event.text = "please restart the gateway".to_string();
-    });
-
     let calls = Rc::new(RefCell::new(0));
     let mut adapter = with_topics(TopicTransferAdapter {
         topic_transfer_fn: Some(counting_hook(Rc::clone(&calls), "777", true)),
         ..TopicTransferAdapter::default()
     });
     let mut event = event();
-    event.text = "Restart Hermes!".to_string();
 
+    for phrase in ["please restart the gateway", "Restart Hermes!"] {
+        event.text = phrase.to_string();
+        apply_root_dm_topic_transfer(&mut adapter, &mut event);
+        assert_eq!(event.text, "/restart");
+        assert_eq!(event.source.as_ref().unwrap().thread_id, None);
+        assert_eq!(*calls.borrow(), 0);
+    }
+
+    let before = event.clone();
     apply_root_dm_topic_transfer(&mut adapter, &mut event);
-
-    assert_eq!(event.text, "/restart");
-    assert_eq!(event.source.as_ref().unwrap().thread_id, None);
-    assert_eq!(*calls.borrow(), 0);
+    assert_eq!(event, before);
 }
 
 #[test]
