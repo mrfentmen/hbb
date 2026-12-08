@@ -25,12 +25,17 @@
 //!   local).
 //! - zero/negative interval durations are rejected at parse (upstream does
 //!   not check; a zero interval can never fire).
+//! - `incidents` persists rows as JSONL under `<home>/cron/` instead of the
+//!   `cron_incidents` SQLite table in `cron/executions.db`: `hermes-cron` has
+//!   no SQLite dependency and the root `Cargo.lock` is owned by Buffy. Behavior,
+//!   row shape, dedup and lifecycle match upstream (see module docs).
 
 pub mod cron_expr;
 pub mod delivery_origin;
 pub mod error;
 pub mod grace;
 pub mod history;
+pub mod incidents;
 pub mod job_args;
 pub mod jobs_tristate;
 pub mod next_fire;
@@ -51,6 +56,10 @@ pub use grace::{
     LATE_DISPATCH_TOLERANCE_SECONDS, MAX_GRACE_SECONDS, MIN_GRACE_SECONDS,
 };
 pub use history::{rotate, MAX_TERMINAL_EXECUTIONS, RUN_OUTPUT_KEEP};
+pub use incidents::{
+    classify_failure_type, error_signature, incident_id, normalize_error, Incident, IncidentStore,
+    INCIDENT_STATES, MAX_ERROR_CHARS,
+};
 pub use jobs_tristate::{normalize_catch_up, normalize_wrap_response};
 pub use next_fire::{compute_next_run, schedule_cadence_seconds, ONESHOT_GRACE_SECONDS};
 pub use parse::{natural_to_cron, parse_clock, parse_duration, parse_schedule, ClockTime};
