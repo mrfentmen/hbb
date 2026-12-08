@@ -973,5 +973,13 @@
   "gateway.platforms.base_media_flags": {"status": "done"},
   "plugins.platforms.matrix.dashboard_card": {"status": "done"},
   "plugins.platforms.bluebubbles.__init__": {"status": "done"},
-  "plugins.platforms.whatsapp_cloud.__init__": {"status": "done"}
+  "plugins.platforms.whatsapp_cloud.__init__": {"status": "done"},
+  "ts:apps.desktop.src.app.shell.group-setter": {"status": "done"},
+  "ts:apps.desktop.src.lib.mutable-ref": {"status": "done"},
+  "ts:apps.desktop.src.lib.tour.tour-active": {"status": "done"},
+  "ts:apps.desktop.src.components.pane-shell.narrow-overlay-state": {"status": "done"},
+  "ts:apps.desktop.src.sdk.bot-wake-log": {"status": "done"},
+  "ts:apps.desktop.src.lib.download-text": {"status": "done"},
+  "ts:apps.desktop.src.lib.version-label.test": {"status": "done"},
+  "ts:apps.desktop.src.lib.base64.test": {"status": "done"}
 }

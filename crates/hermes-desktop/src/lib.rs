@@ -30,6 +30,7 @@
 
 pub mod active_runtime_state;
 pub mod contract_leaves;
+pub mod ui_contracts;
 
 /// P6 scaffold marker: the crate links and its contract is documented.
 /// Every ported Electron module registers its surface here as it lands.

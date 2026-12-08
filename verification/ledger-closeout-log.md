@@ -15,3 +15,11 @@
 | 2026-12-08T20:47:43Z | plugins.platforms.matrix.dashboard_card | 11 | PR #767 | platforms |
 | 2026-12-08T20:47:43Z | plugins.platforms.bluebubbles.__init__ | 3 | PR #767 | platforms |
 | 2026-12-08T20:47:43Z | plugins.platforms.whatsapp_cloud.__init__ | 3 | PR #767 | platforms |
+| 2026-12-08T20:50:16Z | ts:apps.desktop.src.app.shell.group-setter | 6 | PR #767 | desktop |
+| 2026-12-08T20:50:16Z | ts:apps.desktop.src.lib.mutable-ref | 6 | PR #767 | desktop |
+| 2026-12-08T20:50:16Z | ts:apps.desktop.src.lib.tour.tour-active | 5 | PR #767 | desktop |
+| 2026-12-08T20:50:16Z | ts:apps.desktop.src.components.pane-shell.narrow-overlay-state | 5 | PR #767 | desktop |
+| 2026-12-08T20:50:16Z | ts:apps.desktop.src.sdk.bot-wake-log | 8 | PR #767 | desktop |
+| 2026-12-08T20:50:16Z | ts:apps.desktop.src.lib.download-text | 6 | PR #767 | desktop |
+| 2026-12-08T20:50:16Z | ts:apps.desktop.src.lib.version-label.test | 12 | PR #767 | desktop |
+| 2026-12-08T20:50:16Z | ts:apps.desktop.src.lib.base64.test | 12 | PR #767 | desktop |
