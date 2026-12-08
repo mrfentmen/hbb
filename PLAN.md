@@ -244,6 +244,25 @@ A stale ledger or a percentage without a pin is a process failure.
   (2 tests). Inventory and ledger regeneration are deferred — agent execution
   disabled (RULES §0.1).
 
+### Port-driver divergence log — `utils.url_safety` (a6d60ed)
+
+- Config values (`security.allow_private_urls`, legacy
+  `browser.allow_private_urls`, `security.fake_ip_ranges`) and the managed
+  scope pin are injected as `UrlPolicy` through `policy_from_inputs`; the
+  frozen `hermes-config` lane owns reading them. `UrlPolicy::from_process`
+  applies the real `HERMES_ALLOW_PRIVATE_URLS` and proxy env when no config
+  scope is supplied. No config value is invented or defaulted to a fake.
+- There is no httpx in Rust. The transport lane owns the HTTP client and calls
+  `resolved_http_connect_ips` at connect time; this crate owns the verdict
+  primitives, not a client wrapper. Host/SNI stay on the caller's hostname.
+- DNS resolution is behind `DnsResolver`; `StdResolver` uses the OS resolver.
+  Tests inject answers, as upstream patches `socket.getaddrinfo`.
+- `async_is_safe_url` has no separate API: verdicts are synchronous and pure;
+  an async caller moves them off its thread itself.
+- Row `utils.url_safety` set to `done` in `tools/port_status.json` with 17
+  tier-labelled parity tests. Inventory and ledger regeneration are deferred —
+  agent execution disabled (RULES §0.1); CI or Buffy regenerates them.
+
 ## 8. Retarget procedure
 
 Because the local install is v0.23.6 and the base is pinned to v0.21.3:

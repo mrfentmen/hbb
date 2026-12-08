@@ -30,6 +30,7 @@ pub mod git;
 pub mod json;
 pub mod proxy;
 pub mod truthy;
+pub mod url_safety;
 pub mod urls;
 pub mod yaml;
 
@@ -53,6 +54,12 @@ pub use proxy::{normalize_proxy_env_vars, normalize_proxy_url, PROXY_ENV_KEYS};
 pub use truthy::{
     env_bool, env_float, env_int, env_var_enabled, is_truthy, is_truthy_value, TruthyValue,
     TRUTHY_STRINGS,
+};
+pub use url_safety::{
+    is_always_blocked_ip, is_always_blocked_url, is_always_blocked_url_with, is_blocked_ip,
+    is_safe_url, is_safe_url_with, normalize_url_for_request, policy_from_inputs,
+    redirect_target_from_response, resolved_http_connect_ips, DnsResolver, SsrfConnectionBlocked,
+    StdResolver, UrlPolicy, DEFAULT_USER_AGENT, MAX_SSRF_CONNECT_IPS,
 };
 pub use urls::{
     base_url_host_matches, base_url_hostname, base_url_origin, model_forces_max_completion_tokens,
