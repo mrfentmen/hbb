@@ -96,9 +96,9 @@ fn bump_count(current: Option<&Value>) -> Option<Value> {
 
 /// PARITY: `increment_restart_failure_counts` (upstream lines 18-27).
 /// Sessions that are no longer active are dropped from the snapshot.
-pub fn increment_restart_failure_counts(
+pub fn increment_restart_failure_counts<'a>(
     path: &Path,
-    active_session_keys: impl IntoIterator<Item = &str>,
+    active_session_keys: impl IntoIterator<Item = &'a str>,
 ) {
     let _guard = COUNTS_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let counts = read_counts(path);
