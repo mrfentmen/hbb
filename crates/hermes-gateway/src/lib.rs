@@ -16,6 +16,7 @@ pub mod platform_http_limits;
 pub mod qqbot;
 pub mod readiness;
 pub mod relay;
+pub mod restart_notice;
 pub mod rich_sent_store;
 pub mod run_turn_runner_approval_transport;
 pub mod runtime_contract;
