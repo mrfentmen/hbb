@@ -49,7 +49,11 @@ pub fn nofile_soft_limit() -> Option<usize> {
             && fields.next() == Some("open")
             && fields.next() == Some("files")
         {
-            return fields.next()?.parse::<usize>().ok().filter(|soft| *soft > 0);
+            return fields
+                .next()?
+                .parse::<usize>()
+                .ok()
+                .filter(|soft| *soft > 0);
         }
     }
     None
@@ -76,7 +80,9 @@ pub fn fd_bounded_limits_with_soft(limits: Limits, paths: usize, soft: Option<us
     Limits {
         max_connections: Some(cap),
         max_keepalive_connections: Some(
-            limits.max_keepalive_connections.map_or(cap, |keepalive| keepalive.min(cap)),
+            limits
+                .max_keepalive_connections
+                .map_or(cap, |keepalive| keepalive.min(cap)),
         ),
         keepalive_expiry: limits.keepalive_expiry,
     }

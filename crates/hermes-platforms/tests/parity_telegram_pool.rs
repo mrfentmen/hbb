@@ -149,7 +149,11 @@ impl ManualSpawner {
     }
 
     fn cancelled_count(&self) -> usize {
-        self.timers.borrow().iter().filter(|timer| timer.cancelled).count()
+        self.timers
+            .borrow()
+            .iter()
+            .filter(|timer| timer.cancelled)
+            .count()
     }
 
     fn first_delay(&self) -> Option<Duration> {
@@ -219,7 +223,10 @@ fn small_override_and_keepalive_off_survive_the_cap() {
     let capped = fd_bounded_limits_with_soft(no_keepalive, 7, Some(1024));
     assert!(capped.max_connections < no_keepalive.max_connections);
     assert_eq!(capped.max_keepalive_connections, Some(0));
-    assert_eq!(fd_bounded_limits_with_soft(no_keepalive, 7, None), no_keepalive);
+    assert_eq!(
+        fd_bounded_limits_with_soft(no_keepalive, 7, None),
+        no_keepalive
+    );
     assert_eq!(
         fd_bounded_limits_with_soft(
             Limits {
@@ -267,8 +274,8 @@ fn failed_request_reclaims_only_unowned_active_connections() {
         request_connections: vec![Some(ConnectionId(4)), None],
     };
     let log = Rc::new(Log::default());
-    let transport = FakeTransport::new(Rc::clone(&log), vec![Err("ConnectError".to_string())])
-        .with_pool(pool);
+    let transport =
+        FakeTransport::new(Rc::clone(&log), vec![Err("ConnectError".to_string())]).with_pool(pool);
     let manual = Rc::new(ManualSpawner::default());
     let spawner: Rc<dyn Spawner> = manual.clone();
     let generation = PoolGeneration::new(transport, spawner);
@@ -363,13 +370,20 @@ fn grace_bound_closes_a_wedged_body_without_double_closing() {
     assert!(generation.has_grace());
 
     assert_eq!(manual.fire_timers(), 1, "the timer spawns the close");
-    assert!(!generation.is_closed(), "the close is deferred to the spawn");
+    assert!(
+        !generation.is_closed(),
+        "the close is deferred to the spawn"
+    );
     assert_eq!(manual.run_spawned(), 1);
     assert!(generation.is_closed());
 
     response.stream.close();
     assert_eq!(body_closes.get(), 1);
-    assert_eq!(manual.run_spawned(), 1, "the late release still spawns a close");
+    assert_eq!(
+        manual.run_spawned(),
+        1,
+        "the late release still spawns a close"
+    );
     assert_eq!(log.closes.get(), 1, "but the idempotent close is a no-op");
 }
 
