@@ -19,7 +19,8 @@ pub const OUTPUT_BUDGET_HOP_TOKENS: i64 = 32_768;
 /// Python takes the value only when it is an `int` and not a `bool`; every
 /// other value becomes 0. The result is `max(1, ceil(budget / 32768))`, which
 /// is the same ceiling as Python's `-(-budget // HOP_TOKENS)` — negative
-/// budgets land on the 1 floor too.
+/// budgets land on the 1 floor too. CI's toolchain predates `int_roundings`,
+/// so the ceiling uses stable integer division.
 ///
 /// Divergence (Python has unbounded ints): a JSON integer above `i64::MAX`
 /// saturates here instead of producing an arbitrarily large hop count.
@@ -30,7 +31,8 @@ pub fn output_budget_hops(max_output_tokens: Option<&Value>) -> i64 {
         }
         _ => 0,
     };
-    budget.div_ceil(OUTPUT_BUDGET_HOP_TOKENS).max(1)
+    let hop = OUTPUT_BUDGET_HOP_TOKENS;
+    (budget / hop + i64::from(budget % hop != 0)).max(1)
 }
 
 /// PARITY: `output_budget_stale_multiplier` (upstream lines 23-26).
