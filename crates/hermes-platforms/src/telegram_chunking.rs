@@ -22,12 +22,10 @@ type Truncate<'a> = dyn Fn(&str, usize) -> Vec<String> + 'a;
 type LenFn<'a> = dyn Fn(&str) -> usize + 'a;
 
 fn starts_with_at(chars: &[char], i: usize, needle: &str) -> bool {
-    let mut k = i;
-    for c in needle.chars() {
+    for (k, c) in (i..).zip(needle.chars()) {
         if chars.get(k) != Some(&c) {
             return false;
         }
-        k += 1;
     }
     true
 }
@@ -419,9 +417,9 @@ fn raw_emphasis_tokens(text: &str) -> Vec<(String, bool, bool)> {
                 j += 1;
             }
             let end = if j + 2 < n { j + 3 } else { n };
-            for k in i..end {
-                if masked[k] != '\n' {
-                    masked[k] = ' ';
+            for c in masked.iter_mut().take(end).skip(i) {
+                if *c != '\n' {
+                    *c = ' ';
                 }
             }
             i = end;
@@ -431,8 +429,8 @@ fn raw_emphasis_tokens(text: &str) -> Vec<(String, bool, bool)> {
                 j += 1;
             }
             if j < n && chars[j] == '`' {
-                for k in i..=j {
-                    masked[k] = ' ';
+                for c in masked.iter_mut().take(j + 1).skip(i) {
+                    *c = ' ';
                 }
                 i = j + 1;
             } else {
