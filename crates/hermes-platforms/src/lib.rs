@@ -59,6 +59,7 @@ pub use security::{
 pub use slack::SlackAdapter;
 pub mod adapter;
 pub mod discord;
+pub mod ffmpeg_utils;
 pub mod matrix;
 pub mod metrics;
 pub mod platforms;
