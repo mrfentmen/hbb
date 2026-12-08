@@ -16,6 +16,9 @@
   "agent.auxiliary_local_runtime": {
     "status": "done"
   },
+  "agent.auxiliary_profile_gates": {
+    "status": "done"
+  },
   "agent.billing_links": {
     "retarget_note": "re-certified autonomous: docstring-only drift; suites green",
     "status": "done"
@@ -24,7 +27,19 @@
     "retarget_note": "retarget a6d60ed: upstream LOC 102 -> 79; re-certify line-by-line before promoting",
     "status": "partial"
   },
+  "agent.browser_page_backend": {
+    "status": "done"
+  },
+  "agent.browser_page_registry": {
+    "status": "done"
+  },
   "agent.completion_notices.__init__": {
+    "status": "done"
+  },
+  "agent.completion_notices.awaiting": {
+    "status": "done"
+  },
+  "agent.completion_notices.rendering": {
     "status": "done"
   },
   "agent.credential_pool": {
@@ -194,6 +209,9 @@
   "agent.vault_backends.__init__": {
     "status": "done"
   },
+  "agent.vault_backends.base": {
+    "status": "done"
+  },
   "agent.verify.__init__": {
     "retarget_note": "retarget a6d60ed: upstream LOC 15 -> 24; re-certify line-by-line before promoting",
     "status": "partial"
@@ -212,6 +230,9 @@
   },
   "agent.verify_hooks": {
     "retarget_note": "re-certified at 5d59366 (2026-09-16 Wave B unit 5): drift is docstring-only; logic identical; existing suites green",
+    "status": "done"
+  },
+  "cron.job_args": {
     "status": "done"
   },
   "cron.jobs_tristate": {
@@ -631,6 +652,9 @@
     "retarget_note": "retarget a6d60ed: upstream LOC 98 -> 116; re-certify line-by-line before promoting",
     "status": "partial"
   },
+  "plugins.platforms.bluebubbles.gateway_env": {
+    "status": "done"
+  },
   "plugins.platforms.buzz.__init__": {
     "retarget_note": "entry ported 2026-09-16 Wave A batch 3 (PluginCtx seam, literals harvested from adapter register(); Spec spot 6/6 PASS; teams prefix-only honest pin; a2a tools-half deferred to tools row)",
     "status": "done"
@@ -716,6 +740,18 @@
     "retarget_note": "entry ported 2026-09-16 Wave A batch 3 (PluginCtx seam, literals harvested from adapter register(); Spec spot 6/6 PASS; teams prefix-only honest pin; a2a tools-half deferred to tools row)",
     "status": "done"
   },
+  "plugins.platforms.telegram.telegram_dm_topic_send": {
+    "status": "done"
+  },
+  "plugins.platforms.telegram.telegram_ingress": {
+    "status": "done"
+  },
+  "plugins.platforms.telegram.telegram_media_retry": {
+    "status": "done"
+  },
+  "plugins.platforms.telegram.telegram_topic_transfer": {
+    "status": "done"
+  },
   "plugins.platforms.wecom.__init__": {
     "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
     "status": "partial"
@@ -736,10 +772,22 @@
     "retarget_note": "done-vs-b9aa928 stale at 5d59366; module changed upstream (8206 -> 1561 LOC); re-certify line-by-line before promoting",
     "status": "partial"
   },
+  "terminal_backends.process_registry_checkpoint": {
+    "status": "done"
+  },
   "terminal_backends.process_registry_output_log": {
     "status": "done"
   },
   "terminal_backends.pty_query_responder": {
+    "status": "done"
+  },
+  "terminal_backends.remote_common": {
+    "status": "done"
+  },
+  "terminal_backends.sudo_askpass": {
+    "status": "done"
+  },
+  "terminal_backends.workspace_paths": {
     "status": "done"
   },
   "tools.__init__": {
@@ -779,6 +827,9 @@
   },
   "tools.computer_use.schema": {
     "retarget_note": "re-certified autonomous: docstring-only drift; suites green",
+    "status": "done"
+  },
+  "tools.connectors.gateway.errors": {
     "status": "done"
   },
   "tools.connectors.portal.errors": {
@@ -956,6 +1007,9 @@
   },
   "utils.url_safety": {
     "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): SSRF verdicts, authority-ambiguity gate, metadata floor, IPv4-mapped/translated classification, fake-ip ranges, connect-time address check, redirect target, URL normalization, identifying UA; 17 parity tests in tests/parity_url_safety.rs; policy injected (config/managed values supplied by caller), no httpx client wrapper; ledger regeneration deferred \u2014 agent execution disabled",
+    "status": "done"
+  },
+  "utils.urls": {
     "status": "done"
   }
 }
