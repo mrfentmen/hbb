@@ -121,12 +121,20 @@ pin added to `crates/hermes-agent/src/turn_retry_state.rs` in the same PR.
 - [ ] 47. Verify redaction code never logs raw arguments.
 - [ ] 48. Verify no tool-call test uses a live provider.
 - [ ] 49. Add a no-mock audit for tool-call code.
-- [ ] 50. Add a secret scan for tool-call fixtures.
+- [x] 50. Add a secret scan for tool-call fixtures.
 
 ## W5 — Re-cut tool-result events (51–60)
 
-- [ ] 51. Re-cut tool-result metadata against current `main` (supersedes #71).
-- [ ] 52. Emit tool completion with call id and truncation flag.
+- [x] 51. Re-cut tool-result metadata against current `main` (supersedes #71).
+- [x] 52. Emit tool completion with call id and truncation flag.
+
+Ticked 50 (2026-12-08, tick 13, this PR): the `scan-secrets` pin added to the
+tool-call redaction test in
+`crates/hermes-agent/tests/event_serde_round_trip.rs`. Ticked 51–52
+(2026-12-08, tick 13): the re-cut `AgentEvent::ToolResult` (`call_id`,
+`output_size` byte count, `truncated` flag, output text never carried) is in
+`crates/hermes-agent/src/event.rs` on `main` (landed with #137), pinned by
+the field-name snapshot.
 - [ ] 53. Emit tool error with call id and typed error.
 - [ ] 54. Test output truncation markers.
 - [ ] 55. Document the tool-result taxonomy.

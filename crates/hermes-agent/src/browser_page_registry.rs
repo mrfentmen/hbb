@@ -30,6 +30,38 @@ pub trait BrowserPageBackend: Send + Sync {
     /// True when this backend already holds a live page for `task_id`.
     /// `Err` is a failed probe: it means "no page here", not a fatal error.
     fn has_page(&self, task_id: &str) -> Result<bool, String>;
+
+    /// Evaluate `expression` on the task's current page and return its value;
+    /// raise on failure.
+    ///
+    /// PARITY: `agent/browser_page_backend.py` @ a6d60ed lines 31-42 (the
+    /// ABC's second abstract method). Never open a tab. With `secret=true`
+    /// the expression embeds a credential: send it only over a transport
+    /// that keeps it out of argv and off the network in clear text (loopback
+    /// or HTTPS), never follow a redirect with it, and never log it.
+    /// Exception text on that path is discarded by core. Return the
+    /// expression's own value: do not resolve it as a promise or thenable —
+    /// every vault script answers synchronously with a null-prototype
+    /// object, and a non-null-prototype value it awaited would be resolved
+    /// through the page's `Object.prototype.then`, i.e. answered by the
+    /// page.
+    ///
+    /// The default is fail-closed (`Err`): a backend that does not carry
+    /// this row's contract must not pretend to evaluate. Core wraps every
+    /// secret-bearing script so a page exception never reaches the backend's
+    /// error text and registers the filled value with the browser-result
+    /// redaction boundary — the backend only carries the script to its page.
+    fn evaluate(
+        &self,
+        _task_id: &str,
+        _expression: &str,
+        _secret: bool,
+    ) -> Result<serde_json::Value, String> {
+        Err(format!(
+            "browser page backend '{}' does not implement evaluate",
+            self.name()
+        ))
+    }
 }
 
 #[derive(Default)]
