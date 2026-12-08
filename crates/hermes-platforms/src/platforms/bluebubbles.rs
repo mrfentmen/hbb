@@ -76,15 +76,25 @@ where
     let require_mention = raw(env, "BLUEBUBBLES_REQUIRE_MENTION");
 
     config.enabled = true;
-    config.extra.insert("server_url".to_string(), Value::String(server_url));
-    config.extra.insert("password".to_string(), Value::String(password));
-    config.extra.insert("webhook_host".to_string(), Value::String(webhook_host));
+    config
+        .extra
+        .insert("server_url".to_string(), Value::String(server_url));
+    config
+        .extra
+        .insert("password".to_string(), Value::String(password));
+    config
+        .extra
+        .insert("webhook_host".to_string(), Value::String(webhook_host));
     let port = raw(env, "BLUEBUBBLES_WEBHOOK_PORT")
         .trim()
         .parse::<i64>()
         .unwrap_or(8645);
-    config.extra.insert("webhook_port".to_string(), Value::from(port));
-    config.extra.insert("webhook_path".to_string(), Value::String(webhook_path));
+    config
+        .extra
+        .insert("webhook_port".to_string(), Value::from(port));
+    config
+        .extra
+        .insert("webhook_path".to_string(), Value::String(webhook_path));
     config.extra.insert(
         "send_read_receipts".to_string(),
         Value::Bool(is_truthy_value(&receipts)),
