@@ -143,20 +143,88 @@ pub fn prompt(question: &str, default: Option<&str>, password: bool) -> String {
     })
 }
 
+/// Render the footer of a capped listing so a cut list never reads as the
+/// whole list.
+///
+/// PARITY: `print_truncated` (upstream lines 31-38). `more` is the exact
+/// number of hidden rows, or `None` when the caller only probed one row past
+/// its cap (`LIMIT n+1`). `hint` names how to see the rest. The translation
+/// functions are injected because the Rust i18n surface is a separate ledger
+/// row; [`print_truncated`] passes the English catalog strings.
+pub fn truncated_line(
+    more: Option<i64>,
+    hint: &str,
+    n_more: &dyn Fn(i64) -> String,
+    more_not_shown: &str,
+) -> String {
+    let count = match more {
+        Some(more) => n_more(more),
+        None => more_not_shown.to_string(),
+    };
+    let suffix = if hint.is_empty() {
+        String::new()
+    } else {
+        format!(" ({hint})")
+    };
+    format!("  … {count}{suffix}")
+}
+
+/// Print the dim footer of a capped listing (English catalog strings).
+pub fn print_truncated(more: Option<i64>, hint: &str) {
+    let line = truncated_line(
+        more,
+        hint,
+        &|count| format!("{count} more"),
+        "more not shown",
+    );
+    println!("{}", color(&line, &[Colors::DIM]));
+}
+
+/// Prompt for a yes/no answer with localized hint and affirmative initial.
+///
+/// PARITY: `prompt_yes_no` (upstream lines 79-87) — the hint reflects the
+/// default, an empty answer takes the default, and any other answer matches
+/// the English `"y"` or the localized affirmative initial on the lowercased
+/// text.
+pub fn prompt_yes_no_localized(
+    question: &str,
+    default: bool,
+    yes_hint: &str,
+    no_hint: &str,
+    yes_initial: &str,
+    read_line: &mut dyn FnMut() -> Option<String>,
+) -> bool {
+    let hint = if default { yes_hint } else { no_hint };
+    let answer = prompt_from(&format!("{question} ({hint})"), None, false, read_line);
+    if answer.is_empty() {
+        return default;
+    }
+    let answer = answer.to_lowercase();
+    let initial = yes_initial.trim().to_lowercase();
+    answer.starts_with('y') || (!initial.is_empty() && answer.starts_with(&initial))
+}
+
 /// Prompt for a yes/no answer. Returns bool.
 ///
-/// PARITY: `prompt_yes_no` (upstream lines 71-76) — the `Y/n` / `y/N` hint
-/// reflects the default, an empty answer takes the default, and any other
-/// answer matches by `starts_with("y")` on the lowercased text.
+/// PARITY: `prompt_yes_no` (upstream lines 79-87) with the English catalog
+/// strings (`Y/n`, `y/N`, `y`).
 pub fn prompt_yes_no_with(
     question: &str,
     default: bool,
     read_line: &mut dyn FnMut() -> Option<String>,
 ) -> bool {
-    let hint = if default { "Y/n" } else { "y/N" };
-    let answer = prompt_from(&format!("{question} ({hint})"), None, false, read_line);
-    if answer.is_empty() {
-        return default;
-    }
-    answer.to_lowercase().starts_with('y')
+    prompt_yes_no_localized(question, default, "Y/n", "y/N", "y", read_line)
+}
+
+/// Interactive form of [`prompt_yes_no_with`] reading from stdin.
+pub fn prompt_yes_no(question: &str, default: bool) -> bool {
+    let stdin = std::io::stdin();
+    prompt_yes_no_with(question, default, &mut || {
+        let mut line = String::new();
+        match stdin.read_line(&mut line) {
+            Ok(0) => None,
+            Ok(_) => Some(line),
+            Err(_) => None,
+        }
+    })
 }

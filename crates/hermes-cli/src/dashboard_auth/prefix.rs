@@ -1,7 +1,7 @@
 //! Helpers for X-Forwarded-Prefix support and the operator-declared
 //! public URL.
 //!
-//! PARITY: `hermes_cli/dashboard_auth/prefix.py` @ 5d59366 (whole module, 130 lines).
+//! PARITY: `hermes_cli/dashboard_auth/prefix.py` @ a6d60ed (whole module, 137 lines).
 //!
 //! Mission-control style deploys reverse-proxy the dashboard at a path
 //! prefix, injecting `X-Forwarded-Prefix: /hermes` so the backend can
@@ -15,7 +15,9 @@
 //! `hermes_cli.config.load_config` upstream; that surface has not ported,
 //! so [`resolve_public_url`] resolves env-only and
 //! [`resolve_public_url_with`] accepts the parsed `dashboard` section for
-//! the config.yaml leg (PENDING seam).
+//! the config.yaml leg (PENDING seam). [`resolve_public_url_with_listener`]
+//! carries the a6d60ed `state.listener_public_url` tier, which bypasses both
+//! env and config for a listener that declares its own URL.
 
 use once_cell::sync::Lazy;
 use serde_json::Value;
@@ -32,7 +34,7 @@ const MAX_PREFIX_LENGTH: usize = 256;
 /// Characters that indicate a typo or a header-injection attempt; the
 /// whole value is rejected rather than sanitised.
 /// PARITY: `_REJECT_CHARS` (upstream line 24).
-const REJECT_CHARS: [char; 8] = ['"', '\'', '<', '>', ' ', '\n', '\r', '\t'];
+const REJECT_CHARS: [char; 9] = ['"', '\'', '<', '>', ' ', '\n', '\r', '\t', '\\'];
 
 /// Which (source, value) pairs we've already warned about —
 /// `resolve_public_url` runs per request, so an un-deduplicated warning
@@ -215,21 +217,42 @@ pub fn resolve_public_url_with(dashboard_section: Option<&Value>) -> String {
     cfg_clean
 }
 
+/// Resolve the operator-declared dashboard public URL with the listener tier.
+///
+/// A listener that declares its own public URL (`listener_public_url`,
+/// `""` for none — the gateway's Webapp listener, from `webapp.public_url`)
+/// gets that verbatim and the dashboard's own setting is never read for it.
+/// `None` means the listener declared nothing, so resolution continues with
+/// env, then config.
+///
+/// PARITY: `resolve_public_url` (upstream lines 117-137).
+pub fn resolve_public_url_with_listener(
+    listener_public_url: Option<&str>,
+    dashboard_section: Option<&Value>,
+) -> String {
+    if let Some(own) = listener_public_url {
+        return own.to_string();
+    }
+    resolve_public_url_with(dashboard_section)
+}
+
 /// Resolve the operator-declared dashboard public URL.
 ///
 /// Precedence:
-///   1. `HERMES_DASHBOARD_PUBLIC_URL` env var (empty values are unset — a
+///   1. A listener-declared public URL (see
+///      [`resolve_public_url_with_listener`]).
+///   2. `HERMES_DASHBOARD_PUBLIC_URL` env var (empty values are unset — a
 ///      provisioned-but-unpopulated Fly secret can't shadow config.yaml).
-///   2. `dashboard.public_url` in config.yaml.
-///   3. `""` — "no override, reconstruct from request".
+///   3. `dashboard.public_url` in config.yaml.
+///   4. `""` — "no override, reconstruct from request".
 ///
 /// A malformed env var falls through to the config.yaml entry; a malformed
 /// config entry falls through to `""` — a typo in one surface doesn't
 /// prevent the other from working.
 ///
-/// PARITY: `resolve_public_url` (upstream lines 117-130), with the
+/// PARITY: `resolve_public_url` (upstream lines 117-137), with the
 /// config.yaml leg currently resolving to empty (PENDING
 /// `hermes_cli.config`).
 pub fn resolve_public_url() -> String {
-    resolve_public_url_with(None)
+    resolve_public_url_with_listener(None, None)
 }

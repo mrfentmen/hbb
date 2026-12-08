@@ -1,10 +1,12 @@
-// Tier: unit — mirrors `tests/hermes_cli/test_toolset_validation.py` (both
-// oracle tests) plus the source branches that oracle leaves unexercised
-// (non-mapping input, empty mappings, scalar entry form, skipped names, and
-// the no-suggestion arm). The validity predicate is injected exactly like
-// upstream's `is_valid_toolset`, so no tool registry is involved.
+// Tier: unit — mirrors `tests/hermes_cli/test_toolset_validation.py` @
+// a6d60ed, plus the parse/warning branches the oracle leaves unexercised.
+// The validity predicates are injected exactly like upstream's
+// `is_valid_toolset`, so no tool registry is involved.
 
-use hermes_cli::toolset_validation::validate_platform_toolsets;
+use hermes_cli::toolset_allowed_for_platform;
+use hermes_cli::toolset_validation::{
+    parse_platform_toolsets_value, validate_platform_toolsets, validate_platform_toolsets_with,
+};
 use serde_json::{json, Value};
 
 // A representative set of real toolset names. `hermes` is deliberately absent —
@@ -12,12 +14,34 @@ use serde_json::{json, Value};
 fn is_valid(name: &str) -> bool {
     matches!(
         name,
-        "hermes-cli" | "hermes-telegram" | "hermes-discord" | "terminal" | "web"
+        "hermes-cli"
+            | "hermes-telegram"
+            | "hermes-discord"
+            | "hermes-whatsapp"
+            | "hermes-slack"
+            | "discord"
+            | "terminal"
+            | "web"
     )
 }
 
 fn validate(platform_toolsets: Value) -> Vec<String> {
     validate_platform_toolsets(&platform_toolsets, is_valid)
+}
+
+/// Full seam: a registered plugin platform and a known bundle predicate.
+fn validate_with(
+    platform_toolsets: Value,
+    known_bundles: impl Fn(&str, &str) -> bool,
+    registered_platforms: impl Fn(&str) -> bool,
+) -> Vec<String> {
+    validate_platform_toolsets_with(
+        &platform_toolsets,
+        &is_valid,
+        &|name: &str, platform: &str| toolset_allowed_for_platform(name, platform),
+        &known_bundles,
+        &registered_platforms,
+    )
 }
 
 fn zero_toolsets_warning(warnings: &[String]) -> bool {
@@ -46,11 +70,230 @@ fn corruption_38798_warns_and_suggests_the_correct_name() {
 fn mixed_valid_and_invalid_flags_only_the_invalid() {
     let warnings = validate(json!({"cli": ["hermes-cli"], "discord": ["bogus"]}));
 
-    // One valid entry exists, so no zero-valid warning.
     assert!(!zero_toolsets_warning(&warnings));
-    assert_eq!(warnings.len(), 1);
-    assert!(warnings[0].contains("platform 'discord'"));
-    assert!(warnings[0].contains("unknown toolset 'bogus'"));
+    assert!(warnings
+        .iter()
+        .any(|w| w.contains("platform 'discord'") && w.contains("unknown toolset 'bogus'")));
+    assert!(warnings
+        .iter()
+        .any(|w| w.contains("platform 'discord'") && w.contains("no valid toolsets")));
+}
+
+// Oracle: test_empty_list_on_a_platform_warns_even_when_others_are_valid.
+#[test]
+fn empty_list_warns_even_when_others_are_valid() {
+    let warnings = validate(json!({
+        "cli": [],
+        "telegram": ["hermes-telegram"],
+        "discord": ["hermes-discord"],
+    }));
+
+    let empty: Vec<_> = warnings
+        .iter()
+        .filter(|w| w.contains("empty toolset list"))
+        .collect();
+    assert_eq!(empty.len(), 1);
+    assert!(empty[0].contains("platform 'cli'"));
+    assert!(empty[0].contains("no tools"));
+    // Populated platforms must not be implicated.
+    assert!(!empty[0].contains("telegram"));
+    // The per-platform warning is the only protection here.
+    assert!(!zero_toolsets_warning(&warnings));
+}
+
+// Oracle: test_empty_list_warns_for_each_affected_platform.
+#[test]
+fn empty_list_warns_for_each_affected_platform() {
+    let warnings = validate(json!({
+        "cli": [],
+        "discord": [],
+        "telegram": ["hermes-telegram"],
+    }));
+
+    let empty: Vec<_> = warnings
+        .iter()
+        .filter(|w| w.contains("empty toolset list"))
+        .collect();
+    assert_eq!(empty.len(), 2);
+    for platform in ["cli", "discord"] {
+        assert!(empty
+            .iter()
+            .any(|w| w.contains(&format!("platform '{platform}'"))));
+    }
+}
+
+// Oracle: test_empty_list_does_not_mask_unknown_names_on_other_platforms.
+#[test]
+fn empty_list_does_not_mask_unknown_names_on_other_platforms() {
+    let warnings = validate(json!({"cli": [], "discord": ["bogus"]}));
+
+    assert!(warnings
+        .iter()
+        .any(|w| w.contains("empty toolset list") && w.contains("platform 'cli'")));
+    assert!(warnings
+        .iter()
+        .any(|w| w.contains("unknown toolset 'bogus'")));
+    assert!(zero_toolsets_warning(&warnings));
+}
+
+// Oracle: test_null_platform_warns_even_when_others_are_valid.
+#[test]
+fn null_platform_warns_even_when_others_are_valid() {
+    let warnings = validate(json!({"cli": null, "telegram": ["hermes-telegram"]}));
+
+    assert!(warnings.iter().any(|w| w.contains("platform 'cli'")
+        && w.contains("null toolset value")
+        && w.contains("falling back to 'hermes-cli'")));
+    assert!(!zero_toolsets_warning(&warnings));
+}
+
+// Oracle: test_null_platform_uses_canonical_default_for_alias.
+#[test]
+fn null_platform_uses_canonical_default_for_alias() {
+    let warnings = validate(json!({"whatsapp_cloud": null, "telegram": ["hermes-telegram"]}));
+
+    assert!(warnings
+        .iter()
+        .any(|w| w.contains("platform 'whatsapp_cloud'")
+            && w.contains("falling back to 'hermes-whatsapp'")));
+    assert!(!zero_toolsets_warning(&warnings));
+}
+
+// Oracle: test_scalar_platform_value_warns_but_uses_platform_default.
+#[test]
+fn scalar_platform_value_warns_but_uses_platform_default() {
+    let warnings = validate(json!({"cli": "bogus", "telegram": ["hermes-telegram"]}));
+
+    assert!(warnings.iter().any(|w| w.contains("platform 'cli'")
+        && w.contains("invalid toolset value 'bogus'")
+        && w.contains("falling back to 'hermes-cli'")));
+    assert!(!zero_toolsets_warning(&warnings));
+}
+
+// The value detail names the Python type for non-str shapes.
+#[test]
+fn non_string_scalar_warning_names_the_python_type() {
+    for (value, type_name) in [
+        (json!(42), "int"),
+        (json!(1.5), "float"),
+        (json!(true), "bool"),
+        (json!({"a": 1}), "dict"),
+    ] {
+        let warnings = validate(json!({"cli": value}));
+        assert!(
+            warnings
+                .iter()
+                .any(|w| w.contains(&format!("invalid {type_name} toolset value"))),
+            "{value} -> {warnings:?}"
+        );
+    }
+}
+
+// Oracle: test_list_literal_string_is_validated_as_the_list_it_encodes.
+#[test]
+fn list_literal_string_is_validated_as_the_list_it_encodes() {
+    assert!(validate(json!({"cli": "[\"web\", \"terminal\"]"})).is_empty());
+
+    let warnings = validate(json!({"cli": "[\"web\", \"nope\"]"}));
+    assert!(warnings
+        .iter()
+        .any(|w| w.contains("platform 'cli' references unknown toolset 'nope'")));
+    assert!(!warnings.iter().any(|w| w.contains("falling back")));
+}
+
+// PARITY: `parse_platform_toolsets_value` — list passthrough, Python literal
+// stringification, and every non-list shape.
+#[test]
+fn parse_platform_toolsets_value_shapes() {
+    // A list passes through unchanged, including non-string elements.
+    let list = json!(["web", 5, null]);
+    assert_eq!(
+        parse_platform_toolsets_value(&list),
+        Some(list.as_array().unwrap().clone())
+    );
+
+    // Literal strings stringify each element the way `str()` does.
+    assert_eq!(
+        parse_platform_toolsets_value(&json!("  [1, True, None, 'x']")),
+        Some(vec![
+            Value::String("1".into()),
+            Value::String("True".into()),
+            Value::String("None".into()),
+            Value::String("x".into()),
+        ])
+    );
+    assert_eq!(
+        parse_platform_toolsets_value(&json!("[]")),
+        Some(Vec::new())
+    );
+    // Trailing comma is legal Python.
+    assert_eq!(
+        parse_platform_toolsets_value(&json!("['a',]")),
+        Some(vec![Value::String("a".into())])
+    );
+
+    for rejected in [
+        json!("web"),
+        json!("[not-a-literal]"),
+        json!("['unterminated]"),
+        json!("[1,,2]"),
+        json!("['a'] trailing"),
+        json!("{a: 1}"),
+        json!(null),
+        json!(5),
+        json!(true),
+    ] {
+        assert_eq!(parse_platform_toolsets_value(&rejected), None, "{rejected}");
+    }
+}
+
+// Oracle: test_platform_restricted_toolset_warns_when_other_platform_is_valid.
+#[test]
+fn platform_restricted_toolset_warns_when_other_platform_is_valid() {
+    let warnings = validate(json!({"telegram": ["discord"], "cli": ["hermes-cli"]}));
+
+    assert!(warnings.iter().any(|w| w.contains("platform 'telegram'")
+        && w.contains("toolset 'discord'")
+        && w.contains("not available")));
+    assert!(!zero_toolsets_warning(&warnings));
+}
+
+// Oracle: test_null_plugin_platform_uses_synthetic_default — the registry
+// seam makes the synthesized `hermes-<platform>` default valid.
+#[test]
+fn null_plugin_platform_uses_synthetic_default() {
+    let platform = "toolset_validation_plugin";
+    let warnings = validate_with(
+        json!({platform: null, "telegram": ["hermes-telegram"]}),
+        |_, _| false,
+        |name| name == platform,
+    );
+
+    assert!(warnings
+        .iter()
+        .any(|w| w.contains(&format!("platform '{platform}'"))
+            && w.contains(&format!("falling back to 'hermes-{platform}'"))));
+    assert!(!zero_toolsets_warning(&warnings));
+}
+
+// Oracle: test_all_invalid_platform_warns_even_when_others_are_valid.
+#[test]
+fn all_invalid_platform_warns_even_when_others_are_valid() {
+    let warnings = validate(json!({"cli": ["bogus"], "telegram": ["hermes-telegram"]}));
+
+    assert!(warnings
+        .iter()
+        .any(|w| w.contains("unknown toolset 'bogus'")));
+    assert!(warnings
+        .iter()
+        .any(|w| w.contains("platform 'cli'") && w.contains("no valid toolsets")));
+    assert!(!zero_toolsets_warning(&warnings));
+}
+
+// Oracle: test_populated_platforms_produce_no_empty_list_warning.
+#[test]
+fn populated_platforms_produce_no_warnings() {
+    assert!(validate(json!({"cli": ["hermes-cli"], "telegram": ["hermes-telegram"]})).is_empty());
 }
 
 // The warning strings are contract, not decoration — assert them byte-exact
@@ -69,17 +312,11 @@ fn warning_text_is_byte_exact() {
          have no tools. Run `hermes tools` to reconfigure.")
             .to_string()
     ));
-}
-
-// `raw if isinstance(raw, list) else [raw]`: a bare string entry is the
-// same as a one-element list.
-#[test]
-fn scalar_entry_form_equals_the_list_form() {
-    assert_eq!(
-        validate(json!({"cli": "hermes"})),
-        validate(json!({"cli": ["hermes"]}))
-    );
-    assert_eq!(validate(json!({"cli": "hermes-cli"})), Vec::<String>::new());
+    assert!(warnings.contains(
+        &("platform 'cli' has no valid toolsets configured — the agent will \
+         have no tools on this platform. Run `hermes tools` to reconfigure.")
+            .to_string()
+    ));
 }
 
 // `not isinstance(platform_toolsets, dict) or not platform_toolsets`:
@@ -98,31 +335,15 @@ fn non_mapping_or_empty_input_yields_no_warnings() {
     }
 }
 
-// `if not isinstance(name, str) or not name: continue` — skipped names are
-// neither validated nor counted as valid, so an all-unusable mapping still
-// trips the zero-toolsets safety net.
+// A name the bundle seam claims is a known platform bundle is not an unknown
+// toolset; the allowed check then decides whether it counts as valid.
 #[test]
-fn non_string_and_empty_names_are_skipped_but_still_count_against_validity() {
-    let warnings = validate(json!({"cli": ["", 5, null, ["x"], true]}));
+fn known_platform_bundle_names_are_not_reported_unknown() {
+    let warnings = validate_with(
+        json!({"teams": ["hermes-teams"]}),
+        |platform, name| platform == "teams" && name == "hermes-teams",
+        |_| false,
+    );
 
-    assert_eq!(warnings.len(), 1);
-    assert!(zero_toolsets_warning(&warnings));
-
-    // A skipped name next to a real one changes nothing.
-    assert!(validate(json!({"cli": ["hermes-cli", ""]})).is_empty());
-}
-
-// The suggestion only appears when `hermes-<platform>` would have been valid
-// (the exact #38798 shape); otherwise the warning carries no hint.
-#[test]
-fn suggestion_requires_hermes_platform_to_be_valid() {
-    let warned = validate(json!({"web": ["nope"]}));
-
-    assert_eq!(warned.len(), 2); // unknown + zero-valid
-    assert!(warned[0].contains("platform 'web' references unknown toolset 'nope'"));
-    assert!(!warned[0].contains("did you mean"));
-
-    // And the hint uses the platform key verbatim.
-    let hinted = validate(json!({"telegram": ["nope"]}));
-    assert!(hinted[0].contains("did you mean 'hermes-telegram'?"));
+    assert!(warnings.is_empty(), "{warnings:?}");
 }

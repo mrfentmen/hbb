@@ -1,5 +1,5 @@
 //! Parity tests for `hermes_cli/dashboard_auth/{audit,token_auth}.py`
-//! (partial port: middleware Request plumbing PENDING) @ 5d59366.
+//! (partial port: middleware Request plumbing PENDING) @ a6d60ed.
 //! The audit half mirrors `tests/hermes_cli/test_dashboard_auth_audit.py`
 //! case-for-case (the b9aa928 missing-test gap is closed upstream); the
 //! token_auth half remains source-derived (no dedicated upstream file).
@@ -8,7 +8,7 @@
 use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
-use serde_json::json;
+use serde_json::{json, Value};
 
 use hermes_cli::dashboard_auth::audit::{audit_log, resolve_log_path, AuditEvent};
 use hermes_cli::dashboard_auth::base::{DashboardAuthProvider, ProviderError, TokenPrincipal};
@@ -141,6 +141,93 @@ fn audit_redacts_token_like_fields_oracle() {
             "token-like value leaked: {forbidden}"
         );
     }
+
+    unsafe { std::env::remove_var("HERMES_HOME") };
+}
+
+/// PARITY: `_bounded_value` — strings over 256 chars are cut to 256 total
+/// with `...[truncated]`, nested objects and arrays recurse, and scalars stay.
+#[test]
+fn audit_bounds_long_strings_and_nested_values() {
+    let _guard = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let td = tempfile::TempDir::new().unwrap();
+    unsafe { std::env::set_var("HERMES_HOME", td.path()) };
+    let long = "x".repeat(300);
+
+    audit_log(
+        AuditEvent::LoginFailure,
+        &[
+            ("reason", Value::String(long.clone())),
+            ("nested", json!({"deep": long.clone()})),
+            ("list", json!([long.clone(), 7])),
+            ("count", json!(5)),
+        ],
+    );
+
+    let raw = std::fs::read_to_string(td.path().join("logs/dashboard-auth.log")).unwrap();
+    let entry: Value = serde_json::from_str(raw.lines().next().unwrap()).unwrap();
+    for bounded in [
+        &entry["reason"],
+        &entry["nested"]["deep"],
+        &entry["list"][0],
+    ] {
+        let text = bounded.as_str().expect("string value");
+        assert_eq!(text.chars().count(), 256);
+        assert!(text.ends_with("...[truncated]"), "{text}");
+    }
+    assert_eq!(entry["count"], 5);
+    assert_eq!(entry["list"][1], 7);
+
+    unsafe { std::env::remove_var("HERMES_HOME") };
+}
+
+/// PARITY: the a6d60ed event table — `session_rejected` and `peer_control`
+/// are emitted by the gate and the peer-control route.
+#[test]
+fn audit_event_values_include_a6d60ed_events() {
+    assert_eq!(AuditEvent::SessionRejected.as_str(), "session_rejected");
+    assert_eq!(AuditEvent::PeerControl.as_str(), "peer_control");
+}
+
+/// PARITY: `_rotate_if_needed` — an append that reaches 5 MB rolls
+/// `dashboard-auth.log` to `.1`, shifting `.1`→`.2` and `.2`→`.3`, and the
+/// new file carries only the fresh line.
+#[test]
+fn audit_rotates_at_five_mb_with_numbered_backups() {
+    let _guard = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let td = tempfile::TempDir::new().unwrap();
+    unsafe { std::env::set_var("HERMES_HOME", td.path()) };
+    let logs = td.path().join("logs");
+    std::fs::create_dir_all(&logs).unwrap();
+    let path = logs.join("dashboard-auth.log");
+    std::fs::write(&path, vec![b'x'; 5 * 1024 * 1024]).unwrap();
+    std::fs::write(logs.join("dashboard-auth.log.1"), b"older-one").unwrap();
+    std::fs::write(logs.join("dashboard-auth.log.2"), b"older-two").unwrap();
+
+    audit_log(AuditEvent::Logout, &[("provider", json!("nous"))]);
+
+    assert!(std::fs::metadata(&path).unwrap().len() > 0);
+    let fresh = std::fs::read_to_string(&path).unwrap();
+    assert_eq!(fresh.lines().count(), 1);
+    assert_eq!(
+        serde_json::from_str::<Value>(fresh.lines().next().unwrap()).unwrap()["event"],
+        "logout"
+    );
+    // The 5 MB file became .1; the old .1 shifted to .2 and old .2 to .3.
+    assert_eq!(
+        std::fs::metadata(logs.join("dashboard-auth.log.1"))
+            .unwrap()
+            .len(),
+        5 * 1024 * 1024
+    );
+    assert_eq!(
+        std::fs::read_to_string(logs.join("dashboard-auth.log.2")).unwrap(),
+        "older-one"
+    );
+    assert_eq!(
+        std::fs::read_to_string(logs.join("dashboard-auth.log.3")).unwrap(),
+        "older-two"
+    );
 
     unsafe { std::env::remove_var("HERMES_HOME") };
 }

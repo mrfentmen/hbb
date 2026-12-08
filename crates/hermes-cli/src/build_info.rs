@@ -1,6 +1,8 @@
 //! Baked-in build metadata for Hermes Agent.
 //!
-//! PARITY: `hermes_cli/build_info.py` @ b9aa928 (whole module, lines 1-56).
+//! PARITY: `hermes_cli/build_info.py` @ a6d60ed (whole module: the
+//! `get_code_identity` shim). The `.hermes_build_sha` readers below are the
+//! previous b9aa928 surface, retained for the `hermes dump`/banner callers.
 //!
 //! Source installs report their git revision live via `git rev-parse` (see
 //! `hermes_cli/dump.py` and `hermes_cli/banner.py`). That does not work inside
@@ -31,6 +33,28 @@ use std::path::{Path, PathBuf};
 
 /// Default truncation width, matching `get_build_sha(short: int = 8)`.
 pub const DEFAULT_SHORT: usize = 8;
+
+/// `get_code_identity()` result: the old-updater shim identity.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CodeIdentity {
+    pub sha: Option<String>,
+    pub short_sha: Option<String>,
+    pub version: Option<String>,
+    pub source: String,
+}
+
+/// Old-updater compatibility shim: never certifies a checkout.
+///
+/// PARITY: `get_code_identity` (upstream lines 4-6 @ a6d60ed). `refresh` has
+/// no observable effect upstream; it stays for call-site compatibility.
+pub fn get_code_identity(_refresh: bool) -> CodeIdentity {
+    CodeIdentity {
+        sha: None,
+        short_sha: None,
+        version: None,
+        source: "unknown".to_string(),
+    }
+}
 
 /// PARITY: `_BUILD_SHA_FILE` (upstream line 31).
 ///

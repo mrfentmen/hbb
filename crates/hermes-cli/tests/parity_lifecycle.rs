@@ -6,8 +6,10 @@
 // The tests share process-global slots, so they serialize on a mutex.
 
 use hermes_cli::lifecycle::{
-    finalize_session, has_hook, invoke_hook, set_lifecycle_observer, set_lifecycle_plugins,
-    set_relay_coordinator, LifecycleKwargs, LifecycleObserver, LifecyclePlugins, RelayCoordinator,
+    ainvoke_hook, finalize_session, has_hook, hook_known_unused, invoke_hook, session_end_messages,
+    set_async_lifecycle_plugins, set_lifecycle_observer, set_lifecycle_plugins,
+    set_relay_coordinator, set_safe_worker_enabled, AsyncLifecyclePlugins, LifecycleKwargs,
+    LifecycleObserver, LifecyclePlugins, RelayCoordinator,
 };
 use parking_lot::{Mutex, MutexGuard};
 use serde_json::{json, Map, Value};
@@ -342,6 +344,76 @@ fn finalize_session_requires_a_truthy_session_id() {
 
     set_lifecycle_plugins(None);
     set_relay_coordinator(None);
+}
+
+// PARITY: `safe_worker_enabled` gates invoke_hook/has_hook/hook_known_unused.
+#[test]
+fn safe_worker_short_circuits_dispatch() {
+    let _guard = seam_lock();
+    let log: Log = Arc::new(Mutex::new(Vec::new()));
+    set_lifecycle_observer(Some(observer(&log, Ok(()), Ok(false))));
+    let (manager, _) = plugins(&log, vec![json!("ok")], false);
+    set_lifecycle_plugins(Some(manager));
+    set_safe_worker_enabled(true);
+
+    assert!(invoke_hook("on_session_start", &kwargs(&[])).is_empty());
+    assert!(!has_hook("on_session_start"));
+    assert!(hook_known_unused("pre_llm_call"));
+    assert!(entries(&log).is_empty());
+
+    set_safe_worker_enabled(false);
+    set_lifecycle_observer(None);
+    set_lifecycle_plugins(None);
+}
+
+// PARITY: `hook_known_unused` — built-in handled hooks are consumed; the
+// loaded plugin registry decides the rest; an unknown registry may consume.
+#[test]
+fn hook_known_unused_consults_builtins_then_plugins() {
+    let _guard = seam_lock();
+    let log: Log = Arc::new(Mutex::new(Vec::new()));
+    let (manager, _) = plugins(&log, Vec::new(), false);
+    set_lifecycle_plugins(Some(manager));
+
+    assert!(!hook_known_unused("pre_llm_call"));
+    assert!(hook_known_unused("custom"));
+
+    set_lifecycle_plugins(None);
+    assert!(!hook_known_unused("custom"));
+}
+
+// PARITY: `session_end_messages` keeps non-empty strings and object messages.
+#[test]
+fn session_end_messages_extracts_display_text() {
+    let results = vec![
+        json!("plain"),
+        json!({"message": "  wrapped  "}),
+        json!("   "),
+        json!({"message": 7}),
+        json!({"other": "x"}),
+    ];
+    assert_eq!(session_end_messages(&results), vec!["plain", "wrapped"]);
+}
+
+struct FakeAsyncPlugins;
+
+#[async_trait::async_trait]
+impl AsyncLifecyclePlugins for FakeAsyncPlugins {
+    async fn ainvoke_hook(&self, _hook_name: &str, _kwargs: &LifecycleKwargs) -> Vec<Value> {
+        vec![json!("async")]
+    }
+}
+
+// PARITY: `ainvoke_hook` awaits the async plugin manager on the caller's loop.
+#[test]
+fn async_dispatch_awaits_the_async_plugin_seam() {
+    let _guard = seam_lock();
+    set_async_lifecycle_plugins(Some(Arc::new(FakeAsyncPlugins)));
+
+    let result = futures::executor::block_on(ainvoke_hook("custom", &kwargs(&[])));
+    assert_eq!(result, vec![json!("async")]);
+
+    set_async_lifecycle_plugins(None);
 }
 
 #[test]

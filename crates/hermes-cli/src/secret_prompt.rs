@@ -1,6 +1,6 @@
 //! Secret input prompts with masked typing feedback.
 //!
-//! PARITY: `hermes_cli/secret_prompt.py` @ b9aa928 (whole module).
+//! PARITY: `hermes_cli/secret_prompt.py` @ a6d60ed (whole module).
 //!
 //! The character-classification core ([`collect_masked_input`]) is pure
 //! over injected read/write closures — the exact seam the upstream tests
@@ -16,6 +16,78 @@ use std::io::{IsTerminal, Read, Write};
 const BACKSPACE_CHARS: [char; 2] = ['\u{8}', '\u{7f}'];
 const ENTER_CHARS: [char; 2] = ['\r', '\n'];
 const EOF_CHARS: [char; 2] = ['\u{4}', '\u{1a}'];
+
+/// Fold one raw POSIX key sequence (read one char at a time) into a single
+/// ESC, so arrow/Home/Delete/function keys never type their tail into the
+/// secret.
+///
+/// PARITY: `_posix_key_reader` (upstream lines 79-116). CSI (`ESC [`) and
+/// SS3 (`ESC O`) tails are consumed through their final byte; a special
+/// Linux-console `ESC [ [ A` F1-F5 form consumes the second `[`. Control
+/// characters after a truncated sequence go back to the input queue, so
+/// Ctrl-C, Enter and EOF still act. A lone Escape is returned and the next
+/// character stays pending input.
+pub fn posix_key_reader<R: FnMut() -> Option<char>>(read: R) -> impl FnMut() -> Option<char> {
+    let mut reader = PosixKeyReader {
+        read,
+        pending: Vec::new(),
+    };
+    move || reader.read_key()
+}
+
+struct PosixKeyReader<R: FnMut() -> Option<char>> {
+    read: R,
+    pending: Vec<char>,
+}
+
+impl<R: FnMut() -> Option<char>> PosixKeyReader<R> {
+    fn take(&mut self) -> Option<char> {
+        self.pending.pop().or_else(|| (self.read)())
+    }
+
+    fn end_on_non_sequence(&mut self, ch: Option<char>) -> bool {
+        match ch {
+            Some(c) if (' '..='~').contains(&c) => false,
+            Some(c) => {
+                self.pending.push(c);
+                true
+            }
+            None => true,
+        }
+    }
+
+    fn read_key(&mut self) -> Option<char> {
+        let ch = self.take()?;
+        if ch != '\u{1b}' {
+            return Some(ch);
+        }
+        match self.take() {
+            Some('[') => {
+                let mut tail = self.take();
+                if tail == Some('[') {
+                    tail = self.take();
+                }
+                while let Some(c) = tail {
+                    if !(' '..='~').contains(&c) {
+                        self.pending.push(c);
+                        break;
+                    }
+                    if ('@'..='~').contains(&c) {
+                        break;
+                    }
+                    tail = self.take();
+                }
+            }
+            Some('O') => {
+                let next = self.take();
+                self.end_on_non_sequence(next);
+            }
+            Some(c) => self.pending.push(c),
+            None => {}
+        }
+        Some('\u{1b}')
+    }
+}
 
 /// Terminal failure modes surfaced by [`collect_masked_input`] (upstream
 /// raises `EOFError` / `KeyboardInterrupt`).
@@ -152,16 +224,17 @@ fn raw_mode_session(
     prompt: &str,
     mask: &str,
 ) -> Result<String, MaskedInputError> {
-    let mut read_char = || {
+    let read_char = || {
         let mut byte = [0u8; 1];
         match stdin.read(&mut byte) {
             Ok(1) => Some(byte[0] as char),
             _ => None,
         }
     };
+    let mut read_key = posix_key_reader(read_char);
     let mut write = |text: &str| {
         let _ = stdout.write_all(text.as_bytes());
         let _ = stdout.flush();
     };
-    collect_masked_input(&mut read_char, &mut write, prompt, mask)
+    collect_masked_input(&mut read_key, &mut write, prompt, mask)
 }

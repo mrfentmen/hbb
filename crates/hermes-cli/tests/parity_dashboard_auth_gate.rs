@@ -10,9 +10,10 @@ use hermes_cli::dashboard_auth::login_page::{
     html_escape, login_controls, native_choice_hrefs, next_query_fragment, ProviderControl,
 };
 use hermes_cli::dashboard_auth::middleware::{
-    auto_sso_response, classify_request, next_after_verify, path_is_public, percent_encode_all,
-    safe_next_target, unauth_response, GateDecision, SsoDecision, SsoInputs, UnauthResponse,
-    GATE_PUBLIC_PREFIXES,
+    auto_sso_response, browser_says_other_page, classify_gate, cookie_write_refusal,
+    next_after_verify, path_is_public, peek_session_decision, percent_encode_all, safe_next_target,
+    unauth_response, GateDecision, GateInputs, PeekDecision, PeekInputs, SsoDecision, SsoInputs,
+    UnauthResponse, WriteRefusal, GATE_PUBLIC_ICONS, GATE_PUBLIC_PREFIXES,
 };
 use hermes_cli::dashboard_auth::route_logic::{
     bearer_payload, native_finish_url, provider_pkce_segments, redirect_uri,
@@ -30,6 +31,7 @@ fn session() -> Session {
         expires_at: 1_800_000_000,
         access_token: "at".to_string(),
         refresh_token: "rt".to_string(),
+        issuer: String::new(),
     }
 }
 
@@ -47,6 +49,12 @@ fn public_bypass_matches_exact_and_prefix() {
     assert!(!path_is_public("/assetsleak"));
     assert!(!path_is_public("/api/sessions"));
     assert!(!GATE_PUBLIC_PREFIXES.is_empty());
+    // The page icon is exact, the saved-gateway callback prefix-matched.
+    assert!(path_is_public("/apple-touch-icon.png"));
+    assert!(!path_is_public("/apple-touch-icon.png/extension"));
+    assert!(path_is_public("/webapp/gateway-connections/oauth/callback"));
+    assert_eq!(GATE_PUBLIC_ICONS.len(), 1);
+    assert!(GATE_PUBLIC_ICONS.contains(&"/apple-touch-icon.png"));
 }
 
 // ── middleware: next target + unauth shapes ──
@@ -183,40 +191,197 @@ fn auto_sso_abstains_for_api_or_password_or_many() {
 
 // ── middleware: gate flow ──
 
+fn gate(path: &str) -> GateInputs<'_> {
+    GateInputs {
+        auth_required: true,
+        plugin_activation_token: false,
+        token_authenticated: false,
+        native_http_principal: false,
+        path,
+        method: "GET",
+        bearer: None,
+        has_access_token: false,
+        has_refresh_token: false,
+        own_origin_writes: false,
+        browser_says_other_page: false,
+        cookie_origin_allowed: false,
+        webapp_applies: false,
+        webapp_binding_ok: true,
+        session_token_header_available: false,
+        provider_hint: None,
+    }
+}
+
+fn peek() -> PeekInputs<'static> {
+    PeekInputs {
+        bearer: None,
+        bearer_works_alone: false,
+        has_access_token: false,
+        has_refresh_token: false,
+        webapp_applies: false,
+        webapp_binding_ok: true,
+        session_token_header_available: false,
+        provider_hint: None,
+    }
+}
+
 #[test]
 fn gate_classification_follows_the_branch_order() {
+    let mut inputs = gate("/x");
+    inputs.auth_required = false;
+    assert_eq!(classify_gate(&inputs), GateDecision::PassThrough);
+
+    let mut inputs = gate("/api/drain");
+    inputs.token_authenticated = true;
+    assert_eq!(classify_gate(&inputs), GateDecision::AlreadyCleared);
+
+    let mut inputs = gate("/api/drain");
+    inputs.native_http_principal = true;
+    assert_eq!(classify_gate(&inputs), GateDecision::AlreadyCleared);
+
+    let mut inputs = gate("/api/drain");
+    inputs.plugin_activation_token = true;
+    assert_eq!(classify_gate(&inputs), GateDecision::AlreadyCleared);
+
+    let inputs = gate("/api/status");
     assert_eq!(
-        classify_request(false, false, "/x", None, None, None),
-        GateDecision::PassThrough
-    );
-    assert_eq!(
-        classify_request(true, true, "/api/drain", None, None, None),
-        GateDecision::AlreadyCleared
-    );
-    assert_eq!(
-        classify_request(true, false, "/api/status", None, None, None),
+        classify_gate(&inputs),
         GateDecision::AlreadyCleared,
         "public path"
     );
+
+    let mut inputs = gate("/sessions");
+    inputs.bearer = Some("tok");
+    assert_eq!(classify_gate(&inputs), GateDecision::VerifyBearer);
+
+    let inputs = gate("/sessions");
+    assert_eq!(classify_gate(&inputs), GateDecision::AttemptSso);
+
+    let mut inputs = gate("/sessions");
+    inputs.has_access_token = true;
+    inputs.has_refresh_token = true;
     assert_eq!(
-        classify_request(true, false, "/sessions", Some("tok"), None, None),
-        GateDecision::VerifyBearer
-    );
-    assert_eq!(
-        classify_request(true, false, "/sessions", None, None, None),
-        GateDecision::AttemptSso
-    );
-    assert_eq!(
-        classify_request(true, false, "/sessions", None, Some("at"), Some("rt")),
+        classify_gate(&inputs),
         GateDecision::VerifySession {
             provider_hint: None
         }
     );
-    // Absent AT + present RT skips straight to refresh (the COMMON case).
+
+    let mut inputs = gate("/sessions");
+    inputs.provider_hint = Some("nous");
+    inputs.has_access_token = true;
     assert_eq!(
-        classify_request(true, false, "/sessions", None, None, Some("rt")),
-        GateDecision::AttemptRefresh
+        classify_gate(&inputs),
+        GateDecision::VerifySession {
+            provider_hint: Some("nous".to_string())
+        }
     );
+
+    // Absent AT + present RT skips straight to refresh (the COMMON case).
+    let mut inputs = gate("/sessions");
+    inputs.has_refresh_token = true;
+    assert_eq!(classify_gate(&inputs), GateDecision::AttemptRefresh);
+}
+
+#[test]
+fn gate_refuses_cookie_writes_from_other_pages() {
+    assert!(!browser_says_other_page(&[]));
+    assert!(browser_says_other_page(&[" Same-Site "]));
+    assert!(browser_says_other_page(&["cross-site"]));
+    assert!(!browser_says_other_page(&["none"]));
+    assert_eq!(
+        cookie_write_refusal("POST", false, true, false, false),
+        None
+    );
+    assert_eq!(cookie_write_refusal("GET", true, true, false, false), None);
+    assert_eq!(
+        cookie_write_refusal("POST", true, true, false, false),
+        Some(WriteRefusal::CrossOrigin)
+    );
+    assert_eq!(
+        cookie_write_refusal("POST", true, false, true, false),
+        Some(WriteRefusal::OtherPage)
+    );
+    assert_eq!(cookie_write_refusal("POST", true, true, false, true), None);
+
+    let mut inputs = gate("/settings");
+    inputs.method = "POST";
+    inputs.has_access_token = true;
+    inputs.own_origin_writes = true;
+    assert_eq!(classify_gate(&inputs), GateDecision::RefuseCrossOriginWrite);
+
+    let mut inputs = gate("/settings");
+    inputs.method = "POST";
+    inputs.has_access_token = true;
+    inputs.browser_says_other_page = true;
+    assert_eq!(classify_gate(&inputs), GateDecision::RefuseOtherPageWrite);
+
+    // Logout consumes cookies, so the origin check runs before its bypass.
+    let mut inputs = gate("/auth/logout");
+    inputs.method = "POST";
+    inputs.has_refresh_token = true;
+    inputs.own_origin_writes = true;
+    assert_eq!(classify_gate(&inputs), GateDecision::RefuseCrossOriginWrite);
+    inputs.cookie_origin_allowed = true;
+    assert_eq!(classify_gate(&inputs), GateDecision::PassThrough);
+
+    let mut inputs = gate("/auth/logout");
+    inputs.own_origin_writes = true;
+    inputs.bearer = Some("tok");
+    assert_eq!(classify_gate(&inputs), GateDecision::PassThrough);
+}
+
+#[test]
+fn gate_session_token_and_webapp_branches() {
+    let mut inputs = gate("/sessions");
+    inputs.session_token_header_available = true;
+    assert_eq!(classify_gate(&inputs), GateDecision::AttemptSessionToken);
+
+    let mut inputs = gate("/sessions");
+    inputs.has_access_token = true;
+    inputs.webapp_applies = true;
+    inputs.webapp_binding_ok = false;
+    assert_eq!(classify_gate(&inputs), GateDecision::SignedOut);
+}
+
+#[test]
+fn peek_session_decisions() {
+    assert_eq!(peek_session_decision(&peek()), PeekDecision::None);
+
+    let mut inputs = peek();
+    inputs.bearer = Some("tok");
+    assert_eq!(peek_session_decision(&inputs), PeekDecision::None);
+    inputs.bearer_works_alone = true;
+    assert_eq!(peek_session_decision(&inputs), PeekDecision::VerifyBearer);
+
+    let mut inputs = peek();
+    inputs.has_access_token = true;
+    inputs.provider_hint = Some("nous");
+    assert_eq!(
+        peek_session_decision(&inputs),
+        PeekDecision::VerifySession {
+            provider_hint: Some("nous".to_string())
+        }
+    );
+
+    let mut inputs = peek();
+    inputs.has_access_token = true;
+    inputs.webapp_applies = true;
+    inputs.webapp_binding_ok = false;
+    assert_eq!(peek_session_decision(&inputs), PeekDecision::None);
+
+    let mut inputs = peek();
+    inputs.session_token_header_available = true;
+    assert_eq!(
+        peek_session_decision(&inputs),
+        PeekDecision::SessionTokenHeader
+    );
+
+    // A cookie present means the header path is not consulted.
+    let mut inputs = peek();
+    inputs.has_refresh_token = true;
+    inputs.session_token_header_available = true;
+    assert_eq!(peek_session_decision(&inputs), PeekDecision::None);
 }
 
 #[test]

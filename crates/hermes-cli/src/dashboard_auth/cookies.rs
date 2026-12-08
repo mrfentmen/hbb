@@ -1,7 +1,10 @@
 //! Cookie helpers for dashboard auth.
 //!
-//! PARITY: `hermes_cli/dashboard_auth/cookies.py` @ 5d59366 (whole
-//! module, 222 lines). The FastAPI `Response`/`Request` seams become a
+//! PARITY: `hermes_cli/dashboard_auth/cookies.py` @ a6d60ed (whole
+//! module, 258 lines). Gateway Webapps suffix every cookie name with
+//! `_<gateway>` (`gateway_cookie_name`), and the Webapp's sign-in binding
+//! (`hermes_webapp_signin`) rides beside the session cookies. The FastAPI
+//! `Response`/`Request` seams become a
 //! [`SetCookie`] directive list (the setter output) and a cookie-lookup
 //! closure (the reader input); every name/attribute decision is identical.
 //!
@@ -50,6 +53,8 @@ pub const PKCE_COOKIE: &str = "hermes_session_pkce";
 /// others for consistency. Short TTL so a user who returns later gets a
 /// fresh silent attempt rather than a permanently-disabled one.
 pub const SSO_ATTEMPT_COOKIE: &str = "hermes_sso_attempt";
+/// The Webapp's sign-in binding; set beside the session cookies.
+pub const WEBAPP_SIGNIN_COOKIE: &str = "hermes_webapp_signin";
 
 /// Possible name variants to read back. Most-strict wins on iteration.
 /// PARITY: `_NAME_VARIANTS` (upstream line 34).
@@ -97,6 +102,18 @@ pub fn resolved_name(bare: &str, use_https: bool, prefix: &str) -> String {
         return format!("__Secure-{bare}");
     }
     format!("__Host-{bare}")
+}
+
+/// *bare* as the gateway named *gateway* names it; `""` (off the
+/// gateway's Webapp) keeps *bare*.
+///
+/// PARITY: `gateway_cookie_name` (upstream lines 56-58).
+pub fn gateway_cookie_name(bare: &str, gateway: &str) -> String {
+    if gateway.is_empty() {
+        bare.to_string()
+    } else {
+        format!("{bare}_{gateway}")
+    }
 }
 
 /// Cookie `Path` attribute for the active deploy shape: under a proxy
@@ -237,13 +254,18 @@ pub fn set_session_provider_cookie(
     provider: &str,
     use_https: bool,
     prefix: &str,
+    gateway: &str,
 ) {
     if provider.is_empty() {
         return;
     }
     set_cookie(
         out,
-        resolved_name(SESSION_PROVIDER_COOKIE, use_https, prefix),
+        resolved_name(
+            &gateway_cookie_name(SESSION_PROVIDER_COOKIE, gateway),
+            use_https,
+            prefix,
+        ),
         provider,
         RT_MAX_AGE,
         use_https,
@@ -270,10 +292,15 @@ pub fn set_session_cookies(
     use_https: bool,
     prefix: &str,
     provider: &str,
+    gateway: &str,
 ) {
     set_cookie(
         out,
-        resolved_name(SESSION_AT_COOKIE, use_https, prefix),
+        resolved_name(
+            &gateway_cookie_name(SESSION_AT_COOKIE, gateway),
+            use_https,
+            prefix,
+        ),
         access_token,
         access_token_expires_in,
         use_https,
@@ -283,14 +310,44 @@ pub fn set_session_cookies(
     if !refresh_token.is_empty() {
         set_cookie(
             out,
-            resolved_name(SESSION_RT_COOKIE, use_https, prefix),
+            resolved_name(
+                &gateway_cookie_name(SESSION_RT_COOKIE, gateway),
+                use_https,
+                prefix,
+            ),
             refresh_token,
             RT_MAX_AGE,
             use_https,
             prefix,
         );
     }
-    set_session_provider_cookie(out, provider, use_https, prefix);
+    set_session_provider_cookie(out, provider, use_https, prefix, gateway);
+}
+
+/// Set the Webapp's sign-in binding with the session cookies' Path,
+/// SameSite and Secure policy, for as long as a refresh token cookie
+/// lasts. *gateway* names the gateway it binds to.
+///
+/// PARITY: `set_webapp_signin_cookie` (upstream lines 303-309).
+pub fn set_webapp_signin_cookie(
+    out: &mut Vec<SetCookie>,
+    value: &str,
+    use_https: bool,
+    prefix: &str,
+    gateway: &str,
+) {
+    set_cookie(
+        out,
+        resolved_name(
+            &gateway_cookie_name(WEBAPP_SIGNIN_COOKIE, gateway),
+            use_https,
+            prefix,
+        ),
+        value,
+        RT_MAX_AGE,
+        use_https,
+        prefix,
+    );
 }
 
 /// Emit Max-Age=0 deletions for the AT, RT and provider cookies
@@ -301,13 +358,14 @@ pub fn set_session_cookies(
 /// works on plain-HTTP origins; the prefixed deletions always carry
 /// Secure (browsers reject prefixed Set-Cookie otherwise, and the
 /// session would survive logout on HTTPS origins).
-pub fn clear_session_cookies(out: &mut Vec<SetCookie>, prefix: &str) {
-    for bare in [
+pub fn clear_session_cookies(out: &mut Vec<SetCookie>, prefix: &str, gateway: &str) {
+    for name in [
         SESSION_AT_COOKIE,
         SESSION_RT_COOKIE,
         SESSION_PROVIDER_COOKIE,
     ] {
-        clear_cookie_variants(out, bare, prefix, "lax", "lax", false);
+        let bare = gateway_cookie_name(name, gateway);
+        clear_cookie_variants(out, &bare, prefix, "lax", "lax", false);
     }
 }
 
@@ -320,11 +378,16 @@ pub fn set_pkce_cookie(
     payload: &std::collections::HashMap<String, String>,
     use_https: bool,
     prefix: &str,
+    gateway: &str,
 ) {
     let (path, httponly, samesite, secure) = pkce_attrs(use_https, prefix);
     set_cookie_with(
         out,
-        resolved_name(PKCE_COOKIE, use_https, prefix),
+        resolved_name(
+            &gateway_cookie_name(PKCE_COOKIE, gateway),
+            use_https,
+            prefix,
+        ),
         &encode_pkce_payload(payload),
         PKCE_MAX_AGE,
         CookieAttrs {
@@ -341,24 +404,29 @@ pub fn set_pkce_cookie(
 /// honours the deletion for whichever variant was actually set).
 ///
 /// PARITY: `clear_pkce_cookie` (upstream lines 147-151).
-pub fn clear_pkce_cookie(out: &mut Vec<SetCookie>, use_https: bool, prefix: &str) {
+pub fn clear_pkce_cookie(out: &mut Vec<SetCookie>, use_https: bool, prefix: &str, gateway: &str) {
     let (_, _, bare_samesite, bare_secure) = pkce_attrs(use_https, prefix);
-    clear_cookie_variants(
-        out,
-        PKCE_COOKIE,
-        prefix,
-        "none",
-        &bare_samesite,
-        bare_secure,
-    );
+    let bare = gateway_cookie_name(PKCE_COOKIE, gateway);
+    clear_cookie_variants(out, &bare, prefix, "none", &bare_samesite, bare_secure);
 }
 
-/// Read a cookie by checking every prefix variant in order — the request
-/// that READS the cookie may not be the same shape as the request that SET
-/// it; trying all three guarantees we find it.
+/// Over HTTPS read only the name the setter writes for this request shape
+/// (`__Host-`, or `__Secure-` behind a proxy prefix): any other variant
+/// there can only have been planted, e.g. by a sibling subdomain setting
+/// `Domain=<parent>` — `__Secure-` does not forbid that, so behind a proxy
+/// prefix the Domain-plantability is inherent to the only prefix Path
+/// allows. Plain HTTP tries every variant.
 ///
-/// PARITY: `_read_with_fallback` (upstream lines 266-280).
-fn read_with_fallback(lookup: CookieLookup<'_>, bare_name: &str) -> Option<String> {
+/// PARITY: `_read_with_fallback` (upstream lines 170-180).
+fn read_with_fallback(
+    lookup: CookieLookup<'_>,
+    bare_name: &str,
+    use_https: bool,
+    prefix: &str,
+) -> Option<String> {
+    if use_https {
+        return lookup(&resolved_name(bare_name, true, prefix));
+    }
     for variant in NAME_VARIANTS {
         if let Some(value) = lookup(&format!("{variant}{bare_name}")) {
             return Some(value);
@@ -369,34 +437,93 @@ fn read_with_fallback(lookup: CookieLookup<'_>, bare_name: &str) -> Option<Strin
 
 /// Returns (access_token, refresh_token), either may be None.
 ///
-/// PARITY: `read_session_cookies` (upstream lines 283-287).
-pub fn read_session_cookies(lookup: CookieLookup<'_>) -> (Option<String>, Option<String>) {
+/// PARITY: `read_session_cookies` (upstream lines 183-187).
+pub fn read_session_cookies(
+    lookup: CookieLookup<'_>,
+    use_https: bool,
+    prefix: &str,
+    gateway: &str,
+) -> (Option<String>, Option<String>) {
     (
-        read_with_fallback(lookup, SESSION_AT_COOKIE),
-        read_with_fallback(lookup, SESSION_RT_COOKIE),
+        read_with_fallback(
+            lookup,
+            &gateway_cookie_name(SESSION_AT_COOKIE, gateway),
+            use_https,
+            prefix,
+        ),
+        read_with_fallback(
+            lookup,
+            &gateway_cookie_name(SESSION_RT_COOKIE, gateway),
+            use_https,
+            prefix,
+        ),
     )
 }
 
 /// Return the provider routing hint associated with the session cookies.
 ///
-/// PARITY: `read_session_provider` (upstream lines 290-292).
-pub fn read_session_provider(lookup: CookieLookup<'_>) -> Option<String> {
-    read_with_fallback(lookup, SESSION_PROVIDER_COOKIE)
+/// PARITY: `read_session_provider` (upstream lines 190-192).
+pub fn read_session_provider(
+    lookup: CookieLookup<'_>,
+    use_https: bool,
+    prefix: &str,
+    gateway: &str,
+) -> Option<String> {
+    read_with_fallback(
+        lookup,
+        &gateway_cookie_name(SESSION_PROVIDER_COOKIE, gateway),
+        use_https,
+        prefix,
+    )
 }
 
-/// PARITY: `read_pkce_cookie` (upstream lines 295-297).
-pub fn read_pkce_cookie(lookup: CookieLookup<'_>) -> Option<String> {
-    read_with_fallback(lookup, PKCE_COOKIE)
+/// PARITY: `read_webapp_signin_cookie` (upstream lines 312-313).
+pub fn read_webapp_signin_cookie(
+    lookup: CookieLookup<'_>,
+    use_https: bool,
+    prefix: &str,
+    gateway: &str,
+) -> Option<String> {
+    read_with_fallback(
+        lookup,
+        &gateway_cookie_name(WEBAPP_SIGNIN_COOKIE, gateway),
+        use_https,
+        prefix,
+    )
+}
+
+/// PARITY: `read_pkce_cookie` (upstream lines 316-317).
+pub fn read_pkce_cookie(
+    lookup: CookieLookup<'_>,
+    use_https: bool,
+    prefix: &str,
+    gateway: &str,
+) -> Option<String> {
+    read_with_fallback(
+        lookup,
+        &gateway_cookie_name(PKCE_COOKIE, gateway),
+        use_https,
+        prefix,
+    )
 }
 
 /// Set the one-shot auto-SSO loop-guard marker (Phase 1). Value is a
 /// constant `"1"` — only its presence matters.
 ///
 /// PARITY: `set_sso_attempt_cookie` (upstream lines 300-312).
-pub fn set_sso_attempt_cookie(out: &mut Vec<SetCookie>, use_https: bool, prefix: &str) {
+pub fn set_sso_attempt_cookie(
+    out: &mut Vec<SetCookie>,
+    use_https: bool,
+    prefix: &str,
+    gateway: &str,
+) {
     set_cookie(
         out,
-        resolved_name(SSO_ATTEMPT_COOKIE, use_https, prefix),
+        resolved_name(
+            &gateway_cookie_name(SSO_ATTEMPT_COOKIE, gateway),
+            use_https,
+            prefix,
+        ),
         "1",
         SSO_ATTEMPT_MAX_AGE,
         use_https,
@@ -407,8 +534,18 @@ pub fn set_sso_attempt_cookie(out: &mut Vec<SetCookie>, use_https: bool, prefix:
 /// Return the auto-SSO marker value if present (any variant), else None.
 ///
 /// PARITY: `read_sso_attempt_cookie` (upstream lines 315-317).
-pub fn read_sso_attempt_cookie(lookup: CookieLookup<'_>) -> Option<String> {
-    read_with_fallback(lookup, SSO_ATTEMPT_COOKIE)
+pub fn read_sso_attempt_cookie(
+    lookup: CookieLookup<'_>,
+    use_https: bool,
+    prefix: &str,
+    gateway: &str,
+) -> Option<String> {
+    read_with_fallback(
+        lookup,
+        &gateway_cookie_name(SSO_ATTEMPT_COOKIE, gateway),
+        use_https,
+        prefix,
+    )
 }
 
 /// Emit Max-Age=0 deletions for the auto-SSO marker, every name variant.
@@ -416,11 +553,9 @@ pub fn read_sso_attempt_cookie(lookup: CookieLookup<'_>) -> Option<String> {
 /// /login.
 ///
 /// PARITY: `clear_sso_attempt_cookie` (upstream lines 213-217).
-pub fn clear_sso_attempt_cookie(out: &mut Vec<SetCookie>, prefix: &str) {
-    {
-        let bare = SSO_ATTEMPT_COOKIE;
-        clear_cookie_variants(out, bare, prefix, "lax", "lax", false);
-    }
+pub fn clear_sso_attempt_cookie(out: &mut Vec<SetCookie>, prefix: &str, gateway: &str) {
+    let bare = gateway_cookie_name(SSO_ATTEMPT_COOKIE, gateway);
+    clear_cookie_variants(out, &bare, prefix, "lax", "lax", false);
 }
 
 /// Decide whether to set the `Secure` cookie flag: true only when the
@@ -463,14 +598,13 @@ fn base64_urlsafe_nopad(input: &[u8]) -> String {
 pub fn parse_pkce_payload(raw: &str) -> std::collections::HashMap<String, String> {
     // Rung 1: base64url(JSON). Legacy forms always contain `%` or `;`
     // (outside the urlsafe alphabet) so they can never match.
-    if !raw.is_empty() && raw.chars().all(is_b64url_char) {
+    let body = raw.trim_end_matches('=');
+    let padding = raw.len() - body.len();
+    if !body.is_empty() && padding <= 2 && body.chars().all(is_b64url_char) {
         let padded = format!("{raw}{}", "=".repeat((4 - raw.len() % 4) % 4));
         if let Ok(decoded) = base64_urlsafe_decode(&padded) {
             if let Ok(Value::Object(map)) = serde_json::from_slice::<Value>(&decoded) {
-                return map
-                    .into_iter()
-                    .filter_map(|(k, v)| v.as_str().map(|s| (k, s.to_string())))
-                    .collect();
+                return map.into_iter().map(|(k, v)| (k, py_str(&v))).collect();
             }
         }
     }
@@ -488,6 +622,18 @@ pub fn parse_pkce_payload(raw: &str) -> std::collections::HashMap<String, String
                 .map(|(k, v)| (k.to_string(), v.to_string()))
         })
         .collect()
+}
+
+/// `str(value)` over a decoded JSON value (upstream's `{str(k): str(v)}`).
+fn py_str(value: &Value) -> String {
+    match value {
+        Value::String(s) => s.clone(),
+        Value::Bool(true) => "True".to_string(),
+        Value::Bool(false) => "False".to_string(),
+        Value::Null => "None".to_string(),
+        Value::Number(n) => n.to_string(),
+        other => other.to_string(),
+    }
 }
 
 fn is_b64url_char(c: char) -> bool {

@@ -1,17 +1,18 @@
 //! Module-level registry for DashboardAuthProvider instances.
 //!
-//! PARITY: `hermes_cli/dashboard_auth/registry.py` @ 5d59366 (whole
-//! module, 125 lines). Registration order is preserved (upstream dict
+//! PARITY: `hermes_cli/dashboard_auth/registry.py` @ a6d60ed (whole
+//! module, 114 lines). Registration order is preserved (upstream dict
 //! insertion order); the global map plus per-scope overlays merge on
 //! read; `register_provider` raises protocol-violation / duplicate;
 //! `register_global_provider` upserts in place; `snapshot` / `restore`
 //! give the plugin manager identity-conditional teardown.
 //!
-//! Scope note: upstream defaults `scope=None` to the current
-//! `hermes_home_key()` overlay. That helper is not yet ported, so this
-//! seam takes `scope: Option<&str>` with `None` = process-global map
-//! only; callers pass `Some(home_key)` for the per-home overlay once
-//! the helper lands. All merge/restore semantics are otherwise exact.
+//! Scope seam: upstream resolves `scope=None` through `normalize_scope`
+//! to the current `hermes_home_key()` overlay (`hermes_constants`, a
+//! separate unported row). This port takes an already-resolved
+//! `Option<&str>`; `None` is the process-global view and callers that
+//! know the home key pass `Some(home_key)`. All merge/restore semantics
+//! are otherwise exact.
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock};
@@ -260,6 +261,21 @@ pub fn list_session_providers() -> Vec<Arc<dyn DashboardAuthProvider>> {
     list_providers(None)
         .into_iter()
         .filter(|p| p.supports_session())
+        .collect()
+}
+
+/// Session providers that offer a sign-in flow (`interactive_login`).
+///
+/// Every login surface — the login page, `/api/auth/providers`, auto-SSO,
+/// native authorize selection, the `native_pkce` advertisement — uses this;
+/// the verify/refresh loops keep [`list_session_providers`], so a
+/// provisioned-credential provider still authenticates.
+///
+/// PARITY: `list_interactive_providers` (upstream lines 108-115).
+pub fn list_interactive_providers() -> Vec<Arc<dyn DashboardAuthProvider>> {
+    list_session_providers()
+        .into_iter()
+        .filter(|p| p.interactive_login())
         .collect()
 }
 

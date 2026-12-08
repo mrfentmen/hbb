@@ -1,13 +1,16 @@
 //! Parity tests for `hermes_cli/secret_prompt.py` and
-//! `hermes_cli/cli_output.py` @ b9aa928. Upstream has no dedicated test
-//! files (missing-test gap, noted in the ledger); cases derive from the
-//! upstream code as oracle over the injected read/write seams.
+//! `hermes_cli/cli_output.py` @ a6d60ed. Upstream has dedicated tests for
+//! `line_input` (prompt_toolkit-only; its cursor behavior is not portable)
+//! and none for the rest, so cases derive from the upstream code as oracle
+//! over the injected read/write seams.
 
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use hermes_cli::cli_output::{prompt_from, prompt_yes_no_with};
-use hermes_cli::secret_prompt::{collect_masked_input, MaskedInputError};
+use hermes_cli::cli_output::{
+    prompt_from, prompt_yes_no_localized, prompt_yes_no_with, truncated_line,
+};
+use hermes_cli::secret_prompt::{collect_masked_input, posix_key_reader, MaskedInputError};
 
 /// Scripted character source: pops from a queue, returning None (EOF-style
 /// read failure) when exhausted.
@@ -170,6 +173,87 @@ fn prompt_yes_no_hint_and_default_semantics() {
     assert!(!prompt_yes_no_with("ok?", true, &mut read_line));
 }
 
+// ── print_truncated ──────────────────────────────────────────────────────
+// PARITY: tests/hermes_cli/test_sessions_list_truncation.py (footer shape)
+// and the `cli.shared.*` English catalog strings.
+
+#[test]
+fn truncated_line_reports_exact_hidden_count_with_hint() {
+    assert_eq!(
+        truncated_line(
+            Some(3),
+            "use --limit 40 to see more",
+            &|count| format!("{count} more"),
+            "more not shown",
+        ),
+        "  … 3 more (use --limit 40 to see more)"
+    );
+}
+
+#[test]
+fn truncated_line_without_count_reports_probe_only_and_no_hint() {
+    assert_eq!(
+        truncated_line(None, "", &|count| format!("{count} more"), "more not shown"),
+        "  … more not shown"
+    );
+}
+
+#[test]
+fn truncated_line_uses_the_injected_catalog() {
+    assert_eq!(
+        truncated_line(
+            Some(2),
+            "",
+            &|count| format!("nog {count}"),
+            "meer nie gewys nie"
+        ),
+        "  … nog 2"
+    );
+}
+
+// ── localized yes/no ──────────────────────────────────────────────────────
+
+#[test]
+fn localized_yes_no_accepts_localized_affirmative_initial() {
+    let inputs = vec![Some("Ja\n".to_string())];
+    let mut queue = inputs.into_iter();
+    let mut read_line = move || queue.next().flatten();
+    assert!(prompt_yes_no_localized(
+        "weiter?",
+        false,
+        "J/n",
+        "j/N",
+        "j",
+        &mut read_line
+    ));
+
+    // English "y" still works beside a non-Latin initial.
+    let inputs = vec![Some("yes\n".to_string())];
+    let mut queue = inputs.into_iter();
+    let mut read_line = move || queue.next().flatten();
+    assert!(prompt_yes_no_localized(
+        "weiter?",
+        false,
+        "J/n",
+        "j/N",
+        "j",
+        &mut read_line
+    ));
+
+    // An empty initial leaves only the English "y" accepted.
+    let inputs = vec![Some("ja\n".to_string())];
+    let mut queue = inputs.into_iter();
+    let mut read_line = move || queue.next().flatten();
+    assert!(!prompt_yes_no_localized(
+        "ok?",
+        true,
+        "Y/n",
+        "y/N",
+        "",
+        &mut read_line
+    ));
+}
+
 // ── line_input ─────────────────────────────────────────────────────────────
 // PARITY @ 5d59366: TTY-gated fancy reader with triple fallback (non-TTY,
 // missing prompt_toolkit, runtime failure → plain reader; KI/EOF re-raise).
@@ -217,4 +301,38 @@ fn line_input_interrupt_and_eof_propagate() {
         });
         assert_eq!(out, None);
     }
+}
+
+// ── POSIX key folding ──────────────────────────────────────────────────────
+// PARITY: tests/hermes_cli/test_secret_prompt.py @ a6d60ed.
+
+fn collect_keys(keys: &str) -> Result<String, MaskedInputError> {
+    let mut chars = keys.chars();
+    let mut read_key = posix_key_reader(move || chars.next());
+    let mut write = |_text: &str| {};
+    collect_masked_input(&mut read_key, &mut write, "API key: ", "*")
+}
+
+#[test]
+fn posix_key_reader_keeps_navigation_and_function_keys_out() {
+    // Up, Home, Delete, Linux-console F1, then a lone Escape.
+    let keys = "ab\u{1b}[Acd\u{1b}OHef\u{1b}[3~g\u{1b}[[A\u{1b}h\r";
+    assert_eq!(collect_keys(keys), Ok("abcdefgh".to_string()));
+}
+
+#[test]
+fn truncated_key_sequence_never_swallows_control_keys() {
+    for keys in ["ab\u{1b}[\u{3}", "ab\u{1b}[1;\u{3}", "ab\u{1b}O\u{3}"] {
+        assert_eq!(
+            collect_keys(keys).unwrap_err(),
+            MaskedInputError::Interrupted,
+            "{keys:?}"
+        );
+    }
+    assert_eq!(
+        collect_keys("ab\u{1b}[").unwrap_err(),
+        MaskedInputError::Eof
+    );
+    assert_eq!(collect_keys("ab\u{1b}[1\r"), Ok("ab".to_string()));
+    assert_eq!(collect_keys("ab\u{1b}[\rzz"), Ok("ab".to_string()));
 }

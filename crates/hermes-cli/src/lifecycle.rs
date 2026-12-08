@@ -1,6 +1,10 @@
 //! Hermes lifecycle dispatch for first-party observers and plugins.
 //!
-//! PARITY: `hermes_cli/lifecycle.py` @ b9aa928 (whole module, lines 1-63).
+//! PARITY: `hermes_cli/lifecycle.py` @ a6d60ed (whole module, lines 1-115).
+//!
+//! The safe-worker gate is an installed flag here: upstream reads the current
+//! worker policy's `safe_mode` from a context variable, which belongs to the
+//! agent crate. `set_safe_worker_enabled` is the seam the agent installs.
 //!
 //! Upstream resolves three dependencies at call time — `hermes_cli.
 //! observability`, `hermes_cli.plugins`, and `agent.relay_runtime` — inside
@@ -32,6 +36,7 @@
 
 use parking_lot::RwLock;
 use serde_json::{Map, Value};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
 /// Keyword arguments carried through a lifecycle dispatch (upstream's
@@ -56,6 +61,20 @@ pub trait LifecyclePlugins: Send + Sync {
     fn invoke_hook(&self, hook_name: &str, kwargs: &LifecycleKwargs) -> Vec<Value>;
     /// Return whether a plugin consumes `hook_name`.
     fn has_hook(&self, hook_name: &str) -> bool;
+    /// Return whether this loaded registry has no consumer for `hook_name`.
+    ///
+    /// PARITY: `plugins.hook_unused_nowait`. The installed manager answers
+    /// from its loaded registry; no manager means the answer is unknown,
+    /// which the caller treats as "may be consumed".
+    fn hook_unused_nowait(&self, hook_name: &str) -> bool {
+        !self.has_hook(hook_name)
+    }
+}
+
+/// PARITY: `hermes_cli.plugins.ainvoke_hook` on the async manager.
+#[async_trait::async_trait]
+pub trait AsyncLifecyclePlugins: Send + Sync {
+    async fn ainvoke_hook(&self, hook_name: &str, kwargs: &LifecycleKwargs) -> Vec<Value>;
 }
 
 /// PARITY: `agent.relay_runtime.SESSION_COORDINATOR` /
@@ -71,7 +90,9 @@ pub trait RelayCoordinator: Send + Sync {
 
 static OBSERVER: RwLock<Option<Arc<dyn LifecycleObserver>>> = RwLock::new(None);
 static PLUGINS: RwLock<Option<Arc<dyn LifecyclePlugins>>> = RwLock::new(None);
+static ASYNC_PLUGINS: RwLock<Option<Arc<dyn AsyncLifecyclePlugins>>> = RwLock::new(None);
 static RELAY: RwLock<Option<Arc<dyn RelayCoordinator>>> = RwLock::new(None);
+static SAFE_WORKER: AtomicBool = AtomicBool::new(false);
 
 /// Install (or clear with `None`) the built-in observability seam.
 pub fn set_lifecycle_observer(observer: Option<Arc<dyn LifecycleObserver>>) {
@@ -81,6 +102,24 @@ pub fn set_lifecycle_observer(observer: Option<Arc<dyn LifecycleObserver>>) {
 /// Install (or clear with `None`) the plugin hook-manager seam.
 pub fn set_lifecycle_plugins(plugins: Option<Arc<dyn LifecyclePlugins>>) {
     *PLUGINS.write() = plugins;
+}
+
+/// Install (or clear with `None`) the async plugin hook-manager seam.
+pub fn set_async_lifecycle_plugins(plugins: Option<Arc<dyn AsyncLifecyclePlugins>>) {
+    *ASYNC_PLUGINS.write() = plugins;
+}
+
+/// Install the worker safe-mode flag.
+///
+/// PARITY: `agent.safe_worker_policy.safe_worker_enabled`; the policy context
+/// lives in the agent crate, so the agent installs its current value here.
+pub fn set_safe_worker_enabled(enabled: bool) {
+    SAFE_WORKER.store(enabled, Ordering::SeqCst);
+}
+
+/// True while the worker safe-mode flag is installed.
+pub fn safe_worker_enabled() -> bool {
+    SAFE_WORKER.load(Ordering::SeqCst)
 }
 
 /// Install (or clear with `None`) the Relay session-coordinator seam.
@@ -100,12 +139,18 @@ fn relay() -> Option<Arc<dyn RelayCoordinator>> {
     RELAY.read().clone()
 }
 
-/// Notify first-party observers, then invoke compatibility plugin hooks.
+fn async_plugins() -> Option<Arc<dyn AsyncLifecyclePlugins>> {
+    ASYNC_PLUGINS.read().clone()
+}
+
+/// Notify built-in observers unless safe mode is installed.
 ///
-/// PARITY: `invoke_hook` (upstream lines 11-22). The observer stage is
-/// fail-open (`except Exception: logger.warning(...)`); the plugin stage is
-/// not, matching the source's unguarded `plugins.invoke_hook` call.
-pub fn invoke_hook(hook_name: &str, kwargs: &LifecycleKwargs) -> Vec<Value> {
+/// PARITY: `_observe` (upstream lines 12-21): the safe-worker gate runs
+/// before the import, and observer exceptions are fail-open.
+fn observe(hook_name: &str, kwargs: &LifecycleKwargs) {
+    if safe_worker_enabled() {
+        return;
+    }
     match observer() {
         Some(builtin) => {
             if let Err(error) = builtin.observe_lifecycle(hook_name, kwargs) {
@@ -114,9 +159,36 @@ pub fn invoke_hook(hook_name: &str, kwargs: &LifecycleKwargs) -> Vec<Value> {
         }
         None => log::warn!("Built-in observability hook failed: observability seam not installed"),
     }
+}
+
+/// Notify first-party observers, then invoke compatibility plugin hooks.
+///
+/// PARITY: `invoke_hook` (upstream lines 11-22). The observer stage is
+/// fail-open (`except Exception: logger.warning(...)`); the plugin stage is
+/// not, matching the source's unguarded `plugins.invoke_hook` call.
+pub fn invoke_hook(hook_name: &str, kwargs: &LifecycleKwargs) -> Vec<Value> {
+    if safe_worker_enabled() {
+        return Vec::new();
+    }
+    observe(hook_name, kwargs);
     match plugins() {
         Some(manager) => manager.invoke_hook(hook_name, kwargs),
         None => Vec::new(),
+    }
+}
+
+/// Dispatch to async plugin callbacks on the caller's executor.
+///
+/// PARITY: `ainvoke_hook` (upstream lines 41-47): observers run first, then
+/// async plugin callbacks. Safe mode suppresses only the observer stage.
+pub async fn ainvoke_hook(hook_name: &str, kwargs: &LifecycleKwargs) -> Vec<Value> {
+    observe(hook_name, kwargs);
+    match async_plugins() {
+        Some(manager) => manager.ainvoke_hook(hook_name, kwargs).await,
+        None => match plugins() {
+            Some(manager) => manager.invoke_hook(hook_name, kwargs),
+            None => Vec::new(),
+        },
     }
 }
 
@@ -126,6 +198,9 @@ pub fn invoke_hook(hook_name: &str, kwargs: &LifecycleKwargs) -> Vec<Value> {
 /// hook answers `True` without consulting plugins; an inspection failure is
 /// fail-open, falling through to the plugin seam.
 pub fn has_hook(hook_name: &str) -> bool {
+    if safe_worker_enabled() {
+        return false;
+    }
     let builtin_handles = match observer() {
         Some(builtin) => match builtin.handles_hook(hook_name) {
             Ok(handles) => Some(handles),
@@ -154,14 +229,7 @@ pub fn has_hook(hook_name: &str) -> bool {
 /// first two fail-open. The core step only runs for a truthy session id
 /// (`str(kwargs.get("session_id") or "")`).
 pub fn finalize_session(kwargs: &LifecycleKwargs) -> Vec<Value> {
-    match observer() {
-        Some(builtin) => {
-            if let Err(error) = builtin.observe_lifecycle("on_session_finalize", kwargs) {
-                log::warn!("Built-in observability hook failed: {error}");
-            }
-        }
-        None => log::warn!("Built-in observability hook failed: observability seam not installed"),
-    }
+    observe("on_session_finalize", kwargs);
 
     let session_id = session_id_of(kwargs);
     if !session_id.is_empty() {
@@ -183,6 +251,63 @@ pub fn finalize_session(kwargs: &LifecycleKwargs) -> Vec<Value> {
         Some(manager) => manager.invoke_hook("on_session_finalize", kwargs),
         None => Vec::new(),
     }
+}
+
+/// Hooks consumed by the built-in Relay shared-metrics observer.
+///
+/// PARITY: `HANDLED_HOOKS` (hermes_cli/observability/relay_shared_metrics.py
+/// lines 1475-1491 @ a6d60ed).
+pub const HANDLED_HOOKS: [&str; 14] = [
+    "on_session_start",
+    "pre_llm_call",
+    "pre_api_request",
+    "pre_tool_call",
+    "post_tool_call",
+    "post_approval_response",
+    "on_skill_lifecycle",
+    "post_api_request",
+    "post_auxiliary_call",
+    "api_request_error",
+    "on_session_end",
+    "subagent_stop",
+    "on_session_finalize",
+    "on_session_reset",
+];
+
+/// True when nothing in the active profile can consume `hook_name`.
+///
+/// PARITY: `hook_known_unused` (upstream lines 75-89): safe mode answers
+/// without loading anything; a built-in handled hook is always consumed;
+/// otherwise the loaded plugin registry decides.
+pub fn hook_known_unused(hook_name: &str) -> bool {
+    if safe_worker_enabled() {
+        return true;
+    }
+    if HANDLED_HOOKS.contains(&hook_name) {
+        return false;
+    }
+    plugins().is_some_and(|manager| manager.hook_unused_nowait(hook_name))
+}
+
+/// User-facing text from `on_session_finalize` results: a non-empty string,
+/// or an object's `message` string.
+///
+/// PARITY: `session_end_messages` (upstream lines 92-101).
+pub fn session_end_messages(results: &[Value]) -> Vec<String> {
+    let mut messages = Vec::new();
+    for result in results {
+        let text = match result {
+            Value::Object(map) => map.get("message"),
+            other => Some(other),
+        };
+        if let Some(Value::String(text)) = text {
+            let text = text.trim();
+            if !text.is_empty() {
+                messages.push(text.to_string());
+            }
+        }
+    }
+    messages
 }
 
 /// PARITY: `str(kwargs.get("session_id") or "")` (upstream line 49) —
