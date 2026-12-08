@@ -66,3 +66,4 @@ pub mod security;
 pub mod slack;
 pub mod slack_image_batch;
 pub mod telegram;
+pub mod telegram_update_admission;
