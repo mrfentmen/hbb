@@ -231,10 +231,9 @@ fn foreign_handoffs(
             if id.is_some_and(|id| known.contains(id)) {
                 return false;
             }
-            let Some(log) = adoptable_log(
-                obj.get("output_log").and_then(Value::as_str),
-                output_dir,
-            ) else {
+            let Some(log) =
+                adoptable_log(obj.get("output_log").and_then(Value::as_str), output_dir)
+            else {
                 return false;
             };
             if !log.exists() {
@@ -282,10 +281,7 @@ impl RecoveredSession {
         let mut payload = Map::new();
         payload.insert("session_id".to_string(), self.entry["session_id"].clone());
         payload.insert("check_interval".to_string(), json!(interval));
-        payload.insert(
-            "session_key".to_string(),
-            self.entry["session_key"].clone(),
-        );
+        payload.insert("session_key".to_string(), self.entry["session_key"].clone());
         for key in WATCHER_ROUTE_KEYS {
             payload.insert(
                 key.to_string(),
@@ -374,7 +370,10 @@ impl ProcessCheckpoint {
             .and_then(Value::as_str)
             .unwrap_or("")
             .to_string();
-        entry.insert("command".to_string(), json!(crate::guard::redact_secrets(&command)));
+        entry.insert(
+            "command".to_string(),
+            json!(crate::guard::redact_secrets(&command)),
+        );
         let owner_task_id = obj
             .get("owner_task_id")
             .and_then(Value::as_str)
@@ -388,11 +387,7 @@ impl ProcessCheckpoint {
 
     /// Atomically rewrite the checkpoint under the file lock. A hosted caller
     /// neither takes the lock nor rewrites this host's file.
-    pub fn write(
-        &self,
-        policy: &impl CheckpointPolicy,
-        extra_entries: &[Value],
-    ) -> io::Result<()> {
+    pub fn write(&self, policy: &impl CheckpointPolicy, extra_entries: &[Value]) -> io::Result<()> {
         if self.env.hosted {
             return Ok(());
         }
@@ -455,7 +450,11 @@ impl ProcessCheckpoint {
             let Some(id) = session_id(&entry) else {
                 continue;
             };
-            if self.running.iter().any(|session| session_id(session) == Some(id)) {
+            if self
+                .running
+                .iter()
+                .any(|session| session_id(session) == Some(id))
+            {
                 continue;
             }
             let scope = obj
@@ -515,7 +514,10 @@ impl ProcessCheckpoint {
             session.insert("owner_task_id".to_string(), json!(owner_task_id));
             session.insert(
                 "started_at".to_string(),
-                json!(obj.get("started_at").and_then(Value::as_f64).unwrap_or_else(now_seconds)),
+                json!(obj
+                    .get("started_at")
+                    .and_then(Value::as_f64)
+                    .unwrap_or_else(now_seconds)),
             );
             session.insert(
                 "output_log".to_string(),

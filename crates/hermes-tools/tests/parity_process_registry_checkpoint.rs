@@ -125,7 +125,9 @@ fn write_redacts_backfills_and_keeps_only_live_worker_handoffs() {
         {"session_id": "proc_owner", "command": "duplicate"},
         {"session_id": "proc_extra", "command": "extra"}
     ]);
-    checkpoint.write(&policy, extra.as_array().unwrap()).unwrap();
+    checkpoint
+        .write(&policy, extra.as_array().unwrap())
+        .unwrap();
     let written = read_json(&checkpoint_path(dir.path()));
     let written = rows(&written);
     assert_eq!(
@@ -149,7 +151,10 @@ fn write_redacts_backfills_and_keeps_only_live_worker_handoffs() {
     assert_eq!(owner["owner_pid"].as_u64(), Some(4242));
     assert_eq!(owner["owner_task_id"].as_str(), Some("t1"));
     assert_eq!(owner["output_log"].as_str(), Some(""));
-    assert!(owner.get("exited").is_none(), "only checkpoint fields persist");
+    assert!(
+        owner.get("exited").is_none(),
+        "only checkpoint fields persist"
+    );
     assert!(!serde_json::to_string(&written)
         .unwrap()
         .contains("sk-secret1234567890"));
@@ -225,25 +230,25 @@ fn recovery_adopts_live_and_log_backed_sessions_and_skips_bad_fates() {
     assert_eq!(live.entry["detached"].as_bool(), Some(true));
     assert_eq!(live.entry["owner_task_id"].as_str(), Some("task-live"));
     assert_eq!(live.entry["command"].as_str(), Some("server"));
-    assert_eq!(live.watcher_payload(), Some(json!({
-        "session_id": "live",
-        "check_interval": 5,
-        "session_key": "key-1",
-        "platform": "telegram",
-        "chat_id": "c1",
-        "user_id": "",
-        "user_name": "",
-        "thread_id": "",
-        "message_id": "",
-        "notify_on_complete": true,
-        "parent_session_id": "parent-1",
-    })));
+    assert_eq!(
+        live.watcher_payload(),
+        Some(json!({
+            "session_id": "live",
+            "check_interval": 5,
+            "session_key": "key-1",
+            "platform": "telegram",
+            "chat_id": "c1",
+            "user_id": "",
+            "user_name": "",
+            "thread_id": "",
+            "message_id": "",
+            "notify_on_complete": true,
+            "parent_session_id": "parent-1",
+        }))
+    );
     assert!(!live.needs_log_reader());
     assert!(recovered[1].needs_log_reader());
-    assert_eq!(
-        recovered[1].entry["output_log"].as_str(),
-        log.to_str()
-    );
+    assert_eq!(recovered[1].entry["output_log"].as_str(), log.to_str());
     assert_eq!(recovered[1].watcher_payload(), None);
     assert_eq!(
         *policy.stops.borrow(),
@@ -290,7 +295,10 @@ fn recovery_is_a_noop_for_missing_corrupt_or_already_tracked_entries() {
     assert_eq!(rows(&read_json(&checkpoint_path(dir.path()))).len(), 1);
 
     assert_eq!(
-        adoptable_log(Some("/elsewhere/proc.log"), &dir.path().join("logs/process-output")),
+        adoptable_log(
+            Some("/elsewhere/proc.log"),
+            &dir.path().join("logs/process-output")
+        ),
         None
     );
     assert_eq!(
