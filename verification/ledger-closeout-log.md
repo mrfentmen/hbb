@@ -303,6 +303,27 @@ Strict: 97/18,093 = **0.54%**.
   Python `urlencode` (`quote_plus`) semantics.
 - Tests: empty roster, provisioned-only token mode, escaped OAuth anchor,
   password form/script-once, native chooser re-entry, and notice headings.
+- Verification: Ubuntu was green through `18fce6a` (base, request_utils,
+  cookies, middleware). GitHub Actions had not created a run for the
+  login_page head `b20abd3` when this batch stopped, so login_page is
+  committed but not CI-verified yet.
+
+## Open-row blockers (not closed)
+
+These rows are open with a concrete blocker, per the closeout rules:
+
+- `hermes_cli.dashboard_auth.registry` (114 LOC): upstream `scope=None`
+  resolves through `hermes_home_key` / `normalize_scope` from
+  `hermes_constants`, and storage is the shared `ProviderRegistry`.
+  Neither helper exists in the Rust `hermes-constants` crate (only home
+  resolution), and that crate is INACTIVE under `ASSIGNMENTS.md`. Porting
+  the helpers here would duplicate an unported row; this lane did not.
+- `hermes_cli.managed_scope` (197 LOC): the existing Rust port lives in
+  `crates/hermes-agent/src/managed_scope.rs`, which is outside this lane's
+  `crates/hermes-cli/**` ownership, and it lacks a6d60ed's
+  `pinned_terminal_backend`, strict loaders and config-backend gate.
+- `hermes_cli.main` (3,322 LOC): the command tree / TUI surface is frozen
+  under `ASSIGNMENTS.md` and is not a leaf port.
 
 ## Deferred checks
 
