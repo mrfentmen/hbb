@@ -205,11 +205,7 @@ pub fn refresh_provider_coalesced(
         let flight = {
             let mut state = state().lock().unwrap_or_else(|e| e.into_inner());
             prune_locked(&mut state, Instant::now());
-            let flight = state
-                .flights
-                .entry(key)
-                .or_insert_with(new_flight)
-                .clone();
+            let flight = state.flights.entry(key).or_insert_with(new_flight).clone();
             flight.users.fetch_add(1, Ordering::SeqCst);
             flight
         };
@@ -225,10 +221,7 @@ pub fn refresh_provider_coalesced(
                 }
             }
         }
-        let mut guard = flight
-            .owned
-            .lock()
-            .unwrap_or_else(|e| e.into_inner());
+        let mut guard = flight.owned.lock().unwrap_or_else(|e| e.into_inner());
         if *guard {
             while *guard {
                 guard = flight
@@ -260,14 +253,7 @@ pub fn refresh_provider_coalesced(
                 Ok(Some(session))
             }
             Err(RefreshCallError::Expired) => {
-                store_locked(
-                    &key,
-                    provider,
-                    None,
-                    FAILURE_TTL,
-                    generation,
-                    &flight,
-                );
+                store_locked(&key, provider, None, FAILURE_TTL, generation, &flight);
                 Ok(None)
             }
             Err(RefreshCallError::Unreachable(err)) => Err(err),
@@ -280,10 +266,7 @@ pub fn refresh_provider_coalesced(
             let mut state = state().lock().unwrap_or_else(|e| e.into_inner());
             release_locked(&mut state, &key, &flight);
         }
-        let mut guard = flight
-            .owned
-            .lock()
-            .unwrap_or_else(|e| e.into_inner());
+        let mut guard = flight.owned.lock().unwrap_or_else(|e| e.into_inner());
         *guard = false;
         flight.finished.notify_all();
         return outcome;
