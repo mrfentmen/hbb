@@ -40,7 +40,10 @@ fn deterministic_and_collision_free_for_distinct_inputs() {
         sanitize_task_id_for_path("a:b"),
         sanitize_task_id_for_path("a_b")
     );
-    assert_ne!(sanitize_task_id_for_path("!!!"), sanitize_task_id_for_path("@@@"));
+    assert_ne!(
+        sanitize_task_id_for_path("!!!"),
+        sanitize_task_id_for_path("@@@")
+    );
 }
 
 #[test]
@@ -69,10 +72,9 @@ fn oversized_input_truncates_with_unique_digest() {
 #[test]
 fn sanitized_dir_is_creatable() {
     let tmp = TempDir::new().expect("tmp dir");
-    let target = tmp
-        .path()
-        .join("docker")
-        .join(sanitize_task_id_for_path("session:agent:main:telegram:dm:12345"));
+    let target = tmp.path().join("docker").join(sanitize_task_id_for_path(
+        "session:agent:main:telegram:dm:12345",
+    ));
     fs::create_dir_all(&target).expect("create sandbox dir");
     assert!(target.is_dir());
 }
