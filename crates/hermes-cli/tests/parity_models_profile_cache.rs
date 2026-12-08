@@ -11,7 +11,10 @@ fn launch_slot_reads_and_writes_without_override() {
     let mut slots = ProfileSlots::default();
     assert_eq!(slots.get("curated", json!([]), None, "ignored"), None);
     slots.set("curated", json!([1, 2]), None, "ignored");
-    assert_eq!(slots.get("curated", json!([]), None, "ignored"), Some(json!([1, 2])));
+    assert_eq!(
+        slots.get("curated", json!([]), None, "ignored"),
+        Some(json!([1, 2]))
+    );
 }
 
 #[test]

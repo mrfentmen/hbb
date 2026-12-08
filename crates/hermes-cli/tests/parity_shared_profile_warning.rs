@@ -15,7 +15,10 @@ fn entry(install: &str, home: &str) -> LedgerEntry {
 #[test]
 fn another_install_in_the_same_home_warns() {
     let entries = [entry("canary", "home-key")];
-    assert_eq!(shared_profile_warning("stable", "home-key", &entries), WARNING);
+    assert_eq!(
+        shared_profile_warning("stable", "home-key", &entries),
+        WARNING
+    );
 }
 
 #[test]
@@ -57,7 +60,10 @@ fn one_matching_entry_among_many_warns() {
         entry("canary", "other-home"),
         entry("other", "home-key"),
     ];
-    assert_eq!(shared_profile_warning("stable", "home-key", &entries), WARNING);
+    assert_eq!(
+        shared_profile_warning("stable", "home-key", &entries),
+        WARNING
+    );
 }
 
 #[test]
