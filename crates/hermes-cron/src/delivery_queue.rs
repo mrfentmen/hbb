@@ -187,7 +187,8 @@ impl DeliveryQueue {
         .map_err(|err| err.to_string())?;
         let result = body(&conn);
         if result.is_ok() {
-            conn.execute_batch("COMMIT").map_err(|err| err.to_string())?;
+            conn.execute_batch("COMMIT")
+                .map_err(|err| err.to_string())?;
         } else {
             let _ = conn.execute_batch("ROLLBACK");
         }
@@ -288,9 +289,8 @@ impl DeliveryQueue {
             }
             let mut delivery =
                 find_row(conn, &execution_id)?.ok_or_else(|| "claimed row vanished".to_owned())?;
-            delivery.job = Some(
-                serde_json::from_str(&delivery.job_json).map_err(|err| err.to_string())?,
-            );
+            delivery.job =
+                Some(serde_json::from_str(&delivery.job_json).map_err(|err| err.to_string())?);
             self.lock().insert(execution_id);
             Ok(Some(delivery))
         })
@@ -338,7 +338,9 @@ impl DeliveryQueue {
     /// Redact terminal payloads and keep only bounded outcome metadata
     /// (`_prune_terminal_unlocked`, `:39-75`).
     pub fn prune_terminal(&self) -> Result<(), String> {
-        self.with_conn(false, |conn| prune_terminal(conn, self.max_terminal_deliveries))
+        self.with_conn(false, |conn| {
+            prune_terminal(conn, self.max_terminal_deliveries)
+        })
     }
 
     /// Fence dead owners as `unknown`; never replay an uncertain send
@@ -558,9 +560,7 @@ impl DeliveryQueue {
 /// `queue_path` — `home/cron/deliveries.db` (`:77-83`).
 pub fn queue_path(home: Option<&Path>) -> PathBuf {
     let root = home.map(Path::to_path_buf).unwrap_or_else(default_home);
-    let absolute = root
-        .canonicalize()
-        .unwrap_or_else(|_| absolute_path(&root));
+    let absolute = root.canonicalize().unwrap_or_else(|_| absolute_path(&root));
     absolute.join("cron").join("deliveries.db")
 }
 
@@ -648,7 +648,11 @@ fn initialize_schema(conn: &Connection) -> Result<(), String> {
         "ALTER TABLE deliveries ADD COLUMN for_failure INTEGER NOT NULL DEFAULT 0",
         [],
     ) {
-        if !err.to_string().to_lowercase().contains("duplicate column name") {
+        if !err
+            .to_string()
+            .to_lowercase()
+            .contains("duplicate column name")
+        {
             return Err(err.to_string());
         }
     }
@@ -814,8 +818,7 @@ fn settle_job_record(
         };
         let stored_error = error.map(|err| err.chars().take(2000).collect::<String>());
         if next_status == status
-            && stored_error.as_deref()
-                == job.get("last_delivery_error").and_then(Value::as_str)
+            && stored_error.as_deref() == job.get("last_delivery_error").and_then(Value::as_str)
         {
             break;
         }
@@ -830,10 +833,12 @@ fn settle_job_record(
     if changed {
         let tmp = home.join(format!(".jobs.json.tmp-{}", process::id()));
         let mut file = File::create(&tmp).map_err(|err| err.to_string())?;
-        file.write_all(serde_json::to_string_pretty(&jobs)
-            .map_err(|err| err.to_string())?
-            .as_bytes())
-            .map_err(|err| err.to_string())?;
+        file.write_all(
+            serde_json::to_string_pretty(&jobs)
+                .map_err(|err| err.to_string())?
+                .as_bytes(),
+        )
+        .map_err(|err| err.to_string())?;
         file.sync_all().map_err(|err| err.to_string())?;
         drop(file);
         fs::rename(&tmp, &jobs_path).map_err(|err| err.to_string())?;

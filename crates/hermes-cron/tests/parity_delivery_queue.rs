@@ -40,7 +40,9 @@ fn pending_delivery_is_claimed_and_sent_once() {
     let calls = Arc::new(std::sync::Mutex::new(Vec::new()));
     let sink = calls.clone();
     let send = move |job: &Value, content: &str, failure: bool| -> Result<(), String> {
-        sink.lock().unwrap().push((job.clone(), content.to_owned(), failure));
+        sink.lock()
+            .unwrap()
+            .push((job.clone(), content.to_owned(), failure));
         Ok(())
     };
 
@@ -48,7 +50,10 @@ fn pending_delivery_is_claimed_and_sent_once() {
     assert_eq!(queue.drain(&send, 20).unwrap(), 0);
     let calls = calls.lock().unwrap();
     assert_eq!(calls.len(), 1);
-    assert_eq!(calls[0], (json!({"id": "job-1"}), "brief".to_owned(), false));
+    assert_eq!(
+        calls[0],
+        (json!({"id": "job-1"}), "brief".to_owned(), false)
+    );
     drop(calls);
 
     let status = queue.get_status("exec-1").unwrap().unwrap();
@@ -110,10 +115,7 @@ fn terminal_delivery_retention_is_bounded() {
     }
 
     for index in 0..4 {
-        let status = queue
-            .get_status(&format!("exec-{index}"))
-            .unwrap()
-            .unwrap();
+        let status = queue.get_status(&format!("exec-{index}")).unwrap().unwrap();
         assert_eq!(status.status, "delivered");
     }
 
@@ -202,7 +204,13 @@ fn legacy_queue_schema_adds_failure_lane_before_enqueue() {
             true,
         )
         .unwrap();
-    assert!(queue.get_status("exec-migrated").unwrap().unwrap().for_failure);
+    assert!(
+        queue
+            .get_status("exec-migrated")
+            .unwrap()
+            .unwrap()
+            .for_failure
+    );
 }
 
 #[test]
@@ -309,8 +317,7 @@ fn same_gateway_recovers_terminalization_failure_without_resending() {
     // fails, as an unavailable database does upstream. The lock is released
     // after drain returns, before the next drain fences the row.
     let db = queue.path().to_path_buf();
-    let held: Arc<std::sync::Mutex<Option<Connection>>> =
-        Arc::new(std::sync::Mutex::new(None));
+    let held: Arc<std::sync::Mutex<Option<Connection>>> = Arc::new(std::sync::Mutex::new(None));
     let slot = held.clone();
     let send = move |_job: &Value, _content: &str, _failure: bool| -> Result<(), String> {
         let conn = Connection::open(&db).unwrap();

@@ -795,7 +795,9 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "chrono-tz",
+ "hermes-logging",
  "log",
+ "rusqlite",
  "serde",
  "serde_json",
  "tempfile",
