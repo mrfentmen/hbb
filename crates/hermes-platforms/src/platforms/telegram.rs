@@ -21,3 +21,195 @@ pub fn register(ctx: &dyn PluginCtx) {
         install_hint: "Run `hermes setup` to install Telegram support.".to_string(),
     });
 }
+
+// PARITY: `plugins/platforms/telegram/telegram_ingress.py` @ a6d60ed (79 LOC).
+// A shared contact has no `text`, so no text/media handler matches it; render it
+// as a text turn. A photo/album still buffered when /stop, /new or /reset ends
+// the session must not flush into a new turn after that reset boundary.
+// Divergence: the async PTB handler's adapter calls (authorization, group
+// observation, event building) belong to the gateway adapter, not this crate;
+// the handler's branch structure is exposed as `contact_disposition` and the
+// buffer/task state it mutates is ported verbatim. No process environment or
+// sockets are read here.
+pub mod telegram_ingress {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::Arc;
+
+    /// A Telegram `Contact`: only fields the upstream renderer reads.
+    #[derive(Debug, Clone, Default, PartialEq, Eq)]
+    pub struct Contact {
+        pub first_name: Option<String>,
+        pub last_name: Option<String>,
+        pub phone_number: Option<String>,
+        /// Telegram's optional integer `user_id`; 0 is absent to upstream.
+        pub user_id: Option<i64>,
+        pub vcard: Option<String>,
+    }
+
+    /// The agent-facing text block for a Telegram `Contact`.
+    ///
+    /// Header first, then non-empty Name / Phone / Telegram user id lines,
+    /// then a `vCard:` marker and the raw card. Matches upstream's `if value`
+    /// truthiness: empty strings and a zero user id add no line.
+    pub fn contact_text(contact: &Contact) -> String {
+        let mut parts = vec!["[The user shared a contact card.]".to_string()];
+        let name = [contact.first_name.as_deref(), contact.last_name.as_deref()]
+            .into_iter()
+            .flatten()
+            .filter(|p| !p.is_empty())
+            .collect::<Vec<&str>>()
+            .join(" ");
+        let user_id = contact
+            .user_id
+            .filter(|id| *id != 0)
+            .map(|id| id.to_string());
+        for (label, value) in [
+            ("Name", Some(name.as_str())),
+            ("Phone", contact.phone_number.as_deref()),
+            ("Telegram user id", user_id.as_deref()),
+        ] {
+            if let Some(value) = value.filter(|v| !v.is_empty()) {
+                parts.push(format!("{label}: {value}"));
+            }
+        }
+        if let Some(vcard) = contact.vcard.as_deref().filter(|v| !v.is_empty()) {
+            parts.push("vCard:".to_string());
+            parts.push(vcard.to_string());
+        }
+        parts.join("\n")
+    }
+
+    /// Outcome of a contact update, matching `_handle_contact_message`'s
+    /// branch order. `proceed` is `_should_process_message`; `observe` is
+    /// `_should_observe_unmentioned_group_message`.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub enum ContactDisposition {
+        /// No contact on the effective message: nothing to do.
+        NoContact,
+        /// Sender not authorized: log and drop.
+        Blocked,
+        /// Unmentioned group chatter: keep the card for a later mention.
+        Observe,
+        /// Deliver the rendered card as a text turn.
+        Turn,
+    }
+
+    /// Pure gate for the contact handler. A card delivered as a turn or held
+    /// for observation is rendered with `contact_text` by the caller.
+    pub fn contact_disposition(
+        has_contact: bool,
+        authorized: bool,
+        proceed: bool,
+        observe: bool,
+    ) -> ContactDisposition {
+        if !has_contact {
+            ContactDisposition::NoContact
+        } else if !authorized {
+            ContactDisposition::Blocked
+        } else if !proceed {
+            if observe {
+                ContactDisposition::Observe
+            } else {
+                ContactDisposition::NoContact
+            }
+        } else {
+            ContactDisposition::Turn
+        }
+    }
+
+    /// One buffered burst/album entry with the session it will surface as a
+    /// turn for. `key` is the upstream dict key (batch key / album id).
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    pub struct BufferedEvent {
+        pub key: String,
+        pub session_key: String,
+    }
+
+    /// Shared cancellation state of a pending flush. A clone stays valid after
+    /// the task is removed from its buffer map, so a caller can prove the
+    /// reset boundary cancelled it.
+    #[derive(Debug, Clone, Default)]
+    pub struct CancelFlag(Arc<AtomicBool>);
+
+    impl CancelFlag {
+        /// Whether cancellation was observed on this flush.
+        pub fn is_cancelled(&self) -> bool {
+            self.0.load(Ordering::SeqCst)
+        }
+    }
+
+    /// One pending flush timer for a buffered burst/album.
+    #[derive(Debug, Clone)]
+    pub struct FlushTask {
+        pub key: String,
+        /// Mirrors asyncio `Task.done()`: a finished timer is not cancelled.
+        pub done: bool,
+        cancelled: CancelFlag,
+    }
+
+    impl FlushTask {
+        pub fn new(key: impl Into<String>, done: bool) -> Self {
+            Self {
+                key: key.into(),
+                done,
+                cancelled: CancelFlag::default(),
+            }
+        }
+
+        /// Handle that observes cancellation after this task is dropped.
+        pub fn cancel_flag(&self) -> CancelFlag {
+            self.cancelled.clone()
+        }
+    }
+
+    /// The two photo-burst and two album buffers the Telegram adapter holds.
+    /// Values are caller-owned; this crate never creates timers or reads env.
+    #[derive(Debug, Clone, Default)]
+    pub struct MediaBuffers {
+        pub pending_photo_batches: Vec<BufferedEvent>,
+        pub photo_batch_tasks: Vec<FlushTask>,
+        pub media_group_events: Vec<BufferedEvent>,
+        pub media_group_tasks: Vec<FlushTask>,
+    }
+
+    /// Drop every buffered event whose session is `session_key`, removing and
+    /// cancelling its flush task unless the task is already done. Returns the
+    /// number of buffered events dropped.
+    fn drop_matching(
+        pending: &mut Vec<BufferedEvent>,
+        tasks: &mut Vec<FlushTask>,
+        session_key: &str,
+    ) -> usize {
+        let keys: Vec<String> = pending
+            .iter()
+            .filter(|buffered| buffered.session_key == session_key)
+            .map(|buffered| buffered.key.clone())
+            .collect();
+        pending.retain(|buffered| buffered.session_key != session_key);
+        let mut dropped = 0;
+        for key in keys {
+            if let Some(index) = tasks.iter().position(|task| task.key == key) {
+                let task = tasks.remove(index);
+                if !task.done {
+                    task.cancelled.0.store(true, Ordering::SeqCst);
+                }
+            }
+            dropped += 1;
+        }
+        dropped
+    }
+
+    /// Drop `session_key`'s buffered photo bursts and albums so they cannot
+    /// surface as a turn after a reset boundary. Returns the count dropped.
+    pub fn discard_session_media_buffers(buffers: &mut MediaBuffers, session_key: &str) -> usize {
+        drop_matching(
+            &mut buffers.pending_photo_batches,
+            &mut buffers.photo_batch_tasks,
+            session_key,
+        ) + drop_matching(
+            &mut buffers.media_group_events,
+            &mut buffers.media_group_tasks,
+            session_key,
+        )
+    }
+}
