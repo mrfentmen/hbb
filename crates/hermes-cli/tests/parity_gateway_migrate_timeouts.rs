@@ -17,6 +17,6 @@ fn unit_timeout_budgets() {
 // pinned by the upstream launchd test (verify >= handoff).
 #[test]
 fn unit_verify_budget_covers_handoff() {
-    assert!(VERIFY_SECONDS >= RESTART_HANDOFF_SECONDS);
-    assert!(ROLLBACK_VERIFY_SECONDS <= VERIFY_SECONDS);
+    const { assert!(VERIFY_SECONDS >= RESTART_HANDOFF_SECONDS) };
+    const { assert!(ROLLBACK_VERIFY_SECONDS <= VERIFY_SECONDS) };
 }
