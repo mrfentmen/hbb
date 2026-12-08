@@ -43,7 +43,7 @@ fn action_enum_covers_every_dispatched_action() {
             "missing action {action}"
         );
     }
-    assert!(!actions.contains(&"nope"));
+    assert!(!actions.iter().any(|action| action == "nope"));
 }
 
 #[test]
