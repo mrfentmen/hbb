@@ -6,6 +6,8 @@
 //! Adapter body is a separate missing row; `register` records the entry
 //! contract only.
 
+pub mod adapter_hint;
+
 use crate::{PlatformRegistration, PluginCtx};
 
 /// Upstream `register_platform(name="discord", …)`.
