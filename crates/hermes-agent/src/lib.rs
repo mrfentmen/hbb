@@ -44,6 +44,7 @@ pub mod prompt;
 pub mod proxy_sources;
 pub mod reactions;
 pub mod reasoning_summaries;
+pub mod redact_command_segments;
 pub mod run_agent;
 pub mod secret_sources;
 pub mod ssl_guard;
