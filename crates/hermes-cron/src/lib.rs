@@ -2,17 +2,18 @@
 //! (`cron/jobs.py`), per the frozen contract in
 //! `verification/cron-contract.md` (tasks 61–63 core; starts task 76).
 //!
-//! Scope v1 (pure scheduling math only — no threads, no process spawning,
-//! no file I/O, no dispatch):
+//! Scope v1 (pure scheduling math plus store-health probes — no threads,
+//! no process spawning, no dispatch):
 //! - schedule parse ([`parse::parse_schedule`], contract §61,
 //!   `cron/jobs.py:791-864`)
 //! - timezone-aware next-fire ([`next_fire::compute_next_run`], §62,
 //!   `cron/jobs.py:1195-1262`)
 //! - grace/lateness classification ([`grace`], catch-up.json)
 //! - deadline ticker math + cadence ([`ticker`], §63)
+//! - unwritable-store degraded state and probes ([`store_health`])
 //!
 //! Not in v1 (later packages, deliberately not invented here): run ledger,
-//! overlap/claim policy, retry ladders, dispatch, CLI, any I/O.
+//! overlap/claim policy, retry ladders, dispatch, CLI, the job store's save path.
 //!
 //! Divergences (documented per RULES §2):
 //! - cron matching implements the standard 5-field subset (plus croniter's
@@ -36,6 +37,7 @@ pub mod next_fire;
 pub mod parse;
 pub mod record;
 pub mod schedule;
+pub mod store_health;
 pub mod ticker;
 pub mod tz;
 
@@ -55,6 +57,15 @@ pub use next_fire::{compute_next_run, schedule_cadence_seconds, ONESHOT_GRACE_SE
 pub use parse::{natural_to_cron, parse_clock, parse_duration, parse_schedule, ClockTime};
 pub use record::{JobRecord, Repeat};
 pub use schedule::Schedule;
+pub use store_health::{
+    degraded_record, degraded_records, describe_error, dispatch_blocked, dispatch_blocked_at,
+    end_recovery_window, errno_name, fix_hint, forget_stores, free_bytes, home_store_key, is_root,
+    is_unwritable_errno, note_unwritable, note_unwritable_at, note_writable, note_writable_at,
+    outage_covers, probe_report, probe_store, recheck_idle, recheck_idle_at, run_keys,
+    set_transition_listener, store_key, Listener, NoticeFields, ReportFields, RunKey,
+    StoreDegraded, StoreWriteError, FIX_HINT, LOW_FREE_BYTES, PROBE_INTERVAL_SECONDS,
+    UNWRITABLE_ERRNOS,
+};
 pub use ticker::{
     advance_tick, fire_claim_is_stale, inactivity_limit, inactivity_timed_out,
     inflight_allowance_seconds, inflight_is_stale, live_owner_stale_after,
