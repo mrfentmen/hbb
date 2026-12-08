@@ -36,6 +36,14 @@ pub trait StreamWriterFence: Send + Sync {
 #[derive(Debug, PartialEq, Eq)]
 pub struct StreamWriterFenceError(pub String);
 
+impl std::fmt::Display for StreamWriterFenceError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.0)
+    }
+}
+
+impl std::error::Error for StreamWriterFenceError {}
+
 /// PARITY: `_fence_call` (upstream lines 30-38): call the named fence when
 /// it exists; `fallback` when missing or raising (logged at debug).
 fn fence_call(
