@@ -328,6 +328,16 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/parity_telegram_media_retry.rs",
     ),
     (
+        "telegram_pool_src",
+        "hermes-platforms",
+        "src/telegram_pool.rs",
+    ),
+    (
+        "telegram_pool",
+        "hermes-platforms",
+        "tests/parity_telegram_pool.rs",
+    ),
+    (
         "telegram_ingress",
         "hermes-platforms",
         "tests/telegram_ingress.rs",
@@ -531,6 +541,8 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
             "telegram_v4",
             "telegram_retry_src",
             "telegram_retry",
+            "telegram_pool_src",
+            "telegram_pool",
             "telegram_ingress",
             "telegram_topic_transfer",
         ],

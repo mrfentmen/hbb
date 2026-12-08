@@ -18,7 +18,8 @@ use hermes_platforms::telegram_pool::{
     TimerHandle, RETIRE_GRACE_S,
 };
 
-const API: &str = "https://api.telegram.org/bot1/getMe";
+// A loopback URL: the transport is a local seam, so no test may name a live vendor endpoint.
+const API: &str = "http://127.0.0.1:1/bot1/getMe";
 
 #[derive(Default)]
 struct Log {
