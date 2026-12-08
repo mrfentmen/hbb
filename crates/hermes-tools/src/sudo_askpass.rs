@@ -248,7 +248,10 @@ pub fn has_background_sudo(command: Option<&str>) -> bool {
     if events.iter().any(|event| {
         event.kind == Kind::Word
             && matches!(
-                chars[event.start..event.end].iter().collect::<String>().as_str(),
+                chars[event.start..event.end]
+                    .iter()
+                    .collect::<String>()
+                    .as_str(),
                 "case" | "coproc"
             )
     }) {
@@ -330,7 +333,12 @@ where
 const VALUE_SHORT_OPTIONS: &str = "ugpCDrtUTRhc";
 const ENV_VALUE_OPTIONS: &[&str] = &["-u", "--unset", "-C", "--chdir", "-a", "--argv0"];
 const ENV_FLAG_OPTIONS: &[&str] = &[
-    "-i", "--ignore-environment", "-0", "--null", "-v", "--debug",
+    "-i",
+    "--ignore-environment",
+    "-0",
+    "--null",
+    "-v",
+    "--debug",
 ];
 
 fn env_flag_option(word: &str) -> bool {
@@ -543,8 +551,7 @@ fn looks_like_env_assignment(token: &str) -> bool {
     if !first.is_ascii_alphabetic() && first != b'_' {
         return false;
     }
-    name.bytes()
-        .all(|b| b.is_ascii_alphanumeric() || b == b'_')
+    name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
 }
 
 /// One shell token, preserving quotes and escapes. Mirrors the upstream
@@ -603,7 +610,10 @@ fn scan_shell(chars: &[char]) -> Vec<Event> {
             at_start = at_start || ch == '\n';
         } else if ch == '#' {
             kind = Kind::Comment;
-            end = chars[i..].iter().position(|c| *c == '\n').map_or(chars.len(), |p| i + p);
+            end = chars[i..]
+                .iter()
+                .position(|c| *c == '\n')
+                .map_or(chars.len(), |p| i + p);
         } else if chars[i..].starts_with(&['&', '&'])
             || chars[i..].starts_with(&['|', '|'])
             || chars[i..].starts_with(&[';', ';'])

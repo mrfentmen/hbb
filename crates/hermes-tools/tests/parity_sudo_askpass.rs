@@ -22,9 +22,7 @@ fn prologue_has_the_upstream_head_and_default_check() {
     let p = build_prologue(1, TOKEN);
     assert!(p.starts_with("__hermes_sudo_pw=; __hermes_sudo_o=(-S -p '')\n"));
     assert!(p.contains("if \\builtin test -n \"$__hermes_sudo_dir\" &&\n"));
-    assert!(p.contains(
-        "  ( SUDO_ASKPASS=/bin/false sudo -A -V ) </dev/null >/dev/null 2>&1 &&\n"
-    ));
+    assert!(p.contains("  ( SUDO_ASKPASS=/bin/false sudo -A -V ) </dev/null >/dev/null 2>&1 &&\n"));
     assert!(p.contains(
         "  \\builtin test -x /bin/cat && \\builtin test -x /bin/rm && \\builtin test -x /bin/sleep &&\n"
     ));
@@ -41,10 +39,7 @@ fn prologue_has_the_upstream_head_and_default_check() {
 #[test]
 fn prologue_substitutes_count_timeout_background_and_each_sudo_word() {
     let p = build_prologue_with(3, "47", false, &["sudo", "/usr/bin/sudo"]);
-    let checks: Vec<&str> = p
-        .lines()
-        .filter(|line| line.contains("-A -V"))
-        .collect();
+    let checks: Vec<&str> = p.lines().filter(|line| line.contains("-A -V")).collect();
     assert_eq!(
         checks,
         vec![
@@ -63,10 +58,22 @@ fn prologue_substitutes_count_timeout_background_and_each_sudo_word() {
 #[test]
 fn timeout_token_fill_only_touches_the_prologue_once() {
     let prologue = build_prologue(1, TOKEN);
-    assert_eq!(fill_timeout_token(&prologue, Some(17)), build_prologue(1, "47"));
-    assert_eq!(fill_timeout_token(&prologue, None), build_prologue(1, "150"));
-    assert_eq!(fill_timeout_token_str(&prologue, "bad"), build_prologue(1, "150"));
-    assert_eq!(fill_timeout_token_str(&prologue, " 20 "), build_prologue(1, "50"));
+    assert_eq!(
+        fill_timeout_token(&prologue, Some(17)),
+        build_prologue(1, "47")
+    );
+    assert_eq!(
+        fill_timeout_token(&prologue, None),
+        build_prologue(1, "150")
+    );
+    assert_eq!(
+        fill_timeout_token_str(&prologue, "bad"),
+        build_prologue(1, "150")
+    );
+    assert_eq!(
+        fill_timeout_token_str(&prologue, " 20 "),
+        build_prologue(1, "50")
+    );
 
     let with_reader = format!("{prologue}echo {TOKEN}\n");
     let filled = fill_timeout_token(&with_reader, Some(10));
@@ -81,15 +88,11 @@ fn timeout_token_fill_only_touches_the_prologue_once() {
 
 #[test]
 fn capability_probe_is_the_upstream_shell_script() {
-    assert!(CAPABILITY_PROBE.starts_with(
-        "SUDO_ASKPASS=/bin/false sudo -A -V >/dev/null 2>&1 || exit 1\n"
-    ));
-    assert!(CAPABILITY_PROBE.contains(
-        "for t in /bin/cat /bin/rm /bin/sleep; do [ -x \"$t\" ] || exit 1; done\n"
-    ));
-    assert!(CAPABILITY_PROBE.contains(
-        "mktemp -d \"${TMPDIR:-/tmp}/hermes-sudo.XXXXXXXXXX\""
-    ));
+    assert!(CAPABILITY_PROBE
+        .starts_with("SUDO_ASKPASS=/bin/false sudo -A -V >/dev/null 2>&1 || exit 1\n"));
+    assert!(CAPABILITY_PROBE
+        .contains("for t in /bin/cat /bin/rm /bin/sleep; do [ -x \"$t\" ] || exit 1; done\n"));
+    assert!(CAPABILITY_PROBE.contains("mktemp -d \"${TMPDIR:-/tmp}/hermes-sudo.XXXXXXXXXX\""));
     assert!(CAPABILITY_PROBE.ends_with("rm -rf -- \"$d\"\nexit $r\n"));
 }
 
@@ -152,12 +155,17 @@ fn own_stdin_or_askpass_options_use_the_stdin_form() {
 #[test]
 fn distinct_sudo_words_are_collected_for_the_prologue_checks() {
     assert_eq!(
-        sudo_command_words(Some("sudo id -u && /usr/bin/sudo whoami; env FOO=1 sudo true")),
+        sudo_command_words(Some(
+            "sudo id -u && /usr/bin/sudo whoami; env FOO=1 sudo true"
+        )),
         Some(vec!["sudo".to_string(), "/usr/bin/sudo".to_string()])
     );
     assert_eq!(
         sudo_command_words(Some("'sudo' id && \"/opt/my tools/sudo\" true")),
-        Some(vec!["'sudo'".to_string(), "\"/opt/my tools/sudo\"".to_string()])
+        Some(vec![
+            "'sudo'".to_string(),
+            "\"/opt/my tools/sudo\"".to_string()
+        ])
     );
     assert_eq!(sudo_command_words(Some("echo hi")), None);
     assert_eq!(sudo_command_words(None), None);
@@ -211,20 +219,26 @@ fn capability_probe_is_cached_and_errors_are_unsupported() {
     });
     assert!(supported);
     assert_eq!(calls, 1);
-    assert!(sudo_askpass_supported_once(&mut cached, false, true, false, || -> Result<bool, ()> {
-        panic!("probe must not run twice")
-    }));
+    assert!(sudo_askpass_supported_once(
+        &mut cached,
+        false,
+        true,
+        false,
+        || -> Result<bool, ()> { panic!("probe must not run twice") }
+    ));
 
     let mut cached = None;
-    let runtime_checked = sudo_askpass_supported_once(&mut cached, true, false, true, || -> Result<bool, ()> {
-        panic!("runtime-checked backends need no probe")
-    });
+    let runtime_checked =
+        sudo_askpass_supported_once(&mut cached, true, false, true, || -> Result<bool, ()> {
+            panic!("runtime-checked backends need no probe")
+        });
     assert!(runtime_checked);
 
     let mut cached = None;
-    let unsupported = sudo_askpass_supported_once(&mut cached, false, false, false, || -> Result<bool, ()> {
-        panic!("backends without probes must not be probed")
-    });
+    let unsupported =
+        sudo_askpass_supported_once(&mut cached, false, false, false, || -> Result<bool, ()> {
+            panic!("backends without probes must not be probed")
+        });
     assert!(!unsupported);
 
     let mut cached = None;
@@ -237,7 +251,8 @@ fn capability_probe_is_cached_and_errors_are_unsupported() {
     assert_eq!(windows_calls, 0);
 
     let mut cached = None;
-    let failed = sudo_askpass_supported_once(&mut cached, false, true, false, || Err("probe failed"));
+    let failed =
+        sudo_askpass_supported_once(&mut cached, false, true, false, || Err("probe failed"));
     assert!(!failed);
     assert_eq!(cached, Some(false));
 }
