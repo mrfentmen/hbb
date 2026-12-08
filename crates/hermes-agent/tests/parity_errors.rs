@@ -4,8 +4,7 @@
 // `tests/run_agent/test_streaming.py`, and `tests/hermes_cli/test_moa_config.py`).
 
 use hermes_agent::errors::{
-    EmptyStreamError, InvalidProviderResponseError, MoAPresetNotFoundError,
-    SSLConfigurationError,
+    EmptyStreamError, InvalidProviderResponseError, MoAPresetNotFoundError, SSLConfigurationError,
 };
 
 #[test]
@@ -42,9 +41,13 @@ fn error_types_are_distinct_and_downcastable() {
     assert!(boxed.downcast_ref::<MoAPresetNotFoundError>().is_some());
     assert!(boxed.downcast_ref::<EmptyStreamError>().is_none());
     assert!(boxed.downcast_ref::<SSLConfigurationError>().is_none());
-    assert!(boxed.downcast_ref::<InvalidProviderResponseError>().is_none());
+    assert!(boxed
+        .downcast_ref::<InvalidProviderResponseError>()
+        .is_none());
 
     let invalid: Box<dyn std::error::Error> =
         Box::new(InvalidProviderResponseError::new("no usable message"));
-    assert!(invalid.downcast_ref::<InvalidProviderResponseError>().is_some());
+    assert!(invalid
+        .downcast_ref::<InvalidProviderResponseError>()
+        .is_some());
 }

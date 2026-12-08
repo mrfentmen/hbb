@@ -30,9 +30,11 @@ pub fn profile_from_session_key(session_key: Option<&str>) -> Option<String> {
         return None;
     }
     let namespace = parts.next()?;
-    Some(profile_from_session_key_namespace(if namespace.is_empty() {
-        "main"
-    } else {
-        namespace
-    }))
+    Some(profile_from_session_key_namespace(
+        if namespace.is_empty() {
+            "main"
+        } else {
+            namespace
+        },
+    ))
 }

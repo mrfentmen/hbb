@@ -1744,8 +1744,7 @@ fn build_deepseek_reasoning(
         .unwrap_or_default()
         .trim()
         .to_ascii_lowercase();
-    let versioned_v4_plus =
-        model.starts_with("deepseek-v") && !model.starts_with("deepseek-v3");
+    let versioned_v4_plus = model.starts_with("deepseek-v") && !model.starts_with("deepseek-v3");
     if !versioned_v4_plus && model != "deepseek-flash" {
         return (Map::new(), Map::new());
     }

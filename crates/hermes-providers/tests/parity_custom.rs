@@ -120,10 +120,8 @@ fn custom_reasoning_disabled_and_none_emit_top_level_none_on_plain_hosts() {
         "https://sub.ollama.com/v1",
     ] {
         let disabled = reasoning(Some(true), Some("none"));
-        let (body, top) = profile.build_api_kwargs_extras(
-            Some(&disabled),
-            &context_with_base(None, Some(url)),
-        );
+        let (body, top) =
+            profile.build_api_kwargs_extras(Some(&disabled), &context_with_base(None, Some(url)));
         assert_eq!(body, object(json!({"think": false})), "{url}");
         assert_eq!(top, object(json!({"reasoning_effort": "none"})));
     }
@@ -134,10 +132,8 @@ fn custom_reasoning_disabled_and_none_emit_top_level_none_on_plain_hosts() {
         "https://api.groq.com/openai/v1",
     ] {
         let disabled = reasoning(Some(true), Some("none"));
-        let (body, _) = profile.build_api_kwargs_extras(
-            Some(&disabled),
-            &context_with_base(None, Some(url)),
-        );
+        let (body, _) =
+            profile.build_api_kwargs_extras(Some(&disabled), &context_with_base(None, Some(url)));
         assert!(body.is_empty(), "{url} is not Ollama");
     }
 }
@@ -199,7 +195,10 @@ fn custom_groq_host_maps_graded_effort_to_default() {
     let lookalike = context_with_base(None, Some("https://api.groq.com.evil/v1"));
     let config = reasoning(Some(true), Some("high"));
     let (_, top) = profile.build_api_kwargs_extras(Some(&config), &lookalike);
-    assert_eq!(top.get("reasoning_effort"), Some(&Value::String("high".into())));
+    assert_eq!(
+        top.get("reasoning_effort"),
+        Some(&Value::String("high".into()))
+    );
 }
 
 /// PARITY @ a6d60ed: CustomProfile declares the OpenAI-compatible wire set and

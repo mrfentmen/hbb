@@ -3,9 +3,7 @@
 //! Tier: unit. No dedicated upstream test file exists for this module, so the
 //! pinned source's branches are the oracle.
 
-use hermes_state::session_keys::{
-    profile_from_session_key, profile_from_session_key_namespace,
-};
+use hermes_state::session_keys::{profile_from_session_key, profile_from_session_key_namespace};
 
 #[test]
 fn namespace_mapping_matches_the_gateway_contract() {
@@ -45,7 +43,10 @@ fn parser_rejects_keyless_and_foreign_keys() {
     assert_eq!(profile_from_session_key(None), None);
     assert_eq!(profile_from_session_key(Some("")), None);
     assert_eq!(profile_from_session_key(Some("agent")), None);
-    assert_eq!(profile_from_session_key(Some("agent:")), Some("default".to_owned()));
+    assert_eq!(
+        profile_from_session_key(Some("agent:")),
+        Some("default".to_owned())
+    );
     assert_eq!(profile_from_session_key(Some("not-agent:main:x")), None);
     assert_eq!(profile_from_session_key(Some(":main:x")), None);
 }

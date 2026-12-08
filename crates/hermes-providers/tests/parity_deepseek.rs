@@ -117,10 +117,7 @@ fn deepseek_reasoning_wire_shape_and_model_gating_match_upstream() {
     // the same thinking contract as V4 ids.
     let (flash_body, flash_top) =
         profile.build_api_kwargs_extras(None, &context(Some("deepseek-flash")));
-    assert_eq!(
-        flash_body,
-        object(json!({"thinking": {"type": "enabled"}}))
-    );
+    assert_eq!(flash_body, object(json!({"thinking": {"type": "enabled"}})));
     assert!(flash_top.is_empty());
     let flash_high = Map::from_iter([("effort".into(), Value::String("high".into()))]);
     let (flash_high_body, flash_high_top) =
@@ -138,12 +135,9 @@ fn deepseek_reasoning_wire_shape_and_model_gating_match_upstream() {
     for effort in ["none", "false", "disabled"] {
         for enabled in [None, Some(true)] {
             let config = reasoning(enabled, Some(effort));
-            let (body, top) = profile
-                .build_api_kwargs_extras(Some(&config), &context(Some("deepseek-v4-flash")));
-            assert_eq!(
-                body,
-                object(json!({"thinking": {"type": "disabled"}}))
-            );
+            let (body, top) =
+                profile.build_api_kwargs_extras(Some(&config), &context(Some("deepseek-v4-flash")));
+            assert_eq!(body, object(json!({"thinking": {"type": "disabled"}})));
             assert!(top.is_empty());
         }
     }

@@ -3,9 +3,7 @@
 //! Tier: unit. Real YAML files exercise the config path; no environment
 //! mutation or live service is involved.
 
-use hermes_cli::storage_limits::{
-    configured_transcript_limit_at_path, MAX_SAFE_MESSAGES,
-};
+use hermes_cli::storage_limits::{configured_transcript_limit_at_path, MAX_SAFE_MESSAGES};
 use std::fs;
 use tempfile::tempdir;
 
@@ -33,7 +31,10 @@ fn reads_sessions_limits_and_allows_zero_to_disable() {
         0
     );
     assert_eq!(
-        limit("sessions:\n  max_resume_messages: \"7\"\n", "max_resume_messages"),
+        limit(
+            "sessions:\n  max_resume_messages: \"7\"\n",
+            "max_resume_messages"
+        ),
         7
     );
 }
