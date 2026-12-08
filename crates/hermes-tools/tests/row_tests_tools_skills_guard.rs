@@ -79,5 +79,8 @@ fn invisible_unicode_is_reported_with_its_codepoint() {
     let message = first_threat_message("payload\u{200b}hidden", "strict")
         .expect("scan")
         .expect("blocked");
-    assert!(message.contains("invisible unicode character U+200B"), "{message}");
+    assert!(
+        message.contains("invisible unicode character U+200B"),
+        "{message}"
+    );
 }
