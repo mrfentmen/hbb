@@ -9,6 +9,7 @@
 pub mod builtin_hooks;
 pub mod cgroup_cleanup;
 pub mod code_skew;
+pub mod control_dispatch;
 pub mod cwd_placeholder;
 pub mod platform_http_limits;
 pub mod qqbot;
