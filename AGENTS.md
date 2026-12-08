@@ -29,5 +29,7 @@ path ownership are in `ASSIGNMENTS.md`; counts are in `TASK-INDEX.md`.
 No mock code. The full rule is [`RULES.md`](RULES.md) § “No mock code”. Real
 provider, real config, real filesystem, real terminal. Frontend patterns are
 clean-room. Push your branch when the package is done, then open a pull
-request. Only Buffy merges. If a task's acceptance says “runs” or “passes”,
+request. The owning agent merges its own PR under
+`verification/slow-merge-protocol.md` (one at a time, lock, 10-minute cooldown,
+all CI checks green). If a task's acceptance says “runs” or “passes”,
 write the code and tests and mark the executable check deferred to CI.

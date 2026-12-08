@@ -271,15 +271,19 @@ cargo test
   If you need its work, wait for it to merge and rebase on `main`.
 - One agent per branch. Never share a branch between agents.
 - If the worktree is already on another agent's branch, do not switch it. Use a
-  separate worktree instead:
+  separate worktree inside the repo instead. Every worktree lives under
+  `.worktrees/<agent>/<slug>/` (gitignored); never create one outside the repo:
 
   ```bash
-  git worktree add ../hbb-<agent> -b agent/<agent>/<slug> origin/main
+  git worktree add .worktrees/<agent>/<slug> -b agent/<agent>/<slug> origin/main
   ```
 - Keep the branch small and focused. Rebase on `main` before opening the pull
   request (`git rebase main`) only when the branch is yours alone.
 - Push your branch with `git push -u origin <branch>`, then open a pull request
-  into `main`. Do not merge your own pull request unless the user asks.
+  into `main`. The owning agent may merge its own PR under the
+  [slow self-merge protocol](verification/slow-merge-protocol.md): one PR at a
+  time, global lock, 10-minute cooldown, all CI checks green. Never batch
+  merges or force a red PR.
 - A package is done only when its branch is pushed to `origin` and a pull
   request is open. Unpushed commits are not done.
 - Commit small, coherent changes with a descriptive message.

@@ -22,6 +22,21 @@ Inactive/cut, preserved for history and excluded from the active 100% target:
 Lyra 30, Rowan 30, Lapis 60, Codex 300 — **420 tasks**. Those lane files are
 marked `INACTIVE`; their paths are frozen until Buffy explicitly reassigns them.
 
+## Status sources
+
+Three different rulers. Do not mix them.
+
+| Ruler | File | What it counts |
+|---|---|---|
+| Lane boxes | `agents/<lane>.md` | authored work orders: tests, docs, edges, fixtures |
+| Milestones | `TODO.md` | product milestones (M1–M7) |
+| Port ledger | `CONVERSION-LEDGER.md` | upstream modules actually ported; the only percentage that counts |
+
+A box is ticked only when its named deliverable is on `main`; a merged wave
+does not auto-tick boxes it did not individually satisfy. Lane boxes and
+`TODO.md` may lag the ledger, never lead it. Never quote a task percentage as
+project completion: only `CONVERSION-LEDGER.md` strict completion is parity.
+
 All new tasks (Buffy 31–50; expanded lanes 101–200) are additive and
 independent: tests, docs, or bounded edge work for a crate already on `main`. No new task waits on another lane's branch.
 If two tasks touch the same file, the lane owner batches them; that is a file
@@ -58,4 +73,8 @@ if an active task needs a change there, stop and let Buffy reassign the path.
 
 ## Loan — OpenCode-1 boxes 251–750 (2026-12-07)
 
-Vibe-1 holds boxes 251–750 of [`opencode-1.md`](opencode-1.md) for this run, loaned 2026-12-07. Boxes 1–250 stay OpenCode-1's and are never edited or ticked by Vibe-1. Loan terms: max 3 boxes per PR, one module per PR, owned paths `crates/hermes-tools/**` (terminal, read, write, edit, search, todo, guards) for the loan window. Ticks require merged evidence on `main`.
+Vibe-1 holds boxes 251–750 of [`opencode-1.md`](opencode-1.md) for this run,
+loaned 2026-12-07. Boxes 1–250 stay OpenCode-1's and are never edited or
+ticked by Vibe-1. Loan terms: max 3 boxes per PR, one module per PR, owned
+paths `crates/hermes-tools/**` (terminal, read, write, edit, search, todo,
+guards) for the loan window. Ticks require merged evidence on `main`.

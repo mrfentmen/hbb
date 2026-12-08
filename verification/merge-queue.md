@@ -61,9 +61,15 @@ the author does not merge.
 4. Update the next PR's branch from `main` before its checks are trusted.
 5. Never merge a conflicting, failing, held, or cut-lane PR; record the
    reason instead of leaving it silent.
-6. Only Buffy merges. An author never merges their own PR; it is flagged.
+6. The owning agent merges its own PR under
+   [`slow-merge-protocol.md`](slow-merge-protocol.md): one PR at a time, global
+   lock, 10-minute cooldown, all checks green. No batches, no force merges.
 7. Agents do not run the gate locally ([`RULES.md`](../RULES.md) §0.1); the
    merge decision uses CI state and Buffy's static review.
+8. Merge continuously, per module. A green PR merges before the next one is
+   opened; never batch a lane's work into an end-of-wave merge. `turn.rs`
+   blocked 10 PRs at once and #249 had to rebuild four lanes by hand. Batching
+   grows the conflict surface and delays the first red signal.
 
 ## Branch cleanup after merge
 

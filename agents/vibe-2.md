@@ -25,6 +25,12 @@ W0–W5 against current `main`. Never touch another lane's paths.
 - Tick a box only when its PR is merged to `main`. Work sitting in an open
   PR stays unticked.
 
+Bookkeeping lag (recorded 2026-12-07): #245 landed W16 (161–170) and #249
+landed W11, W12, W30, W33 on `main`. The boxes stay unticked because merged
+code pins some tasks and defers others (W11 task 112 is deferred in
+`turn.rs`). Tick each box only when its named deliverable is on `main`; never
+bulk-tick a wave.
+
 ## W0 — Re-cut turn registry (1–10)
 
 - [x] 1. Re-cut the turn registry against post-#121 `main` (supersedes #103).

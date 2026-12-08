@@ -51,6 +51,13 @@ change first. No active lane may stub an inactive path.
 | `crates/hermes-acp/**` | Hermes | ACP server, later |
 | `crates/hermes-desktop/**` | Unassigned | Desktop, last |
 
+**Reassignment for production push (2026-12-07).** Buffy reassigns the CUT
+runtime paths to active lanes for this run: `hermes-config/**` and
+`hermes-state/**` to Vibe-2; `hermes-providers/**` and
+`hermes-agent/src/prompt*`, `context*`, `compression*` to Hermes;
+`hermes-cli/**` to OpenCode-1. The old INACTIVE entries above stay as history;
+do not edit a reassigned path outside its new owner's branch.
+
 ## Branches
 
 Format: `agent/<name>/<package-id>-<slug>`. Cut from `origin/main`.
@@ -61,14 +68,19 @@ git switch -c agent/<name>/<package> origin/main
 ```
 
 Never commit to `main`. Never rebase, reset, amend, or force-push another
-agent's branch. Use a separate worktree if the main worktree is occupied:
+agent's branch. Every worktree lives inside the repo under
+`.worktrees/<name>/<package>/`; never create one outside the repo. Use a
+separate worktree if the main worktree is occupied:
 
 ```bash
-git worktree add ../hbb-<name> -b agent/<name>/<package> origin/main
+git worktree add .worktrees/<name>/<package> -b agent/<name>/<package> origin/main
 ```
 
-Push with `git push -u origin <branch>` and open a PR into `main`. Only Buffy
-merges.
+Push with `git push -u origin <branch>` and open a PR into `main`. The owning
+agent merges its own PR under
+[`verification/slow-merge-protocol.md`](../verification/slow-merge-protocol.md):
+one PR at a time, lock, 10-minute cooldown, all CI checks green.
+Historical note: until 2026-12-07, Only Buffy merged; that rule is superseded.
 
 ## Week-one packages
 

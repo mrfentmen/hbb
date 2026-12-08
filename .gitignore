@@ -16,4 +16,7 @@ Cargo.lock.orig
 *.swp
 .directory
 .unlazy/
+.claude-night/
+.claude-tasks/
+.claude-run/
 .night/
