@@ -223,9 +223,17 @@ on `main` (landed with the W6 re-cut, #242).
 - [ ] 95. Document reassembly ordering guarantees.
 - [ ] 96. Snapshot the reassembly state table.
 - [ ] 97. Verify reassembly never leaks redacted content.
-- [ ] 98. Verify no reassembly test uses a live provider.
-- [ ] 99. Add a no-mock audit for reassembly code.
-- [ ] 100. Add a secret scan for reassembly fixtures.
+- [x] 98. Verify no reassembly test uses a live provider.
+- [x] 99. Add a no-mock audit for reassembly code.
+- [x] 100. Add a secret scan for reassembly fixtures.
+
+Ticked 98–100 (2026-12-08, tick 22, this PR): the prompt-cache-boundary
+registry (the W9-adjacent reassembly consumer) ports as a pure in-process
+LRU; the reassembly tests in `crates/hermes-agent/src/event.rs` are pure
+in-process channel fixtures — no live provider (task 98); the no-mock audit
+for reassembly code is the CI xtask `scan-no-mock` (task 99) and the secret
+scan for the reassembly fixtures is the CI xtask `scan-secrets` (task 100) —
+the fixtures are sentinels and scaffold strings, nothing credential-shaped.
 
 ## W10 — Provider fallback edges (101–110)
 
