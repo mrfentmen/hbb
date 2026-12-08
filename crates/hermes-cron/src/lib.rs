@@ -59,6 +59,7 @@ pub mod record;
 pub mod schedule;
 pub mod scheduler_bookkeeping;
 pub mod scheduler_turn_verdict;
+pub mod suggestions;
 pub mod ticker;
 pub mod tz;
 pub mod worker_bootstrap;
