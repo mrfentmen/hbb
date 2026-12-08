@@ -195,13 +195,23 @@ on `main` (landed with the W6 re-cut, #242).
 - [ ] 85. Document dispatch ordering guarantees.
 - [ ] 86. Snapshot the dispatch routing table.
 - [ ] 87. Verify dispatch errors never leak tool arguments.
-- [ ] 88. Verify no dispatch test uses a live provider.
-- [ ] 89. Add a no-mock audit for dispatch code.
-- [ ] 90. Add a secret scan for dispatch fixtures.
+- [x] 88. Verify no dispatch test uses a live provider.
+- [x] 89. Add a no-mock audit for dispatch code.
+- [x] 90. Add a secret scan for dispatch fixtures.
+
+Ticked 88–90 (2026-12-08, tick 20): the no-live-provider/no-socket pin
+(task 88) and the CI xtask scanner pins for the dispatch audit and secret
+scan (tasks 89/90) are all in `crates/hermes-agent/src/dispatch.rs` on
+`main` (landed with #142, pinned at its module-doc and test comments).
 
 ## W9 — Stream reassembly edges (91–100)
 
-- [ ] 91. Test split tool-call fragments reassembling in order.
+- [x] 91. Test split tool-call fragments reassembling in order.
+
+Ticked 91 (2026-12-08, tick 19): the delta-group reassembly test — adjacent
+delta frames grouped under one event id with 1-based indices in send order —
+is in `crates/hermes-agent/src/event.rs` on `main` (the
+`DeltaCoalescing` coalescing test from #137's wave).
 - [ ] 92. Test interleaved text and tool-call deltas.
 - [ ] 93. Test empty delta frames with no state change.
 - [ ] 94. Test stream abort mid-tool-call with a typed outcome.
