@@ -117,7 +117,9 @@ pub fn bound_codex_caches(codex: &mut CodexMemoTables, cache_key: &str) {
         .context
         .iter()
         .min_by(|(_, a_stamp), (_, b_stamp)| {
-            a_stamp.partial_cmp(b_stamp).unwrap_or(std::cmp::Ordering::Equal)
+            a_stamp
+                .partial_cmp(b_stamp)
+                .unwrap_or(std::cmp::Ordering::Equal)
         })
         .map(|(key, _)| key.clone());
     let Some(oldest) = oldest else {
