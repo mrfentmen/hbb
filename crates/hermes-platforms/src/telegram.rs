@@ -15,11 +15,11 @@ use crate::adapter::{
     Backoff, InboundMessage, MediaId, MediaKind, MediaRef, MediaUpload, MessageRef,
     OutboundMessage, PlatformAdapter, PlatformError, RateLimitMeta, ReplyRef, ThreadRef,
 };
-use telegram_status::{self, StatusBookkeeper};
 use serde::de::DeserializeOwned;
 use serde::Deserialize;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
+use telegram_status::{self, StatusBookkeeper};
 
 /// Adapter name as registered.
 pub const NAME: &str = "telegram";
