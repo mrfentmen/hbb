@@ -37,6 +37,7 @@ pub mod portal_tags;
 pub mod prompt;
 pub mod proxy_sources;
 pub mod reactions;
+pub mod redact_zhipu;
 pub mod reasoning_summaries;
 pub mod run_agent;
 pub mod secret_sources;
