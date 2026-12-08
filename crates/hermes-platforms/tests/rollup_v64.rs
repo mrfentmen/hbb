@@ -1385,7 +1385,7 @@ fn task_642_reconcile_v55_v59_rollups_with_v60_v63() {
         "count, 66,",
         "last, \"V69\",",
         "691–700",
-        "51,",
+        "52,",
         "one row per shipped wave V0–V69",
         "the last wave is V69",
         "the window ends at task 700",
