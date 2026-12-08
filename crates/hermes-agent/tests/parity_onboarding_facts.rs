@@ -5,7 +5,9 @@
 //! `read_facts` wholesale), so the tests below derive from the module source:
 //! the `_OS` mapping, the `or`-fallbacks, and the `facts_source` ternary.
 
-use hermes_agent::onboarding_facts::{read_facts, suggested_name, HostSummaryInput, OnboardingFacts};
+use hermes_agent::onboarding_facts::{
+    read_facts, suggested_name, HostSummaryInput, OnboardingFacts,
+};
 
 fn host() -> HostSummaryInput<'static> {
     HostSummaryInput {
@@ -76,7 +78,10 @@ fn desktop_locale_wins_only_when_truthy() {
         read_facts(None, Some(""), host(), vec![], true).locale,
         Some("en_US".into())
     );
-    assert_eq!(read_facts(None, None, host(), vec![], true).locale, Some("en_US".into()));
+    assert_eq!(
+        read_facts(None, None, host(), vec![], true).locale,
+        Some("en_US".into())
+    );
 }
 
 // TIER: unit — the desktop says whose computer this is: only the exact word
