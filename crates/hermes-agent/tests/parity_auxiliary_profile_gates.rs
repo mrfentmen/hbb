@@ -14,15 +14,21 @@ use serde_json::json;
 #[test]
 fn reasoning_fields_are_found_recursively_after_normalizing_keys() {
     assert!(!contains_profile_reasoning_fields(&json!("reasoning")));
-    assert!(!contains_profile_reasoning_fields(&json!(["reasoning", { "think": 1 }])));
-    assert!(!contains_profile_reasoning_fields(&json!({ "other": "reasoning" })));
+    assert!(!contains_profile_reasoning_fields(
+        &json!(["reasoning", { "think": 1 }])
+    ));
+    assert!(!contains_profile_reasoning_fields(
+        &json!({ "other": "reasoning" })
+    ));
 
     let nested = json!({
         "outer": { "inner": { "  REASONING_EFFORT ": "low" } },
         "siblings": [{ "verbosity": 2 }],
     });
     assert!(contains_profile_reasoning_fields(&nested));
-    assert!(contains_profile_reasoning_fields(&json!({ "tHiNkInGcOnFiG": {} })));
+    assert!(contains_profile_reasoning_fields(
+        &json!({ "tHiNkInGcOnFiG": {} })
+    ));
     assert!(!contains_profile_reasoning_fields(&json!({
         "outer": { "thinking_budget.x": 1 },
     })));
@@ -41,8 +47,7 @@ fn max_tokens_gate_fails_closed_on_failed_or_missing_lookup() {
     assert!(!profile_forwards_max_tokens("plain", resolve));
     assert!(!profile_forwards_max_tokens("unknown", resolve));
 
-    let raises = |_name: &str| -> Result<Option<bool>, String> {
-        Err("plugin discovery failed".to_owned())
-    };
+    let raises =
+        |_name: &str| -> Result<Option<bool>, String> { Err("plugin discovery failed".to_owned()) };
     assert!(!profile_forwards_max_tokens("direct-sdk", raises));
 }
