@@ -1,7 +1,7 @@
 // Tier: unit — mirrors tests/hermes_cli/test_build_info.py for
 // `hermes_cli/build_info.py`.
 
-use hermes_cli::build_info::{get_build_sha_at, get_build_sha_with};
+use hermes_cli::build_info::{get_build_sha_at, get_build_sha_with, get_code_identity, CodeIdentity};
 use std::fs;
 use tempfile::tempdir;
 
@@ -55,4 +55,18 @@ fn truncation_is_character_based_and_whitespace_trimmed() {
         get_build_sha_at(&sha_file, 10).as_deref(),
         Some("\u{1f7e9}abcdef012")
     );
+}
+
+// PARITY: `get_code_identity` (build_info.py @ a6d60ed lines 4-6).
+#[test]
+fn code_identity_is_the_unknown_shim() {
+    let expected = CodeIdentity {
+        sha: None,
+        short_sha: None,
+        version: None,
+        source: "unknown".to_string(),
+    };
+    for refresh in [false, true] {
+        assert_eq!(get_code_identity(refresh), expected);
+    }
 }

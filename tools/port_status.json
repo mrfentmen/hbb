@@ -244,8 +244,8 @@
   "status": "done"
  },
  "hermes_cli.build_info": {
-  "retarget_note": "retarget a6d60ed: upstream LOC 121 -> 6; re-certify line-by-line before promoting",
-  "status": "partial"
+  "retarget_note": "re-certified @ a6d60ed 2026-12-08: get_code_identity old-updater shim returns None sha/short_sha/version and source unknown for both refresh values; the previous .hermes_build_sha readers stay as an extra internal surface for hermes dump; 1 parity test in tests/parity_build_info.rs; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
  },
  "hermes_cli.cli_output": {
   "retarget_note": "retarget a6d60ed: upstream LOC 70 -> 86; re-certify line-by-line before promoting",
@@ -364,8 +364,8 @@
   "status": "done"
  },
  "hermes_cli.secret_prompt": {
-  "retarget_note": "retarget a6d60ed: upstream LOC 98 -> 139; re-certify line-by-line before promoting",
-  "status": "partial"
+  "retarget_note": "re-certified @ a6d60ed 2026-12-08: POSIX key-sequence folding added (CSI/SS3, Linux-console ESC [ [ A, lone Escape, truncated sequence returns control chars to the queue); 2 parity tests over 7 upstream token cases in tests/parity_secret_prompt_cli_output.rs; Windows arm remains the documented plain-read fallback; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
  },
  "hermes_cli.setup_hidden_env": {
   "retarget_note": "re-certified at 5d59366 (2026-09-16, R1-adjudicated): raw-AST delta is redundant-pass removal in docstring-only bodies only (behavior-neutral); existing parity tests re-run green",

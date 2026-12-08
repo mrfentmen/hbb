@@ -7,7 +7,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use hermes_cli::cli_output::{prompt_from, prompt_yes_no_with};
-use hermes_cli::secret_prompt::{collect_masked_input, MaskedInputError};
+use hermes_cli::secret_prompt::{collect_masked_input, posix_key_reader, MaskedInputError};
 
 /// Scripted character source: pops from a queue, returning None (EOF-style
 /// read failure) when exhausted.
@@ -217,4 +217,42 @@ fn line_input_interrupt_and_eof_propagate() {
         });
         assert_eq!(out, None);
     }
+}
+
+// ── POSIX key folding ──────────────────────────────────────────────────────
+// PARITY: tests/hermes_cli/test_secret_prompt.py @ a6d60ed.
+
+fn collect_keys(keys: &str) -> Result<String, MaskedInputError> {
+    let mut chars = keys.chars();
+    let mut read_key = posix_key_reader(move || chars.next());
+    let mut write = |_text: &str| {};
+    collect_masked_input(&mut read_key, &mut write, "API key: ", "*")
+}
+
+#[test]
+fn posix_key_reader_keeps_navigation_and_function_keys_out() {
+    // Up, Home, Delete, Linux-console F1, then a lone Escape.
+    let keys = "ab\u{1b}[Acd\u{1b}OHef\u{1b}[3~g\u{1b}[[A\u{1b}h\r";
+    assert_eq!(collect_keys(keys), Ok("abcdefgh".to_string()));
+}
+
+#[test]
+fn truncated_key_sequence_never_swallows_control_keys() {
+    for keys in [
+        "ab\u{1b}[\u{3}",
+        "ab\u{1b}[1;\u{3}",
+        "ab\u{1b}O\u{3}",
+    ] {
+        assert_eq!(
+            collect_keys(keys).unwrap_err(),
+            MaskedInputError::Interrupted,
+            "{keys:?}"
+        );
+    }
+    assert_eq!(
+        collect_keys("ab\u{1b}[").unwrap_err(),
+        MaskedInputError::Eof
+    );
+    assert_eq!(collect_keys("ab\u{1b}[1\r"), Ok("ab".to_string()));
+    assert_eq!(collect_keys("ab\u{1b}[\rzz"), Ok("ab".to_string()));
 }

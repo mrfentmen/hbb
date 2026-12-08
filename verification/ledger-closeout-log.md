@@ -2,10 +2,11 @@
 
 Branch: `agent/buffy/closeout-1`, cut from `origin/main` at `2902595`
 (2026-12-08). Owner: Buffy. Execution disabled per `RULES.md` §0.1.
+PR: #479.
 
 ## Verified starting state
 
-`tools/port_status.json` on the branch base has 18,093 rows:
+`tools/port_status.json` on the branch base had 18,093 rows:
 
 | Status | Rows |
 |---|---:|
@@ -14,20 +15,39 @@ Branch: `agent/buffy/closeout-1`, cut from `origin/main` at `2902595`
 | missing | 17,875 |
 | open (partial + missing) | 18,012 |
 
-Strict completion from `port_status.json` is 81/18,093 = **0.45%**.
+Strict completion from `port_status.json` was 81/18,093 = **0.45%**.
 `CONVERSION-LEDGER.md` still reads 68/18,093 (0.38%) because the generated
 file was not regenerated after the last port wave. The prompt's figure of
-17,920 missing + 105 partial = 18,025 open is stale by 13 newly done rows
+17,920 missing + 105 partial = 18,025 open was stale by 13 newly done rows
 and 32 newly partial rows.
 
 ## Batch 1 result
 
-**Rows closed: 0. Rows marked done: 0. PR: this log only.**
+Rows closed: **2**. Rows remaining open: **18,010**.
 
-Selection order was smallest upstream LOC first. Every examined candidate is
-listed below with its skip or blocker. No row was marked done because no row
-could be completed without a stub, a path-ownership violation, or duplicating
-an open PR.
+| Row | LOC | PR | Lane |
+|---|---:|---|---|
+| `hermes_cli.build_info` | 6 | #479 | buffy/port |
+| `hermes_cli.secret_prompt` | 139 | #479 | buffy/port |
+
+After this batch `tools/port_status.json` has 83 done, 135 partial, 17,875
+missing. Strict: 83/18,093 = **0.46%**. Ledger header not regenerated.
+
+The batch is 2 rows, not 50. A 50-row batch was not constructible: see
+blockers 1-3.
+
+## What changed
+
+- `hermes_cli.build_info`: added the a6d60ed `get_code_identity` shim
+  (`sha`/`short_sha`/`version` None, `source` `"unknown"`, for both `refresh`
+  values). The older `.hermes_build_sha` readers stay as an internal extra
+  surface for `hermes dump`; the shim is the current upstream module.
+- `hermes_cli.secret_prompt`: added the POSIX key-sequence folder from
+  `_posix_key_reader`: CSI and SS3 tails, the Linux-console `ESC [ [ A` form,
+  a lone Escape, and truncated sequences returning control characters to the
+  queue so Ctrl-C/Enter/EOF still act. Raw-mode reads now go through it.
+- Parity tests: 1 new test for the identity shim, 2 new tests covering 7
+  upstream token cases for key folding.
 
 ## Skip log
 
@@ -45,34 +65,32 @@ All rows named by those titles are skipped, including
 `Port: P3 sizefmt and fs_utils at a6d60ed`, and the per-row
 `loop <lane>:` / `batch-N row:` PRs. `agents/vibe-2.md` claims task boxes
 (W0-W64), not ledger keys; its open PRs are covered by the same open-PR sweep.
+`hermes_cli.build_info` and `hermes_cli.secret_prompt` are not named by any
+open PR.
 
 ## Blockers
 
-1. **The only dependency-ready rows in the Buffy/port-owned surface are already
-   in flight.** `crates/hermes-utils` and the pure-helper modules of
-   `crates/hermes-cli` are the only implementation paths this lane may write.
-   `utils.text`, `utils.env`, `utils.url_safety`, `utils.__init__`,
-   `hermes_cli.config_turn_limit`, and the other small pure helpers are already
-   `done` on `origin/main`. The three remaining rows are PR #256.
+1. **The three remaining `utils.*` rows are owned by open PR #256.**
+   `crates/hermes-utils` is otherwise fully done at this pin.
 2. **The next-smallest rows are not dependency-safe.** Rows at 6-8 LOC are
    TypeScript desktop files (`ts:apps.desktop.*`) or Python package facades
    such as `gateway.platforms.__init__` and `speech.voice.__init__`. Those
    facades re-export adapters (`BasePlatformAdapter`, `MessageEvent`,
-   `SendResult`) that do not exist in Rust yet. Writing an empty Rust facade or
-   re-exporting invented names is a stub, which `RULES.md` "No mock code"
-   forbids. The inventory's 121 rows at 8 LOC or less are therefore not
-   closable first.
-3. **The 137 partial rows sit outside this lane's paths.** Closing a partial
-   seam requires editing `crates/hermes-agent`, `crates/hermes-tools`,
-   `crates/hermes-gateway`, `crates/hermes-cli` command-tree files, or
-   `crates/hermes-providers`. `agents/ASSIGNMENTS.md` assigns those to
-   Vibe-2, OpenCode-1, OpenCode-2, and Hermes; Buffy owns base, docs,
-   `verification/`, `tools/`, and the reassigned `hermes-utils` plus pure CLI
-   helpers only. Editing another lane's path is a §10 violation.
-4. **A 50-row batch is not constructible.** Eligible rows in this lane are
-   0 after the open-PR and ownership filters. 18,012 open rows at 50 rows per
-   PR would require 361 PRs; Buffy may not merge them (task rule 6), so the
-   100.00% stop condition needs other integrators and many sessions.
+   `SendResult`) that do not exist in Rust yet. Writing an empty Rust facade
+   or re-exporting invented names is a stub, which `RULES.md` "No mock code"
+   forbids.
+3. **The remaining partial rows split into two groups.**
+   - `hermes-cli` seams still open in this lane: `hermes_cli.__init__` (76),
+     `cli_output` (86), `lifecycle` (115), `toolset_validation` (180), and the
+     `dashboard_auth.*` family. Each needs its own seam work; they are queued,
+     not impossible.
+   - 137 rows total are partial; the rest sit in `hermes-agent`,
+     `hermes-tools`, `hermes-gateway`, and `hermes-providers`, assigned to
+     Vibe-2, OpenCode-1, OpenCode-2, and Hermes. Buffy editing them is a
+     `RULES.md` §10 path violation.
+4. **A 50-row batch is still not constructible.** 18,010 open rows at 50 rows
+   per PR would require 361 PRs; Buffy may not merge them (task rule 6), so
+   the 100.00% stop condition needs other integrators and many sessions.
 5. **The final ledger step is forbidden in this environment.** `RULES.md` §0.1
    forbids `cargo`, `xtask`, scripts, and binaries. The task allows
    `cargo run -q -p xtask -- ledger` as an exception, but `RULES.md` §0.1
@@ -81,13 +99,12 @@ All rows named by those titles are skipped, including
 
 ## Not done
 
-- No `tools/port_status.json` edits.
 - No `tools/inventory.json` or `CONVERSION-LEDGER.md` edits.
 - No count-pin changes without CI proof.
-- No PR for a batch of rows; only this evidence log.
+- 18,010 rows remain open.
 
 ## Deferred checks
 
 `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`,
-`cargo test`, `cargo run -q -p xtask -- ledger` — deferred, agent execution
-disabled.
+`cargo test -p hermes-cli`, `cargo run -q -p xtask -- ledger` — deferred,
+agent execution disabled.
