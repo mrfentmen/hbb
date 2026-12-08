@@ -810,7 +810,9 @@ fn headers(pairs: &[(&'static str, &str)]) -> HeaderMap {
     for (name, value) in pairs {
         map.insert(
             *name,
-            value.parse().unwrap_or_else(|_| panic!("header value: {value}")),
+            value
+                .parse()
+                .unwrap_or_else(|_| panic!("header value: {value}")),
         );
     }
     map
@@ -830,7 +832,10 @@ fn matrix_media_under_cap_is_returned_with_auth_and_v1_url() {
         "https://hs.example.org/_matrix/client/v1/media/download/example.org/ok"
     );
     assert_eq!(request.query, [("allow_redirect", "true".to_string())]);
-    assert_eq!(request.authorization.as_deref(), Some("Bearer syt_loopback"));
+    assert_eq!(
+        request.authorization.as_deref(),
+        Some("Bearer syt_loopback")
+    );
 
     let mut chunks = Chunked {
         chunks: &[b"abc", b"def"],
@@ -850,7 +855,10 @@ fn matrix_media_unauthenticated_uses_v3_path_without_auth() {
         Some("@hermes:example.org".to_string()),
     );
     let request = client.download_request("mxc://example.org/ok", false);
-    assert_eq!(request.url, "https://hs.example.org/_matrix/media/v3/download/example.org/ok");
+    assert_eq!(
+        request.url,
+        "https://hs.example.org/_matrix/media/v3/download/example.org/ok"
+    );
     assert_eq!(request.authorization, None);
     assert_eq!(request.query, [("allow_redirect", "true".to_string())]);
 }
@@ -903,7 +911,10 @@ fn matrix_media_declared_length_rejected_before_reading() {
             limit: 10,
         }
     );
-    assert_eq!(err.to_string(), "media exceeds Matrix limit (11 > 10 bytes)");
+    assert_eq!(
+        err.to_string(),
+        "media exceeds Matrix limit (11 > 10 bytes)"
+    );
     assert_eq!(chunks.reads, 0);
 }
 
@@ -970,7 +981,9 @@ fn matrix_media_download_over_loopback_uses_cap_and_auth() {
                 assert!(request.len() < 8192, "request header too long");
             }
             requests.push(String::from_utf8_lossy(&request).into_owned());
-            stream.write_all(response.as_bytes()).expect("write response");
+            stream
+                .write_all(response.as_bytes())
+                .expect("write response");
         }
         requests
     });
@@ -988,8 +1001,9 @@ fn matrix_media_download_over_loopback_uses_cap_and_auth() {
     let requests = server.join().expect("server thread");
     assert_eq!(requests.len(), 2);
     assert!(requests[0].starts_with("GET /_matrix/client/versions "));
-    assert!(requests[1]
-        .contains("/_matrix/client/v1/media/download/example.org/ok"));
+    assert!(requests[1].contains("/_matrix/client/v1/media/download/example.org/ok"));
     assert!(requests[1].contains("allow_redirect=true"));
-    assert!(requests[1].to_ascii_lowercase().contains("bearer syt_loopback"));
+    assert!(requests[1]
+        .to_ascii_lowercase()
+        .contains("bearer syt_loopback"));
 }
