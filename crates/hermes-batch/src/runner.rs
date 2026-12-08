@@ -322,25 +322,38 @@ pub fn run_batch(
             };
             match rx.recv_timeout(poll) {
                 Ok((idx, result)) => {
+                    // A result queued before the deadline can be read after
+                    // it under scheduler load. Honor the deadline first: a
+                    // late result is not a completed item.
+                    let overdue = deadlines
+                        .lock()
+                        .unwrap()
+                        .get(&idx)
+                        .is_some_and(|deadline| *deadline <= Instant::now());
                     in_flight.lock().unwrap().remove(&idx);
                     deadlines.lock().unwrap().remove(&idx);
                     if abandoned.lock().unwrap().contains(&idx) {
                         continue;
                     }
-                    match result {
-                        Ok(usage) => {
-                            results[idx].state = JobState::Done;
-                            results[idx].usage = usage;
-                        }
-                        Err(RunnerError::Failed { message, .. }) => {
-                            results[idx].state = JobState::Failed;
-                            results[idx].error = Some(message);
-                        }
-                        Err(RunnerError::Fatal(message)) => {
-                            results[idx].state = JobState::Failed;
-                            results[idx].error = Some(message.clone());
-                            *fatal.lock().unwrap() = Some(message);
-                            stop_scheduling.store(true, Ordering::SeqCst);
+                    if overdue {
+                        results[idx].state = JobState::Failed;
+                        results[idx].error = Some("timed out".to_string());
+                    } else {
+                        match result {
+                            Ok(usage) => {
+                                results[idx].state = JobState::Done;
+                                results[idx].usage = usage;
+                            }
+                            Err(RunnerError::Failed { message, .. }) => {
+                                results[idx].state = JobState::Failed;
+                                results[idx].error = Some(message);
+                            }
+                            Err(RunnerError::Fatal(message)) => {
+                                results[idx].state = JobState::Failed;
+                                results[idx].error = Some(message.clone());
+                                *fatal.lock().unwrap() = Some(message);
+                                stop_scheduling.store(true, Ordering::SeqCst);
+                            }
                         }
                     }
                     let n = resolved.fetch_add(1, Ordering::SeqCst) + 1;
