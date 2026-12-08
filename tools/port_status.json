@@ -981,5 +981,9 @@
   "ts:apps.desktop.src.sdk.bot-wake-log": {"status": "done"},
   "ts:apps.desktop.src.lib.download-text": {"status": "done"},
   "ts:apps.desktop.src.lib.version-label.test": {"status": "done"},
-  "ts:apps.desktop.src.lib.base64.test": {"status": "done"}
+  "ts:apps.desktop.src.lib.base64.test": {"status": "done"},
+  "ts:apps.desktop.electron.oauth-navigation": {"status": "done"},
+  "ts:apps.desktop.src.plugins.hermes-bots.rpc-errors": {"status": "done"},
+  "ts:apps.desktop.src.app.right-sidebar.terminal.pty-output": {"status": "done"},
+  "ts:apps.desktop.src.app.capabilities.catalog.store": {"status": "done"}
 }

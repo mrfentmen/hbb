@@ -116,6 +116,59 @@ pub mod bot_wake_log {
     }
 }
 
+pub mod oauth_navigation {
+    //! PARITY: `apps/desktop/electron/oauth-navigation.ts` @ a6d60ed.
+    //!
+    //! The caller narrows `unknown` to an object with a numeric `code` and a
+    //! message; non-object inputs return false before this function is called.
+
+    pub fn is_expected_oauth_navigation_abort(code: Option<i64>, message: &str) -> bool {
+        if code == Some(-3) {
+            return true;
+        }
+        message.contains("(-3)")
+            || message
+                .split(|ch: char| !ch.is_ascii_alphanumeric() && ch != '_')
+                .any(|part| part == "ERR_ABORTED")
+    }
+}
+
+pub mod rpc_errors {
+    //! PARITY: `apps/desktop/src/plugins/hermes-bots/rpc-errors.ts` @ a6d60ed.
+
+    pub fn rpc_method_missing(code: Option<i64>, message: &str) -> bool {
+        if let Some(code) = code {
+            return code == -32601;
+        }
+        let message = message.to_ascii_lowercase();
+        message.contains("method not found")
+            || message.contains("-32601")
+            || message.contains("unknown method")
+            || message.contains("no such method")
+    }
+}
+
+pub mod pty_output {
+    //! PARITY: `apps/desktop/src/app/right-sidebar/terminal/pty-output.ts` @ a6d60ed.
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub struct PtyTerminalLineOptions {
+        pub convert_eol: bool,
+    }
+
+    pub const PTY_TERMINAL_LINE_OPTIONS: PtyTerminalLineOptions =
+        PtyTerminalLineOptions { convert_eol: false };
+}
+
+pub mod catalog_store {
+    //! PARITY: `apps/desktop/src/app/capabilities/catalog/store.ts` @ a6d60ed.
+    //! The webview owns the persistent atom; the Rust side pins its key/default.
+
+    pub const CATALOG_CARD_VIEW_STORAGE_KEY: &str =
+        "hermes.desktop.capabilities.catalogCardView";
+    pub const CATALOG_CARD_VIEW_DEFAULT: bool = true;
+}
+
 pub mod download_text {
     //! PARITY: `apps/desktop/src/lib/download-text.ts` @ a6d60ed (`downloadTextFile`).
     //!

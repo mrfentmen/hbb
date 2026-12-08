@@ -5,10 +5,14 @@
 
 use hermes_desktop::ui_contracts::{
     bot_wake_log::bot_wake_log_message,
+    catalog_store::{CATALOG_CARD_VIEW_DEFAULT, CATALOG_CARD_VIEW_STORAGE_KEY},
     download_text::download_text_file,
     group_setter::{GroupSetter, Side},
     mutable_ref::set_mutable_ref,
     narrow_overlay_state::NarrowOverlayPaneIds,
+    oauth_navigation::is_expected_oauth_navigation_abort,
+    pty_output::{PtyTerminalLineOptions, PTY_TERMINAL_LINE_OPTIONS},
+    rpc_errors::rpc_method_missing,
     tour_active::TourActive,
 };
 
@@ -79,4 +83,44 @@ fn download_text_file_builds_blob_descriptor() {
 
     let csv = download_text_file("rows.csv", "a,b", Some("text/csv"));
     assert_eq!(csv.mime_type, "text/csv;charset=utf-8");
+}
+
+/// Oracle: `oauth-navigation.ts` — code -3, `ERR_ABORTED`, or `(-3)`.
+#[test]
+fn oauth_navigation_abort_matches_upstream() {
+    assert!(is_expected_oauth_navigation_abort(Some(-3), ""));
+    assert!(is_expected_oauth_navigation_abort(None, "net::ERR_ABORTED"));
+    assert!(is_expected_oauth_navigation_abort(None, "failed (-3)"));
+    assert!(!is_expected_oauth_navigation_abort(Some(0), "net::ERR_ABORTED"));
+    assert!(!is_expected_oauth_navigation_abort(None, "ABORTED"));
+}
+
+/// Oracle: `rpc-errors.ts` — numeric -32601 wins; message fallbacks only without a code.
+#[test]
+fn rpc_method_missing_matches_upstream() {
+    assert!(rpc_method_missing(Some(-32601), ""));
+    assert!(!rpc_method_missing(Some(0), "method not found"));
+    assert!(rpc_method_missing(None, "Method not found"));
+    assert!(rpc_method_missing(None, "unknown method"));
+    assert!(rpc_method_missing(None, "no such method"));
+    assert!(!rpc_method_missing(None, "internal error"));
+}
+
+/// Oracle: `pty-output.ts` — PTY terminals never convert bare LF.
+#[test]
+fn pty_line_options_disable_eol_conversion() {
+    assert_eq!(
+        PTY_TERMINAL_LINE_OPTIONS,
+        PtyTerminalLineOptions { convert_eol: false }
+    );
+}
+
+/// Oracle: `catalog/store.ts` — persistent key and default true.
+#[test]
+fn catalog_card_view_defaults_are_exact() {
+    assert_eq!(
+        CATALOG_CARD_VIEW_STORAGE_KEY,
+        "hermes.desktop.capabilities.catalogCardView"
+    );
+    assert!(CATALOG_CARD_VIEW_DEFAULT);
 }
