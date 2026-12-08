@@ -577,31 +577,26 @@ fn task_454_per_item_timeout_enforced_by_runner_alone() {
         "a per-item timeout is not a run-wide cancellation"
     );
     assert!(!report.cancelled && !report.budget_exhausted && report.fatal.is_none());
-}
 
-#[test]
-fn task_454_late_result_after_deadline_is_failed() {
-    // A zero-length deadline is expired at dispatch. Hold the coordinator in
-    // the progress callback of the first result until the second executor has
-    // returned, so the coordinator resumes with a queued result whose deadline
-    // is already past and no sweep has claimed the item yet. Handshakes are
-    // atomic flags with bounded waits; no outcome depends on a timing window.
+    // Late-result arm: a zero-length deadline is expired at dispatch. Hold
+    // the coordinator in the first progress callback until the second
+    // executor has returned, so it resumes with a queued result whose
+    // deadline is already past and no sweep has claimed that item yet.
+    // Handshakes are atomic flags with bounded waits; no outcome depends on
+    // a timing window.
     let entered = Arc::new(AtomicBool::new(false));
     let returned = Arc::new(AtomicBool::new(false));
     let release = Arc::new((Mutex::new(false), Condvar::new()));
-
     let entered_executor = entered.clone();
     let returned_helper = returned.clone();
     let release_callback = release.clone();
     let entered_callback = entered.clone();
     let release_helper = release.clone();
-
-    let batch = Batch::from_items(vec![
+    let late_batch = Batch::from_items(vec![
         item("early", "first result"),
         item("late", "result queued after its deadline"),
     ])
     .unwrap();
-
     let helper = std::thread::spawn(move || {
         let cap = Instant::now() + Duration::from_secs(5);
         while !returned_helper.load(Ordering::SeqCst) {
@@ -609,7 +604,7 @@ fn task_454_late_result_after_deadline_is_failed() {
             std::thread::yield_now();
         }
         // Let the worker finish enqueueing its result before the coordinator
-        // can resume; yields only, no deadline-to-result timing window.
+        // resumes; yields only, no deadline-to-result timing window.
         for _ in 0..64 {
             std::thread::yield_now();
         }
@@ -617,9 +612,8 @@ fn task_454_late_result_after_deadline_is_failed() {
         *lock.lock().unwrap() = true;
         cv.notify_all();
     });
-
-    let report = run_batch(
-        &batch,
+    let late_report = run_batch(
+        &late_batch,
         &FnExecutor(move |item, _| {
             if item.id.as_str() == "late" {
                 let cap = Instant::now() + Duration::from_secs(5);
@@ -660,14 +654,13 @@ fn task_454_late_result_after_deadline_is_failed() {
         }),
     );
     helper.join().unwrap();
-
-    assert_eq!(report.results[1].state, JobState::Failed);
-    assert_eq!(report.results[1].error.as_deref(), Some("timed out"));
+    assert_eq!(late_report.results[1].state, JobState::Failed);
+    assert_eq!(late_report.results[1].error.as_deref(), Some("timed out"));
     assert_eq!(
-        report.results[1].usage, None,
+        late_report.results[1].usage, None,
         "a result queued after the deadline must not be accepted"
     );
-    assert!(!report.cancelled && !report.budget_exhausted && report.fatal.is_none());
+    assert!(!late_report.cancelled && !late_report.budget_exhausted && late_report.fatal.is_none());
 }
 
 // ---------------------------------------------------------------------------
