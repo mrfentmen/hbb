@@ -7,8 +7,10 @@ CI or Buffy runs them.
 
 ## Per-task changes
 
-Tests live in `crates/hermes-acp/src/server/mod.rs` (`#[cfg(test)]`) and
-`crates/hermes-acp/tests/server_core.rs`. No production behavior changed:
+Tests live in `crates/hermes-acp/src/server/mod.rs` (`#[cfg(test)]`),
+`crates/hermes-acp/tests/server_core.rs`, and
+`crates/hermes-acp/tests/h12_hardening.rs` (H121–H123 wire-level
+integration cover, added 2026-12-08). No production behavior changed:
 each task pins already-merged #145 behavior as a named regression test,
 except 126/129/130 which are evidence files.
 
@@ -96,3 +98,26 @@ state machine (unknown-session prompt ⇒ `refusal`; unknown session/load ⇒
   them (run 47596465453, all green).
 - Live ACP session evidence (task 80 / H17 wave) still blocked on the
   hermes-agent turn-handler binding — unchanged by this PR.
+
+## Addendum 2026-12-08 — H121–H123 integration cover
+
+Branch `agent/hermes/acp-121-123`. Static review only (RULES §0.1);
+no production code changed — `handle_initialize` (re-answers, keeps
+sessions), `handle_session_load` (missing id ⇒ `-32602`, unknown ⇒
+`null`), and `handle_session_prompt` + `close_session` (freed id ⇒
+`refusal`) already implement the frozen behavior. New file
+`crates/hermes-acp/tests/h12_hardening.rs` pins it at the wire level:
+`h121_capability_renegotiation_keeps_sessions` (second `initialize`
+moves 1→2, same capability table, old session still prompts),
+`h122_session_load_missing_session_id_is_32602` (`{}` and
+`{"cwd":"/"}` ⇒ `-32602`; empty/unknown id ⇒ `null`, never an error),
+`h123_prompt_after_session_close_refuses` (close, idempotent re-close,
+prompt ⇒ `refusal`, load ⇒ `null`, registry reusable).
+
+Deferred — agent execution disabled; CI or Buffy runs them:
+
+```bash
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test -p hermes-acp
+```
