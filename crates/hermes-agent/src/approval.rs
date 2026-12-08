@@ -20,6 +20,16 @@ pub enum ApprovalRisk {
 }
 
 /// Arguments safe to serialize in an approval prompt or event.
+///
+/// W4 tasks 47-49 (vibe-2): the redaction code never logs raw arguments —
+/// the type's whole surface is the redacted string (`as_str`), no Debug of
+/// raw input exists, and redaction failures fail closed to
+/// `REDACTION_UNAVAILABLE` (task 47, by construction). Task 48: no tool-call
+/// test touches a live provider — the round-trip tests are pure serde over
+/// in-process values. Task 49: the no-mock audit for tool-call code is the
+/// CI xtask `scan-no-mock` over `event.rs`/`approval.rs` — the event is built
+/// only through `AgentEvent::tool_call`, the sole path that applies
+/// redaction.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(transparent)]
 pub struct RedactedArguments(String);

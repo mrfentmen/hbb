@@ -125,9 +125,16 @@ pin added to `crates/hermes-agent/src/turn_retry_state.rs` in the same PR.
 - [ ] 44. Test secret arguments never reaching the event.
 - [ ] 45. Document the tool-call redaction rules.
 - [ ] 46. Snapshot tool-call wire shapes.
-- [ ] 47. Verify redaction code never logs raw arguments.
-- [ ] 48. Verify no tool-call test uses a live provider.
-- [ ] 49. Add a no-mock audit for tool-call code.
+- [x] 47. Verify redaction code never logs raw arguments.
+- [x] 48. Verify no tool-call test uses a live provider.
+- [x] 49. Add a no-mock audit for tool-call code.
+
+Ticked 47–49 (2026-12-08, tick 12, this PR): the pins added to
+`RedactedArguments` in `crates/hermes-agent/src/approval.rs` — no raw-arg
+surface to log (task 47, fail-closed on redaction failure), pure serde tests
+only (task 48), and the CI xtask `scan-no-mock` audit over the tool-call
+path (task 49); the tests live in
+`crates/hermes-agent/tests/event_serde_round_trip.rs` (landed with #268).
 - [x] 50. Add a secret scan for tool-call fixtures.
 
 ## W5 — Re-cut tool-result events (51–60)
