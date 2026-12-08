@@ -1,5 +1,5 @@
 //! Source-derived parity oracle for
-//! `plugins/model-providers/deepseek/__init__.py` @ b9aa928.
+//! `plugins/model-providers/deepseek/__init__.py` @ a6d60ed.
 //!
 //! The upstream profile is exercised by provider wiring/transport tests; this
 //! mirrors its declarative fields and `build_api_kwargs_extras` cases. Tier:
@@ -11,6 +11,17 @@ use hermes_providers::registry::{get_provider_profile, list_providers, reset_reg
 use serde_json::{json, Map, Value};
 
 static DEEPSEEK_TEST_LOCK: Mutex<()> = Mutex::new(());
+
+fn reasoning(enabled: Option<bool>, effort: Option<&str>) -> Map<String, Value> {
+    let mut config = Map::new();
+    if let Some(enabled) = enabled {
+        config.insert("enabled".into(), Value::Bool(enabled));
+    }
+    if let Some(effort) = effort {
+        config.insert("effort".into(), Value::String(effort.into()));
+    }
+    config
+}
 
 fn context(model: Option<&str>) -> Map<String, Value> {
     model.map_or_else(Map::new, |model| {
@@ -29,7 +40,7 @@ fn deepseek_profile_fields_aliases_and_fallbacks_match_upstream() {
     let profile = get_provider_profile("deepseek").expect("DeepSeek must be registered");
 
     assert_eq!(profile.name, "deepseek");
-    assert_eq!(profile.aliases, ["deepseek-chat"]);
+    assert_eq!(profile.aliases, ["deepseek-chat", "deep-seek"]);
     assert_eq!(profile.display_name, "DeepSeek");
     assert_eq!(profile.description, "DeepSeek — native DeepSeek API");
     assert_eq!(profile.signup_url, "https://platform.deepseek.com/");
@@ -39,14 +50,13 @@ fn deepseek_profile_fields_aliases_and_fallbacks_match_upstream() {
     assert_eq!(profile.default_max_tokens, None);
     assert_eq!(
         profile.fallback_models,
-        ["deepseek-v4-pro", "deepseek-v4-flash"]
+        ["deepseek-v4-pro", "deepseek-flash"]
     );
-    assert_eq!(profile.default_aux_model, "deepseek-v4-flash");
+    assert_eq!(profile.default_aux_model, "deepseek-flash");
     assert!(profile.deepseek_reasoning);
-    assert_eq!(
-        get_provider_profile("deepseek-chat").unwrap().name,
-        "deepseek"
-    );
+    for alias in ["deepseek-chat", "deep-seek"] {
+        assert_eq!(get_provider_profile(alias).unwrap().name, "deepseek");
+    }
     assert!(get_provider_profile("deepseek-reasoner").is_none());
 
     let names: Vec<_> = list_providers()
@@ -103,14 +113,40 @@ fn deepseek_reasoning_wire_shape_and_model_gating_match_upstream() {
         );
     }
 
-    let unknown_effort = Map::from_iter([("effort".into(), Value::String("none".into()))]);
-    let (unknown_body, unknown_top) =
-        profile.build_api_kwargs_extras(Some(&unknown_effort), &context(Some("deepseek-v4-flash")));
+    // PARITY @ a6d60ed: the version-less `deepseek-flash` canonical carries
+    // the same thinking contract as V4 ids.
+    let (flash_body, flash_top) =
+        profile.build_api_kwargs_extras(None, &context(Some("deepseek-flash")));
     assert_eq!(
-        unknown_body,
+        flash_body,
         object(json!({"thinking": {"type": "enabled"}}))
     );
-    assert!(unknown_top.is_empty());
+    assert!(flash_top.is_empty());
+    let flash_high = Map::from_iter([("effort".into(), Value::String("high".into()))]);
+    let (flash_high_body, flash_high_top) =
+        profile.build_api_kwargs_extras(Some(&flash_high), &context(Some("deepseek-flash")));
+    assert_eq!(
+        flash_high_body,
+        object(json!({"thinking": {"type": "enabled"}}))
+    );
+    assert_eq!(
+        flash_high_top.get("reasoning_effort"),
+        Some(&Value::String("high".into()))
+    );
+
+    // Effort-based disable wins even when `enabled` is absent or true.
+    for effort in ["none", "false", "disabled"] {
+        for enabled in [None, Some(true)] {
+            let config = reasoning(enabled, Some(effort));
+            let (body, top) = profile
+                .build_api_kwargs_extras(Some(&config), &context(Some("deepseek-v4-flash")));
+            assert_eq!(
+                body,
+                object(json!({"thinking": {"type": "disabled"}}))
+            );
+            assert!(top.is_empty());
+        }
+    }
 
     let v3 = Map::from_iter([
         ("enabled".into(), Value::Bool(true)),

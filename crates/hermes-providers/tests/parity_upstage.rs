@@ -1,5 +1,5 @@
 //! Source-derived parity oracle for
-//! `plugins/model-providers/upstage/__init__.py` @ b9aa928.
+//! `plugins/model-providers/upstage/__init__.py` @ a6d60ed.
 //!
 //! The upstream profile is covered by the dedicated Upstage profile tests;
 //! these cases mirror its declarative fields and Solar reasoning hook. Tier:
@@ -146,6 +146,9 @@ fn upstage_deny_listed_models_never_receive_reasoning_effort() {
     for model in [
         "solar-mini",
         "solar-mini-202610",
+        "solar-mini:250127",
+        "solar-mini.250127",
+        "solar-mini@250127",
         "syn-pro",
         "vendor/syn-pro-v2",
         "SOLAR-MINI-250127",
@@ -156,11 +159,16 @@ fn upstage_deny_listed_models_never_receive_reasoning_effort() {
         assert!(top_level.is_empty());
     }
 
-    let (extra_body, top_level) =
-        profile.build_api_kwargs_extras(Some(&enabled), &context(Some("future-solar-model")));
-    assert!(extra_body.is_empty());
-    assert_eq!(
-        top_level.get("reasoning_effort"),
-        Some(&Value::String("high".into()))
-    );
+    // PARITY @ a6d60ed: the boundary class accepts only `- : . @` or end,
+    // so later mini generations still receive reasoning_effort.
+    for model in ["solar-mini4", "solar-minix", "future-solar-model"] {
+        let (extra_body, top_level) =
+            profile.build_api_kwargs_extras(Some(&enabled), &context(Some(model)));
+        assert!(extra_body.is_empty());
+        assert_eq!(
+            top_level.get("reasoning_effort"),
+            Some(&Value::String("high".into())),
+            "{model} must remain reasoning-capable"
+        );
+    }
 }

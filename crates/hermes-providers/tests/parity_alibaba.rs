@@ -1,5 +1,5 @@
 //! Source-derived parity oracle for
-//! `plugins/model-providers/alibaba/__init__.py` @ 5d59366.
+//! `plugins/model-providers/alibaba/__init__.py` @ a6d60ed.
 //!
 //! The upstream module has no dedicated test file; its declarative profile
 //! fields and registration side effect are the code oracle.
@@ -8,8 +8,17 @@
 use std::sync::Mutex;
 
 use hermes_providers::registry::{get_provider_profile, list_providers, reset_registry_for_tests};
+use serde_json::{json, Map, Value};
 
 static ALIBABA_TEST_LOCK: Mutex<()> = Mutex::new(());
+
+fn context(model: &str) -> Map<String, Value> {
+    Map::from_iter([("model".into(), Value::String(model.into()))])
+}
+
+fn object(value: Value) -> Map<String, Value> {
+    value.as_object().cloned().expect("JSON object")
+}
 
 #[test]
 fn alibaba_profile_fields_and_aliases_match_upstream() {
@@ -95,4 +104,55 @@ fn alibaba_is_listed_once_by_canonical_name() {
         .map(|profile| profile.name)
         .collect();
     assert_eq!(names.iter().filter(|name| *name == "alibaba").count(), 1);
+}
+
+/// PARITY @ a6d60ed: every DashScope profile asks the server to keep replayed
+/// prior-turn reasoning. qwen3.6/3.7/3.8 and kimi-k2.6/2.7 use
+/// `preserve_thinking: true`; GLM-5 uses `clear_thinking: false`; other models
+/// receive no field.
+#[test]
+fn dashscope_preserve_thinking_matches_model_families() {
+    let _guard = ALIBABA_TEST_LOCK.lock().unwrap();
+    reset_registry_for_tests();
+    for name in [
+        "alibaba",
+        "alibaba-cn",
+        "alibaba-token-plan",
+        "alibaba-token-plan-cn",
+    ] {
+        let profile = get_provider_profile(name).expect("DashScope profile registered");
+        assert!(profile.dashscope_preserve_thinking, "{name}");
+
+        for model in [
+            "qwen3.6-plus",
+            "qwen3.7-max",
+            "vendor/qwen3.8-preview",
+            "kimi-k2.6",
+            "moonshot/kimi-k2.7",
+        ] {
+            let (extra_body, top_level) = profile.build_api_kwargs_extras(None, &context(model));
+            assert_eq!(
+                extra_body,
+                object(json!({"preserve_thinking": true})),
+                "{name} {model}"
+            );
+            assert!(top_level.is_empty());
+        }
+
+        for model in ["glm-5", "glm-5.1"] {
+            let (extra_body, top_level) = profile.build_api_kwargs_extras(None, &context(model));
+            assert_eq!(
+                extra_body,
+                object(json!({"clear_thinking": false})),
+                "{name} {model}"
+            );
+            assert!(top_level.is_empty());
+        }
+
+        for model in ["qwen3.5-plus", "glm-4.6", "zai/GLM-5-Air", "custom-model"] {
+            let (extra_body, top_level) = profile.build_api_kwargs_extras(None, &context(model));
+            assert!(extra_body.is_empty(), "{name} {model}");
+            assert!(top_level.is_empty());
+        }
+    }
 }

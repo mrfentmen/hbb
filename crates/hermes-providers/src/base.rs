@@ -97,6 +97,8 @@ pub struct ProviderProfile {
     pub qwen_portal: bool,
     /// Translate Upstage Solar reasoning into top-level reasoning_effort.
     pub upstage_reasoning: bool,
+    /// Ask DashScope to preserve replayed prior-turn reasoning.
+    pub dashscope_preserve_thinking: bool,
     /// Apply Kimi Coding's endpoint confirmation, k3 filtering, and reasoning
     /// wire-shape rules.
     pub kimi_coding: bool,
@@ -150,6 +152,7 @@ impl ProviderProfile {
             custom_provider: false,
             qwen_portal: false,
             upstage_reasoning: false,
+            dashscope_preserve_thinking: false,
             kimi_coding: false,
             zai_reasoning: false,
             copilot_reasoning: false,
@@ -222,6 +225,9 @@ impl ProviderProfile {
         }
         if self.upstage_reasoning {
             return build_upstage_reasoning(reasoning_config, context);
+        }
+        if self.dashscope_preserve_thinking {
+            return build_dashscope_preserve_thinking(context);
         }
         if self.nous_portal {
             return build_nous_api_kwargs_extras(reasoning_config, context);
@@ -1283,10 +1289,7 @@ fn build_upstage_reasoning(
         .unwrap_or_default()
         .trim()
         .to_ascii_lowercase();
-    if ["solar-mini", "syn-pro"]
-        .iter()
-        .any(|marker| model.contains(marker))
-    {
+    if upstage_non_reasoning_model(&model) {
         return (Map::new(), Map::new());
     }
 
@@ -1326,6 +1329,52 @@ fn build_upstage_reasoning(
         _ => Some("high"),
     };
     mapped.map_or_else(|| (Map::new(), Map::new()), top_level_reasoning_effort)
+}
+
+fn build_dashscope_preserve_thinking(
+    context: &Map<String, Value>,
+) -> (Map<String, Value>, Map<String, Value>) {
+    // PARITY @ a6d60ed: DashScope drops replayed prior-turn reasoning_content
+    // unless the request asks it to preserve it. GLM-5 instead needs
+    // `clear_thinking: false`; all other models get no extra field.
+    const PRESERVE_MODELS: [&str; 5] = ["qwen3.6", "qwen3.7", "qwen3.8", "kimi-k2.6", "kimi-k2.7"];
+    let model = context
+        .get("model")
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .trim()
+        .to_ascii_lowercase();
+    if PRESERVE_MODELS.iter().any(|token| model.contains(token)) {
+        return (
+            Map::from_iter([("preserve_thinking".into(), Value::Bool(true))]),
+            Map::new(),
+        );
+    }
+    if model.starts_with("glm-5") {
+        return (
+            Map::from_iter([("clear_thinking".into(), Value::Bool(false))]),
+            Map::new(),
+        );
+    }
+    (Map::new(), Map::new())
+}
+
+fn upstage_non_reasoning_model(model: &str) -> bool {
+    // PARITY @ a6d60ed: `/solar-mini(?:[-:.@]|$)|syn-pro/`. Dated ids such
+    // as `solar-mini-250422` are denied; later generations such as
+    // `solar-mini4` still reason.
+    if model.contains("syn-pro") {
+        return true;
+    }
+    let Some(index) = model.find("solar-mini") else {
+        return false;
+    };
+    let rest = &model[index + "solar-mini".len()..];
+    rest.is_empty()
+        || rest
+            .chars()
+            .next()
+            .is_some_and(|character| matches!(character, '-' | ':' | '.' | '@'))
 }
 
 fn top_level_reasoning_effort(effort: &str) -> (Map<String, Value>, Map<String, Value>) {
@@ -1661,16 +1710,44 @@ fn build_deepseek_reasoning(
     reasoning_config: Option<&Map<String, Value>>,
     context: &Map<String, Value>,
 ) -> (Map<String, Value>, Map<String, Value>) {
-    // PARITY: DeepSeekProfile applies this hook only to DeepSeek V4+ model
-    // names, leaving V3 and unknown models' wire format untouched.
+    // PARITY @ a6d60ed: DeepSeek V4+ names and the version-less
+    // `deepseek-flash` canonical carry the thinking-mode contract; V3 and
+    // unknown models' wire format stays untouched.
     let model = context
         .get("model")
         .and_then(Value::as_str)
         .unwrap_or_default()
         .trim()
         .to_ascii_lowercase();
-    if !model.starts_with("deepseek-v") || model.starts_with("deepseek-v3") {
+    let versioned_v4_plus =
+        model.starts_with("deepseek-v") && !model.starts_with("deepseek-v3");
+    if !versioned_v4_plus && model != "deepseek-flash" {
         return (Map::new(), Map::new());
+    }
+
+    let requested_effort = reasoning_config
+        .and_then(|config| config.get("effort"))
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|effort| !effort.is_empty())
+        .map(str::to_ascii_lowercase);
+
+    // PARITY: `{effort: none|false|disabled}` is an explicit disable even
+    // when `enabled` is missing or still true.
+    if requested_effort
+        .as_deref()
+        .is_some_and(|effort| matches!(effort, "none" | "false" | "disabled"))
+    {
+        return (
+            Map::from_iter([(
+                "thinking".into(),
+                Value::Object(Map::from_iter([(
+                    "type".into(),
+                    Value::String("disabled".into()),
+                )])),
+            )]),
+            Map::new(),
+        );
     }
 
     let enabled = !reasoning_config
@@ -1688,13 +1765,7 @@ fn build_deepseek_reasoning(
         return (extra_body, Map::new());
     }
 
-    let Some(effort) = reasoning_config
-        .and_then(|config| config.get("effort"))
-        .and_then(Value::as_str)
-        .map(str::trim)
-        .filter(|effort| !effort.is_empty())
-        .map(str::to_ascii_lowercase)
-    else {
+    let Some(effort) = requested_effort else {
         return (extra_body, Map::new());
     };
     let effort = match effort.as_str() {
