@@ -6,6 +6,7 @@
 //! layers in. Everything here must stay below the agent/tools layers the
 //! gateway eventually imports.
 
+pub mod active_lease_io;
 pub mod builtin_hooks;
 pub mod cgroup_cleanup;
 pub mod code_skew;
