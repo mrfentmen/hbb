@@ -330,3 +330,7 @@ These rows are open with a concrete blocker, per the closeout rules:
 `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`,
 `cargo test -p hermes-cli`, `cargo run -q -p xtask -- ledger` — deferred,
 agent execution disabled.
+
+## Main ledger refresh entry (merged from main)
+
+| 2026-12-08T18:08:56Z | status-closeout-33 | 29 | PR #565 | done |

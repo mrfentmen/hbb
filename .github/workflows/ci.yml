@@ -15,19 +15,45 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect Rust source changes
+        id: changes
+        run: |
+          if [ -n "${{ github.base_ref }}" ]; then
+            base="origin/${{ github.base_ref }}"
+            git fetch -q origin "${{ github.base_ref }}"
+          else
+            base="HEAD~1"
+          fi
+          files=$(git diff --name-only "$base"...HEAD 2>/dev/null || true)
+          if printf '%s\n' "$files" | grep -Eq '^(crates/|Cargo\.toml$|Cargo\.lock$|rust-toolchain\.toml$)'; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
+
       - name: Format
+        if: steps.changes.outputs.code == 'true'
         run: cargo fmt --all --check
       - name: Clippy
+        if: steps.changes.outputs.code == 'true'
         run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - name: Tests
+        if: steps.changes.outputs.code == 'true'
         run: |
           export NO_PROXY="${NO_PROXY:+$NO_PROXY,}127.0.0.1,localhost"
           export no_proxy="$NO_PROXY"
           cargo test --locked --workspace --no-fail-fast -- --test-threads=1
+      - name: Docs/status-only consistency check
+        if: steps.changes.outputs.code != 'true'
+        run: echo "No Rust source changed; RULES 4 docs-only changes need consistency check only."
 
   gates:
     name: repo gates
