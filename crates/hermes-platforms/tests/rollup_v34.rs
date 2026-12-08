@@ -276,6 +276,11 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/parity_slack_entry.rs",
     ),
     (
+        "slack_image_batch",
+        "hermes-platforms",
+        "tests/slack_image_batch.rs",
+    ),
+    (
         "semantics",
         "hermes-platforms",
         "tests/hardening_semantics_ext.rs",
@@ -515,7 +520,7 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "61–70",
         "slack",
         "integration (REST adapter + signatures)",
-        &["parity_slack"],
+        &["parity_slack", "slack_image_batch"],
     ),
     (
         "V7",
