@@ -177,9 +177,14 @@ fn outcomes_carry_no_credential_material() {
     );
     assert!(!diagnostic.contains("sk-ant"));
     assert_eq!(
-        revert_credential_rotation(Some(""), true, None, None, |_, _| panic!(
-            "empty revert id is falsy upstream"
-        ), |_, _| SwapOutcome::Swapped),
+        revert_credential_rotation(
+            Some(""),
+            true,
+            None,
+            None,
+            |_, _| panic!("empty revert id is falsy upstream"),
+            |_, _| SwapOutcome::Swapped
+        ),
         RevertOutcome::NothingToDo
     );
 }
