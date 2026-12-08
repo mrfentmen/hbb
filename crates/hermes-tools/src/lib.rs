@@ -40,6 +40,7 @@ pub mod file_safety;
 pub mod file_state;
 pub mod focus_pane_tool;
 pub mod html5_entities;
+pub mod hosted_tool_policy;
 pub mod interrupt;
 pub mod mcp;
 pub mod mcp_client;
