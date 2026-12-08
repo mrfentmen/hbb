@@ -744,7 +744,7 @@ fn discord_client_swap_during_fetch_is_denied() {
 // PARITY: gateway tests for _read_dm_role_auth_guild @ a6d60ed
 #[test]
 fn discord_dm_role_auth_uses_the_opted_in_guild_not_scope_id() {
-    let a = role_authority(authz::GateValue::Text("2".into()), Ok(authz_member(&[2])));
+    let mut a = role_authority(authz::GateValue::Text("2".into()), Ok(authz_member(&[2])));
     a.dm_guild = Some(222_222);
     assert!(authz::reauthorize_native_roles(
         &a,
