@@ -227,13 +227,14 @@ fn is_safe_url(url: &str, allow_private: bool) -> bool {
     if url.chars().any(|c| c.is_control()) {
         return false;
     }
-    let (scheme, authority) = match url.strip_prefix("http://") {
-        Some(authority) => ("http", authority),
+    let (scheme, rest) = match url.strip_prefix("http://") {
+        Some(rest) => ("http", rest),
         None => match url.strip_prefix("https://") {
-            Some(authority) => ("https", authority),
+            Some(rest) => ("https", rest),
             None => return false,
         },
     };
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
     if authority.is_empty()
         || authority.contains('\\')
         || authority.contains('@')
