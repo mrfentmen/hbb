@@ -24,7 +24,10 @@ fn qqbot_route_is_dispatchable_before_the_plugin_registers() {
 #[test]
 fn every_left_core_platform_is_dispatchable_before_registration() {
     for platform in LEFT_CORE_PLATFORMS {
-        assert!(!is_registered(platform), "{platform} registered by another test");
+        assert!(
+            !is_registered(platform),
+            "{platform} registered by another test"
+        );
         assert!(is_dispatchable_target(*platform), "{platform}");
     }
 }
@@ -40,7 +43,13 @@ fn builtin_and_non_platform_targets_are_dispatchable() {
 
 #[test]
 fn non_string_targets_are_rejected() {
-    for value in [json!(42), json!(true), json!(null), json!(["qqbot"]), json!({})] {
+    for value in [
+        json!(42),
+        json!(true),
+        json!(null),
+        json!(["qqbot"]),
+        json!({}),
+    ] {
         assert!(!is_dispatchable_target(&value), "{value}");
     }
 }
