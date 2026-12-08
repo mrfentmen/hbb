@@ -77,7 +77,10 @@ pub fn register_provider(
     let fresh = !state.providers.contains_key(key);
     let existing = state.providers.insert(key.to_owned(), provider.clone());
     if fresh {
-        log::debug!("Registered Image gen provider '{key}' ({})", provider.type_name());
+        log::debug!(
+            "Registered Image gen provider '{key}' ({})",
+            provider.type_name()
+        );
     } else {
         log::debug!(
             "Image gen provider '{key}' re-registered (was {})",

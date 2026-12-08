@@ -39,11 +39,16 @@ fn provider(name: &'static str, available: bool) -> Arc<dyn ImageGenProvider> {
 #[test]
 fn rejects_empty_name_verbatim() {
     _reset_for_tests();
-    let error =
-        register_provider(Arc::new(FakeProvider { name: "", available: true }))
-            .expect_err("empty name");
+    let error = register_provider(Arc::new(FakeProvider {
+        name: "",
+        available: true,
+    }))
+    .expect_err("empty name");
     assert_eq!(error, ImageGenRegistrationError::EmptyName);
-    assert_eq!(error.to_string(), "Image gen provider .name must be a non-empty string");
+    assert_eq!(
+        error.to_string(),
+        "Image gen provider .name must be a non-empty string"
+    );
     register_provider(provider("flux", true)).unwrap();
     assert_eq!(list_providers().len(), 1);
 }
