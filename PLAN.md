@@ -259,7 +259,6 @@ A stale ledger or a percentage without a pin is a process failure.
   `hermes_cli.gateway_migrate_backends_timeouts` (2 tests). Inventory and
   ledger regeneration are deferred — agent execution disabled (RULES §0.1).
 
-
 ## 8. Retarget procedure
 
 Because the local install is v0.23.6 and the base is pinned to v0.21.3:

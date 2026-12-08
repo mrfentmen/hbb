@@ -30,12 +30,7 @@ fn wrap(label: &str, width: usize, subsequent_indent: &str) -> Vec<String> {
 // TIER: unit — row pairs keep the source index so selection styling can be reapplied.
 #[test]
 fn unit_wrap_rows_keeps_indices() {
-    let rows = wrap_rows(
-        |label, width, indent| wrap(label, width, indent),
-        &["aa bb", "cc"],
-        2,
-        "  ",
-    );
+    let rows = wrap_rows(wrap, &["aa bb", "cc"], 2, "  ");
     assert_eq!(
         rows,
         vec![
