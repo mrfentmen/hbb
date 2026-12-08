@@ -92,6 +92,6 @@ pub fn read_facts(
 ///
 /// PARITY: `suggested_name` (upstream lines 30-35): the host summary's
 /// `full_name`, freshly read.
-pub fn suggested_name(host: &HostSummaryInput<'_>) -> Option<&str> {
+pub fn suggested_name<'a>(host: &'a HostSummaryInput<'_>) -> Option<&'a str> {
     host.full_name
 }
