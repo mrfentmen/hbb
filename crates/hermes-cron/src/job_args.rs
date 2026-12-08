@@ -215,7 +215,11 @@ pub fn repeat_display(job: &Map<String, Value>) -> String {
     let times_text = py_string(times);
     if times.as_i64() == Some(1) {
         let done = completed.is_some_and(py_truthy);
-        return if done { "1/1".to_owned() } else { "once".to_owned() };
+        return if done {
+            "1/1".to_owned()
+        } else {
+            "once".to_owned()
+        };
     }
     if completed.is_some_and(py_truthy) {
         format!("{}/{}", py_string(completed.unwrap()), times_text)
@@ -280,7 +284,9 @@ pub fn mode_guidance_notes(job: &Map<String, Value>, user_deliver: Option<&str>)
         );
     }
     if deliver.starts_with("bot-chat:") {
-        notes.push("Targeting another profile's Bot Chat costs that bot an agent turn per run.".to_owned());
+        notes.push(
+            "Targeting another profile's Bot Chat costs that bot an agent turn per run.".to_owned(),
+        );
     }
     for target in deliver.split(',') {
         let parts: Vec<&str> = target.trim().split(':').collect();
@@ -413,10 +419,7 @@ pub fn local_delivery_notice(
     }
     if let DeliveryTargets::Resolved(targets) = targets {
         if !targets.is_empty() {
-            if let Some(fallback) = targets
-                .iter()
-                .find(|t| t.resolved_from_origin_fallback)
-            {
+            if let Some(fallback) = targets.iter().find(|t| t.resolved_from_origin_fallback) {
                 if session.platform.as_deref().is_some_and(|p| !p.is_empty())
                     && !session.async_delivery_supported
                 {
@@ -449,10 +452,7 @@ fn creator_target(session: &SessionEnv) -> String {
 }
 
 /// `_resolve_cron_context_deliver` (`cron/job_args.py:286-309`).
-pub fn resolve_cron_context_deliver(
-    deliver: Option<&str>,
-    session: &SessionEnv,
-) -> Option<String> {
+pub fn resolve_cron_context_deliver(deliver: Option<&str>, session: &SessionEnv) -> Option<String> {
     if !session.cron_session {
         return deliver.filter(|d| !d.is_empty()).map(str::to_owned);
     }
@@ -488,7 +488,9 @@ pub fn format_job(
     let prompt_value = job.get("prompt").filter(|v| py_truthy(v));
     let prompt = prompt_value.map(py_string).unwrap_or_default();
     let skills = canonical_skills(
-        job.get("skill").filter(|v| py_truthy(v)).and_then(Value::as_str),
+        job.get("skill")
+            .filter(|v| py_truthy(v))
+            .and_then(Value::as_str),
         job.get("skills"),
     );
     let id = job.get("id").filter(|v| py_truthy(v)).map(py_string);
@@ -549,7 +551,9 @@ pub fn format_job(
     result.insert("repeat".to_owned(), Value::String(repeat_display(job)));
     result.insert(
         "deliver".to_owned(),
-        job.get("deliver").cloned().unwrap_or_else(|| Value::String("local".to_owned())),
+        job.get("deliver")
+            .cloned()
+            .unwrap_or_else(|| Value::String("local".to_owned())),
     );
     for key in [
         "next_run_at",
@@ -573,7 +577,10 @@ pub fn format_job(
         job.get("enabled").cloned().unwrap_or(Value::Bool(true)),
     );
     result.insert("state".to_owned(), Value::String(state.to_owned()));
-    result.insert("paused_at".to_owned(), job.get("paused_at").cloned().unwrap_or(Value::Null));
+    result.insert(
+        "paused_at".to_owned(),
+        job.get("paused_at").cloned().unwrap_or(Value::Null),
+    );
     result.insert(
         "paused_reason".to_owned(),
         job.get("paused_reason").cloned().unwrap_or(Value::Null),
@@ -608,9 +615,8 @@ pub fn format_job(
         _ => Vec::new(),
     };
     let job_id_value = job.get("id").cloned().unwrap_or(Value::Null);
-    let is_self = |r: &Value| {
-        py_string(r).trim().eq_ignore_ascii_case("self") || *r == job_id_value
-    };
+    let is_self =
+        |r: &Value| py_string(r).trim().eq_ignore_ascii_case("self") || *r == job_id_value;
     if stored_refs.iter().any(is_self) {
         result.insert("continuity".to_owned(), Value::Bool(true));
     }
@@ -637,7 +643,11 @@ pub fn gateway_liveness_notice(plural: bool, liveness: Option<bool>) -> Map<Stri
         }
         Some(false) => {
             result.insert("gateway_running".to_owned(), Value::Bool(false));
-            let subject = if plural { "these jobs are saved" } else { "this job is saved" };
+            let subject = if plural {
+                "these jobs are saved"
+            } else {
+                "this job is saved"
+            };
             result.insert(
                 "warning".to_owned(),
                 Value::String(format!(
@@ -662,9 +672,7 @@ pub fn validate_cron_script_path(script: Option<&str>, scripts_dir: &Path) -> Re
         return Ok(());
     }
     let dir = scripts_dir.display().to_string();
-    if raw.starts_with('/')
-        || raw.starts_with('~')
-        || (raw.len() >= 2 && raw.as_bytes()[1] == b':')
+    if raw.starts_with('/') || raw.starts_with('~') || (raw.len() >= 2 && raw.as_bytes()[1] == b':')
     {
         return Err(format!(
             "Script path must be relative to {dir}/. Got absolute or home-relative path: {raw:?}. Place scripts in {dir}/ and use just the filename."
@@ -675,17 +683,25 @@ pub fn validate_cron_script_path(script: Option<&str>, scripts_dir: &Path) -> Re
     std::fs::create_dir_all(scripts_dir)
         .map_err(|e| format!("Script directory unavailable: {dir}: {e}"))?;
     let root = std::fs::canonicalize(scripts_dir).map_err(|e| {
-        format!("Script file not found: {}. Create it in {dir}/ first: {e}", resolved.display())
+        format!(
+            "Script file not found: {}. Create it in {dir}/ first: {e}",
+            resolved.display()
+        )
     })?;
     // Resolve the deepest existing path: `Path.resolve()` follows ancestors
     // even when the final file is missing.
     let check = if is_file {
         resolved.clone()
     } else {
-        resolved.parent().map_or(resolved.clone(), Path::to_path_buf)
+        resolved
+            .parent()
+            .map_or(resolved.clone(), Path::to_path_buf)
     };
     let check = std::fs::canonicalize(&check).map_err(|e| {
-        format!("Script file not found: {}. Create it in {dir}/ first: {e}", resolved.display())
+        format!(
+            "Script file not found: {}. Create it in {dir}/ first: {e}",
+            resolved.display()
+        )
     })?;
     if !check.starts_with(&root) {
         return Err(format!(

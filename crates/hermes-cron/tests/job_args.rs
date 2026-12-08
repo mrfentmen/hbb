@@ -152,7 +152,9 @@ fn context_reference_check_skips_self_only() {
     let error = validate_context_from_refs(&refs, &|id| id == "job-a");
     assert_eq!(error, None);
     let missing = validate_context_from_refs(&["gone".to_owned()], &|_| false);
-    assert!(missing.unwrap().contains("context_from job 'gone' not found"));
+    assert!(missing
+        .unwrap()
+        .contains("context_from job 'gone' not found"));
 }
 
 #[test]
@@ -181,7 +183,10 @@ fn only_near_one_shots_keep_the_synthetic_slack_thread() {
     let far = json!({"kind": "once", "run_at": "2026-06-01T18:00:00Z"});
     let recurring = json!({"kind": "interval", "minutes": 30});
     assert!(first_fire_within_thread_horizon(Some(&near), fixed_now()));
-    assert!(!first_fire_within_thread_horizon(Some(&expired), fixed_now()));
+    assert!(!first_fire_within_thread_horizon(
+        Some(&expired),
+        fixed_now()
+    ));
     assert!(!first_fire_within_thread_horizon(Some(&far), fixed_now()));
     assert!(!first_fire_within_thread_horizon(
         Some(&recurring),
@@ -245,7 +250,12 @@ fn local_only_notice_explains_missing_delivery_channel() {
     }]);
     assert_eq!(local_delivery_notice(&empty, None, real, &session), None);
     assert_eq!(
-        local_delivery_notice(&empty, Some("local"), DeliveryTargets::Unavailable, &session),
+        local_delivery_notice(
+            &empty,
+            Some("local"),
+            DeliveryTargets::Unavailable,
+            &session
+        ),
         None
     );
     let notice = local_delivery_notice(
@@ -349,7 +359,10 @@ fn gateway_liveness_notice_is_tri_state() {
     assert_eq!(running["gateway_running"], json!(true));
     let stopped = gateway_liveness_notice(true, Some(false));
     assert_eq!(stopped["gateway_running"], json!(false));
-    assert!(stopped["warning"].as_str().unwrap().contains("these jobs are saved"));
+    assert!(stopped["warning"]
+        .as_str()
+        .unwrap()
+        .contains("these jobs are saved"));
 }
 
 #[test]
