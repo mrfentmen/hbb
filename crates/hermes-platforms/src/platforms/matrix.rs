@@ -8,6 +8,11 @@
 
 use crate::{PlatformRegistration, PluginCtx};
 
+/// PARITY: `plugins/platforms/matrix/dashboard_card.py` @ a6d60ed — the card
+/// metadata spread into `register()` by the adapter, kept out of this file
+/// upstream because adapter.py is over its size cap.
+pub mod dashboard_card;
+
 /// Upstream `register_platform(name="matrix", …)`.
 pub const PLATFORM_NAME: &str = "matrix";
 
