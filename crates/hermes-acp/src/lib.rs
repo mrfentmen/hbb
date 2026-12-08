@@ -2,6 +2,9 @@
 //! 71), JSON-RPC 2.0 envelopes (observed wire shapes:
 //! `evals/acp_empty_session_wire.py:96-99` via the fixtures), and the typed
 //! error enum.
+//!
+//! Upstream `acp_adapter.__init__` (pin a6d60ed) is a one-line facade
+//! docstring; its exact text is exposed as [`ACP_ADAPTER_DESCRIPTION`].
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -9,6 +12,10 @@ use thiserror::Error;
 
 pub mod server;
 pub mod types;
+
+/// The upstream `acp_adapter.__init__` module docstring, verbatim.
+pub const ACP_ADAPTER_DESCRIPTION: &str =
+    "ACP (Agent Communication Protocol) adapter for hermes-agent.";
 
 /// Transport-agnostic ACP server state machine (tasks 72–77): initialize
 /// negotiation, session registry, prompt streaming, tool-call
