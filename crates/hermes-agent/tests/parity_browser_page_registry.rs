@@ -112,9 +112,9 @@ impl BrowserPageBackend for EvaluatingBackend {
 fn evaluate_returns_the_expression_value_and_defaults_fail_closed() {
     reset_for_tests();
     register_provider(Arc::new(EvaluatingBackend));
-    let backend = backend_for_task("task-7").expect("registered");
+    let registered = backend_for_task("task-7").expect("registered");
     assert_eq!(
-        backend
+        registered
             .evaluate("task-7", "document.title", false)
             .expect("the backend evaluates"),
         serde_json::json!({ "task": "task-7", "verdict": "document.title" })
