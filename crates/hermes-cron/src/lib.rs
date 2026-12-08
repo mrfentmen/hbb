@@ -27,6 +27,7 @@
 //!   not check; a zero interval can never fire).
 
 pub mod cron_expr;
+pub mod delivery_origin;
 pub mod error;
 pub mod grace;
 pub mod history;
@@ -42,6 +43,7 @@ pub mod tz;
 mod tests;
 
 pub use cron_expr::CronExpr;
+pub use delivery_origin::{stamp_origin_discriminators, DeliveryOrigin};
 pub use error::{CronError, SCHEDULE_USAGE};
 pub use grace::{
     catch_up_allowed, classify_dispatch_lateness, compute_grace_seconds, DispatchKind,
