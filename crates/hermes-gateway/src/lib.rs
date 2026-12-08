@@ -11,6 +11,7 @@ pub mod cgroup_cleanup;
 pub mod code_skew;
 pub mod cwd_placeholder;
 pub mod platform_http_limits;
+pub mod platforms;
 pub mod qqbot;
 pub mod readiness;
 pub mod rich_sent_store;
