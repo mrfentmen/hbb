@@ -58,6 +58,10 @@ use std::time::{Duration, Instant};
 
 use crate::guard::{display_path, ApprovalMeta, GuardError, Risk, Sandbox};
 
+/// Remote file sync manager (@ `terminal_backends/file_sync.py` a6d60ed).
+/// Lives alongside the terminal tool; no `lib.rs` edit needed.
+pub mod file_sync;
+
 /// Binaries whose normal purpose is network I/O. Invoking one classifies
 /// the call as [`Risk::Network`]; anything else a terminal can run is
 /// [`Risk::Destructive`], fail-closed.
