@@ -56,6 +56,7 @@ pub mod read_terminal_tool;
 pub mod skill;
 pub mod skill_provenance;
 pub mod slash_confirm;
+pub mod teardown_scope;
 pub mod terminal_hints;
 pub mod thread_context;
 pub mod threat_patterns;
