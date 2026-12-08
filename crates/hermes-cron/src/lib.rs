@@ -36,6 +36,7 @@ pub mod next_fire;
 pub mod parse;
 pub mod record;
 pub mod schedule;
+pub mod scheduler_preflight;
 pub mod ticker;
 pub mod tz;
 
@@ -55,6 +56,16 @@ pub use next_fire::{compute_next_run, schedule_cadence_seconds, ONESHOT_GRACE_SE
 pub use parse::{natural_to_cron, parse_clock, parse_duration, parse_schedule, ClockTime};
 pub use record::{JobRecord, Repeat};
 pub use schedule::Schedule;
+pub use scheduler_preflight::{
+    cron_default_provider, cron_preflight_enabled, delivery_platform_routed_from_primary_gateway,
+    empty_requested_mcp_toolsets, has_credential_platform, is_transient_provider_resolve_error,
+    parse_profile_routes, preflight_check_delivery, preflight_check_provider_key,
+    preflight_check_skills, preflight_job_config, prepare_no_agent_delivery,
+    primary_route_tables, profile_routes_from_layers, shared_route_serves, CheckResult,
+    CredentialScope, DeliveryContext, DeliveryTarget, ProfileRoute, ProviderResolution,
+    ResolveErrorFrame, RouteMatch, SharedRouteAdapters, BLOCKED_CONFIG_MARKER,
+    BLOCKED_CONFIG_SILENT_MARKER,
+};
 pub use ticker::{
     advance_tick, fire_claim_is_stale, inactivity_limit, inactivity_timed_out,
     inflight_allowance_seconds, inflight_is_stale, live_owner_stale_after,
