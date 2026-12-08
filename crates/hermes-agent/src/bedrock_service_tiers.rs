@@ -7,6 +7,14 @@
 //! still use Converse in Hermes and must not be silently rerouted (different
 //! auth/guardrail contracts).
 //! https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-1-sol.html#model-card-openai-gpt-6-1-sol-tiers
+//!
+//! Divergence note: upstream's bounded auto/cold fast windows
+//! (`agent/fast_mode.effective_request_overrides`) call the resolver with no
+//! `tier`, so this module returns `None` on that path — Bedrock ultrafast is
+//! only reachable as a static pinned tier (`"ultrafast"`), never a windowed
+//! one. The provider gate itself (`normalize_provider(provider) ==
+//! "bedrock"`) lives in `hermes_cli.models.resolve_fast_mode_overrides`; this
+//! module performs no provider check, exactly like the source.
 
 use serde_json::{json, Value};
 
