@@ -27,6 +27,7 @@ fn cron_read_forms_match_upstream() {
     assert_eq!(cron_read(&["list", "--bogus"]), None);
     // Flags are case-sensitive upstream; only the subcommand is lowercased.
     assert_eq!(cron_read(&["list", "-A"]), None);
+    assert_eq!(cron_read(&["LIST", "--ALL"]), None);
     assert_eq!(cron_read(&["add", "every 2h"]), None);
     assert_eq!(cron_read(&["pause", "probe"]), None);
     assert_eq!(cron_read(&["run", "probe"]), None);
