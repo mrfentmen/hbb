@@ -36,6 +36,7 @@ pub mod desktop_ui;
 pub mod enabled;
 pub mod env_probe;
 pub mod fal_common;
+pub mod file_processor;
 pub mod file_safety;
 pub mod file_state;
 pub mod focus_pane_tool;
