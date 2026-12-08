@@ -336,8 +336,8 @@
   "status": "done"
  },
  "hermes_cli.lifecycle": {
-  "retarget_note": "retarget a6d60ed: upstream LOC 63 -> 115; re-certify line-by-line before promoting",
-  "status": "partial"
+  "retarget_note": "re-certified @ a6d60ed 2026-12-08: safe-worker gate seam short-circuits invoke_hook/has_hook (flag installed by the agent policy); async ainvoke_hook with an async plugin seam; hook_known_unused from the 14-hook HANDLED_HOOKS set plus the loaded plugin registry; session_end_messages string/message extraction; 4 parity tests in tests/parity_lifecycle.rs; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
  },
  "hermes_cli.main": {
   "retarget_note": "done-vs-b9aa928 stale at 5d59366; module changed upstream (12620 -> 3520 LOC); re-certify line-by-line before promoting",

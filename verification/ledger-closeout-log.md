@@ -23,16 +23,17 @@ and 32 newly partial rows.
 
 ## Batch 1 result
 
-Rows closed: **3**. Rows remaining open: **18,009**.
+Rows closed: **4**. Rows remaining open: **18,008**.
 
 | Row | LOC | PR | Lane |
 |---|---:|---|---|
 | `hermes_cli.build_info` | 6 | #479 | buffy/port |
 | `hermes_cli.secret_prompt` | 139 | #479 | buffy/port |
 | `hermes_cli.__init__` | 76 | #479 | buffy/port |
+| `hermes_cli.lifecycle` | 115 | #479 | buffy/port |
 
-After this batch `tools/port_status.json` has 84 done, 134 partial, 17,875
-missing. Strict: 84/18,093 = **0.46%**. Ledger header not regenerated.
+After this batch `tools/port_status.json` has 85 done, 133 partial, 17,875
+missing. Strict: 85/18,093 = **0.47%**. Ledger header not regenerated.
 
 The batch is 2 rows, not 50. A 50-row batch was not constructible: see
 blockers 1-3.
@@ -51,8 +52,12 @@ blockers 1-3.
   `__version__` stamp read is `install_version_at` (BOM-tolerant
   `baseVersion`, `0.0.0` on missing or malformed stamp). `_ensure_utf8` is
   documented as not applicable: Rust strings and stdout are UTF-8.
-- Parity tests: 1 new test for the identity shim, 2 new tests covering 7
-  upstream token cases for key folding, 4 package/version tests.
+- `hermes_cli.lifecycle`: safe-worker gate seam (invoke_hook/has_hook
+  short-circuit, hook_known_unused true); async `ainvoke_hook` with an async
+  plugin seam; `hook_known_unused` over the 14-hook HANDLED_HOOKS set;
+  `session_end_messages` display-text extraction.
+- Parity tests: 1 identity shim, 2 key-folding (7 upstream token cases), 4
+  package/version, 4 lifecycle (safe mode, unused hooks, async, messages).
 
 ## Skip log
 
@@ -86,13 +91,13 @@ open PR.
    forbids.
 3. **The remaining partial rows split into two groups.**
    - `hermes-cli` seams still open in this lane: `cli_output` (86),
-     `lifecycle` (115), `toolset_validation` (180), and the `dashboard_auth.*`
-     family. Each needs its own seam work; they are queued, not impossible.
+     `toolset_validation` (180), and the `dashboard_auth.*` family. Each needs
+     its own seam work; they are queued, not impossible.
    - 137 rows total are partial; the rest sit in `hermes-agent`,
      `hermes-tools`, `hermes-gateway`, and `hermes-providers`, assigned to
      Vibe-2, OpenCode-1, OpenCode-2, and Hermes. Buffy editing them is a
      `RULES.md` §10 path violation.
-4. **A 50-row batch is still not constructible.** 18,009 open rows at 50 rows
+4. **A 50-row batch is still not constructible.** 18,008 open rows at 50 rows
    per PR would require 361 PRs; Buffy may not merge them (task rule 6), so
    the 100.00% stop condition needs other integrators and many sessions.
 5. **The final ledger step is forbidden in this environment.** `RULES.md` §0.1
@@ -105,7 +110,7 @@ open PR.
 
 - No `tools/inventory.json` or `CONVERSION-LEDGER.md` edits.
 - No count-pin changes without CI proof.
-- 18,009 rows remain open.
+- 18,008 rows remain open.
 
 ## Deferred checks
 
