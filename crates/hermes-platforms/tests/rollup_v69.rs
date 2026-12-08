@@ -3674,7 +3674,7 @@ const COMPLETION_REPORT: &[(&str, &str)] = &[
     ),
     (
         "test-file tests",
-        "626 (616 across the 50 claimed files + this file's 10)",
+        "631 (621 across the 50 claimed files + this file's 10)",
     ),
     ("production src unit tests", "101 (both crates' src trees)"),
     ("fixture files", "34 (19 platforms + 15 batch, all scanned)"),
