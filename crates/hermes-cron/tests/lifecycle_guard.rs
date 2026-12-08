@@ -254,7 +254,10 @@ fn referenced_shell_scripts_and_wrappers_are_scanned() {
     assert!(!scan(&format!("sudo bash {clean}"), dir.path()));
 
     for command in ["find . -name '*.py'", "git add .", "cd . && make"] {
-        assert!(!scan(command, dir.path()), "dot argument must stay data: {command}");
+        assert!(
+            !scan(command, dir.path()),
+            "dot argument must stay data: {command}"
+        );
     }
 }
 
@@ -323,7 +326,9 @@ fn cron_script_entry_point_reads_scripts_and_python_sources() {
 
     let restart = scripts.join("restart.sh");
     write(&restart, "#!/usr/bin/env bash\nhermes gateway restart\n");
-    assert!(check_gateway_lifecycle("clean prompt", Some("restart.sh"), Some(&home), None).is_err());
+    assert!(
+        check_gateway_lifecycle("clean prompt", Some("restart.sh"), Some(&home), None).is_err()
+    );
 
     let digest = scripts.join("digest.py");
     write(
@@ -336,7 +341,8 @@ fn cron_script_entry_point_reads_scripts_and_python_sources() {
     write(&evil, "import os\nos.system(\"hermes gateway restart\")\n");
     assert!(check_gateway_lifecycle("clean prompt", Some("evil.py"), Some(&home), None).is_err());
 
-    let prompt = "sqlite3 db \"SELECT msg FROM log WHERE msg LIKE '%systemctl restart hermes-gateway%'\"";
+    let prompt =
+        "sqlite3 db \"SELECT msg FROM log WHERE msg LIKE '%systemctl restart hermes-gateway%'\"";
     assert!(check_gateway_lifecycle(prompt, Some("digest.py"), Some(&home), None).is_ok());
 }
 
@@ -371,10 +377,12 @@ fn budget_limits_bound_the_whole_walk() {
         ..ScanLimits::default()
     };
     assert!(
-        !scan_gateway_lifecycle_with_limits("x".repeat(8).as_str(), None, None, None, None, limits).0
+        !scan_gateway_lifecycle_with_limits("x".repeat(8).as_str(), None, None, None, None, limits)
+            .0
     );
     assert!(
-        scan_gateway_lifecycle_with_limits("x".repeat(9).as_str(), None, None, None, None, limits).0
+        scan_gateway_lifecycle_with_limits("x".repeat(9).as_str(), None, None, None, None, limits)
+            .0
     );
     assert!(lifecycle_scan_root_within_budget(&"x".repeat(8)));
     assert!(!lifecycle_scan_root_within_budget(&"x".repeat(9)));
@@ -383,17 +391,11 @@ fn budget_limits_bound_the_whole_walk() {
         max_lines: 2,
         ..ScanLimits::default()
     };
+    assert!(!scan_gateway_lifecycle_with_limits("one\ntwo", None, None, None, None, line_limits).0);
     assert!(
-        !scan_gateway_lifecycle_with_limits("one\ntwo", None, None, None, None, line_limits).0
+        scan_gateway_lifecycle_with_limits("one\ntwo\nthree", None, None, None, None, line_limits)
+            .0
     );
-    assert!(scan_gateway_lifecycle_with_limits(
-        "one\ntwo\nthree",
-        None,
-        None,
-        None,
-        None,
-        line_limits
-    ).0);
 }
 
 #[test]
@@ -409,22 +411,20 @@ fn path_budget_and_remote_read_budget_fail_closed() {
         max_paths: 2,
         ..ScanLimits::default()
     };
-    assert!(!scan_gateway_lifecycle_with_limits(
-        &paths[..2].join(" && "),
-        None,
-        None,
-        None,
-        None,
-        limits
-    ).0);
-    assert!(scan_gateway_lifecycle_with_limits(
-        &paths.join(" && "),
-        None,
-        None,
-        None,
-        None,
-        limits
-    ).0);
+    assert!(
+        !scan_gateway_lifecycle_with_limits(
+            &paths[..2].join(" && "),
+            None,
+            None,
+            None,
+            None,
+            limits
+        )
+        .0
+    );
+    assert!(
+        scan_gateway_lifecycle_with_limits(&paths.join(" && "), None, None, None, None, limits).0
+    );
 
     let mut reads: Vec<String> = Vec::new();
     let reader = |path: &str| -> Option<String> {
@@ -435,14 +435,17 @@ fn path_budget_and_remote_read_budget_fail_closed() {
         max_remote_reads: 1,
         ..ScanLimits::default()
     };
-    assert!(scan_gateway_lifecycle_with_limits(
-        "bash /remote/a.sh && bash /remote/b.sh",
-        None,
-        Some(&reader),
-        None,
-        None,
-        remote_limits
-    ).0);
+    assert!(
+        scan_gateway_lifecycle_with_limits(
+            "bash /remote/a.sh && bash /remote/b.sh",
+            None,
+            Some(&reader),
+            None,
+            None,
+            remote_limits
+        )
+        .0
+    );
     assert_eq!(reads.len(), 1);
 }
 
@@ -473,7 +476,8 @@ fn gateway_pid_kills_are_refused_only_when_a_pid_is_supplied() {
                 Some(pid),
                 None,
                 ScanLimits::default(),
-            ).0,
+            )
+            .0,
             "should block: {command}"
         );
     }
@@ -485,21 +489,28 @@ fn gateway_pid_kills_are_refused_only_when_a_pid_is_supplied() {
         format!("taskkill /S remotehost /PID {pid}"),
         format!("Stop-Process -Id {pid} -WhatIf"),
     ] {
-        assert!(!scan_gateway_lifecycle_with_limits(
-            &command,
+        assert!(
+            !scan_gateway_lifecycle_with_limits(
+                &command,
+                None,
+                None,
+                Some(pid),
+                None,
+                ScanLimits::default(),
+            )
+            .0,
+            "should allow: {command}"
+        );
+    }
+    assert!(
+        !scan_gateway_lifecycle_with_limits(
+            &format!("kill {pid}"),
             None,
             None,
-            Some(pid),
+            None,
             None,
             ScanLimits::default(),
-        ).0, "should allow: {command}");
-    }
-    assert!(!scan_gateway_lifecycle_with_limits(
-        &format!("kill {pid}"),
-        None,
-        None,
-        None,
-        None,
-        ScanLimits::default(),
-    ).0);
+        )
+        .0
+    );
 }

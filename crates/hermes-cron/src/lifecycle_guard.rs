@@ -153,19 +153,22 @@ impl ScanBudget {
         self.remote_reads_remaining -= 1;
         true
     }
-
 }
 
 fn budget_exhausted(budget: &mut ScanBudget, what: &str, depth: usize) -> bool {
-    log::warn!(
-        "lifecycle guard scan budget exhausted ({what} at depth {depth}); failing closed"
-    );
-    budget.refusal = Some(format!("the scan budget was exhausted ({what} at depth {depth})"));
+    log::warn!("lifecycle guard scan budget exhausted ({what} at depth {depth}); failing closed");
+    budget.refusal = Some(format!(
+        "the scan budget was exhausted ({what} at depth {depth})"
+    ));
     true
 }
 
 fn refuse_unreadable(budget: &mut ScanBudget, path: &Path, reason: String) -> bool {
-    log::warn!("lifecycle guard cannot scan referenced script {}: {}; failing closed", path.display(), reason);
+    log::warn!(
+        "lifecycle guard cannot scan referenced script {}: {}; failing closed",
+        path.display(),
+        reason
+    );
     budget.refusal = Some(reason);
     true
 }
@@ -294,7 +297,10 @@ fn strip_first_word(text: &str) -> &str {
 }
 
 fn executable_name(token: &str) -> &str {
-    Path::new(token).file_name().and_then(|name| name.to_str()).unwrap_or(token)
+    Path::new(token)
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or(token)
 }
 
 fn strip_exe(name: &str) -> &str {
@@ -367,8 +373,10 @@ fn shlex_tokens(line: &str, punctuation: &str) -> Result<Vec<String>, ()> {
             has_token = true;
             index += 1;
             push_char_at(&mut token, line, &mut index);
-        } else if byte == b'#' && (index == 0 || bytes[index - 1].is_ascii_whitespace()
-            || CONTROL_CHARS.as_bytes().contains(&bytes[index - 1]))
+        } else if byte == b'#'
+            && (index == 0
+                || bytes[index - 1].is_ascii_whitespace()
+                || CONTROL_CHARS.as_bytes().contains(&bytes[index - 1]))
         {
             break;
         } else if punctuation.as_bytes().contains(&byte) {
@@ -495,11 +503,28 @@ fn iter_command_segments(command: &str) -> Vec<Vec<String>> {
 
 const GATEWAY_LABELS: [&str; 2] = ["hermes.gateway", "hermes-gateway"];
 const LAUNCHCTL_LIFECYCLE_VERBS: [&str; 11] = [
-    "kickstart", "unload", "load", "stop", "restart", "submit", "bootstrap", "bootout", "remove",
-    "disable", "kill",
+    "kickstart",
+    "unload",
+    "load",
+    "stop",
+    "restart",
+    "submit",
+    "bootstrap",
+    "bootout",
+    "remove",
+    "disable",
+    "kill",
 ];
 const LAUNCHCTL_ORDER_VERBS: [&str; 9] = [
-    "kickstart", "unload", "load", "stop", "restart", "bootout", "kill", "disable", "remove",
+    "kickstart",
+    "unload",
+    "load",
+    "stop",
+    "restart",
+    "bootout",
+    "kill",
+    "disable",
+    "remove",
 ];
 
 fn gateway_label_at(text: &str, from: usize) -> bool {
@@ -738,7 +763,10 @@ fn contains_profile_flag_lifecycle(text: &str, profile: Option<&str>) -> bool {
 }
 
 fn is_flag_keyword(token: &str) -> bool {
-    matches!(token.to_ascii_lowercase().as_str(), "gateway" | "restart" | "stop" | "start")
+    matches!(
+        token.to_ascii_lowercase().as_str(),
+        "gateway" | "restart" | "stop" | "start"
+    )
 }
 
 fn is_profile_selector_token(token: &str) -> bool {
@@ -779,12 +807,46 @@ const NAME_KILLERS: [&str; 4] = ["pkill", "killall", "taskkill", "stop-process"]
 const NAME_ENUMERATORS: [&str; 3] = ["pgrep", "pidof", "get-process"];
 const KILL_VERBS: [&str; 3] = ["kill", "taskkill", "stop-process"];
 const PKILL_VALUE_OPTIONS: [&str; 28] = [
-    "-g", "--pgroup", "-G", "--group", "-P", "--parent", "-s", "--session", "-t", "--terminal",
-    "-u", "--euid", "-U", "--uid", "-F", "--pidfile", "--ns", "--nslist", "-d", "--delimiter",
-    "--signal", "-O", "--older", "-r", "--runstates", "--cgroup", "-A", "--ignore-ancestors",
+    "-g",
+    "--pgroup",
+    "-G",
+    "--group",
+    "-P",
+    "--parent",
+    "-s",
+    "--session",
+    "-t",
+    "--terminal",
+    "-u",
+    "--euid",
+    "-U",
+    "--uid",
+    "-F",
+    "--pidfile",
+    "--ns",
+    "--nslist",
+    "-d",
+    "--delimiter",
+    "--signal",
+    "-O",
+    "--older",
+    "-r",
+    "--runstates",
+    "--cgroup",
+    "-A",
+    "--ignore-ancestors",
 ];
 const KILLALL_VALUE_OPTIONS: [&str; 10] = [
-    "-s", "--signal", "-u", "--user", "-o", "--older-than", "-y", "--younger-than", "-n", "--ns",
+    "-s",
+    "--signal",
+    "-u",
+    "--user",
+    "-o",
+    "--older-than",
+    "-y",
+    "--younger-than",
+    "-n",
+    "--ns",
 ];
 const PIDOF_VALUE_OPTIONS: [&str; 3] = ["-o", "--omit-pid", "-S"];
 
@@ -794,7 +856,11 @@ fn host_interpreter_name() -> &'static str {
     HOST_INTERPRETER_NAME.get_or_init(|| {
         std::env::current_exe()
             .ok()
-            .and_then(|path| path.file_name().and_then(|name| name.to_str()).map(ToOwned::to_owned))
+            .and_then(|path| {
+                path.file_name()
+                    .and_then(|name| name.to_str())
+                    .map(ToOwned::to_owned)
+            })
             .unwrap_or_default()
             .to_ascii_lowercase()
     })
@@ -843,7 +909,12 @@ fn is_interpreter_image(value: &str, substring: bool) -> bool {
 
 fn ere_tail_index(text: &str) -> Option<usize> {
     text.char_indices()
-        .find(|(_, ch)| matches!(ch, '.' | '*' | '+' | '?' | '\\' | '[' | ']' | '(' | ')' | '{' | '}' | '|'))
+        .find(|(_, ch)| {
+            matches!(
+                ch,
+                '.' | '*' | '+' | '?' | '\\' | '[' | ']' | '(' | ')' | '{' | '}' | '|'
+            )
+        })
         .map(|(index, _)| index)
 }
 
@@ -921,7 +992,9 @@ fn killer_targets_host_interpreter(name: &str, args: &[String]) -> bool {
                         matches!(token.as_str(), "-r" | "--regexp" | "-x" | "--exact")
                     });
             let full_cmdline = matches!(name, "pkill" | "pgrep")
-                && args.iter().any(|token| matches!(token.as_str(), "-f" | "--full"));
+                && args
+                    .iter()
+                    .any(|token| matches!(token.as_str(), "-f" | "--full"));
             let mut operands = Vec::new();
             let mut position = 0;
             while position < args.len() {
@@ -968,7 +1041,10 @@ fn killer_targets_host_interpreter(name: &str, args: &[String]) -> bool {
                     Some((option, inline)) => (option, Some(inline)),
                     None => (token.as_str(), None),
                 };
-                if matches!(option.to_ascii_lowercase().as_str(), "-name" | "-processname" | "-n") {
+                if matches!(
+                    option.to_ascii_lowercase().as_str(),
+                    "-name" | "-processname" | "-n"
+                ) {
                     if let Some(inline) = inline {
                         values.push(inline);
                     } else if let Some(next) = args.get(position + 1) {
@@ -1023,7 +1099,10 @@ fn contains_host_interpreter_kill(text: &str) -> bool {
         let variants: Vec<Vec<String>> = if stripped == joined {
             vec![segment]
         } else {
-            vec![segment, stripped.split_whitespace().map(ToOwned::to_owned).collect()]
+            vec![
+                segment,
+                stripped.split_whitespace().map(ToOwned::to_owned).collect(),
+            ]
         };
         for tokens in variants {
             if segment_names_host_interpreter(&tokens, &NAME_KILLERS) {
@@ -1040,14 +1119,21 @@ fn contains_host_interpreter_kill(text: &str) -> bool {
 // --- data-sink argument exemption -------------------------------------------
 
 const DATA_SINK_EXECUTABLES: [&str; 9] = [
-    "grep", "egrep", "fgrep", "rg", "ag", "ack", "journalctl", "sqlite3", "psql",
+    "grep",
+    "egrep",
+    "fgrep",
+    "rg",
+    "ag",
+    "ack",
+    "journalctl",
+    "sqlite3",
+    "psql",
 ];
 const UNSAFE_DATA_ARG_MARKERS: [&str; 5] = ["`", "$(", "<(", ">(", "\\!"];
 
 fn dot_command_argument(argument: &str) -> bool {
     let mut chars = argument.chars();
-    chars.next() == Some('.')
-        && chars.next().is_some_and(|ch| ch.is_ascii_alphabetic())
+    chars.next() == Some('.') && chars.next().is_some_and(|ch| ch.is_ascii_alphabetic())
 }
 
 fn pipe_to_interpreter(line: &str) -> bool {
@@ -1065,8 +1151,10 @@ fn pipe_to_interpreter(line: &str) -> bool {
             position = skip_space(line, position + 4);
         }
         let word = first_word(&line[position..]);
-        if matches!(word, "sh" | "bash" | "dash" | "ksh" | "zsh" | "xargs" | "eval" | "source")
-            && boundary_after(line, position + word.len())
+        if matches!(
+            word,
+            "sh" | "bash" | "dash" | "ksh" | "zsh" | "xargs" | "eval" | "source"
+        ) && boundary_after(line, position + word.len())
         {
             return true;
         }
@@ -1093,7 +1181,9 @@ fn mask_data_sink_arguments(text: &str) -> String {
                 continue;
             };
             let executable = executable_name(&segment[index]);
-            let is_sink = DATA_SINK_EXECUTABLES.iter().any(|sink| eq_ci(executable, sink));
+            let is_sink = DATA_SINK_EXECUTABLES
+                .iter()
+                .any(|sink| eq_ci(executable, sink));
             let arguments = &segment[index + 1..];
             let unsafe_arguments = arguments.iter().any(|argument| {
                 dot_command_argument(argument)
@@ -1251,9 +1341,10 @@ fn scan_heredoc_command_unit(command: &str, start: usize) -> CommandUnit {
         } else if matches!(byte, b'\'' | b'"' | b'`') {
             quote = Some(byte);
             cursor += 1;
-        } else if byte == b'#' && (cursor == start
-            || bytes[cursor - 1].is_ascii_whitespace()
-            || b";&|()".contains(&bytes[cursor - 1]))
+        } else if byte == b'#'
+            && (cursor == start
+                || bytes[cursor - 1].is_ascii_whitespace()
+                || b";&|()".contains(&bytes[cursor - 1]))
         {
             comment = true;
             cursor += 1;
@@ -1277,11 +1368,12 @@ fn scan_heredoc_command_unit(command: &str, start: usize) -> CommandUnit {
             }
         } else if b";|&".contains(&byte) && !is_fd_redirect_ampersand(command, cursor) {
             let pair = &command[cursor..];
-            let operator = if pair.starts_with("||") || pair.starts_with("|&") || pair.starts_with("&&") {
-                &pair[..2]
-            } else {
-                &pair[..1]
-            };
+            let operator =
+                if pair.starts_with("||") || pair.starts_with("|&") || pair.starts_with("&&") {
+                    &pair[..2]
+                } else {
+                    &pair[..1]
+                };
             operators.push((cursor, operator.to_owned()));
             cursor += operator.len();
             if specs.is_empty() {
@@ -1401,9 +1493,9 @@ fn is_inert_consumer_name(name: &str) -> bool {
         return true;
     }
     version.starts_with('.')
-        && version[1..].split('.').all(|part| {
-            !part.is_empty() && part.bytes().all(|byte| byte.is_ascii_digit())
-        })
+        && version[1..]
+            .split('.')
+            .all(|part| !part.is_empty() && part.bytes().all(|byte| byte.is_ascii_digit()))
 }
 
 fn strip_value_only_wrappers(mut rest: &str) -> &str {
@@ -1502,8 +1594,18 @@ fn inert_heredoc_owner(text: &str, strict: bool) -> bool {
 fn pipe_filter(text: &str) -> bool {
     matches!(
         first_word(text),
-        "grep" | "egrep" | "fgrep" | "head" | "tail" | "uniq" | "wc" | "cut" | "tr" | "column"
-            | "jq" | "cat"
+        "grep"
+            | "egrep"
+            | "fgrep"
+            | "head"
+            | "tail"
+            | "uniq"
+            | "wc"
+            | "cut"
+            | "tr"
+            | "column"
+            | "jq"
+            | "cat"
     )
 }
 
@@ -1552,7 +1654,11 @@ fn replace_ranges(command: &str, ranges: &[(usize, usize)]) -> String {
     let mut previous = 0;
     for (start, end) in ranges {
         out.push_str(&command[previous..*start]);
-        for _ in 0..command[*start..*end].bytes().filter(|byte| *byte == b'\n').count() {
+        for _ in 0..command[*start..*end]
+            .bytes()
+            .filter(|byte| *byte == b'\n')
+            .count()
+        {
             out.push('\n');
         }
         previous = *end;
@@ -1586,7 +1692,8 @@ fn strip_inert_heredoc_bodies(command: &str, mask_code_consumers: bool) -> Strin
         let mut body_cursor = unit.end + 1;
         let mut body_ranges = Vec::new();
         for spec in &unit.specs {
-            let Some(close) = find_heredoc_close(command, body_cursor, &spec.delimiter, spec.strip_tabs)
+            let Some(close) =
+                find_heredoc_close(command, body_cursor, &spec.delimiter, spec.strip_tabs)
             else {
                 return command.to_owned();
             };
@@ -1630,11 +1737,14 @@ fn iter_heredoc_bodies(command: &str) -> Vec<(String, String)> {
         let mut body_cursor = unit.end + 1;
         let mut collected = String::new();
         for spec in &unit.specs {
-            let Some(close) = find_heredoc_close(command, body_cursor, &spec.delimiter, spec.strip_tabs)
+            let Some(close) =
+                find_heredoc_close(command, body_cursor, &spec.delimiter, spec.strip_tabs)
             else {
                 return bodies;
             };
-            let terminator = command[body_cursor..close].rfind('\n').map_or(body_cursor, |offset| body_cursor + offset + 1);
+            let terminator = command[body_cursor..close]
+                .rfind('\n')
+                .map_or(body_cursor, |offset| body_cursor + offset + 1);
             collected.push_str(&command[body_cursor..terminator.max(body_cursor)]);
             body_cursor = close;
         }
@@ -1647,9 +1757,26 @@ fn iter_heredoc_bodies(command: &str) -> Vec<(String, String)> {
 // --- transparent command prefixes ------------------------------------------
 
 const TRANSPARENT_COMMAND_PREFIXES: [&str; 20] = [
-    "sudo", "doas", "env", "nohup", "setsid", "nice", "ionice", "stdbuf", "timeout", "exec",
-    "command", "builtin", "eatmydata", "pkexec", "su", "runuser", "setpriv", "systemd-run",
-    "nsenter", "unshare",
+    "sudo",
+    "doas",
+    "env",
+    "nohup",
+    "setsid",
+    "nice",
+    "ionice",
+    "stdbuf",
+    "timeout",
+    "exec",
+    "command",
+    "builtin",
+    "eatmydata",
+    "pkexec",
+    "su",
+    "runuser",
+    "setpriv",
+    "systemd-run",
+    "nsenter",
+    "unshare",
 ];
 const MAX_PREFIX_PEELS: usize = 8;
 
@@ -1657,34 +1784,73 @@ fn prefix_value_options(name: &str, token: &str) -> bool {
     match name {
         "sudo" => matches!(
             token,
-            "-u" | "-g" | "-U" | "-C" | "-p" | "-r" | "-t" | "-T" | "--user" | "--group"
+            "-u" | "-g"
+                | "-U"
+                | "-C"
+                | "-p"
+                | "-r"
+                | "-t"
+                | "-T"
+                | "--user"
+                | "--group"
                 | "--prompt"
         ),
         "doas" => matches!(token, "-u" | "-C"),
-        "env" => matches!(token, "-u" | "--unset" | "-S" | "--split-string" | "-C" | "--chdir"),
+        "env" => matches!(
+            token,
+            "-u" | "--unset" | "-S" | "--split-string" | "-C" | "--chdir"
+        ),
         "nice" => matches!(token, "-n" | "--adjustment"),
         "ionice" => matches!(token, "-c" | "-n" | "-p" | "--class" | "--classdata"),
-        "stdbuf" => matches!(token, "-i" | "-o" | "-e" | "--input" | "--output" | "--error"),
+        "stdbuf" => matches!(
+            token,
+            "-i" | "-o" | "-e" | "--input" | "--output" | "--error"
+        ),
         "timeout" => matches!(token, "-s" | "-k" | "--signal" | "--kill-after"),
         "pkexec" => token == "--user",
-        "su" => matches!(token, "-s" | "--shell" | "-g" | "--group" | "-G" | "--supp-group"),
+        "su" => matches!(
+            token,
+            "-s" | "--shell" | "-g" | "--group" | "-G" | "--supp-group"
+        ),
         "runuser" => matches!(
             token,
             "-u" | "--user" | "-s" | "--shell" | "-g" | "--group" | "-G" | "--supp-group"
         ),
         "setpriv" => matches!(
             token,
-            "--reuid" | "--regid" | "--groups" | "--inh-caps" | "--ambient-caps"
-                | "--bounding-set" | "--selinux-label" | "--apparmor-profile"
+            "--reuid"
+                | "--regid"
+                | "--groups"
+                | "--inh-caps"
+                | "--ambient-caps"
+                | "--bounding-set"
+                | "--selinux-label"
+                | "--apparmor-profile"
         ),
         "systemd-run" => matches!(
             token,
-            "-u" | "--unit" | "-p" | "--property" | "-E" | "--setenv" | "--slice"
-                | "--description" | "--uid" | "--gid" | "--on-calendar" | "--service-type"
+            "-u" | "--unit"
+                | "-p"
+                | "--property"
+                | "-E"
+                | "--setenv"
+                | "--slice"
+                | "--description"
+                | "--uid"
+                | "--gid"
+                | "--on-calendar"
+                | "--service-type"
         ),
         "nsenter" => matches!(
             token,
-            "-t" | "--target" | "-S" | "--setuid" | "-G" | "--setgid" | "-r" | "--root" | "-w"
+            "-t" | "--target"
+                | "-S"
+                | "--setuid"
+                | "-G"
+                | "--setgid"
+                | "-r"
+                | "--root"
+                | "-w"
                 | "--wd"
         ),
         "unshare" => matches!(
@@ -1794,7 +1960,9 @@ fn hermes_home() -> Option<PathBuf> {
             return Some(PathBuf::from(value));
         }
     }
-    let home = std::env::var("HOME").ok().filter(|value| !value.is_empty())?;
+    let home = std::env::var("HOME")
+        .ok()
+        .filter(|value| !value.is_empty())?;
     Some(PathBuf::from(home).join(".hermes"))
 }
 
@@ -1803,7 +1971,9 @@ fn expand_candidate_path(candidate: &str) -> Option<PathBuf> {
         return None;
     }
     if candidate == "~" || candidate.starts_with("~/") {
-        let home = std::env::var("HOME").ok().filter(|value| !value.is_empty())?;
+        let home = std::env::var("HOME")
+            .ok()
+            .filter(|value| !value.is_empty())?;
         let tail = candidate.strip_prefix("~").unwrap_or(candidate);
         return Some(PathBuf::from(home).join(tail.trim_start_matches('/')));
     }
@@ -1823,8 +1993,7 @@ fn is_cloud_placeholder_path(path: &Path) -> bool {
         })
         .collect();
     parts.windows(2).any(|window| {
-        window[0] == "Library"
-            && matches!(window[1], "Mobile Documents" | "CloudStorage")
+        window[0] == "Library" && matches!(window[1], "Mobile Documents" | "CloudStorage")
     })
 }
 
@@ -1844,10 +2013,7 @@ fn resolved_or_nothing(candidate: &str, cwd: Option<&Path>) -> Option<PathBuf> {
     Some(base.join(path))
 }
 
-fn resolve_script_path_with_home(
-    script_path: &str,
-    home: Option<&Path>,
-) -> Option<PathBuf> {
+fn resolve_script_path_with_home(script_path: &str, home: Option<&Path>) -> Option<PathBuf> {
     let raw = expand_candidate_path(script_path)?;
     if raw.is_absolute() {
         return Some(raw);
@@ -1856,10 +2022,7 @@ fn resolve_script_path_with_home(
     Some(home.join("scripts").join(raw))
 }
 
-fn resolve_script_directory_with_home(
-    script_path: &str,
-    home: Option<&Path>,
-) -> Option<PathBuf> {
+fn resolve_script_directory_with_home(script_path: &str, home: Option<&Path>) -> Option<PathBuf> {
     resolve_script_path_with_home(script_path, home)
         .and_then(|path| path.parent().map(Path::to_path_buf))
 }
@@ -1910,8 +2073,10 @@ fn references_at(segment: &[String], index: usize, cwd: Option<&Path>) -> Vec<Pa
         return paths;
     }
     if !executable.trim_matches('/').is_empty()
-        && (executable.contains('/') || executable.ends_with(".sh")
-            || executable.ends_with(".bash") || executable.ends_with(".zsh"))
+        && (executable.contains('/')
+            || executable.ends_with(".sh")
+            || executable.ends_with(".bash")
+            || executable.ends_with(".zsh"))
     {
         if let Some(path) = resolved_or_nothing(executable, cwd) {
             paths.push(path);
@@ -1947,7 +2112,10 @@ fn iter_shell_command_payloads(command: &str) -> Vec<String> {
         let Some(index) = executed_command_index(&segment) else {
             continue;
         };
-        if !matches!(executable_name(&segment[index]), "sh" | "bash" | "dash" | "ksh" | "zsh") {
+        if !matches!(
+            executable_name(&segment[index]),
+            "sh" | "bash" | "dash" | "ksh" | "zsh"
+        ) {
             continue;
         }
         let arguments = &segment[index + 1..];
@@ -2094,7 +2262,10 @@ fn read_referenced_script(
         return (None, true);
     }
     let without_nul: Vec<u8> = buffer.into_iter().filter(|byte| *byte != 0).collect();
-    (Some(String::from_utf8_lossy(&without_nul).into_owned()), false)
+    (
+        Some(String::from_utf8_lossy(&without_nul).into_owned()),
+        false,
+    )
 }
 
 fn sanitize_remote_script_text(
@@ -2130,7 +2301,10 @@ fn is_sqlite_path(path: &Path) -> bool {
 
 fn unreadable_reason(path: &Path, limits: ScanLimits) -> String {
     if is_sqlite_path(path) {
-        return format!("`{}` is a SQLite database open in this gateway process", path.display());
+        return format!(
+            "`{}` is a SQLite database open in this gateway process",
+            path.display()
+        );
     }
     if on_cloud_path(path) {
         return format!(
@@ -2176,8 +2350,18 @@ const KILL_SIGNAL_VALUE_OPTIONS: [&str; 3] = ["-s", "-n", "--signal"];
 const STOP_PROCESS_VALUE_PARAMS: [&str; 5] = ["-id", "-name", "-n", "-processname", "-inputobject"];
 const WHATIF_SWITCHES: [&str; 4] = ["-whatif", "-wi", "-whatif:$true", "-wi:$true"];
 const STOP_PROCESS_SWITCHES: [&str; 12] = [
-    "-force", "-passthru", "-confirm", "-cf", "-verbose", "-vb", "-debug", "-db", "-whatif",
-    "-wi", "-whatif:$true", "-wi:$true",
+    "-force",
+    "-passthru",
+    "-confirm",
+    "-cf",
+    "-verbose",
+    "-vb",
+    "-debug",
+    "-db",
+    "-whatif",
+    "-wi",
+    "-whatif:$true",
+    "-wi:$true",
 ];
 const PREVIEW_COMMANDS: [&str; 3] = ["stop-process", "spps", "kill"];
 const STRING_RUNNERS: [&str; 4] = ["eval", "powershell", "pwsh", "cmd"];
@@ -2224,7 +2408,10 @@ fn is_pid_operand(token: &str, pid: u32, group: bool) -> bool {
 }
 
 fn redirect_operator(token: &str) -> Option<usize> {
-    let digits = token.bytes().take_while(|byte| byte.is_ascii_digit()).count();
+    let digits = token
+        .bytes()
+        .take_while(|byte| byte.is_ascii_digit())
+        .count();
     let rest = &token[digits..];
     for operator in ["<<<", "<<-", "<<", "<>", ">>", ">|", "<", ">"] {
         if rest.starts_with(operator) {
@@ -2304,26 +2491,51 @@ fn preview_words(command: &str) -> Option<Vec<(String, bool)>> {
 }
 
 fn whatif_disqualified(command: &str) -> bool {
-    if command.contains("--") || find_ci(command, "powershell").is_some() || find_ci(command, "pwsh").is_some() {
+    if command.contains("--")
+        || find_ci(command, "powershell").is_some()
+        || find_ci(command, "pwsh").is_some()
+    {
         return true;
     }
     command.chars().any(|ch| {
         (ch.is_whitespace() && !matches!(ch, ' ' | '\t'))
-            || matches!(ch, ';' | '|' | '&' | '{' | '}' | '(' | ')' | '@' | '$' | '#' | '`'
-                | ',' | '%' | '\\' | '<' | '>')
+            || matches!(
+                ch,
+                ';' | '|'
+                    | '&'
+                    | '{'
+                    | '}'
+                    | '('
+                    | ')'
+                    | '@'
+                    | '$'
+                    | '#'
+                    | '`'
+                    | ','
+                    | '%'
+                    | '\\'
+                    | '<'
+                    | '>'
+            )
             || ('\u{2010}'..='\u{201f}').contains(&ch)
     })
 }
 
 fn whatif_bound(word: &str) -> bool {
     let lowered = word.to_ascii_lowercase();
-    let Some(after) = lowered.strip_prefix("-wh").or_else(|| lowered.strip_prefix("-wi")) else {
+    let Some(after) = lowered
+        .strip_prefix("-wh")
+        .or_else(|| lowered.strip_prefix("-wi"))
+    else {
         return false;
     };
     if after.starts_with(':') {
         return true;
     }
-    let letters = after.chars().take_while(|ch| ch.is_ascii_lowercase()).count();
+    let letters = after
+        .chars()
+        .take_while(|ch| ch.is_ascii_lowercase())
+        .count();
     letters > 0 && after[letters..].starts_with(':')
 }
 
@@ -2341,27 +2553,31 @@ fn is_stop_process_whatif_preview(command: &str) -> bool {
         .iter()
         .filter(|(word, _)| !WHATIF_SWITCHES.iter().any(|switch| eq_ci(word, switch)))
         .collect();
-    if others.iter().any(|(word, _)| whatif_bound(word) || whatif_disqualified(word)) {
+    if others
+        .iter()
+        .any(|(word, _)| whatif_bound(word) || whatif_disqualified(word))
+    {
         return false;
     }
     for (previous, current) in words.iter().zip(words.iter().skip(1)) {
         let previous = previous.0.to_ascii_lowercase();
         let after_value_param = previous.starts_with('-')
             && (previous.ends_with(':')
-                || (!previous.contains(':') && !STOP_PROCESS_SWITCHES.contains(&previous.as_str())));
-        if !current.1 && WHATIF_SWITCHES.iter().any(|switch| eq_ci(&current.0, switch)) && !after_value_param {
+                || (!previous.contains(':')
+                    && !STOP_PROCESS_SWITCHES.contains(&previous.as_str())));
+        if !current.1
+            && WHATIF_SWITCHES
+                .iter()
+                .any(|switch| eq_ci(&current.0, switch))
+            && !after_value_param
+        {
             return true;
         }
     }
     false
 }
 
-fn windows_killer_targets_pid(
-    name: &str,
-    args: &[String],
-    pid: u32,
-    whatif_preview: bool,
-) -> bool {
+fn windows_killer_targets_pid(name: &str, args: &[String], pid: u32, whatif_preview: bool) -> bool {
     let joined = args.join(" ");
     let compact = joined
         .split(',')
@@ -2397,10 +2613,7 @@ fn windows_killer_targets_pid(
         } else if name == "stop-process" && !lowered[position].starts_with('-') {
             values.push(args[position].to_owned());
         }
-        if name == "stop-process"
-            && STOP_PROCESS_VALUE_PARAMS.contains(&flag)
-            && inline.is_none()
-        {
+        if name == "stop-process" && STOP_PROCESS_VALUE_PARAMS.contains(&flag) && inline.is_none() {
             position += 1;
         }
         position += 1;
@@ -2453,7 +2666,10 @@ fn substitution_bodies(command: &str) -> Vec<String> {
                 }
             }
         }
-        index += command[index..].chars().next().map_or(1, |ch| ch.len_utf8());
+        index += command[index..]
+            .chars()
+            .next()
+            .map_or(1, |ch| ch.len_utf8());
     }
     bodies
 }
@@ -2524,7 +2740,8 @@ fn targets_gateway_pid(
 }
 
 fn direct_lifecycle_scan(command: &str, profile: Option<&str>) -> bool {
-    lifecycle_scan_with_data_exemption(command, profile) || contains_launchctl_submit_command(command)
+    lifecycle_scan_with_data_exemption(command, profile)
+        || contains_launchctl_submit_command(command)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -2549,8 +2766,18 @@ fn scan_written_bodies(
     }
     for body in &unique {
         if contains_unsafe_gateway_action(
-            body, cwd, depth + 1, visited, budget, read_remote, executed, written, false,
-            gateway_pid, profile, limits,
+            body,
+            cwd,
+            depth + 1,
+            visited,
+            budget,
+            read_remote,
+            executed,
+            written,
+            false,
+            gateway_pid,
+            profile,
+            limits,
         ) {
             return true;
         }
@@ -2558,8 +2785,18 @@ fn scan_written_bodies(
     if unique.len() > 1 {
         let joined: String = unique.iter().map(|body| body.as_str()).collect();
         if contains_unsafe_gateway_action(
-            &joined, cwd, depth + 1, visited, budget, read_remote, executed, written, true,
-            gateway_pid, profile, limits,
+            &joined,
+            cwd,
+            depth + 1,
+            visited,
+            budget,
+            read_remote,
+            executed,
+            written,
+            true,
+            gateway_pid,
+            profile,
+            limits,
         ) {
             return true;
         }
@@ -2593,8 +2830,18 @@ fn contains_unsafe_gateway_action(
         if executed {
             let mut rescan = |text: &str| {
                 contains_unsafe_gateway_action(
-                    text, cwd, depth + 1, visited, budget, read_remote, true, written, true,
-                    gateway_pid, profile, limits,
+                    text,
+                    cwd,
+                    depth + 1,
+                    visited,
+                    budget,
+                    read_remote,
+                    true,
+                    written,
+                    true,
+                    gateway_pid,
+                    profile,
+                    limits,
                 )
             };
             pid_hit = targets_gateway_pid(command, pid, depth, &mut rescan);
@@ -2612,8 +2859,18 @@ fn contains_unsafe_gateway_action(
     let walk_command = strip_inert_heredoc_bodies(command, true);
     for payload in iter_shell_command_payloads(&walk_command) {
         if contains_unsafe_gateway_action(
-            &payload, cwd, depth + 1, visited, budget, read_remote, executed, written, true,
-            gateway_pid, profile, limits,
+            &payload,
+            cwd,
+            depth + 1,
+            visited,
+            budget,
+            read_remote,
+            executed,
+            written,
+            true,
+            gateway_pid,
+            profile,
+            limits,
         ) {
             return true;
         }
@@ -2636,8 +2893,17 @@ fn contains_unsafe_gateway_action(
         if let Some(position) = written.iter().position(|(candidate, _)| *candidate == key) {
             let bodies = std::mem::take(&mut written[position].1);
             if scan_written_bodies(
-                &bodies, cwd, depth, visited, budget, read_remote, candidate_executed, written,
-                gateway_pid, profile, limits,
+                &bodies,
+                cwd,
+                depth,
+                visited,
+                budget,
+                read_remote,
+                candidate_executed,
+                written,
+                gateway_pid,
+                profile,
+                limits,
             ) {
                 return true;
             }
@@ -2703,10 +2969,7 @@ fn contains_unsafe_gateway_action(
         let Some(text) = text.filter(|value| !value.is_empty()) else {
             continue;
         };
-        let child_cwd = key
-            .parent()
-            .or(cwd)
-            .map(Path::to_path_buf);
+        let child_cwd = key.parent().or(cwd).map(Path::to_path_buf);
         if contains_unsafe_gateway_action(
             &text,
             child_cwd.as_deref(),
@@ -2766,7 +3029,10 @@ pub fn first_gateway_lifecycle_match(text: &str) -> Option<String> {
     }
     for segment in iter_command_segments(&normalized) {
         let joined = segment.join(" ");
-        for candidate in [joined.clone(), joined.replace('[', " ").replace(']', " ").replace(',', " ")] {
+        for candidate in [
+            joined.clone(),
+            joined.replace('[', " ").replace(']', " ").replace(',', " "),
+        ] {
             if let Some(found) = match_gateway_pattern(&candidate) {
                 return Some(found);
             }
@@ -2788,8 +3054,18 @@ pub fn scan_gateway_lifecycle_with_limits(
     let mut budget = ScanBudget::new(limits);
     let verdict = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         contains_unsafe_gateway_action(
-            command, cwd, 0, &mut HashSet::new(), &mut budget, read_remote, true,
-            &mut Vec::new(), true, gateway_pid, profile, limits,
+            command,
+            cwd,
+            0,
+            &mut HashSet::new(),
+            &mut budget,
+            read_remote,
+            true,
+            &mut Vec::new(),
+            true,
+            gateway_pid,
+            profile,
+            limits,
         )
     }));
     let unsafe_verdict = match verdict {
@@ -2800,9 +3076,8 @@ pub fn scan_gateway_lifecycle_with_limits(
             lifecycle_scan_with_data_exemption(command, profile_name.as_deref())
                 || contains_launchctl_submit_command(command)
                 || contains_profile_flag_lifecycle(command, profile_name.as_deref())
-                || gateway_pid.is_some_and(|pid| {
-                    targets_gateway_pid(command, pid, 0, &mut |_| false)
-                })
+                || gateway_pid
+                    .is_some_and(|pid| targets_gateway_pid(command, pid, 0, &mut |_| false))
         }
     };
     let refusal = if unsafe_verdict {
@@ -2856,13 +3131,7 @@ pub fn check_gateway_lifecycle(
     hermes_home: Option<&Path>,
     profile: Option<&str>,
 ) -> Result<(), GatewayLifecycleBlocked> {
-    check_gateway_lifecycle_with_limits(
-        prompt,
-        script,
-        hermes_home,
-        profile,
-        ScanLimits::default(),
-    )
+    check_gateway_lifecycle_with_limits(prompt, script, hermes_home, profile, ScanLimits::default())
 }
 
 /// `check_gateway_lifecycle` with explicit scan limits.
@@ -2892,7 +3161,8 @@ pub fn check_gateway_lifecycle_with_limits(
             }
             python_script = path.extension().and_then(|ext| ext.to_str()) == Some("py");
         }
-        let (text, script_refusal) = read_script_for_scanning_with_home(script, hermes_home, limits);
+        let (text, script_refusal) =
+            read_script_for_scanning_with_home(script, hermes_home, limits);
         refusal = script_refusal;
         if !text.is_empty() {
             combined.push('\n');
@@ -2914,7 +3184,12 @@ pub fn check_gateway_lifecycle_with_limits(
     } else {
         let cwd = script.and_then(|value| resolve_script_directory_with_home(value, hermes_home));
         let (value, scan_refusal) = scan_gateway_lifecycle_with_limits(
-            &combined, cwd.as_deref(), None, None, profile, limits,
+            &combined,
+            cwd.as_deref(),
+            None,
+            None,
+            profile,
+            limits,
         );
         refusal = scan_refusal;
         value
