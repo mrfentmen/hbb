@@ -8,6 +8,9 @@ use hermes_cli::gateway_host_record::{
 };
 use std::cell::Cell;
 
+type DiscardFn = fn(&str) -> Result<bool, String>;
+type ProbeInvalidator = fn() -> Result<(), String>;
+
 #[test]
 fn discard_passes_the_gateway_role_and_returns_its_boolean() {
     let called = Cell::new(false);
@@ -26,7 +29,7 @@ fn discard_fails_open_when_the_seam_errors_or_is_missing() {
     assert!(!discard_dead_host_record(Some(|_: &str| Err(
         "rendezvous unavailable".to_string()
     ))));
-    let missing: Option<fn(&str) -> Result<bool, String>> = None;
+    let missing: Option<DiscardFn> = None;
     assert!(!discard_dead_host_record(missing));
 }
 
@@ -39,6 +42,6 @@ fn probe_invalidation_runs_and_fails_open() {
     }));
     assert!(called.get());
     forget_host_gateway_probe(Some(|| Err("probe unavailable".to_string())));
-    let missing: Option<fn() -> Result<(), String>> = None;
+    let missing: Option<ProbeInvalidator> = None;
     forget_host_gateway_probe(missing);
 }
