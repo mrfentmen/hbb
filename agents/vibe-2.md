@@ -175,9 +175,17 @@ on `main` (landed with the W6 re-cut, #242).
 
 ## W7 — Approval contract edges (71–80)
 
-- [ ] 71. Test auto-approval for read-only tools.
-- [ ] 72. Test prompt-required approval for write tools.
-- [ ] 73. Test denial propagation to the turn outcome.
+- [x] 71. Test auto-approval for read-only tools.
+- [x] 72. Test prompt-required approval for write tools.
+- [x] 73. Test denial propagation to the turn outcome.
+
+Ticked 71–73 (2026-12-08, tick 16, this PR): 71's delivered design is
+fail-closed — auto-approval for read-only tools is deliberately NOT
+implemented, and the test pinning that absence is in
+`crates/hermes-agent/src/approval.rs` (landed with #141); 72's
+prompt-required emission test and 73's denial-propagation test (the denial
+maps to the turn outcome, never a grant) are in the same module (landed
+with #141). The field-dumps port in this PR carries the tick.
 - [ ] 74. Test approval timeout with fail-closed outcome.
 - [ ] 75. Document the approval matrix per capability.
 - [ ] 76. Snapshot the approval decision table.
