@@ -311,7 +311,8 @@ fn blocked(ip: IpAddr) -> bool {
             v4.is_private()
                 || v4.is_loopback()
                 || v4.is_link_local()
-                || v4.is_reserved()
+                // 240/4: std's Ipv4Addr::is_reserved is still unstable.
+                || octets[0] >= 240
                 || v4.is_multicast()
                 || v4.is_unspecified()
                 || (octets[0] == 100 && (64..=127).contains(&octets[1]))
