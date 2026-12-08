@@ -236,6 +236,32 @@ Strict: 94/18,093 = **0.52%**.
   same-origin/cross-site/duplicate, authority fallback, no-Origin native
   shapes, bound-host guard, and malformed-origin rejections including IPv6.
 
+## Batch 1 addendum 6: cookies
+
+Rows closed: **1**. Rows remaining open: **17,998**.
+
+| Row | LOC | PR | Lane |
+|---|---:|---|---|
+| `hermes_cli.dashboard_auth.cookies` | 258 | #479 | buffy/port |
+
+`tools/port_status.json` now has 95 done, 123 partial, 17,875 missing.
+Strict: 95/18,093 = **0.53%**.
+
+- `cookies`: every setter/reader/clear is now gateway-scoped
+  (`gateway_cookie_name`), the Webapp sign-in binding
+  (`hermes_webapp_signin`) rides beside the session cookies with the RT
+  Max-Age, HTTPS readers accept only the `__Host-`/`__Secure-` name the
+  setter writes for that deploy shape (planted bare or alternate-prefix
+  names are ignored), HTTP readers keep trying all variants, and PKCE
+  parsing accepts padded base64url JSON and `str()`-converts decoded
+  values.
+- Tests: gateway suffix isolation across set/clear/read, Webapp binding
+  round trip and cross-gateway rejection, HTTPS-only reader acceptance
+  versus HTTP fallback, and padded base64url round trip.
+- Divergence: JSON array/object values in a PKCE payload use serde_json's
+  compact display instead of Python `repr`; upstream only ever packs
+  strings.
+
 ## Deferred checks
 
 `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`,

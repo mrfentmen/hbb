@@ -280,8 +280,8 @@
   "status": "done"
  },
  "hermes_cli.dashboard_auth.cookies": {
-  "retarget_note": "retarget a6d60ed: upstream LOC 222 -> 258; re-certify line-by-line before promoting",
-  "status": "partial"
+  "retarget_note": "done at a6d60ed: gateway cookie suffix + Webapp sign-in binding, HTTPS-only reader variants, padded base64url PKCE parsing",
+  "status": "done"
  },
  "hermes_cli.dashboard_auth.login_page": {
   "retarget_note": "retarget a6d60ed: upstream LOC 519 -> 609; re-certify line-by-line before promoting",
