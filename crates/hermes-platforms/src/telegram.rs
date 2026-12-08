@@ -19,7 +19,7 @@ use serde::de::DeserializeOwned;
 use serde::Deserialize;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
-use telegram_status::{self, StatusBookkeeper};
+use telegram_status::StatusBookkeeper;
 
 /// Adapter name as registered.
 pub const NAME: &str = "telegram";
