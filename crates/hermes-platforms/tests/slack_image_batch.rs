@@ -200,7 +200,11 @@ fn respond(
     location: Option<&str>,
     body: &[u8],
 ) -> std::io::Result<()> {
-    write!(stream, "HTTP/1.1 {status}\r\nContent-Length: {}\r\n", body.len())?;
+    write!(
+        stream,
+        "HTTP/1.1 {status}\r\nContent-Length: {}\r\n",
+        body.len()
+    )?;
     if !content_type.is_empty() {
         write!(stream, "Content-Type: {content_type}\r\n")?;
     }
@@ -260,9 +264,7 @@ fn remote_downloads_are_capped_guarded_and_named_by_extension() {
         .file_uploads
         .iter()
         .filter_map(|upload| match upload {
-            ImageUpload::Content { filename, content } => {
-                Some((filename.clone(), content.clone()))
-            }
+            ImageUpload::Content { filename, content } => Some((filename.clone(), content.clone())),
             ImageUpload::LocalFile { .. } => None,
         })
         .collect();
@@ -286,7 +288,10 @@ fn remote_downloads_are_capped_guarded_and_named_by_extension() {
             (server.url("/big"), "big alt".to_string()),
             (server.url("/chunked"), "chunked alt".to_string()),
             (server.url("/error"), "error alt".to_string()),
-            (server.url("/redirect-metadata"), "redirect refused".to_string()),
+            (
+                server.url("/redirect-metadata"),
+                "redirect refused".to_string()
+            ),
             (
                 "http://169.254.169.254/latest/meta-data/".to_string(),
                 "metadata".to_string()

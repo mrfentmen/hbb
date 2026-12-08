@@ -107,7 +107,9 @@ pub fn collect_image_uploads(chunk: &[(String, String)], limits: ImageBatchLimit
                 }
                 let ext = extension_for_content_type(&content_type);
                 let filename = format!("image_{}.{}", batch.file_uploads.len(), ext);
-                batch.file_uploads.push(ImageUpload::Content { content, filename });
+                batch
+                    .file_uploads
+                    .push(ImageUpload::Content { content, filename });
             }
             None => batch.refused.push((image_url.clone(), alt_text.clone())),
         }
