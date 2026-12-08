@@ -191,7 +191,7 @@ pub fn probe_voice_duration_seconds_with(path: &Path, executor: &dyn Executor) -
 /// Read the PCM WAV header and data chunk; matches stdlib `wave`'s PCM-only contract.
 fn wav_duration_seconds(path: &Path) -> Option<u32> {
     let bytes = fs::read(path).ok()?;
-    if bytes.len() < 12 || &bytes[0..4] != &b"RIFF"[..] || &bytes[8..12] != &b"WAVE"[..] {
+    if bytes.len() < 12 || bytes[0..4] != b"RIFF"[..] || bytes[8..12] != b"WAVE"[..] {
         return None;
     }
     let mut pos = 12usize;
