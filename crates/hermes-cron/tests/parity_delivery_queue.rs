@@ -346,6 +346,9 @@ fn same_gateway_recovers_terminalization_failure_without_resending() {
 #[test]
 fn enqueue_during_retention_never_recreates_delivered_request() {
     let dir = tempfile::tempdir().unwrap();
+    let pruner = queue(&dir)
+        .with_max_terminal_deliveries(0)
+        .with_busy_timeout_ms(10);
     let queue = queue(&dir);
     queue
         .enqueue("execution", &json!({"id": "job"}), "original", false)
@@ -358,9 +361,6 @@ fn enqueue_during_retention_never_recreates_delivered_request() {
     };
     assert_eq!(queue.drain(&send, 20).unwrap(), 1);
 
-    let pruner = queue(&dir)
-        .with_max_terminal_deliveries(0)
-        .with_busy_timeout_ms(10);
     let pruned = Arc::new(AtomicUsize::new(0));
     let counted = pruned.clone();
     let worker = thread::spawn(move || {
