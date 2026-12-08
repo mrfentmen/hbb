@@ -217,6 +217,34 @@
  "cron.jobs_tristate": {
   "status": "done"
  },
+ "evals.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "evals.codebase_navigability.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "evals.postmortem.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "evals.postmortem.forensics.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "evals.postmortem.live_ab.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "evals.postmortem.review_probes.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "evals.postmortem.tests.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
  "gateway.bot_peer_notices": {
   "status": "done"
  },
@@ -311,6 +339,10 @@
   "retarget_note": "done at a6d60ed: print_truncated footer + localized yes/no seam",
   "status": "done"
  },
+ "hermes_cli.cli_tui_wrap": {
+  "retarget_note": "ported @ a6d60ed 2026-12-08 (buffy closeout): wrap_rows index propagation + prefix-after-wrap helpers; 3 derived unit tests; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
  "hermes_cli.colors": {
   "retarget_note": "re-certified at 5d59366 (2026-09-16): refactor-only drift (cosmetic restructure, behavior identical); existing parity tests re-run green",
   "status": "done"
@@ -387,14 +419,6 @@
   "retarget_note": "re-certified at 5d59366 (2026-09-21): whole module line-by-line (96 LOC); buggy-provider isolation via catch_unwind (red-green proven oracle test); header re-pinned b9aa928 -> 5d59366",
   "status": "done"
  },
- "hermes_cli.gateway_host_record": {
-  "retarget_note": "ported @ a6d60ed 2026-12-08 (buffy closeout): role-tagged dead-record discard and probe invalidation with optional fail-open callbacks; 3 derived unit tests; ledger regeneration deferred — agent execution disabled",
-  "status": "done"
- },
- "hermes_cli.gateway_migrate_backends_timeouts": {
-  "retarget_note": "ported @ a6d60ed 2026-12-08 (buffy closeout): VERIFY_SECONDS/RESTART_HANDOFF_SECONDS/ROLLBACK_VERIFY_SECONDS leaf budgets; 2 derived unit tests; ledger regeneration deferred — agent execution disabled",
-  "status": "done"
- },
  "hermes_cli.dashboard_auth.ws_tickets": {
   "retarget_note": "done at a6d60ed: mint_ticket issuer/extra keyword surface",
   "status": "done"
@@ -403,20 +427,16 @@
   "retarget_note": "ported 2026-09-16 autonomous: new DEFAULT_SOUL_MD + 2 legacy entries (prev-gen + ASCII-dashed byte-exact); 5 tests",
   "status": "done"
  },
- "hermes_cli.cli_tui_wrap": {
-  "retarget_note": "ported @ a6d60ed 2026-12-08 (buffy closeout): wrap_rows index propagation + prefix-after-wrap helpers; 3 derived unit tests; ledger regeneration deferred — agent execution disabled",
+ "hermes_cli.gateway_host_record": {
+  "retarget_note": "ported @ a6d60ed 2026-12-08 (buffy closeout): role-tagged dead-record discard and probe invalidation with optional fail-open callbacks; 3 derived unit tests; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "hermes_cli.gateway_migrate_backends_timeouts": {
+  "retarget_note": "ported @ a6d60ed 2026-12-08 (buffy closeout): VERIFY_SECONDS/RESTART_HANDOFF_SECONDS/ROLLBACK_VERIFY_SECONDS leaf budgets; 2 derived unit tests; ledger regeneration deferred — agent execution disabled",
   "status": "done"
  },
  "hermes_cli.gateway_replay_gap": {
   "retarget_note": "ported @ a6d60ed 2026-12-08 (buffy closeout): pending_status/settled/owed_reply replay-gap decisions; 8 derived unit tests; ledger regeneration deferred — agent execution disabled",
-  "status": "done"
- },
- "hermes_cli.plugin_compat": {
-  "retarget_note": "ported @ a6d60ed 2026-12-08 (buffy closeout): inert compat_report/removal_in_effect/summary_lines exports; 2 derived unit tests; ledger regeneration deferred — agent execution disabled",
-  "status": "done"
- },
- "hermes_cli.platforms": {
-  "retarget_note": "ported @ a6d60ed 2026-12-08 (buffy closeout): ordered 14-entry builtin registry, plugin label seam, duplicate-suppressing merge; 5 derived unit tests; ledger regeneration deferred — agent execution disabled",
   "status": "done"
  },
  "hermes_cli.input_sanitize": {
@@ -445,6 +465,14 @@
  },
  "hermes_cli.models_profile_cache": {
   "retarget_note": "ported @ a6d60ed 2026-12-08 (buffy closeout): launch/routed slot isolation with explicit override and home-key seam; 4 derived unit tests; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "hermes_cli.platforms": {
+  "retarget_note": "ported @ a6d60ed 2026-12-08 (buffy closeout): ordered 14-entry builtin registry, plugin label seam, duplicate-suppressing merge; 5 derived unit tests; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "hermes_cli.plugin_compat": {
+  "retarget_note": "ported @ a6d60ed 2026-12-08 (buffy closeout): inert compat_report/removal_in_effect/summary_lines exports; 2 derived unit tests; ledger regeneration deferred — agent execution disabled",
   "status": "done"
  },
  "hermes_cli.plugin_install_phase": {
@@ -530,6 +558,10 @@
  "model_tools": {
   "retarget_note": "done-vs-b9aa928 stale at 5d59366; module changed upstream (1569 -> 987 LOC); re-certify line-by-line before promoting",
   "status": "partial"
+ },
+ "optional-skills.creative.pixel-art.scripts.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
  },
  "plugins.__init__": {
   "retarget_note": "package root ported 2026-09-16 (hermes-platforms crate root declares plugins/ scope; review-clean)",
@@ -776,6 +808,174 @@
   "status": "done"
  },
  "terminal_backends.pty_query_responder": {
+  "status": "done"
+ },
+ "tests.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.acp_adapter.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.agent.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.agent.checkpoints.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.agent.prompt_cache_lifecycle.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.agent.redaction.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.agent.subagents.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.agent.transports.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.approval.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.bots.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.bots.desktop.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.browser.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.conformance.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.conformance.persistence.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.contracts._reference.core.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.cron.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.docker.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.e2e.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.e2e.core.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.e2e.core.chaos.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.e2e.core.cli_tmux.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.e2e.core.compaction.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.e2e.core.dashboard.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.e2e.core.delivery.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.e2e.core.history.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.e2e.core.kanban.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.e2e.core.live.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.e2e.core.mcp_plugins.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.e2e.core.parity.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.e2e.core.platforms.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.e2e.core.providers.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.e2e.core.security.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.e2e.core.serve_ownership.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.e2e.core.sqlite.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.e2e.core.tenancy.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.e2e.core.terminal.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.e2e.core.tui_pty.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.e2e.core.upgrade.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.e2e.core.upgrade.git.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.e2e.core.upgrade.handoff.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.e2e.core.upgrade.hosts.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "tests.e2e.core.upgrade.network.__init__": {
+  "retarget_note": "empty upstream package marker @ a6d60ed (0 bytes); no runtime behavior or test surface; no Rust artifact required; ledger regeneration deferred — agent execution disabled",
   "status": "done"
  },
  "tools.__init__": {

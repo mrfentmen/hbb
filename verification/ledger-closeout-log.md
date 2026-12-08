@@ -446,3 +446,66 @@ Strict: 135/18,093 = **0.75%**.
 - Verification: `44b1c5d` is Ubuntu-green (fmt, clippy, tests). This row is
   pushed on PR #479 and needs a run on the new head. Ledger regeneration is
   deferred to the final closeout step.
+
+## Batch 1 addendum 14: empty package markers (50 rows)
+
+Rows closed: **50**. Rows remaining open: **17908** (17787 missing + 121 partial).
+
+| Row | LOC | PR | Lane |
+|---|---:|---|---|
+| `evals.__init__` | 0 | #479 | buffy/port |
+| `evals.codebase_navigability.__init__` | 0 | #479 | buffy/port |
+| `evals.postmortem.__init__` | 0 | #479 | buffy/port |
+| `evals.postmortem.forensics.__init__` | 0 | #479 | buffy/port |
+| `evals.postmortem.live_ab.__init__` | 0 | #479 | buffy/port |
+| `evals.postmortem.review_probes.__init__` | 0 | #479 | buffy/port |
+| `evals.postmortem.tests.__init__` | 0 | #479 | buffy/port |
+| `optional-skills.creative.pixel-art.scripts.__init__` | 0 | #479 | buffy/port |
+| `tests.__init__` | 0 | #479 | buffy/port |
+| `tests.acp_adapter.__init__` | 0 | #479 | buffy/port |
+| `tests.agent.__init__` | 0 | #479 | buffy/port |
+| `tests.agent.checkpoints.__init__` | 0 | #479 | buffy/port |
+| `tests.agent.prompt_cache_lifecycle.__init__` | 0 | #479 | buffy/port |
+| `tests.agent.redaction.__init__` | 0 | #479 | buffy/port |
+| `tests.agent.subagents.__init__` | 0 | #479 | buffy/port |
+| `tests.agent.transports.__init__` | 0 | #479 | buffy/port |
+| `tests.approval.__init__` | 0 | #479 | buffy/port |
+| `tests.bots.__init__` | 0 | #479 | buffy/port |
+| `tests.bots.desktop.__init__` | 0 | #479 | buffy/port |
+| `tests.browser.__init__` | 0 | #479 | buffy/port |
+| `tests.conformance.__init__` | 0 | #479 | buffy/port |
+| `tests.conformance.persistence.__init__` | 0 | #479 | buffy/port |
+| `tests.contracts._reference.core.__init__` | 0 | #479 | buffy/port |
+| `tests.cron.__init__` | 0 | #479 | buffy/port |
+| `tests.docker.__init__` | 0 | #479 | buffy/port |
+| `tests.e2e.__init__` | 0 | #479 | buffy/port |
+| `tests.e2e.core.__init__` | 0 | #479 | buffy/port |
+| `tests.e2e.core.chaos.__init__` | 0 | #479 | buffy/port |
+| `tests.e2e.core.cli_tmux.__init__` | 0 | #479 | buffy/port |
+| `tests.e2e.core.compaction.__init__` | 0 | #479 | buffy/port |
+| `tests.e2e.core.dashboard.__init__` | 0 | #479 | buffy/port |
+| `tests.e2e.core.delivery.__init__` | 0 | #479 | buffy/port |
+| `tests.e2e.core.history.__init__` | 0 | #479 | buffy/port |
+| `tests.e2e.core.kanban.__init__` | 0 | #479 | buffy/port |
+| `tests.e2e.core.live.__init__` | 0 | #479 | buffy/port |
+| `tests.e2e.core.mcp_plugins.__init__` | 0 | #479 | buffy/port |
+| `tests.e2e.core.parity.__init__` | 0 | #479 | buffy/port |
+| `tests.e2e.core.platforms.__init__` | 0 | #479 | buffy/port |
+| `tests.e2e.core.providers.__init__` | 0 | #479 | buffy/port |
+| `tests.e2e.core.security.__init__` | 0 | #479 | buffy/port |
+| `tests.e2e.core.serve_ownership.__init__` | 0 | #479 | buffy/port |
+| `tests.e2e.core.sqlite.__init__` | 0 | #479 | buffy/port |
+| `tests.e2e.core.tenancy.__init__` | 0 | #479 | buffy/port |
+| `tests.e2e.core.terminal.__init__` | 0 | #479 | buffy/port |
+| `tests.e2e.core.tui_pty.__init__` | 0 | #479 | buffy/port |
+| `tests.e2e.core.upgrade.__init__` | 0 | #479 | buffy/port |
+| `tests.e2e.core.upgrade.git.__init__` | 0 | #479 | buffy/port |
+| `tests.e2e.core.upgrade.handoff.__init__` | 0 | #479 | buffy/port |
+| `tests.e2e.core.upgrade.hosts.__init__` | 0 | #479 | buffy/port |
+| `tests.e2e.core.upgrade.network.__init__` | 0 | #479 | buffy/port |
+
+`tools/port_status.json` now has 185 done, 121 partial, 17787 missing.
+Strict: 185/18,093 = **1.02%**.
+
+- All 50 upstream `__init__.py` files are byte-empty at a6d60ed (`wc -c` = 0); no runtime behavior, API, or test surface exists to port, so no Rust stub is added.
+- Verification: static file-size checks only; no code changed. Ledger regeneration deferred to the final closeout step.
