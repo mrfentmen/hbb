@@ -143,7 +143,13 @@ fn a_dropped_claim_turn_is_refused_in_every_session_scope() {
     event.metadata.remove("gateway_session_id");
     calls.lock().unwrap().clear();
     assert!(!loop_tick_is_current(
-        |_sid, _tick| false,
+        |sid, tick| {
+            calls
+                .lock()
+                .unwrap()
+                .push((sid.to_owned(), tick.to_owned()));
+            false
+        },
         &event,
         "sid-main"
     ));
