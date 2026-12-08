@@ -107,9 +107,17 @@ pin added to `crates/hermes-agent/src/turn_retry_state.rs` in the same PR.
 ## W3 — Re-cut turn-cancelled event (31–40)
 
 - [ ] 31. Re-cut the cancellation event against current `main` (supersedes #73).
-- [ ] 32. Emit cancellation with turn id and reason.
-- [ ] 33. Test cancel-before-start with no partial state.
-- [ ] 34. Test double-cancel with an idempotent outcome.
+- [x] 32. Emit cancellation with turn id and reason.
+- [x] 33. Test cancel-before-start with no partial state.
+- [x] 34. Test double-cancel with an idempotent outcome.
+
+Ticked 32–34 (2026-12-08, tick 8, this PR): `TurnCancelled` carries
+`reason: CancelReason` (user_interrupt | provider_failure | error,
+snake_case on the wire) in `crates/hermes-agent/src/event.rs`; the
+cancel-before-start no-partial-state test and the double-cancel idempotency
+test are in its test module; the field-name snapshot in
+`crates/hermes-agent/tests/event_serde_round_trip.rs` now pins
+`["reason", "turn_id", "type"]`.
 - [ ] 35. Document which state survives cancellation.
 - [ ] 36. Snapshot the cancellation wire shape.
 - [ ] 37. Verify no event emits after cancellation.
