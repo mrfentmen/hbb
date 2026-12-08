@@ -80,6 +80,7 @@ Push with `git push -u origin <branch>` and open a PR into `main`. The owning
 agent merges its own PR under
 [`verification/slow-merge-protocol.md`](../verification/slow-merge-protocol.md):
 one PR at a time, lock, 10-minute cooldown, all CI checks green.
+Historical note: until 2026-12-07, Only Buffy merged; that rule is superseded.
 
 ## Week-one packages
 
