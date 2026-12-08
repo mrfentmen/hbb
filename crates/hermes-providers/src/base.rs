@@ -6,11 +6,9 @@
 //!
 //! Provider-specific hook overrides from subclasses fold into boolean
 //! dispatch flags + free functions here (the file's established pattern).
-//! Three base hooks have no Rust surface by design: `resolve_aux_model`,
-//! `supported_reasoning_efforts`, and `create_client` all default to
-//! absence (`""` / `None` / `None`), which Rust expresses by not having
-//! the method — no transport consults them yet, and an unused flag
-//! would be speculative surface.
+//! `supported_reasoning_efforts` and `default_reasoning_config` are surfaced
+//! because CustomProfile overrides both; `resolve_aux_model` and `create_client`
+//! remain absent (`""` / `None`) because no Rust transport consults them.
 
 use std::collections::{BTreeMap, HashMap};
 use std::sync::{Mutex, OnceLock};
@@ -33,6 +31,11 @@ pub enum FixedTemperature {
 
 /// Sentinel for providers that must omit the temperature field entirely.
 pub const OMIT_TEMPERATURE: FixedTemperature = FixedTemperature::Omit;
+
+/// PARITY: `OPENAI_COMPAT_WIRE_EFFORTS` — the widest OpenAI-compatible
+/// reasoning-effort vocabulary, including `none` for an explicit disable.
+pub const OPENAI_COMPAT_WIRE_EFFORTS: [&str; 7] =
+    ["none", "minimal", "low", "medium", "high", "xhigh", "max"];
 
 /// Model-catalog request shape selected by a provider profile.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -274,6 +277,28 @@ impl ProviderProfile {
         let mut extra_body = Map::new();
         extra_body.insert("reasoning".into(), Value::Object(reasoning));
         (extra_body, Map::new())
+    }
+
+    /// PARITY: CustomProfile declares the OpenAI-compatible wire set so a
+    /// Responses-transport clamp does not silently demote its configured level.
+    pub fn supported_reasoning_efforts(&self, _model: Option<&str>) -> Option<Vec<String>> {
+        self.custom_provider.then(|| {
+            OPENAI_COMPAT_WIRE_EFFORTS
+                .iter()
+                .map(|effort| (*effort).to_owned())
+                .collect()
+        })
+    }
+
+    /// PARITY: an unset CustomProfile effort defaults to medium so a hosted
+    /// relay's ceiling does not become the agent's default.
+    pub fn default_reasoning_config(&self, _model: Option<&str>) -> Option<Map<String, Value>> {
+        self.custom_provider.then(|| {
+            Map::from_iter([
+                ("enabled".into(), Value::Bool(true)),
+                ("effort".into(), Value::String("medium".into())),
+            ])
+        })
     }
 
     pub fn default_vision_model(&self) -> Option<String> {
@@ -1978,8 +2003,8 @@ fn build_custom_reasoning(
     reasoning_config: Option<&Map<String, Value>>,
     context: &Map<String, Value>,
 ) -> (Map<String, Value>, Map<String, Value>) {
-    // PARITY: CustomProfile maps the keyword-only `ollama_num_ctx` and
-    // reasoning configuration into independent wire fields.
+    // PARITY @ a6d60ed: CustomProfile maps the keyword-only `ollama_num_ctx`
+    // and reasoning configuration into independent wire fields.
     let mut extra_body = Map::new();
     let mut top_level = Map::new();
 
@@ -1993,6 +2018,11 @@ fn build_custom_reasoning(
             extra_body.insert("options".into(), Value::Object(options));
         }
     }
+
+    let base_url = context
+        .get("base_url")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
 
     // Python's `if reasoning_config` intentionally skips an empty dict.
     if let Some(reasoning_config) = reasoning_config.filter(|config| !config.is_empty()) {
@@ -2008,13 +2038,98 @@ fn build_custom_reasoning(
             .unwrap_or(true);
         if effort == "none" || !enabled {
             top_level.insert("reasoning_effort".into(), Value::String("none".into()));
-            extra_body.insert("think".into(), Value::Bool(false));
+            // Ollama's /v1 ignores extra_body.think; strict OpenAI-compatible
+            // hosts 422 on it, so only explicit Ollama endpoints get it.
+            if custom_ollama_endpoint(base_url) {
+                extra_body.insert("think".into(), Value::Bool(false));
+            }
+        } else if !effort.is_empty() && base_url_host_matches(base_url, "api.groq.com") {
+            // Groq accepts only none/default on its OpenAI-compatible wire.
+            top_level.insert("reasoning_effort".into(), Value::String("default".into()));
         } else if !effort.is_empty() {
-            top_level.insert("reasoning_effort".into(), Value::String(effort));
+            top_level.insert(
+                "reasoning_effort".into(),
+                Value::String(clamp_custom_effort(&effort)),
+            );
         }
     }
 
     (extra_body, top_level)
+}
+
+fn custom_ollama_endpoint(base_url: &str) -> bool {
+    // PARITY: only explicit Ollama signatures count — port 11434 or an
+    // `ollama` host label. Arbitrary localhost may be llama.cpp or vLLM.
+    let raw = base_url.trim();
+    if raw.is_empty() {
+        return false;
+    }
+    let candidate = if raw.contains("://") {
+        raw.to_owned()
+    } else {
+        format!("http://{raw}")
+    };
+    let Ok(parsed) = Url::parse(&candidate) else {
+        return false;
+    };
+    if parsed.port() == Some(11434) {
+        return true;
+    }
+    let host = parsed
+        .host_str()
+        .unwrap_or_default()
+        .to_ascii_lowercase()
+        .trim_end_matches('.')
+        .to_owned();
+    host == "ollama.com"
+        || host.ends_with(".ollama.com")
+        || host.split('.').any(|label| label == "ollama")
+}
+
+fn base_url_host_matches(base_url: &str, domain: &str) -> bool {
+    // PARITY: exact host or subdomain; never a substring of the raw URL.
+    let raw = base_url.trim();
+    if raw.is_empty() {
+        return false;
+    }
+    let candidate = if raw.contains("://") {
+        raw.to_owned()
+    } else {
+        format!("http://{raw}")
+    };
+    let Ok(parsed) = Url::parse(&candidate) else {
+        return false;
+    };
+    let host = parsed
+        .host_str()
+        .unwrap_or_default()
+        .to_ascii_lowercase()
+        .trim_end_matches('.')
+        .to_owned();
+    let domain = domain.trim().to_ascii_lowercase();
+    let domain = domain.trim_end_matches('.');
+    !host.is_empty()
+        && !domain.is_empty()
+        && (host == domain || host.ends_with(&format!(".{domain}")))
+}
+
+fn clamp_custom_effort(effort: &str) -> String {
+    // PARITY: clamp_effort(effort, OPENAI_COMPAT_WIRE_EFFORTS) — pass a
+    // supported or bespoke level through; otherwise return the nearest weaker
+    // supported level, or the floor, never escalating cost.
+    const LADDER: [&str; 7] = ["minimal", "low", "medium", "high", "xhigh", "max", "ultra"];
+    if OPENAI_COMPAT_WIRE_EFFORTS.contains(&effort) {
+        return effort.to_owned();
+    }
+    let Some(index) = LADDER.iter().position(|level| *level == effort) else {
+        return effort.to_owned();
+    };
+    for candidate in LADDER[..index].iter().rev() {
+        if OPENAI_COMPAT_WIRE_EFFORTS.contains(candidate) && *candidate != "none" {
+            return (*candidate).to_owned();
+        }
+    }
+    "minimal".to_owned()
 }
 
 fn build_nous_extra_body(

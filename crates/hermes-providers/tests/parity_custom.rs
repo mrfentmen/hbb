@@ -1,5 +1,5 @@
 //! Source-derived parity oracle for
-//! `plugins/model-providers/custom/__init__.py` @ b9aa928.
+//! `plugins/model-providers/custom/__init__.py` @ a6d60ed.
 //!
 //! Tier: unit. The context map is the Rust adapter for the upstream
 //! keyword-only `ollama_num_ctx` argument and ignored model/context kwargs.
@@ -12,12 +12,19 @@ use serde_json::{json, Map, Value};
 static CUSTOM_TEST_LOCK: Mutex<()> = Mutex::new(());
 
 fn context(ollama_num_ctx: Option<i64>) -> Map<String, Value> {
+    context_with_base(ollama_num_ctx, None)
+}
+
+fn context_with_base(ollama_num_ctx: Option<i64>, base_url: Option<&str>) -> Map<String, Value> {
     let mut context = Map::new();
     if let Some(ollama_num_ctx) = ollama_num_ctx {
         context.insert(
             "ollama_num_ctx".into(),
             Value::Number(ollama_num_ctx.into()),
         );
+    }
+    if let Some(base_url) = base_url {
+        context.insert("base_url".into(), Value::String(base_url.into()));
     }
     context
 }
@@ -81,7 +88,7 @@ fn custom_profile_fields_aliases_and_defaults_match_source() {
 }
 
 #[test]
-fn custom_reasoning_disabled_and_none_emit_both_disable_fields() {
+fn custom_reasoning_disabled_and_none_emit_top_level_none_on_plain_hosts() {
     let _guard = CUSTOM_TEST_LOCK.lock().unwrap();
     reset_registry_for_tests();
     let profile = get_provider_profile("custom").unwrap();
@@ -102,8 +109,36 @@ fn custom_reasoning_disabled_and_none_emit_both_disable_fields() {
         reasoning(Some(false), Some("high")),
     ] {
         let (body, top) = profile.build_api_kwargs_extras(Some(&config), &context(None));
-        assert_eq!(body, object(json!({"think": false})));
+        assert!(body.is_empty(), "plain hosts must not receive think");
         assert_eq!(top, object(json!({"reasoning_effort": "none"})));
+    }
+
+    // PARITY @ a6d60ed: `think=False` is Ollama-only.
+    for url in [
+        "http://localhost:11434",
+        "http://ollama.com",
+        "https://sub.ollama.com/v1",
+    ] {
+        let disabled = reasoning(Some(true), Some("none"));
+        let (body, top) = profile.build_api_kwargs_extras(
+            Some(&disabled),
+            &context_with_base(None, Some(url)),
+        );
+        assert_eq!(body, object(json!({"think": false})), "{url}");
+        assert_eq!(top, object(json!({"reasoning_effort": "none"})));
+    }
+
+    for url in [
+        "http://localhost:8080",
+        "https://myollama.com/v1",
+        "https://api.groq.com/openai/v1",
+    ] {
+        let disabled = reasoning(Some(true), Some("none"));
+        let (body, _) = profile.build_api_kwargs_extras(
+            Some(&disabled),
+            &context_with_base(None, Some(url)),
+        );
+        assert!(body.is_empty(), "{url} is not Ollama");
     }
 }
 
@@ -120,6 +155,8 @@ fn custom_enabled_effort_is_top_level_and_never_forces_think_true() {
         ("high", "high"),
         ("xhigh", "xhigh"),
         ("max", "max"),
+        ("ultra", "max"),
+        ("hyperthink", "hyperthink"),
         ("  HIGH  ", "high"),
     ] {
         let config = reasoning(Some(true), Some(effort));
@@ -136,6 +173,60 @@ fn custom_enabled_effort_is_top_level_and_never_forces_think_true() {
     let (body, top) = profile.build_api_kwargs_extras(Some(&no_effort), &context(None));
     assert!(body.is_empty());
     assert!(top.is_empty());
+}
+
+/// PARITY @ a6d60ed: Groq's OpenAI-compatible wire accepts only
+/// `none`/`default`, so any graded effort is sent as `default`.
+#[test]
+fn custom_groq_host_maps_graded_effort_to_default() {
+    let _guard = CUSTOM_TEST_LOCK.lock().unwrap();
+    reset_registry_for_tests();
+    let profile = get_provider_profile("custom").unwrap();
+    let groq = context_with_base(None, Some("https://api.groq.com/openai/v1"));
+
+    for effort in ["minimal", "low", "medium", "high", "xhigh", "max", "ultra"] {
+        let config = reasoning(Some(true), Some(effort));
+        let (body, top) = profile.build_api_kwargs_extras(Some(&config), &groq);
+        assert!(body.is_empty());
+        assert_eq!(
+            top.get("reasoning_effort"),
+            Some(&Value::String("default".into())),
+            "{effort}"
+        );
+    }
+
+    // A lookalike host must not be treated as Groq.
+    let lookalike = context_with_base(None, Some("https://api.groq.com.evil/v1"));
+    let config = reasoning(Some(true), Some("high"));
+    let (_, top) = profile.build_api_kwargs_extras(Some(&config), &lookalike);
+    assert_eq!(top.get("reasoning_effort"), Some(&Value::String("high".into())));
+}
+
+/// PARITY @ a6d60ed: CustomProfile declares the OpenAI-compatible wire set and
+/// defaults an unset effort to medium; other profiles inherit absence.
+#[test]
+fn custom_declares_reasoning_efforts_and_medium_default() {
+    let _guard = CUSTOM_TEST_LOCK.lock().unwrap();
+    reset_registry_for_tests();
+    let profile = get_provider_profile("custom").unwrap();
+
+    assert_eq!(
+        profile.supported_reasoning_efforts(None),
+        Some(
+            ["none", "minimal", "low", "medium", "high", "xhigh", "max"]
+                .iter()
+                .map(|effort| (*effort).to_owned())
+                .collect()
+        )
+    );
+    assert_eq!(
+        profile.default_reasoning_config(None),
+        Some(object(json!({"enabled": true, "effort": "medium"})))
+    );
+
+    let deepseek = get_provider_profile("deepseek").unwrap();
+    assert_eq!(deepseek.supported_reasoning_efforts(None), None);
+    assert_eq!(deepseek.default_reasoning_config(None), None);
 }
 
 #[test]

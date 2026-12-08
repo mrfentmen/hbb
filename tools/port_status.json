@@ -538,8 +538,7 @@
     "status": "partial"
   },
   "plugins.model-providers.custom.__init__": {
-    "retarget_note": "retarget a6d60ed: upstream LOC 73 -> 103; re-certify line-by-line before promoting",
-    "status": "partial"
+    "status": "done"
   },
   "plugins.model-providers.deepinfra.__init__": {
     "retarget_note": "retarget a6d60ed: upstream LOC 47 -> 67; re-certify line-by-line before promoting",

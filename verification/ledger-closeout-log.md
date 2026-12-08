@@ -3,3 +3,4 @@
 | 2026-12-08T21:09:15Z | plugins.model-providers.upstage.__init__ | 58 | PR #776 | providers |
 | 2026-12-08T21:09:15Z | plugins.model-providers.alibaba.__init__ | 55 | PR #776 | providers |
 | 2026-12-08T21:09:15Z | hermes_cli.build_info | 6 | PR #776 | cli |
+| 2026-12-08T21:12:03Z | plugins.model-providers.custom.__init__ | 103 | PR #776 | providers |
