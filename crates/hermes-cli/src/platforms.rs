@@ -76,8 +76,8 @@ pub fn platform_label_with_plugin(
     default: &str,
     plugin: Option<&PluginPlatform<'_>>,
 ) -> String {
-    if let Some((_, label, _)) = BUILTINS.iter().find(|(name, _, _)| *name == key) {
-        return (*label).to_string();
+    if let Some(entry) = BUILTINS.iter().find(|entry| entry.0 == key) {
+        return entry.1.to_string();
     }
     if let Some(entry) = plugin.filter(|entry| entry.name == key) {
         return plugin_label(entry);
@@ -86,7 +86,9 @@ pub fn platform_label_with_plugin(
 }
 
 /// Builtins plus plugin-registered platforms, appended after builtins.
-pub fn get_all_platforms_with_plugins(plugins: &[PluginPlatform<'_>]) -> Vec<(String, PlatformInfo)> {
+pub fn get_all_platforms_with_plugins(
+    plugins: &[PluginPlatform<'_>],
+) -> Vec<(String, PlatformInfo)> {
     let mut merged = builtin_platforms();
     for entry in plugins {
         if merged.iter().any(|(name, _)| name.as_str() == entry.name) {
