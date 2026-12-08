@@ -230,6 +230,7 @@ const UNROUTABLE: &str = "http://127.0.0.1:1";
 const PLATFORM_EVIDENCE: &[&str] = &[
     "parity_platform_entries.rs",
     "parity_slack_entry.rs",
+    "parity_slack_retired_subcommand.rs",
     "hardening_semantics_ext.rs",
     "hardening_resilience_ext.rs",
     "hardening_adapter_batch2.rs",
@@ -274,6 +275,11 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "parity_slack",
         "hermes-platforms",
         "tests/parity_slack_entry.rs",
+    ),
+    (
+        "parity_slack_retired",
+        "hermes-platforms",
+        "tests/parity_slack_retired_subcommand.rs",
     ),
     (
         "semantics",
@@ -711,7 +717,7 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "341–350",
         "third rollup",
         "integration (this file)",
-        &["rollup"],
+        &["rollup", "parity_slack_retired"],
     ),
     (
         "V35",
