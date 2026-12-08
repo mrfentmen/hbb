@@ -32,7 +32,7 @@ fn prologue_has_the_upstream_head_and_default_check() {
     assert!(p.contains("__hermes_sudo_n=1\n"));
     let timeout_line = format!("__hermes_sudo_t={TOKEN}; __hermes_sudo_g=0\n");
     assert!(p.contains(timeout_line.as_str()));
-    assert!(p.contains("      if 1 -eq 0; then \\builtin break; fi\n"));
+    assert!(p.contains("      if \\builtin test 1 -eq 0; then \\builtin break; fi\n"));
     assert!(p.ends_with("\\builtin unset __hermes_sudo_pw\n"));
 }
 
@@ -47,9 +47,9 @@ fn prologue_substitutes_count_timeout_background_and_each_sudo_word() {
             "  ( SUDO_ASKPASS=/bin/false /usr/bin/sudo -A -V ) </dev/null >/dev/null 2>&1 &&",
         ]
     );
-    assert_eq!(p.matches("__hermes_sudo_n=3\n").count(), 2);
+    assert_eq!(p.matches("__hermes_sudo_n=3\n").count(), 1);
     assert!(p.contains("__hermes_sudo_t=47; __hermes_sudo_g=0\n"));
-    assert!(p.contains("      if 0 -eq 0; then \\builtin break; fi\n"));
+    assert!(p.contains("      if \\builtin test 0 -eq 0; then \\builtin break; fi\n"));
     assert!(!p.contains(TOKEN));
     assert!(!p.contains("@COUNT@"));
     assert!(!p.contains("@SUDO_CHECKS@"));

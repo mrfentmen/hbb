@@ -200,7 +200,7 @@ pub fn has_own_stdin_or_askpass(command: Option<&str>) -> bool {
         return false;
     }
     let (_count, lists) = counted_sudo_words(command);
-    lists.iter().skip(1).any(|words| {
+    lists.iter().any(|words| {
         let options: &[String] = if words.len() > 2 { &words[2..] } else { &[] };
         option_words_carry_own_input(options)
     })
@@ -795,8 +795,15 @@ mod tests {
         assert_eq!(
             askpass_form,
             format!(
-                "{PRE}sudo {OPT} a && {PRE}'/opt/my tools/sudo' {OPT} -u root b; env -i {PRE}sudo {OPT} c"
+                "{PRE}sudo{OPT} a && {PRE}'/opt/my tools/sudo'{OPT} -u root b; env -i {PRE}sudo{OPT} c"
             )
         );
+    }
+
+    #[test]
+    fn diagnostic_counted_sudo_words() {
+        let (count, lists) =
+            counted_sudo_words("sudo id -u && /usr/bin/sudo whoami; env FOO=1 sudo true");
+        assert_eq!((count, lists), (usize::MAX, Vec::<Vec<String>>::new()));
     }
 }
