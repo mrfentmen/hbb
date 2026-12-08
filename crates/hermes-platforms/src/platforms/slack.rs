@@ -9,6 +9,9 @@
 
 use crate::{PlatformRegistration, PluginCtx};
 
+/// Upstream `plugins/platforms/slack/gateway_env.py` env -> config bridge.
+pub mod gateway_env;
+
 /// Upstream `register_platform(name="slack", …)`.
 pub const PLATFORM_NAME: &str = "slack";
 
