@@ -25,7 +25,7 @@
 //! (the dedup key is already consumed; the notice is not re-sent).
 
 use std::collections::HashSet;
-use std::sync::Mutex;
+use std::sync::{LazyLock, Mutex};
 
 /// `say` given: the warning is delivered to the user this turn.
 /// PARITY: `_KIND` (upstream line 9).
@@ -56,7 +56,8 @@ pub struct FailedPluginReport<'a> {
 /// Process-global dedup set: `(home_key, name, kind)`, keyed by
 /// `hermes_home_key(get_hermes_home())` on the caller side. Shared shape with
 /// upstream `_warned_unavailable_providers` (memory-provider row reuses it).
-static WARNED_UNAVAILABLE: Mutex<HashSet<(String, String, String)>> = Mutex::new(HashSet::new());
+static WARNED_UNAVAILABLE: LazyLock<Mutex<HashSet<(String, String, String)>>> =
+    LazyLock::new(|| Mutex::new(HashSet::new()));
 
 fn warned_set() -> std::sync::MutexGuard<'static, HashSet<(String, String, String)>> {
     WARNED_UNAVAILABLE
@@ -139,16 +140,25 @@ pub fn warn_dependency_blocked_plugins(
             loaded.name
         };
         let missing = loaded.missing_dependencies.join(", ");
-        warn_once(
-            home_key,
-            key,
-            &format!(
-                "⚠ Plugin '{display}' is enabled but failed to load: its Python \
+        let message = format!(
+            "⚠ Plugin '{display}' is enabled but failed to load: its Python \
 dependencies are missing from the environment Hermes runs in ({missing}). \
 Run `hermes pm repair`, then restart Hermes."
-            ),
-            say.as_deref_mut(),
-            kind,
         );
+        // _warn_once, inlined: check-then-add-then-log-then-say. The sink
+        // reborrow stays local to this iteration (upstream calls _warn_once
+        // per plugin; same key tuple, same order, key consumed before say).
+        let key = unavailable_warning_key(home_key, key, kind);
+        {
+            let mut set = warned_set();
+            if set.contains(&key) {
+                continue;
+            }
+            set.insert(key);
+        }
+        log::warn!("{message}");
+        if let Some(say) = say.as_deref_mut() {
+            say(&message);
+        }
     }
 }
