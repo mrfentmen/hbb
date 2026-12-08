@@ -31,11 +31,23 @@ fn projected_rows_are_stamped_and_appended_in_order() {
         "hermes_provider_tool_iterations": 3,
     });
     let mut iters = 7_u64;
-    let spliced = splice_provider_projection(&mut messages, &response, Some("codex"), &mut iters, stamp);
+    let spliced = splice_provider_projection(
+        &mut messages,
+        &response,
+        Some("codex"),
+        &mut iters,
+        stamp,
+    );
     assert_eq!(spliced, 2);
     assert_eq!(messages.len(), 3);
-    assert_eq!(messages[1], json!({"role": "assistant", "content": "did the thing", "timestamp": 1_000_000.0}));
-    assert_eq!(messages[2], json!({"role": "user", "content": "tool result", "timestamp": 1_000_000.0}));
+    assert_eq!(
+        messages[1],
+        json!({"role": "assistant", "content": "did the thing", "timestamp": 1_000_000.0})
+    );
+    assert_eq!(
+        messages[2],
+        json!({"role": "user", "content": "tool result", "timestamp": 1_000_000.0})
+    );
     assert_eq!(iters, 10);
 }
 
