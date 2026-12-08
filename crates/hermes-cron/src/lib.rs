@@ -2,8 +2,8 @@
 //! (`cron/jobs.py`), per the frozen contract in
 //! `verification/cron-contract.md` (tasks 61–63 core; starts task 76).
 //!
-//! Scope v1 (pure scheduling math only — no threads, no process spawning,
-//! no file I/O, no dispatch):
+//! Scope v1 (no threads, no process spawning, no dispatch; the only file I/O
+//! is the served profile's `.env` read in [`env_settings`]):
 //! - schedule parse ([`parse::parse_schedule`], contract §61,
 //!   `cron/jobs.py:791-864`)
 //! - timezone-aware next-fire ([`next_fire::compute_next_run`], §62,
@@ -27,6 +27,7 @@
 //!   not check; a zero interval can never fire).
 
 pub mod cron_expr;
+pub mod env_settings;
 pub mod error;
 pub mod grace;
 pub mod history;
@@ -41,6 +42,9 @@ pub mod tz;
 mod tests;
 
 pub use cron_expr::CronExpr;
+pub use env_settings::{
+    build_profile_secret_scope, cron_env_setting, CronEnvSource, ProfileSecretScope,
+};
 pub use error::{CronError, SCHEDULE_USAGE};
 pub use grace::{
     catch_up_allowed, classify_dispatch_lateness, compute_grace_seconds, DispatchKind,
