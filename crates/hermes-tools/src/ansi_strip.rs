@@ -1,10 +1,12 @@
 //! Strip ANSI escape sequences from subprocess / persisted output.
 //!
-//! PARITY: tools/ansi_strip.py @ 5d59366 (whole module, incl.
-//! `strip_unicode_tags`).
+//! PARITY: tools/ansi_strip.py @ a6d60ed (shim to `utils/text.py` @ a6d60ed;
+//! whole surface, incl. `strip_unicode_tags`, `strip_tool_metadata_text`,
+//! `strip_unicode_tags_deep`). Earlier history: @ 5d59366.
 
 use once_cell::sync::Lazy;
 use regex::Regex;
+use serde_json::Value;
 
 const ANSI_ESCAPE: &str = r"\x1b(?:\[[\x30-\x3f]*[\x20-\x2f]*[\x40-\x7e]|\][\s\S]*?(?:\x07|\x1b\\)|[PX^_][\s\S]*?(?:\x1b\\)|[\x20-\x2f]+[\x30-\x7e]|[\x30-\x7e])|\x9b[\x30-\x3f]*[\x20-\x2f]*[\x40-\x7e]|\x9d[\s\S]*?(?:\x07|\x9c)|[\x80-\x9f]";
 
@@ -61,6 +63,44 @@ pub fn strip_unicode_tags(text: &str) -> String {
                 .unwrap_or_default()
         })
         .into_owned()
+}
+
+fn is_bidi_control(c: char) -> bool {
+    matches!(c as u32, 0x202A..=0x202E | 0x2066..=0x2069)
+}
+
+/// `strip_unicode_tags` plus bidi override/isolate controls, for MCP tool
+/// metadata. ZWJ/ZWNJ are kept: emoji sequences and several scripts need them.
+///
+/// PARITY: `utils/text.py::strip_tool_metadata_text` @ a6d60ed (via the
+/// `tools/ansi_strip.py` shim). Fast path when no bidi controls present.
+pub fn strip_tool_metadata_text(text: &str) -> String {
+    let stripped = strip_unicode_tags(text);
+    if stripped.is_empty() || !stripped.chars().any(is_bidi_control) {
+        return stripped;
+    }
+    stripped.chars().filter(|c| !is_bidi_control(*c)).collect()
+}
+
+/// `strip_unicode_tags` applied to every string in a nested JSON value —
+/// server-controlled payloads can smuggle invisible TAG chars in nested
+/// strings, which a flat strip of the outer text never reaches.
+///
+/// PARITY: `utils/text.py::strip_unicode_tags_deep` @ a6d60ed. Python tuples
+/// have no JSON counterpart, so tuple-shaped inputs arrive as arrays.
+pub fn strip_unicode_tags_deep(value: Value) -> Value {
+    match value {
+        Value::String(s) => Value::String(strip_unicode_tags(&s)),
+        Value::Array(items) => {
+            Value::Array(items.into_iter().map(strip_unicode_tags_deep).collect())
+        }
+        Value::Object(map) => Value::Object(
+            map.into_iter()
+                .map(|(k, v)| (strip_unicode_tags(&k), strip_unicode_tags_deep(v)))
+                .collect(),
+        ),
+        other => other,
+    }
 }
 
 #[cfg(test)]
