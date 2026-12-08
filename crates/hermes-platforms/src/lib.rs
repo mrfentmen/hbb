@@ -68,3 +68,4 @@ pub mod slack_image_batch;
 pub mod telegram;
 pub mod telegram_media_retry;
 pub mod telegram_topic_transfer;
+pub mod telegram_vault_code;
