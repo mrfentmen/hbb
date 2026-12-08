@@ -92,7 +92,7 @@ pub fn sanitize_no_proxy_entries(no_proxy_value: Option<&str>) -> String {
         return raw.to_string();
     }
     let mut rewritten: Vec<String> = Vec::with_capacity(entries.len());
-    for entry in entries {
+    for entry in &entries {
         match bare_ipv6_literal(entry) {
             None => rewritten.push(entry.to_string()),
             Some(bare) => {
