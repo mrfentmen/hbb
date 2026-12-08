@@ -236,8 +236,8 @@
   "status": "done"
  },
  "hermes_cli.__init__": {
-  "retarget_note": "retarget a6d60ed: upstream LOC 45 -> 76; re-certify line-by-line before promoting",
-  "status": "partial"
+  "retarget_note": "re-certified @ a6d60ed 2026-12-08: release date 2026.9.24; lazy __version__ install-stamp read implemented as install_version_at (utf-8-sig BOM stripped, baseVersion or 0.0.0, missing/malformed stamp tolerated); _ensure_utf8 documented as not applicable (Rust strings/stdout are UTF-8); 4 parity tests in tests/parity_cli_package.rs; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
  },
  "hermes_cli.backend_migration_marker": {
   "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): backend_migration.json state gate with fail-closed unreadable/corrupt handling; 3 unit tests from the pinned upstream suite; ledger regeneration deferred — agent execution disabled",
