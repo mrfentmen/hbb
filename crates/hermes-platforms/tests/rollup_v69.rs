@@ -3671,11 +3671,11 @@ const COMPLETION_REPORT: &[(&str, &str)] = &[
     ("packages shipped", "2 (hermes-batch, hermes-platforms)"),
     (
         "evidence test files",
-        "65 (64 claimed by rollup_v34's table + this rollup)",
+        "66 (65 claimed by rollup_v34's table + this rollup)",
     ),
     (
         "test-file tests",
-        "733 (723 across the 64 claimed files + this file's 10)",
+        "752 (742 across the 65 claimed files + this file's 10)",
     ),
     ("production src unit tests", "138 (both crates' src trees)"),
     ("fixture files", "34 (19 platforms + 15 batch, all scanned)"),
@@ -3738,8 +3738,8 @@ fn task_700_lane_completion_report_published() {
     let batch_tests = list_rs(&batch_dir().join("tests"));
     let test_files = platform_tests.len() + batch_tests.len();
     assert_eq!(
-        test_files, 65,
-        "task 700: the test-file count moved (64 claimed + this rollup) — re-pin"
+        test_files, 66,
+        "task 700: the test-file count moved (65 claimed + this rollup) — re-pin"
     );
     let mut test_fns = 0usize;
     for path in platform_tests.iter().chain(batch_tests.iter()) {
@@ -3748,8 +3748,8 @@ fn task_700_lane_completion_report_published() {
         test_fns += test_attr_count(&text);
     }
     assert_eq!(
-        test_fns, 733,
-        "task 700: the test-file test count moved (723 across the claimed \
+        test_fns, 752,
+        "task 700: the test-file test count moved (742 across the claimed \
          files + this file's 10) — re-pin"
     );
     let mut src_fns = 0usize;
