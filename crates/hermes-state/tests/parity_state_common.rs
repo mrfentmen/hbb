@@ -1,4 +1,4 @@
-//! Parity oracles for hermes_state_common @ 5d59366, mirroring upstream:
+//! Parity oracles for hermes_state_common @ a6d60ed, mirroring upstream:
 //!   tests/hermes_state/test_automatic_ended_stamp.py
 //!   tests/hermes_state/test_fts_trigram_cron_exclusion.py
 //!   tests/hermes_state/test_fts_trigram_subagent_exclusion.py
