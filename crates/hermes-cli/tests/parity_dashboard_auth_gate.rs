@@ -302,7 +302,7 @@ fn gate_refuses_cookie_writes_from_other_pages() {
         cookie_write_refusal("POST", true, false, true, false),
         Some(WriteRefusal::OtherPage)
     );
-    assert_eq!(cookie_write_refusal("POST", true, true, true, true), None);
+    assert_eq!(cookie_write_refusal("POST", true, true, false, true), None);
 
     let mut inputs = gate("/settings");
     inputs.method = "POST";
