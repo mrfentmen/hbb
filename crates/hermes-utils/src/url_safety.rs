@@ -354,11 +354,11 @@ pub fn is_always_blocked_ip(ip: IpAddr) -> bool {
     match embedded_ipv4(ip) {
         IpAddr::V4(v4) => {
             matches!(
-                v4,
-                Ipv4Addr::new(169, 254, 169, 254)
-                    | Ipv4Addr::new(169, 254, 170, 2)
-                    | Ipv4Addr::new(169, 254, 169, 253)
-                    | Ipv4Addr::new(100, 100, 100, 200)
+                v4.octets(),
+                [169, 254, 169, 254]
+                    | [169, 254, 170, 2]
+                    | [169, 254, 169, 253]
+                    | [100, 100, 100, 200]
             ) || in_v4_net(v4, [169, 254, 0, 0], 16)
         }
         IpAddr::V6(v6) => v6 == Ipv6Addr::new(0xfd00, 0xec2, 0, 0, 0, 0, 0, 0x254),
