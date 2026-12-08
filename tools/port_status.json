@@ -251,6 +251,10 @@
   "retarget_note": "retarget a6d60ed: upstream LOC 70 -> 86; re-certify line-by-line before promoting",
   "status": "partial"
  },
+ "hermes_cli.cli_tui_wrap": {
+  "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): indexed row wrapping and post-wrap prefixing with injected wrap callable; 3 unit tests; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
  "hermes_cli.colors": {
   "retarget_note": "re-certified at 5d59366 (2026-09-16): refactor-only drift (cosmetic restructure, behavior identical); existing parity tests re-run green",
   "status": "done"
@@ -261,6 +265,10 @@
  },
  "hermes_cli.config_issues": {
   "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): ConfigIssue record and append helper; 2 derived unit tests; ledger regeneration deferred — agent execution disabled",
+  "status": "done"
+ },
+ "hermes_cli.config_key_notices": {
+  "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): unknown-subkey refusal with optional suggestion, colored through the existing crate colors helper; 2 derived unit tests; ledger regeneration deferred — agent execution disabled",
   "status": "done"
  },
  "hermes_cli.config_turn_limit": {
@@ -329,6 +337,10 @@
  },
  "hermes_cli.default_soul": {
   "retarget_note": "ported 2026-09-16 autonomous: new DEFAULT_SOUL_MD + 2 legacy entries (prev-gen + ASCII-dashed byte-exact); 5 tests",
+  "status": "done"
+ },
+ "hermes_cli.gateway_migrate_backends_timeouts": {
+  "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): VERIFY 300s, RESTART_HANDOFF 240s, ROLLBACK_VERIFY 60s shared budgets; 2 unit tests; ledger regeneration deferred — agent execution disabled",
   "status": "done"
  },
  "hermes_cli.input_sanitize": {
