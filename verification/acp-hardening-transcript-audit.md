@@ -55,3 +55,37 @@ recorded in `h8-acp-log-audit.md`; no new finding.
 - Upstream: pin `a6d60ed`, `session.py` (`SessionState`, `_persist`,
   `_make_agent`), cross-checked against `h8-acp-log-audit.md`.
 - No secrets present in audited source; nothing redacted.
+
+## H126 addendum (2026-12-08, branch `agent/hermes/acp-124-126`)
+
+Static audit, no process run (RULES §0.1). New executable half:
+`crates/hermes-acp/tests/h12b_hardening.rs`
+(`transcripts_and_fixtures_carry_no_credentials`) scans the committed
+fixtures plus one live benign-turn transcript for the secret shapes the
+permission redactor covers (`permission.rs:162-185`).
+
+Files scanned, all CLEAN:
+
+- `verification/fixtures/acp/ide-client-session.json`
+- `verification/fixtures/acp/permission-denied.json`
+- `verification/fixtures/acp/h27_cancel_close.json`
+- `verification/fixtures/acp/h27_permission_matrix.json`
+- `verification/fixtures/acp/h27_tool_notifications.json`
+- live transcript: `prompt_turn` notifications + response for a benign
+  `ping` turn (in-memory only, nothing persisted)
+
+Patterns asserted absent (same shapes as `redact_secrets`):
+
+- kv assignments (`api_key|secret|token|passwd|password|auth_token|access_key`
+  with `=`/`:` plus a value);
+- `Bearer <token>`;
+- token formats (`AKIA…`, `ghp_|gho_…`, `xox…`, `sk-…`).
+
+Only `token`-count words matched (`usage` counts in
+`ide-client-session.json` provenance, `PROVENANCE.md`); no credential
+values. Permission wire stays redacted (H125 test asserts the timeout
+bubble ends `failed`). Verdict: **CLEAN, no new finding**; standing
+prompt-content caveats above unchanged.
+
+Deferred: `cargo fmt --check`, `cargo clippy --all-targets`, `cargo test` —
+agent execution disabled; CI runs the gate.
