@@ -118,11 +118,9 @@ fn hmac_sha256_hex(key: &[u8], message: &[u8]) -> String {
 
     let mut ipad = [0x36u8; 64];
     let mut opad = [0x5cu8; 64];
-    for ((ipad_byte, opad_byte), key_byte) in
-        ipad.iter_mut().zip(opad.iter_mut()).zip(block.iter())
-    {
-        *ipad_byte ^= *key_byte;
-        *opad_byte ^= *key_byte;
+    for i in 0..64 {
+        ipad[i] ^= block[i];
+        opad[i] ^= block[i];
     }
 
     let mut inner = Vec::with_capacity(64 + message.len());
@@ -139,8 +137,7 @@ fn hmac_sha256_hex(key: &[u8], message: &[u8]) -> String {
 fn unix_secs() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs() as i64)
-        .unwrap_or(0)
+        .map_or(0, |d| d.as_secs() as i64)
 }
 
 /// HMAC-SHA256 hex digest (UTF-8) — the connector's `sign`.
