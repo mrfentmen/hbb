@@ -426,7 +426,21 @@ pub fn parse_webhook_update(body: &str) -> Result<Option<InboundMessage>, Platfo
 }
 
 fn update_message(update: &TgUpdate) -> Option<&TgApiMessage> {
-    update.message.as_ref().or(update.channel_post.as_ref())
+    // Wire updates carry no PTB `effective_message` property; resolve its
+    // message/channel_post/Business priority here so intake sees the same
+    // object the upstream handler would.
+    let effective = update
+        .message
+        .as_ref()
+        .or(update.channel_post.as_ref())
+        .or(update.business_message.as_ref())
+        .or(update.edited_business_message.as_ref());
+    crate::telegram_intake::effective_update_message(&crate::telegram_intake::UpdateRefs {
+        effective_message: effective,
+        message: update.message.as_ref(),
+        business_message: update.business_message.as_ref(),
+        edited_business_message: update.edited_business_message.as_ref(),
+    })
 }
 
 fn inbound_from_updates(updates: &[TgUpdate]) -> Vec<InboundMessage> {
@@ -528,6 +542,10 @@ struct TgUpdate {
     message: Option<TgApiMessage>,
     #[serde(default)]
     channel_post: Option<TgApiMessage>,
+    #[serde(default)]
+    business_message: Option<TgApiMessage>,
+    #[serde(default)]
+    edited_business_message: Option<TgApiMessage>,
 }
 
 #[derive(Deserialize)]
