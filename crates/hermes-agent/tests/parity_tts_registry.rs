@@ -10,8 +10,8 @@
 
 use hermes_agent::tts_registry::{
     _reset_for_tests, get_provider, list_providers, lower_key, register_provider,
-    registry_generation, restore_registration, snapshot_registration, BUILTIN_TTS_PROVIDERS,
-    TtsProvider, TtsRegistrationError,
+    registry_generation, restore_registration, snapshot_registration, TtsProvider,
+    TtsRegistrationError, BUILTIN_TTS_PROVIDERS,
 };
 use std::sync::Arc;
 
@@ -37,7 +37,10 @@ fn happy_path_registers_and_lists() {
     _reset_for_tests();
     let cartesia = provider("cartesia");
     register_provider(cartesia.clone(), None).unwrap();
-    assert!(Arc::ptr_eq(get_provider("cartesia", None).unwrap(), &cartesia));
+    assert!(Arc::ptr_eq(
+        get_provider("cartesia", None).unwrap(),
+        &cartesia
+    ));
     assert_eq!(names(None), vec!["cartesia"]);
 }
 
@@ -50,10 +53,7 @@ fn rejects_builtin_shadow_for_all_eleven_names() {
     assert_eq!(BUILTIN_TTS_PROVIDERS.len(), 11);
     for builtin in BUILTIN_TTS_PROVIDERS {
         // Register under the built-in name: silent no-op with a warning.
-        let named = register_provider(
-            Arc::new(ShadowProbe(*builtin)),
-            None,
-        );
+        let named = register_provider(Arc::new(ShadowProbe(*builtin)), None);
         assert!(named.is_ok(), "{builtin} must not raise");
         assert!(get_provider(builtin, None).is_none(), "{builtin}");
         assert!(list_providers(None).is_empty(), "{builtin}");
@@ -134,7 +134,10 @@ fn re_registration_overwrites_and_bumps_the_generation() {
     let (generation, _) = registry_generation(None);
     let second = provider("cartesia");
     register_provider(second.clone(), None).unwrap();
-    assert!(Arc::ptr_eq(get_provider("cartesia", None).unwrap(), &second));
+    assert!(Arc::ptr_eq(
+        get_provider("cartesia", None).unwrap(),
+        &second
+    ));
     let (bumped, _) = registry_generation(None);
     assert_eq!(bumped, generation + 1);
     let (unchanged_again, _) = registry_generation(None);
@@ -156,15 +159,33 @@ fn snapshot_and_restore_round_trip_and_refuse_stale() {
 
     let manual = provider("cartesia");
     register_provider(manual.clone(), None).unwrap();
-    assert!(restore_registration("cartesia", &snapshotted, Some(manual), None));
-    assert!(Arc::ptr_eq(get_provider("cartesia", None).unwrap(), &manual));
+    assert!(restore_registration(
+        "cartesia",
+        &snapshotted,
+        Some(manual),
+        None
+    ));
+    assert!(Arc::ptr_eq(
+        get_provider("cartesia", None).unwrap(),
+        &manual
+    ));
 
     // Stale: the slot moved on since `plugin` was snapshotted.
-    assert!(!restore_registration("cartesia", &plugin, Some(plugin.clone()), None));
+    assert!(!restore_registration(
+        "cartesia",
+        &plugin,
+        Some(plugin.clone()),
+        None
+    ));
 
     // previous = None removes the entry on success.
     let snapshotted_again = snapshot_registration("cartesia", None).unwrap();
-    assert!(restore_registration("cartesia", &snapshotted_again, None, None));
+    assert!(restore_registration(
+        "cartesia",
+        &snapshotted_again,
+        None,
+        None
+    ));
     assert!(get_provider("cartesia", None).is_none());
 }
 
@@ -180,8 +201,14 @@ fn scoped_registration_overlays_the_global_map() {
     let overlay = provider("cartesia");
     register_provider(overlay.clone(), Some(scoped_a)).unwrap();
 
-    assert!(Arc::ptr_eq(get_provider("cartesia", Some(scoped_a)).unwrap(), &overlay));
-    assert!(Arc::ptr_eq(get_provider("cartesia", Some(scoped_b)).unwrap(), &global));
+    assert!(Arc::ptr_eq(
+        get_provider("cartesia", Some(scoped_a)).unwrap(),
+        &overlay
+    ));
+    assert!(Arc::ptr_eq(
+        get_provider("cartesia", Some(scoped_b)).unwrap(),
+        &global
+    ));
     assert_eq!(names(Some(scoped_a)), vec!["cartesia"]);
     let (generation, scoped_generation) = registry_generation(Some(scoped_a));
     assert_eq!(scoped_generation, 1);
@@ -195,8 +222,17 @@ fn scoped_registration_overlays_the_global_map() {
 #[test]
 fn builtin_names_match_the_engine_set() {
     let mut expected = [
-        "edge", "elevenlabs", "openai", "minimax", "xai", "mistral", "gemini",
-        "neutts", "kittentts", "piper", "deepinfra",
+        "edge",
+        "elevenlabs",
+        "openai",
+        "minimax",
+        "xai",
+        "mistral",
+        "gemini",
+        "neutts",
+        "kittentts",
+        "piper",
+        "deepinfra",
     ];
     expected.sort_unstable();
     let mut actual = BUILTIN_TTS_PROVIDERS.to_vec();
