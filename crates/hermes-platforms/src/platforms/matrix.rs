@@ -104,109 +104,92 @@ pub mod media_download {
         pub authorization: Option<String>,
     }
 
-    /// A real blocking Matrix media client bound to one homeserver.
-    pub struct MatrixMediaClient {
-        homeserver: String,
-        token: Option<String>,
-        as_user_id: Option<String>,
-        client: reqwest::blocking::Client,
+    /// Upstream `api.get_download_url` plus its query params and headers.
+    pub fn download_request(
+        homeserver: &str,
+        token: Option<&str>,
+        as_user_id: Option<&str>,
+        mxc_url: &str,
+        authenticated: bool,
+    ) -> MediaDownloadRequest {
+        let base = if authenticated {
+            "_matrix/client/v1/media"
+        } else {
+            "_matrix/media/v3"
+        };
+        let media = mxc_url.strip_prefix("mxc://").unwrap_or(mxc_url);
+        let mut query = vec![("allow_redirect", "true".to_string())];
+        let authorization = if authenticated {
+            if let Some(user_id) = as_user_id {
+                query.push(("user_id", user_id.to_string()));
+            }
+            token.map(|token| format!("Bearer {token}"))
+        } else {
+            None
+        };
+        MediaDownloadRequest {
+            url: format!("{}/{base}/download/{media}", homeserver.trim_end_matches('/')),
+            query,
+            authorization,
+        }
     }
 
-    impl MatrixMediaClient {
-        pub fn new(
-            homeserver: impl Into<String>,
-            token: Option<String>,
-            as_user_id: Option<String>,
-        ) -> Self {
-            Self {
-                homeserver: homeserver.into(),
-                token,
-                as_user_id,
-                client: reqwest::blocking::Client::new(),
-            }
+    /// Upstream `client.versions().supports("v1.11")` — a real GET, not
+    /// a cached capability bit.
+    fn supports_v1_11(
+        client: &reqwest::blocking::Client,
+        homeserver: &str,
+    ) -> Result<bool, MediaDownloadError> {
+        let url = format!("{}/_matrix/client/versions", homeserver.trim_end_matches('/'));
+        let response = client
+            .get(url)
+            .send()
+            .map_err(|e| MediaDownloadError::Transport(e.to_string()))?;
+        if !response.status().is_success() {
+            return Err(MediaDownloadError::Transport(format!(
+                "matrix versions http {}",
+                response.status().as_u16()
+            )));
         }
+        let body = response
+            .text()
+            .map_err(|e| MediaDownloadError::Transport(e.to_string()))?;
+        let versions: serde_json::Value = serde_json::from_str(&body)
+            .map_err(|e| MediaDownloadError::Transport(format!("matrix versions: {e}")))?;
+        Ok(versions
+            .get("versions")
+            .and_then(serde_json::Value::as_array)
+            .is_some_and(|list| list.iter().any(|v| v.as_str() == Some("v1.11"))))
+    }
 
-        /// Upstream `api.get_download_url` plus its query params and headers.
-        pub fn download_request(&self, mxc_url: &str, authenticated: bool) -> MediaDownloadRequest {
-            let base = if authenticated {
-                "_matrix/client/v1/media"
-            } else {
-                "_matrix/media/v3"
-            };
-            let media = mxc_url.strip_prefix("mxc://").unwrap_or(mxc_url);
-            let mut query = vec![("allow_redirect", "true".to_string())];
-            let mut authorization = None;
-            if authenticated {
-                if let Some(token) = &self.token {
-                    authorization = Some(format!("Bearer {token}"));
-                }
-                if let Some(user_id) = &self.as_user_id {
-                    query.push(("user_id", user_id.clone()));
-                }
-            }
-            MediaDownloadRequest {
-                url: format!(
-                    "{}/{base}/download/{media}",
-                    self.homeserver.trim_end_matches('/')
-                ),
-                query,
-                authorization,
-            }
+    /// Upstream `download_mxc_capped`: v1 media path when the homeserver
+    /// advertises v1.11, otherwise the v3 path; body read under `limit`.
+    /// The caller supplies the adapter's existing client — no second client
+    /// is constructed here.
+    pub fn download_mxc_capped(
+        client: &reqwest::blocking::Client,
+        homeserver: &str,
+        token: Option<&str>,
+        as_user_id: Option<&str>,
+        mxc_url: &str,
+        limit: usize,
+    ) -> Result<Vec<u8>, MediaDownloadError> {
+        let authenticated = supports_v1_11(client, homeserver)?;
+        let request = download_request(homeserver, token, as_user_id, mxc_url, authenticated);
+        let mut builder = client.get(&request.url).query(&request.query);
+        if let Some(value) = &request.authorization {
+            builder = builder.header("Authorization", value);
         }
-
-        /// Upstream `client.versions().supports("v1.11")` — a real GET, not
-        /// a cached capability bit.
-        fn supports_v1_11(&self) -> Result<bool, MediaDownloadError> {
-            let url = format!(
-                "{}/_matrix/client/versions",
-                self.homeserver.trim_end_matches('/')
-            );
-            let response = self
-                .client
-                .get(url)
-                .send()
-                .map_err(|e| MediaDownloadError::Transport(e.to_string()))?;
-            if !response.status().is_success() {
-                return Err(MediaDownloadError::Transport(format!(
-                    "matrix versions http {}",
-                    response.status().as_u16()
-                )));
-            }
-            let body = response
-                .text()
-                .map_err(|e| MediaDownloadError::Transport(e.to_string()))?;
-            let versions: serde_json::Value = serde_json::from_str(&body)
-                .map_err(|e| MediaDownloadError::Transport(format!("matrix versions: {e}")))?;
-            Ok(versions
-                .get("versions")
-                .and_then(serde_json::Value::as_array)
-                .is_some_and(|list| list.iter().any(|v| v.as_str() == Some("v1.11"))))
+        let response = builder
+            .send()
+            .map_err(|e| MediaDownloadError::Transport(e.to_string()))?;
+        if !response.status().is_success() {
+            return Err(MediaDownloadError::Transport(format!(
+                "matrix media http {}",
+                response.status().as_u16()
+            )));
         }
-
-        /// Upstream `download_mxc_capped`: v1 media path when the homeserver
-        /// advertises v1.11, otherwise the v3 path; body read under `limit`.
-        pub fn download_mxc_capped(
-            &self,
-            mxc_url: &str,
-            limit: usize,
-        ) -> Result<Vec<u8>, MediaDownloadError> {
-            let authenticated = self.supports_v1_11()?;
-            let request = self.download_request(mxc_url, authenticated);
-            let mut builder = self.client.get(&request.url).query(&request.query);
-            if let Some(value) = &request.authorization {
-                builder = builder.header("Authorization", value);
-            }
-            let response = builder
-                .send()
-                .map_err(|e| MediaDownloadError::Transport(e.to_string()))?;
-            if !response.status().is_success() {
-                return Err(MediaDownloadError::Transport(format!(
-                    "matrix media http {}",
-                    response.status().as_u16()
-                )));
-            }
-            let headers = response.headers().clone();
-            read_body_capped(&headers, response, limit)
-        }
+        let headers = response.headers().clone();
+        read_body_capped(&headers, response, limit)
     }
 }

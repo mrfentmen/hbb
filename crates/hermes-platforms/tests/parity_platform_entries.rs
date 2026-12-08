@@ -11,7 +11,7 @@ use hermes_platforms::platforms::bluebubbles::{
 };
 use hermes_platforms::platforms::discord::adapter_authorization as authz;
 use hermes_platforms::platforms::matrix::media_download::{
-    read_body_capped, MatrixMediaClient, MediaDownloadError,
+    download_mxc_capped, download_request, read_body_capped, MediaDownloadError,
 };
 use hermes_platforms::{PlatformRegistration, RecordingCtx};
 use reqwest::header::HeaderMap;
@@ -793,6 +793,9 @@ struct Chunked<'a> {
     reads: usize,
 }
 
+// Marked-synthetic test token: never a credential.
+const TOKEN: &str = "synthetic-token";
+
 impl Read for Chunked<'_> {
     fn read(&mut self, buf: &mut [u8]) -> IoResult<usize> {
         let Some(chunk) = self.chunks.get(self.reads) else {
@@ -821,21 +824,20 @@ fn headers(pairs: &[(&'static str, &str)]) -> HeaderMap {
 // TIER: oracle — upstream test_under_cap_body_is_returned_with_auth_header.
 #[test]
 fn matrix_media_under_cap_is_returned_with_auth_and_v1_url() {
-    let client = MatrixMediaClient::new(
-        "https://hs.example.org",
-        Some("syt_loopback".to_string()),
+    let request = download_request(
+        "http://127.0.0.1:1",
+        Some(TOKEN),
         None,
+        "mxc://example.org/ok",
+        true,
     );
-    let request = client.download_request("mxc://example.org/ok", true);
     assert_eq!(
         request.url,
-        "https://hs.example.org/_matrix/client/v1/media/download/example.org/ok"
+        "http://127.0.0.1:1/_matrix/client/v1/media/download/example.org/ok"
     );
     assert_eq!(request.query, [("allow_redirect", "true".to_string())]);
-    assert_eq!(
-        request.authorization.as_deref(),
-        Some("Bearer syt_loopback")
-    );
+    let expected = format!("Bearer {TOKEN}");
+    assert_eq!(request.authorization.as_deref(), Some(expected.as_str()));
 
     let mut chunks = Chunked {
         chunks: &[b"abc", b"def"],
@@ -849,15 +851,16 @@ fn matrix_media_under_cap_is_returned_with_auth_and_v1_url() {
 // TIER: derived — upstream get_download_url's unauthenticated branch.
 #[test]
 fn matrix_media_unauthenticated_uses_v3_path_without_auth() {
-    let client = MatrixMediaClient::new(
-        "https://hs.example.org/",
-        Some("syt_loopback".to_string()),
-        Some("@hermes:example.org".to_string()),
+    let request = download_request(
+        "http://127.0.0.1:1/",
+        Some(TOKEN),
+        Some("@hermes:example.org"),
+        "mxc://example.org/ok",
+        false,
     );
-    let request = client.download_request("mxc://example.org/ok", false);
     assert_eq!(
         request.url,
-        "https://hs.example.org/_matrix/media/v3/download/example.org/ok"
+        "http://127.0.0.1:1/_matrix/media/v3/download/example.org/ok"
     );
     assert_eq!(request.authorization, None);
     assert_eq!(request.query, [("allow_redirect", "true".to_string())]);
@@ -866,12 +869,13 @@ fn matrix_media_unauthenticated_uses_v3_path_without_auth() {
 // TIER: derived — the user_id param rides only the authenticated branch.
 #[test]
 fn matrix_media_authenticated_adds_user_id_param() {
-    let client = MatrixMediaClient::new(
-        "https://hs.example.org",
+    let request = download_request(
+        "http://127.0.0.1:1",
         None,
-        Some("@hermes:example.org".to_string()),
+        Some("@hermes:example.org"),
+        "mxc://example.org/ok",
+        true,
     );
-    let request = client.download_request("mxc://example.org/ok", true);
     assert_eq!(
         request.query,
         [
@@ -988,14 +992,17 @@ fn matrix_media_download_over_loopback_uses_cap_and_auth() {
         requests
     });
 
-    let client = MatrixMediaClient::new(
-        format!("http://127.0.0.1:{port}"),
-        Some("syt_loopback".to_string()),
+    let client = reqwest::blocking::Client::new();
+    let base = format!("http://127.0.0.1:{port}");
+    let body = download_mxc_capped(
+        &client,
+        &base,
+        Some(TOKEN),
         None,
-    );
-    let body = client
-        .download_mxc_capped("mxc://example.org/ok", 10)
-        .expect("capped download");
+        "mxc://example.org/ok",
+        10,
+    )
+    .expect("capped download");
     assert_eq!(body, b"abcdef");
 
     let requests = server.join().expect("server thread");
@@ -1005,5 +1012,5 @@ fn matrix_media_download_over_loopback_uses_cap_and_auth() {
     assert!(requests[1].contains("allow_redirect=true"));
     assert!(requests[1]
         .to_ascii_lowercase()
-        .contains("bearer syt_loopback"));
+        .contains("bearer synthetic-token"));
 }
