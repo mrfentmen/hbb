@@ -49,6 +49,7 @@ pub mod mcp_stdio_watchdog;
 pub mod open_preview_tool;
 pub mod package;
 pub mod path_security;
+pub mod pdf_merge;
 pub mod portal_errors;
 pub mod process_registry_output_log;
 pub mod read_extract;
