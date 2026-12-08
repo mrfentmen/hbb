@@ -65,3 +65,4 @@ pub mod platforms;
 pub mod security;
 pub mod slack;
 pub mod telegram;
+pub mod telegram_media_budget;
