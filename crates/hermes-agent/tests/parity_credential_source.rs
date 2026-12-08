@@ -14,10 +14,19 @@ use hermes_agent::credential_source::{
 // PARITY: agent/credential_source.py lines 23-28
 #[test]
 fn known_sources_resolve_to_their_label_keys() {
-    assert_eq!(source_label_key(Some(ENTRA_ID)), "cli.config.microsoft_entra_id");
-    assert_eq!(source_label_key(Some(VERTEX_OAUTH)), "cli.config.google_vertex_oauth");
+    assert_eq!(
+        source_label_key(Some(ENTRA_ID)),
+        "cli.config.microsoft_entra_id"
+    );
+    assert_eq!(
+        source_label_key(Some(VERTEX_OAUTH)),
+        "cli.config.google_vertex_oauth"
+    );
     assert_eq!(source_label_key(Some(KEY_CMD)), "cli.config.key_cmd_token");
-    assert_eq!(source_label_key(Some(MINIMAX_OAUTH)), "cli.config.minimax_oauth");
+    assert_eq!(
+        source_label_key(Some(MINIMAX_OAUTH)),
+        "cli.config.minimax_oauth"
+    );
 }
 
 // TIER: unit — an untagged (None) or unknown source gets the NEUTRAL label —
