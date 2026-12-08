@@ -4,7 +4,7 @@
 //!
 //! The sandbox seam splits upstream's `env.execute` object into
 //! `SandboxExecutor` (command runner) + `SandboxEnv` (temp dir, sync,
-//! probe, stdin mode, path translation). `FakeSandbox` implements both
+//! probe, path translation). `FakeSandbox` implements both
 //! with scripted probe answers. Host-spillover tests point HERMES_HOME
 //! at a temp dir (mirroring the upstream `_isolated_home` fixture).
 
@@ -68,12 +68,11 @@ impl SandboxExecutor for FakeExecutor {
     }
 }
 
-/// Scriptable remote backend: readability probe + temp dir + stdin mode.
+/// Scriptable remote backend: readability probe + temp dir.
 struct FakeSandbox {
     executor: FakeExecutor,
     readable: bool,
     temp_dir: Option<String>,
-    stdin_mode: String,
 }
 
 impl FakeSandbox {
@@ -82,7 +81,6 @@ impl FakeSandbox {
             executor: FakeExecutor::new(0),
             readable: true,
             temp_dir: None,
-            stdin_mode: "pipe".to_string(),
         }
     }
 }
@@ -93,9 +91,6 @@ impl SandboxEnv for FakeSandbox {
     }
     fn probe_readable(&self, _translated_path: &str) -> bool {
         self.readable
-    }
-    fn stdin_mode(&self) -> &str {
-        &self.stdin_mode
     }
     fn translate_host_path(&self, host_path: &str) -> Option<String> {
         Some(host_path.to_string())
@@ -220,8 +215,7 @@ fn sandbox_write_success_and_stdin_routing() {
     assert!(write_to_sandbox(
         "hello world",
         "/tmp/hermes-results/abc.txt",
-        &executor,
-        "pipe"
+        &executor
     ));
     // First call is the write; content travels through stdin, NOT the cmd.
     let calls = executor.calls.lock().unwrap();
@@ -238,8 +232,7 @@ fn sandbox_large_content_via_stdin() {
     assert!(write_to_sandbox(
         &big,
         "/tmp/hermes-results/big.txt",
-        &executor,
-        "pipe"
+        &executor
     ));
     let calls = executor.calls.lock().unwrap();
     assert!(calls[0].0.len() < 1_000);
@@ -253,7 +246,6 @@ fn sandbox_paths_are_quoted_against_injection() {
         "content",
         "/tmp/hermes results/abc file.txt",
         &executor,
-        "pipe",
     );
     // Call 0 = mkdir+cat write, call 1 = wc -c probe.
     let write_cmd = executor.calls.lock().unwrap()[0].0.clone();
@@ -263,7 +255,6 @@ fn sandbox_paths_are_quoted_against_injection() {
         "content",
         "/tmp/hermes-results/$(whoami).txt",
         &executor,
-        "pipe",
     );
     let calls = executor.calls.lock().unwrap();
     assert!(calls[2].0.contains("'/tmp/hermes-results/$(whoami).txt'"));
@@ -276,31 +267,28 @@ fn sandbox_size_probe_decides_lossless() {
     assert!(!write_to_sandbox(
         &"x".repeat(171),
         "/tmp/hermes-results/a.txt",
-        &short,
-        "pipe"
+        &short
     ));
-    // Heredoc +1 accepted; pipe backends must be exact.
+    // Pipe backends must be exact: 171 probed for 170 bytes → false.
     let heredoc = FakeExecutor::with_wc("171");
     assert!(!write_to_sandbox(
         &"x".repeat(170),
         "/tmp/hermes-results/a.txt",
-        &heredoc,
-        "pipe"
+        &heredoc
     ));
-    let heredoc_ok = FakeExecutor::with_wc("171");
+    // Byte-exact at a6d60ed: no heredoc +1 tolerance (stdin is byte-exact).
+    let exact = FakeExecutor::with_wc("170");
     assert!(write_to_sandbox(
         &"x".repeat(170),
         "/tmp/hermes-results/a.txt",
-        &heredoc_ok,
-        "heredoc"
+        &exact
     ));
     // Unparseable probe → best-effort success.
     let nop = FakeExecutor::with_wc("nope");
     assert!(write_to_sandbox(
         "hello",
         "/tmp/hermes-results/a.txt",
-        &nop,
-        "pipe"
+        &nop
     ));
 }
 
@@ -456,7 +444,7 @@ fn tool_use_id_cannot_escape_storage_dir() {
         Some(BudgetThreshold::Chars(30_000)),
     );
     assert!(
-        out.contains("outside___whoami__x_"),
+        out.contains("outside_whoami_x_"),
         "got: {}",
         &out[..out.len().min(400)]
     );
