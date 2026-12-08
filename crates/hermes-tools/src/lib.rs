@@ -19,6 +19,7 @@
 //! - `discover_builtin_tools` (Python AST scan) is a seam returning the
 //!   tool-catalog list once the tool renderers land.
 
+pub mod aa_quality_sync;
 pub mod ansi_strip;
 pub mod audio_container;
 pub mod binary_extensions;
