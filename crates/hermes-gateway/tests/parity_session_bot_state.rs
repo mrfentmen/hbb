@@ -46,33 +46,49 @@ fn idle_until_a_turn_runs_then_working() {
     );
     assert_eq!(bot_chat_state(&authority, "s"), "idle");
 
-    let live = authority.sessions.get_mut("s").unwrap();
-    live.execution_state = ExecutionState::Running;
+    {
+        let live = authority.sessions.get_mut("s").unwrap();
+        live.execution_state = ExecutionState::Running;
+    }
     assert_eq!(bot_chat_state(&authority, "s"), "working");
 }
 
 #[test]
 fn waiting_on_clarify_then_back_to_working_once_answered() {
     let mut authority = authority_with(running(7));
-    let live = authority.sessions.get_mut("s").unwrap();
-    live.pending.push(prompt("clarify", 7));
+    {
+        let live = authority.sessions.get_mut("s").unwrap();
+        live.pending.push(prompt("clarify", 7));
+    }
     assert_eq!(bot_chat_state(&authority, "s"), "waiting_clarify");
 
-    live.pending[0].active = false;
+    {
+        let live = authority.sessions.get_mut("s").unwrap();
+        live.pending[0].active = false;
+    }
     assert_eq!(bot_chat_state(&authority, "s"), "working");
 }
 
 #[test]
 fn waiting_on_approval_wins_over_clarify_and_clears_on_resolve() {
     let mut authority = authority_with(running(7));
-    let live = authority.sessions.get_mut("s").unwrap();
-    live.pending.push(prompt("clarify", 7));
-    live.pending.push(prompt("approval", 7));
+    {
+        let live = authority.sessions.get_mut("s").unwrap();
+        live.pending.push(prompt("clarify", 7));
+        live.pending.push(prompt("approval", 7));
+    }
     assert_eq!(bot_chat_state(&authority, "s"), "waiting_approval");
 
-    live.pending[1].active = false;
+    {
+        let live = authority.sessions.get_mut("s").unwrap();
+        live.pending[1].active = false;
+    }
     assert_eq!(bot_chat_state(&authority, "s"), "waiting_clarify");
-    live.pending[0].active = false;
+
+    {
+        let live = authority.sessions.get_mut("s").unwrap();
+        live.pending[0].active = false;
+    }
     assert_eq!(bot_chat_state(&authority, "s"), "working");
 }
 
@@ -93,13 +109,21 @@ fn paused_while_the_owner_admits_nothing_new() {
 #[test]
 fn stale_generation_and_non_running_turn() {
     let mut authority = authority_with(running(9));
-    let live = authority.sessions.get_mut("s").unwrap();
-    live.pending.push(prompt("approval", 8));
+    {
+        let live = authority.sessions.get_mut("s").unwrap();
+        live.pending.push(prompt("approval", 8));
+    }
     assert_eq!(bot_chat_state(&authority, "s"), "working");
 
-    live.pending[0].generation = 9;
+    {
+        let live = authority.sessions.get_mut("s").unwrap();
+        live.pending[0].generation = 9;
+    }
     assert_eq!(bot_chat_state(&authority, "s"), "waiting_approval");
 
-    live.execution_state = ExecutionState::Terminal;
+    {
+        let live = authority.sessions.get_mut("s").unwrap();
+        live.execution_state = ExecutionState::Terminal;
+    }
     assert_eq!(bot_chat_state(&authority, "s"), "idle");
 }
