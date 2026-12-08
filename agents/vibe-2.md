@@ -83,9 +83,16 @@ in-process sentinel strings, no credentials.
 - [ ] 21. Re-cut retry event metadata against current `main` (supersedes #75).
 - [ ] 22. Emit retry attempt number with each retry event.
 - [ ] 23. Emit backoff duration with each retry event.
-- [ ] 24. Test retry exhaustion with a terminal event.
-- [ ] 25. Document the retry event taxonomy.
-- [ ] 26. Snapshot retry event wire shapes.
+- [x] 24. Test retry exhaustion with a terminal event.
+- [x] 25. Document the retry event taxonomy.
+- [x] 26. Snapshot retry event wire shapes.
+
+Ticked 24–26 (2026-12-08, tick 5): 24 and 26 are the exhaustion contract
+test and the retry field-name snapshot in
+`crates/hermes-agent/tests/event_serde_round_trip.rs` (landed with #268,
+main 21d2133); 25 is the `AgentEvent::Retry` taxonomy doc comment in
+`crates/hermes-agent/src/event.rs` (attempt numbering, `delay_ms` backoff,
+quota/transport `reason_class`, exhaustion-as-loop-outcome).
 - [x] 27. Verify retry events never leak credentials.
 - [x] 28. Verify no retry test uses a live provider.
 - [x] 29. Add a no-mock audit for retry code.
