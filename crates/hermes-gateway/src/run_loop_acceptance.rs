@@ -66,7 +66,10 @@ pub fn loop_tick_id(event: &LoopTickEvent) -> Option<String> {
 /// PARITY: `dict.fromkeys(filter(None, (session_id, metadata["gateway_session_id"])))`
 /// in `owned` (upstream line 49): non-empty scopes, in order, without repeats.
 fn session_scopes<'a>(event: &'a LoopTickEvent, session_id: &'a str) -> Vec<&'a str> {
-    let gateway_session_id = event.metadata.get("gateway_session_id").and_then(Value::as_str);
+    let gateway_session_id = event
+        .metadata
+        .get("gateway_session_id")
+        .and_then(Value::as_str);
     let mut scopes = Vec::new();
     for scope in [Some(session_id), gateway_session_id].into_iter().flatten() {
         if !scope.is_empty() && !scopes.contains(&scope) {
@@ -90,7 +93,10 @@ pub fn loop_tick_is_current(
     let Some(tick) = loop_tick_id(event) else {
         return true;
     };
-    if session_scopes(event, session_id).into_iter().any(|scope| owns_tick(scope, &tick)) {
+    if session_scopes(event, session_id)
+        .into_iter()
+        .any(|scope| owns_tick(scope, &tick))
+    {
         return true;
     }
     log::info!("Dropping a /loop tick whose loop was stopped or replaced before it ran ({tick})");
