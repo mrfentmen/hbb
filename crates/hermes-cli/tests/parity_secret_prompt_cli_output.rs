@@ -238,11 +238,7 @@ fn posix_key_reader_keeps_navigation_and_function_keys_out() {
 
 #[test]
 fn truncated_key_sequence_never_swallows_control_keys() {
-    for keys in [
-        "ab\u{1b}[\u{3}",
-        "ab\u{1b}[1;\u{3}",
-        "ab\u{1b}O\u{3}",
-    ] {
+    for keys in ["ab\u{1b}[\u{3}", "ab\u{1b}[1;\u{3}", "ab\u{1b}O\u{3}"] {
         assert_eq!(
             collect_keys(keys).unwrap_err(),
             MaskedInputError::Interrupted,
