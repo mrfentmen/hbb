@@ -136,10 +136,10 @@ step; never batch a lane's PRs.
 ## J. After M1 (73–80)
 
 - [ ] 73. Port batch/trajectory helpers needed for fixtures. [vibe/V]
-- [x] 74. Freeze the `hermes-gateway-v1` server contract. [hermes/H] Evidence: `verification/gateway-contract.md` (PR #107).
+- [ ] 74. Freeze the `hermes-gateway-v1` server contract. [hermes/H] Evidence: `verification/gateway-contract.md` (PR #107).
 - [ ] 75. Implement the gateway server for existing clients. [hermes/H] Server core merged (#160); client compatibility unverified.
-- [x] 76. Port cron scheduling and run history. [hermes/H] Evidence: `crates/hermes-cron` (PR #138, #152).
-- [x] 77. Port the ACP server. [hermes/H] Evidence: `crates/hermes-acp` (PR #145, #162).
+- [ ] 76. Port cron scheduling and run history. [hermes/H] Evidence: `crates/hermes-cron` (PR #138, #152).
+- [ ] 77. Port the ACP server. [hermes/H] Evidence: `crates/hermes-acp` (PR #145, #162).
 - [ ] 78. Port one messaging platform with a live test. [vibe/V]
 - [ ] 79. CUT (inactive Rowan lane). Former task: build the opt-in TUI over the same runtime. [rowan/R]
-- [x] 80. Decide Python plugin compatibility: sidecar, native ABI, or gap. Decision: gap through M4; opt-in sidecar at M5; native ABI rejected. [buffy/B] See [`research/option-b/plugin-compatibility.md`](research/option-b/plugin-compatibility.md).
+- [ ] 80. Decide Python plugin compatibility: sidecar, native ABI, or gap. Decision: gap through M4; opt-in sidecar at M5; native ABI rejected. [buffy/B] See [`research/option-b/plugin-compatibility.md`](research/option-b/plugin-compatibility.md).
