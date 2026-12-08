@@ -80,9 +80,15 @@ in-process sentinel strings, no credentials.
 
 ## W2 — Re-cut retry events (21–30)
 
-- [ ] 21. Re-cut retry event metadata against current `main` (supersedes #75).
-- [ ] 22. Emit retry attempt number with each retry event.
-- [ ] 23. Emit backoff duration with each retry event.
+- [x] 21. Re-cut retry event metadata against current `main` (supersedes #75).
+- [x] 22. Emit retry attempt number with each retry event.
+- [x] 23. Emit backoff duration with each retry event.
+
+Ticked 21–23 (2026-12-08, tick 4): `AgentEvent::Retry` on `main` (landed with
+#137) carries the re-cut metadata — one-based `attempt`, `delay_ms` backoff,
+and the `reason_class` quota/transport taxonomy with the exhaustion-is-a-loop-
+outcome contract; wire name `retry` is pinned by the event name test in
+`crates/hermes-agent/src/event.rs`.
 - [ ] 24. Test retry exhaustion with a terminal event.
 - [ ] 25. Document the retry event taxonomy.
 - [ ] 26. Snapshot retry event wire shapes.
