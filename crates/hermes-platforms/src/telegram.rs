@@ -833,3 +833,77 @@ mod tests {
         assert!(matches!(err, PlatformError::InvalidInput(m) if m.contains("chat not found")));
     }
 }
+
+// PARITY: plugins/platforms/telegram/telegram_dm_topic_send.py @ a6d60ed.
+// A dead private-chat topic falls back to the chat root without its anchor;
+// it is never retried as direct_messages_topic_id, which Bot API ignores.
+pub mod telegram_dm_topic_send {
+    use serde_json::Value;
+
+    const CREATED_FOR_SEND: &str = "telegram_dm_topic_created_for_send";
+
+    /// Whether chat_id is a positive numeric private chat id.
+    pub fn private_chat(chat_id: &str) -> bool {
+        matches!(chat_id.trim().parse::<i128>(), Ok(id) if id > 0)
+    }
+
+    /// Whether the error means this chat's topic can no longer take messages.
+    /// A parse, permission or flood error says nothing about the topic.
+    pub fn topic_gone(chat_id: &str, error: &str) -> bool {
+        let markers: &[&str] = if private_chat(chat_id) {
+            &[
+                "thread not found",
+                "topic_deleted",
+                "topic not found",
+                "direct_messages_topic",
+            ]
+        } else {
+            &["thread not found"]
+        };
+        let error = error.to_lowercase();
+        markers.iter().any(|marker| error.contains(*marker))
+    }
+
+    /// A dead private topic may reach the chat root, unless the send targets
+    /// a named topic: that fails closed so the router recreates the topic.
+    pub fn dead_topic_may_reroute(chat_id: &str, metadata: Option<&Value>) -> bool {
+        private_chat(chat_id)
+            && !metadata
+                .and_then(|m| m.get(CREATED_FOR_SEND))
+                .is_some_and(json_truthy)
+    }
+
+    /// Python truthiness for a metadata value.
+    fn json_truthy(value: &Value) -> bool {
+        match value {
+            Value::Null => false,
+            Value::Bool(flag) => *flag,
+            Value::Number(number) => number.as_f64() != Some(0.0),
+            Value::String(text) => !text.is_empty(),
+            Value::Array(items) => !items.is_empty(),
+            Value::Object(fields) => !fields.is_empty(),
+        }
+    }
+
+    /// Retry kwargs with both dead topic routes removed. A private chat also
+    /// drops the reply anchor, which points into the dead topic.
+    pub fn dead_topic_retry_kwargs(kwargs: &[(String, Value)]) -> Vec<(String, Value)> {
+        let private = kwargs
+            .iter()
+            .find(|(key, _)| key.as_str() == "chat_id")
+            .is_some_and(|(_, value)| match value {
+                Value::String(chat_id) => private_chat(chat_id),
+                other => private_chat(&other.to_string()),
+            });
+
+        kwargs
+            .iter()
+            .filter(|(key, _)| match key.as_str() {
+                "message_thread_id" | "direct_messages_topic_id" => false,
+                "reply_to_message_id" if private => false,
+                _ => true,
+            })
+            .cloned()
+            .collect()
+    }
+}
