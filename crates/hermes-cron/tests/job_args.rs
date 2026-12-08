@@ -160,7 +160,7 @@ fn context_reference_check_skips_self_only() {
 #[test]
 fn mode_guidance_notes_fire_for_all_bot_chat_and_missing_thread() {
     let empty = job(json!({}));
-    let notes = mode_guidance_notes(&empty, Some("all,bot-chat:other,telegram:123"));
+    let notes = mode_guidance_notes(&empty, Some("bot-chat:other,all,telegram:123"));
     assert_eq!(notes.len(), 3);
     assert!(notes[0].contains("deliver='all'"));
     assert!(notes[1].contains("Bot Chat costs that bot an agent turn"));
