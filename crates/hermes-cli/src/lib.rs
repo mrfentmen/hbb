@@ -8,6 +8,8 @@ pub mod backend_migration_marker;
 pub mod build_info;
 pub mod cli_output;
 pub mod colors;
+pub mod config_defaults_auxiliary;
+pub mod config_issues;
 pub mod config_turn_limit;
 pub mod dashboard_auth;
 pub mod default_soul;
@@ -16,6 +18,7 @@ pub mod input_sanitize;
 pub mod lifecycle;
 pub mod main_query_file;
 pub mod model_search;
+pub mod plugin_install_phase;
 pub mod relay_plugin_cutover;
 pub mod secret_prompt;
 pub mod setup_hidden_env;
@@ -28,10 +31,13 @@ pub mod url_utils;
 pub mod utf8;
 
 pub use backend_migration_marker::{backend_retired_by_migration, MANIFEST_NAME};
+pub use config_defaults_auxiliary::auxiliary_defaults;
+pub use config_issues::{push_issue, ConfigIssue};
 pub use config_turn_limit::{turn_limit_label, TURN_LIMIT_UNLIMITED};
 pub use main_query_file::{
     query_file_error_message, read_query_file, QueryFileError, QUERY_FILE_EXIT_CODE,
 };
+pub use plugin_install_phase::InstallPhase;
 pub use relay_plugin_cutover::{
     configured_legacy_relay_env_vars, legacy_relay_plugin_keys, LEGACY_RELAY_EXPORT_ENV_VARS,
     LEGACY_RELAY_PLUGIN_KEYS, RELAY_PLUGINS_CONFIG_ENV,

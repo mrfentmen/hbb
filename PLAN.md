@@ -228,6 +228,22 @@ A stale ledger or a percentage without a pin is a process failure.
   Inventory and ledger regeneration are deferred — agent execution disabled
   (RULES §0.1).
 
+### Port-driver divergence log — `hermes_cli` data helpers (a6d60ed)
+
+- `_aux` is exposed as `auxiliary_defaults`; Python `**extra` becomes an
+  ordered key/value slice. Insertion order is preserved because serialized
+  config snapshots are compared as data.
+- `InstallPhase` is an enum with `as_str`/`parse` instead of a `StrEnum`;
+  wire ids stay exactly `downloading`, `python_packages`, `loading_tools`.
+- `ConfigIssue` is a plain struct and `_issue` appends to a caller-owned
+  `Vec<ConfigIssue>`.
+- None of the three modules has a dedicated upstream test at pin; their
+  seven tests are derived from the module contracts with no oracle claim.
+- Rows set to `done`: `hermes_cli.config_defaults_auxiliary` (3 tests),
+  `hermes_cli.config_issues` (2 tests), `hermes_cli.plugin_install_phase`
+  (2 tests). Inventory and ledger regeneration are deferred — agent execution
+  disabled (RULES §0.1).
+
 ## 8. Retarget procedure
 
 Because the local install is v0.23.6 and the base is pinned to v0.21.3:
