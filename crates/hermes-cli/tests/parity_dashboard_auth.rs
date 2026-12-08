@@ -250,7 +250,10 @@ fn registry_register_get_and_order() {
     // PARITY: `__init__.py` re-exports the base types and registry helpers.
     assert!(hermes_cli::dashboard_auth::get_provider("headless", None).is_some());
     assert_eq!(hermes_cli::dashboard_auth::list_providers(None).len(), 3);
-    assert_eq!(hermes_cli::dashboard_auth::list_interactive_providers().len(), 1);
+    assert_eq!(
+        hermes_cli::dashboard_auth::list_interactive_providers().len(),
+        1
+    );
     clear_providers();
     assert!(list_providers(None).is_empty());
 }

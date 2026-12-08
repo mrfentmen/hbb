@@ -262,7 +262,10 @@ fn issuer_precedence_and_omission() {
     extra.insert("issuer".to_string(), json!("extra-issuer"));
 
     let ticket = mint_ticket_at_full("u", "stub", "explicit", &extra, 1_000_000);
-    assert_eq!(consume_ticket_at(&ticket, 1_000_000).unwrap()["issuer"], "explicit");
+    assert_eq!(
+        consume_ticket_at(&ticket, 1_000_000).unwrap()["issuer"],
+        "explicit"
+    );
 
     let ticket = mint_ticket_at_full("u", "stub", "", &extra, 1_000_000);
     assert_eq!(
