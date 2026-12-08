@@ -10,6 +10,9 @@
 //!   `cron/jobs.py:1195-1262`)
 //! - grace/lateness classification ([`grace`], catch-up.json)
 //! - deadline ticker math + cadence ([`ticker`], §63)
+//! - automation blueprint catalog, renderers and fill ([`blueprint_catalog`],
+//!   `cron/blueprint_catalog.py` @ a6d60ed; plugin-contributed entries await
+//!   `cron.blueprint_plugins`)
 //!
 //! Not in v1 (later packages, deliberately not invented here): run ledger,
 //! overlap/claim policy, retry ladders, dispatch, CLI, any I/O.
@@ -26,6 +29,7 @@
 //! - zero/negative interval durations are rejected at parse (upstream does
 //!   not check; a zero interval can never fire).
 
+pub mod blueprint_catalog;
 pub mod cron_expr;
 pub mod delivery_origin;
 pub mod error;
@@ -42,6 +46,11 @@ pub mod tz;
 #[cfg(test)]
 mod tests;
 
+pub use blueprint_catalog::{
+    blueprint_catalog_entry, blueprint_deeplink, blueprint_form_schema, blueprint_slash_command,
+    fill_blueprint, get_blueprint, list_blueprints, AutomationBlueprint, BlueprintFillError,
+    BlueprintSlot, SlotType, WEEKDAY_PRESETS,
+};
 pub use cron_expr::CronExpr;
 pub use delivery_origin::{stamp_origin_discriminators, DeliveryOrigin};
 pub use error::{CronError, SCHEDULE_USAGE};
