@@ -285,6 +285,25 @@ Strict: 96/18,093 = **0.53%**.
   refusal matrix, logout ordering, session-token vs auto-SSO, Webapp signed
   out, hint propagation, and peek decisions.
 
+## Batch 1 addendum 8: login_page render surface
+
+Rows closed: **1**. Rows remaining open: **17,996**.
+
+| Row | LOC | PR | Lane |
+|---|---:|---|---|
+| `hermes_cli.dashboard_auth.login_page` | 609 | #479 | buffy/port |
+
+`tools/port_status.json` now has 97 done, 121 partial, 17,875 missing.
+Strict: 97/18,093 = **0.54%**.
+
+- `login_page`: carried the full upstream templates byte-for-byte (login,
+  notice, empty, token-mode, private-launch, native-done), the password
+  form + delegated submit script, reverse-proxy `data-prefix` injection,
+  OAuth anchors with escaped `next`, and the native provider chooser using
+  Python `urlencode` (`quote_plus`) semantics.
+- Tests: empty roster, provisioned-only token mode, escaped OAuth anchor,
+  password form/script-once, native chooser re-entry, and notice headings.
+
 ## Deferred checks
 
 `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`,

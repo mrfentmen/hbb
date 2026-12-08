@@ -284,8 +284,8 @@
   "status": "done"
  },
  "hermes_cli.dashboard_auth.login_page": {
-  "retarget_note": "retarget a6d60ed: upstream LOC 519 -> 609; re-certify line-by-line before promoting",
-  "status": "partial"
+  "retarget_note": "done at a6d60ed: full login/notice/native-choice templates, password form + script, proxy-prefix injection, token-mode and private-launch pages",
+  "status": "done"
  },
  "hermes_cli.dashboard_auth.middleware": {
   "retarget_note": "done at a6d60ed: page-icon and Webapp OAuth public paths, cookie-write origin refusal, session-token header, plugin/token bypasses, Webapp sign-in binding, peek_session decisions",
