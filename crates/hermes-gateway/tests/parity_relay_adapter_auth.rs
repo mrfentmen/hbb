@@ -88,9 +88,7 @@ fn no_transport_leaves_both_fatal_and_notification_alone() {
         &mut lifecycle,
         None,
         DEFAULT_POLL_INTERVAL_S,
-        |_| -> std::future::Ready<()> {
-            panic!("no transport: nothing to sleep for")
-        },
+        |_| -> std::future::Ready<()> { panic!("no transport: nothing to sleep for") },
         || {
             notified.set(notified.get() + 1);
             ready(Ok::<(), ()>(()))
@@ -117,9 +115,7 @@ fn already_revoked_transition_disables_adapter_without_sleeping() {
         &mut lifecycle,
         Some(&transport),
         DEFAULT_POLL_INTERVAL_S,
-        |_| -> std::future::Ready<()> {
-            panic!("revoked: must not sleep before setting fatal")
-        },
+        |_| -> std::future::Ready<()> { panic!("revoked: must not sleep before setting fatal") },
         || {
             notified.set(notified.get() + 1);
             ready(Ok::<(), ()>(()))

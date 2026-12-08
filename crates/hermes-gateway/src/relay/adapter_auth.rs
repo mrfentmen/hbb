@@ -102,8 +102,7 @@ pub async fn watch_for_revocation<S, SF, N, NF, E>(
     poll_interval_s: f64,
     mut sleep: S,
     notify: N,
-)
-where
+) where
     S: FnMut(Duration) -> SF,
     SF: Future<Output = ()>,
     N: FnOnce() -> NF,
