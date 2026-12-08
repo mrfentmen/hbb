@@ -889,7 +889,10 @@ mod tests {
         assert_eq!(second.event_type(), "turn.cancelled");
         assert!(matches!(
             &second.event,
-            AgentEvent::TurnCancelled { reason: CancelReason::Error, .. }
+            AgentEvent::TurnCancelled {
+                reason: CancelReason::Error,
+                ..
+            }
         ));
         assert!(
             receiver.try_recv().is_err(),

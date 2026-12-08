@@ -9,8 +9,8 @@
 //! memo keys.
 
 use hermes_agent::model_metadata_memo_bounds::{
-    bound_codex_caches, remember_endpoint_models, with_memos, CODEX_CACHE_MAX,
-    ENDPOINT_MODEL_CACHE_TTL, MemoKey,
+    bound_codex_caches, remember_endpoint_models, with_memos, MemoKey, CODEX_CACHE_MAX,
+    ENDPOINT_MODEL_CACHE_TTL,
 };
 use serde_json::json;
 use std::collections::BTreeMap;
@@ -44,7 +44,10 @@ fn endpoint_catalog_memo_drops_expired_credentials_on_write() {
         tables.endpoint.values.clear();
         tables.endpoint.stamps.clear();
         tables.endpoint.values.insert(rotated.clone(), catalog(0));
-        tables.endpoint.stamps.insert(rotated.clone(), NOW - ENDPOINT_MODEL_CACHE_TTL - 1.0);
+        tables
+            .endpoint
+            .stamps
+            .insert(rotated.clone(), NOW - ENDPOINT_MODEL_CACHE_TTL - 1.0);
         tables.endpoint.values.insert(live.clone(), catalog(0));
         tables.endpoint.stamps.insert(live.clone(), NOW - 10.0);
     });
@@ -73,7 +76,10 @@ fn endpoint_memo_refresh_keeps_its_stamp_across_a_sweep() {
         tables.endpoint.values.clear();
         tables.endpoint.stamps.clear();
         tables.endpoint.values.insert(stale.clone(), catalog(0));
-        tables.endpoint.stamps.insert(stale.clone(), NOW - ENDPOINT_MODEL_CACHE_TTL - 1.0);
+        tables
+            .endpoint
+            .stamps
+            .insert(stale.clone(), NOW - ENDPOINT_MODEL_CACHE_TTL - 1.0);
     });
 
     // The sweep in this call pops the expired stale pair; the refresh for the
@@ -134,7 +140,10 @@ fn eviction_only_fires_at_the_bound_for_a_new_key() {
         tables.codex.max_context.clear();
         for i in 0..CODEX_CACHE_MAX - 1 {
             let token = format!("tok{i}");
-            tables.codex.context.insert(token.clone(), (BTreeMap::new(), 1000.0 + i as f64));
+            tables
+                .codex
+                .context
+                .insert(token.clone(), (BTreeMap::new(), 1000.0 + i as f64));
             tables.codex.max_context.insert(token, BTreeMap::new());
         }
         bound_codex_caches(&mut tables.codex, "tok-new");
