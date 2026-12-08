@@ -26,7 +26,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 #[cfg(unix)]
-use std::os::unix::fs::PermissionsExt;
+use std::os::unix::fs::OpenOptionsExt;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
@@ -340,17 +340,16 @@ fn write_record(path: &Path, record: &Value) -> io::Result<()> {
     ));
     let write = || -> io::Result<()> {
         {
-            let mut file = OpenOptions::new()
-                .write(true)
-                .create_new(true)
-                .open(&tmp)?;
+            let mut options = OpenOptions::new();
+            options.write(true).create_new(true);
+            #[cfg(unix)]
+            options.mode(0o600);
+            let mut file = options.open(&tmp)?;
             let data = serde_json::to_vec(record)
                 .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
             file.write_all(&data)?;
             file.sync_all()?;
         }
-        #[cfg(unix)]
-        fs::set_permissions(&tmp, fs::Permissions::from_mode(0o600))?;
         fs::rename(&tmp, path)?;
         if let Some(parent) = path.parent() {
             File::open(parent)?.sync_all()?;
