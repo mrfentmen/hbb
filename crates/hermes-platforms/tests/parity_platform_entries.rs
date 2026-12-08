@@ -13,6 +13,7 @@ use hermes_platforms::platforms::discord::adapter_authorization as authz;
 use hermes_platforms::platforms::matrix::media_download::{
     download_mxc_capped, download_request, read_body_capped, MediaDownloadError,
 };
+use hermes_platforms::platforms::telegram::telegram_dice as dice;
 use hermes_platforms::{PlatformRegistration, RecordingCtx};
 use reqwest::header::HeaderMap;
 use serde_json::json;
@@ -1013,4 +1014,261 @@ fn matrix_media_download_over_loopback_uses_cap_and_auth() {
     assert!(requests[1]
         .to_ascii_lowercase()
         .contains("bearer synthetic-token"));
+}
+
+// --- Telegram inbound dice (P4) -------------------------------------------
+//
+// PARITY: plugins/platforms/telegram/telegram_dice.py @ a6d60ed
+// PARITY: tests/gateway/test_telegram_dice.py @ a6d60ed
+//
+// The in-test adapter mirrors `_make_adapter`'s group gates from
+// test_telegram_group_gating.py: a group message passes only when the mention
+// requirement is met; an unmentioned message is observed when observe mode
+// is on and the chat is allowlisted. No network or credentials are involved.
+
+#[derive(Default)]
+struct DiceTestAdapter {
+    require_mention: bool,
+    mentioned: bool,
+    observe: bool,
+    allowed_chats: Vec<String>,
+    deny_user: bool,
+    handled: RefCell<Vec<dice::MessageEvent>>,
+    observed: RefCell<Vec<dice::ObservedMessage>>,
+    blocked: Cell<usize>,
+}
+
+impl DiceTestAdapter {
+    fn group(chat_id: &str) -> Self {
+        Self {
+            allowed_chats: vec![chat_id.to_string()],
+            ..Self::default()
+        }
+    }
+}
+
+impl dice::DiceAdapter for DiceTestAdapter {
+    fn is_user_authorized_from_message(&self, _message: &dice::Message) -> bool {
+        !self.deny_user
+    }
+
+    fn log_blocked_user(&self, _message: &dice::Message) {
+        self.blocked.set(self.blocked.get() + 1);
+    }
+
+    fn should_process_message(&self, _message: &dice::Message) -> bool {
+        !self.require_mention || self.mentioned
+    }
+
+    fn should_observe_unmentioned_group_message(&self, message: &dice::Message) -> bool {
+        self.observe
+            && message.chat_type == "group"
+            && self.allowed_chats.contains(&message.chat_id)
+            && !self.should_process_message(message)
+    }
+
+    fn apply_telegram_group_observe_attribution(
+        &self,
+        mut event: dice::MessageEvent,
+    ) -> dice::MessageEvent {
+        if self.observe
+            && event.source.chat_type == "group"
+            && self.allowed_chats.contains(&event.source.chat_id)
+        {
+            event.text = dice::attributed_text(&event);
+            event.source.user_id = None;
+            event.source.user_name = None;
+        }
+        event
+    }
+
+    fn observe_unmentioned_group_message(
+        &self,
+        _message: &dice::Message,
+        event: &dice::MessageEvent,
+    ) {
+        self.observed.borrow_mut().push(dice::ObservedMessage {
+            content: dice::attributed_text(event),
+            observed: true,
+            message_id: event.message_id.clone(),
+        });
+    }
+
+    fn handle_message(&self, event: dice::MessageEvent) {
+        self.handled.borrow_mut().push(event);
+    }
+}
+
+fn dice_update(emoji: &str, value: i64) -> dice::Update {
+    dice::Update {
+        update_id: 3003,
+        message: Some(dice::Message {
+            dice: Some(dice::Dice {
+                emoji: emoji.to_string(),
+                value,
+            }),
+            sender: Some(dice::Sender {
+                id: "111".to_string(),
+                display_name: "Alice Example".to_string(),
+            }),
+            message_id: Some("50".to_string()),
+            chat_id: "-100".to_string(),
+            chat_type: "group".to_string(),
+        }),
+        effective_message: None,
+    }
+}
+
+// TIER: oracle — test_dice_follows_group_gate (require_mention=False).
+#[test]
+fn telegram_dice_follows_group_gate_when_mention_not_required() {
+    let adapter = DiceTestAdapter::group("-100");
+    dice::handle_dice_message(&adapter, &dice_update("🎲", 4));
+    let handled = adapter.handled.borrow();
+    assert_eq!(handled.len(), 1);
+    assert!(handled[0].text.contains("🎲 rolled 4"), "{}", handled[0].text);
+    assert_eq!(handled[0].message_type, dice::MESSAGE_TYPE);
+    assert!(adapter.observed.borrow().is_empty());
+}
+
+// TIER: oracle — test_dice_follows_group_gate (require_mention=True).
+#[test]
+fn telegram_dice_not_delivered_when_mention_required() {
+    let adapter = DiceTestAdapter {
+        require_mention: true,
+        ..DiceTestAdapter::group("-100")
+    };
+    dice::handle_dice_message(&adapter, &dice_update("🎲", 4));
+    assert!(adapter.handled.borrow().is_empty());
+    assert!(adapter.observed.borrow().is_empty());
+}
+
+// TIER: oracle — test_observed_dice_keeps_its_roll_without_a_turn.
+#[test]
+fn telegram_observed_dice_keeps_its_roll_without_a_turn() {
+    let adapter = DiceTestAdapter {
+        require_mention: true,
+        observe: true,
+        ..DiceTestAdapter::group("-100")
+    };
+    dice::handle_dice_message(&adapter, &dice_update("🎲", 4));
+    assert!(adapter.handled.borrow().is_empty());
+    let observed = adapter.observed.borrow();
+    assert_eq!(observed.len(), 1);
+    assert!(observed[0].observed);
+    assert!(observed[0].content.contains("🎲 rolled 4"), "{}", observed[0].content);
+    assert_eq!(
+        observed[0].content,
+        "[Alice Example|111]\n[The user sent a Telegram dice: 🎲 rolled 4.]"
+    );
+    assert_eq!(observed[0].message_id.as_deref(), Some("50"));
+}
+
+// TIER: derived — upstream's `if dice is None: return`.
+#[test]
+fn telegram_dice_without_dice_payload_is_dropped() {
+    let mut update = dice_update("🎲", 4);
+    update.message.as_mut().unwrap().dice = None;
+    let adapter = DiceTestAdapter {
+        observe: true,
+        ..DiceTestAdapter::group("-100")
+    };
+    dice::handle_dice_message(&adapter, &update);
+    assert!(adapter.handled.borrow().is_empty());
+    assert!(adapter.observed.borrow().is_empty());
+}
+
+// TIER: derived — the authorization gate runs before both message gates.
+#[test]
+fn telegram_dice_blocked_user_drops_without_turn_or_observation() {
+    let adapter = DiceTestAdapter {
+        deny_user: true,
+        observe: true,
+        ..DiceTestAdapter::group("-100")
+    };
+    dice::handle_dice_message(&adapter, &dice_update("🎲", 4));
+    assert!(adapter.handled.borrow().is_empty());
+    assert!(adapter.observed.borrow().is_empty());
+    assert_eq!(adapter.blocked.get(), 1);
+}
+
+// TIER: derived — upstream `effective_update_message` prefers the effective
+// message (channel posts) over `update.message`.
+#[test]
+fn telegram_dice_uses_effective_message_over_plain_message() {
+    let mut update = dice_update("🎲", 4);
+    update.effective_message = Some(dice::Message {
+        dice: Some(dice::Dice {
+            emoji: "🎯".to_string(),
+            value: 5,
+        }),
+        ..update.message.clone().unwrap()
+    });
+    let adapter = DiceTestAdapter::group("-100");
+    dice::handle_dice_message(&adapter, &update);
+    let handled = adapter.handled.borrow();
+    assert_eq!(handled.len(), 1);
+    assert!(handled[0].text.contains("🎯 rolled 5"), "{}", handled[0].text);
+    assert!(!handled[0].text.contains("🎲 rolled 4"));
+}
+
+// TIER: derived — `_apply_telegram_group_observe_attribution` puts a
+// triggered turn in the shared group session without losing the roll.
+#[test]
+fn telegram_dice_turn_in_observed_group_keeps_shared_attribution() {
+    let adapter = DiceTestAdapter {
+        require_mention: true,
+        mentioned: true,
+        observe: true,
+        ..DiceTestAdapter::group("-100")
+    };
+    dice::handle_dice_message(&adapter, &dice_update("🎲", 4));
+    let handled = adapter.handled.borrow();
+    assert_eq!(handled.len(), 1);
+    assert_eq!(
+        handled[0].text,
+        "[Alice Example|111]\n[The user sent a Telegram dice: 🎲 rolled 4.]"
+    );
+    assert_eq!(handled[0].source.user_id, None);
+    assert_eq!(handled[0].source.user_name, None);
+    assert!(adapter.observed.borrow().is_empty());
+}
+
+// TIER: derived — the event shape `_build_message_event` supplies to the
+// handler (TEXT type, update id, message id, chat scope).
+#[test]
+fn telegram_dice_event_pins_text_type_update_id_and_message_id() {
+    let adapter = DiceTestAdapter::group("-100");
+    dice::handle_dice_message(&adapter, &dice_update("🎲", 4));
+    let handled = adapter.handled.borrow();
+    assert_eq!(handled.len(), 1);
+    assert_eq!(handled[0].message_type, "TEXT");
+    assert_eq!(handled[0].update_id, 3003);
+    assert_eq!(handled[0].message_id.as_deref(), Some("50"));
+    assert_eq!(handled[0].source.chat_id, "-100");
+    assert_eq!(handled[0].source.chat_type, "group");
+}
+
+// TIER: derived — the exact f-string for the other Telegram dice faces.
+#[test]
+fn telegram_dice_sentence_uses_emoji_and_server_rolled_value() {
+    let adapter = DiceTestAdapter::group("-100");
+    dice::handle_dice_message(&adapter, &dice_update("🏀", 3));
+    let handled = adapter.handled.borrow();
+    assert_eq!(handled.len(), 1);
+    assert_eq!(handled[0].text, "[The user sent a Telegram dice: 🏀 rolled 3.]");
+}
+
+// TIER: derived — observe mode outside the allowed chat list closes both
+// gates, so the throw is dropped.
+#[test]
+fn telegram_dice_outside_observed_chat_is_dropped() {
+    let adapter = DiceTestAdapter {
+        require_mention: true,
+        observe: true,
+        ..DiceTestAdapter::group("-200")
+    };
+    dice::handle_dice_message(&adapter, &dice_update("🎲", 4));
+    assert!(adapter.handled.borrow().is_empty());
+    assert!(adapter.observed.borrow().is_empty());
 }
