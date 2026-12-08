@@ -1,8 +1,8 @@
 //! Close a read-only agent terminal tab in the Hermes desktop GUI.
 //!
-//! PARITY: `tools/close_terminal_tool.py` @ b9aa928 (whole module) plus the
+//! PARITY: `tools/close_terminal_tool.py` @ a6d60ed (whole module) plus the
 //! `process_registry.request_close_terminal` contract it dispatches to
-//! (`tools/process_registry.py` lines 2143-2173) — the registry mega-module
+//! (`terminal_backends/process_registry.py` `request_close_terminal`) — the registry mega-module
 //! itself stays PENDING, so the `on_close` sink is injected as a seam
 //! (the pattern used by `read_terminal_tool` / `desktop_ui`).
 //!
@@ -45,8 +45,8 @@ pub fn set_close_terminal_sink(sink: Option<Arc<CloseSink>>) {
 
 /// Ask the registry to close a background process's read-only tab.
 ///
-/// PARITY: `ProcessRegistry.request_close_terminal` (upstream lines
-/// 2143-2173): no wired sink → the desktop-only error dict; the sink call
+/// PARITY: `ProcessRegistry.request_close_terminal` (upstream
+/// `terminal_backends/process_registry.py` @ a6d60ed): no wired sink → the desktop-only error dict; the sink call
 /// is best-effort (`Exception` → `{"status": "error", "error": str(e)}`);
 /// success returns `{"status": "ok", "closed": <id>, "note": …}`. A
 /// missing/finished session is NOT an error — the tab can still linger and
@@ -87,7 +87,7 @@ pub fn request_close_terminal(session_id: &str) -> Value {
 
 /// Ask the desktop GUI to close a background process's read-only tab.
 ///
-/// PARITY: `close_terminal_tool` (upstream lines 21-27).
+/// PARITY: `close_terminal_tool` (upstream `tools/close_terminal_tool.py` @ a6d60ed).
 pub fn close_terminal_tool(process_id: &str) -> String {
     let pid = process_id.trim();
     if pid.is_empty() {
@@ -99,13 +99,13 @@ pub fn close_terminal_tool(process_id: &str) -> String {
     serde_json::to_string(&request_close_terminal(pid)).unwrap_or_default()
 }
 
-/// PARITY: `CLOSE_TERMINAL_SCHEMA` (upstream lines 30-49).
+/// PARITY: `CLOSE_TERMINAL_SCHEMA` (upstream `tools/close_terminal_tool.py` @ a6d60ed).
 pub static CLOSE_TERMINAL_SCHEMA: Lazy<Value> = Lazy::new(|| {
     json!({
         "name": "close_terminal",
         "description": (
-            "Close the read-only terminal tab for one of your background processes in \
-             the Hermes desktop GUI (the tabs mirroring terminal(background=true) runs). \
+            "Hide a background process's desktop terminal tab; the process keeps running. \
+             Tabs mirror terminal(background=true) runs. \
              This does NOT kill the process — it only drops the tab/view; the output \
              keeps buffering and the user can reopen it from the status stack. Use it \
              to tidy up when a background process's live terminal is no longer worth \
@@ -141,7 +141,7 @@ impl ToolHandler for CloseTerminalHandler {
 /// (`desktop_ui` toolset, emoji 🖥️).
 ///
 /// PARITY: `registry.register(name="close_terminal", toolset="desktop_ui",
-/// ...)` (upstream lines 52-59).
+/// ...)` (upstream `tools/close_terminal_tool.py` @ a6d60ed).
 pub fn register_close_terminal() {
     registry()
         .register(
