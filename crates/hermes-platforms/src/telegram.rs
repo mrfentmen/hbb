@@ -907,3 +907,123 @@ pub mod telegram_dm_topic_send {
             .collect()
     }
 }
+
+// PARITY: plugins/platforms/telegram/telegram_voice_mention.py @ a6d60ed.
+// The text gate runs before speech-to-text, so a captionless group voice note
+// that only a spoken wake word could admit is fetched and transcribed at the
+// gate; the turn then reuses the cached clip. Pattern compilation, profile
+// routing, STT and download are supplied by the gateway through the closures:
+// this crate declares neither a regex nor an STT dependency.
+pub mod telegram_voice_mention {
+    use serde_json::{Map, Value};
+    use std::path::{Path, PathBuf};
+
+    pub const VOICE_MIME: &str = "audio/ogg";
+    pub const DEFAULT_MAX_VOICE_BYTES: u64 = 20 * 1024 * 1024;
+
+    /// The opt-in flag. Unset is off: unaddressed members' voice notes are
+    /// never sent to STT unless the operator asks for it.
+    pub fn gate_enabled(extra: &Map<String, Value>) -> bool {
+        match extra.get("voice_mention_patterns") {
+            None | Some(Value::Null) => false,
+            Some(Value::Bool(flag)) => *flag,
+            Some(Value::Number(number)) => number.as_f64() != Some(0.0),
+            Some(Value::String(text)) => matches!(
+                text.trim().to_ascii_lowercase().as_str(),
+                "1" | "true" | "yes" | "on"
+            ),
+            Some(Value::Array(items)) => !items.is_empty(),
+            Some(Value::Object(fields)) => !fields.is_empty(),
+        }
+    }
+
+    /// Telegram size check from the adapter: a missing or zero size is
+    /// unknown, never a reason to download; a configured zero means default.
+    pub fn media_size_allowed(file_size: Option<u64>, max_bytes: u64) -> bool {
+        let max = if max_bytes == 0 {
+            DEFAULT_MAX_VOICE_BYTES
+        } else {
+            max_bytes
+        };
+        let size = file_size.unwrap_or(0);
+        size == 0 || size <= max
+    }
+
+    /// The voice-note fields the gate reads before any download.
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    pub struct VoiceNote {
+        pub file_id: String,
+        pub file_size: Option<u64>,
+    }
+
+    /// The adapter verdicts and config the gate combines. A caller that has
+    /// already admitted the message skips the spoken check entirely.
+    #[derive(Debug, Clone)]
+    pub struct Admission<'a> {
+        pub already_admitted: bool,
+        pub voice: Option<VoiceNote>,
+        pub caption_present: bool,
+        pub has_mention_patterns: bool,
+        pub config_extra: &'a Map<String, Value>,
+        pub spoken_gate_allows: bool,
+        pub max_voice_bytes: u64,
+    }
+
+    /// Upstream `admit_media`: empty clips mean "admitted as usual", no clips
+    /// mean "dropped or observed", a cached path means "spoken wake word".
+    /// Fetch and STT failures are non-admissions; the host logs them.
+    pub fn admit_media<E, F, M, T>(
+        gate: Admission<'_>,
+        fetch_clip: F,
+        transcribe: T,
+        wake_word: M,
+    ) -> Option<Vec<String>>
+    where
+        F: FnOnce(&VoiceNote) -> Result<PathBuf, E>,
+        T: FnOnce(&Path) -> Option<String>,
+        M: Fn(&str) -> bool,
+    {
+        if gate.already_admitted {
+            return Some(Vec::new());
+        }
+        let Some(note) = gate.voice.as_ref() else {
+            return None;
+        };
+        if gate.caption_present
+            || !gate.has_mention_patterns
+            || !gate_enabled(gate.config_extra)
+            || !gate.spoken_gate_allows
+            || !media_size_allowed(note.file_size, gate.max_voice_bytes)
+        {
+            return None;
+        }
+        let path = fetch_clip(note).ok()?;
+        let matched = transcribe(&path).is_some_and(|text| wake_word(&text));
+        matched.then(|| vec![path.to_string_lossy().into_owned()])
+    }
+
+    /// The observable event fields an admitted voice note sets.
+    #[derive(Debug, Clone, Default, PartialEq, Eq)]
+    pub struct VoiceMediaEvent {
+        pub media_urls: Vec<String>,
+        pub media_types: Vec<String>,
+        pub reply_expected: bool,
+    }
+
+    /// Upstream `cache_inbound_voice`: spoken admission attaches the clip the
+    /// gate already fetched and marks a reply expected; otherwise the adapter
+    /// downloads the voice note through its usual path.
+    pub fn cache_inbound_voice<F: FnOnce()>(
+        event: &mut VoiceMediaEvent,
+        clips: &[String],
+        cache_default: F,
+    ) {
+        if clips.is_empty() {
+            cache_default();
+            return;
+        }
+        event.media_urls = clips.to_vec();
+        event.media_types = vec![VOICE_MIME.to_string(); clips.len()];
+        event.reply_expected = true;
+    }
+}

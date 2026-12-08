@@ -3,14 +3,21 @@
 //! Oracle: source-as-oracle (3-line re-export roots; a2a's 87-line in-init
 //! register; teams' computed hint). Each entry's values are independent
 //! literals harvested from its adapter's `register()`. Seam: recording ctx.
-//! (Slack covered in parity_slack_entry.rs.)
+//! (Slack covered in parity_slack_entry.rs.) Also covers the Telegram
+//! spoken-wake-word gate module from the same pin.
 
 use hermes_platforms::platforms;
 use hermes_platforms::platforms::bluebubbles::{
     apply_env_overrides_with, Authz, PlatformConfig, AUTHZ, ENV_ENABLE_CREDENTIALS, PLATFORM_NAME,
 };
+use hermes_platforms::telegram::telegram_voice_mention::{
+    admit_media, cache_inbound_voice, gate_enabled, media_size_allowed, Admission,
+    VoiceMediaEvent, VoiceNote, DEFAULT_MAX_VOICE_BYTES, VOICE_MIME,
+};
 use hermes_platforms::{PlatformRegistration, RecordingCtx};
 use serde_json::json;
+use std::cell::Cell;
+use std::path::PathBuf;
 
 /// Run an entry against a recording ctx; return the single registration.
 fn registered(
@@ -468,4 +475,171 @@ fn bluebubbles_declarations_match_upstream_names() {
             allowlist_suppresses_pairing: true,
         }
     );
+}
+
+// PARITY: plugins/platforms/telegram/telegram_voice_mention.py @ a6d60ed.
+// Oracle: tests/gateway/test_spoken_wake_word_gate.py's Telegram rows
+// ("wake-word", "no-wake-word", "not-opted-in"): one STT call only when the
+// opt-in gate runs, and the admitted event carries one .ogg clip and expects
+// a reply. The wake-word matcher and STT are injected seams, not fixtures.
+
+fn voice_extra(flag: Option<serde_json::Value>) -> serde_json::Map<String, serde_json::Value> {
+    let mut extra = serde_json::Map::new();
+    if let Some(flag) = flag {
+        extra.insert("voice_mention_patterns".to_string(), flag);
+    }
+    extra
+}
+
+fn voice_admission<'a>(
+    extra: &'a serde_json::Map<String, serde_json::Value>,
+    caption_present: bool,
+    has_mention_patterns: bool,
+    spoken_gate_allows: bool,
+    file_size: Option<u64>,
+    already_admitted: bool,
+) -> Admission<'a> {
+    Admission {
+        already_admitted,
+        voice: Some(VoiceNote {
+            file_id: "v1".to_string(),
+            file_size,
+        }),
+        caption_present,
+        has_mention_patterns,
+        config_extra: extra,
+        spoken_gate_allows,
+        max_voice_bytes: DEFAULT_MAX_VOICE_BYTES,
+    }
+}
+
+fn run_admission(
+    gate: Admission<'_>,
+    transcript: Option<&str>,
+) -> (Option<Vec<String>>, usize, usize) {
+    let fetches = Cell::new(0);
+    let stts = Cell::new(0);
+    let text = transcript.map(str::to_string);
+    let clips = admit_media(
+        gate,
+        |_note| {
+            fetches.set(fetches.get() + 1);
+            Ok::<PathBuf, &'static str>(PathBuf::from("cache/audio/voice.ogg"))
+        },
+        |_path| {
+            stts.set(stts.get() + 1);
+            text
+        },
+        |spoken| spoken.to_ascii_lowercase().contains("hermes"),
+    );
+    (clips, fetches.get(), stts.get())
+}
+
+#[test]
+fn telegram_voice_mention_wake_word_admits_and_attaches_clip() {
+    let extra = voice_extra(Some(json!(true)));
+    let gate = voice_admission(&extra, false, true, true, Some(68), false);
+    let (clips, fetches, stts) = run_admission(gate, Some("hermes, what is on today"));
+    assert_eq!(clips, Some(vec!["cache/audio/voice.ogg".to_string()]));
+    assert_eq!((fetches, stts), (1, 1));
+
+    let mut event = VoiceMediaEvent::default();
+    let cached = Cell::new(0);
+    cache_inbound_voice(&mut event, &clips.unwrap_or_default(), || {
+        cached.set(cached.get() + 1)
+    });
+    assert_eq!(event.media_urls, ["cache/audio/voice.ogg"]);
+    assert_eq!(event.media_types, vec![VOICE_MIME.to_string()]);
+    assert!(event.reply_expected);
+    assert_eq!(cached.get(), 0);
+}
+
+#[test]
+fn telegram_voice_mention_non_wake_word_transcript_stays_gated() {
+    let extra = voice_extra(Some(json!(true)));
+    let gate = voice_admission(&extra, false, true, true, Some(68), false);
+    let (clips, fetches, stts) = run_admission(gate, Some("just chatting about lunch"));
+    assert_eq!(clips, None);
+    assert_eq!((fetches, stts), (1, 1));
+}
+
+#[test]
+fn telegram_voice_mention_closed_gates_fetch_and_transcribe_nothing() {
+    let off = voice_extra(None);
+    assert_eq!(
+        run_admission(
+            voice_admission(&off, false, true, true, Some(68), false),
+            Some("hermes, what is on today")
+        ),
+        (None, 0, 0)
+    );
+
+    let on = voice_extra(Some(json!(true)));
+    for gate in [
+        voice_admission(&on, true, true, true, Some(68), false),
+        voice_admission(&on, false, false, true, Some(68), false),
+        voice_admission(&on, false, true, false, Some(68), false),
+    ] {
+        assert_eq!(
+            run_admission(gate, Some("hermes, what is on today")),
+            (None, 0, 0)
+        );
+    }
+}
+
+#[test]
+fn telegram_voice_mention_oversize_note_is_never_fetched() {
+    let extra = voice_extra(Some(json!(true)));
+    let gate = voice_admission(
+        &extra,
+        false,
+        true,
+        true,
+        Some(DEFAULT_MAX_VOICE_BYTES + 1),
+        false,
+    );
+    assert_eq!(
+        run_admission(gate, Some("hermes, what is on today")),
+        (None, 0, 0)
+    );
+    assert!(media_size_allowed(None, DEFAULT_MAX_VOICE_BYTES));
+    assert!(!media_size_allowed(
+        Some(DEFAULT_MAX_VOICE_BYTES + 1),
+        DEFAULT_MAX_VOICE_BYTES
+    ));
+}
+
+#[test]
+fn telegram_voice_mention_already_admitted_note_uses_default_cache_path() {
+    let extra = voice_extra(Some(json!(false)));
+    let gate = voice_admission(&extra, false, false, false, None, true);
+    let (clips, fetches, stts) = run_admission(gate, Some("hermes, what is on today"));
+    assert_eq!(clips, Some(Vec::new()));
+    assert_eq!((fetches, stts), (0, 0));
+
+    let mut event = VoiceMediaEvent::default();
+    let cached = Cell::new(0);
+    cache_inbound_voice(&mut event, &clips.unwrap_or_default(), || {
+        cached.set(cached.get() + 1)
+    });
+    assert_eq!(cached.get(), 1);
+    assert_eq!(event, VoiceMediaEvent::default());
+}
+
+#[test]
+fn telegram_voice_mention_gate_flag_truthiness_matches_upstream() {
+    assert!(!gate_enabled(&voice_extra(None)));
+    for (value, expected) in [
+        (json!(true), true),
+        (json!(false), false),
+        (json!(" YES "), true),
+        (json!("off"), false),
+        (json!(1), true),
+        (json!(0), false),
+        (json!(["x"]), true),
+        (json!([]), false),
+    ] {
+        let extra = voice_extra(Some(value.clone()));
+        assert_eq!(gate_enabled(&extra), expected, "{value:?}");
+    }
 }
