@@ -32,8 +32,7 @@
     "status": "partial"
   },
   "agent.errors": {
-    "retarget_note": "retarget a6d60ed: upstream LOC 10 -> 11; re-certify line-by-line before promoting",
-    "status": "partial"
+    "status": "done"
   },
   "agent.file_safety": {
     "retarget_note": "retarget a6d60ed: upstream LOC 550 -> 706; re-certify line-by-line before promoting",

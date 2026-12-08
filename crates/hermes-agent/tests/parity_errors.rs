@@ -3,7 +3,10 @@
 // through `tests/agent/test_ssl_ca_guard.py`,
 // `tests/run_agent/test_streaming.py`, and `tests/hermes_cli/test_moa_config.py`).
 
-use hermes_agent::errors::{EmptyStreamError, MoAPresetNotFoundError, SSLConfigurationError};
+use hermes_agent::errors::{
+    EmptyStreamError, InvalidProviderResponseError, MoAPresetNotFoundError,
+    SSLConfigurationError,
+};
 
 #[test]
 fn error_types_render_their_python_message() {
@@ -26,6 +29,11 @@ fn error_types_render_their_python_message() {
         preset.to_string(),
         "preset 'fast' no longer exists in config"
     );
+
+    // PARITY @ a6d60ed: HTTP-200 with no usable choices[0].message.
+    let invalid = InvalidProviderResponseError::new("LLM returned invalid response");
+    assert_eq!(invalid.to_string(), "LLM returned invalid response");
+    assert_eq!(invalid.message(), "LLM returned invalid response");
 }
 
 #[test]
@@ -34,4 +42,9 @@ fn error_types_are_distinct_and_downcastable() {
     assert!(boxed.downcast_ref::<MoAPresetNotFoundError>().is_some());
     assert!(boxed.downcast_ref::<EmptyStreamError>().is_none());
     assert!(boxed.downcast_ref::<SSLConfigurationError>().is_none());
+    assert!(boxed.downcast_ref::<InvalidProviderResponseError>().is_none());
+
+    let invalid: Box<dyn std::error::Error> =
+        Box::new(InvalidProviderResponseError::new("no usable message"));
+    assert!(invalid.downcast_ref::<InvalidProviderResponseError>().is_some());
 }
