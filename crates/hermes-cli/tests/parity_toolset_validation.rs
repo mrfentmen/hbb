@@ -214,7 +214,7 @@ fn parse_platform_toolsets_value_shapes() {
 
     // Literal strings stringify each element the way `str()` does.
     assert_eq!(
-        parse_platform_toolsets_value(&json!("  [1, true, None, 'x']")),
+        parse_platform_toolsets_value(&json!("  [1, True, None, 'x']")),
         Some(vec![
             Value::String("1".into()),
             Value::String("True".into()),
