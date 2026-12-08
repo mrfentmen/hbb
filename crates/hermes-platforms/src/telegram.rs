@@ -13,8 +13,9 @@
 
 use crate::adapter::{
     Backoff, InboundMessage, MediaId, MediaKind, MediaRef, MediaUpload, MessageRef,
-    OutboundMessage, PlatformAdapter, PlatformError, RateLimitMeta, ReplyRef,
+    OutboundMessage, PlatformAdapter, PlatformError, RateLimitMeta, ReplyRef, ThreadRef,
 };
+use crate::platforms::telegram_status::{self, StatusBookkeeper};
 use serde::de::DeserializeOwned;
 use serde::Deserialize;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -56,6 +57,7 @@ pub struct TelegramAdapter {
     base_url: String,
     client: reqwest::blocking::Client,
     retry: RetryPolicy,
+    status: StatusBookkeeper,
 }
 
 impl TelegramAdapter {
@@ -71,6 +73,7 @@ impl TelegramAdapter {
             base_url: base_url.into(),
             client: reqwest::blocking::Client::new(),
             retry: RetryPolicy::default(),
+            status: StatusBookkeeper::default(),
         }
     }
 
@@ -78,6 +81,24 @@ impl TelegramAdapter {
     pub fn with_retry_policy(mut self, retry: RetryPolicy) -> Self {
         self.retry = retry;
         self
+    }
+
+    /// Send or edit the status bubble owned by `(chat_id, status_key)`.
+    pub fn send_or_update_status(
+        &self,
+        chat_id: &str,
+        status_key: &str,
+        content: &str,
+        thread: Option<ThreadRef>,
+    ) -> Result<MessageRef, PlatformError> {
+        telegram_status::send_or_update_status(
+            self,
+            &self.status,
+            chat_id,
+            status_key,
+            content,
+            thread,
+        )
     }
 
     /// Real Bot API authentication: calls `getMe` with the token in the URL.
