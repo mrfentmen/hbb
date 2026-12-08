@@ -93,8 +93,9 @@ fn probe_config(home: &Path) -> Value {
     }
 }
 
-/// `shutil.disk_usage` equivalent over `statvfs(2)`.
-fn disk_usage(path: &Path) -> Option<(u64, u64, u64)> {
+/// `shutil.disk_usage` equivalent over `statvfs(2)`. Shared with
+/// [`crate::disk_status`] so both surfaces sample the same volume the same way.
+pub(crate) fn disk_usage(path: &Path) -> Option<(u64, u64, u64)> {
     let cpath = CString::new(path.as_os_str().as_encoded_bytes().to_vec()).ok()?;
     let mut stat: libc::statvfs = unsafe { std::mem::zeroed() };
     let rc = unsafe { libc::statvfs(cpath.as_ptr(), &mut stat) };
