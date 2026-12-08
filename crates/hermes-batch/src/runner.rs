@@ -322,11 +322,26 @@ pub fn run_batch(
             };
             match rx.recv_timeout(poll) {
                 Ok((idx, result)) => {
-                    in_flight.lock().unwrap().remove(&idx);
-                    deadlines.lock().unwrap().remove(&idx);
                     if abandoned.lock().unwrap().contains(&idx) {
                         continue;
                     }
+                    let budget_hit_now = budget_deadline.is_some_and(|d| Instant::now() >= d);
+                    // A result that lands after the run budget expired must
+                    // not flip an in-flight item back to Done.
+                    if budget_hit_now {
+                        in_flight.lock().unwrap().remove(&idx);
+                        deadlines.lock().unwrap().remove(&idx);
+                        results[idx].state = JobState::Cancelled;
+                        cancel.cancel();
+                        budget_exhausted = true;
+                        let n = resolved.fetch_add(1, Ordering::SeqCst) + 1;
+                        if let Some(cb) = on_progress {
+                            cb(n, total);
+                        }
+                        continue;
+                    }
+                    in_flight.lock().unwrap().remove(&idx);
+                    deadlines.lock().unwrap().remove(&idx);
                     match result {
                         Ok(usage) => {
                             results[idx].state = JobState::Done;
