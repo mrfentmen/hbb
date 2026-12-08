@@ -83,7 +83,10 @@ pub fn register_provider(
     let fresh = !state.providers.contains_key(key);
     let existing = state.providers.insert(key.to_owned(), provider.clone());
     if fresh {
-        log::debug!("Registered Video gen provider '{key}' ({})", provider.type_name());
+        log::debug!(
+            "Registered Video gen provider '{key}' ({})",
+            provider.type_name()
+        );
     } else {
         log::debug!(
             "Video gen provider '{key}' re-registered (was {})",

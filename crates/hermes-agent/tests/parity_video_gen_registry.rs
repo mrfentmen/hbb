@@ -39,10 +39,16 @@ fn provider(name: &'static str, available: bool) -> Arc<dyn VideoGenProvider> {
 #[test]
 fn rejects_empty_name() {
     _reset_for_tests();
-    let error = register_provider(Arc::new(FakeProvider { name: "", available: true }))
-        .expect_err("empty name");
+    let error = register_provider(Arc::new(FakeProvider {
+        name: "",
+        available: true,
+    }))
+    .expect_err("empty name");
     assert_eq!(error, VideoGenRegistrationError::EmptyName);
-    assert_eq!(error.to_string(), "Video gen provider .name must be a non-empty string");
+    assert_eq!(
+        error.to_string(),
+        "Video gen provider .name must be a non-empty string"
+    );
 }
 
 // TIER: unit — mirrors test_list_is_sorted: the listing sorts by name.
