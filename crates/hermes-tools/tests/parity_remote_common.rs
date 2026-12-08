@@ -25,7 +25,7 @@ use remote_common::{
     bash_argv, client_env_with, ensure_lazy_dep, is_global_env, is_hermes_internal_secret,
     is_provider_env_blocklisted, load_hermes_env_vars, prepend_unset, resolve_passthrough_env,
     run_capture, set_pm_ensure_hook, shlex_quote, EnsureLazyDepError, PassthroughSources,
-    RunCaptureError,
+    PmEnsureHook, RunCaptureError,
 };
 
 /// Python's env monkeypatches are process-global: serialize every test that
@@ -423,7 +423,7 @@ fn ensure_lazy_dep_uses_installed_hook() {
     let _lock = PM_HOOK_LOCK.lock().unwrap();
     let seen = Arc::new(Mutex::new(Vec::new()));
     let calls = Arc::clone(&seen);
-    let hook: Arc<dyn Fn(&str) -> Result<(), String> + Send + Sync> = Arc::new(move |extra| {
+    let hook: Arc<PmEnsureHook> = Arc::new(move |extra| {
         calls.lock().unwrap().push(extra.to_string());
         Err("install failed".to_string())
     });

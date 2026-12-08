@@ -342,6 +342,9 @@ pub fn is_global_env(name: &str) -> bool {
             .any(|key| key.eq_ignore_ascii_case(name))
 }
 
+/// `env_passthrough.resolve_passthrough_value` (name, fallback) -> value.
+pub type ResolveValueHook = dyn Fn(&str, Option<&str>) -> Option<String> + Send + Sync;
+
 /// Upstream's unported `env_passthrough` / `agent.secret_scope` reads,
 /// supplied by the caller. Defaults mirror upstream's `except Exception`
 /// import path: no implicit passthrough, no multiplex, no scope resolver.
@@ -355,7 +358,7 @@ pub struct PassthroughSources {
     /// `agent.secret_scope._is_global_env`.
     pub is_global_env: fn(&str) -> bool,
     /// `env_passthrough.resolve_passthrough_value` (name, fallback) -> value.
-    pub resolve_value: Option<Arc<dyn Fn(&str, Option<&str>) -> Option<String> + Send + Sync>>,
+    pub resolve_value: Option<Arc<ResolveValueHook>>,
 }
 
 impl Default for PassthroughSources {
