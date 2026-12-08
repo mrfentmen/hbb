@@ -71,7 +71,10 @@ impl MediaError {
     /// PTB-style `RetryAfter`: a `retry_after` value plus Bot API wording.
     pub fn retry_after(secs: f64) -> Self {
         Self {
-            message: format!("Flood control exceeded. Retry in {} seconds", wait_label(secs)),
+            message: format!(
+                "Flood control exceeded. Retry in {} seconds",
+                wait_label(secs)
+            ),
             retry_after: Some(secs),
             known_window: false,
         }
@@ -314,7 +317,9 @@ impl<H: MediaFloodHost + 'static> MediaFlood<H> {
             return MediaSendResult::failed("Not connected");
         }
         if !upload.path.exists() {
-            return MediaSendResult::failed(self.host.missing_path_error(upload.label, upload.path));
+            return MediaSendResult::failed(
+                self.host.missing_path_error(upload.label, upload.path),
+            );
         }
         let source = upload.source.unwrap_or(upload.path).to_path_buf();
         let basename = upload
@@ -359,7 +364,8 @@ impl<H: MediaFloodHost + 'static> MediaFlood<H> {
                     Some(wait)
                         if stage == UploadStage::Fresh
                             || waits >= MAX_WINDOW_WAITS
-                            || (stage == UploadStage::InlineRetry && wait > self.inline_cap_secs) =>
+                            || (stage == UploadStage::InlineRetry
+                                && wait > self.inline_cap_secs) =>
                     {
                         return Err(MediaError::known_window(wait));
                     }
@@ -393,7 +399,9 @@ impl<H: MediaFloodHost + 'static> MediaFlood<H> {
         }
         if error.known_window {
             let refused = MediaSendResult::flood_capped(wait);
-            return Some(Ok(self.defer(chat, redo, source, wait, refused, what, metadata)));
+            return Some(Ok(
+                self.defer(chat, redo, source, wait, refused, what, metadata)
+            ));
         }
         if stage == UploadStage::Fresh && wait <= self.inline_cap_secs {
             if wait > 0.0 {
@@ -404,7 +412,9 @@ impl<H: MediaFloodHost + 'static> MediaFlood<H> {
         }
         self.host.record_flood_cooldown(chat, wait);
         let refused = MediaSendResult::flood_capped(wait);
-        Some(Ok(self.defer(chat, redo, source, wait, refused, what, metadata)))
+        Some(Ok(
+            self.defer(chat, redo, source, wait, refused, what, metadata)
+        ))
     }
 
     /// Schedule one re-upload on a private copy of `source` and return the flagged refusal.
@@ -490,7 +500,10 @@ impl<H: MediaFloodHost + 'static> MediaFlood<H> {
     }
 
     pub fn pending_deferred(&self) -> usize {
-        self.deferred.lock().unwrap_or_else(|e| e.into_inner()).len()
+        self.deferred
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .len()
     }
 }
 

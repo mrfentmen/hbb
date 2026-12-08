@@ -5,8 +5,8 @@
 //! host; no network or project process is started.
 
 use hermes_platforms::telegram_media_flood::{
-    flood_wait_seconds, LocalUpload, MediaError, MediaFlood, MediaFloodHost, MediaSendResult,
-    Redo, RedoResult, UploadStage, MAX_WINDOW_WAITS,
+    flood_wait_seconds, LocalUpload, MediaError, MediaFlood, MediaFloodHost, MediaSendResult, Redo,
+    RedoResult, UploadStage, MAX_WINDOW_WAITS,
 };
 use serde_json::{Map, Value};
 use std::collections::HashMap;
@@ -94,10 +94,10 @@ impl Host {
     }
 
     fn arm_window(&self, chat: &str, seconds: f64) {
-        self.windows
-            .lock()
-            .unwrap()
-            .insert(chat.to_owned(), Instant::now() + Duration::from_secs_f64(seconds));
+        self.windows.lock().unwrap().insert(
+            chat.to_owned(),
+            Instant::now() + Duration::from_secs_f64(seconds),
+        );
     }
 }
 
@@ -121,7 +121,9 @@ impl MediaFloodHost for Host {
         }
         let mut windows = self.windows.lock().unwrap();
         let deadline = *windows.get(chat)?;
-        let left = deadline.saturating_duration_since(Instant::now()).as_secs_f64();
+        let left = deadline
+            .saturating_duration_since(Instant::now())
+            .as_secs_f64();
         if left > 0.0 {
             Some(left)
         } else {
@@ -204,11 +206,19 @@ fn upload<'a>(
 fn flood_wait_seconds_reads_retry_after_and_bot_api_text() {
     assert_eq!(flood_wait_seconds(&MediaError::retry_after(0.2)), Some(0.2));
     assert_eq!(
-        flood_wait_seconds(&MediaError::new("Flood control exceeded. Retry in 7 seconds")),
+        flood_wait_seconds(&MediaError::new(
+            "Flood control exceeded. Retry in 7 seconds"
+        )),
         Some(7.0)
     );
-    assert_eq!(flood_wait_seconds(&MediaError::new("retry after 1.5")), Some(1.5));
-    assert_eq!(flood_wait_seconds(&MediaError::new("Retry after\n 2")), Some(2.0));
+    assert_eq!(
+        flood_wait_seconds(&MediaError::new("retry after 1.5")),
+        Some(1.5)
+    );
+    assert_eq!(
+        flood_wait_seconds(&MediaError::new("Retry after\n 2")),
+        Some(2.0)
+    );
     assert_eq!(
         flood_wait_seconds(&MediaError::new("Bad Request: PHOTO_INVALID_DIMENSIONS")),
         None
@@ -237,7 +247,10 @@ fn long_flood_is_reuploaded_once_without_a_text_notice() {
     assert!(!result.success);
     assert_eq!(result.error.as_deref(), Some("flood_control:0.05"));
     assert_eq!(result.retry_after, Some(0.05));
-    assert_eq!(result.raw_response["failure_notice_sent"], Value::Bool(true));
+    assert_eq!(
+        result.raw_response["failure_notice_sent"],
+        Value::Bool(true)
+    );
     assert_eq!(result.raw_response["deferred_upload"], Value::Bool(true));
 
     flood.wait_for_deferred();
@@ -370,7 +383,10 @@ fn notice_after_rearmed_window(open_checks: usize, expected_notices: usize) {
 
     let result = flood.send_local_file(upload(&file, "12345", &metadata(), "document"), redo);
 
-    assert_eq!(result.raw_response["failure_notice_sent"], Value::Bool(true));
+    assert_eq!(
+        result.raw_response["failure_notice_sent"],
+        Value::Bool(true)
+    );
     flood.wait_for_deferred();
     assert_eq!(host.events.lock().unwrap().notices.len(), expected_notices);
     assert_eq!(
@@ -396,13 +412,18 @@ fn disconnected_and_missing_files_fail_closed() {
     let host = Arc::new(Host::default());
     let flood = MediaFlood::new(host.clone());
     let never = || -> Redo {
-        Arc::new(|_path: Option<PathBuf>, _stage: UploadStage| -> RedoResult {
-            panic!("no upload may be attempted")
-        })
+        Arc::new(
+            |_path: Option<PathBuf>, _stage: UploadStage| -> RedoResult {
+                panic!("no upload may be attempted")
+            },
+        )
     };
 
     let missing = flood.send_local_file(upload(&file, "12345", &metadata(), "document"), never());
-    assert_eq!(missing.error.as_deref(), Some("missing attachment: gone.txt"));
+    assert_eq!(
+        missing.error.as_deref(),
+        Some("missing attachment: gone.txt")
+    );
 
     host.connected.store(false, Ordering::SeqCst);
     let offline = flood.send_local_file(upload(&file, "12345", &metadata(), "document"), never());
