@@ -660,7 +660,10 @@ fn counted_sudo_words(command: &str) -> (usize, Vec<Vec<String>>) {
         }
         let start = i + prefix.len();
         let mut j = start;
-        while j + prefix.len() <= chars.len() && chars[j..j + prefix.len()] != prefix[..] {
+        while j < chars.len() {
+            if j + prefix.len() <= chars.len() && chars[j..j + prefix.len()] == prefix[..] {
+                break;
+            }
             j += 1;
         }
         chunks.push(chars[start..j].to_vec());
@@ -798,12 +801,5 @@ mod tests {
                 "{PRE}sudo{OPT} a && {PRE}'/opt/my tools/sudo'{OPT} -u root b; env -i {PRE}sudo{OPT} c"
             )
         );
-    }
-
-    #[test]
-    fn diagnostic_counted_sudo_words() {
-        let (count, lists) =
-            counted_sudo_words("sudo id -u && /usr/bin/sudo whoami; env FOO=1 sudo true");
-        assert_eq!((count, lists), (usize::MAX, Vec::<Vec<String>>::new()));
     }
 }
