@@ -208,6 +208,15 @@ pub trait DashboardAuthProvider: Send + Sync {
     fn supports_session(&self) -> bool {
         true
     }
+    /// Offers a sign-in flow for the login surfaces. Upstream reads
+    /// `getattr(provider, "interactive_login", True)`, so the default is
+    /// True: a provisioned-credential provider still authenticates through
+    /// the verify/refresh loops without appearing in the login chooser.
+    ///
+    /// PARITY: `interactive_login` default (registry.py @ a6d60ed).
+    fn interactive_login(&self) -> bool {
+        true
+    }
 
     /// Start the OAuth redirect: redirect URL + PKCE/CSRF cookie state.
     async fn start_login(&self, redirect_uri: &str) -> Result<LoginStart, ProviderError>;

@@ -68,6 +68,7 @@ Rule 2 skips rows named by an open PR or claimed by Vibe-2.
 | `utils.spill_safety` | 92 | Named by open PR #256, branch `agent/port/utils-spill-urls-path`. |
 | `utils.urls` | 70 | Named by open PR #256. |
 | `utils.path_safety` | 30 | Named by open PR #256. |
+| `hermes_cli.managed_scope` | 197 | Rust port lives in `crates/hermes-agent/src/managed_scope.rs`; `hermes-agent` is outside the Port driver path (`ASSIGNMENTS.md` gives its loop/turn/event paths to Vibe-2), so re-certifying it here would be a §10 path violation. |
 
 Open-PR sweep: `gh pr list --state open --limit 500` returned 164 open PRs.
 All rows named by those titles are skipped, including
@@ -142,6 +143,31 @@ Strict: 87/18,093 = **0.48%**.
 
 Seam noted in code: nested list/dict literals in a saved string value are
 rejected instead of `str()`-ed. No other divergence.
+
+## Batch 1 addendum 2: dashboard_auth facade and ws tickets
+
+Rows closed: **2**. Rows remaining open: **18,004**.
+
+| Row | LOC | PR | Lane |
+|---|---:|---|---|
+| `hermes_cli.dashboard_auth.__init__` | 34 | #479 | buffy/port |
+| `hermes_cli.dashboard_auth.ws_tickets` | 102 | #479 | buffy/port |
+
+`tools/port_status.json` now has 89 done, 129 partial, 17,875 missing.
+Strict: 89/18,093 = **0.49%**.
+
+- `__init__`: added the upstream `__all__` re-exports from `base` and
+  `registry`, including the new `list_interactive_providers`.
+- `ws_tickets`: added `mint_ticket_at_full` with upstream's `issuer` and
+  `extra` keyword surface; `extra` merges over the base identity and a
+  non-empty `issuer` wins last, exactly like `{**base, **(extra or {})}`.
+- `registry` stays partial: `list_interactive_providers` and the exact
+  merge/restore contract are in, but upstream's `scope=None` resolves to the
+  current `hermes_home_key()` overlay, and that helper is an unported
+  `hermes_constants` row. This port takes a resolved scope and documents the
+  seam.
+- Tests: interactive-login filtering (headless provider excluded), facade
+  re-export use, `extra` override, issuer precedence/omission.
 
 ## Deferred checks
 

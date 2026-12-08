@@ -1,4 +1,4 @@
-//! Parity tests for `hermes_cli/dashboard_auth/ws_tickets.py` @ 5d59366.
+//! Parity tests for `hermes_cli/dashboard_auth/ws_tickets.py` @ a6d60ed.
 //! Mirrors `tests/hermes_cli/test_dashboard_auth_ws_tickets.py`
 //! case-for-case (happy path, single-use, TTL, truncation, concurrency,
 //! internal credential).
@@ -14,8 +14,10 @@ static STATE_LOCK: Mutex<()> = Mutex::new(());
 
 use hermes_cli::dashboard_auth::ws_tickets::{
     consume_internal_credential, consume_ticket, consume_ticket_at, internal_ws_credential,
-    mint_ticket, mint_ticket_at, reset_for_tests, INTERNAL_PROVIDER, INTERNAL_USER_ID, TTL_SECONDS,
+    mint_ticket, mint_ticket_at, mint_ticket_at_full, reset_for_tests, TicketInfo,
+    INTERNAL_PROVIDER, INTERNAL_USER_ID, TTL_SECONDS,
 };
+use serde_json::{json, Value};
 
 #[test]
 fn ticket_round_trip_single_use() {
@@ -226,6 +228,54 @@ fn reset_clears_and_remints() {
         consume_internal_credential(&second).unwrap()["user_id"],
         INTERNAL_USER_ID
     );
+}
+
+/// PARITY: `test_dashboard_auth_ws_auth.py::test_display_ticket_pins_the
+/// _profile_home` — `extra` rides with the identity and may override the
+/// base keys, exactly like `{**base, **(extra or {})}`.
+#[test]
+fn mint_full_carries_extra_and_issuer() {
+    let _guard = STATE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    reset_for_tests();
+    let mut extra = TicketInfo::new();
+    extra.insert("hermes_home".to_string(), json!("/srv/hermes"));
+    extra.insert("user_id".to_string(), json!("extra-user"));
+
+    let ticket = mint_ticket_at_full("u1", "bot-desktop", "issuer-1", &extra, 1_000_000);
+    let info = consume_ticket_at(&ticket, 1_000_000).unwrap();
+
+    assert_eq!(info["user_id"], "extra-user", "extra overrides the base");
+    assert_eq!(info["provider"], "bot-desktop", "unmentioned keys survive");
+    assert_eq!(info["hermes_home"], "/srv/hermes");
+    assert_eq!(info["issuer"], "issuer-1");
+    assert_eq!(info["minted_at"], 1_000_000);
+}
+
+/// PARITY: `mint_ticket` — a non-empty `issuer` argument is written last
+/// (over an `extra` issuer); an empty issuer is omitted, leaving an
+/// `extra`-supplied issuer in place.
+#[test]
+fn issuer_precedence_and_omission() {
+    let _guard = STATE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    reset_for_tests();
+    let mut extra = TicketInfo::new();
+    extra.insert("issuer".to_string(), json!("extra-issuer"));
+
+    let ticket = mint_ticket_at_full("u", "stub", "explicit", &extra, 1_000_000);
+    assert_eq!(consume_ticket_at(&ticket, 1_000_000).unwrap()["issuer"], "explicit");
+
+    let ticket = mint_ticket_at_full("u", "stub", "", &extra, 1_000_000);
+    assert_eq!(
+        consume_ticket_at(&ticket, 1_000_000).unwrap()["issuer"],
+        "extra-issuer"
+    );
+
+    // The plain form never writes an issuer key.
+    let plain = mint_ticket_at_full("u", "stub", "", &TicketInfo::new(), 1_000_000);
+    let info: std::collections::HashMap<String, Value> =
+        consume_ticket_at(&plain, 1_000_000).unwrap();
+    assert!(!info.contains_key("issuer"));
+    assert!(mint_ticket("u", "stub").len() >= 32);
 }
 
 /// PARITY: `TestInternalCredential::test_independent_of_ticket_store`.

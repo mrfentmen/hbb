@@ -1,5 +1,5 @@
 //! Parity tests for `hermes_cli/dashboard_auth/{base,registry,__init__}.py`
-//! @ 5d59366. Registry cases mirror the registry module's contract
+//! @ a6d60ed. Registry cases mirror the registry module's contract
 //! (global + scoped overlays, snapshot/restore, global upsert); base
 //! dataclass/ABC cases mirror
 //! `tests/hermes_cli/test_dashboard_auth_provider_base.py`.
@@ -13,9 +13,9 @@ use hermes_cli::dashboard_auth::base::{
     TokenPrincipal,
 };
 use hermes_cli::dashboard_auth::registry::{
-    clear_providers, get_provider, list_providers, list_session_providers, list_token_providers,
-    register_global_provider, register_provider, restore_registration, snapshot_registration,
-    unregister_global_provider,
+    clear_providers, get_provider, list_interactive_providers, list_providers,
+    list_session_providers, list_token_providers, register_global_provider, register_provider,
+    restore_registration, snapshot_registration, unregister_global_provider,
 };
 
 /// Minimal OAuth session provider.
@@ -134,6 +134,45 @@ impl DashboardAuthProvider for TokenProvider {
     }
 }
 
+/// Session provider that authenticates but offers no sign-in flow —
+/// upstream reads `getattr(provider, "interactive_login", True)`.
+struct HeadlessProvider;
+
+#[async_trait]
+impl DashboardAuthProvider for HeadlessProvider {
+    fn name(&self) -> &str {
+        "headless"
+    }
+    fn display_name(&self) -> &str {
+        "Headless"
+    }
+    fn interactive_login(&self) -> bool {
+        false
+    }
+    async fn start_login(&self, _redirect_uri: &str) -> Result<LoginStart, ProviderError> {
+        Err(ProviderError("no interactive login".to_string()))
+    }
+    async fn complete_login(
+        &self,
+        _: &str,
+        _: &str,
+        _: &str,
+        _: &str,
+    ) -> Result<Session, Box<dyn std::error::Error + Send + Sync>> {
+        Err(Box::new(ProviderError("no interactive login".to_string())))
+    }
+    async fn verify_session(&self, _access_token: &str) -> Result<Option<Session>, ProviderError> {
+        Ok(None)
+    }
+    async fn refresh_session(
+        &self,
+        _: &str,
+    ) -> Result<Session, Box<dyn std::error::Error + Send + Sync>> {
+        Err(Box::new(ProviderError("no interactive login".to_string())))
+    }
+    async fn revoke_session(&self, _: &str) {}
+}
+
 #[test]
 fn protocol_compliance_rejects_missing_names() {
     struct NoName;
@@ -182,22 +221,36 @@ fn registry_register_get_and_order() {
     register_provider(Arc::new(OAuthProvider), None).unwrap();
     let token: Arc<dyn DashboardAuthProvider> = Arc::new(TokenProvider);
     register_provider(Arc::clone(&token), None).unwrap();
+    register_provider(Arc::new(HeadlessProvider), None).unwrap();
 
     // Duplicate registration raises ValueError upstream.
     assert!(register_provider(Arc::new(OAuthProvider), None)
         .unwrap_err()
         .contains("already registered"));
 
-    assert_eq!(list_providers(None).len(), 2);
+    assert_eq!(list_providers(None).len(), 3);
     assert_eq!(list_providers(None)[0].name(), "nous", "registration order");
+    assert_eq!(list_providers(None)[2].name(), "headless");
     assert_eq!(get_provider("nous", None).unwrap().name(), "nous");
     assert!(get_provider("nope", None).is_none());
 
     // Token/session subsets filter on the capability flags.
     assert_eq!(list_token_providers().len(), 1);
     assert_eq!(list_token_providers()[0].name(), "drain");
-    assert_eq!(list_session_providers().len(), 1);
+    assert_eq!(list_session_providers().len(), 2);
     assert_eq!(list_session_providers()[0].name(), "nous");
+    // Interactive-login surfaces exclude the headless session provider; a
+    // token-only provider is not a session provider at all.
+    let interactive: Vec<String> = list_interactive_providers()
+        .iter()
+        .map(|p| p.name().to_string())
+        .collect();
+    assert_eq!(interactive, vec!["nous".to_string()]);
+
+    // PARITY: `__init__.py` re-exports the base types and registry helpers.
+    assert!(hermes_cli::dashboard_auth::get_provider("headless", None).is_some());
+    assert_eq!(hermes_cli::dashboard_auth::list_providers(None).len(), 3);
+    assert_eq!(hermes_cli::dashboard_auth::list_interactive_providers().len(), 1);
     clear_providers();
     assert!(list_providers(None).is_empty());
 }

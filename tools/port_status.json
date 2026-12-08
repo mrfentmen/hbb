@@ -268,8 +268,8 @@
   "status": "done"
  },
  "hermes_cli.dashboard_auth.__init__": {
-  "retarget_note": "retarget a6d60ed: upstream LOC 20 -> 34; re-certify line-by-line before promoting",
-  "status": "partial"
+  "retarget_note": "done at a6d60ed: __all__ re-exports from base+registry (incl list_interactive_providers)",
+  "status": "done"
  },
  "hermes_cli.dashboard_auth.audit": {
   "retarget_note": "retarget a6d60ed: upstream LOC 73 -> 116; re-certify line-by-line before promoting",
@@ -308,7 +308,7 @@
   "status": "partial"
  },
  "hermes_cli.dashboard_auth.registry": {
-  "retarget_note": "retarget a6d60ed: upstream LOC 125 -> 114; re-certify line-by-line before promoting",
+  "retarget_note": "a6d60ed: list_interactive_providers and merge/restore done; remaining seam: scope=None must resolve via hermes_home_key/normalize_scope (hermes_constants row)",
   "status": "partial"
  },
  "hermes_cli.dashboard_auth.request_utils": {
@@ -324,8 +324,8 @@
   "status": "done"
  },
  "hermes_cli.dashboard_auth.ws_tickets": {
-  "retarget_note": "retarget a6d60ed: upstream LOC 97 -> 102; re-certify line-by-line before promoting",
-  "status": "partial"
+  "retarget_note": "done at a6d60ed: mint_ticket issuer/extra keyword surface",
+  "status": "done"
  },
  "hermes_cli.default_soul": {
   "retarget_note": "ported 2026-09-16 autonomous: new DEFAULT_SOUL_MD + 2 legacy entries (prev-gen + ASCII-dashed byte-exact); 5 tests",

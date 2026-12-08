@@ -108,7 +108,7 @@ fn token_urlsafe_32() -> String {
 /// The info dict is stored for the consumer so the WS handler can carry
 /// the identity forward into its session log.
 ///
-/// PARITY: `mint_ticket` (upstream lines 36-44).
+/// PARITY: `mint_ticket` (upstream lines 38-49).
 pub fn mint_ticket(user_id: &str, provider: &str) -> String {
     mint_ticket_at(user_id, provider, now_unix())
 }
@@ -116,11 +116,37 @@ pub fn mint_ticket(user_id: &str, provider: &str) -> String {
 /// Explicit-clock form of [`mint_ticket`] (the upstream tests patch
 /// `time.time`).
 pub fn mint_ticket_at(user_id: &str, provider: &str, now: i64) -> String {
+    mint_ticket_at_full(user_id, provider, "", &TicketInfo::new(), now)
+}
+
+/// Full form with the upstream `issuer` and `extra` keyword arguments.
+///
+/// `extra` rides along for routes that need server-chosen context (the Bot
+/// Desktop bridge pins the RFB socket's profile home here so a client can
+/// never pick another profile's screen). `extra` is merged after the base
+/// identity (so it may override `user_id`/`provider`/`minted_at`, as the
+/// upstream `{**base, **(extra or {})}` does), and a non-empty `issuer` is
+/// written last.
+///
+/// PARITY: `mint_ticket` (upstream lines 38-49).
+pub fn mint_ticket_at_full(
+    user_id: &str,
+    provider: &str,
+    issuer: &str,
+    extra: &TicketInfo,
+    now: i64,
+) -> String {
     let ticket = token_urlsafe_32();
     let mut info = TicketInfo::new();
     info.insert("user_id".to_string(), Value::String(user_id.to_string()));
     info.insert("provider".to_string(), Value::String(provider.to_string()));
     info.insert("minted_at".to_string(), Value::from(now));
+    for (key, value) in extra {
+        info.insert(key.clone(), value.clone());
+    }
+    if !issuer.is_empty() {
+        info.insert("issuer".to_string(), Value::String(issuer.to_string()));
+    }
     let mut state = STATE.lock().unwrap_or_else(|e| e.into_inner());
     state
         .tickets
