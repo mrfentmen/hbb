@@ -15,6 +15,7 @@ pub mod mattermost;
 pub mod ntfy;
 pub mod photon;
 pub mod raft;
+pub mod signal;
 pub mod simplex;
 pub mod slack;
 pub mod sms;
