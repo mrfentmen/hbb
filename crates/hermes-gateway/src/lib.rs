@@ -20,5 +20,6 @@ pub mod rich_sent_store;
 pub mod runtime_contract;
 pub mod server;
 pub mod session_bot_state;
+pub mod session_skin;
 pub mod session_stall;
 pub mod webhook_targets;
