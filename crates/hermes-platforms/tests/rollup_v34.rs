@@ -313,6 +313,16 @@ const EVIDENCE_FILES: &[FileRef] = &[
     ),
     ("telegram_v4", "hermes-platforms", "tests/telegram_v4.rs"),
     (
+        "telegram_retry_src",
+        "hermes-platforms",
+        "src/telegram_media_retry.rs",
+    ),
+    (
+        "telegram_retry",
+        "hermes-platforms",
+        "tests/parity_telegram_media_retry.rs",
+    ),
+    (
         "durability",
         "hermes-batch",
         "tests/hardening_durability.rs",
@@ -506,7 +516,12 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "41–50",
         "telegram adapter",
         "unit + recorded fixtures",
-        &["telegram_src", "telegram_v4"],
+        &[
+            "telegram_src",
+            "telegram_v4",
+            "telegram_retry_src",
+            "telegram_retry",
+        ],
     ),
     (
         "V5",
