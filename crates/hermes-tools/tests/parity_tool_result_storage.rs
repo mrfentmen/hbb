@@ -1,6 +1,6 @@
-//! Parity oracles for tool-result persistence + budget config, mirroring
-//! upstream tests/tools/test_tool_result_storage.py + test_budget_config.py
-//! @ 5d59366.
+//! Parity oracles for tool-result persistence, mirroring upstream
+//! tests/tools/test_tool_result_storage.py + test_budget_config.py +
+//! test_tool_result_classification.py @ a6d60ed.
 //!
 //! The sandbox seam splits upstream's `env.execute` object into
 //! `SandboxExecutor` (command runner) + `SandboxEnv` (temp dir, sync,
@@ -17,9 +17,14 @@ use hermes_tools::budget_config::{
     DEFAULT_RESULT_SIZE_CHARS, DEFAULT_TURN_BUDGET_CHARS, PINNED_THRESHOLDS,
 };
 use hermes_tools::tool_result_storage::{
-    enforce_turn_budget, extract_persisted_path, generate_preview, maybe_persist_tool_result,
-    safe_result_filename, spillover_dir, write_to_sandbox, SandboxEnv, SandboxExecutor,
-    SandboxResult, PERSISTED_OUTPUT_TAG,
+    content_text_size, enforce_turn_budget, expired_archive_fields, extract_persisted_path,
+    file_mutation_result_landed, generate_preview, has_archive_pointer, has_failure_marker,
+    head_tail_preview, is_guardrail_refusal, is_pruned_archive, is_rate_limited,
+    maybe_persist_tool_result, pageable_text, safe_result_filename,
+    safe_result_filename_with_ext, sanitize_tool_error, shape_failure_error, spillover_dir,
+    strip_archive_list, tool_may_have_side_effect, write_to_sandbox, SandboxEnv, SandboxExecutor,
+    SandboxResult, ARCHIVE_LIST_HEADING, NO_EFFECT_TOOL_NAMES, PERSISTED_OUTPUT_TAG,
+    TOOL_METADATA_CLOSING_TAG, TOOL_METADATA_TAG,
 };
 
 #[derive(Default)]
@@ -279,19 +284,12 @@ fn sandbox_size_probe_decides_lossless() {
         &short,
         "pipe"
     ));
-    // Heredoc +1 accepted; pipe backends must be exact.
+    // All modes are byte-exact now: a +1 is a loss, even for heredoc.
     let heredoc = FakeExecutor::with_wc("171");
     assert!(!write_to_sandbox(
         &"x".repeat(170),
         "/tmp/hermes-results/a.txt",
         &heredoc,
-        "pipe"
-    ));
-    let heredoc_ok = FakeExecutor::with_wc("171");
-    assert!(write_to_sandbox(
-        &"x".repeat(170),
-        "/tmp/hermes-results/a.txt",
-        &heredoc_ok,
         "heredoc"
     ));
     // Unparseable probe → best-effort success.
@@ -302,6 +300,32 @@ fn sandbox_size_probe_decides_lossless() {
         &nop,
         "pipe"
     ));
+    // Multibyte content pins the comparison to UTF-8 bytes (170 here, 130 chars).
+    let content = "héllo wörld ✓".repeat(10);
+    assert_eq!(content.as_bytes().len(), 170);
+    assert_ne!(content.chars().count(), 170);
+    let exact = FakeExecutor::with_wc("170");
+    assert!(write_to_sandbox(
+        &content,
+        "/tmp/hermes-results/a.txt",
+        &exact,
+        "pipe"
+    ));
+}
+
+#[test]
+fn sandbox_write_uses_owner_only_modes() {
+    // Archived results can hold secrets: dir and file are owner-only.
+    let executor = FakeExecutor::new(0);
+    assert!(write_to_sandbox(
+        "content",
+        "/tmp/hermes-results/a.txt",
+        &executor,
+        "pipe"
+    ));
+    let write_cmd = executor.calls.lock().unwrap()[0].0.clone();
+    assert!(write_cmd.contains("umask 077"));
+    assert!(write_cmd.contains("chmod 700"));
 }
 
 #[test]
@@ -416,8 +440,9 @@ fn remote_probe_failure_falls_back_to_sandbox_write() {
 }
 
 #[test]
-fn persists_full_content_verbatim() {
-    // Content travels through stdin; JSON blobs are not extracted.
+fn persists_pageable_text_with_metadata() {
+    // JSON blobs are unwrapped: scalars lead in a metadata block, the
+    // longest multiline string pages as the spill text.
     let (_td, _home) = HomeGuard::point_at_temp();
     let raw = "line1\nline2\n".repeat(5_000);
     let content = serde_json::to_string(&serde_json::json!({
@@ -435,8 +460,17 @@ fn persists_full_content_verbatim() {
         Some(BudgetThreshold::Chars(30_000)),
     );
     assert!(out.contains(PERSISTED_OUTPUT_TAG));
-    let spill = spillover_dir().join("tc_json.txt");
-    assert_eq!(std::fs::read_to_string(&spill).unwrap(), content);
+    let spill = std::fs::read_to_string(spillover_dir().join("tc_json.txt")).unwrap();
+    assert_eq!(spill, pageable_text(&content).content());
+    let head = spill.split(&format!("\n{TOOL_METADATA_CLOSING_TAG}\n\n")).next().unwrap();
+    let meta: Value = serde_json::from_str(
+        head.trim_start_matches(&format!("{TOOL_METADATA_TAG}\n")),
+    )
+    .unwrap();
+    assert_eq!(meta["text_field"], "output");
+    assert_eq!(meta["exit_code"], 0);
+    assert!(spill.ends_with(&raw));
+    assert!(out.contains("\"exit_code\": 0"));
 }
 
 #[test]
@@ -591,4 +625,448 @@ fn turn_budget_persists_largest_results() {
         })
         .sum();
     assert!(total <= 150_000);
+}
+
+// ── pageable text (MCP envelope + tool JSON unwrapping) ───────────────
+
+#[test]
+fn single_result_envelope_is_unwrapped() {
+    let page =
+        pageable_text(&serde_json::json!({"result": "line one\nline two"}).to_string());
+    assert_eq!(page.content(), "line one\nline two");
+    assert!(!page.command_output);
+}
+
+#[test]
+fn envelope_metadata_is_kept_after_the_text() {
+    let out = pageable_text(
+        &serde_json::json!({"result": "text\n", "structuredContent": {"answer": 42}}).to_string(),
+    )
+    .content();
+    let (text, marker, tail) = {
+        let mut parts = out.splitn(2, "\n\n<mcp-result-metadata>\n");
+        let text = parts.next().unwrap();
+        let rest = parts.next().unwrap();
+        (text, "<mcp-result-metadata>", rest)
+    };
+    assert_eq!(text, "text\n");
+    assert!(!marker.is_empty());
+    let meta: Value =
+        serde_json::from_str(tail.split("\n</mcp-result-metadata>").next().unwrap()).unwrap();
+    assert_eq!(meta, serde_json::json!({"structuredContent": {"answer": 42}}));
+}
+
+#[test]
+fn unrecognized_content_is_verbatim() {
+    let cases = vec![
+        serde_json::json!({"output": "line\n", "exit_code": 0}).to_string(),
+        serde_json::json!({"result": "line\n", "exit_code": 0}).to_string(),
+        serde_json::json!([{"result": "line\n"}]).to_string(),
+        serde_json::json!({"result": {"blob": "line\n"}}).to_string(),
+        serde_json::json!({"structuredContent": {"a": 1}}).to_string(),
+        serde_json::json!({"result": ""}).to_string(),
+        "not json at all".to_string(),
+        "plain text result".to_string(),
+        // NUL makes read_file treat the file as binary: keep verbatim.
+        serde_json::json!({"output": "abcdefghijklmnop\x00\n".repeat(2_000), "exit_code": 0})
+            .to_string(),
+        // Small string next to a big payload: keep verbatim.
+        serde_json::json!({"output": "line\n".repeat(100), "rows": (0..2_000).collect::<Vec<_>>()})
+            .to_string(),
+        // Structured-content-only: no model-facing text at all.
+        serde_json::json!({"result": {"blob": "z".repeat(40_000)}}).to_string(),
+    ];
+    for content in cases {
+        assert_eq!(
+            pageable_text(&content).content(),
+            content.as_str(),
+            "case: {content:.60}"
+        );
+    }
+}
+
+#[test]
+fn builtin_tool_json_splits_metadata_and_text() {
+    let output = "terminal output line\n".repeat(2_000);
+    let content = serde_json::json!({"output": output, "exit_code": 0, "error": None}).to_string();
+    let page = pageable_text(&content);
+    assert!(page.command_output);
+    let (head, text) = {
+        let mut parts = page
+            .content()
+            .splitn(2, &format!("\n{TOOL_METADATA_CLOSING_TAG}\n\n"))
+            .map(|s| s.to_string())
+            .collect::<Vec<_>>();
+        assert_eq!(parts.len(), 2);
+        let head = parts.remove(0);
+        (head, parts.remove(0))
+    };
+    assert_eq!(text, output);
+    let meta: Value = serde_json::from_str(
+        head.trim_start_matches(&format!("{TOOL_METADATA_TAG}\n")),
+    )
+    .unwrap();
+    assert_eq!(meta["text_field"], "output");
+    assert_eq!(meta["exit_code"], 0);
+    assert!(meta.get("error").map_or(false, |v| v.is_null()));
+}
+
+#[test]
+fn lists_and_dicts_follow_the_text() {
+    let body = "# Big skill\n\n".to_string()
+        + &(0..500).map(|i| format!("Step {i}: do the thing carefully.\n")).collect::<String>();
+    let payload = serde_json::json!({
+        "success": true,
+        "name": "big-skill",
+        "content": body,
+        "linked_files": {"references": ["references/topic.md"]},
+    });
+    let page = pageable_text(&payload.to_string());
+    assert!(page.lead.contains("\"name\": \"big-skill\""));
+    assert_eq!(page.text, body);
+    assert!(page.trail.contains("\"linked_files\""));
+    assert!(!page.trail.contains(&body));
+    assert!(page.content().contains(&body));
+}
+
+#[test]
+fn envelope_spills_real_newlines() {
+    let (_td, _home) = HomeGuard::point_at_temp();
+    let markdown = "# Research guide\n\n".to_string() + &"pageable content\n".repeat(4_000);
+    let envelope = serde_json::json!({"result": markdown}).to_string();
+    assert!(envelope.len() > 30_000);
+    let out = maybe_persist_tool_result(
+        &envelope,
+        "mcp__archive__read_guide",
+        "tc_mcp_text",
+        None,
+        None,
+        None,
+        &BudgetConfig::default(),
+        Some(BudgetThreshold::Chars(30_000)),
+    );
+    assert!(out.contains(PERSISTED_OUTPUT_TAG));
+    let spill = std::fs::read_to_string(spillover_dir().join("tc_mcp_text.txt")).unwrap();
+    assert_eq!(spill, markdown);
+    let preview = out.split("Preview (first").nth(1).unwrap();
+    assert!(preview.contains("# Research guide"));
+    assert!(!preview.contains("\\n"));
+}
+
+#[test]
+fn turn_budget_spill_unwraps_envelope() {
+    // The aggregate layer persists under __budget_enforcement__; the
+    // shape gate still applies.
+    let (_td, _home) = HomeGuard::point_at_temp();
+    let markdown = "budgeted line\n".repeat(3_000);
+    let mut msgs = vec![serde_json::json!({
+        "role": "tool", "name": "mcp__archive__read",
+        "tool_call_id": "tc_budget_mcp",
+        "content": serde_json::json!({"result": markdown}).to_string(),
+    })];
+    enforce_turn_budget(&mut msgs, None, None, None, &BudgetConfig { turn_budget: 10_000, ..Default::default() });
+    let content = msgs[0]["content"].as_str().unwrap();
+    assert!(content.contains(PERSISTED_OUTPUT_TAG));
+    assert_eq!(
+        std::fs::read_to_string(spillover_dir().join("tc_budget_mcp.txt")).unwrap(),
+        markdown
+    );
+}
+
+#[test]
+fn failing_build_tail_rides_the_preview() {
+    // A failing build's error line sits at the END of a huge output: the
+    // preview carries a head window AND a tail window; the spill file
+    // keeps every line with no elision marker.
+    let (_td, _home) = HomeGuard::point_at_temp();
+    let output = "HEAD_MARKER\n".to_string()
+        + &"filler line\n".repeat(4_000)
+        + "Traceback: TAIL_ERROR_MARKER build failed\n";
+    let envelope = serde_json::json!({"output": output, "exit_code": 2}).to_string();
+    let out = maybe_persist_tool_result(
+        &envelope,
+        "terminal",
+        "tc_term_tail",
+        None,
+        None,
+        None,
+        &BudgetConfig::default(),
+        Some(BudgetThreshold::Chars(30_000)),
+    );
+    assert!(out.contains(PERSISTED_OUTPUT_TAG));
+    assert!(out.contains("HEAD_MARKER"));
+    assert!(out.contains("TAIL_ERROR_MARKER"));
+    assert!(out.contains("chars elided"));
+    let persisted = std::fs::read_to_string(spillover_dir().join("tc_term_tail.txt")).unwrap();
+    assert!(!persisted.contains("chars elided"));
+    assert_eq!(persisted.matches("filler line").count(), 4_000);
+}
+
+#[test]
+fn preview_tail_is_the_output_not_the_metadata_after_it() {
+    let (_td, _home) = HomeGuard::point_at_temp();
+    let output = (0..3_000).map(|i| format!("cell line {i}\n")).collect::<String>()
+        + "ZeroDivisionError: LAST_LINE\n";
+    let content = serde_json::json!({
+        "status": "error", "output": output, "exit_code": 1,
+        "kernel": {"mode": "session", "execution_count": 3},
+    })
+    .to_string();
+    let out = maybe_persist_tool_result(
+        &content,
+        "execute_code",
+        "tc_exec_tail",
+        None,
+        None,
+        None,
+        &BudgetConfig::default(),
+        Some(BudgetThreshold::Chars(30_000)),
+    );
+    let preview = out.split("Preview (first").nth(1).unwrap();
+    assert!(preview.contains("ZeroDivisionError: LAST_LINE"));
+    assert!(!preview.contains("\"kernel\""));
+    let spill = std::fs::read_to_string(spillover_dir().join("tc_exec_tail.txt")).unwrap();
+    assert!(spill.find("LAST_LINE").unwrap() < spill.find("\"kernel\"").unwrap());
+}
+
+#[test]
+fn failed_save_preview_points_to_no_file() {
+    // The inline fallback reuses the head/tail preview, whose elision
+    // marker must not claim a saved file.
+    let (_td, _home) = HomeGuard::point_at_temp();
+    std::fs::create_dir_all(spillover_dir().parent().unwrap()).unwrap();
+    std::fs::write(spillover_dir(), b"not a dir").unwrap();
+    let output = "HEAD\n".to_string() + &"filler line\n".repeat(4_000) + "error: LAST_LINE\n";
+    let out = maybe_persist_tool_result(
+        &serde_json::json!({"output": output, "exit_code": 2}).to_string(),
+        "terminal",
+        "tc_term_unsaved",
+        None,
+        None,
+        None,
+        &BudgetConfig::default(),
+        Some(BudgetThreshold::Chars(30_000)),
+    );
+    assert!(out.contains("could not be saved"));
+    assert!(out.contains("chars elided"));
+    assert!(out.contains("error: LAST_LINE"));
+    assert!(!out.contains("spillover"));
+}
+
+#[test]
+fn sandbox_write_carries_pageable_text() {
+    // A remote fallback write carries the unwrapped text, not the JSON.
+    let (_td, _home) = HomeGuard::point_at_temp();
+    let mut sandbox = FakeSandbox::readable();
+    sandbox.readable = false;
+    sandbox.temp_dir = Some("/tmp".to_string());
+    let markdown = "remote line\n".repeat(5_000);
+    let envelope = serde_json::json!({"result": markdown}).to_string();
+    let out = maybe_persist_tool_result(
+        &envelope,
+        "mcp__archive__remote",
+        "tc_mcp_remote",
+        Some(&sandbox.executor),
+        Some(&sandbox),
+        None,
+        &BudgetConfig::default(),
+        Some(BudgetThreshold::Chars(30_000)),
+    );
+    assert!(out.contains(PERSISTED_OUTPUT_TAG));
+    let calls = sandbox.executor.calls.lock().unwrap();
+    // Call 0 is the write; content travels via stdin, unwrapped.
+    assert_eq!(calls[0].1, markdown);
+}
+
+#[test]
+fn head_tail_preview_needs_command_output() {
+    let plain = pageable_text(&"x".repeat(60_000));
+    assert!(head_tail_preview(&plain, 1_500).is_none());
+    let short = pageable_text(
+        &serde_json::json!({"output": "short\n", "exit_code": 0}).to_string(),
+    );
+    assert!(head_tail_preview(&short, 1_500).is_none());
+}
+
+// ── multimodal turn budget ───────────────────────────────────────────
+
+#[test]
+fn multimodal_results_count_their_text_and_spill_it() {
+    // Image-bearing results are part lists: the aggregate counts text
+    // characters (not parts) and spills the big text part, keeping
+    // images and short notes inline.
+    let (_td, _home) = HomeGuard::point_at_temp();
+    let img = serde_json::json!({"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,AAAA"}});
+    let mut msgs: Vec<Value> = (0..6)
+        .map(|i| {
+            serde_json::json!({
+                "role": "tool", "tool_call_id": format!("mm{i}"),
+                "content": [
+                    {"type": "text", "text": "x".repeat(60_000)},
+                    {"type": "text", "text": "scale note"},
+                    img,
+                ],
+            })
+        })
+        .collect();
+    enforce_turn_budget(&mut msgs, None, None, None, &BudgetConfig { turn_budget: 200_000, ..Default::default() });
+    assert!(
+        msgs.iter()
+            .filter(|m| m["content"][0]["text"].as_str().unwrap_or("").contains(PERSISTED_OUTPUT_TAG))
+            .count()
+            >= 2
+    );
+    assert!(msgs.iter().all(|m| m["content"][1]["text"] == "scale note" && m["content"][2] == img));
+    assert_eq!(content_text_size(&msgs[0]["content"]), msgs[0]["content"].as_array().unwrap().iter()
+        .filter_map(|p| if p["type"] == "text" { p["text"].as_str() } else { None })
+        .map(|t| t.chars().count()).sum::<usize>());
+}
+
+// ── classification ───────────────────────────────────────────────────
+
+#[test]
+fn side_effect_classification_keeps_session_mutations() {
+    assert!(tool_may_have_side_effect("todo"));
+    assert!(tool_may_have_side_effect("memory"));
+    assert!(tool_may_have_side_effect("write_file"));
+    assert!(tool_may_have_side_effect("mcp_unknown"));
+    assert!(!tool_may_have_side_effect("read_file"));
+    assert!(!tool_may_have_side_effect("web_search"));
+    assert!(NO_EFFECT_TOOL_NAMES.contains(&"read_file"));
+}
+
+#[test]
+fn write_file_with_nested_lint_error_counts_as_landed() {
+    let result = serde_json::json!({
+        "bytes_written": 12,
+        "lint": {"status": "error", "output": "SyntaxError: invalid syntax"},
+    })
+    .to_string();
+    assert!(file_mutation_result_landed("write_file", &result));
+    assert!(!file_mutation_result_landed("write_file", r#"{"bytes_written": 12, "error": "x"}"#));
+    assert!(!file_mutation_result_landed("read_file", &result));
+    assert!(file_mutation_result_landed("patch", r#"{"success": true}"#));
+    assert!(!file_mutation_result_landed("patch", r#"{"success": false}"#));
+}
+
+#[test]
+fn guardrail_refusal_detects_harness_stops() {
+    assert!(is_guardrail_refusal(r#"{"error": "dup", "guardrail_refusal": true}"#));
+    assert!(!is_guardrail_refusal(r#"{"error": "dup"}"#));
+    assert!(!is_guardrail_refusal("not json"));
+}
+
+#[test]
+fn failure_marker_ignores_empty_valued_keys() {
+    assert!(!has_failure_marker(r#"{"error": null}"#));
+    assert!(!has_failure_marker(r#"{"failed": 0}"#));
+    assert!(has_failure_marker(r#"{"error": "boom"}"#));
+    assert!(has_failure_marker("Error: something failed"));
+    assert!(!has_failure_marker("no problems here"));
+    // A marker starting at/after char 500 does not count.
+    assert!(!has_failure_marker(&("x".repeat(500) + r#"{"error": "boom"}"#)));
+    // An `"error": null` straddling the 500-char cut is still empty-valued.
+    assert!(!has_failure_marker(&("x".repeat(494) + r#"{"error": null}"#)));
+}
+
+#[test]
+fn rate_limit_detects_throttle_signals() {
+    assert!(is_rate_limited(r#"{"status": 429}"#));
+    assert!(is_rate_limited(r#"{"status_code": 429}"#));
+    assert!(is_rate_limited(r#"{"retry_after": 30}"#));
+    assert!(is_rate_limited(r#"{"error": "rate limit exceeded"}"#));
+    assert!(is_rate_limited(
+        r#"{"error": {"message": "Too many requests, slow down"}}"#
+    ));
+    assert!(!is_rate_limited(r#"{"output": "ok"}"#));
+    assert!(is_rate_limited("plain rate_limit hit"));
+}
+
+#[test]
+fn shape_failure_error_covers_status_and_batches() {
+    let status: serde_json::Map<String, Value> =
+        serde_json::from_str(r#"{"status": "failed"}"#).unwrap();
+    assert_eq!(shape_failure_error(&status).as_deref(), Some("failed"));
+    let batch: serde_json::Map<String, Value> = serde_json::from_str(
+        r#"{"results": [{"error": "a"}, {"error": {"message": "b"}}]}"#,
+    )
+    .unwrap();
+    assert_eq!(shape_failure_error(&batch).as_deref(), Some("a"));
+    let partial: serde_json::Map<String, Value> =
+        serde_json::from_str(r#"{"results": [{"error": "a"}, {"output": "ok"}]}"#).unwrap();
+    assert_eq!(shape_failure_error(&partial), None);
+    let clean: serde_json::Map<String, Value> =
+        serde_json::from_str(r#"{"output": "ok"}"#).unwrap();
+    assert_eq!(shape_failure_error(&clean), None);
+}
+
+#[test]
+fn sanitize_tool_error_strips_framing_and_caps() {
+    assert_eq!(sanitize_tool_error(""), "[TOOL_ERROR] ");
+    let stripped = sanitize_tool_error("<result>boom</result>\n```json\nx\n```\n<![CDATA[y]]>");
+    assert!(!stripped.contains("<result>"));
+    assert!(!stripped.contains("```"));
+    assert!(!stripped.contains("CDATA"));
+    assert!(stripped.starts_with("[TOOL_ERROR] "));
+    let long = "e".repeat(3_000);
+    let capped = sanitize_tool_error(&long);
+    assert!(capped.ends_with("..."));
+    assert!(capped.chars().count() <= 2048 + "[TOOL_ERROR] ".len());
+}
+
+// ── archive pointers ─────────────────────────────────────────────────
+
+#[test]
+fn expired_fields_mark_only_archive_paths() {
+    let hint = expired_archive_fields("/home/u/.hermes/cache/spillover/a.txt").unwrap();
+    assert!(hint.contains("expired"));
+    assert!(expired_archive_fields("/tmp/nope.txt").is_none());
+    assert!(expired_archive_fields("").is_none());
+}
+
+#[test]
+fn pruned_archive_detection() {
+    assert!(is_pruned_archive("cache/pruned/a.json"));
+    assert!(is_pruned_archive("/h/cache/pruned/a.txt"));
+    assert!(!is_pruned_archive("cache/spillover/a.json"));
+    assert!(!is_pruned_archive("cache/pruned/a.md"));
+    assert!(!is_pruned_archive(""));
+}
+
+#[test]
+fn archive_pointer_needs_short_stub_with_reference() {
+    let stub = "Short.\n — full result: ~/cache/pruned/abc123.txt".to_string();
+    assert!(has_archive_pointer(&stub));
+    assert!(!has_archive_pointer("plain output"));
+    assert!(!has_archive_pointer(&("x".repeat(2_500) + &stub)));
+}
+
+#[test]
+fn strip_archive_list_removes_only_generated_blocks() {
+    let summary = "Did the thing.".to_string();
+    let with_list = format!(
+        "{summary}\n\n{ARCHIVE_LIST_HEADING}\n- /h/cache/pruned/a.txt\n- /h/cache/pruned/b.json"
+    );
+    assert_eq!(strip_archive_list(&with_list), summary);
+    // A quoted heading with no list lines survives.
+    let quoted = format!("{summary} See {ARCHIVE_LIST_HEADING} above.");
+    assert_eq!(strip_archive_list(&quoted), quoted);
+    assert_eq!(strip_archive_list(&summary), summary);
+}
+
+// ── misc ─────────────────────────────────────────────────────────────
+
+#[test]
+fn safe_filename_supports_archive_extensions() {
+    assert_eq!(safe_result_filename_with_ext("tc_1", "json"), "tc_1.json");
+    assert_eq!(safe_result_filename("tc_123"), "tc_123.txt");
+}
+
+#[test]
+fn spillover_write_is_byte_exact_for_multibyte() {
+    let (_td, _home) = HomeGuard::point_at_temp();
+    let content = "héllo wörld ✓\n".repeat(5_000);
+    let path = hermes_tools::tool_result_storage::write_to_spillover(&content, "tc_multi.txt")
+        .expect("write");
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), content);
 }
