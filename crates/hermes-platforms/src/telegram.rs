@@ -191,6 +191,25 @@ impl TelegramAdapter {
             )
         })
     }
+
+    /// Edit text with an explicit parse mode and the inline keyboard removed.
+    /// Used by the resolved-prompt path, which must clear stale approval buttons.
+    pub fn edit_text(
+        &self,
+        target: &MessageRef,
+        text: &str,
+        parse_mode: &str,
+    ) -> Result<(), PlatformError> {
+        let body = serde_json::json!({
+            "chat_id": chat_id_value(&target.chat),
+            "message_id": parse_int_id(&target.message_id)?,
+            "text": text,
+            "parse_mode": parse_mode,
+            "reply_markup": { "inline_keyboard": [] },
+        });
+        let _: serde_json::Value = self.post_json("editMessageText", body)?;
+        Ok(())
+    }
 }
 
 impl PlatformAdapter for TelegramAdapter {
