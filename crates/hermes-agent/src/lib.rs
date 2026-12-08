@@ -55,6 +55,7 @@ pub mod ssl_guard;
 pub mod subagents;
 pub mod think_scrubber;
 pub mod tool_result_classification;
+pub mod transcription_registry;
 pub mod trajectory;
 pub mod turn;
 pub mod turn_handler;

@@ -119,9 +119,16 @@ pin added to `crates/hermes-agent/src/turn_retry_state.rs` in the same PR.
 
 ## W4 — Re-cut tool-call events (41–50)
 
-- [ ] 41. Re-cut redacted tool-call events against current `main` (supersedes #69).
-- [ ] 42. Emit tool start with call id and redacted name.
-- [ ] 43. Test argument redaction per tool schema.
+- [x] 41. Re-cut redacted tool-call events against current `main` (supersedes #69).
+- [x] 42. Emit tool start with call id and redacted name.
+- [x] 43. Test argument redaction per tool schema.
+
+Ticked 41–43 (2026-12-08, tick 11): the re-cut `AgentEvent::ToolCall`
+(`call_id`, tool `name`, `arguments: RedactedArguments` with the redacting
+deserializer) is in `crates/hermes-agent/src/event.rs` on `main` (landed with
+#137); argument redaction is pinned by the planted-secret round-trip test
+`tool_call_redacts_the_planted_secret_on_wire_and_debug` in
+`crates/hermes-agent/tests/event_serde_round_trip.rs`.
 - [ ] 44. Test secret arguments never reaching the event.
 - [ ] 45. Document the tool-call redaction rules.
 - [ ] 46. Snapshot tool-call wire shapes.
