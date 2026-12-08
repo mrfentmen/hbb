@@ -166,7 +166,11 @@ fn audit_bounds_long_strings_and_nested_values() {
 
     let raw = std::fs::read_to_string(td.path().join("logs/dashboard-auth.log")).unwrap();
     let entry: Value = serde_json::from_str(raw.lines().next().unwrap()).unwrap();
-    for bounded in [&entry["reason"], &entry["nested"]["deep"], &entry["list"][0]] {
+    for bounded in [
+        &entry["reason"],
+        &entry["nested"]["deep"],
+        &entry["list"][0],
+    ] {
         let text = bounded.as_str().expect("string value");
         assert_eq!(text.chars().count(), 256);
         assert!(text.ends_with("...[truncated]"), "{text}");

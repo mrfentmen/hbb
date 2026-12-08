@@ -169,6 +169,26 @@ Strict: 89/18,093 = **0.49%**.
 - Tests: interactive-login filtering (headless provider excluded), facade
   re-export use, `extra` override, issuer precedence/omission.
 
+## Batch 1 addendum 3: audit and prefix
+
+Rows closed: **2**. Rows remaining open: **18,002**.
+
+| Row | LOC | PR | Lane |
+|---|---:|---|---|
+| `hermes_cli.dashboard_auth.audit` | 116 | #479 | buffy/port |
+| `hermes_cli.dashboard_auth.prefix` | 137 | #479 | buffy/port |
+
+`tools/port_status.json` now has 91 done, 127 partial, 17,875 missing.
+Strict: 91/18,093 = **0.50%**.
+
+- `audit`: bounded every field at 256 chars including nested objects/arrays,
+  added the 5MB/3-backup rotation (the agent.log convention), and the
+  `session_rejected` / `peer_control` events.
+- `prefix`: rejects backslashes in prefixes/URLs (upstream's `_REJECT_CHARS`)
+  and carries the `listener_public_url` tier, authoritative even when empty.
+- Tests: nested/list truncation, rotation chain (`.1`->`.2`->`.3`), new event
+  values, backslash rejection, listener precedence.
+
 ## Deferred checks
 
 `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`,

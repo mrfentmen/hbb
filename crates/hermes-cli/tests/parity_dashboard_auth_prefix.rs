@@ -9,8 +9,7 @@ use std::sync::Mutex;
 use serde_json::json;
 
 use hermes_cli::dashboard_auth::prefix::{
-    normalise_prefix, resolve_public_url, resolve_public_url_with,
-    resolve_public_url_with_listener,
+    normalise_prefix, resolve_public_url, resolve_public_url_with, resolve_public_url_with_listener,
 };
 use hermes_cli::dashboard_auth::public_paths::{is_public_api_path, PUBLIC_API_PATHS};
 
