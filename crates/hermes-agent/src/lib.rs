@@ -39,6 +39,7 @@ pub mod managed_scope;
 pub mod manual_compression_feedback;
 pub mod markdown_tables;
 pub mod message_content;
+pub mod model_metadata_memo_bounds;
 pub mod monitoring;
 pub mod onboarding_facts;
 pub mod output_budget_timeout;
