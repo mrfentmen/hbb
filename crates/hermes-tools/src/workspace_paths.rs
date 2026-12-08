@@ -179,7 +179,7 @@ impl WorkspaceContext {
                 return Ok(expanded);
             }
         }
-        if let Some(home) = env::var("HOME").or_else(|_| env::var("USERPROFILE")).ok() {
+        if let Ok(home) = env::var("HOME").or_else(|_| env::var("USERPROFILE")) {
             if let Some(expanded) = expand_with_home(path, &home) {
                 return Ok(expanded);
             }
