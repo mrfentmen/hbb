@@ -39,9 +39,12 @@ pub mod tcp;
 
 use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::{json, Value};
+
+use crate::session_clarify_batch::{ClarifyBatchRegistry, LockError};
 
 /// Maximum accepted line length; longer input is rejected before any
 /// buffering. 16 MiB (matches the ACP server's cap).
@@ -191,8 +194,6 @@ pub struct Session {
     pub close_on_disconnect: bool,
     /// Pending approval awaiting a client decision (at most one open).
     pub pending_approval: Option<String>,
-    /// Open clarify batch: request_id → (qids remaining, locked answers).
-    pub pending_clarify: Option<(String, Vec<String>, serde_json::Map<String, Value>)>,
 }
 
 impl Session {
@@ -209,7 +210,6 @@ impl Session {
             replay: VecDeque::new(),
             close_on_disconnect: true,
             pending_approval: None,
-            pending_clarify: None,
         }
     }
 
@@ -280,6 +280,8 @@ pub struct ServerCore {
     authority_epoch: u64,
     /// Bearer auth config.
     auth: AuthConfig,
+    /// Open clarify batches and their waiting owners.
+    clarify: Arc<ClarifyBatchRegistry>,
 }
 
 impl std::fmt::Debug for ServerCore {
@@ -324,6 +326,13 @@ impl ServerCore {
 
     pub fn session_count(&self) -> usize {
         self.sessions.len()
+    }
+
+    /// Shared handle to the owner's clarify-batch table. A transport or turn
+    /// can park on [`ClarifyBatchRegistry::ask_clarify_batch`] here while this
+    /// state machine keeps answering `clarify.lock` frames.
+    pub fn clarify_registry(&self) -> Arc<ClarifyBatchRegistry> {
+        self.clarify.clone()
     }
 
     /// Bearer auth check (exposed for the TCP transport and tests).
@@ -663,12 +672,9 @@ impl ServerCore {
     /// Fail-closed deny of every pending approval on a session: the
     /// transport calls this on timeout, EOF, or disconnect (RULES §7).
     pub fn deny_pending(&mut self, session_id: &str) -> usize {
-        let mut resolved = 0;
+        let mut resolved = self.clarify.settle_session(session_id, "cancelled");
         if let Some(session) = self.sessions.get_mut(session_id) {
             if session.pending_approval.take().is_some() {
-                resolved += 1;
-            }
-            if session.pending_clarify.take().is_some() {
                 resolved += 1;
             }
         }
@@ -711,61 +717,37 @@ impl ServerCore {
                 "request_id and question_id required",
             )];
         };
-        let answer = params
-            .get("answer")
-            .and_then(Value::as_str)
-            .unwrap_or_default()
-            .to_string();
-        let request_id = request_id.to_string();
-        let question_id = question_id.to_string();
-        for session in self.sessions.values_mut() {
-            let Some((req_id, remaining, locked)) = session.pending_clarify.as_mut() else {
-                continue;
-            };
-            if *req_id != request_id {
-                continue;
+        // The canonical contract defaults an absent answer to ""; an explicit
+        // null is a skipped question (`clarify.lock` in the owner's batch).
+        let answer = match params.get("answer") {
+            None | Some(Value::Null) => None,
+            Some(Value::String(s)) => Some(s.clone()),
+            Some(_) => return vec![self.err(id, code::CONTRACT_VIOLATION, "invalid_params")],
+        };
+        match self.clarify.lock_answer(request_id, question_id, answer) {
+            Ok(remaining) => vec![Outbound::Response {
+                id,
+                result: json!({"status": "ok", "remaining": remaining}),
+            }],
+            Err(LockError::UnknownQuestion) => {
+                vec![self.err(id, code::CONTRACT_VIOLATION, "invalid_params")]
             }
-            let Some(pos) = remaining.iter().position(|q| *q == question_id) else {
-                return vec![self.err(
-                    id,
-                    code::CONTRACT_VIOLATION,
-                    format!("unknown question_id {question_id:?}"),
-                )];
-            };
-            remaining.remove(pos);
-            locked.insert(question_id.clone(), Value::String(answer));
-            let result = if remaining.is_empty() {
-                session.pending_clarify = None;
-                json!({"status": "ok", "remaining": []})
-            } else {
-                json!({"status": "ok", "remaining": remaining})
-            };
-            return vec![Outbound::Response { id, result }];
+            // The wait already ended (timeout/cancel): a status, not an error.
+            Err(LockError::Expired) => vec![Outbound::Response {
+                id,
+                result: json!({"status": "expired", "remaining": Value::Null}),
+            }],
         }
-        // The wait already ended (timeout/cancel): a status, not an error.
-        vec![Outbound::Response {
-            id,
-            result: json!({"status": "expired", "remaining": Value::Null}),
-        }]
     }
 
     /// Raise a clarify batch on a session (agent-side handoff; part of the
     /// TurnHandler binding follow-up). Returns the request id.
     pub fn raise_clarify(&mut self, session_id: &str, request_id: &str, qids: &[&str]) -> bool {
-        match self.sessions.get_mut(session_id) {
-            Some(session) => {
-                if session.pending_clarify.is_some() {
-                    return false;
-                }
-                session.pending_clarify = Some((
-                    request_id.to_string(),
-                    qids.iter().map(|s| s.to_string()).collect(),
-                    serde_json::Map::new(),
-                ));
-                true
-            }
-            None => false,
+        if !self.sessions.contains_key(session_id) {
+            return false;
         }
+        let qids: Vec<String> = qids.iter().map(|s| s.to_string()).collect();
+        self.clarify.open_batch(session_id, request_id, &qids)
     }
 
     /// Task 57: reconnect — replay frames newer than `last_seen` from the
