@@ -283,6 +283,17 @@ A stale ledger or a percentage without a pin is a process failure.
   regeneration are deferred — agent execution disabled (RULES §0.1); CI or
   Buffy regenerates them.
 
+### Port-driver divergence log — `agent/subagents/__init__` (a6d60ed)
+
+- Upstream is a docstring-only package facade: no imports, no `__all__`, no
+  executable code, and no exports. Rust exposes the same contract as a read-only
+  `MODULES` catalog and `description()` lookup in `hermes_agent::subagents` so
+  it can be tested; that catalog is the one deliberate divergence from the
+  "no exports" acceptance. It has no side effects, runs no child-agent code,
+  and stubs none of the listed submodules — each is a separate parity row.
+- `tools/port_status.json` and ledger regeneration are deferred — agent
+  execution disabled (RULES §0.1); CI or Buffy records the row.
+
 ## 8. Retarget procedure
 
 Because the local install is v0.23.6 and the base is pinned to v0.21.3:
