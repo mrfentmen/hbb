@@ -2,8 +2,9 @@
 
 Static map only: every "pinned by" row names a committed test already on
 `main`; checks are deferred to CI (RULES §0.1). Tasks 104/106 were first
-pinned in `f91e0b9`/`7d783c6` as `tests/h10_hardening.rs`; this PR
-(`agent/hermes/gw-104-107`) strengthens both and adds the 107 pin.
+pinned in `f91e0b9`/`7d783c6` as `tests/h10_hardening.rs`; PR #274
+(`agent/hermes/gw-104-107`, merged to `main` as `208974d`) strengthened
+both and added the 107 pin.
 
 | Task | Verdict | Evidence |
 |---|---|---|
@@ -16,7 +17,7 @@ pinned in `f91e0b9`/`7d783c6` as `tests/h10_hardening.rs`; this PR
 | 107 auth-token expiry mid-session | NEW PIN | `ServerCore::rotate_token` (`src/server/mod.rs`) + per-frame bearer revalidation in the TCP transport (`src/server/tcp.rs`): a rotated/expired token denies the next frame with `-32001 unauthorized` before dispatch. Pinned by `rotated_token_denies_old_bearer_and_expiry_denies_all` (rotation + `None` expiry deny old/all) and wire test `expired_token_mid_session_denies_next_frame_and_reauth_resumes` (mid-session `-32001`, `close_on_disconnect: false` session survives, history intact under the new token). Auth is transport-level (no contract change: `handle_line` stays unauthenticated, as before). |
 | 108 rapid reconnect no duplication | PINNED | `reconnect_replays_in_order_without_duplicates` and `capabilities_are_identical_after_reconnect` (`tests/h25_probe_edges.rs`); disconnect-reap test above |
 | 109 protocol error catalog snapshot | PINNED | `code` constants in `src/server/mod.rs` (`-32700`, `-32600`, `-32601`, `4000`, `4001`, `4064`, `5035`) plus `fixtures/gateway/error.json` with provenance; `recorded_error_codes_are_probed_or_blocked` (`h25_probe_edges.rs`) ties fixture codes to probe verdicts |
-| 110 publish hardening evidence | THIS FILE | Rows 104/106/107 pinned here; boxes ticked by the lane owner after merge. |
+| 110 publish hardening evidence | DONE | This file: rows 101–109 pinned with test names above; deferred checks listed below. Evidence published 2026-12-08; boxes ticked by lane owner in PR #275. |
 
 Not run (agent execution disabled, RULES §0.1); CI runs all three:
 
