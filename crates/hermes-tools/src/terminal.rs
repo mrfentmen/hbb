@@ -735,6 +735,118 @@ fn tail_text(bytes: &[u8]) -> String {
         .collect()
 }
 
+/// Answer blocking terminal queries emitted by programs inside a PTY.
+///
+/// A background POSIX PTY has no terminal emulator on the master side, so
+/// queries such as `ESC[5n` would otherwise block the child forever. This
+/// scanner strips handled queries from the output stream and returns the
+/// bytes to write back; all other bytes pass through untouched.
+///
+/// Port of `terminal_backends.pty_query_responder` @ a6d60ed
+/// (openai/codex#41436). Divergence: only the byte scanner is ported here;
+/// the upstream live PTY subprocess test belongs to the PTY host, not the
+/// scanner.
+pub struct PtyQueryResponder {
+    // Window size reports spawn dimensions; cursor reports home (1;1)
+    // because no screen is emulated — a bounded answer just unblocks.
+    query_responses: [(&'static [u8], Vec<u8>); 3],
+    pending: Vec<u8>,
+}
+
+impl PtyQueryResponder {
+    const ESC: u8 = 0x1b;
+    const MAX_MODE_DIGITS: usize = 10;
+    // Longest handled sequence: ESC [ ? <digits> $ p
+    const MAX_QUERY_BYTES: usize = Self::MAX_MODE_DIGITS + 5;
+
+    pub fn new(rows: u32, cols: u32) -> Self {
+        Self {
+            query_responses: [
+                (b"\x1b[5n", b"\x1b[0n".to_vec()),
+                (b"\x1b[18t", format!("\x1b[8;{rows};{cols}t").into_bytes()),
+                (b"\x1b[6n", b"\x1b[1;1R".to_vec()),
+            ],
+            pending: Vec::new(),
+        }
+    }
+
+    /// Scan one output chunk: return the chunk with handled queries removed
+    /// and the replies to write to the child's stdin.
+    pub fn process(&mut self, data: &[u8]) -> (Vec<u8>, Vec<u8>) {
+        if self.pending.is_empty() && !data.contains(&Self::ESC) {
+            return (data.to_vec(), Vec::new());
+        }
+
+        let mut output = Vec::with_capacity(data.len());
+        let mut responses = Vec::new();
+
+        for &byte in data {
+            if self.pending.is_empty() && byte != Self::ESC {
+                output.push(byte);
+                continue;
+            }
+
+            if byte == Self::ESC {
+                // A fresh ESC aborts any partial sequence; flush it through.
+                output.extend_from_slice(&self.pending);
+                self.pending.clear();
+            }
+            self.pending.push(byte);
+
+            if self.pending.len() == 1
+                || (self.pending.len() == 2 && self.pending[1] == b'[')
+                || (self.pending[1] == b'['
+                    && !(0x40..=0x7e).contains(&byte)
+                    && self.pending.len() < Self::MAX_QUERY_BYTES)
+            {
+                continue;
+            }
+
+            let seq = &self.pending;
+            let mut reply: Option<&[u8]> = None;
+            for (query, response) in &self.query_responses {
+                if seq.as_slice() == *query {
+                    reply = Some(response.as_slice());
+                    break;
+                }
+            }
+
+            if let Some(response) = reply {
+                responses.extend_from_slice(response);
+            } else if seq.starts_with(b"\x1b[?") && seq.ends_with(b"$p") {
+                let mode = &seq[3..seq.len() - 2];
+                if !mode.is_empty()
+                    && mode.len() <= Self::MAX_MODE_DIGITS
+                    && mode.iter().all(u8::is_ascii_digit)
+                {
+                    // DEC private-mode query: report mode as unrecognized.
+                    responses.extend_from_slice(b"\x1b[?");
+                    responses.extend_from_slice(mode);
+                    responses.extend_from_slice(b";0$y");
+                } else {
+                    output.extend_from_slice(seq);
+                }
+            } else {
+                output.extend_from_slice(seq);
+            }
+            self.pending.clear();
+        }
+
+        (output, responses)
+    }
+
+    /// Return an incomplete trailing sequence; clears it (destructive).
+    pub fn flush(&mut self) -> Vec<u8> {
+        std::mem::take(&mut self.pending)
+    }
+}
+
+impl Default for PtyQueryResponder {
+    fn default() -> Self {
+        Self::new(24, 80)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
