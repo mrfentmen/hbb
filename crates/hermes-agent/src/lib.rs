@@ -43,6 +43,7 @@ pub mod proxy_sources;
 pub mod reactions;
 pub mod reasoning_summaries;
 pub mod run_agent;
+pub mod search_policy;
 pub mod secret_sources;
 pub mod ssl_guard;
 pub mod subagents;
