@@ -81,7 +81,7 @@ fn reclaim_failure_keeps_the_flag_and_warns() {
         true,
         Some("fall0000"),
         Some("claude-opus-5"),
-        |_| ReclaimOutcome::Failed("pool lock poisoned".into()),
+        |_, _| ReclaimOutcome::Failed("pool lock poisoned".into()),
         |_, _| SwapOutcome::Swapped,
     );
     assert_eq!(outcome, RevertOutcome::ReclaimFailed);
@@ -98,7 +98,7 @@ fn cooling_down_entry_keeps_the_flag() {
         true,
         Some("fall0000"),
         Some("claude-opus-5"),
-        |_| ReclaimOutcome::CoolingDown,
+        |_, _| ReclaimOutcome::CoolingDown,
         |_, _| {
             swap_calls.set(swap_calls.get() + 1);
             SwapOutcome::Swapped
@@ -120,7 +120,7 @@ fn reclaimed_entry_swaps_and_clears_the_flag() {
         true,
         Some("fall0000"),
         Some("claude-opus-5"),
-        |_| ReclaimOutcome::Reclaimed {
+        |_, _| ReclaimOutcome::Reclaimed {
             id: Some("pref0000".into()),
             label: Some("subscription-oauth".into()),
         },
@@ -146,7 +146,7 @@ fn refused_swap_still_clears_the_flag() {
         true,
         Some("fall0000"),
         Some("claude-opus-5"),
-        |_| ReclaimOutcome::Reclaimed {
+        |_, _| ReclaimOutcome::Reclaimed {
             id: Some("pref0000".into()),
             label: Some("subscription-oauth".into()),
         },
@@ -168,7 +168,7 @@ fn outcomes_carry_no_credential_material() {
             true,
             Some("fall0000"),
             None,
-            |_| ReclaimOutcome::Reclaimed {
+            |_, _| ReclaimOutcome::Reclaimed {
                 id: Some("pref0000".into()),
                 label: Some("subscription-oauth".into()),
             },
