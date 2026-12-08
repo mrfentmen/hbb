@@ -34,6 +34,7 @@ pub mod next_fire;
 pub mod parse;
 pub mod record;
 pub mod schedule;
+pub mod scripts;
 pub mod ticker;
 pub mod tz;
 
