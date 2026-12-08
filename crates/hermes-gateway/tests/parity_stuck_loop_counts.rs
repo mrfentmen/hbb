@@ -123,13 +123,14 @@ fn concurrent_clears_do_not_resurrect_counters() {
         let entries: Vec<(&str, i64)> = keys.iter().map(|k| (k.as_str(), 2)).collect();
         seed(&path, &entries);
 
+        let path = &path;
         let barrier = Barrier::new(keys.len());
         thread::scope(|scope| {
             for key in &keys {
                 let barrier = &barrier;
                 scope.spawn(move || {
                     barrier.wait();
-                    clear_restart_failure_count(&path, key);
+                    clear_restart_failure_count(path, key);
                 });
             }
         });
