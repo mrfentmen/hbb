@@ -11,8 +11,10 @@ use crate::next_fire::{compute_next_run, ZoneContext};
 use crate::record::JobRecord;
 use crate::schedule::Schedule;
 use crate::ticker::{
-    advance_tick, fire_claim_is_stale, inflight_allowance_seconds, inflight_is_stale,
-    TICKER_INTERVAL_SECONDS,
+    advance_tick, fire_claim_is_stale, inactivity_limit, inactivity_timed_out,
+    inflight_allowance_seconds, inflight_is_stale, live_owner_stale_after, parse_inactivity_timeout,
+    wedged_release_due, INACTIVITY_TIMEOUT_DEFAULT_SECONDS,
+    LIVE_OWNER_STALE_CLAIM_FLOOR_SECONDS, SCRIPT_TIMEOUT_DEFAULT_SECONDS, TICKER_INTERVAL_SECONDS,
 };
 use crate::{natural_to_cron, parse_clock, parse_duration, parse_schedule};
 
@@ -431,9 +433,75 @@ fn run_history_caps_pinned() {
 }
 
 // ---------------------------------------------------------------------------
-// Task 116 — claim TTL expiry releases a stuck job slot (ticker/claim
-// math; the release latch is the scheduler package).
+// Task 116 — job timeout and forced termination: inactivity watchdog math
+// (`cron/scheduler.py:1176-1187,1862-1863,1922-1968`,
+// `cron/scheduler_liveness.py:32-95`), script timeout default
+// (`cron/scheduler.py:1370`), and the wedged-row release bound
+// (`cron/executions.py:194-212,535-544`). Threading, interrupts, and the
+// process-tree kill are the dispatch package's; pinned here are the parse,
+// trip, and release predicates the dispatcher must obey.
 // ---------------------------------------------------------------------------
+
+#[test]
+fn inactivity_timeout_parse_and_limit() {
+    // Defaults and fallbacks (`cron/scheduler.py:1180-1186`).
+    assert_eq!(INACTIVITY_TIMEOUT_DEFAULT_SECONDS, 600.0);
+    assert_eq!(SCRIPT_TIMEOUT_DEFAULT_SECONDS, 3600.0);
+    assert_eq!(LIVE_OWNER_STALE_CLAIM_FLOOR_SECONDS, 7200.0);
+    assert_eq!(parse_inactivity_timeout(""), 600.0);
+    assert_eq!(parse_inactivity_timeout(" 600 "), 600.0);
+    assert_eq!(parse_inactivity_timeout("1800"), 1800.0);
+    assert_eq!(parse_inactivity_timeout("garbage"), 600.0);
+    // 0 passes through as unlimited — resolved by the limit, never a
+    // zero-length trip (`cron/scheduler.py:1862-1863`).
+    assert_eq!(parse_inactivity_timeout("0"), 0.0);
+    assert_eq!(inactivity_limit(600.0), Some(600.0));
+    assert_eq!(inactivity_limit(0.0), None);
+    assert_eq!(inactivity_limit(-5.0), None);
+    assert_eq!(inactivity_limit(f64::INFINITY), None);
+}
+
+#[test]
+fn watchdog_trip_is_inactivity_not_wall_clock() {
+    // Trip on measured idleness >= limit (`scheduler_liveness.py:59-66`);
+    // a busy run never trips however long its wall clock.
+    assert!(!inactivity_timed_out(599.0, 600.0));
+    assert!(inactivity_timed_out(600.0, 600.0));
+    assert!(inactivity_timed_out(4118.0, 600.0));
+    // Unlimited: no limit to trip on (`scheduler.py:1924-1926`).
+    assert_eq!(inactivity_limit(parse_inactivity_timeout("0")), None);
+}
+
+#[test]
+fn wedged_release_bound_derives_from_timeouts() {
+    // Upstream vector (`tests/cron/test_stale_running_recovery.py`):
+    // max(3×600, 3600 script default, 7200 floor) = 7200.
+    assert_eq!(
+        live_owner_stale_after(600.0, SCRIPT_TIMEOUT_DEFAULT_SECONDS),
+        Some(7200.0)
+    );
+    // Each knob can win: 3×3600 = 10800 beats script + floor; a 4h script
+    // timeout beats 3×600 = 1800 and the floor.
+    assert_eq!(live_owner_stale_after(3600.0, 3600.0), Some(10800.0));
+    assert_eq!(live_owner_stale_after(600.0, 14400.0), Some(14400.0));
+    // Unlimited inactivity fails closed: never reclaim live owners
+    // (`cron/executions.py:198-200,206-207`).
+    assert_eq!(live_owner_stale_after(0.0, 3600.0), None);
+    assert_eq!(live_owner_stale_after(f64::INFINITY, 3600.0), None);
+}
+
+#[test]
+fn forced_release_terminalizes_only_past_bound() {
+    let bound = live_owner_stale_after(600.0, SCRIPT_TIMEOUT_DEFAULT_SECONDS);
+    // At exactly the bound the row still holds (upstream `<=` continues).
+    assert!(!wedged_release_due(7200.0, bound));
+    // Past it the row is terminalized to `unknown` so the job fires again;
+    // the wedged process itself is NOT killed there
+    // (`cron/executions.py:535-544` + the NOT-terminated comment).
+    assert!(wedged_release_due(7260.0, bound));
+    // No bound (unlimited timeout): never release.
+    assert!(!wedged_release_due(1_000_000.0, None));
+}
 
 #[test]
 fn claim_ttl_expiry_releases_slot() {
