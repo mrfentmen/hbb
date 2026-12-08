@@ -126,9 +126,9 @@ pub trait LivenessRuntime {
     type Watchdog;
 
     fn install_from_config(&self, user_config: &Value);
-    fn arm_floor_timer(&self) -> Result<Self::Timer, ()>;
+    fn arm_floor_timer(&self) -> Option<Self::Timer>;
     fn is_alive(&self, watchdog: &Self::Watchdog) -> bool;
-    fn start_watchdog(&self, params: WatchdogParams) -> Result<Self::Watchdog, ()>;
+    fn start_watchdog(&self, params: WatchdogParams) -> Option<Self::Watchdog>;
     fn debug(&self, message: &str);
 }
 
@@ -176,8 +176,8 @@ pub fn start_loop_liveness_guards<R: LivenessRuntime>(
 
     if state.loop_floor_timer_handle.is_none() {
         match runtime.arm_floor_timer() {
-            Ok(timer) => state.loop_floor_timer_handle = Some(timer),
-            Err(()) => runtime.debug(FLOOR_TIMER_ARM_FAILURE_LOG),
+            Some(timer) => state.loop_floor_timer_handle = Some(timer),
+            None => runtime.debug(FLOOR_TIMER_ARM_FAILURE_LOG),
         }
     }
 
@@ -187,8 +187,8 @@ pub fn start_loop_liveness_guards<R: LivenessRuntime>(
         .is_none_or(|watchdog| !runtime.is_alive(watchdog));
     if needs_watchdog {
         match runtime.start_watchdog(WatchdogParams::from(config)) {
-            Ok(watchdog) => state.loop_liveness_watchdog = Some(watchdog),
-            Err(()) => runtime.debug(WATCHDOG_START_FAILURE_LOG),
+            Some(watchdog) => state.loop_liveness_watchdog = Some(watchdog),
+            None => runtime.debug(WATCHDOG_START_FAILURE_LOG),
         }
     }
 }

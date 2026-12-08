@@ -6,8 +6,8 @@
 use std::cell::{Cell, RefCell};
 
 use hermes_gateway::run_startup_liveness::{
-    load_user_config_at, start_loop_liveness_guards, LoopLivenessConfig, LoopLivenessState,
-    LivenessRuntime, WatchdogParams, DEFAULT_LOOP_FLOOR_TIMER_INTERVAL_S,
+    load_user_config_at, start_loop_liveness_guards, LivenessRuntime, LoopLivenessConfig,
+    LoopLivenessState, WatchdogParams, DEFAULT_LOOP_FLOOR_TIMER_INTERVAL_S,
     DEFAULT_LOOP_WATCHDOG_INTERVAL_S, DEFAULT_LOOP_WATCHDOG_MAX_STRIKES,
     DEFAULT_LOOP_WATCHDOG_TIMEOUT_S, FLOOR_TIMER_ARM_FAILURE_LOG, LOG_TARGET,
     WATCHDOG_START_FAILURE_LOG,
@@ -33,12 +33,12 @@ impl LivenessRuntime for RecordingRuntime {
         self.installed.borrow_mut().push(user_config.clone());
     }
 
-    fn arm_floor_timer(&self) -> Result<Self::Timer, ()> {
+    fn arm_floor_timer(&self) -> Option<Self::Timer> {
         self.timers_armed.set(self.timers_armed.get() + 1);
         if self.fail_timer.get() {
-            Err(())
+            None
         } else {
-            Ok("timer")
+            Some("timer")
         }
     }
 
@@ -46,12 +46,12 @@ impl LivenessRuntime for RecordingRuntime {
         self.alive.get()
     }
 
-    fn start_watchdog(&self, params: WatchdogParams) -> Result<Self::Watchdog, ()> {
+    fn start_watchdog(&self, params: WatchdogParams) -> Option<Self::Watchdog> {
         if self.fail_watchdog.get() {
-            Err(())
+            None
         } else {
             self.watchdogs.borrow_mut().push(params);
-            Ok("watchdog")
+            Some("watchdog")
         }
     }
 
