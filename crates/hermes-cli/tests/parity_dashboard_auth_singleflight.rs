@@ -1,6 +1,6 @@
 //! Parity tests for
-//! `hermes_cli/dashboard_auth/refresh_singleflight.py` @ 5d59366 (whole
-//! module, 107 lines). The module docstring's contract — one flight per
+//! `hermes_cli/dashboard_auth/refresh_singleflight.py` @ a6d60ed (whole
+//! module, 136 lines). The module docstring's contract — one flight per
 //! rotating credential, success/dead caching, unreachable passthrough,
 //! hint-ordered discovery — is exercised through sync closures over
 //! stub providers.
@@ -14,8 +14,8 @@ use async_trait::async_trait;
 
 use hermes_cli::dashboard_auth::base::{DashboardAuthProvider, ProviderError, Session};
 use hermes_cli::dashboard_auth::refresh_singleflight::{
-    refresh_provider_coalesced, refresh_session_coalesced, reset_for_tests, RefreshCallError,
-    FAILURE_TTL, MAX_ENTRIES, SUCCESS_TTL,
+    forget, refresh_provider_coalesced, refresh_session_coalesced, reset_for_tests,
+    RefreshCallError, FAILURE_TTL, MAX_ENTRIES, SUCCESS_TTL,
 };
 use hermes_cli::dashboard_auth::registry::{clear_providers, register_provider};
 
@@ -23,6 +23,7 @@ static SERIAL: Mutex<()> = Mutex::new(());
 
 struct StubProvider {
     name: &'static str,
+    reuse_detection: bool,
 }
 
 fn session(provider: &str) -> Session {
@@ -45,6 +46,9 @@ impl DashboardAuthProvider for StubProvider {
     }
     fn display_name(&self) -> &str {
         "Stub"
+    }
+    fn refresh_reuse_detection(&self) -> bool {
+        self.reuse_detection
     }
     async fn start_login(
         &self,
@@ -74,10 +78,21 @@ impl DashboardAuthProvider for StubProvider {
 }
 
 fn register(names: &[&'static str]) {
+    register_with_reuse(names, true);
+}
+
+fn register_with_reuse(names: &[&'static str], reuse_detection: bool) {
     clear_providers();
     reset_for_tests();
     for name in names {
-        register_provider(Arc::new(StubProvider { name }), None).unwrap();
+        register_provider(
+            Arc::new(StubProvider {
+                name,
+                reuse_detection,
+            }),
+            None,
+        )
+        .unwrap();
     }
 }
 
@@ -163,6 +178,102 @@ fn unreachable_is_never_cached() {
         assert_eq!(err.to_string(), "provider error: down");
     }
     assert_eq!(calls.load(Ordering::SeqCst), 2, "every attempt retries");
+}
+
+/// PARITY: `_refresh_provider` cache gate — a provider with
+/// `refresh_reuse_detection = False` never gets a success replayed, so
+/// every burst member reaches the provider.
+#[test]
+fn success_is_not_cached_when_reuse_detection_is_disabled() {
+    let _guard = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+    register_with_reuse(&["basic"], false);
+    let calls = AtomicUsize::new(0);
+    let p = provider("basic");
+
+    for _ in 0..2 {
+        let out = refresh_provider_coalesced(&p, "rt-noreuse", || {
+            calls.fetch_add(1, Ordering::SeqCst);
+            Ok(session("basic"))
+        })
+        .expect("refresh succeeds")
+        .expect("session");
+        assert_eq!(out.provider, "basic");
+    }
+    assert_eq!(calls.load(Ordering::SeqCst), 2, "no replay cache");
+    clear_providers();
+    reset_for_tests();
+}
+
+/// PARITY: the cache gate's `session is None or reuse` arm — a dead token is
+/// cached even when the provider disables success caching.
+#[test]
+fn dead_token_is_cached_even_without_reuse_detection() {
+    let _guard = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+    register_with_reuse(&["basic"], false);
+    let calls = AtomicUsize::new(0);
+    let p = provider("basic");
+    for _ in 0..2 {
+        let out = refresh_provider_coalesced(&p, "rt-dead-noreuse", || {
+            calls.fetch_add(1, Ordering::SeqCst);
+            Err(RefreshCallError::Expired)
+        })
+        .expect("expired is not an error");
+        assert!(out.is_none());
+    }
+    assert_eq!(calls.load(Ordering::SeqCst), 1, "dead token cached");
+    clear_providers();
+    reset_for_tests();
+}
+
+/// PARITY: `forget` — dropping either the presented RT or the RT issued by
+/// the cached rotation removes the entry, so logout cannot keep serving a
+/// revoked session.
+#[test]
+fn forget_follows_the_rotation_chain_both_ways() {
+    let _guard = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+    register(&["nous"]);
+    let calls = AtomicUsize::new(0);
+    let p = provider("nous");
+    let rotated = || {
+        let mut issued = session("nous");
+        issued.refresh_token = "rt2".to_string();
+        issued
+    };
+
+    refresh_provider_coalesced(&p, "rt1", || {
+        calls.fetch_add(1, Ordering::SeqCst);
+        Ok(rotated())
+    })
+    .unwrap();
+    // Cached replay: no second provider call.
+    assert!(refresh_provider_coalesced(&p, "rt1", || {
+        calls.fetch_add(1, Ordering::SeqCst);
+        Ok(rotated())
+    })
+    .unwrap()
+    .is_some());
+    assert_eq!(calls.load(Ordering::SeqCst), 1);
+
+    // Forgetting the issued RT also drops the entry keyed on the old RT.
+    forget("rt2");
+    refresh_provider_coalesced(&p, "rt1", || {
+        calls.fetch_add(1, Ordering::SeqCst);
+        Ok(rotated())
+    })
+    .unwrap();
+    assert_eq!(calls.load(Ordering::SeqCst), 2, "rt2 forget cleared rt1");
+
+    // And forgetting the presented RT drops it directly.
+    forget("rt1");
+    refresh_provider_coalesced(&p, "rt1", || {
+        calls.fetch_add(1, Ordering::SeqCst);
+        Ok(rotated())
+    })
+    .unwrap();
+    assert_eq!(calls.load(Ordering::SeqCst), 3);
+
+    clear_providers();
+    reset_for_tests();
 }
 
 #[test]

@@ -208,6 +208,16 @@ pub trait DashboardAuthProvider: Send + Sync {
     fn supports_session(&self) -> bool {
         true
     }
+    /// True when a used refresh token is dead (rotating tokens with reuse
+    /// detection). False when a used RT stays valid — the gate's 30-second
+    /// refresh replay cache must then never serve a rotation a logout has
+    /// since revoked.
+    ///
+    /// PARITY: `DashboardAuthProvider.refresh_reuse_detection` (base.py
+    /// @ a6d60ed, default True).
+    fn refresh_reuse_detection(&self) -> bool {
+        true
+    }
     /// Offers a sign-in flow for the login surfaces. Upstream reads
     /// `getattr(provider, "interactive_login", True)`, so the default is
     /// True: a provisioned-credential provider still authenticates through

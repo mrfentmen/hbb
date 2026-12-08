@@ -189,6 +189,26 @@ Strict: 91/18,093 = **0.50%**.
 - Tests: nested/list truncation, rotation chain (`.1`->`.2`->`.3`), new event
   values, backslash rejection, listener precedence.
 
+## Batch 1 addendum 4: refresh single-flight
+
+Rows closed: **1**. Rows remaining open: **18,001**.
+
+| Row | LOC | PR | Lane |
+|---|---:|---|---|
+| `hermes_cli.dashboard_auth.refresh_singleflight` | 136 | #479 | buffy/port |
+
+`tools/port_status.json` now has 92 done, 126 partial, 17,875 missing.
+Strict: 92/18,093 = **0.51%**.
+
+- `refresh_singleflight`: added the `generation` counter bumped by `forget`,
+  the bidirectional rotation-chain cache eviction, and the
+  `refresh_reuse_detection` cache gate (successes only; dead tokens always
+  cache). Non-cached outcomes let the next waiter run its own provider call,
+  matching upstream's per-caller check under `flight.lock`.
+- `base`: added the `refresh_reuse_detection` trait default (True).
+- Tests: no success replay when detection is disabled, dead-token caching
+  with detection disabled, and forgetting either end of the rotation chain.
+
 ## Deferred checks
 
 `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`,

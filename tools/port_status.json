@@ -304,8 +304,8 @@
   "status": "done"
  },
  "hermes_cli.dashboard_auth.refresh_singleflight": {
-  "retarget_note": "retarget a6d60ed: upstream LOC 107 -> 136; re-certify line-by-line before promoting",
-  "status": "partial"
+  "retarget_note": "done at a6d60ed: generation + forget rotation-chain eviction + refresh_reuse_detection gate",
+  "status": "done"
  },
  "hermes_cli.dashboard_auth.registry": {
   "retarget_note": "a6d60ed: list_interactive_providers and merge/restore done; remaining seam: scope=None must resolve via hermes_home_key/normalize_scope (hermes_constants row)",
