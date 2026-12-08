@@ -24,7 +24,8 @@
         "security.rs",
         "slack.rs",
         "slack_image_batch.rs",
-        "telegram.rs"
+        "telegram.rs",
+        "telegram_rich_parts.rs"
       ]
     },
     {
