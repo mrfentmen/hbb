@@ -463,7 +463,7 @@ impl DeliveryQueue {
                 log::warn!(
                     "Cron delivery {execution_id}: no live gateway within the wait budget; left queued for the next gateway"
                 );
-                return Ok((None, None));
+                return Ok((Some("pending".to_owned()), None));
             }
             conn.execute(
                 "UPDATE deliveries SET status='unknown', finished_at=?, error=?
@@ -485,6 +485,9 @@ impl DeliveryQueue {
         let Some(status) = status else {
             return Ok("timed out waiting for live gateway delivery".to_owned());
         };
+        if status == "pending" {
+            return Ok(String::new());
+        }
         if status == "delivered" || status == "suppressed" {
             return Ok(String::new());
         }
