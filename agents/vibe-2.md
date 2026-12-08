@@ -142,9 +142,18 @@ tool-call redaction test in
 `output_size` byte count, `truncated` flag, output text never carried) is in
 `crates/hermes-agent/src/event.rs` on `main` (landed with #137), pinned by
 the field-name snapshot.
-- [ ] 53. Emit tool error with call id and typed error.
-- [ ] 54. Test output truncation markers.
-- [ ] 55. Document the tool-result taxonomy.
+- [x] 53. Emit tool error with call id and typed error.
+- [x] 54. Test output truncation markers.
+- [x] 55. Document the tool-result taxonomy.
+
+Ticked 53 (2026-12-08, tick 14): the re-cut `AgentEvent::ToolError`
+(`tool.error`, `call_id` + `message`, no raw args or output) is in
+`crates/hermes-agent/src/event.rs` on `main` (landed with #137). Ticked 54
+(2026-12-08, tick 14, this PR): the truncation-marker test
+(`tool_result_truncation_markers_are_typed` — byte count + flag, no output
+text on the wire) added to `crates/hermes-agent/src/event.rs`; the W31
+deferral note updated. Ticked 55 (2026-12-08, tick 14): the tool-result
+taxonomy doc on the `ToolResult` variant (landed with #137).
 - [ ] 56. Snapshot tool-result wire shapes.
 - [ ] 57. Verify result events never leak credentials.
 - [ ] 58. Verify no tool-result test uses a live provider.
