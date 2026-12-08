@@ -215,6 +215,19 @@ A stale ledger or a percentage without a pin is a process failure.
   (2 derived unit tests). Inventory and ledger regeneration are deferred —
   agent execution disabled (RULES §0.1).
 
+### Port-driver divergence log — migration guards (a6d60ed)
+
+- `backend_retired_by_migration` takes the home as `&Path` instead of
+  resolving it through the frozen `hermes-constants` lane. Missing manifest is
+  `false`; unreadable/corrupt/incomplete manifests fail closed as upstream.
+- `relay_plugin_cutover` helpers take config values and the environment as
+  injected arguments, not from frozen config/process lanes; constants and
+  sorted/deduplicated outputs match upstream.
+- Rows set to `done`: `hermes_cli.backend_migration_marker` (3 tests from the
+  pinned suite), `hermes_cli.relay_plugin_cutover` (3 derived unit tests).
+  Inventory and ledger regeneration are deferred — agent execution disabled
+  (RULES §0.1).
+
 ## 8. Retarget procedure
 
 Because the local install is v0.23.6 and the base is pinned to v0.21.3:

@@ -4,6 +4,7 @@
 //! so this crate can sit below the agent, gateway, and tool layers that import
 //! it upstream.
 
+pub mod backend_migration_marker;
 pub mod build_info;
 pub mod cli_output;
 pub mod colors;
@@ -15,6 +16,7 @@ pub mod input_sanitize;
 pub mod lifecycle;
 pub mod main_query_file;
 pub mod model_search;
+pub mod relay_plugin_cutover;
 pub mod secret_prompt;
 pub mod setup_hidden_env;
 pub mod sqlite_util;
@@ -25,9 +27,14 @@ pub mod toolset_validation;
 pub mod url_utils;
 pub mod utf8;
 
+pub use backend_migration_marker::{backend_retired_by_migration, MANIFEST_NAME};
 pub use config_turn_limit::{turn_limit_label, TURN_LIMIT_UNLIMITED};
 pub use main_query_file::{
     query_file_error_message, read_query_file, QueryFileError, QUERY_FILE_EXIT_CODE,
+};
+pub use relay_plugin_cutover::{
+    configured_legacy_relay_env_vars, legacy_relay_plugin_keys, LEGACY_RELAY_EXPORT_ENV_VARS,
+    LEGACY_RELAY_PLUGIN_KEYS, RELAY_PLUGINS_CONFIG_ENV,
 };
 pub use toolset_scope::toolset_allowed_for_platform;
 pub use url_utils::format_url_host;
