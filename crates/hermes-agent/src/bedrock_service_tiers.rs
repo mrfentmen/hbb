@@ -48,9 +48,7 @@ pub fn bedrock_fast_mode_overrides(
         .find(|(id, _)| *id == model)
         .map(|(_, urls)| *urls)
         .unwrap_or(&[]);
-    if tier == Some("ultrafast")
-        && routes.contains(&base_url.unwrap_or("").trim_end_matches('/'))
-    {
+    if tier == Some("ultrafast") && routes.contains(&base_url.unwrap_or("").trim_end_matches('/')) {
         return Some(json!({"service_tier": "ultrafast"}));
     }
     None

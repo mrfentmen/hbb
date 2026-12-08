@@ -31,7 +31,11 @@ fn documented_triple_returns_the_ultrafast_override() {
 #[test]
 fn trailing_slashes_are_stripped_before_membership() {
     assert_eq!(
-        bedrock_fast_mode_overrides(Some(SOL), Some("https://bedrock-mantle.us-east-1.api.aws/openai/v1///"), Some("ultrafast")),
+        bedrock_fast_mode_overrides(
+            Some(SOL),
+            Some("https://bedrock-mantle.us-east-1.api.aws/openai/v1///"),
+            Some("ultrafast")
+        ),
         Some(json!({"service_tier": "ultrafast"}))
     );
 }
@@ -42,11 +46,19 @@ fn trailing_slashes_are_stripped_before_membership() {
 #[test]
 fn undocumented_endpoint_stays_none() {
     assert_eq!(
-        bedrock_fast_mode_overrides(Some(SOL), Some("https://bedrock-mantle.eu-west-1.api.aws/openai/v1"), Some("ultrafast")),
+        bedrock_fast_mode_overrides(
+            Some(SOL),
+            Some("https://bedrock-mantle.eu-west-1.api.aws/openai/v1"),
+            Some("ultrafast")
+        ),
         None
     );
     assert_eq!(
-        bedrock_fast_mode_overrides(Some(SOL), Some("https://bedrock-runtime.us-east-1.amazonaws.com"), Some("ultrafast")),
+        bedrock_fast_mode_overrides(
+            Some(SOL),
+            Some("https://bedrock-runtime.us-east-1.amazonaws.com"),
+            Some("ultrafast")
+        ),
         None
     );
     assert_eq!(
@@ -138,7 +150,16 @@ fn url_reject_matrix_matches_upstream() {
 // PARITY: tests/agent/test_bedrock_ultrafast.py lines 22-23
 #[test]
 fn tier_reject_matrix_matches_upstream() {
-    for tier in [None, Some(""), Some("priority"), Some("auto"), Some("cold"), Some("flex"), Some("reserved"), Some("default")] {
+    for tier in [
+        None,
+        Some(""),
+        Some("priority"),
+        Some("auto"),
+        Some("cold"),
+        Some("flex"),
+        Some("reserved"),
+        Some("default"),
+    ] {
         assert_eq!(
             bedrock_fast_mode_overrides(Some(SOL), Some(MANTLE), tier),
             None,
