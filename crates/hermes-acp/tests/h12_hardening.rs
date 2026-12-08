@@ -82,17 +82,14 @@ fn h122_session_load_missing_session_id_is_32602() {
     init(&mut server, 1, 1);
 
     // No params object at all: typed invalid-params, never a null result.
-    let out = server.handle_line(
-        r#"{"jsonrpc":"2.0","id":2,"method":"session/load","params":{}}"#,
-    );
+    let out = server.handle_line(r#"{"jsonrpc":"2.0","id":2,"method":"session/load","params":{}}"#);
     let v = parse(&out);
     assert_eq!(v[0]["id"], 2);
     assert_eq!(v[0]["error"]["code"], -32602);
 
     // Present-but-wrong shape (no sessionId): same typed error.
-    let out = server.handle_line(
-        r#"{"jsonrpc":"2.0","id":3,"method":"session/load","params":{"cwd":"/"}}"#,
-    );
+    let out = server
+        .handle_line(r#"{"jsonrpc":"2.0","id":3,"method":"session/load","params":{"cwd":"/"}}"#);
     let v = parse(&out);
     assert_eq!(v[0]["error"]["code"], -32602);
 
