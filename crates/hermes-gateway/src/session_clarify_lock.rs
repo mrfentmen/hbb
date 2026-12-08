@@ -14,10 +14,20 @@
 //! - 'gateway.session_server_requests.may_settle' is the single entitlement
 //!   rule shared with a closing response frame (own authority,
 //!   'session:respond', attached to that session).
+//!
 //! Both are injected by the caller; this row owns only the handler's param
 //! validation, answer coercion, and result shape.
 
 use serde_json::Value;
+
+/// The entitlement seam: `may_settle` for one connection.
+pub type SessionOk<'a> = dyn Fn(&str, &Value) -> bool + 'a;
+
+/// `lock_answer`'s remaining-question result.
+type LockRemaining = Result<Option<Vec<String>>, ()>;
+
+/// The open-request-table seam: `lock_answer` from session_server_requests.
+pub type LockAnswer<'a> = dyn Fn(&str, &str, Option<&str>, &SessionOk<'a>) -> LockRemaining + 'a;
 
 /// The handler's only refusal. Upstream raises AuthorityRefusal('invalid_params').
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -68,17 +78,12 @@ fn json_dumps(value: &Value) -> String {
 /// 'expired', not an error), and Err(()) for an unknown question id
 /// (Python ValueError -> invalid_params). 'entitled' is the same
 /// may_settle check the closing response frame runs.
-pub fn clarify_lock(
+pub fn clarify_lock<'a>(
     params: &Value,
-    authority: &Value,
-    actor: &str,
-    may_settle: &dyn Fn(&Value, &str, &str, &Value) -> bool,
-    lock_answer: &dyn Fn(
-        &str,
-        &str,
-        Option<&str>,
-        &dyn Fn(&str, &Value) -> bool,
-    ) -> Result<Option<Vec<String>>, ()>,
+    authority: &'a Value,
+    actor: &'a str,
+    may_settle: &'a dyn Fn(&Value, &str, &str, &Value) -> bool,
+    lock_answer: &LockAnswer<'a>,
 ) -> Result<Value, ClarifyLockError> {
     // The dispatcher already refused unknown keys and mistyped fields against
     // ClarifyLockParams; a missing or empty id is the handler's own refusal.

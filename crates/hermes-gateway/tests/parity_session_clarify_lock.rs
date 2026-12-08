@@ -9,7 +9,7 @@ use std::cell::RefCell;
 
 use serde_json::{json, Value};
 
-use hermes_gateway::session_clarify_lock::{clarify_lock, ClarifyLockError};
+use hermes_gateway::session_clarify_lock::{clarify_lock, ClarifyLockError, SessionOk};
 
 /// Test stand-in for one open batch in session_server_requests._open.
 struct Pending {
@@ -32,7 +32,7 @@ impl Pending {
         request_id: &str,
         question_id: &str,
         answer: Option<&str>,
-        entitled: &dyn Fn(&str, &Value) -> bool,
+        entitled: &SessionOk<'_>,
     ) -> Result<Option<Vec<String>>, ()> {
         if !self.open || request_id != "srq-1" || !entitled("s", &json!({"method": "clarify"})) {
             return Ok(None);
@@ -73,12 +73,10 @@ fn attached_owner(authority: &Value, actor: &str, session_id: &str, events: &Val
 fn locks_answers_newest_wins_settles_then_expires() {
     let authority = authority();
     let table = RefCell::new(Pending::new(&["q0", "q1"]));
-    let lock_answer = |request_id: &str,
-                       qid: &str,
-                       answer: Option<&str>,
-                       entitled: &dyn Fn(&str, &Value) -> bool| {
-        table.borrow_mut().lock(request_id, qid, answer, entitled)
-    };
+    let lock_answer =
+        |request_id: &str, qid: &str, answer: Option<&str>, entitled: &SessionOk<'_>| {
+            table.borrow_mut().lock(request_id, qid, answer, entitled)
+        };
     let params = |qid: &str, answer: Value| json!({"request_id": "srq-1", "question_id": qid, "answer": answer});
 
     let first = clarify_lock(
@@ -141,12 +139,10 @@ fn locks_answers_newest_wins_settles_then_expires() {
 #[test]
 fn refuses_missing_or_empty_ids_before_locking() {
     let table = RefCell::new(Pending::new(&["q0"]));
-    let lock_answer = |request_id: &str,
-                       qid: &str,
-                       answer: Option<&str>,
-                       entitled: &dyn Fn(&str, &Value) -> bool| {
-        table.borrow_mut().lock(request_id, qid, answer, entitled)
-    };
+    let lock_answer =
+        |request_id: &str, qid: &str, answer: Option<&str>, entitled: &SessionOk<'_>| {
+            table.borrow_mut().lock(request_id, qid, answer, entitled)
+        };
     for params in [
         json!({"question_id": "q0", "answer": "x"}),
         json!({"request_id": "", "question_id": "q0"}),
@@ -183,12 +179,10 @@ fn coerces_answers_like_json_dumps_ensure_ascii_false() {
     ];
     for (answer, expected) in cases {
         let table = RefCell::new(Pending::new(&["q0"]));
-        let lock_answer = |request_id: &str,
-                           qid: &str,
-                           answer: Option<&str>,
-                           entitled: &dyn Fn(&str, &Value) -> bool| {
-            table.borrow_mut().lock(request_id, qid, answer, entitled)
-        };
+        let lock_answer =
+            |request_id: &str, qid: &str, answer: Option<&str>, entitled: &SessionOk<'_>| {
+                table.borrow_mut().lock(request_id, qid, answer, entitled)
+            };
         let params = json!({"request_id": "srq-1", "question_id": "q0", "answer": answer});
         clarify_lock(
             &params,
@@ -204,12 +198,10 @@ fn coerces_answers_like_json_dumps_ensure_ascii_false() {
     // Absent answer is Python's params.get('answer', '') — an empty string,
     // not a skipped question.
     let table = RefCell::new(Pending::new(&["q0"]));
-    let lock_answer = |request_id: &str,
-                       qid: &str,
-                       answer: Option<&str>,
-                       entitled: &dyn Fn(&str, &Value) -> bool| {
-        table.borrow_mut().lock(request_id, qid, answer, entitled)
-    };
+    let lock_answer =
+        |request_id: &str, qid: &str, answer: Option<&str>, entitled: &SessionOk<'_>| {
+            table.borrow_mut().lock(request_id, qid, answer, entitled)
+        };
     let params = json!({"request_id": "srq-1", "question_id": "q0"});
     clarify_lock(
         &params,
@@ -223,12 +215,10 @@ fn coerces_answers_like_json_dumps_ensure_ascii_false() {
 
     // A string answer is never JSON-encoded, including non-ASCII.
     let table = RefCell::new(Pending::new(&["q0"]));
-    let lock_answer = |request_id: &str,
-                       qid: &str,
-                       answer: Option<&str>,
-                       entitled: &dyn Fn(&str, &Value) -> bool| {
-        table.borrow_mut().lock(request_id, qid, answer, entitled)
-    };
+    let lock_answer =
+        |request_id: &str, qid: &str, answer: Option<&str>, entitled: &SessionOk<'_>| {
+            table.borrow_mut().lock(request_id, qid, answer, entitled)
+        };
     let params = json!({"request_id": "srq-1", "question_id": "q0", "answer": "café"});
     clarify_lock(
         &params,
@@ -255,12 +245,10 @@ fn entitlement_uses_authority_actor_session_and_request_events() {
         true
     };
     let table = RefCell::new(Pending::new(&["q0"]));
-    let lock_answer = |request_id: &str,
-                       qid: &str,
-                       answer: Option<&str>,
-                       entitled: &dyn Fn(&str, &Value) -> bool| {
-        table.borrow_mut().lock(request_id, qid, answer, entitled)
-    };
+    let lock_answer =
+        |request_id: &str, qid: &str, answer: Option<&str>, entitled: &SessionOk<'_>| {
+            table.borrow_mut().lock(request_id, qid, answer, entitled)
+        };
     let params = json!({"request_id": "srq-1", "question_id": "q0", "answer": "red"});
     clarify_lock(&params, &auth, "owner", &may_settle, &lock_answer).unwrap();
     assert_eq!(
@@ -275,12 +263,10 @@ fn entitlement_uses_authority_actor_session_and_request_events() {
 
     // A viewer who is not entitled cannot settle the batch.
     let table = RefCell::new(Pending::new(&["q0"]));
-    let lock_answer = |request_id: &str,
-                       qid: &str,
-                       answer: Option<&str>,
-                       entitled: &dyn Fn(&str, &Value) -> bool| {
-        table.borrow_mut().lock(request_id, qid, answer, entitled)
-    };
+    let lock_answer =
+        |request_id: &str, qid: &str, answer: Option<&str>, entitled: &SessionOk<'_>| {
+            table.borrow_mut().lock(request_id, qid, answer, entitled)
+        };
     let refused = |_: &Value, _: &str, _: &str, _: &Value| false;
     assert_eq!(
         clarify_lock(&params, &auth, "someone-else", &refused, &lock_answer).unwrap(),
