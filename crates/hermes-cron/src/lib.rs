@@ -10,6 +10,8 @@
 //!   `cron/jobs.py:1195-1262`)
 //! - grace/lateness classification ([`grace`], catch-up.json)
 //! - deadline ticker math + cadence ([`ticker`], §63)
+//! - durable at-most-once delivery handoff ([`delivery_queue`],
+//!   `cron/delivery_queue.py`)
 //!
 //! Not in v1 (later packages, deliberately not invented here): run ledger,
 //! overlap/claim policy, retry ladders, dispatch, CLI, any I/O.
@@ -28,6 +30,7 @@
 
 pub mod cron_expr;
 pub mod delivery_origin;
+pub mod delivery_queue;
 pub mod error;
 pub mod grace;
 pub mod history;
@@ -45,6 +48,10 @@ mod tests;
 
 pub use cron_expr::CronExpr;
 pub use delivery_origin::{stamp_origin_discriminators, DeliveryOrigin};
+pub use delivery_queue::{
+    queue_path, Delivery, DeliveryQueue, DEFAULT_DELIVERY_WAIT_TIMEOUT_SECONDS,
+    MAX_TERMINAL_DELIVERIES, TERMINAL,
+};
 pub use error::{CronError, SCHEDULE_USAGE};
 pub use grace::{
     catch_up_allowed, classify_dispatch_lateness, compute_grace_seconds, DispatchKind,
