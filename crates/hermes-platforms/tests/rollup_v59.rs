@@ -1131,9 +1131,9 @@ fn task_592_reconcile_v50_v54_rollups_with_v55_v58() {
     let claimed = evidence_file_paths(&r34);
     assert_eq!(
         claimed.len(),
-        53,
-        "task 592: rollup_v34's evidence-file table drifted (53 entries incl. \
-         the 5 src pins)"
+        54,
+        "task 592: rollup_v34's evidence-file table drifted (54 entries incl. \
+         the 6 src pins)"
     );
     for key in [
         "wave6_batch",
