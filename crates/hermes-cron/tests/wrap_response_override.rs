@@ -12,14 +12,24 @@ fn normaliser_accepts_only_bool_or_null() {
         (json!(false), Some(false)),
         (Value::Null, None),
     ] {
-        assert_eq!(normalize_wrap_response(&value).unwrap(), expected, "{value}");
+        assert_eq!(
+            normalize_wrap_response(&value).unwrap(),
+            expected,
+            "{value}"
+        );
         assert_eq!(normalize_catch_up(&value).unwrap(), expected, "{value}");
     }
 }
 
 #[test]
 fn normaliser_rejects_strings_and_ints() {
-    for value in [json!("false"), json!("true"), json!("off"), json!(0), json!(1)] {
+    for value in [
+        json!("false"),
+        json!("true"),
+        json!("off"),
+        json!(0),
+        json!(1),
+    ] {
         assert_eq!(
             normalize_wrap_response(&value).unwrap_err(),
             CronError::InvalidJob(
@@ -29,7 +39,9 @@ fn normaliser_rejects_strings_and_ints() {
         );
         assert_eq!(
             normalize_catch_up(&value).unwrap_err(),
-            CronError::InvalidJob("catch_up must be true, false, or null (use the default).".into()),
+            CronError::InvalidJob(
+                "catch_up must be true, false, or null (use the default).".into()
+            ),
             "{value}"
         );
     }
