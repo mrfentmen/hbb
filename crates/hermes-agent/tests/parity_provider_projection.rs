@@ -65,12 +65,24 @@ fn non_object_rows_and_absent_projections_are_dropped() {
         ],
     });
     let mut iters = 0_u64;
-    let spliced = splice_provider_projection(&mut messages, &response, None, &mut iters, stamp);
+    let spliced = splice_provider_projection(
+        &mut messages,
+        &response,
+        None,
+        &mut iters,
+        stamp,
+    );
     assert_eq!(spliced, 1);
     assert_eq!(messages.len(), 1);
 
     let mut no_projection = vec![];
-    let spliced = splice_provider_projection(&mut no_projection, &json!({}), None, &mut iters, stamp);
+    let spliced = splice_provider_projection(
+        &mut no_projection,
+        &json!({}),
+        None,
+        &mut iters,
+        stamp,
+    );
     assert_eq!(spliced, 0);
     assert!(no_projection.is_empty());
 }
@@ -97,7 +109,13 @@ fn iteration_counts_coerce_like_python_int() {
         let mut messages: Vec<Value> = vec![];
         let response = json!({ "hermes_provider_tool_iterations": raw });
         let mut iters = 0_u64;
-        splice_provider_projection(&mut messages, &response, None, &mut iters, stamp);
+        splice_provider_projection(
+            &mut messages,
+            &response,
+            None,
+            &mut iters,
+            stamp,
+        );
         assert_eq!(iters, expected, "{raw}");
     }
 }
