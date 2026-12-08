@@ -10,6 +10,8 @@
 //!   `cron/jobs.py:1195-1262`)
 //! - grace/lateness classification ([`grace`], catch-up.json)
 //! - deadline ticker math + cadence ([`ticker`], §63)
+//! - cron job prompt assembly ([`scheduler_prompt`],
+//!   `cron/scheduler_prompt.py` @ a6d60ed; collaborators injected, see module)
 //!
 //! Not in v1 (later packages, deliberately not invented here): run ledger,
 //! overlap/claim policy, retry ladders, dispatch, CLI, any I/O.
@@ -36,6 +38,7 @@ pub mod next_fire;
 pub mod parse;
 pub mod record;
 pub mod schedule;
+pub mod scheduler_prompt;
 pub mod ticker;
 pub mod tz;
 
