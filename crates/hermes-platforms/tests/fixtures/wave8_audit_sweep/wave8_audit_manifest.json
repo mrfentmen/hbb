@@ -49,6 +49,7 @@
         "simplex.rs",
         "slack.rs",
         "sms.rs",
+        "signal.rs",
         "teams.rs",
         "telegram.rs",
         "wecom.rs",
