@@ -449,7 +449,10 @@ pub fn prepend_unset<'a>(cmd_string: &str, names: impl IntoIterator<Item = &'a s
         return cmd_string.to_string();
     }
     let quoted: Vec<String> = names.into_iter().map(shlex_quote).collect();
-    format!("unset {} 2>/dev/null || true\n{cmd_string}", quoted.join(" "))
+    format!(
+        "unset {} 2>/dev/null || true\n{cmd_string}",
+        quoted.join(" ")
+    )
 }
 
 /// Env for the docker/ssh CLIENT subprocess: forwarded values travel here
@@ -532,8 +535,12 @@ pub fn run_capture(
     command
         .args(args)
         .stdin(Stdio::null())
-        .stdout(Stdio::from(stdout_file.try_clone().map_err(RunCaptureError::Io)?))
-        .stderr(Stdio::from(stderr_file.try_clone().map_err(RunCaptureError::Io)?));
+        .stdout(Stdio::from(
+            stdout_file.try_clone().map_err(RunCaptureError::Io)?,
+        ))
+        .stderr(Stdio::from(
+            stderr_file.try_clone().map_err(RunCaptureError::Io)?,
+        ));
     if let Some(env) = env {
         command.env_clear();
         for (name, value) in env {

@@ -160,8 +160,14 @@ fn provider_blocklist_is_case_folded_and_extendable() {
 
     let mut registered = BTreeSet::new();
     registered.insert("CUSTOM_ENDPOINT_TOKEN".to_string());
-    assert!(is_provider_env_blocklisted("custom_endpoint_token", Some(&registered)));
-    assert!(!is_provider_env_blocklisted("OTHER_TOKEN", Some(&registered)));
+    assert!(is_provider_env_blocklisted(
+        "custom_endpoint_token",
+        Some(&registered)
+    ));
+    assert!(!is_provider_env_blocklisted(
+        "OTHER_TOKEN",
+        Some(&registered)
+    ));
 }
 
 #[test]
@@ -245,20 +251,13 @@ fn process_env_wins_but_empty_value_falls_back_to_dotenv() {
 
 #[test]
 fn multiplex_unset_only_scoped_shell_names() {
-    let _env = EnvGuard::new()
-        .unset("PARITY_SCOPED_MISSING")
-        .unset("PATH");
+    let _env = EnvGuard::new().unset("PARITY_SCOPED_MISSING").unset("PATH");
     let sources = PassthroughSources {
         multiplex_active: true,
-        passthrough_keys: [
-            "PARITY_SCOPED_MISSING",
-            "PATH",
-            "bad-name",
-            "9BAD",
-        ]
-        .into_iter()
-        .map(str::to_string)
-        .collect(),
+        passthrough_keys: ["PARITY_SCOPED_MISSING", "PATH", "bad-name", "9BAD"]
+            .into_iter()
+            .map(str::to_string)
+            .collect(),
         ..PassthroughSources::default()
     };
 
@@ -391,13 +390,8 @@ fn run_capture_check_and_exit_code() {
 #[test]
 fn run_capture_timeout_and_spawn_failure() {
     let _env = EnvGuard::new();
-    let err = run_capture(
-        &sh_cmd("sleep 5"),
-        Duration::from_millis(150),
-        false,
-        None,
-    )
-    .expect_err("timeout");
+    let err = run_capture(&sh_cmd("sleep 5"), Duration::from_millis(150), false, None)
+        .expect_err("timeout");
     assert!(matches!(&err, RunCaptureError::Timeout), "{err}");
 
     let missing = ["parity-no-such-binary-7f3a".to_string()];
