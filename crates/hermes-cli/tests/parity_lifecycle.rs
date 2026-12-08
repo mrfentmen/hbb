@@ -6,10 +6,10 @@
 // The tests share process-global slots, so they serialize on a mutex.
 
 use hermes_cli::lifecycle::{
-    ainvoke_hook, finalize_session, has_hook, hook_known_unused, invoke_hook,
-    session_end_messages, set_async_lifecycle_plugins, set_lifecycle_observer,
-    set_lifecycle_plugins, set_relay_coordinator, set_safe_worker_enabled, AsyncLifecyclePlugins,
-    LifecycleKwargs, LifecycleObserver, LifecyclePlugins, RelayCoordinator,
+    ainvoke_hook, finalize_session, has_hook, hook_known_unused, invoke_hook, session_end_messages,
+    set_async_lifecycle_plugins, set_lifecycle_observer, set_lifecycle_plugins,
+    set_relay_coordinator, set_safe_worker_enabled, AsyncLifecyclePlugins, LifecycleKwargs,
+    LifecycleObserver, LifecyclePlugins, RelayCoordinator,
 };
 use parking_lot::{Mutex, MutexGuard};
 use serde_json::{json, Map, Value};
