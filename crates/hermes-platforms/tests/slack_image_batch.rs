@@ -116,7 +116,7 @@ impl Server {
     }
 
     fn url(&self, path: &str) -> String {
-        format!("http://{}{}", self.addr, path)
+        format!("http://127.0.0.1:{}{}", self.addr.port(), path)
     }
 }
 
