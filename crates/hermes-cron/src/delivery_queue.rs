@@ -703,7 +703,7 @@ fn prune_terminal(conn: &Connection, keep: usize) -> Result<(), String> {
             |row| row.get(0),
         )
         .map_err(|err| err.to_string())?;
-    let excess = count.saturating_sub(keep.max(0) as i64);
+    let excess = count.saturating_sub(keep as i64);
     if excess > 0 {
         let order = "ORDER BY julianday(finished_at), finished_at,
                              julianday(created_at), created_at, execution_id";
