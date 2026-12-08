@@ -52,9 +52,9 @@ pub enum ApprovalError {
 impl fmt::Display for ApprovalError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::NoChat => f.write_str(
-                "Approval notification unavailable: no chat can show this prompt",
-            ),
+            Self::NoChat => {
+                f.write_str("Approval notification unavailable: no chat can show this prompt")
+            }
             Self::Delivery(message) => f.write_str(message),
         }
     }
