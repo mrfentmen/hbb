@@ -21,6 +21,7 @@ fn cron_read_forms_match_upstream() {
     assert_eq!(cron_read(&["list", "-a"]), Some(CronRead::ListAll));
     // set(tokens[1:]) <= {'--all', '-a'}: order and duplicates do not matter.
     assert_eq!(cron_read(&["list", "-a", "--all"]), Some(CronRead::ListAll));
+    assert_eq!(cron_read(&["list", "-a", "-a"]), Some(CronRead::ListAll));
     assert_eq!(cron_read(&["LIST", "-a"]), Some(CronRead::ListAll));
 
     assert_eq!(cron_read(&["--all"]), None);
