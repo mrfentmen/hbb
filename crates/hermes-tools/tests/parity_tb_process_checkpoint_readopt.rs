@@ -59,7 +59,10 @@ fn gone_pid_is_pruned_without_a_false_completion() {
 
 #[test]
 fn kill_reaches_a_readopted_child_with_an_unreadable_start_time() {
-    let mut child = std::process::Command::new("sleep").arg("30").spawn().unwrap();
+    let mut child = std::process::Command::new("sleep")
+        .arg("30")
+        .spawn()
+        .unwrap();
     let action = readopt(true, Some("42"), None);
     assert_eq!(action, Readopt::Running);
     unsafe { libc::kill(child.id() as i32, libc::SIGKILL) };
@@ -70,7 +73,10 @@ fn kill_reaches_a_readopted_child_with_an_unreadable_start_time() {
 #[cfg(target_os = "linux")]
 #[test]
 fn checkpoint_recovery_uses_the_recorded_start_time() {
-    let mut child = std::process::Command::new("sleep").arg("30").spawn().unwrap();
+    let mut child = std::process::Command::new("sleep")
+        .arg("30")
+        .spawn()
+        .unwrap();
     let real = start_time(child.id()).expect("/proc start time");
     let dir = tempfile::tempdir().unwrap();
     let checkpoint = dir.path().join("procs.json");

@@ -46,7 +46,10 @@ fn apply_sync_back(
     }
     let mut applied = Vec::new();
     for (path, bytes) in remote {
-        if pushed.get(path).is_some_and(|hash| *hash == hash_bytes(bytes)) {
+        if pushed
+            .get(path)
+            .is_some_and(|hash| *hash == hash_bytes(bytes))
+        {
             continue;
         }
         let host = infer_host_path(path, mapping);
@@ -124,17 +127,30 @@ fn changed_remote_file_is_applied_to_the_host() {
     let host = dir.path().join("host/skill.py");
     std::fs::create_dir_all(host.parent().unwrap()).unwrap();
     std::fs::write(&host, b"print('v1')").unwrap();
-    let mapping = vec![mapping(dir.path(), "host/skill.py", "/root/.hermes/skill.py")];
+    let mapping = vec![mapping(
+        dir.path(),
+        "host/skill.py",
+        "/root/.hermes/skill.py",
+    )];
     let mut pushed = HashMap::new();
-    pushed.insert("/root/.hermes/skill.py".to_string(), hash_bytes(b"print('v1')"));
+    pushed.insert(
+        "/root/.hermes/skill.py".to_string(),
+        hash_bytes(b"print('v1')"),
+    );
     let applied = apply_sync_back(
-        &[("/root/.hermes/skill.py".to_string(), b"print('v2 - edited on remote')".to_vec())],
+        &[(
+            "/root/.hermes/skill.py".to_string(),
+            b"print('v2 - edited on remote')".to_vec(),
+        )],
         &mapping,
         &pushed,
         None,
     );
     assert_eq!(applied, vec![host.clone()]);
-    assert_eq!(std::fs::read(&host).unwrap(), b"print('v2 - edited on remote')");
+    assert_eq!(
+        std::fs::read(&host).unwrap(),
+        b"print('v2 - edited on remote')"
+    );
 }
 
 #[test]
@@ -149,7 +165,10 @@ fn new_remote_file_is_inferred_from_the_mapped_parent() {
         "/root/.hermes/skills/existing.py",
     )];
     let applied = apply_sync_back(
-        &[("/root/.hermes/skills/new_skill.py".to_string(), b"# brand new".to_vec())],
+        &[(
+            "/root/.hermes/skills/new_skill.py".to_string(),
+            b"# brand new".to_vec(),
+        )],
         &mapping,
         &HashMap::new(),
         None,
@@ -165,7 +184,11 @@ fn unmapped_remote_paths_and_unchanged_files_are_skipped() {
     let host = dir.path().join("host/skills/a.py");
     std::fs::create_dir_all(host.parent().unwrap()).unwrap();
     std::fs::write(&host, b"content").unwrap();
-    let mapping = vec![mapping(dir.path(), "host/skills/a.py", "/root/.hermes/skills/a.py")];
+    let mapping = vec![mapping(
+        dir.path(),
+        "host/skills/a.py",
+        "/root/.hermes/skills/a.py",
+    )];
     assert_eq!(
         infer_host_path("/root/.hermes/cache/new.json", &mapping),
         None
@@ -187,9 +210,16 @@ fn size_cap_prevents_extraction() {
     let dir = tempfile::tempdir().unwrap();
     let host = dir.path().join("host_skill.md");
     std::fs::write(&host, b"original").unwrap();
-    let mapping = vec![mapping(dir.path(), "host_skill.md", "/root/.hermes/skill.md")];
+    let mapping = vec![mapping(
+        dir.path(),
+        "host_skill.md",
+        "/root/.hermes/skill.md",
+    )];
     let applied = apply_sync_back(
-        &[("/root/.hermes/skill.md".to_string(), b"remote_version".to_vec())],
+        &[(
+            "/root/.hermes/skill.md".to_string(),
+            b"remote_version".to_vec(),
+        )],
         &mapping,
         &HashMap::new(),
         Some(1),
@@ -202,9 +232,13 @@ fn size_cap_prevents_extraction() {
 fn stale_temp_cleanup_uses_owner_liveness_then_age() {
     let dir = tempfile::tempdir().unwrap();
     let dead_fresh = dir.path().join(format!("{TEMP_PREFIX}4294967294-a.tar"));
-    let live_fresh = dir.path().join(format!("{TEMP_PREFIX}{}-b", std::process::id()));
+    let live_fresh = dir
+        .path()
+        .join(format!("{TEMP_PREFIX}{}-b", std::process::id()));
     let legacy_fresh = dir.path().join(format!("{TEMP_PREFIX}legacy.tar"));
-    let live_old = dir.path().join(format!("{TEMP_PREFIX}{}-c.tar", std::process::id()));
+    let live_old = dir
+        .path()
+        .join(format!("{TEMP_PREFIX}{}-c.tar", std::process::id()));
     std::fs::write(&dead_fresh, b"x").unwrap();
     std::fs::create_dir_all(&live_fresh).unwrap();
     std::fs::write(&legacy_fresh, b"x").unwrap();
@@ -220,7 +254,10 @@ fn stale_temp_cleanup_uses_owner_liveness_then_age() {
         .unwrap();
 
     let removed = cleanup_stale_temp(dir.path(), now);
-    assert_eq!(removed, 2, "dead-fresh and live-old entries must be reclaimed");
+    assert_eq!(
+        removed, 2,
+        "dead-fresh and live-old entries must be reclaimed"
+    );
     assert!(!dead_fresh.exists());
     assert!(!live_old.exists());
     assert!(live_fresh.exists());

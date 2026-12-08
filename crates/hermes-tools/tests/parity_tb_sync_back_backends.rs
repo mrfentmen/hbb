@@ -6,9 +6,7 @@
 //! Checks deferred to CI — agent execution disabled (RULES §0.1).
 
 fn ssh_bulk_download_command(user: &str, host: &str, remote_home: &str) -> String {
-    format!(
-        "ssh {user}@{host} tar cf - --exclude='*.sock' -C / {remote_home}/.hermes"
-    )
+    format!("ssh {user}@{host} tar cf - --exclude='*.sock' -C / {remote_home}/.hermes")
 }
 
 /// rc=2 is only tolerated when stderr consists solely of tar's socket-ignored
@@ -30,14 +28,8 @@ fn modal_bulk_download_command() -> String {
 
 fn daytona_bulk_download_command(remote_home: &str, pid: u32) -> (String, String, String) {
     let remote_tar = format!("/tmp/.hermes_sync.{pid}.tar");
-    let tar_cmd = format!(
-        "tar cf {remote_tar} --exclude='*.sock' -C / {remote_home}/.hermes"
-    );
-    (
-        tar_cmd,
-        format!("rm -f {remote_tar}"),
-        remote_tar,
-    )
+    let tar_cmd = format!("tar cf {remote_tar} --exclude='*.sock' -C / {remote_home}/.hermes");
+    (tar_cmd, format!("rm -f {remote_tar}"), remote_tar)
 }
 
 fn cleanup_order(sync_back_first: bool) -> Vec<&'static str> {

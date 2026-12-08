@@ -38,14 +38,23 @@ fn root_teardown_hands_back_before_removal() {
     let chown = steps.iter().position(|s| *s == "chown").unwrap();
     let strip = steps.iter().position(|s| *s == "strip").unwrap();
     let rm = steps.iter().position(|s| *s == "rm").unwrap();
-    assert!(stop < chown && chown < strip && strip < rm, "steps: {steps:?}");
+    assert!(
+        stop < chown && chown < strip && strip < rm,
+        "steps: {steps:?}"
+    );
 }
 
 #[test]
 fn non_root_and_persistent_teardowns_do_not_hand_back() {
-    assert_eq!(teardown_steps(false, false, true), vec!["stop", "strip", "rm"]);
+    assert_eq!(
+        teardown_steps(false, false, true),
+        vec!["stop", "strip", "rm"]
+    );
     assert_eq!(teardown_steps(true, true, true), vec!["strip-in-place"]);
-    assert_eq!(teardown_steps(true, false, false), vec!["stop", "strip", "rm"]);
+    assert_eq!(
+        teardown_steps(true, false, false),
+        vec!["stop", "strip", "rm"]
+    );
 }
 
 #[test]

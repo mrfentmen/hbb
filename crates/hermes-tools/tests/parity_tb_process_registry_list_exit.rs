@@ -45,7 +45,14 @@ impl Registry {
         if !self.finishing.insert(id.to_string()) {
             return false;
         }
-        let output = self.running.get(id).expect("session").lock().unwrap().output.clone();
+        let output = self
+            .running
+            .get(id)
+            .expect("session")
+            .lock()
+            .unwrap()
+            .output
+            .clone();
         self.completions.push((owner.to_string(), output));
         true
     }

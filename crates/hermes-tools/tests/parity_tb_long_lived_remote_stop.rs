@@ -62,7 +62,9 @@ fn only_plain_positive_pidfiles_are_accepted() {
             start_time: None
         })
     );
-    for bad in ["-4242\n", "-1\n", "0\n", "1\n", "abc\n", "", "1 2 3\n", "*.pid\n"] {
+    for bad in [
+        "-4242\n", "-1\n", "0\n", "1\n", "abc\n", "", "1 2 3\n", "*.pid\n",
+    ] {
         assert_eq!(parse_pidfile(bad), None, "content: {bad:?}");
     }
 }

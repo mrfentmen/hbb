@@ -86,7 +86,11 @@ fn resolve_auto_profile_and_profile_before_bashrc() {
 fn resolve_skips_missing_and_empty_config() {
     let dir = tmp_dir("missing");
     assert!(resolve_shell_init_files(dir.path(), &[], true).is_empty());
-    let absent = dir.path().join("does-not-exist.sh").to_string_lossy().into_owned();
+    let absent = dir
+        .path()
+        .join("does-not-exist.sh")
+        .to_string_lossy()
+        .into_owned();
     assert!(resolve_shell_init_files(dir.path(), &[absent], false).is_empty());
 }
 
@@ -156,6 +160,12 @@ fn end_to_end_init_exports_and_bashrc_interactive_guard() {
         .expect("bash -c");
     let text = String::from_utf8_lossy(&out.stdout);
     assert!(text.contains("FROM_PROFILE=profile-ok"), "output: {text}");
-    assert!(text.contains(&fake_n_bin.to_string_lossy().into_owned()), "output: {text}");
-    assert!(!text.contains("FROM_BASHRC=bashrc-should-not-appear"), "output: {text}");
+    assert!(
+        text.contains(&fake_n_bin.to_string_lossy().into_owned()),
+        "output: {text}"
+    );
+    assert!(
+        !text.contains("FROM_BASHRC=bashrc-should-not-appear"),
+        "output: {text}"
+    );
 }

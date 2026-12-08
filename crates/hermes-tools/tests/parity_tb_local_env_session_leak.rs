@@ -97,7 +97,10 @@ fn explicit_empty_thread_id_overrides_a_stale_value() {
 fn every_spawn_path_uses_the_same_sanitizer() {
     let base = env(&[
         ("PATH", "/usr/bin:/bin"),
-        ("HERMES_SESSION_KEY", "agent:main:discord:thread:FOREIGN_BG:FOREIGN_BG"),
+        (
+            "HERMES_SESSION_KEY",
+            "agent:main:discord:thread:FOREIGN_BG:FOREIGN_BG",
+        ),
         ("HERMES_SESSION_THREAD_ID", "FOREIGN_BG"),
     ]);
     let terminal = sanitize_session_env(&base, true, &HashMap::new());
@@ -109,10 +112,7 @@ fn every_spawn_path_uses_the_same_sanitizer() {
         assert_eq!(path["PATH"], "/usr/bin:/bin");
     }
 
-    let bound = env(&[(
-        "HERMES_SESSION_KEY",
-        "agent:main:discord:group:REAL_BG:222",
-    )]);
+    let bound = env(&[("HERMES_SESSION_KEY", "agent:main:discord:group:REAL_BG:222")]);
     let background = sanitize_session_env(&base, true, &bound);
     assert_eq!(
         background["HERMES_SESSION_KEY"],

@@ -18,9 +18,7 @@ fn private_runtime_dir(path: &Path) -> bool {
     let Ok(meta) = std::fs::symlink_metadata(path) else {
         return false;
     };
-    meta.is_dir()
-        && meta.mode() & 0o777 == 0o700
-        && meta.uid() == unsafe { libc::geteuid() }
+    meta.is_dir() && meta.mode() & 0o777 == 0o700 && meta.uid() == unsafe { libc::geteuid() }
 }
 
 fn select_control_dir(shared_root: &Path, xdg: Option<&Path>) -> PathBuf {
@@ -36,12 +34,16 @@ fn select_control_dir(shared_root: &Path, xdg: Option<&Path>) -> PathBuf {
         match std::fs::symlink_metadata(&candidate) {
             Ok(meta) if meta.file_type().is_symlink() || !meta.is_dir() => continue,
             Ok(_) => {
-                let _ = std::fs::set_permissions(&candidate, std::fs::Permissions::from_mode(0o700));
+                let _ =
+                    std::fs::set_permissions(&candidate, std::fs::Permissions::from_mode(0o700));
                 return candidate;
             }
             Err(_) => {
                 if std::fs::create_dir(&candidate).is_ok() {
-                    let _ = std::fs::set_permissions(&candidate, std::fs::Permissions::from_mode(0o700));
+                    let _ = std::fs::set_permissions(
+                        &candidate,
+                        std::fs::Permissions::from_mode(0o700),
+                    );
                     return candidate;
                 }
             }
@@ -81,7 +83,10 @@ fn squatted_names_are_refused_and_a_private_fallback_is_used() {
     std::fs::create_dir(&shared).unwrap();
     let victim = dir.path().join("victim");
     std::fs::create_dir(&victim).unwrap();
-    for name in ["hermes-ssh", &format!("hermes-ssh-{}", unsafe { libc::geteuid() })] {
+    for name in [
+        "hermes-ssh",
+        &format!("hermes-ssh-{}", unsafe { libc::geteuid() }),
+    ] {
         std::os::unix::fs::symlink(&victim, shared.join(name)).unwrap();
     }
     let control = select_control_dir(&shared, None);
@@ -95,7 +100,9 @@ fn squatted_names_are_refused_and_a_private_fallback_is_used() {
 #[test]
 fn an_old_loose_owned_directory_is_tightened_not_replaced() {
     let dir = tempfile::tempdir().unwrap();
-    let owned = dir.path().join(format!("hermes-ssh-{}", unsafe { libc::geteuid() }));
+    let owned = dir
+        .path()
+        .join(format!("hermes-ssh-{}", unsafe { libc::geteuid() }));
     std::fs::create_dir(&owned).unwrap();
     std::fs::set_permissions(&owned, std::fs::Permissions::from_mode(0o777)).unwrap();
     assert_eq!(select_control_dir(dir.path(), None), owned);

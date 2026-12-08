@@ -5,16 +5,23 @@
 //!
 //! Checks deferred to CI — agent execution disabled (RULES §0.1).
 
-fn resolve_api_key(profile_dotenv: Option<&str>, process_key: Option<&str>, multiplex: bool) -> Option<String> {
+fn resolve_api_key(
+    profile_dotenv: Option<&str>,
+    process_key: Option<&str>,
+    multiplex: bool,
+) -> Option<String> {
     if multiplex {
         return profile_dotenv
             .and_then(|text| {
-                text.lines().find_map(|line| line.strip_prefix("DAYTONA_API_KEY="))
+                text.lines()
+                    .find_map(|line| line.strip_prefix("DAYTONA_API_KEY="))
             })
             .filter(|value| !value.is_empty())
             .map(str::to_string);
     }
-    process_key.filter(|value| !value.is_empty()).map(str::to_string)
+    process_key
+        .filter(|value| !value.is_empty())
+        .map(str::to_string)
 }
 
 fn resolve_cwd(home_dir: &str) -> &str {
@@ -55,7 +62,11 @@ impl Cleanup {
 #[test]
 fn served_profile_uses_only_its_own_api_key() {
     assert_eq!(
-        resolve_api_key(Some("DAYTONA_API_KEY=dtn-profile-key\n"), Some("dtn-launch-key"), true),
+        resolve_api_key(
+            Some("DAYTONA_API_KEY=dtn-profile-key\n"),
+            Some("dtn-launch-key"),
+            true
+        ),
         Some("dtn-profile-key".to_string())
     );
     assert_eq!(
@@ -115,7 +126,11 @@ fn remote_paths_with_metacharacters_are_quoted() {
     let quoted = quote_sh(path);
     assert_eq!(quoted, format!("'{path}'"));
     assert_eq!(quote_sh("/tmp/o'x"), "'/tmp/o'\\''x'");
-    if std::process::Command::new("bash").arg("--version").output().is_ok() {
+    if std::process::Command::new("bash")
+        .arg("--version")
+        .output()
+        .is_ok()
+    {
         let out = std::process::Command::new("bash")
             .args(["-c", &format!("printf %s {}", quote_sh(path))])
             .output()

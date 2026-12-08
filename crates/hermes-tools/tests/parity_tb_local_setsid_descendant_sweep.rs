@@ -74,10 +74,7 @@ fn setsid_grandchild_is_swept_by_recorded_pid_after_group_kill() {
     let mut child = std::process::Command::new("setsid")
         .arg("sh")
         .arg("-c")
-        .arg(format!(
-            "echo $$ > '{}'; sleep 30",
-            pidfile.display()
-        ))
+        .arg(format!("echo $$ > '{}'; sleep 30", pidfile.display()))
         .spawn()
         .unwrap();
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
@@ -96,14 +93,23 @@ fn setsid_grandchild_is_swept_by_recorded_pid_after_group_kill() {
 
     // Snapshot sweep: the escaped grandchild is killed by pid, never by group.
     let tick = start_time(grandchild);
-    let action = reap_action(grandchild, tick.as_deref(), tick.as_deref(), grandchild as i32, 1);
+    let action = reap_action(
+        grandchild,
+        tick.as_deref(),
+        tick.as_deref(),
+        grandchild as i32,
+        1,
+    );
     assert_eq!(action, Action::KillGroup(grandchild as i32));
     unsafe { libc::kill(grandchild as i32, libc::SIGKILL) };
     let sweep_deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
     while start_time(grandchild).is_some() && std::time::Instant::now() < sweep_deadline {
         std::thread::sleep(std::time::Duration::from_millis(10));
     }
-    assert!(start_time(grandchild).is_none(), "setsid grandchild survived the sweep");
+    assert!(
+        start_time(grandchild).is_none(),
+        "setsid grandchild survived the sweep"
+    );
 }
 
 #[test]

@@ -55,7 +55,10 @@ fn legacy_snapshot_key_is_migrated_and_used() {
     let id = migrate_legacy(&mut store, "task-legacy").expect("legacy key");
     assert_eq!(id, "im-legacy123");
     assert_eq!(store, json!({"direct:task-legacy": "im-legacy123"}));
-    assert_eq!(resolve_image(&id), json!({"kind": "snapshot", "image_id": "im-legacy123"}));
+    assert_eq!(
+        resolve_image(&id),
+        json!({"kind": "snapshot", "image_id": "im-legacy123"})
+    );
 }
 
 #[test]

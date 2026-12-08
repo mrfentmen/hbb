@@ -24,7 +24,13 @@ fn sanitize_label_value(value: Option<&str>) -> String {
     let mut out: String = value
         .unwrap_or("")
         .chars()
-        .map(|c| if c.is_ascii_alphanumeric() || matches!(c, '_' | '.' | '-') { c } else { '_' })
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || matches!(c, '_' | '.' | '-') {
+                c
+            } else {
+                '_'
+            }
+        })
         .collect();
     if out.is_empty() {
         out.push_str("unknown");
@@ -57,9 +63,9 @@ fn sandbox_dir_name(value: Option<&str>) -> String {
 }
 
 fn extra_args_set_shm_size(args: Option<&[&str]>) -> bool {
-    args.unwrap_or_default().iter().any(|arg| {
-        *arg == "--shm-size" || arg.starts_with("--shm-size=")
-    })
+    args.unwrap_or_default()
+        .iter()
+        .any(|arg| *arg == "--shm-size" || arg.starts_with("--shm-size="))
 }
 
 fn fingerprint(image: &str, mounts: &[&str], hermes_home: &str) -> u64 {
@@ -96,7 +102,10 @@ fn normalize_env_dict_filters_invalid_variable_names() {
 
 #[test]
 fn label_values_are_queryable_tokens() {
-    assert_eq!(sanitize_label_value(Some("plain-name_1.0")), "plain-name_1.0");
+    assert_eq!(
+        sanitize_label_value(Some("plain-name_1.0")),
+        "plain-name_1.0"
+    );
     assert_eq!(sanitize_label_value(Some("with/slash")), "with_slash");
     assert_eq!(sanitize_label_value(Some("with:colon")), "with_colon");
     assert_eq!(sanitize_label_value(Some("emoji-😀-here")), "emoji-_-here");
@@ -117,7 +126,10 @@ fn sandbox_dir_names_are_mountable_and_collision_safe() {
         "../../etc",
     ] {
         let name = sandbox_dir_name(Some(value));
-        assert!(!name.contains(':') && !name.contains('/') && !name.contains('\\'), "{name}");
+        assert!(
+            !name.contains(':') && !name.contains('/') && !name.contains('\\'),
+            "{name}"
+        );
     }
     assert!(sandbox_dir_name(Some(&format!("session:{}", "x:".repeat(500)))).len() <= 128);
     for value in [None, Some(""), Some("."), Some(".."), Some("  ")] {
@@ -149,19 +161,35 @@ fn reuse_fingerprint_tracks_immutable_config_only() {
     );
     assert_eq!(
         base,
-        fingerprint("python:3.11", &["-v", "volume-a:/workspace"], "/profiles/alpha")
+        fingerprint(
+            "python:3.11",
+            &["-v", "volume-a:/workspace"],
+            "/profiles/alpha"
+        )
     );
     assert_ne!(
         base,
-        fingerprint("python:3.12", &["-v", "volume-a:/workspace"], "/profiles/alpha")
+        fingerprint(
+            "python:3.12",
+            &["-v", "volume-a:/workspace"],
+            "/profiles/alpha"
+        )
     );
     assert_ne!(
         base,
-        fingerprint("python:3.11", &["-v", "volume-b:/workspace"], "/profiles/alpha")
+        fingerprint(
+            "python:3.11",
+            &["-v", "volume-b:/workspace"],
+            "/profiles/alpha"
+        )
     );
     assert_ne!(
         base,
-        fingerprint("python:3.11", &["-v", "volume-a:/workspace"], "/profiles/beta")
+        fingerprint(
+            "python:3.11",
+            &["-v", "volume-a:/workspace"],
+            "/profiles/beta"
+        )
     );
 
     let process_a = fingerprint(

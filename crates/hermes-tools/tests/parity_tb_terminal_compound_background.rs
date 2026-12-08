@@ -65,7 +65,11 @@ fn rewrite(command: &str) -> String {
             i = end;
             continue;
         }
-        if ch == '(' || ch == ')' || (ch == '{' && i + 1 < chars.len() && chars[i + 1].is_whitespace()) || (ch == '}' && braces > 0) {
+        if ch == '('
+            || ch == ')'
+            || (ch == '{' && i + 1 < chars.len() && chars[i + 1].is_whitespace())
+            || (ch == '}' && braces > 0)
+        {
             parens += (ch == '(') as i32 - (ch == ')') as i32;
             parens = parens.max(0);
             braces += (ch == '{') as i32 - (ch == '}') as i32;
@@ -90,10 +94,7 @@ fn rewrite(command: &str) -> String {
             continue;
         }
         let mut end = i + 1;
-        while end < chars.len()
-            && !chars[end].is_whitespace()
-            && !";|&()<>".contains(chars[end])
-        {
+        while end < chars.len() && !chars[end].is_whitespace() && !";|&()<>".contains(chars[end]) {
             end += 1;
         }
         events.push((Kind::Other, i, end));
@@ -156,10 +157,7 @@ fn compound_background_rewrites() {
     for (input, expected) in [
         ("A && B &", "A && { B & }"),
         ("A || B &", "A || { B & }"),
-        (
-            "A && B &\nfalse || C &",
-            "A && { B & }\nfalse || { C & }",
-        ),
+        ("A && B &\nfalse || C &", "A && { B & }\nfalse || { C & }"),
         ("A\t&&\tB\t&", "A\t&&\t{ B\t& }"),
         ("A && B 2>&1 &", "A && { B 2>&1 & }"),
     ] {
@@ -205,10 +203,7 @@ fn trailing_statement_separator_rules() {
         ("a && b &; c", "a && { b & }; c"),
         ("a && b &\necho next", "a && { b & }\necho next"),
         ("a && b & | cat", "a && { b & } | cat"),
-        (
-            "a && b & &>/dev/null c",
-            "a && { b & } ; &>/dev/null c",
-        ),
+        ("a && b & &>/dev/null c", "a && { b & } ; &>/dev/null c"),
         (
             "case $x in p) b && c & ;; esac",
             "case $x in p) b && { c & } ;; esac",

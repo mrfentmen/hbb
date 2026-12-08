@@ -96,7 +96,11 @@ fn split_utf8_prefix_is_held_back() {
         let held_back = n - size;
         assert!(std::str::from_utf8(&prefix[..size]).is_ok());
         assert!(
-            if complete { held_back == 0 } else { held_back > 0 && held_back <= 3 },
+            if complete {
+                held_back == 0
+            } else {
+                held_back > 0 && held_back <= 3
+            },
             "n={n}, held_back={held_back}"
         );
     }
@@ -162,7 +166,11 @@ fn unknown_status_forms_are_unreadable_and_missing_code_is_minus_one() {
         "3 0 exit:٣",
         "3 0 exit:9999999999",
     ] {
-        assert_eq!(parse_log_delta_reply(&format!("{header}\nabc")), None, "{header}");
+        assert_eq!(
+            parse_log_delta_reply(&format!("{header}\nabc")),
+            None,
+            "{header}"
+        );
     }
     let mut poller = Poller::new(usize::MAX / 4);
     poller.apply("0 0 exit:\n");

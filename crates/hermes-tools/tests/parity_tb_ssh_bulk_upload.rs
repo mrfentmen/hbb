@@ -12,11 +12,7 @@ fn remote_relative(remote: &str, remote_home: &str) -> Option<String> {
     remote.strip_prefix(&prefix).map(str::to_string)
 }
 
-fn stage_files(
-    staging: &Path,
-    files: &[(PathBuf, String)],
-    remote_home: &str,
-) -> Vec<PathBuf> {
+fn stage_files(staging: &Path, files: &[(PathBuf, String)], remote_home: &str) -> Vec<PathBuf> {
     let mut staged = Vec::new();
     for (host, remote) in files {
         let relative = remote_relative(remote, remote_home).expect("remote under .hermes");
@@ -26,7 +22,10 @@ fn stage_files(
         std::os::unix::fs::symlink(host, &target).unwrap();
         #[cfg(not(unix))]
         std::fs::copy(host, &target).unwrap();
-        assert_eq!(std::fs::read(&target).unwrap(), std::fs::read(host).unwrap());
+        assert_eq!(
+            std::fs::read(&target).unwrap(),
+            std::fs::read(host).unwrap()
+        );
         staged.push(target);
     }
     staged
@@ -77,8 +76,14 @@ fn parent_dirs_are_created_in_one_call() {
     );
     let cmd = mkdir_command(&staged, &staging, "/home/testuser").unwrap();
     assert!(cmd.starts_with("mkdir -p"), "command: {cmd}");
-    assert!(cmd.contains("/home/testuser/.hermes/skills"), "command: {cmd}");
-    assert!(cmd.contains("/home/testuser/.hermes/credentials"), "command: {cmd}");
+    assert!(
+        cmd.contains("/home/testuser/.hermes/skills"),
+        "command: {cmd}"
+    );
+    assert!(
+        cmd.contains("/home/testuser/.hermes/credentials"),
+        "command: {cmd}"
+    );
     assert_eq!(cmd.matches("mkdir -p").count(), 1);
 }
 
@@ -114,15 +119,24 @@ fn remote_home_prefix_is_never_staged() {
     );
     assert!(!staging.join("home").exists());
     assert_eq!(staged[0], staging.join("cache/nested.txt"));
-    assert!(std::fs::symlink_metadata(&staged[0]).unwrap().file_type().is_symlink());
+    assert!(std::fs::symlink_metadata(&staged[0])
+        .unwrap()
+        .file_type()
+        .is_symlink());
 }
 
 #[cfg(unix)]
 #[test]
 fn a_timeout_kills_both_sides_of_the_pipe() {
     // Stand-ins for the tar producer and ssh consumer of the bulk pipe.
-    let mut tar = std::process::Command::new("sleep").arg("30").spawn().unwrap();
-    let mut ssh = std::process::Command::new("sleep").arg("30").spawn().unwrap();
+    let mut tar = std::process::Command::new("sleep")
+        .arg("30")
+        .spawn()
+        .unwrap();
+    let mut ssh = std::process::Command::new("sleep")
+        .arg("30")
+        .spawn()
+        .unwrap();
     // Timeout path: both handles are killed, neither is left running.
     unsafe {
         libc::kill(tar.id() as i32, libc::SIGKILL);

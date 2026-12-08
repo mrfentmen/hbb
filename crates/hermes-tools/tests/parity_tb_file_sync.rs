@@ -24,7 +24,11 @@ fn file_key(path: &Path) -> Option<String> {
     Some(format!(
         "{}:{}:{:x}",
         meta.len(),
-        meta.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?.as_nanos(),
+        meta.modified()
+            .ok()?
+            .duration_since(std::time::UNIX_EPOCH)
+            .ok()?
+            .as_nanos(),
         hasher.finish()
     ))
 }
@@ -81,7 +85,11 @@ impl SyncManager {
     }
 }
 
-fn sync_back(remote: &HashMap<String, Vec<u8>>, protected: &[&str], local: &mut HashMap<String, Vec<u8>>) {
+fn sync_back(
+    remote: &HashMap<String, Vec<u8>>,
+    protected: &[&str],
+    local: &mut HashMap<String, Vec<u8>>,
+) {
     for (path, bytes) in remote {
         if protected.contains(&path.as_str()) {
             continue;
@@ -109,7 +117,10 @@ fn unchanged_files_are_not_re_uploaded_but_new_ones_are() {
     let (uploads, _) = mgr.sync(&files, true, 0.0, false).unwrap();
     assert_eq!(uploads.len(), 2);
     let (uploads, _) = mgr.sync(&files, true, 1.0, false).unwrap();
-    assert!(uploads.is_empty(), "unchanged files must not be re-uploaded");
+    assert!(
+        uploads.is_empty(),
+        "unchanged files must not be re-uploaded"
+    );
     let new = dir.path().join("new.py");
     std::fs::write(&new, "new content").unwrap();
     files.push(pair(dir.path(), "new.py", "/root/.hermes/skills/new.py"));
@@ -167,11 +178,23 @@ fn rate_limit_and_failure_rollback() {
 #[test]
 fn sync_back_never_overwrites_uploaded_credential_files() {
     let mut local: HashMap<String, Vec<u8>> = HashMap::new();
-    local.insert("/root/.hermes/credentials/token.json".into(), b"host-token".to_vec());
-    local.insert("/root/.hermes/skills/skill.py".into(), b"host-skill".to_vec());
+    local.insert(
+        "/root/.hermes/credentials/token.json".into(),
+        b"host-token".to_vec(),
+    );
+    local.insert(
+        "/root/.hermes/skills/skill.py".into(),
+        b"host-skill".to_vec(),
+    );
     let mut remote = HashMap::new();
-    remote.insert("/root/.hermes/credentials/token.json".into(), b"remote-token".to_vec());
-    remote.insert("/root/.hermes/skills/skill.py".into(), b"remote-skill".to_vec());
+    remote.insert(
+        "/root/.hermes/credentials/token.json".into(),
+        b"remote-token".to_vec(),
+    );
+    remote.insert(
+        "/root/.hermes/skills/skill.py".into(),
+        b"remote-skill".to_vec(),
+    );
     sync_back(
         &remote,
         &["/root/.hermes/credentials/token.json"],
@@ -181,7 +204,10 @@ fn sync_back_never_overwrites_uploaded_credential_files() {
         local["/root/.hermes/credentials/token.json"],
         b"host-token".to_vec()
     );
-    assert_eq!(local["/root/.hermes/skills/skill.py"], b"remote-skill".to_vec());
+    assert_eq!(
+        local["/root/.hermes/skills/skill.py"],
+        b"remote-skill".to_vec()
+    );
 }
 
 #[test]
@@ -189,7 +215,11 @@ fn a_vanished_file_is_skipped_not_fatal() {
     let dir = tempfile::tempdir().unwrap();
     let f = dir.path().join("ephemeral.txt");
     std::fs::write(&f, "here now").unwrap();
-    let files = vec![pair(dir.path(), "ephemeral.txt", "/root/.hermes/ephemeral.txt")];
+    let files = vec![pair(
+        dir.path(),
+        "ephemeral.txt",
+        "/root/.hermes/ephemeral.txt",
+    )];
     let mut mgr = SyncManager::new(0.0);
     std::fs::remove_file(&f).unwrap();
     let (uploads, deletes) = mgr.sync(&files, true, 0.0, false).unwrap();

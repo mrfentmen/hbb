@@ -120,7 +120,10 @@ fn owner_that_fails_mid_publish_still_sets_the_completion_event() {
     let mut registry = Registry::default();
     registry.add("proc_owner_fails");
     let finished = registry.finish("proc_owner_fails", 0, || panic!("checkpoint write failed"));
-    assert!(!finished, "the failing checkpoint must be reported to the caller");
+    assert!(
+        !finished,
+        "the failing checkpoint must be reported to the caller"
+    );
     let session = registry.sessions["proc_owner_fails"].clone();
     assert!(session.lock().unwrap().completion_event);
 }

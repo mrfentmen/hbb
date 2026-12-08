@@ -18,19 +18,41 @@ fn socket_id(user: &str, host: &str, port: u16, probe: Option<&str>) -> String {
     format!("{:016x}", hasher.finish())
 }
 
-fn control_socket(tmp_root: &str, user: &str, host: &str, port: u16, probe: Option<&str>) -> String {
+fn control_socket(
+    tmp_root: &str,
+    user: &str,
+    host: &str,
+    port: u16,
+    probe: Option<&str>,
+) -> String {
     const MAX_DIR: usize = 96;
     let long = format!("{tmp_root}/hermes-ssh");
-    let root = if long.len() <= MAX_DIR { tmp_root } else { "/tmp" };
-    format!("{root}/hermes-ssh/{}.sock", socket_id(user, host, port, probe))
+    let root = if long.len() <= MAX_DIR {
+        tmp_root
+    } else {
+        "/tmp"
+    };
+    format!(
+        "{root}/hermes-ssh/{}.sock",
+        socket_id(user, host, port, probe)
+    )
 }
 
-fn build_ssh_command(multiplex: bool, user: &str, host: &str, port: u16, send_env: &[&str]) -> Vec<String> {
+fn build_ssh_command(
+    multiplex: bool,
+    user: &str,
+    host: &str,
+    port: u16,
+    send_env: &[&str],
+) -> Vec<String> {
     let mut cmd = vec!["ssh".to_string()];
     if multiplex {
         cmd.extend([
             "-o".to_string(),
-            format!("ControlPath={}", control_socket("/tmp", user, host, port, None)),
+            format!(
+                "ControlPath={}",
+                control_socket("/tmp", user, host, port, None)
+            ),
             "-o".to_string(),
             "ControlMaster=auto".to_string(),
             "-o".to_string(),
@@ -79,7 +101,9 @@ fn windows_gate_omits_control_master_but_keeps_connection_flags() {
     assert!(!cmd.iter().any(|arg| arg.contains("ControlPath")));
     assert!(!cmd.iter().any(|arg| arg.contains("ControlPersist")));
     assert!(cmd.iter().any(|arg| arg == "BatchMode=yes"));
-    assert!(cmd.iter().any(|arg| arg == "StrictHostKeyChecking=accept-new"));
+    assert!(cmd
+        .iter()
+        .any(|arg| arg == "StrictHostKeyChecking=accept-new"));
     assert_eq!(cmd.last().unwrap(), "u@h");
 }
 
@@ -98,7 +122,9 @@ fn passthrough_sends_names_only_never_values_in_remote_argv() {
         .collect();
     assert_eq!(
         sent,
-        ["NEXTCLOUD_PASS".to_string(), "NEXTCLOUD_URL".to_string()].into_iter().collect()
+        ["NEXTCLOUD_PASS".to_string(), "NEXTCLOUD_URL".to_string()]
+            .into_iter()
+            .collect()
     );
     let joined = cmd.join(" ");
     assert!(!joined.contains("https://next.example"));
@@ -131,11 +157,26 @@ fn control_socket_is_short_enough_for_ipv6_under_deep_tmpdirs() {
 #[test]
 fn control_socket_is_deterministic_and_target_specific() {
     let base = control_socket("/tmp", "alice", "example.com", 2222, None);
-    assert_eq!(base, control_socket("/tmp", "alice", "example.com", 2222, None));
-    assert_ne!(base, control_socket("/tmp", "alice", "example.com", 23, None));
-    assert_ne!(base, control_socket("/tmp", "bob", "example.com", 2222, None));
-    assert_ne!(base, control_socket("/tmp", "alice", "example.org", 2222, None));
-    assert_ne!(base, control_socket("/tmp", "alice", "example.com", 2222, Some("probe-1")));
+    assert_eq!(
+        base,
+        control_socket("/tmp", "alice", "example.com", 2222, None)
+    );
+    assert_ne!(
+        base,
+        control_socket("/tmp", "alice", "example.com", 23, None)
+    );
+    assert_ne!(
+        base,
+        control_socket("/tmp", "bob", "example.com", 2222, None)
+    );
+    assert_ne!(
+        base,
+        control_socket("/tmp", "alice", "example.org", 2222, None)
+    );
+    assert_ne!(
+        base,
+        control_socket("/tmp", "alice", "example.com", 2222, Some("probe-1"))
+    );
 }
 
 #[test]

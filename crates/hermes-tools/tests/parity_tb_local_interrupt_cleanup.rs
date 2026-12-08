@@ -61,7 +61,10 @@ fn exit_cleanup_kills_a_live_foreground_group() {
         unsafe { libc::killpg(group, libc::SIGTERM) };
     }
     let status = child.wait().expect("wait");
-    assert!(!status.success(), "foreground command survived exit cleanup");
+    assert!(
+        !status.success(),
+        "foreground command survived exit cleanup"
+    );
     assert!(live_groups.is_empty());
 }
 

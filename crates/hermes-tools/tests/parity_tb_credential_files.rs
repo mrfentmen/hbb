@@ -78,7 +78,10 @@ fn master_stores_are_never_mountable() {
         "mcp-tokens/srv.json",
         "google_oauth_pending.json",
     ] {
-        assert!(!register_credential_file(rel, CONTAINER), "{rel} was mountable");
+        assert!(
+            !register_credential_file(rel, CONTAINER),
+            "{rel} was mountable"
+        );
         assert!(get_credential_file_mounts().is_empty());
     }
 }
@@ -88,7 +91,10 @@ fn service_token_carve_out_still_mounts_exactly_named_files() {
     let home = Home::new("carveout");
     seed_master_stores(home.path());
     assert!(register_credential_files(
-        &[json!("google_token.json"), json!("google_client_secret.json")],
+        &[
+            json!("google_token.json"),
+            json!("google_client_secret.json")
+        ],
         CONTAINER
     )
     .is_empty());
@@ -110,7 +116,8 @@ fn service_token_carve_out_still_mounts_exactly_named_files() {
 fn refused_entry_does_not_block_the_batch() {
     let home = Home::new("batch");
     seed_master_stores(home.path());
-    let missing = register_credential_files(&[json!(".env"), json!("google_token.json")], CONTAINER);
+    let missing =
+        register_credential_files(&[json!(".env"), json!("google_token.json")], CONTAINER);
     let paths: Vec<_> = get_credential_file_mounts()
         .iter()
         .map(|m| m.container_path.clone())
@@ -147,10 +154,7 @@ fn cache_paths_map_under_container_home() {
         map_cache_path_to_container(&upload.to_string_lossy(), CONTAINER),
         Some("/root/.hermes/images/upload_20260722_181019_1.png".to_string())
     );
-    assert_eq!(
-        map_cache_path_to_container("/etc/hosts", CONTAINER),
-        None
-    );
+    assert_eq!(map_cache_path_to_container("/etc/hosts", CONTAINER), None);
 }
 
 #[test]
@@ -166,7 +170,9 @@ fn mounts_create_all_staging_dirs_in_an_empty_home() {
     ] {
         assert!(paths.contains(&expected), "missing mount {expected}");
     }
-    assert!(mounts.iter().all(|m| std::path::Path::new(&m.host_path).is_dir()));
+    assert!(mounts
+        .iter()
+        .all(|m| std::path::Path::new(&m.host_path).is_dir()));
 }
 
 #[test]
@@ -198,7 +204,10 @@ fn traversal_and_absolute_config_paths_are_refused() {
     let outside = home.path().parent().unwrap().join("outside.json");
     std::fs::write(&outside, "{}").unwrap();
     assert!(!register_credential_file("../outside.json", CONTAINER));
-    assert!(!register_credential_file(&outside.to_string_lossy(), CONTAINER));
+    assert!(!register_credential_file(
+        &outside.to_string_lossy(),
+        CONTAINER
+    ));
     set_terminal_credential_files(Some(vec!["../outside.json".to_string()]));
     assert!(get_credential_file_mounts().is_empty());
     set_terminal_credential_files(None);

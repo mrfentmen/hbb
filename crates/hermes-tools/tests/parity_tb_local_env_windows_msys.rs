@@ -13,7 +13,11 @@ fn msys_to_windows_path(path: &str, is_windows: bool) -> String {
     match (chars.next(), chars.next()) {
         (Some('/'), Some(drive @ 'a'..='z')) if chars.next() == Some('/') => {
             let rest: String = chars.collect();
-            format!("{}:\\{}", drive.to_ascii_uppercase(), rest.replace('/', "\\"))
+            format!(
+                "{}:\\{}",
+                drive.to_ascii_uppercase(),
+                rest.replace('/', "\\")
+            )
         }
         _ => path.to_string(),
     }
@@ -24,11 +28,7 @@ fn windows_to_msys_path(path: &str, is_windows: bool) -> String {
         return path.to_string();
     }
     let bytes = path.as_bytes();
-    if bytes.len() >= 3
-        && bytes[0].is_ascii_alphabetic()
-        && bytes[1] == b':'
-        && bytes[2] == b'\\'
-    {
+    if bytes.len() >= 3 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':' && bytes[2] == b'\\' {
         let rest = path[3..].replace('\\', "/");
         return format!("/{}/{}", path[..1].to_ascii_lowercase(), rest);
     }
@@ -53,7 +53,10 @@ fn wrap_command_with_cwd(command: &str, cwd: &str, is_windows: bool) -> String {
     format!("builtin cd -- {path} 2>/dev/null || builtin cd -- /\n{command}")
 }
 
-fn subprocess_msys_no_pathconv<'a>(is_windows: bool, user_override: Option<&'a str>) -> Option<&'a str> {
+fn subprocess_msys_no_pathconv<'a>(
+    is_windows: bool,
+    user_override: Option<&'a str>,
+) -> Option<&'a str> {
     if !is_windows {
         return None;
     }
@@ -65,19 +68,40 @@ fn subprocess_msys_no_pathconv<'a>(is_windows: bool, user_override: Option<&'a s
 
 #[test]
 fn msys_to_windows_translates_drives_only_on_windows() {
-    assert_eq!(msys_to_windows_path("/c/Users/NVIDIA", false), "/c/Users/NVIDIA");
-    assert_eq!(msys_to_windows_path("/home/teknium", false), "/home/teknium");
-    assert_eq!(msys_to_windows_path("/c/Users/NVIDIA", true), r"C:\Users\NVIDIA");
-    assert_eq!(msys_to_windows_path("/d/Projects/foo bar", true), r"D:\Projects\foo bar");
+    assert_eq!(
+        msys_to_windows_path("/c/Users/NVIDIA", false),
+        "/c/Users/NVIDIA"
+    );
+    assert_eq!(
+        msys_to_windows_path("/home/teknium", false),
+        "/home/teknium"
+    );
+    assert_eq!(
+        msys_to_windows_path("/c/Users/NVIDIA", true),
+        r"C:\Users\NVIDIA"
+    );
+    assert_eq!(
+        msys_to_windows_path("/d/Projects/foo bar", true),
+        r"D:\Projects\foo bar"
+    );
     assert_eq!(msys_to_windows_path("", true), "");
 }
 
 #[test]
 fn windows_to_msys_translates_drives_only_on_windows() {
-    assert_eq!(windows_to_msys_path(r"C:\Users\NVIDIA", false), r"C:\Users\NVIDIA");
+    assert_eq!(
+        windows_to_msys_path(r"C:\Users\NVIDIA", false),
+        r"C:\Users\NVIDIA"
+    );
     assert_eq!(windows_to_msys_path("/tmp/foo", true), "/tmp/foo");
-    assert_eq!(windows_to_msys_path(r"\\server\share", true), r"\\server\share");
-    assert_eq!(windows_to_msys_path(r"D:\Projects\foo", true), "/d/Projects/foo");
+    assert_eq!(
+        windows_to_msys_path(r"\\server\share", true),
+        r"\\server\share"
+    );
+    assert_eq!(
+        windows_to_msys_path(r"D:\Projects\foo", true),
+        "/d/Projects/foo"
+    );
 }
 
 #[test]
@@ -97,7 +121,10 @@ fn bash_paths_are_quoted_without_backslashes() {
 #[test]
 fn wrapped_command_uses_msys_cwd_for_builtin_cd() {
     let wrapped = wrap_command_with_cwd("pwd", r"C:\Users\liush", true);
-    assert!(wrapped.contains("builtin cd -- /c/Users/liush "), "wrapped: {wrapped}");
+    assert!(
+        wrapped.contains("builtin cd -- /c/Users/liush "),
+        "wrapped: {wrapped}"
+    );
     assert!(!wrapped.contains(r"builtin cd -- C:\Users\liush"));
     let bootstrap = quote_bash_path(
         r"C:\Users\Alexander\AppData\Local\Temp\hermes-snap-deadbeef.sh",

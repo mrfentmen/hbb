@@ -48,7 +48,9 @@ impl BoundedCollector {
             "\n\n... [OUTPUT TRUNCATED - {} chars omitted out of {} total] ...\n\n",
             self.total, self.total
         );
-        let omitted = self.total.saturating_sub(available.saturating_sub(notice_base.chars().count()));
+        let omitted = self
+            .total
+            .saturating_sub(available.saturating_sub(notice_base.chars().count()));
         let notice = format!(
             "\n\n... [OUTPUT TRUNCATED - {omitted} chars omitted out of {} total] ...\n\n",
             self.total
@@ -57,7 +59,11 @@ impl BoundedCollector {
         let head_budget = (budget as f64 * 0.4) as usize;
         let tail_budget = budget - head_budget;
         let head: String = self.head.chars().take(head_budget).collect();
-        let tail: String = self.tail.chars().skip(self.tail.chars().count().saturating_sub(tail_budget)).collect();
+        let tail: String = self
+            .tail
+            .chars()
+            .skip(self.tail.chars().count().saturating_sub(tail_budget))
+            .collect();
         let mut rendered = format!("{head}{notice}{tail}{suffix}");
         while rendered.chars().count() > self.max {
             rendered.pop();
@@ -123,9 +129,18 @@ fn task_id_sanitizing_is_mountable_and_collision_free() {
     for safe in ["default", "task-01.abc_def", "astropy__astropy-12907"] {
         assert_eq!(sanitize_task_id_for_path(safe), safe);
     }
-    assert_eq!(sanitize_task_id_for_path("a:b"), sanitize_task_id_for_path("a:b"));
-    assert_ne!(sanitize_task_id_for_path("a:b"), sanitize_task_id_for_path("a_b"));
-    assert_ne!(sanitize_task_id_for_path("!!!"), sanitize_task_id_for_path("@@@"));
+    assert_eq!(
+        sanitize_task_id_for_path("a:b"),
+        sanitize_task_id_for_path("a:b")
+    );
+    assert_ne!(
+        sanitize_task_id_for_path("a:b"),
+        sanitize_task_id_for_path("a_b")
+    );
+    assert_ne!(
+        sanitize_task_id_for_path("!!!"),
+        sanitize_task_id_for_path("@@@")
+    );
     assert_eq!(sanitize_task_id_for_path(""), "default");
     for traversal in [".", "..", "../../etc", "..\\..\\escape"] {
         let out = sanitize_task_id_for_path(traversal);
@@ -162,7 +177,10 @@ fn stdin_heredoc_delimiters_are_unique_and_group_the_whole_command() {
         "alpha\nbeta",
         "abcdef123456",
     );
-    let out = Command::new("bash").args(["-c", &command]).output().unwrap();
+    let out = Command::new("bash")
+        .args(["-c", &command])
+        .output()
+        .unwrap();
     assert!(out.status.success());
     assert_eq!(String::from_utf8_lossy(&out.stdout), "<alpha|beta>");
 }

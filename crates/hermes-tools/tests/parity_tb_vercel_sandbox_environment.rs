@@ -64,7 +64,10 @@ fn staged_stdin_command(command: &str, path: &str, payload: &[u8], mode: u32) ->
 #[test]
 fn cwd_tracks_remote_workspace_root_and_tilde() {
     assert_eq!(resolve_cwd("", "/workspace", "/home/custom"), "/workspace");
-    assert_eq!(resolve_cwd("~", "/workspace", "/home/custom"), "/home/custom");
+    assert_eq!(
+        resolve_cwd("~", "/workspace", "/home/custom"),
+        "/home/custom"
+    );
     assert_eq!(resolve_cwd("/srv", "/workspace", "/home/custom"), "/srv");
 }
 
@@ -74,7 +77,10 @@ fn managed_credential_paths_are_remapped_under_remote_home() {
         remap_credential_path("/root/.hermes/credentials/token.txt", "/home/vercel"),
         "/home/vercel/.hermes/credentials/token.txt"
     );
-    assert_eq!(remap_credential_path("/etc/hosts", "/home/vercel"), "/etc/hosts");
+    assert_eq!(
+        remap_credential_path("/etc/hosts", "/home/vercel"),
+        "/etc/hosts"
+    );
 }
 
 #[test]
