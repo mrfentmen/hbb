@@ -6,7 +6,7 @@ use hermes_agent::context_compressor_prompt_rules::{
     today_for_prompt, today_for_prompt_at, EPISTEMIC_STANCE_RULE, UNVERIFIED_HYPOTHESES_SECTION,
     UNVERIFIED_SECTION_HEADING,
 };
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, UNIX_EPOCH};
 
 #[test]
 fn stance_rule_labels_uncertain_claims_under_the_unverified_section() {
