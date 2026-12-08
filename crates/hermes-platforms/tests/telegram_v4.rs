@@ -390,3 +390,118 @@ fn dm_missing_or_nonnumeric_chat_id_keeps_the_anchor() {
         vec![dm_kw("chat_id", json!(123))]
     );
 }
+
+// Parity oracles for plugins/platforms/telegram/telegram_live_location.py @ a6d60ed
+// (upstream tests/gateway/test_telegram_live_location.py). The GPS edits of one
+// live share are one turn until the user moves or goes quiet for 900 seconds.
+use hermes_platforms::telegram::telegram_live_location::{
+    meters_between, LiveLocation, LiveLocationTracker, LiveRefreshMessage,
+};
+
+fn live_pin(
+    chat_id: &str,
+    message_id: &str,
+    edit_date: Option<f64>,
+    live: bool,
+) -> (LiveRefreshMessage, LiveLocation) {
+    (
+        LiveRefreshMessage {
+            chat_id: Some(chat_id.to_string()),
+            chat_id_fallback: None,
+            message_id: Some(message_id.to_string()),
+            edit_date,
+            date: Some(0.0),
+        },
+        LiveLocation {
+            live_period: if live { Some(3600) } else { None },
+        },
+    )
+}
+
+fn would_start_turn(
+    tracker: &mut LiveLocationTracker,
+    message_id: &str,
+    edit_date: Option<f64>,
+    live: bool,
+    lat: f64,
+    lon: f64,
+) -> bool {
+    let (msg, location) = live_pin("111", message_id, edit_date, live);
+    !tracker.is_redundant_live_refresh(&msg, &location, lat, lon)
+}
+
+#[test]
+fn live_share_is_one_turn_until_the_user_moves() {
+    let mut tracker = LiveLocationTracker::default();
+    let mut turns = Vec::new();
+    let mut deliver = |edit_date: Option<f64>, lat: f64, live: bool| {
+        if would_start_turn(&mut tracker, "50", edit_date, live, lat, 13.40) {
+            turns.push(lat);
+        }
+    };
+
+    deliver(None, 52.52, true);
+    for i in 1..=4 {
+        deliver(Some(30.0 * f64::from(i)), 52.52 + 0.00001 * f64::from(i), true);
+    }
+    deliver(Some(150.0), 52.53, true); // ~1.1 km away: a new input
+    deliver(Some(180.0), 52.53001, true); // jitter around the new spot
+    deliver(Some(1081.0), 52.53001, true); // parked past the quiet window
+    deliver(Some(1200.0), 52.53001, false); // the share stopped
+
+    assert_eq!(turns, vec![52.52, 52.53, 52.53001]);
+}
+
+#[test]
+fn static_pins_and_separate_live_shares_each_reach_the_agent() {
+    let mut tracker = LiveLocationTracker::default();
+    for (i, live) in [false, false, true, true].into_iter().enumerate() {
+        let id = (i + 1).to_string();
+        assert!(would_start_turn(&mut tracker, &id, None, live, 52.52, 13.40));
+    }
+}
+
+#[test]
+fn first_refresh_of_an_unseen_share_is_a_silent_reference() {
+    let mut tracker = LiveLocationTracker::default();
+    assert!(!would_start_turn(&mut tracker, "9", Some(100.0), true, 10.0, 20.0));
+    assert!(!would_start_turn(&mut tracker, "9", Some(130.0), true, 10.0, 20.0));
+    assert!(would_start_turn(&mut tracker, "9", Some(160.0), true, 11.0, 20.0));
+}
+
+#[test]
+fn a_new_pin_without_edit_date_always_starts_a_turn() {
+    let mut tracker = LiveLocationTracker::default();
+    assert!(would_start_turn(&mut tracker, "50", None, true, 52.52, 13.40));
+    assert!(would_start_turn(&mut tracker, "50", None, true, 52.52, 13.40));
+    // With a reference now recorded, the first jittery edit of that pin is silent.
+    assert!(!would_start_turn(&mut tracker, "50", Some(30.0), true, 52.52, 13.40));
+}
+
+#[test]
+fn haversine_distance_separates_jitter_from_movement() {
+    assert!(meters_between(52.52, 13.40, 52.52001, 13.40) < 75.0);
+    let moved = meters_between(52.52, 13.40, 52.53, 13.40);
+    assert!(moved > 1_000.0 && moved < 1_200.0, "{moved}");
+}
+
+#[test]
+fn tracking_is_bounded_and_evicts_the_oldest_share() {
+    let mut tracker = LiveLocationTracker::default();
+    for i in 0..=256 {
+        let id = i.to_string();
+        assert!(would_start_turn(&mut tracker, &id, None, true, 52.52, 13.40));
+    }
+    // A still-tracked share sees the far-away edit as real movement.
+    assert!(would_start_turn(&mut tracker, "255", Some(30.0), true, 60.0, 13.40));
+    // The oldest share was evicted: its far-away edit is a first sighting (silent).
+    assert!(!would_start_turn(&mut tracker, "0", Some(30.0), true, 60.0, 13.40));
+}
+
+#[test]
+fn stopping_a_share_drops_its_reference() {
+    let mut tracker = LiveLocationTracker::default();
+    assert!(would_start_turn(&mut tracker, "50", None, true, 52.52, 13.40));
+    assert!(!would_start_turn(&mut tracker, "50", Some(100.0), false, 52.52, 13.40));
+    assert!(!would_start_turn(&mut tracker, "50", Some(130.0), true, 60.0, 13.40));
+}
