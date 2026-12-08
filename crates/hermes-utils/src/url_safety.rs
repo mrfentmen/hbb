@@ -184,9 +184,7 @@ fn split_url(url: &str) -> Option<(String, &str, &str)> {
         return Some((scheme.to_lowercase(), "", after));
     }
     let rest = &after[2..];
-    let auth_end = rest
-        .find(['/', '?', '#'])
-        .unwrap_or(rest.len());
+    let auth_end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
     Some((scheme.to_lowercase(), &rest[..auth_end], &rest[auth_end..]))
 }
 
