@@ -28,7 +28,10 @@ fn has_floor(model: &str) -> bool {
 #[test]
 fn known_reasoning_models_match() {
     for (model, msg) in [
-        ("nvidia/nemotron-3-ultra-550b-a55b", "connection reset by peer"),
+        (
+            "nvidia/nemotron-3-ultra-550b-a55b",
+            "connection reset by peer",
+        ),
         ("openai/o3-mini", "remote protocol error"),
         ("anthropic/claude-opus-4-6", "peer closed connection"),
         ("deepseek/deepseek-r1", "connection lost"),
@@ -37,7 +40,8 @@ fn known_reasoning_models_match() {
         assert!(
             is_thinking_timeout(Some("timeout"), model, Some(msg), has_floor),
             "{model} / {msg}"
-        );    }
+        );
+    }
 }
 
 // TIER: unit — mirrors test_empty_error_msg_returns_false and
