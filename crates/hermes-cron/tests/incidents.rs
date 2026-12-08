@@ -115,7 +115,7 @@ fn new_failure_creates_detected_incident_and_same_signature_dedups() {
 fn explicit_failure_type_output_file_and_redaction_are_persisted() {
     let (_home, path) = ledger();
     let store = IncidentStore::new(&path);
-    let secret = "ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghij";
+    let secret = concat!("ghp_", "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghij");
 
     let (id, _) = store
         .upsert_incident(
@@ -142,7 +142,11 @@ fn explicit_failure_type_output_file_and_redaction_are_persisted() {
         .upsert_incident("job-3", "boom", Some(""), None)
         .unwrap();
     assert_eq!(
-        store.get_incident(&empty_kind).unwrap().unwrap().failure_type,
+        store
+            .get_incident(&empty_kind)
+            .unwrap()
+            .unwrap()
+            .failure_type,
         "unknown"
     );
 }
@@ -155,19 +159,24 @@ fn error_is_bounded_to_max_error_chars() {
 
     let (_home, path) = ledger();
     let store = IncidentStore::new(&path);
-    let (id, _) = store
-        .upsert_incident("job-1", &long, None, None)
-        .unwrap();
-    assert!(store.get_incident(&id).unwrap().unwrap().error.chars().count() <= MAX_ERROR_CHARS);
+    let (id, _) = store.upsert_incident("job-1", &long, None, None).unwrap();
+    assert!(
+        store
+            .get_incident(&id)
+            .unwrap()
+            .unwrap()
+            .error
+            .chars()
+            .count()
+            <= MAX_ERROR_CHARS
+    );
 }
 
 #[test]
 fn lifecycle_transitions_and_ack_are_terminal_only_for_closed() {
     let (_home, path) = ledger();
     let store = IncidentStore::new(&path);
-    let (id, _) = store
-        .upsert_incident("job-1", "boom", None, None)
-        .unwrap();
+    let (id, _) = store.upsert_incident("job-1", "boom", None, None).unwrap();
 
     assert!(store.set_incident_state(&id, "alerted").unwrap());
     let row = store.get_incident(&id).unwrap().unwrap();
@@ -278,7 +287,11 @@ fn listing_orders_by_instant_across_dst_fall_back() {
         .into_iter()
         .map(|row| row.id)
         .collect();
-    assert_eq!(ids, vec![second, first], "01:10-05:00 is later than 01:50-04:00");
+    assert_eq!(
+        ids,
+        vec![second, first],
+        "01:10-05:00 is later than 01:50-04:00"
+    );
 }
 
 #[test]
@@ -289,5 +302,8 @@ fn ledger_survives_reopen_and_keeps_all_rows() {
         .unwrap();
     let reopened = IncidentStore::new(&path);
     assert_eq!(reopened.count_incidents(None).unwrap(), 1);
-    assert_eq!(reopened.get_incident(&id).unwrap().unwrap().state, "detected");
+    assert_eq!(
+        reopened.get_incident(&id).unwrap().unwrap().state,
+        "detected"
+    );
 }

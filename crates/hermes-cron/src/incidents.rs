@@ -46,9 +46,15 @@ pub const MAX_SIGNATURE_ERROR_CHARS: usize = 200;
 /// `_FAILURE_TYPE_ORDER` (cron/incidents.py:33-41). `\b` entries are compiled
 /// word-boundary matches; the rest are literal substrings of normalized text.
 const FAILURE_TYPE_PATTERNS: [(&str, &[&str]); 7] = [
-    ("rate_limit", &[r"\b429\b", "rate limit", "usage limit", "quota"]),
+    (
+        "rate_limit",
+        &[r"\b429\b", "rate limit", "usage limit", "quota"],
+    ),
     ("timeout", &["timeout", "timed out"]),
-    ("auth", &[r"\b401\b", "unauthorized", "authentication", "auth"]),
+    (
+        "auth",
+        &[r"\b401\b", "unauthorized", "authentication", "auth"],
+    ),
     ("delivery", &["delivery", "deliver", "delivering"]),
     ("config", &["config", "configuration", "validation"]),
     ("script", &["script", "no_agent"]),
@@ -59,8 +65,18 @@ const FAILURE_TYPE_PATTERNS: [(&str, &[&str]); 7] = [
 /// prefixes of `hermes_logging::redact::PREFIX_PATTERNS` that occur in cron
 /// failure text (GitHub, OpenAI, Slack, Google, cloud keys).
 const SECRET_PREFIXES: [&str; 12] = [
-    "ghp_", "github_pat_", "gho_", "ghu_", "ghs_", "ghr_", "sk-", "sk_live_", "sk_test_",
-    "xoxb-", "xoxa-", "AIza",
+    "ghp_",
+    "github_pat_",
+    "gho_",
+    "ghu_",
+    "ghs_",
+    "ghr_",
+    "sk-",
+    "sk_live_",
+    "sk_test_",
+    "xoxb-",
+    "xoxa-",
+    "AIza",
 ];
 
 static LOCK: Mutex<()> = Mutex::new(());
@@ -479,7 +495,10 @@ pub fn redact_error(error: &str) -> String {
                 continue;
             }
         }
-        let ch = error[i..].chars().next().expect("byte offset is a char boundary");
+        let ch = error[i..]
+            .chars()
+            .next()
+            .expect("byte offset is a char boundary");
         text.push(ch);
         i += ch.len_utf8();
     }
@@ -487,9 +506,17 @@ pub fn redact_error(error: &str) -> String {
     for word in text.split_inclusive(char::is_whitespace) {
         if let Some((key, value)) = word.split_once('=') {
             let lower = key.trim().to_ascii_lowercase();
-            if ["token", "api_key", "apikey", "client_secret", "password", "secret", "key"]
-                .iter()
-                .any(|k| lower.contains(k))
+            if [
+                "token",
+                "api_key",
+                "apikey",
+                "client_secret",
+                "password",
+                "secret",
+                "key",
+            ]
+            .iter()
+            .any(|k| lower.contains(k))
                 && !value.trim().is_empty()
             {
                 scrubbed.push_str(key);
@@ -579,7 +606,13 @@ pub fn sha256_hex(data: &[u8]) -> String {
         0xc67178f2,
     ];
     let mut h = [
-        0x6a09e667u32, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab,
+        0x6a09e667u32,
+        0xbb67ae85,
+        0x3c6ef372,
+        0xa54ff53a,
+        0x510e527f,
+        0x9b05688c,
+        0x1f83d9ab,
         0x5be0cd19,
     ];
     let mut msg = data.to_vec();
