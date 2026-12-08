@@ -41,6 +41,7 @@ pub mod file_state;
 pub mod focus_pane_tool;
 pub mod html5_entities;
 pub mod interrupt;
+pub mod list_os_marked_tests;
 pub mod mcp;
 pub mod mcp_client;
 pub mod mcp_dashboard_oauth;
