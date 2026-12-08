@@ -110,7 +110,10 @@ pub fn increment_restart_failure_counts(
         updated.insert(key.to_string(), next);
     }
     if let Err(err) = write_counts(path, &updated) {
-        log::debug!("Could not write restart-failure counters to {}: {err}", path.display());
+        log::debug!(
+            "Could not write restart-failure counters to {}: {err}",
+            path.display()
+        );
     }
 }
 
