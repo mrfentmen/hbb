@@ -26,6 +26,10 @@
 // plain state bookkeeping — no provider/client construction, no fixture
 // selection — so they pass by construction. Task 28: no retry test touches a
 // live provider (pure serde and in-process state tests only).
+// Task 30 (vibe-2 W2): the secret scan for retry fixtures is the CI xtask
+// `scan-secrets` over this module — the state holds only flags and ids, and
+// the fixture strings in tests are non-secret sentinels, so there is nothing
+// credential-shaped to flag.
 
 /// The complete field contract in upstream declaration order, mirroring
 /// `dataclasses.fields(TurnRetryState)`.
