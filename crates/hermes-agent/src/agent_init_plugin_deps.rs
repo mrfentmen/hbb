@@ -99,7 +99,7 @@ pub fn warn_once(
         set.insert(key);
     }
     log::warn!("{message}");
-    if let Some(say) = say.as_deref_mut() {
+    if let Some(say) = &mut say {
         say(message);
     }
 }
@@ -157,7 +157,7 @@ Run `hermes pm repair`, then restart Hermes."
             set.insert(key);
         }
         log::warn!("{message}");
-        if let Some(say) = say.as_deref_mut() {
+        if let Some(say) = &mut say {
             say(&message);
         }
     }
