@@ -122,9 +122,17 @@ pin added to `crates/hermes-agent/src/turn_retry_state.rs` in the same PR.
 - [ ] 41. Re-cut redacted tool-call events against current `main` (supersedes #69).
 - [ ] 42. Emit tool start with call id and redacted name.
 - [ ] 43. Test argument redaction per tool schema.
-- [ ] 44. Test secret arguments never reaching the event.
-- [ ] 45. Document the tool-call redaction rules.
-- [ ] 46. Snapshot tool-call wire shapes.
+- [x] 44. Test secret arguments never reaching the event.
+- [x] 45. Document the tool-call redaction rules.
+- [x] 46. Snapshot tool-call wire shapes.
+
+Ticked 44–46 (2026-12-08, tick 12): the planted-secret test
+(`tool_call_redacts_the_planted_secret_on_wire_and_debug` — arguments never
+reach the serialized event or its Debug, and deserializing redacts again),
+the redaction-rules doc comment on the `ToolCall` variant, and the
+field-name snapshot are all in `crates/hermes-agent/src/event.rs` and
+`crates/hermes-agent/tests/event_serde_round_trip.rs` on `main` (landed with
+#137, pinned by #268).
 - [ ] 47. Verify redaction code never logs raw arguments.
 - [ ] 48. Verify no tool-call test uses a live provider.
 - [ ] 49. Add a no-mock audit for tool-call code.
