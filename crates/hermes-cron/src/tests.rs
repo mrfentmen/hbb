@@ -12,8 +12,8 @@ use crate::record::JobRecord;
 use crate::schedule::Schedule;
 use crate::ticker::{
     advance_tick, fire_claim_is_stale, inactivity_limit, inactivity_timed_out,
-    inflight_allowance_seconds, inflight_is_stale, live_owner_stale_after, parse_inactivity_timeout,
-    wedged_release_due, INACTIVITY_TIMEOUT_DEFAULT_SECONDS,
+    inflight_allowance_seconds, inflight_is_stale, live_owner_stale_after,
+    parse_inactivity_timeout, wedged_release_due, INACTIVITY_TIMEOUT_DEFAULT_SECONDS,
     LIVE_OWNER_STALE_CLAIM_FLOOR_SECONDS, SCRIPT_TIMEOUT_DEFAULT_SECONDS, TICKER_INTERVAL_SECONDS,
 };
 use crate::{natural_to_cron, parse_clock, parse_duration, parse_schedule};
