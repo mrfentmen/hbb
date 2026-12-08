@@ -7,12 +7,7 @@
 
 /// `(index, wrapped_line)` pairs so selected styling can be re-applied per
 /// row.
-pub fn wrap_rows<F>(
-    items: &[&str],
-    width: usize,
-    indent: &str,
-    mut wrap: F,
-) -> Vec<(usize, String)>
+pub fn wrap_rows<F>(items: &[&str], width: usize, indent: &str, mut wrap: F) -> Vec<(usize, String)>
 where
     F: FnMut(&str, usize, Option<&str>) -> Vec<String>,
 {

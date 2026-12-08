@@ -40,7 +40,10 @@ fn non_terminal_receipts_are_still_running() {
 
 #[test]
 fn terminal_receipts_with_a_reply_or_terminal_outcome_are_settled() {
-    assert_eq!(settled(&json!({"status": "terminal", "result": "ok"})), Some(true));
+    assert_eq!(
+        settled(&json!({"status": "terminal", "result": "ok"})),
+        Some(true)
+    );
     for outcome in ["cancelled", "interrupted", "failed"] {
         assert_eq!(
             settled(&json!({"status": "terminal", "outcome": outcome})),

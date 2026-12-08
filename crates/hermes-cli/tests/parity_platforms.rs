@@ -5,8 +5,8 @@
 //! fallbacks.
 
 use hermes_cli::platforms::{
-    get_all_platforms, get_all_platforms_with_plugins, platform_label,
-    platform_label_with_plugin, PluginPlatform,
+    get_all_platforms, get_all_platforms_with_plugins, platform_label, platform_label_with_plugin,
+    PluginPlatform,
 };
 
 const KEYS: &[&str] = &[
@@ -43,7 +43,10 @@ fn builtins_keep_upstream_order_and_exact_metadata() {
 #[test]
 fn platform_label_returns_builtin_label_or_default() {
     assert_eq!(platform_label("discord", "fallback"), "💬 Discord");
-    assert_eq!(platform_label("whatsapp_cloud", "fallback"), "📱 WhatsApp Business (Cloud)");
+    assert_eq!(
+        platform_label("whatsapp_cloud", "fallback"),
+        "📱 WhatsApp Business (Cloud)"
+    );
     assert_eq!(platform_label("unknown", "fallback"), "fallback");
     assert_eq!(platform_label("unknown", ""), "");
 }
