@@ -9,8 +9,12 @@ use hermes_platforms::platforms;
 use hermes_platforms::platforms::bluebubbles::{
     apply_env_overrides_with, Authz, PlatformConfig, AUTHZ, ENV_ENABLE_CREDENTIALS, PLATFORM_NAME,
 };
+use hermes_platforms::platforms::discord::adapter_authorization as authz;
 use hermes_platforms::{PlatformRegistration, RecordingCtx};
 use serde_json::json;
+use std::cell::{Cell, RefCell};
+use std::collections::BTreeMap;
+use std::time::Duration;
 
 /// Run an entry against a recording ctx; return the single registration.
 fn registered(
@@ -468,4 +472,301 @@ fn bluebubbles_declarations_match_upstream_names() {
             allowlist_suppresses_pairing: true,
         }
     );
+}
+
+// --- Discord adapter_authorization (P4) -----------------------------------
+//
+// PARITY: plugins/platforms/discord/adapter_authorization.py @ a6d60ed
+// PARITY: tests/plugins/platforms/test_discord_reauthorize_allowed_roles.py @ a6d60ed
+//
+// Env values are injected as upstream's monkeypatch does; production code
+// never reads the process environment or opens a socket.
+
+fn authz_config(value: authz::GateValue) -> authz::DiscordPlatformConfig {
+    let mut extra = BTreeMap::new();
+    extra.insert(authz::ALLOWED_ROLES_KEY.to_string(), value);
+    authz::DiscordPlatformConfig { extra }
+}
+
+fn authz_source(chat_type: &str, scope_id: Option<&str>, user_id: &str) -> authz::AuthSource {
+    authz::AuthSource {
+        chat_type: chat_type.to_string(),
+        scope_id: scope_id.map(str::to_string),
+        user_id: user_id.to_string(),
+    }
+}
+
+fn authz_member(role_ids: &[u64]) -> authz::GuildMember {
+    authz::GuildMember {
+        id: 42,
+        guild_id: 222_222,
+        role_ids: role_ids.to_vec(),
+    }
+}
+
+/// State mutation at fetch time, proving the post-I/O re-check rather than
+/// just the entry-time verdict.
+#[derive(Clone, Copy)]
+enum OnFetch {
+    Nothing,
+    SwapClient(u64),
+    RevokeRoles,
+}
+
+struct FakeRoleAuthority {
+    config: RefCell<authz::DiscordPlatformConfig>,
+    env: RefCell<BTreeMap<String, String>>,
+    dm_guild: Option<i64>,
+    client_id: Cell<Option<u64>>,
+    result: RefCell<Result<authz::GuildMember, authz::FetchError>>,
+    fetch_calls: Cell<usize>,
+    last_timeout: Cell<Option<Duration>>,
+    on_fetch: Cell<OnFetch>,
+}
+
+fn role_authority(
+    roles: authz::GateValue,
+    result: Result<authz::GuildMember, authz::FetchError>,
+) -> FakeRoleAuthority {
+    FakeRoleAuthority {
+        config: RefCell::new(authz_config(roles)),
+        env: RefCell::new(BTreeMap::new()),
+        dm_guild: None,
+        client_id: Cell::new(Some(7)),
+        result: RefCell::new(result),
+        fetch_calls: Cell::new(0),
+        last_timeout: Cell::new(None),
+        on_fetch: Cell::new(OnFetch::Nothing),
+    }
+}
+
+impl authz::NativeRoleAuthority for FakeRoleAuthority {
+    fn current_policy(&self, source: &authz::AuthSource) -> authz::AuthorizationPolicy {
+        let config = self.config.borrow();
+        let env = self.env.borrow();
+        authz::resolve_policy(&config, &|key| env.get(key).cloned(), self.dm_guild, source)
+    }
+
+    fn client_id(&self) -> Option<u64> {
+        self.client_id.get()
+    }
+
+    fn fetch_member(
+        &self,
+        _guild_id: u64,
+        _user_id: u64,
+        timeout: Duration,
+    ) -> Result<authz::GuildMember, authz::FetchError> {
+        self.fetch_calls.set(self.fetch_calls.get() + 1);
+        self.last_timeout.set(Some(timeout));
+        match self.on_fetch.get() {
+            OnFetch::Nothing => {}
+            OnFetch::SwapClient(id) => self.client_id.set(Some(id)),
+            OnFetch::RevokeRoles => {
+                self.config.borrow_mut().extra.insert(
+                    authz::ALLOWED_ROLES_KEY.to_string(),
+                    authz::GateValue::Text("9".into()),
+                );
+            }
+        }
+        self.result.borrow().clone()
+    }
+}
+
+// TIER: oracle — is_automated_message admits flagless webhooks, not just bot flags.
+// PARITY: adapter_authorization.py::is_automated_message @ a6d60ed
+#[test]
+fn discord_automated_message_counts_bot_and_flagless_webhook() {
+    use authz::{Author, Message};
+    assert!(authz::is_automated_message(&Message {
+        author: Some(Author { bot: true }),
+        webhook_id: None,
+    }));
+    assert!(authz::is_automated_message(&Message {
+        author: Some(Author { bot: false }),
+        webhook_id: Some(123),
+    }));
+    assert!(authz::is_automated_message(&Message {
+        author: None,
+        webhook_id: Some(123),
+    }));
+    assert!(!authz::is_automated_message(&Message {
+        author: Some(Author { bot: false }),
+        webhook_id: None,
+    }));
+    assert!(!authz::is_automated_message(&Message {
+        author: None,
+        webhook_id: None,
+    }));
+}
+
+// TIER: oracle — flat and extra role gates authorize and pin the SDK timeout.
+// PARITY: test_discord_reauthorize_allowed_roles.py::test_flat_platforms_allowed_roles_authorize
+#[test]
+fn discord_allowed_role_authorizes_group_member() {
+    let a = role_authority(
+        authz::GateValue::List(vec!["2".into()]),
+        Ok(authz_member(&[2])),
+    );
+    assert!(authz::reauthorize_native_roles(
+        &a,
+        &authz_source("group", Some("222222"), "42")
+    ));
+    assert_eq!(a.fetch_calls.get(), 1);
+    assert_eq!(a.last_timeout.get(), Some(authz::FETCH_TIMEOUT));
+}
+
+// TIER: derived — a member without an allowed role is refused.
+#[test]
+fn discord_member_without_an_allowed_role_is_denied() {
+    let a = role_authority(authz::GateValue::Text("2".into()), Ok(authz_member(&[3])));
+    assert!(!authz::reauthorize_native_roles(
+        &a,
+        &authz_source("group", Some("222222"), "42")
+    ));
+}
+
+// TIER: oracle — scoped env wins over config extra; JSON list literals parse.
+// PARITY: test_discord_reauthorize_allowed_roles.py::test_scoped_env_allowlist_wins_over_config
+#[test]
+fn discord_scoped_env_allowlist_beats_config_extra() {
+    let a = role_authority(
+        authz::GateValue::List(vec!["2".into()]),
+        Ok(authz_member(&[2])),
+    );
+    a.env
+        .borrow_mut()
+        .insert(authz::ALLOWED_ROLES_ENV.to_string(), "9".into());
+    assert!(!authz::reauthorize_native_roles(
+        &a,
+        &authz_source("group", Some("222222"), "42")
+    ));
+
+    let a = role_authority(
+        authz::GateValue::List(vec!["2".into()]),
+        Ok(authz_member(&[3])),
+    );
+    a.env.borrow_mut().insert(
+        authz::ALLOWED_ROLES_ENV.to_string(),
+        r#"["3", "9"]"#.to_string(),
+    );
+    assert!(authz::reauthorize_native_roles(
+        &a,
+        &authz_source("group", Some("222222"), "42")
+    ));
+}
+
+// TIER: derived — every missing/malformed precondition fails closed.
+#[test]
+fn discord_missing_policy_or_malformed_ids_fail_closed() {
+    for roles in [
+        authz::GateValue::Text("".into()),
+        authz::GateValue::Text("x".into()),
+    ] {
+        let a = role_authority(roles, Ok(authz_member(&[2])));
+        assert!(!authz::reauthorize_native_roles(
+            &a,
+            &authz_source("group", Some("222222"), "42")
+        ));
+    }
+
+    for source in [
+        authz_source("group", None, "42"),
+        authz_source("group", Some("not-a-guild"), "42"),
+        authz_source("group", Some("222222"), "not-a-user"),
+    ] {
+        let a = role_authority(authz::GateValue::Text("2".into()), Ok(authz_member(&[2])));
+        assert!(!authz::reauthorize_native_roles(&a, &source));
+    }
+
+    let a = role_authority(authz::GateValue::Text("2".into()), Ok(authz_member(&[2])));
+    a.client_id.set(None);
+    assert!(!authz::reauthorize_native_roles(
+        &a,
+        &authz_source("group", Some("222222"), "42")
+    ));
+}
+
+// TIER: derived — SDK failures and mismatched member identities fail closed.
+#[test]
+fn discord_fetch_errors_and_mismatched_member_fail_closed() {
+    for err in [
+        authz::FetchError::Http,
+        authz::FetchError::Timeout,
+        authz::FetchError::Io,
+    ] {
+        let a = role_authority(authz::GateValue::Text("2".into()), Err(err));
+        assert!(!authz::reauthorize_native_roles(
+            &a,
+            &authz_source("group", Some("222222"), "42")
+        ));
+    }
+
+    let a = role_authority(authz::GateValue::Text("2".into()), Ok(authz_member(&[2])));
+    a.result.borrow_mut().as_mut().unwrap().id = 7;
+    assert!(!authz::reauthorize_native_roles(
+        &a,
+        &authz_source("group", Some("222222"), "42")
+    ));
+
+    let a = role_authority(authz::GateValue::Text("2".into()), Ok(authz_member(&[2])));
+    a.result.borrow_mut().as_mut().unwrap().guild_id = 999;
+    assert!(!authz::reauthorize_native_roles(
+        &a,
+        &authz_source("group", Some("222222"), "42")
+    ));
+}
+
+// TIER: oracle — a role removed from config during the SDK call revokes at once.
+// PARITY: test_discord_reauthorize_allowed_roles.py::test_role_removed_from_yaml_after_the_first_reauthorization
+#[test]
+fn discord_role_revoked_during_fetch_is_denied() {
+    let a = role_authority(authz::GateValue::Text("2".into()), Ok(authz_member(&[2])));
+    a.on_fetch.set(OnFetch::RevokeRoles);
+    assert!(!authz::reauthorize_native_roles(
+        &a,
+        &authz_source("group", Some("222222"), "42")
+    ));
+}
+
+// TIER: derived — a swapped live client during the SDK call fails the re-check.
+#[test]
+fn discord_client_swap_during_fetch_is_denied() {
+    let a = role_authority(authz::GateValue::Text("2".into()), Ok(authz_member(&[2])));
+    a.on_fetch.set(OnFetch::SwapClient(99));
+    assert!(!authz::reauthorize_native_roles(
+        &a,
+        &authz_source("group", Some("222222"), "42")
+    ));
+}
+
+// TIER: oracle — DMs use discord.dm_role_auth_guild, not the DM channel scope_id.
+// PARITY: gateway tests for _read_dm_role_auth_guild @ a6d60ed
+#[test]
+fn discord_dm_role_auth_uses_the_opted_in_guild_not_scope_id() {
+    let a = role_authority(authz::GateValue::Text("2".into()), Ok(authz_member(&[2])));
+    a.dm_guild = Some(222_222);
+    assert!(authz::reauthorize_native_roles(
+        &a,
+        &authz_source("dm", Some("555"), "42")
+    ));
+
+    let a = role_authority(authz::GateValue::Text("2".into()), Ok(authz_member(&[2])));
+    assert!(!authz::reauthorize_native_roles(
+        &a,
+        &authz_source("dm", Some("222222"), "42")
+    ));
+}
+
+// TIER: derived — gate CSV is a set of digit-only ids, JSON list or comma form.
+#[test]
+fn discord_roles_are_a_set_of_digit_only_values() {
+    let a = role_authority(
+        authz::GateValue::Text(r#"["2", "2", "x", "3"]"#.into()),
+        Ok(authz_member(&[3])),
+    );
+    assert!(authz::reauthorize_native_roles(
+        &a,
+        &authz_source("group", Some("222222"), "42")
+    ));
 }
