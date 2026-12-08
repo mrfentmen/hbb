@@ -22,8 +22,9 @@
 //!
 //! ## Status
 //!
-//! `ts:apps.desktop.electron.active-runtime-state` is `done`; all other
-//! `ts:` rows remain `missing`. Each Electron module ports
+//! `active_runtime_state`, `contract_leaves`, and `ui_contracts` are ported;
+//! UI-only React/Electron leaves stay in the webview and remain `missing`.
+//! Each Electron module ports
 //! bottom-up (backend-child/lifecycle first) with upstream-derived parity
 //! tests (`apps/desktop/electron/*.test.ts` are the oracles) before any
 //! renderer work. One module per commit, TDD, tests-first.

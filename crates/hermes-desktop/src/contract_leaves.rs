@@ -210,10 +210,11 @@ pub mod version_label {
             return without_v.to_string();
         }
         let rest = &tail[dot..];
-        let rest = rest
-            .strip_suffix(".dirty")
-            .or_else(|| rest.strip_suffix(".DIRTY"))
-            .unwrap_or(rest);
+        let rest = if rest.to_ascii_lowercase().ends_with(".dirty") {
+            &rest[..rest.len() - ".dirty".len()]
+        } else {
+            rest
+        };
         let Some(sha) = rest.strip_prefix(".g").or_else(|| rest.strip_prefix(".G")) else {
             return without_v.to_string();
         };

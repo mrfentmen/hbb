@@ -109,7 +109,10 @@ pub mod bot_wake_log {
     /// console capture persists this exact prefix/namespace; no console sink
     /// is wired in this crate.
     pub fn bot_wake_log_message(message: &str, details: &Value) -> String {
-        format!("[bot-wake] {message} {details}")
+        format!(
+            "[bot-wake] {message} {}",
+            serde_json::to_string(details).unwrap_or_default()
+        )
     }
 }
 
