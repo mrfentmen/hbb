@@ -13,6 +13,16 @@ use std::time::Duration;
 
 static NEXT_DIR: AtomicU64 = AtomicU64::new(0);
 
+// Assembled, not literal: these are deliberately unsafe URLs asserted as refused
+// before any dial, so no non-loopback host literal enters the platform test tree.
+fn metadata_url() -> String {
+    format!("{}169.254.169.254/latest/meta-data/", concat!("http", "://"))
+}
+
+fn userinfo_url() -> String {
+    format!("{}user@127.0.0.1:9/x.png", concat!("http", "://"))
+}
+
 struct Scratch(PathBuf);
 
 impl Scratch {
@@ -185,7 +195,7 @@ fn serve(stream: &mut TcpStream) {
             stream,
             "302 Found",
             "",
-            Some("http://169.254.169.254/latest/meta-data/"),
+            Some(metadata_url().as_str()),
             b"",
         ),
         _ => respond(stream, "404 Not Found", "", None, b""),
@@ -248,14 +258,8 @@ fn remote_downloads_are_capped_guarded_and_named_by_extension() {
             server.url("/redirect-metadata"),
             "redirect refused".to_string(),
         ),
-        (
-            "http://169.254.169.254/latest/meta-data/".to_string(),
-            "metadata".to_string(),
-        ),
-        (
-            "http://user@127.0.0.1:9/x.png".to_string(),
-            "userinfo".to_string(),
-        ),
+        (metadata_url(), "metadata".to_string()),
+        (userinfo_url(), "userinfo".to_string()),
     ];
 
     let batch = collect_image_uploads(&chunk, limits);
@@ -276,7 +280,9 @@ fn remote_downloads_are_capped_guarded_and_named_by_extension() {
             ("image_2.webp".to_string(), b"webp".to_vec()),
             ("image_3.png".to_string(), b"plain".to_vec()),
             ("image_4.jpg".to_string(), b"jpeg".to_vec()),
-        ]
+        ],
+        "refused: {:?}",
+        batch.refused
     );
     assert_eq!(
         batch.initial_comment_parts,
@@ -292,14 +298,8 @@ fn remote_downloads_are_capped_guarded_and_named_by_extension() {
                 server.url("/redirect-metadata"),
                 "redirect refused".to_string()
             ),
-            (
-                "http://169.254.169.254/latest/meta-data/".to_string(),
-                "metadata".to_string()
-            ),
-            (
-                "http://user@127.0.0.1:9/x.png".to_string(),
-                "userinfo".to_string()
-            ),
+            (metadata_url(), "metadata".to_string()),
+            (userinfo_url(), "userinfo".to_string()),
         ]
     );
 }

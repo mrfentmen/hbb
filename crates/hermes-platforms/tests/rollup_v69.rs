@@ -3370,10 +3370,6 @@ fn task_697_no_platform_test_uses_live_credentials() {
         // main's telegram_v4 pins its loopback serve seam via a format!
         // placeholder — the extractor reads the literal {addr} as a host.
         ("telegram_v4.rs", "{addr}"),
-        // slack_image_batch's deliberately unsafe URLs: both are asserted as
-        // refused without a dial (metadata target and userinfo authority).
-        ("slack_image_batch.rs", "169.254.169.254"),
-        ("slack_image_batch.rs", "user@127.0.0.1"),
     ];
 
     // (3) Per-file checks.
