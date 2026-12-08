@@ -461,6 +461,11 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/wave8_audit_sweep.rs",
     ),
     ("rollup_v69", "hermes-platforms", "tests/rollup_v69.rs"),
+    (
+        "signal_gateway_env",
+        "hermes-platforms",
+        "tests/signal_gateway_env.rs",
+    ),
 ];
 
 /// One row per shipped wave: (wave, tasks, package, status, evidence file
@@ -928,7 +933,7 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "691–700",
         "lane completion rollup",
         "integration (rollup_v69)",
-        &["rollup_v69"],
+        &["rollup_v69", "signal_gateway_env"],
     ),
 ];
 
