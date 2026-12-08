@@ -46,6 +46,7 @@ pub mod mcp_dashboard_oauth;
 pub mod mcp_schema_cache;
 pub mod mcp_stdio_watchdog;
 pub mod open_preview_tool;
+pub mod package;
 pub mod path_security;
 pub mod read_extract;
 pub mod read_preview_tool;
@@ -106,6 +107,7 @@ pub use file_state::{
     check_stale, forget_task, get_registry, guard_disabled, known_reads, lock_path, note_write,
     record_read, writes_since, FileStateRegistry, PathGuard,
 };
+pub use package::check_file_requirements;
 pub use path_security::validate_within_dir;
 pub use read_extract::{
     anydoc, anydoc_cache_is_unset, anydoc_retry_seconds, coverage_note_from_texts, extract_anydoc,
