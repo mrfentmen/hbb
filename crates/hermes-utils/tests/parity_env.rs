@@ -67,7 +67,7 @@ fn mock_env_reads_use_truthy_and_numeric_rules() {
 #[test]
 fn unit_no_proxy_bracketed_ipv6_rewritten() {
     assert_eq!(
-        hermes_utils::sanitize_no_proxy_entries("127.0.0.1,localhost,::1,[::1]"),
+        hermes_utils::sanitize_no_proxy_entries(Some("127.0.0.1,localhost,::1,[::1]")),
         "127.0.0.1,localhost,::1"
     );
     for (entry, expected) in [
@@ -80,7 +80,7 @@ fn unit_no_proxy_bracketed_ipv6_rewritten() {
         ("2001:db8::/32", "2001:db8::"),
     ] {
         assert_eq!(
-            hermes_utils::sanitize_no_proxy_entries(&format!("example.com,{entry}")),
+            hermes_utils::sanitize_no_proxy_entries(Some(&format!("example.com,{entry}"))),
             format!("example.com,{expected}"),
             "{entry}"
         );
@@ -102,7 +102,7 @@ fn unit_no_proxy_passthrough_is_byte_stable() {
         "::1:8080",
     ] {
         assert_eq!(
-            hermes_utils::sanitize_no_proxy_entries(value),
+            hermes_utils::sanitize_no_proxy_entries(Some(value)),
             value,
             "{value}"
         );
