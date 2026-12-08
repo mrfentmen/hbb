@@ -369,5 +369,5 @@ fn gateway_liveness_notice_is_tri_state() {
 fn script_validator_accepts_a_directory_root_that_is_a_path_ref() {
     let home = tempfile::tempdir().unwrap();
     let dir: &Path = home.path();
-    assert!(validate_cron_script_path(Some("missing.py"), &dir).is_err());
+    assert!(validate_cron_script_path(Some("missing.py"), dir).is_err());
 }
