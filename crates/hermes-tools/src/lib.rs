@@ -41,6 +41,8 @@ pub mod file_state;
 pub mod focus_pane_tool;
 pub mod html5_entities;
 pub mod interrupt;
+#[cfg(unix)]
+pub mod local_secret_handoff;
 pub mod mcp;
 pub mod mcp_client;
 pub mod mcp_dashboard_oauth;
