@@ -972,5 +972,7 @@
   "plugins.platforms.telegram.telegram_intake": {"status": "done"},
   "plugins.platforms.slack.adapter_slash_payload": {"status": "done"},
   "plugins.platforms.telegram.telegram_draft_budget": {"status": "done"},
-  "plugins.platforms.slack.adapter_reactions_context": {"status": "done"}
+  "plugins.platforms.slack.adapter_reactions_context": {"status": "done"},
+  "plugins.platforms.bluebubbles.gateway_env": {"status": "done"},
+  "plugins.platforms.discord.ffmpeg_utils": {"status": "done"}
 }

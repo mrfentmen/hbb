@@ -14,3 +14,5 @@
 | 2026-12-08T20:59:30Z | plugins.platforms.slack.adapter_slash_payload | 39 | PR #772 | platforms |
 | 2026-12-08T20:59:30Z | plugins.platforms.telegram.telegram_draft_budget | 39 | PR #772 | platforms |
 | 2026-12-08T20:59:30Z | plugins.platforms.slack.adapter_reactions_context | 45 | PR #772 | platforms |
+| 2026-12-08T21:00:43Z | plugins.platforms.bluebubbles.gateway_env | 31 | PR #772 | platforms |
+| 2026-12-08T21:00:43Z | plugins.platforms.discord.ffmpeg_utils | 32 | PR #772 | platforms |

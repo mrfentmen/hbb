@@ -4,8 +4,9 @@
 //! no expected value is recomputed from the implementation.
 
 use hermes_platforms::platform_support::{
-    buzz_send_targets, dashboard_cards, discord_adapter_hint, discord_send_targets,
-    matrix_adapter_hint, matrix_adapter_sync, matrix_send_targets, matrix_session_proxy,
+    buzz_send_targets, dashboard_cards, discord_adapter_hint, discord_ffmpeg_utils,
+    discord_send_targets, matrix_adapter_hint, matrix_adapter_sync, matrix_send_targets,
+    matrix_session_proxy,
     slack_adapter_hint, slack_reactions_context, slack_slash_payload, telegram_adapter_hint,
     telegram_draft_budget, telegram_intake,
 };
@@ -120,6 +121,39 @@ fn slack_dashboard_card_validates_upstream_values() {
     assert!(dashboard_cards::validate(&card, "SLACK_APP_TOKEN", "xapp-123").is_ok());
     assert!(dashboard_cards::validate(&card, "SLACK_ALLOWED_USERS", "U01ABC2DEF3, *").is_ok());
     assert!(dashboard_cards::validate(&card, "SLACK_ALLOWED_USERS", "bob").is_err());
+}
+
+/// Oracle: ffmpeg precedence: explicit, shared lookup, winget, then PATH.
+#[test]
+fn discord_ffmpeg_discovery_matches_precedence() {
+    assert_eq!(
+        discord_ffmpeg_utils::resolve_ffmpeg_executable(
+            Some(" /opt/ffmpeg "),
+            Some("/usr/bin/ffmpeg".to_string()),
+            &["/winget/ffmpeg.exe".to_string()]
+        ),
+        "/opt/ffmpeg"
+    );
+    assert_eq!(
+        discord_ffmpeg_utils::resolve_ffmpeg_executable(
+            Some("  "),
+            Some("/usr/bin/ffmpeg".to_string()),
+            &["/winget/ffmpeg.exe".to_string()]
+        ),
+        "/usr/bin/ffmpeg"
+    );
+    assert_eq!(
+        discord_ffmpeg_utils::resolve_ffmpeg_executable(
+            None,
+            None,
+            &["/winget/a/ffmpeg.exe".to_string(), "/winget/b/ffmpeg.exe".to_string()]
+        ),
+        "/winget/b/ffmpeg.exe"
+    );
+    assert_eq!(
+        discord_ffmpeg_utils::resolve_ffmpeg_executable(None, None, &[]),
+        "ffmpeg"
+    );
 }
 
 /// Oracle: a SOCKS proxy without its connector is ignored for redaction.
@@ -248,6 +282,47 @@ fn telegram_draft_budget_enforces_both_windows() {
     }
     assert_eq!(budget.claim("chat", 0.0), 5.0);
     assert_eq!(budget.claim("chat", 5.0), 0.0);
+}
+
+/// Oracle: BlueBubbles gateway env bridge declarations and application.
+#[test]
+fn bluebubbles_gateway_env_matches_upstream() {
+    use hermes_platforms::platforms::bluebubbles;
+    use serde_json::Value;
+
+    assert_eq!(
+        bluebubbles::ENV_ENABLE_CREDENTIALS,
+        ["BLUEBUBBLES_SERVER_URL", "BLUEBUBBLES_PASSWORD"]
+    );
+    assert_eq!(bluebubbles::AUTHZ.allowed_users_env, "BLUEBUBBLES_ALLOWED_USERS");
+    assert_eq!(bluebubbles::AUTHZ.allow_all_env, "BLUEBUBBLES_ALLOW_ALL_USERS");
+    assert!(bluebubbles::AUTHZ.allowlist_suppresses_pairing);
+
+    let env = |name: &str| -> Option<String> {
+        match name {
+            "BLUEBUBBLES_SERVER_URL" => Some("http://mac.local:1234/".to_string()),
+            "BLUEBUBBLES_PASSWORD" => Some("secret".to_string()),
+            "BLUEBUBBLES_WEBHOOK_PORT" => Some("9000".to_string()),
+            "BLUEBUBBLES_MENTION_PATTERNS" => Some(r#"["@hermes"]"#.to_string()),
+            "BLUEBUBBLES_HOME_CHANNEL" => Some("iMessage;-;+1555".to_string()),
+            "BLUEBUBBLES_HOME_CHANNEL_THREAD_ID" => Some("t1".to_string()),
+            _ => None,
+        }
+    };
+    let mut config = bluebubbles::PlatformConfig::default();
+    bluebubbles::apply_env_overrides_with(&env, &mut config);
+    assert!(config.enabled);
+    assert_eq!(config.extra.get("server_url"), Some(&Value::String("http://mac.local:1234".to_string())));
+    assert_eq!(config.extra.get("password"), Some(&Value::String("secret".to_string())));
+    assert_eq!(config.extra.get("webhook_host"), Some(&Value::String("127.0.0.1".to_string())));
+    assert_eq!(config.extra.get("webhook_port"), Some(&Value::from(9000)));
+    assert_eq!(config.extra.get("webhook_path"), Some(&Value::String("/bluebubbles-webhook".to_string())));
+    assert_eq!(config.extra.get("require_mention"), Some(&Value::Bool(false)));
+    assert_eq!(config.extra.get("mention_patterns"), Some(&serde_json::json!(["@hermes"])));
+    let home = config.home_channel.expect("home channel");
+    assert_eq!(home.platform, "bluebubbles");
+    assert_eq!(home.chat_id, "iMessage;-;+1555");
+    assert_eq!(home.thread_id.as_deref(), Some("t1"));
 }
 
 /// Oracle: Slack reaction markers cap at 8 and sanitize names.

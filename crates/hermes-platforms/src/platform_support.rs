@@ -279,6 +279,30 @@ pub mod dashboard_cards {
     }
 }
 
+pub mod discord_ffmpeg_utils {
+    //! PARITY: `plugins/platforms/discord/ffmpeg_utils.py` @ a6d60ed.
+    //!
+    //! Env expansion and filesystem discovery are caller seams; this function
+    //! pins the precedence: explicit > shared lookup > Windows winget > PATH.
+
+    pub fn resolve_ffmpeg_executable(
+        explicit: Option<&str>,
+        shared: Option<String>,
+        winget_candidates: &[String],
+    ) -> String {
+        if let Some(explicit) = explicit.map(str::trim).filter(|value| !value.is_empty()) {
+            return explicit.to_string();
+        }
+        if let Some(shared) = shared.filter(|value| !value.is_empty()) {
+            return shared;
+        }
+        if let Some(candidate) = winget_candidates.last() {
+            return candidate.clone();
+        }
+        "ffmpeg".to_string()
+    }
+}
+
 pub mod matrix_session_proxy {
     //! PARITY: `plugins/platforms/matrix/session_proxy.py` @ a6d60ed.
 
