@@ -99,7 +99,7 @@ fn unit_facade_lists_documented_submodules_in_order() {
 #[test]
 fn unit_facade_lookup_returns_documented_job() {
     for (name, doc) in EXPECTED {
-        assert_eq!(description(*name), Some(*doc), "lookup of {name}");
+        assert_eq!(description(name), Some(*doc), "lookup of {name}");
     }
     assert_eq!(description("missing"), None);
     assert_eq!(description(""), None);
