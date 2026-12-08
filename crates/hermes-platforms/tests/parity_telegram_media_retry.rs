@@ -36,7 +36,10 @@ impl Script {
 #[test]
 fn provably_unsent_upload_is_repeated_with_a_rewound_file() {
     for (kind, reason) in [
-        (SendErrorKind::Unsent, "httpx.ConnectError: all connection attempts failed"),
+        (
+            SendErrorKind::Unsent,
+            "httpx.ConnectError: all connection attempts failed",
+        ),
         (SendErrorKind::ServerError, "Bad Gateway"),
     ] {
         let mut script = Script::new(vec![Err(MediaSendError::new(kind, reason)), Ok(77)]);
@@ -57,7 +60,10 @@ fn provably_unsent_upload_is_repeated_with_a_rewound_file() {
 #[test]
 fn retries_are_bounded_and_a_server_error_stays_a_definite_failure() {
     let mut script = Script::new(vec![
-        Err(MediaSendError::new(SendErrorKind::ServerError, "Bad Gateway"));
+        Err(MediaSendError::new(
+            SendErrorKind::ServerError,
+            "Bad Gateway"
+        ));
         SAME_REQUEST_ATTEMPTS
     ]);
     let sleeps = RefCell::new(Vec::new());
@@ -76,7 +82,10 @@ fn retries_are_bounded_and_a_server_error_stays_a_definite_failure() {
     );
     assert!(error.request_error());
     assert!(!request_may_have_delivered(&error));
-    assert_eq!(unconfirmed_media_result(&error, "media upload", false), None);
+    assert_eq!(
+        unconfirmed_media_result(&error, "media upload", false),
+        None
+    );
 }
 
 #[test]
@@ -110,10 +119,19 @@ fn lost_url_media_suppresses_the_notice_and_the_fallback() {
     let result = unconfirmed_media_result(&error, "animation.gif", true).unwrap();
 
     assert!(!result.success);
-    assert_eq!(result.error.as_deref(), Some("httpx.ReadError: reset after write"));
+    assert_eq!(
+        result.error.as_deref(),
+        Some("httpx.ReadError: reset after write")
+    );
     assert!(!result.retryable);
-    assert_eq!(result.raw_response["delivery_uncertain"].as_bool(), Some(true));
-    assert_eq!(result.raw_response["failure_notice_sent"].as_bool(), Some(true));
+    assert_eq!(
+        result.raw_response["delivery_uncertain"].as_bool(),
+        Some(true)
+    );
+    assert_eq!(
+        result.raw_response["failure_notice_sent"].as_bool(),
+        Some(true)
+    );
     assert!(result.raw_response.get("ambiguous").is_none());
 }
 
@@ -135,7 +153,10 @@ fn local_and_answered_errors_are_not_retried_or_marked_as_delivered() {
         assert!(sleeps.borrow().is_empty(), "{kind:?}");
         assert!(error.request_error(), "{kind:?}");
         assert!(!request_may_have_delivered(&error), "{kind:?}");
-        assert_eq!(unconfirmed_media_result(&error, "media upload", false), None);
+        assert_eq!(
+            unconfirmed_media_result(&error, "media upload", false),
+            None
+        );
     }
 }
 
