@@ -168,10 +168,10 @@ No production code in the M1 lanes.
 - [x] 101. Fuzz gateway frame parsing with malformed frames.
 - [x] 102. Test oversized payload rejection before buffering.
 - [x] 103. Test unknown-method handling with a typed error.
-- [ ] 104. Test concurrent sessions with isolated state.
+- [x] 104. Test concurrent sessions with isolated state.
 - [x] 105. Test session cleanup after abrupt disconnect.
-- [ ] 106. Audit gateway error text for leaked paths and secrets.
-- [ ] 107. Test auth-token expiry mid-session.
+- [x] 106. Audit gateway error text for leaked paths and secrets.
+- [x] 107. Test auth-token expiry mid-session.
 - [x] 108. Test rapid reconnect without session duplication.
 - [x] 109. Snapshot the gateway protocol error catalog.
 - [ ] 110. Publish gateway hardening evidence.
@@ -183,11 +183,11 @@ No production code in the M1 lanes.
 - [x] 113. Test timezone transitions for scheduled jobs.
 - [x] 114. Test run-history rotation and caps.
 - [x] 115. Audit cron logs for payload and secret leakage.
-- [ ] 116. Test job timeout and forced termination.
+- [x] 116. Test job timeout and forced termination.
 - [x] 117. Test scheduler restart with persisted jobs.
 - [x] 118. Test disabled-job semantics.
 - [x] 119. Snapshot the cron status and history schema.
-- [ ] 120. Publish cron hardening evidence.
+- [x] 120. Publish cron hardening evidence.
 
 ## H12 — ACP hardening (121–130)
 
