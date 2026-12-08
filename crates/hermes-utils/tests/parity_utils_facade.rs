@@ -12,7 +12,10 @@
 fn unit_facade_publishes_env_surface() {
     assert!(hermes_utils::is_truthy_value(Some("yes"), None, false));
     assert_eq!(hermes_utils::TRUTHY_STRINGS, ["1", "true", "yes", "on"]);
-    assert_eq!(hermes_utils::sanitize_no_proxy_entries(Some("[::1]")), "::1");
+    assert_eq!(
+        hermes_utils::sanitize_no_proxy_entries(Some("[::1]")),
+        "::1"
+    );
     assert_eq!(
         hermes_utils::normalize_proxy_url(Some("socks://127.0.0.1:1")),
         Some("socks5://127.0.0.1:1".to_string())
