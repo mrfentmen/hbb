@@ -160,7 +160,10 @@ pub fn elide(text: &str, limit: usize) -> String {
     }
 
     let head: String = text.chars().take(limit - marker_len).collect();
-    let kept = head.trim_end();
+    // Python `str.rstrip()` also strips U+001C..U+001F; Rust's
+    // `char::is_whitespace()` alone does not.
+    let kept = head
+        .trim_end_matches(|c: char| c.is_whitespace() || matches!(c, '\u{001c}'..='\u{001f}'));
     let omitted = total - kept.chars().count();
     let rendered = elision_marker(omitted, total);
     let mut out = String::with_capacity(kept.len() + rendered.len());

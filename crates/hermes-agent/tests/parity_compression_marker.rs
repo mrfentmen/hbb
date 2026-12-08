@@ -77,6 +77,29 @@ fn elide_rstrips_the_head() {
     assert_eq!(out.chars().count(), 198);
 }
 
+// TIER: unit — Python `str.rstrip()` strips U+001C..U+001F (FS/GS/RS/US) as
+// whitespace; `char::is_whitespace()` does not.
+#[test]
+fn elide_rstrips_python_control_separators() {
+    for separator in ['\u{001c}', '\u{001d}', '\u{001e}', '\u{001f}'] {
+        let text = format!("{}{}{}", "a".repeat(103), separator, "b".repeat(3896));
+        assert_eq!(text.chars().count(), 4000);
+        let out = elide(&text, 199);
+        assert_eq!(
+            out,
+            format!("{}{}", "a".repeat(103), elision_marker(3_897, 4_000)),
+            "separator U+{:04X}",
+            separator as u32
+        );
+    }
+
+    // A non-whitespace control char (ESC) must survive the strip.
+    let text = format!("{}\u{001b}{}", "a".repeat(103), "b".repeat(3896));
+    let out = elide(&text, 199);
+    let prefix = format!("{}\u{001b}", "a".repeat(103));
+    assert!(out.starts_with(prefix.as_str()), "{out}");
+}
+
 // TIER: unit — head and tail are kept verbatim, middle count is accurate.
 #[test]
 fn elide_middle_keeps_head_and_tail() {
