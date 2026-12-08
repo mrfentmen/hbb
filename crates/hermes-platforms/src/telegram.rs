@@ -907,3 +907,119 @@ pub mod telegram_dm_topic_send {
             .collect()
     }
 }
+
+// PARITY: `plugins/platforms/telegram/telegram_live_location.py` @ a6d60ed (64 LOC).
+// One live location is one conversation input: Telegram edits the same message on
+// every GPS tick, so a refresh starts a turn only after real movement or a long
+// quiet spell, measured on the message's own `edit_date`.
+pub mod telegram_live_location {
+    /// Edit-to-edit movement threshold, in metres.
+    pub const LIVE_REFRESH_MIN_METERS: f64 = 75.0;
+    /// Edit-to-edit quiet-spell threshold, in seconds.
+    pub const LIVE_REFRESH_MIN_SECONDS: f64 = 900.0;
+    /// Memory bound: one entry per live message still being edited.
+    pub const MAX_TRACKED_SHARES: usize = 256;
+
+    /// Haversine distance on upstream's mean Earth radius (6_371_000 m).
+    pub fn meters_between(lat1: f64, lon1: f64, lat2: f64, lon2: f64) -> f64 {
+        let p1 = lat1.to_radians();
+        let p2 = lat2.to_radians();
+        let half_dp = (p2 - p1) / 2.0;
+        let half_dl = (lon2 - lon1).to_radians() / 2.0;
+        let h = half_dp.sin().powi(2) + p1.cos() * p2.cos() * half_dl.sin().powi(2);
+        2.0 * 6_371_000.0 * h.min(1.0).sqrt().asin()
+    }
+
+    /// Message fields the refresh check reads. Dates are Unix seconds.
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct LiveRefreshMessage {
+        /// `msg.chat.id`; empty/None falls through to `msg.chat_id`.
+        pub chat_id: Option<String>,
+        pub chat_id_fallback: Option<String>,
+        pub message_id: Option<String>,
+        pub edit_date: Option<f64>,
+        pub date: Option<f64>,
+    }
+
+    impl LiveRefreshMessage {
+        fn share_key(&self) -> (String, String) {
+            let chat = self
+                .chat_id
+                .as_deref()
+                .filter(|id| !id.is_empty())
+                .or_else(|| self.chat_id_fallback.as_deref().filter(|id| !id.is_empty()))
+                .unwrap_or("None");
+            (chat.to_string(), self.message_id.clone().unwrap_or_default())
+        }
+    }
+
+    /// Location fields the refresh check reads. `None` live_period is a pin, not a share.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub struct LiveLocation {
+        pub live_period: Option<u64>,
+    }
+
+    /// Insertion-ordered state of the live shares this process has seen.
+    #[derive(Debug, Default)]
+    pub struct LiveLocationTracker {
+        shares: Vec<((String, String), (Option<f64>, f64, f64))>,
+    }
+
+    impl LiveLocationTracker {
+        fn position(&self, key: &(String, String)) -> Option<usize> {
+            self.shares.iter().position(|(k, _)| k == key)
+        }
+
+        /// True for a live-location edit that should not start a turn: a stopped
+        /// share, a share never seen start, or the same place too soon. A new pin
+        /// (no `edit_date`) always passes and becomes the share's reference.
+        pub fn is_redundant_live_refresh(
+            &mut self,
+            msg: &LiveRefreshMessage,
+            location: &LiveLocation,
+            lat: f64,
+            lon: f64,
+        ) -> bool {
+            let key = msg.share_key();
+            let edited_at = msg.edit_date;
+            let live = location.live_period.is_some();
+
+            if edited_at.is_some() && !live {
+                if let Some(i) = self.position(&key) {
+                    self.shares.remove(i);
+                }
+                return true;
+            }
+            if !live {
+                return false;
+            }
+
+            let now = edited_at.or(msg.date);
+            let previous = self.position(&key).map(|i| self.shares[i].1);
+            let mut redundant = false;
+            if edited_at.is_some() {
+                if let Some((prev_at, prev_lat, prev_lon)) = previous {
+                    if let (Some(at), Some(prev_at)) = (now, prev_at) {
+                        let recent = at - prev_at < LIVE_REFRESH_MIN_SECONDS;
+                        let nearby = meters_between(prev_lat, prev_lon, lat, lon)
+                            < LIVE_REFRESH_MIN_METERS;
+                        redundant = recent && nearby;
+                    }
+                } else {
+                    redundant = true;
+                }
+            }
+
+            if !redundant || previous.is_none() {
+                if let Some(i) = self.position(&key) {
+                    self.shares.remove(i);
+                }
+                self.shares.push((key, (now, lat, lon)));
+                while self.shares.len() > MAX_TRACKED_SHARES {
+                    self.shares.remove(0);
+                }
+            }
+            redundant
+        }
+    }
+}
