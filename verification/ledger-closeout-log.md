@@ -1,1 +1,17 @@
 | 2026-12-08T18:08:56Z | status-closeout-33 | 29 | PR #565 | done |
+| 2026-12-08T20:47:43Z | ts:apps.desktop.electron.window-size-types | 1 | PR #pending | desktop |
+| 2026-12-08T20:47:43Z | ts:apps.desktop.src.app.chat.composer.drop-affordance | 2 | PR #pending | desktop |
+| 2026-12-08T20:47:43Z | ts:apps.shared.src.interpolation | 3 | PR #pending | desktop |
+| 2026-12-08T20:47:43Z | ts:apps.desktop.src.components.assistant-ui.thread.types | 4 | PR #pending | desktop |
+| 2026-12-08T20:47:43Z | ts:apps.desktop.src.store.onboarding-phase | 6 | PR #pending | desktop |
+| 2026-12-08T20:47:43Z | ts:apps.desktop.electron.roster-source-status | 7 | PR #pending | desktop |
+| 2026-12-08T20:47:43Z | ts:apps.desktop.src.components.assistant-ui.embeds.embed-size | 8 | PR #pending | desktop |
+| 2026-12-08T20:47:43Z | ts:apps.desktop.src.components.assistant-ui.embeds.types | 8 | PR #pending | desktop |
+| 2026-12-08T20:47:43Z | ts:apps.shared.src.profile-id | 7 | PR #pending | desktop |
+| 2026-12-08T20:47:43Z | ts:apps.desktop.src.lib.version-label | 10 | PR #pending | desktop |
+| 2026-12-08T20:47:43Z | ts:apps.desktop.src.lib.docs | 7 | PR #pending | desktop |
+| 2026-12-08T20:47:43Z | ts:apps.desktop.src.lib.base64 | 23 | PR #pending | desktop |
+| 2026-12-08T20:47:43Z | gateway.platforms.base_media_flags | 10 | PR #pending | gateway |
+| 2026-12-08T20:47:43Z | plugins.platforms.matrix.dashboard_card | 11 | PR #pending | platforms |
+| 2026-12-08T20:47:43Z | plugins.platforms.bluebubbles.__init__ | 3 | PR #pending | platforms |
+| 2026-12-08T20:47:43Z | plugins.platforms.whatsapp_cloud.__init__ | 3 | PR #pending | platforms |

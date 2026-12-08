@@ -11,6 +11,32 @@ use crate::{PlatformRegistration, PluginCtx};
 /// Upstream `register_platform(name="matrix", …)`.
 pub const PLATFORM_NAME: &str = "matrix";
 
+/// The Channels-page card `register()` spreads into `PlatformEntry`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DashboardCard {
+    pub description: &'static str,
+    pub docs_url: &'static str,
+    pub env_vars: &'static [&'static str],
+    pub required_env: &'static [&'static str],
+}
+
+/// PARITY: `plugins/platforms/matrix/dashboard_card.py` @ a6d60ed.
+pub const DASHBOARD_CARD: DashboardCard = DashboardCard {
+    description: "Use Hermes in Matrix rooms and direct messages.",
+    docs_url: "https://matrix.org/ecosystem/servers/",
+    env_vars: &[
+        "MATRIX_HOMESERVER",
+        "MATRIX_ACCESS_TOKEN",
+        "MATRIX_USER_ID",
+        "MATRIX_ALLOWED_USERS",
+    ],
+    required_env: &[
+        "MATRIX_HOMESERVER",
+        "MATRIX_ACCESS_TOKEN",
+        "MATRIX_USER_ID",
+    ],
+};
+
 // PARITY: `register(ctx)` entry point.
 /// Package entry point — registers Matrix with the plugin system.
 pub fn register(ctx: &dyn PluginCtx) {

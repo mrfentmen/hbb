@@ -29,6 +29,7 @@
 //! renderer work. One module per commit, TDD, tests-first.
 
 pub mod active_runtime_state;
+pub mod contract_leaves;
 
 /// P6 scaffold marker: the crate links and its contract is documented.
 /// Every ported Electron module registers its surface here as it lands.
