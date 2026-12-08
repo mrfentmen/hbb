@@ -115,7 +115,17 @@ fn lost_upload_request_is_never_resent_and_is_ambiguous() {
 
 #[test]
 fn lost_url_media_suppresses_the_notice_and_the_fallback() {
-    let error = MediaSendError::new(SendErrorKind::Lost, "httpx.ReadError: reset after write");
+    let mut script = Script::new(vec![Err(MediaSendError::new(
+        SendErrorKind::Lost,
+        "httpx.ReadError: reset after write",
+    ))]);
+    let sleeps = RefCell::new(Vec::new());
+    let sleep = |delay| sleeps.borrow_mut().push(delay);
+    let error = send_media_retrying(|| script.next(), None::<fn()>, "animation.gif", sleep)
+        .expect_err("a lost URL send stays failed at the transport boundary");
+
+    assert_eq!(script.calls, 1);
+    assert!(sleeps.borrow().is_empty());
     let result = unconfirmed_media_result(&error, "animation.gif", true).unwrap();
 
     assert!(!result.success);
