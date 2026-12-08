@@ -446,9 +446,7 @@ pub fn peek_session_decision(inputs: &PeekInputs<'_>) -> PeekDecision {
             PeekDecision::None
         };
     }
-    if !inputs.has_access_token
-        || (inputs.webapp_applies && !inputs.webapp_binding_ok)
-    {
+    if !inputs.has_access_token || (inputs.webapp_applies && !inputs.webapp_binding_ok) {
         return PeekDecision::None;
     }
     PeekDecision::VerifySession {

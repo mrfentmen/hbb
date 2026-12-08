@@ -52,9 +52,7 @@ fn public_bypass_matches_exact_and_prefix() {
     // The page icon is exact, the saved-gateway callback prefix-matched.
     assert!(path_is_public("/apple-touch-icon.png"));
     assert!(!path_is_public("/apple-touch-icon.png/extension"));
-    assert!(path_is_public(
-        "/webapp/gateway-connections/oauth/callback"
-    ));
+    assert!(path_is_public("/webapp/gateway-connections/oauth/callback"));
     assert_eq!(GATE_PUBLIC_ICONS.len(), 1);
     assert!(GATE_PUBLIC_ICONS.contains(&"/apple-touch-icon.png"));
 }
@@ -291,7 +289,10 @@ fn gate_refuses_cookie_writes_from_other_pages() {
     assert!(browser_says_other_page(&[" Same-Site "]));
     assert!(browser_says_other_page(&["cross-site"]));
     assert!(!browser_says_other_page(&["none"]));
-    assert_eq!(cookie_write_refusal("POST", false, true, false, false), None);
+    assert_eq!(
+        cookie_write_refusal("POST", false, true, false, false),
+        None
+    );
     assert_eq!(cookie_write_refusal("GET", true, true, false, false), None);
     assert_eq!(
         cookie_write_refusal("POST", true, true, false, false),
@@ -307,29 +308,20 @@ fn gate_refuses_cookie_writes_from_other_pages() {
     inputs.method = "POST";
     inputs.has_access_token = true;
     inputs.own_origin_writes = true;
-    assert_eq!(
-        classify_gate(&inputs),
-        GateDecision::RefuseCrossOriginWrite
-    );
+    assert_eq!(classify_gate(&inputs), GateDecision::RefuseCrossOriginWrite);
 
     let mut inputs = gate("/settings");
     inputs.method = "POST";
     inputs.has_access_token = true;
     inputs.browser_says_other_page = true;
-    assert_eq!(
-        classify_gate(&inputs),
-        GateDecision::RefuseOtherPageWrite
-    );
+    assert_eq!(classify_gate(&inputs), GateDecision::RefuseOtherPageWrite);
 
     // Logout consumes cookies, so the origin check runs before its bypass.
     let mut inputs = gate("/auth/logout");
     inputs.method = "POST";
     inputs.has_refresh_token = true;
     inputs.own_origin_writes = true;
-    assert_eq!(
-        classify_gate(&inputs),
-        GateDecision::RefuseCrossOriginWrite
-    );
+    assert_eq!(classify_gate(&inputs), GateDecision::RefuseCrossOriginWrite);
     inputs.cookie_origin_allowed = true;
     assert_eq!(classify_gate(&inputs), GateDecision::PassThrough);
 
@@ -360,10 +352,7 @@ fn peek_session_decisions() {
     inputs.bearer = Some("tok");
     assert_eq!(peek_session_decision(&inputs), PeekDecision::None);
     inputs.bearer_works_alone = true;
-    assert_eq!(
-        peek_session_decision(&inputs),
-        PeekDecision::VerifyBearer
-    );
+    assert_eq!(peek_session_decision(&inputs), PeekDecision::VerifyBearer);
 
     let mut inputs = peek();
     inputs.has_access_token = true;
