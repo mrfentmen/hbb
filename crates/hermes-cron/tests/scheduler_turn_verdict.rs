@@ -40,13 +40,21 @@ fn only_an_all_refused_turn_fails_the_run() {
         // kanban_block's blocked status with ok=True is not a refusal.
         (partial(1, 0), "done", false),
         // An agent-declared failure wins over the refusal verdict.
-        (refused(&["terminal"]), "[CRON_FAILURE]\nchild failed", false),
+        (
+            refused(&["terminal"]),
+            "[CRON_FAILURE]\nchild failed",
+            false,
+        ),
         // No outcomes: the tally is not exported, so both counts are absent.
         (TurnToolTally::default(), "hello", false),
     ];
     for (result, answer, fails) in cases {
         let expected = fails.then(|| REFUSED_TURN_ERROR.to_owned());
-        assert_eq!(refused_turn_error(&result, Some(answer)), expected, "{answer}");
+        assert_eq!(
+            refused_turn_error(&result, Some(answer)),
+            expected,
+            "{answer}"
+        );
     }
 }
 
