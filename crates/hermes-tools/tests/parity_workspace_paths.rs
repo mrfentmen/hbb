@@ -32,7 +32,9 @@ fn relative_terminal_cwd_anchors_absolutely_not_to_process_cwd() {
     let mut context = WorkspaceContext::new(decoy.clone());
     context.terminal_cwd = Some(".".into());
 
-    let resolved = context.resolve_path_for_task("target.py", "default").unwrap();
+    let resolved = context
+        .resolve_path_for_task("target.py", "default")
+        .unwrap();
 
     // '.' is never treated as a live anchor: the process cwd is absolutized.
     assert_eq!(resolved, ResolvedPath::Host(decoy.join("target.py")));
@@ -49,7 +51,9 @@ fn recorded_session_cwd_beats_relative_terminal_cwd() {
         .session_cwds
         .insert("default".into(), workspace.to_string_lossy().into_owned());
 
-    let resolved = context.resolve_path_for_task("target.py", "default").unwrap();
+    let resolved = context
+        .resolve_path_for_task("target.py", "default")
+        .unwrap();
 
     assert_eq!(resolved, ResolvedPath::Host(workspace.join("target.py")));
 }
@@ -62,7 +66,9 @@ fn absolute_terminal_cwd_is_the_base() {
     let mut context = WorkspaceContext::new(process_cwd);
     context.terminal_cwd = Some(workspace.to_string_lossy().into_owned());
 
-    let resolved = context.resolve_path_for_task("target.py", "default").unwrap();
+    let resolved = context
+        .resolve_path_for_task("target.py", "default")
+        .unwrap();
 
     assert_eq!(resolved, ResolvedPath::Host(workspace.join("target.py")));
 }
@@ -73,7 +79,9 @@ fn no_terminal_cwd_falls_back_to_absolute_process_cwd() {
     let process_cwd = make_dir(&dir.path().join("decoy"));
     let context = WorkspaceContext::new(process_cwd.clone());
 
-    let resolved = context.resolve_path_for_task("target.py", "default").unwrap();
+    let resolved = context
+        .resolve_path_for_task("target.py", "default")
+        .unwrap();
 
     assert_eq!(resolved, ResolvedPath::Host(process_cwd.join("target.py")));
 }
@@ -92,7 +100,9 @@ fn unregistered_session_does_not_inherit_another_sessions_cwd() {
         .task_overrides
         .insert("sess-b".into(), wt_b.to_string_lossy().into_owned());
 
-    let resolved = context.resolve_path_for_task("target.py", "sess-c").unwrap();
+    let resolved = context
+        .resolve_path_for_task("target.py", "sess-c")
+        .unwrap();
 
     assert_eq!(resolved, ResolvedPath::Host(process_cwd.join("target.py")));
     let text = resolved.as_text();
@@ -124,13 +134,18 @@ fn container_absolute_input_does_not_follow_host_symlink() {
     context.backend = Backend::container("docker");
     context.container_default_cwd = Some("/root".into());
 
-    let input = link.join("oilsands-sim/README.md").to_string_lossy().into_owned();
+    let input = link
+        .join("oilsands-sim/README.md")
+        .to_string_lossy()
+        .into_owned();
     let resolved = context.resolve_path_for_task(&input, "default").unwrap();
 
     assert_eq!(resolved, ResolvedPath::Remote(normalize_posix(&input)));
     assert_ne!(
         resolved.as_text(),
-        host_project.join("oilsands-sim/README.md").to_string_lossy()
+        host_project
+            .join("oilsands-sim/README.md")
+            .to_string_lossy()
     );
 }
 
@@ -152,7 +167,10 @@ fn container_relative_path_keeps_recorded_cwd_symlink() {
         .resolve_path_for_task("oilsands-sim/README.md", "default")
         .unwrap();
 
-    let expected = link.join("oilsands-sim/README.md").to_string_lossy().into_owned();
+    let expected = link
+        .join("oilsands-sim/README.md")
+        .to_string_lossy()
+        .into_owned();
     assert_eq!(resolved, ResolvedPath::Remote(normalize_posix(&expected)));
 }
 
@@ -254,10 +272,14 @@ fn container_warning_compares_in_sandbox_namespace() {
     context.container_default_cwd = Some("/workspace".into());
 
     let inside = context.resolve_path_for_task("a.txt", "t").unwrap();
-    assert!(context.path_resolution_warning("a.txt", &inside, "t").is_none());
+    assert!(context
+        .path_resolution_warning("a.txt", &inside, "t")
+        .is_none());
 
     let outside = ResolvedPath::Remote("/etc/passwd".into());
-    let warning = context.path_resolution_warning("a.txt", &outside, "t").unwrap();
+    let warning = context
+        .path_resolution_warning("a.txt", &outside, "t")
+        .unwrap();
     assert!(warning.contains("/workspace"));
     assert!(warning.contains("/etc/passwd"));
 }
@@ -270,11 +292,17 @@ fn ssh_paths_stay_in_the_remote_namespace() {
     context.terminal_cwd = Some("~/proj".into());
 
     assert_eq!(
-        context.resolve_path_for_task("x.txt", "sess").unwrap().as_text(),
+        context
+            .resolve_path_for_task("x.txt", "sess")
+            .unwrap()
+            .as_text(),
         "~/proj/x.txt"
     );
     assert_eq!(
-        context.resolve_path_for_task("~/y.txt", "sess").unwrap().as_text(),
+        context
+            .resolve_path_for_task("~/y.txt", "sess")
+            .unwrap()
+            .as_text(),
         "~/y.txt"
     );
     assert_eq!(
@@ -300,7 +328,10 @@ fn detected_ssh_home_expands_tilde_and_guards_escape() {
     context.ssh_remote_home = Some("/config".into());
 
     assert_eq!(
-        context.resolve_path_for_task("x.txt", "sess").unwrap().as_text(),
+        context
+            .resolve_path_for_task("x.txt", "sess")
+            .unwrap()
+            .as_text(),
         "/config/proj/x.txt"
     );
     assert_eq!(
@@ -330,7 +361,10 @@ fn tilde_expands_against_profile_home() {
         context.expand_tilde("~/notes.txt", "t").unwrap(),
         home.join("notes.txt").to_string_lossy().into_owned()
     );
-    assert_eq!(context.expand_tilde("~bob/notes.txt", "t").unwrap(), "~bob/notes.txt");
+    assert_eq!(
+        context.expand_tilde("~bob/notes.txt", "t").unwrap(),
+        "~bob/notes.txt"
+    );
 }
 
 #[test]
@@ -345,10 +379,7 @@ fn hosted_tilde_uses_sandbox_home_and_rejects_unknown_user() {
         context.expand_tilde("~/notes.txt", "t").unwrap(),
         "/sandbox/home/notes.txt"
     );
-    assert_eq!(
-        context.expand_tilde("~", "t").unwrap(),
-        "/sandbox/home"
-    );
+    assert_eq!(context.expand_tilde("~", "t").unwrap(), "/sandbox/home");
     assert!(matches!(
         context.expand_tilde("~bob/x", "t"),
         Err(PathResolutionError::SandboxTildeUser { .. })
@@ -379,7 +410,9 @@ fn entry_resolution_keeps_the_final_symlink() {
         .insert("default".into(), workspace.to_string_lossy().into_owned());
 
     assert_eq!(
-        context.resolve_path_for_task("local.yaml", "default").unwrap(),
+        context
+            .resolve_path_for_task("local.yaml", "default")
+            .unwrap(),
         ResolvedPath::Host(target)
     );
     for spelling in ["local.yaml", "local.yaml/", "local.yaml/."] {

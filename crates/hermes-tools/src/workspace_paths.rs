@@ -36,7 +36,9 @@ const CONTAINER_BACKENDS: &[&str] = &["docker", "modal", "daytona", "vercel_sand
 pub enum PathResolutionError {
     #[error("Cannot resolve {path:?} in the sandbox: '~user' paths are not supported. Pass an absolute path.")]
     SandboxTildeUser { path: String },
-    #[error("Cannot resolve {path:?}: the sandbox declared no home directory. Pass an absolute path.")]
+    #[error(
+        "Cannot resolve {path:?}: the sandbox declared no home directory. Pass an absolute path."
+    )]
     SandboxNoHome { path: String },
     #[error("Cannot resolve a relative path: the sandbox's working directory is not known. Pass an absolute path.")]
     SandboxNoCwd,
@@ -165,11 +167,7 @@ impl WorkspaceContext {
     }
 
     /// `~` under a hosted scope means the sandbox home, never this host's HOME.
-    pub fn expand_tilde(
-        &self,
-        path: &str,
-        _task_id: &str,
-    ) -> Result<String, PathResolutionError> {
+    pub fn expand_tilde(&self, path: &str, _task_id: &str) -> Result<String, PathResolutionError> {
         if path.is_empty() || !path.contains('~') {
             return Ok(path.to_string());
         }
@@ -277,15 +275,13 @@ impl WorkspaceContext {
             return Ok(self.resolve_ssh_path(".", task_id));
         }
         let container = container_paths.unwrap_or_else(|| self.uses_container_paths(task_id));
-        let root = self
-            .authoritative_workspace_root(task_id)
-            .or_else(|| {
-                if container {
-                    self.container_default_cwd(task_id)
-                } else {
-                    None
-                }
-            });
+        let root = self.authoritative_workspace_root(task_id).or_else(|| {
+            if container {
+                self.container_default_cwd(task_id)
+            } else {
+                None
+            }
+        });
         let process_cwd = self.process_cwd.to_string_lossy();
         if self.hosted.is_some() {
             let text = match root {
@@ -410,12 +406,15 @@ impl WorkspaceContext {
         task_id: &str,
     ) -> Result<ResolvedPath, PathResolutionError> {
         let (parent, name) = split_entry(filepath);
-        if matches!(name.as_str(), "" | "." | "..")
-            || (parent.is_empty() && name.starts_with('~'))
+        if matches!(name.as_str(), "" | "." | "..") || (parent.is_empty() && name.starts_with('~'))
         {
             return self.resolve_path_for_task(filepath, task_id);
         }
-        let parent_ref = if parent.is_empty() { "." } else { parent.as_str() };
+        let parent_ref = if parent.is_empty() {
+            "."
+        } else {
+            parent.as_str()
+        };
         let base = self.resolve_path_for_task(parent_ref, task_id)?;
         Ok(match base {
             ResolvedPath::Host(path) => ResolvedPath::Host(path.join(name)),
@@ -476,8 +475,7 @@ fn expand_with_home(path: &str, home: &str) -> Option<String> {
     if path == "~" {
         return Some(home.to_string());
     }
-    path.strip_prefix("~/")
-        .map(|rest| posix_join(home, rest))
+    path.strip_prefix("~/").map(|rest| posix_join(home, rest))
 }
 
 fn is_sentinel(raw: &str) -> bool {
