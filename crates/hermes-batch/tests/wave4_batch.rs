@@ -46,7 +46,8 @@
 //!   the surface allows.
 
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
 use hermes_batch::trajectories::{
@@ -576,6 +577,90 @@ fn task_454_per_item_timeout_enforced_by_runner_alone() {
         "a per-item timeout is not a run-wide cancellation"
     );
     assert!(!report.cancelled && !report.budget_exhausted && report.fatal.is_none());
+
+    // Late-result arm: a zero-length deadline is expired at dispatch. Hold
+    // the coordinator in the first progress callback until the second
+    // executor has returned, so it resumes with a queued result whose
+    // deadline is already past and no sweep has claimed that item yet.
+    // Handshakes are atomic flags with bounded waits; no outcome depends on
+    // a timing window.
+    let entered = Arc::new(AtomicBool::new(false));
+    let returned = Arc::new(AtomicBool::new(false));
+    let release = Arc::new((Mutex::new(false), Condvar::new()));
+    let entered_executor = entered.clone();
+    let returned_helper = returned.clone();
+    let release_callback = release.clone();
+    let entered_callback = entered.clone();
+    let release_helper = release.clone();
+    let late_batch = Batch::from_items(vec![
+        item("early", "first result"),
+        item("late", "result queued after its deadline"),
+    ])
+    .unwrap();
+    let helper = std::thread::spawn(move || {
+        let cap = Instant::now() + Duration::from_secs(5);
+        while !returned_helper.load(Ordering::SeqCst) {
+            assert!(Instant::now() < cap, "late executor never returned");
+            std::thread::yield_now();
+        }
+        // Let the worker finish enqueueing its result before the coordinator
+        // resumes; yields only, no deadline-to-result timing window.
+        for _ in 0..64 {
+            std::thread::yield_now();
+        }
+        let (lock, cv) = &*release_helper;
+        *lock.lock().unwrap() = true;
+        cv.notify_all();
+    });
+    let late_report = run_batch(
+        &late_batch,
+        &FnExecutor(move |item, _| {
+            if item.id.as_str() == "late" {
+                let cap = Instant::now() + Duration::from_secs(5);
+                while !entered_executor.load(Ordering::SeqCst) {
+                    assert!(
+                        Instant::now() < cap,
+                        "coordinator never entered the callback"
+                    );
+                    std::thread::yield_now();
+                }
+                returned.store(true, Ordering::SeqCst);
+            }
+            Ok(Some(Usage {
+                input_tokens: 1,
+                output_tokens: 1,
+            }))
+        }),
+        &RunConfig {
+            parallelism: 1,
+            item_timeout: Some(Duration::ZERO),
+            ..Default::default()
+        },
+        &CancelToken::new(),
+        &[],
+        Some(&move |_resolved, _total| {
+            if !entered_callback.swap(true, Ordering::SeqCst) {
+                let (lock, cv) = &*release_callback;
+                let mut released = lock.lock().unwrap();
+                let cap = Instant::now() + Duration::from_secs(5);
+                while !*released {
+                    assert!(Instant::now() < cap, "the callback was never released");
+                    let (next, _) = cv
+                        .wait_timeout(released, Duration::from_millis(10))
+                        .unwrap();
+                    released = next;
+                }
+            }
+        }),
+    );
+    helper.join().unwrap();
+    assert_eq!(late_report.results[1].state, JobState::Failed);
+    assert_eq!(late_report.results[1].error.as_deref(), Some("timed out"));
+    assert_eq!(
+        late_report.results[1].usage, None,
+        "a result queued after the deadline must not be accepted"
+    );
+    assert!(!late_report.cancelled && !late_report.budget_exhausted && late_report.fatal.is_none());
 }
 
 // ---------------------------------------------------------------------------
