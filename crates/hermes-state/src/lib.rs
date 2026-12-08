@@ -24,6 +24,7 @@ pub mod routing;
 pub mod schema;
 pub mod search;
 pub mod session_keys;
+pub mod session_rescue;
 pub mod skill;
 pub mod state;
 pub mod token;

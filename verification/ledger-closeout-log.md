@@ -6,3 +6,5 @@
 | 2026-12-08T21:12:03Z | plugins.model-providers.custom.__init__ | 103 | PR #776 | providers |
 | 2026-12-08T21:16:24Z | session_keys | 15 | PR #776 | state |
 | 2026-12-08T21:16:24Z | hermes_state_common | 17 | PR #776 | state |
+| 2026-12-08T21:17:54Z | session_rescue | 23 | PR #776 | state |
+| 2026-12-08T21:17:54Z | storage_limits | 24 | PR #776 | cli |
