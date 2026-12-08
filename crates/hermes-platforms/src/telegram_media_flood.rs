@@ -345,7 +345,7 @@ impl<H: MediaFloodHost + 'static> MediaFlood<H> {
             ) {
                 Some(Ok(result)) => result,
                 Some(Err(error)) => self.host.on_error(&error),
-                None => self.host.on_error(error),
+                None => self.host.on_error(&error),
             },
         }
     }
