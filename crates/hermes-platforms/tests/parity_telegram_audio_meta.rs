@@ -224,7 +224,7 @@ fn audio_player_fields_come_from_tags_and_embedded_cover() {
         "streams": [{"codec_type": "audio"}, {"codec_type": "video"}]
     })
     .to_string();
-    let mut fake = FakeExecutor::new(&["ffprobe", "ffmpeg"], vec![ok(blob)]);
+    let mut fake = FakeExecutor::new(&["ffprobe", "ffmpeg"], vec![ok(blob), ok("")]);
     fake.image = Some(b"\xff\xd8cover".to_vec());
 
     let fields = audio_player_fields_with(&path, &fake);
