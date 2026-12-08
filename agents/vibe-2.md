@@ -165,9 +165,17 @@ re-registering an alias is a no-op) are in
 - [ ] 83. Test dispatch with an empty registry.
 - [ ] 84. Test dispatch timeout with a typed error.
 - [ ] 85. Document dispatch ordering guarantees.
-- [ ] 86. Snapshot the dispatch routing table.
-- [ ] 87. Verify dispatch errors never leak tool arguments.
-- [ ] 88. Verify no dispatch test uses a live provider.
+- [x] 86. Snapshot the dispatch routing table.
+- [x] 87. Verify dispatch errors never leak tool arguments.
+- [x] 88. Verify no dispatch test uses a live provider.
+
+Ticked 86–88 (2026-12-08, tick 19): the routing-table snapshot test (alias
+map contents plus the resolved registry names), the planted-secret
+error-text test (dispatch errors carry the tool name only, never arguments
+or results), and the no-live-provider/no-socket pin are all in
+`crates/hermes-agent/src/dispatch.rs` on `main` (landed with #142, pinned at
+its task 86/87/88 comments). The transports-types port in this PR carries
+the tick.
 - [ ] 89. Add a no-mock audit for dispatch code.
 - [ ] 90. Add a secret scan for dispatch fixtures.
 

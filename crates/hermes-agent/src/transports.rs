@@ -18,10 +18,14 @@
 //! calls [`discover_transports`] with the concrete constructors), and
 //! [`register_transport`] stays the public seam for a provider plugin.
 
+pub mod types;
+
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
 use serde_json::Value;
+
+pub use types::{NormalizedResponse, ToolCall, Usage};
 
 /// Base class for provider-specific format conversion and normalization.
 pub trait ProviderTransport: Send + Sync {
