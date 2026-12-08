@@ -35,6 +35,7 @@ pub mod next_fire;
 pub mod parse;
 pub mod record;
 pub mod schedule;
+pub mod scheduler_turn_verdict;
 pub mod ticker;
 pub mod tz;
 
@@ -52,6 +53,10 @@ pub use jobs_tristate::{normalize_catch_up, normalize_wrap_response};
 pub use next_fire::{compute_next_run, schedule_cadence_seconds, ONESHOT_GRACE_SECONDS};
 pub use parse::{natural_to_cron, parse_clock, parse_duration, parse_schedule, ClockTime};
 pub use record::{JobRecord, Repeat};
+pub use scheduler_turn_verdict::{
+    cron_failure_marker_error, refused_turn_error, TurnToolTally, CRON_FAILURE_MARKER,
+    DEFAULT_FAILURE_EVIDENCE, REFUSED_TURN_ERROR,
+};
 pub use schedule::Schedule;
 pub use ticker::{
     advance_tick, fire_claim_is_stale, inactivity_limit, inactivity_timed_out,
