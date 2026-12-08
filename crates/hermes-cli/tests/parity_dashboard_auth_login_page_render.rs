@@ -33,11 +33,12 @@ fn oauth_roster_renders_prefixed_anchor_with_encoded_next() {
     let session = [provider("nous", "Nous \"Portal\"", false)];
     let html = render_login_html(&session, &session, "/sessions?x=1", "/hermes");
     assert!(html.contains("<main data-prefix=\"/hermes\">"));
-    assert!(html.contains(
-        "href=\"/hermes/auth/login?provider=nous&next=%2Fsessions%3Fx%3D1\""
-    ));
+    assert!(html.contains("href=\"/hermes/auth/login?provider=nous&next=%2Fsessions%3Fx%3D1\""));
     assert!(html.contains("Sign in with Nous &quot;Portal&quot;</a>"));
-    assert!(!html.contains("<script>"), "OAuth-only pages stay script-free");
+    assert!(
+        !html.contains("<script>"),
+        "OAuth-only pages stay script-free"
+    );
 }
 
 #[test]
@@ -81,6 +82,5 @@ fn native_choice_uses_quote_plus_and_reenters_authorize() {
 #[test]
 fn notice_pages_have_their_headings() {
     assert!(render_private_launch_html().contains("<h1>Open with hermes webapp</h1>"));
-    assert!(render_native_sign_in_done_html()
-        .contains("<h1>You can return to the app</h1>"));
+    assert!(render_native_sign_in_done_html().contains("<h1>You can return to the app</h1>"));
 }

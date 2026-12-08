@@ -109,13 +109,7 @@ pub fn native_choice_hrefs(
             query.push(("provider".to_string(), name.clone()));
             let query_string = query
                 .iter()
-                .map(|(k, v)| {
-                    format!(
-                        "{}={}",
-                        urlencode_component(k),
-                        urlencode_component(v)
-                    )
-                })
+                .map(|(k, v)| format!("{}={}", urlencode_component(k), urlencode_component(v)))
                 .collect::<Vec<_>>()
                 .join("&");
             (
@@ -691,10 +685,7 @@ pub fn render_native_provider_choice_html(
             .map(|(k, v)| format!("{}={}", urlencode_component(k), urlencode_component(v)))
             .collect::<Vec<_>>()
             .join("&");
-        query.push_str(&format!(
-            "&provider={}",
-            urlencode_component(name)
-        ));
+        query.push_str(&format!("&provider={}", urlencode_component(name)));
         let href = html_escape(&format!("{authorize_path}?{query}"), true);
         buttons.push(format!(
             "      <a class=\"provider-btn\" href=\"{href}\">Sign in with {}</a>",
@@ -704,10 +695,7 @@ pub fn render_native_provider_choice_html(
     if buttons.is_empty() {
         return empty_html();
     }
-    apply_proxy_prefix(
-        &format_login_template(&buttons.join("\n"), ""),
-        prefix,
-    )
+    apply_proxy_prefix(&format_login_template(&buttons.join("\n"), ""), prefix)
 }
 
 #[cfg(test)]
