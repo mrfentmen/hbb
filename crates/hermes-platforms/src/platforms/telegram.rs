@@ -6,6 +6,8 @@
 //! Adapter body is a separate missing row; `register` records the entry
 //! contract only.
 
+pub mod dashboard_card;
+
 use crate::{PlatformRegistration, PluginCtx};
 
 /// Upstream `register_platform(name="telegram", …)`.
