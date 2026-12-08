@@ -188,6 +188,8 @@ fn lock_file(path: &Path) -> io::Result<FileLock> {
         .read(true)
         .write(true)
         .create(true)
+        // The lock file is only a flock handle; do not rewrite its contents.
+        .truncate(false)
         .open(path.with_file_name(format!("{name}.lock")))?;
     #[cfg(unix)]
     {
