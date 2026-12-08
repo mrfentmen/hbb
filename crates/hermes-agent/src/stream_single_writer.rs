@@ -62,9 +62,12 @@ fn fence_call(
 /// PARITY: `claim_stream_writer` (upstream lines 18-20), failure note
 /// "claim failed; proceeding unfenced".
 pub fn claim_stream_writer(fence: Option<&dyn StreamWriterFence>) -> i64 {
-    fence_call(fence, UNFENCED, "claim failed; proceeding unfenced", |fence| {
-        fence.claim_stream_writer()
-    })
+    fence_call(
+        fence,
+        UNFENCED,
+        "claim failed; proceeding unfenced",
+        |fence| fence.claim_stream_writer(),
+    )
 }
 
 /// `true` when `token` is still the active writer; a falsy token or a
@@ -86,7 +89,9 @@ pub fn stream_writer_is_current(fence: Option<&dyn StreamWriterFence>, token: i6
     match fence.stream_writer_is_current(token) {
         Ok(current) => current,
         Err(exc) => {
-            log::debug!("stream single-writer: is_current check failed; treating as current ({exc})");
+            log::debug!(
+                "stream single-writer: is_current check failed; treating as current ({exc})"
+            );
             true
         }
     }

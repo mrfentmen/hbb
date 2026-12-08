@@ -37,7 +37,10 @@ struct MemoryFence {
 
 impl StreamWriterFence for MemoryFence {
     fn claim_stream_writer(&self) -> Result<i64, StreamWriterFenceError> {
-        let _hold = self.handoff.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let _hold = self
+            .handoff
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         Ok(self.token.fetch_add(1, Ordering::SeqCst) + 1)
     }
     fn stream_writer_is_current(&self, token: i64) -> Result<bool, StreamWriterFenceError> {
