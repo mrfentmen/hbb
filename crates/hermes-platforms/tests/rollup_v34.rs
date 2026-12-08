@@ -281,6 +281,11 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/slack_image_batch.rs",
     ),
     (
+        "telegram_rich_parts",
+        "hermes-platforms",
+        "tests/telegram_rich_parts.rs",
+    ),
+    (
         "semantics",
         "hermes-platforms",
         "tests/hardening_semantics_ext.rs",
@@ -506,7 +511,7 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "41–50",
         "telegram adapter",
         "unit + recorded fixtures",
-        &["telegram_src", "telegram_v4"],
+        &["telegram_src", "telegram_v4", "telegram_rich_parts"],
     ),
     (
         "V5",
