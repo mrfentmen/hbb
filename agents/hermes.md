@@ -174,7 +174,7 @@ No production code in the M1 lanes.
 - [x] 107. Test auth-token expiry mid-session.
 - [x] 108. Test rapid reconnect without session duplication.
 - [x] 109. Snapshot the gateway protocol error catalog.
-- [ ] 110. Publish gateway hardening evidence.
+- [x] 110. Publish gateway hardening evidence.
 
 ## H11 — Cron hardening (111–120)
 
