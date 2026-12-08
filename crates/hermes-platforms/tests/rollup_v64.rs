@@ -1715,8 +1715,8 @@ fn task_644_no_test_double_audit_for_wave_seven_code() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        38,
-        "task 644: expected the full production trees (platforms 35 + batch 3); \
+        39,
+        "task 644: expected the full production trees (platforms 36 + batch 3); \
          found {} — a source file moved; re-pin",
         sources.len()
     );
@@ -2270,8 +2270,8 @@ fn task_646_no_adapter_claims_support_without_a_real_caller() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        38,
-        "task 646: the production trees must be the pinned 38 files, found {}",
+        39,
+        "task 646: the production trees must be the pinned 39 files, found {}",
         sources.len()
     );
     for path in &sources {
