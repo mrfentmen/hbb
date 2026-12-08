@@ -23,7 +23,9 @@ fn discard_passes_the_gateway_role_and_returns_its_boolean() {
 
 #[test]
 fn discard_fails_open_when_the_seam_errors_or_is_missing() {
-    assert!(!discard_dead_host_record(Some(|_: &str| Err("rendezvous unavailable".to_string()))));
+    assert!(!discard_dead_host_record(Some(|_: &str| Err(
+        "rendezvous unavailable".to_string()
+    ))));
     let missing: Option<fn(&str) -> Result<bool, String>> = None;
     assert!(!discard_dead_host_record(missing));
 }
