@@ -10,6 +10,8 @@
 //!   `cron/jobs.py:1195-1262`)
 //! - grace/lateness classification ([`grace`], catch-up.json)
 //! - deadline ticker math + cadence ([`ticker`], §63)
+//! - scrubbed, bounded persisted error text ([`jobs_error_text`],
+//!   `cron/jobs_error_text.py`)
 //!
 //! Not in v1 (later packages, deliberately not invented here): run ledger,
 //! overlap/claim policy, retry ladders, dispatch, CLI, any I/O.
@@ -25,11 +27,14 @@
 //!   local).
 //! - zero/negative interval durations are rejected at parse (upstream does
 //!   not check; a zero interval can never fire).
+//! - error scrubbing uses the crate-local masks in [`jobs_error_text`] until
+//!   `Cargo.toml` ownership permits the shared `hermes_logging` redactor.
 
 pub mod cron_expr;
 pub mod error;
 pub mod grace;
 pub mod history;
+pub mod jobs_error_text;
 pub mod next_fire;
 pub mod parse;
 pub mod record;
@@ -47,6 +52,10 @@ pub use grace::{
     LATE_DISPATCH_TOLERANCE_SECONDS, MAX_GRACE_SECONDS, MIN_GRACE_SECONDS,
 };
 pub use history::{rotate, MAX_TERMINAL_EXECUTIONS, RUN_OUTPUT_KEEP};
+pub use jobs_error_text::{
+    sanitize_persisted_error, sanitize_persisted_error_with, scrub_retained_stamps,
+    MAX_PERSISTED_ERROR_CHARS, REDACTION_FAILED_PLACEHOLDER,
+};
 pub use next_fire::{compute_next_run, schedule_cadence_seconds, ONESHOT_GRACE_SECONDS};
 pub use parse::{natural_to_cron, parse_clock, parse_duration, parse_schedule, ClockTime};
 pub use record::{JobRecord, Repeat};
