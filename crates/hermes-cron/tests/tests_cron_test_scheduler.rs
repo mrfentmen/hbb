@@ -80,7 +80,12 @@ fn origin_delivery_expands_to_the_creating_channel() {
 #[test]
 fn local_deliver_suppresses_the_local_only_notice() {
     assert_eq!(
-        local_delivery_notice(&Map::new(), Some("local"), DeliveryTargets::Unavailable, &SessionEnv::default()),
+        local_delivery_notice(
+            &Map::new(),
+            Some("local"),
+            DeliveryTargets::Unavailable,
+            &SessionEnv::default()
+        ),
         None
     );
 }

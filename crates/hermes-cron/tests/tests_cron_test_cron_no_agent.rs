@@ -52,7 +52,10 @@ fn traversal_out_of_scripts_dir_is_refused() {
 
 #[test]
 fn blank_script_normalizes_to_no_script() {
-    assert_eq!(normalize_optional_job_value(Some(&json!("   ")), false), None);
+    assert_eq!(
+        normalize_optional_job_value(Some(&json!("   ")), false),
+        None
+    );
     assert_eq!(
         normalize_optional_job_value(Some(&json!("w.sh")), false),
         Some("w.sh".to_owned())

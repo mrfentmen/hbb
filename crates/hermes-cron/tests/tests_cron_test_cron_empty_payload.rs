@@ -11,8 +11,14 @@ use serde_json::json;
 
 #[test]
 fn blank_payload_normalizes_to_nothing() {
-    assert_eq!(clean_str_list(Some(&json!(["   ", "\n\t "]))), Vec::<String>::new());
-    assert_eq!(normalize_optional_job_value(Some(&json!("   ")), false), None);
+    assert_eq!(
+        clean_str_list(Some(&json!(["   ", "\n\t "]))),
+        Vec::<String>::new()
+    );
+    assert_eq!(
+        normalize_optional_job_value(Some(&json!("   ")), false),
+        None
+    );
     assert_eq!(
         canonical_skills(None, Some(&json!(["", "  "]))),
         Vec::<String>::new()
@@ -46,7 +52,10 @@ fn legacy_skill_field_is_canonicalized() {
 #[test]
 fn duplicate_skills_are_deduplicated_first_wins() {
     assert_eq!(
-        canonical_skills(None, Some(&json!(["daily-report", " daily-report ", "other"]))),
+        canonical_skills(
+            None,
+            Some(&json!(["daily-report", " daily-report ", "other"]))
+        ),
         vec!["daily-report".to_owned(), "other".to_owned()]
     );
 }

@@ -37,8 +37,16 @@ fn lost_fire_claim_stops_stale_delivery() {
 fn long_running_script_refreshes_its_claim() {
     // A 10-minute cadence has a 30-minute allowance; a 6h silence is wedged.
     let cadence = 10 * 60;
-    assert!(!inflight_is_stale(now() - Duration::minutes(20), now(), cadence));
-    assert!(inflight_is_stale(now() - Duration::hours(6), now(), cadence));
+    assert!(!inflight_is_stale(
+        now() - Duration::minutes(20),
+        now(),
+        cadence
+    ));
+    assert!(inflight_is_stale(
+        now() - Duration::hours(6),
+        now(),
+        cadence
+    ));
 }
 
 #[test]

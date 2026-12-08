@@ -20,10 +20,7 @@ fn failure_target_resolves_the_explicit_value() {
 fn comma_list_and_thread_grammar() {
     assert_eq!(
         clean_str_list(Some(&json!("slack:D0ALERTS,telegram:-1001:17"))),
-        vec![
-            "slack:D0ALERTS".to_owned(),
-            "telegram:-1001:17".to_owned()
-        ]
+        vec!["slack:D0ALERTS".to_owned(), "telegram:-1001:17".to_owned()]
     );
 }
 

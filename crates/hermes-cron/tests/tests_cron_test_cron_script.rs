@@ -65,8 +65,8 @@ fn missing_script_names_the_profile_scripts_dir() {
     let scripts = home.path().join("scripts");
     std::fs::create_dir_all(&scripts).unwrap();
 
-    let error = validate_cron_script_path(Some("copied-from-other-profile.py"), &scripts)
-        .unwrap_err();
+    let error =
+        validate_cron_script_path(Some("copied-from-other-profile.py"), &scripts).unwrap_err();
     assert!(error.contains("Script not found"), "{error}");
     assert!(error.contains(&scripts.display().to_string()), "{error}");
 }

@@ -22,17 +22,13 @@ fn skipped_oneshot_is_still_due_inside_its_grace() {
     let schedule = Schedule::Once {
         run_at: fixed_now().to_rfc3339(),
     };
-    assert!(
-        compute_next_run(&schedule, None, fixed_now(), zone())
-            .unwrap()
-            .is_some()
-    );
+    assert!(compute_next_run(&schedule, None, fixed_now(), zone())
+        .unwrap()
+        .is_some());
     let shortly_after = fixed_now() + Duration::seconds(ONESHOT_GRACE_SECONDS - 1);
-    assert!(
-        compute_next_run(&schedule, None, shortly_after, zone())
-            .unwrap()
-            .is_some()
-    );
+    assert!(compute_next_run(&schedule, None, shortly_after, zone())
+        .unwrap()
+        .is_some());
 }
 
 #[test]

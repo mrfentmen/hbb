@@ -16,11 +16,7 @@ fn create_with_monitor_script_keeps_the_source() {
 
 #[test]
 fn monitor_script_and_url_stay_mutually_exclusive() {
-    let (script, url) = split_monitor_arg(
-        Some("https://example.com/status"),
-        Some("mon.sh"),
-        None,
-    );
+    let (script, url) = split_monitor_arg(Some("https://example.com/status"), Some("mon.sh"), None);
     assert!(
         script.as_deref().unwrap_or("").is_empty() || url.as_deref().unwrap_or("").is_empty(),
         "at most one monitor source survives: script={script:?}, url={url:?}"

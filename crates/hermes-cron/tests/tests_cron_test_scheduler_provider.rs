@@ -7,8 +7,8 @@
 
 use chrono::{Duration, TimeZone, Utc};
 use hermes_cron::ticker::{
-    advance_tick, inactivity_timed_out, parse_inactivity_timeout, INACTIVITY_TIMEOUT_DEFAULT_SECONDS,
-    TICKER_INTERVAL_SECONDS,
+    advance_tick, inactivity_timed_out, parse_inactivity_timeout,
+    INACTIVITY_TIMEOUT_DEFAULT_SECONDS, TICKER_INTERVAL_SECONDS,
 };
 
 fn now() -> chrono::DateTime<Utc> {
@@ -25,7 +25,10 @@ fn ticker_deadline_advances_by_fixed_intervals() {
     // A fast tick lands at start + k*interval, not now + interval.
     let tick_took = Duration::seconds(5);
     let (next2, delay2) = advance_tick(next, wait, now() + tick_took);
-    assert_eq!(next2, now() + Duration::seconds(2 * TICKER_INTERVAL_SECONDS));
+    assert_eq!(
+        next2,
+        now() + Duration::seconds(2 * TICKER_INTERVAL_SECONDS)
+    );
     assert_eq!(delay2, wait - tick_took);
 }
 
@@ -41,7 +44,10 @@ fn overrunning_tick_rebaselines_instead_of_bursting() {
 #[test]
 fn heartbeat_age_below_the_limit_is_not_a_timeout() {
     // Upstream heartbeat case: a fresh age is small and positive, not dead.
-    assert!(!inactivity_timed_out(4.9, INACTIVITY_TIMEOUT_DEFAULT_SECONDS));
+    assert!(!inactivity_timed_out(
+        4.9,
+        INACTIVITY_TIMEOUT_DEFAULT_SECONDS
+    ));
     assert!(inactivity_timed_out(
         INACTIVITY_TIMEOUT_DEFAULT_SECONDS,
         INACTIVITY_TIMEOUT_DEFAULT_SECONDS
@@ -50,7 +56,13 @@ fn heartbeat_age_below_the_limit_is_not_a_timeout() {
 
 #[test]
 fn timeout_environment_value_parse_matches_the_upstream_default() {
-    assert_eq!(parse_inactivity_timeout(""), INACTIVITY_TIMEOUT_DEFAULT_SECONDS);
-    assert_eq!(parse_inactivity_timeout("garbage"), INACTIVITY_TIMEOUT_DEFAULT_SECONDS);
+    assert_eq!(
+        parse_inactivity_timeout(""),
+        INACTIVITY_TIMEOUT_DEFAULT_SECONDS
+    );
+    assert_eq!(
+        parse_inactivity_timeout("garbage"),
+        INACTIVITY_TIMEOUT_DEFAULT_SECONDS
+    );
     assert_eq!(parse_inactivity_timeout("0"), 0.0);
 }

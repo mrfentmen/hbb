@@ -7,9 +7,7 @@
 
 use chrono::{DateTime, Duration, TimeZone, Utc};
 use hermes_cron::next_fire::ZoneContext;
-use hermes_cron::ticker::{
-    fire_claim_is_stale, FIRE_CLAIM_SKEW_SECONDS, FIRE_CLAIM_TTL_SECONDS,
-};
+use hermes_cron::ticker::{fire_claim_is_stale, FIRE_CLAIM_SKEW_SECONDS, FIRE_CLAIM_TTL_SECONDS};
 use hermes_cron::{compute_next_run, parse_schedule, Schedule};
 
 fn now() -> DateTime<Utc> {

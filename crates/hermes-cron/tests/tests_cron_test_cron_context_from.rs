@@ -31,10 +31,7 @@ fn create_continuity_combines_with_context_from() {
 
 #[test]
 fn update_continuity_true_adds_self() {
-    assert_eq!(
-        apply_continuity(None, true),
-        Some(vec!["self".to_owned()])
-    );
+    assert_eq!(apply_continuity(None, true), Some(vec!["self".to_owned()]));
 }
 
 #[test]

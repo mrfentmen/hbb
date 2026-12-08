@@ -62,14 +62,22 @@ fn allowance_is_at_least_two_intervals() {
     let cadence = 360 * 60;
     assert_eq!(inflight_allowance_seconds(cadence), 720.0 * 60.0);
     // A 4h-old claim on a 6h job is healthy.
-    assert!(!inflight_is_stale(now() - Duration::hours(4), now(), cadence));
+    assert!(!inflight_is_stale(
+        now() - Duration::hours(4),
+        now(),
+        cadence
+    ));
 }
 
 #[test]
 fn allowance_honors_persisted_4320m_row() {
     let cadence = 4320 * 60;
     assert_eq!(inflight_allowance_seconds(cadence), 144.0 * 3600.0);
-    assert!(!inflight_is_stale(now() - Duration::hours(4), now(), cadence));
+    assert!(!inflight_is_stale(
+        now() - Duration::hours(4),
+        now(),
+        cadence
+    ));
 }
 
 #[test]
@@ -77,7 +85,11 @@ fn cron_allowance_not_clipped_to_floor() {
     let cadence = 7 * 24 * 60 * 60;
     assert_eq!(inflight_allowance_seconds(cadence), 14.0 * 86400.0);
     // 24h claim on a weekly cron: still healthy.
-    assert!(!inflight_is_stale(now() - Duration::hours(24), now(), cadence));
+    assert!(!inflight_is_stale(
+        now() - Duration::hours(24),
+        now(),
+        cadence
+    ));
 }
 
 #[test]
@@ -91,15 +103,27 @@ fn floor_applies_to_short_cadence() {
 #[test]
 fn stale_claim_is_force_released() {
     // Six-hour leak on a 1h job: allowance is 2h, so the claim is stale.
-    assert!(inflight_is_stale(now() - Duration::hours(6), now(), 60 * 60));
+    assert!(inflight_is_stale(
+        now() - Duration::hours(6),
+        now(),
+        60 * 60
+    ));
 }
 
 #[test]
 fn young_claim_is_not_force_released() {
-    assert!(!inflight_is_stale(now() - Duration::minutes(1), now(), 60 * 60));
+    assert!(!inflight_is_stale(
+        now() - Duration::minutes(1),
+        now(),
+        60 * 60
+    ));
 }
 
 #[test]
 fn live_future_is_never_released() {
-    assert!(!inflight_is_stale(now() + Duration::minutes(10), now(), 60 * 60));
+    assert!(!inflight_is_stale(
+        now() + Duration::minutes(10),
+        now(),
+        60 * 60
+    ));
 }

@@ -164,9 +164,7 @@ fn cron_expression_and_named_fields() {
 
 #[test]
 fn invalid_named_cron_still_rejected() {
-    assert!(
-        parse_schedule("0 9 * * FUNDAY", now(), &ParseContext::default()).is_err()
-    );
+    assert!(parse_schedule("0 9 * * FUNDAY", now(), &ParseContext::default()).is_err());
 }
 
 #[test]
@@ -187,10 +185,7 @@ fn once_recent_past_within_grace_returns_its_instant() {
     let (fire, _) = compute_next_run(&schedule, None, now(), utc_zone())
         .unwrap()
         .expect("within grace");
-    assert_eq!(
-        fire.to_rfc3339_opts(SecondsFormat::Secs, true),
-        run_at
-    );
+    assert_eq!(fire.to_rfc3339_opts(SecondsFormat::Secs, true), run_at);
 }
 
 #[test]
