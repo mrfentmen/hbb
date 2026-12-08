@@ -65,11 +65,18 @@ Ticked 11–16 (2026-12-07, tick 2): `ActiveTurnSessions` / `ActiveSessionTurn`
 / `ActiveTurnError` with the typed second-turn rejection, drop-based release
 covering both turn completion and cancellation, and the resume-path state
 table test are in `crates/hermes-agent/src/turn.rs` on `main` (landed with
-#249/#250). Boxes 17–19 are this PR; box 20 (secret-scan pin) stays open.
-- [ ] 17. Verify guard code never imports provider internals.
-- [ ] 18. Verify no guard test uses a live provider.
-- [ ] 19. Add a no-mock audit for guard code.
-- [ ] 20. Add a secret scan for guard fixtures.
+#249/#250).
+- [x] 17. Verify guard code never imports provider internals.
+- [x] 18. Verify no guard test uses a live provider.
+- [x] 19. Add a no-mock audit for guard code.
+- [x] 20. Add a secret scan for guard fixtures.
+
+Ticked 17–19 (2026-12-08, tick 3): pins delivered by #266 (main 5932b55) —
+the guard's std-only compile surface, in-process tests, and the CI xtask
+`scan-no-mock` pin are named above the guard tests in
+`crates/hermes-agent/src/turn.rs`. Ticked 20 (2026-12-08, tick 3): the
+`scan-secrets` pin added beside them in the same PR; guard fixtures are
+in-process sentinel strings, no credentials.
 
 ## W2 — Re-cut retry events (21–30)
 
