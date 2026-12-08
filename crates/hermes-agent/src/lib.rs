@@ -53,6 +53,7 @@ pub mod redact_partial_keys;
 pub mod redaction;
 pub mod run_agent;
 pub mod secret_sources;
+pub mod sleep_clock;
 pub mod ssl_guard;
 pub mod subagents;
 pub mod think_scrubber;
