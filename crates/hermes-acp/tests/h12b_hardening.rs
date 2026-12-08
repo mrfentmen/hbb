@@ -18,8 +18,7 @@ use hermes_acp::types::ToolCallStatus;
 use hermes_acp::types::ToolKind;
 use serde_json::Value;
 
-const FIXTURE_DIR: &str =
-    concat!(env!("CARGO_MANIFEST_DIR"), "/../../verification/fixtures/acp");
+const FIXTURE_DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../verification/fixtures/acp");
 
 fn parse(out: &[Outbound]) -> Vec<Value> {
     out.iter()
@@ -150,8 +149,7 @@ fn permission_timeout_defaults_to_deny() {
     let raw = std::fs::read_to_string(&path).expect("permission fixture");
     let doc: Value = serde_json::from_str(&raw).expect("fixture json");
     let raw_params = doc["steps"][0]["request"]["params"].clone();
-    let params: RequestPermissionParams =
-        serde_json::from_value(raw_params).unwrap();
+    let params: RequestPermissionParams = serde_json::from_value(raw_params).unwrap();
 
     assert_eq!(
         hermes_acp::server::PERMISSION_TIMEOUT_SECS,
@@ -159,8 +157,7 @@ fn permission_timeout_defaults_to_deny() {
         "timeout bound stays at the upstream default"
     );
     let server = Server::new();
-    let timeout =
-        server.permission_decide(&PermissionReply::Timeout, &params.options);
+    let timeout = server.permission_decide(&PermissionReply::Timeout, &params.options);
     assert_eq!(timeout, Decision::Timeout, "timeout verdict");
     assert!(!timeout.is_allow(), "timeout must not allow");
     let bubble = terminal_tool_update(&params.tool_call, &timeout);
