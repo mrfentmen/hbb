@@ -30,8 +30,7 @@ pub fn is_local_server(
     let Some(base_url) = base_url.filter(|url| !url.is_empty()) else {
         return false;
     };
-    is_local_endpoint(base_url)
-        && !is_external_process_provider(provider.unwrap_or(""))
+    is_local_endpoint(base_url) && !is_external_process_provider(provider.unwrap_or(""))
 }
 
 /// Silent for minutes before the first token, so the stream detectors use the
@@ -46,9 +45,7 @@ pub fn waits_like_local(
     is_external_process_provider: impl Fn(&str) -> bool,
 ) -> bool {
     is_external_process_provider(provider.unwrap_or(""))
-        || base_url.is_some_and(|url| {
-            !url.is_empty() && is_local_endpoint(url)
-        })
+        || base_url.is_some_and(|url| !url.is_empty() && is_local_endpoint(url))
 }
 
 /// The buffered-call stall budget when the cloud formula does not apply, else

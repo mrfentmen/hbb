@@ -33,11 +33,36 @@ const PROCESS: &str = "process://my-acp-agent";
 // PARITY: agent/process_transport.py lines 15-20
 #[test]
 fn local_server_excludes_external_process_providers() {
-    assert!(is_local_server(Some(LOCAL), Some("ollama"), is_local_endpoint, is_external_process));
-    assert!(!is_local_server(Some(PROCESS), Some("acp"), is_local_endpoint, is_external_process));
-    assert!(!is_local_server(Some(CLOUD), Some("openai"), is_local_endpoint, is_external_process));
-    assert!(!is_local_server(None, Some("ollama"), is_local_endpoint, is_external_process));
-    assert!(!is_local_server(Some(""), Some("ollama"), is_local_endpoint, is_external_process));
+    assert!(is_local_server(
+        Some(LOCAL),
+        Some("ollama"),
+        is_local_endpoint,
+        is_external_process
+    ));
+    assert!(!is_local_server(
+        Some(PROCESS),
+        Some("acp"),
+        is_local_endpoint,
+        is_external_process
+    ));
+    assert!(!is_local_server(
+        Some(CLOUD),
+        Some("openai"),
+        is_local_endpoint,
+        is_external_process
+    ));
+    assert!(!is_local_server(
+        None,
+        Some("ollama"),
+        is_local_endpoint,
+        is_external_process
+    ));
+    assert!(!is_local_server(
+        Some(""),
+        Some("ollama"),
+        is_local_endpoint,
+        is_external_process
+    ));
 }
 
 // TIER: unit — mirrors waits_like_local: the external process OR the local
@@ -46,10 +71,30 @@ fn local_server_excludes_external_process_providers() {
 // PARITY: agent/process_transport.py lines 23-28
 #[test]
 fn waits_like_local_keys_on_auth_type_not_url() {
-    assert!(waits_like_local(Some(LOCAL), Some("ollama"), is_local_endpoint, is_external_process));
-    assert!(waits_like_local(Some(PROCESS), Some("acp"), is_local_endpoint, is_external_process));
-    assert!(!waits_like_local(Some(CLOUD), Some("openai"), is_local_endpoint, is_external_process));
-    assert!(waits_like_local(None, Some("direct_sdk"), is_local_endpoint, is_external_process));
+    assert!(waits_like_local(
+        Some(LOCAL),
+        Some("ollama"),
+        is_local_endpoint,
+        is_external_process
+    ));
+    assert!(waits_like_local(
+        Some(PROCESS),
+        Some("acp"),
+        is_local_endpoint,
+        is_external_process
+    ));
+    assert!(!waits_like_local(
+        Some(CLOUD),
+        Some("openai"),
+        is_local_endpoint,
+        is_external_process
+    ));
+    assert!(waits_like_local(
+        None,
+        Some("direct_sdk"),
+        is_local_endpoint,
+        is_external_process
+    ));
 }
 
 // TIER: unit — mirrors implicit_non_stream_stale_timeout: the external
