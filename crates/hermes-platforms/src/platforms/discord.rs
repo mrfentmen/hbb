@@ -22,6 +22,18 @@ pub fn register(ctx: &dyn PluginCtx) {
     });
 }
 
+// PARITY: `plugins/platforms/discord/dashboard_card.py` @ a6d60ed (whole
+// module). The `dashboard_*` / `docs_url` fields register() spreads in.
+pub mod dashboard_card {
+    /// Upstream `dashboard_description`.
+    pub const DASHBOARD_DESCRIPTION: &str =
+        "Connect Hermes to Discord DMs, channels, and threads.";
+    /// Upstream `docs_url`.
+    pub const DOCS_URL: &str = "https://discord.com/developers/applications";
+    /// Upstream `dashboard_env_vars`.
+    pub const DASHBOARD_ENV_VARS: [&str; 2] = ["DISCORD_BOT_TOKEN", "DISCORD_ALLOWED_USERS"];
+}
+
 // PARITY: `plugins/platforms/discord/adapter_authorization.py` @ a6d60ed (55 LOC).
 // Author classification and fresh membership checks for owner-held durable native inputs.
 // This crate never reads the process environment or opens sockets: callers inject the

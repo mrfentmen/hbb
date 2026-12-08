@@ -1,4 +1,4 @@
-//! Parity tests for `gateway/platforms/_http_client_limits.py` @ b9aa928,
+//! Parity tests for `gateway/platforms/_http_client_limits.py` @ a6d60ed,
 //! mirroring the applicable cases in upstream
 //! `tests/gateway/test_platform_http_client_limits.py` (the
 //! `httpx unavailable → None` case has no Rust analog; the WhatsApp
@@ -87,5 +87,18 @@ fn float_keepalive_parsed_as_int_falls_back() {
     with_cleared_env(|| {
         unsafe { std::env::set_var("HERMES_GATEWAY_HTTPX_MAX_KEEPALIVE", "32.5") };
         assert_eq!(platform_http_limits().max_keepalive_connections, 10);
+    });
+}
+
+#[test]
+fn zero_max_keepalive_is_accepted_and_disables_keepalive() {
+    with_cleared_env(|| {
+        unsafe {
+            std::env::set_var("HERMES_GATEWAY_HTTPX_KEEPALIVE_EXPIRY", "0");
+            std::env::set_var("HERMES_GATEWAY_HTTPX_MAX_KEEPALIVE", "0");
+        }
+        let limits = platform_http_limits();
+        assert_eq!(limits.keepalive_expiry, 2.0);
+        assert_eq!(limits.max_keepalive_connections, 0);
     });
 }

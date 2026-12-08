@@ -28,6 +28,7 @@ pub mod atomic;
 pub mod files;
 pub mod git;
 pub mod json;
+pub mod path_safety;
 pub mod proxy;
 pub mod text;
 pub mod truthy;
@@ -51,6 +52,7 @@ pub use files::{
 };
 pub use git::{run_git, GitError, GitOutput, DEFAULT_GIT};
 pub use json::{read_json_or_empty, safe_json_loads, safe_json_loads_typed};
+pub use path_safety::{has_traversal_component, has_unsafe_path_chars, validate_within_dir};
 pub use proxy::{
     normalize_proxy_env_vars, normalize_proxy_url, sanitize_no_proxy_entries, NO_PROXY_ENV_KEYS,
     PROXY_ENV_KEYS,
