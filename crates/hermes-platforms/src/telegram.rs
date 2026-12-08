@@ -11,6 +11,8 @@
 //! has no standalone Bot API method and returns a typed error (attach media
 //! to `send` instead).
 
+pub mod adapter_hint;
+
 use crate::adapter::{
     Backoff, InboundMessage, MediaId, MediaKind, MediaRef, MediaUpload, MessageRef,
     OutboundMessage, PlatformAdapter, PlatformError, RateLimitMeta, ReplyRef,
