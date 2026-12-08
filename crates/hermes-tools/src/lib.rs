@@ -38,6 +38,7 @@ pub mod env_probe;
 pub mod fal_common;
 pub mod file_safety;
 pub mod file_state;
+pub mod file_tools_paths;
 pub mod focus_pane_tool;
 pub mod html5_entities;
 pub mod interrupt;
