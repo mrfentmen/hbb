@@ -11,6 +11,7 @@
 
 pub mod approval;
 pub mod auxiliary_client;
+pub mod auxiliary_key_rotation;
 pub mod billing_links;
 pub mod bounded_response;
 pub mod compression;
