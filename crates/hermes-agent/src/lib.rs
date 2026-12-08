@@ -14,6 +14,7 @@ pub mod approval;
 pub mod auxiliary_client;
 pub mod billing_links;
 pub mod bounded_response;
+pub mod browser_page_registry;
 pub mod completion_notices;
 pub mod compression;
 pub mod config;
