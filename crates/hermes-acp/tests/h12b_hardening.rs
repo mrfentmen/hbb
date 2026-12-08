@@ -4,21 +4,24 @@
 //! - 125: a permission-request timeout defaults to deny.
 //! - 126: transcripts and fixtures carry no credentials.
 
-use hermes_acp::Outbound;
-use hermes_acp::server::Server;
+use hermes_acp::server::permission::terminal_tool_update;
 use hermes_acp::server::permission::Decision;
 use hermes_acp::server::permission::PermissionReply;
-use hermes_acp::server::permission::terminal_tool_update;
 use hermes_acp::server::turn::TurnContext;
 use hermes_acp::server::turn::TurnEvent;
 use hermes_acp::server::turn::TurnStream;
+use hermes_acp::server::Server;
 use hermes_acp::types::PromptParams;
 use hermes_acp::types::RequestPermissionParams;
 use hermes_acp::types::ToolCallStatus;
 use hermes_acp::types::ToolKind;
+use hermes_acp::Outbound;
 use serde_json::Value;
 
-const FIXTURE_DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../verification/fixtures/acp");
+const FIXTURE_DIR: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../verification/fixtures/acp"
+);
 
 fn parse(out: &[Outbound]) -> Vec<Value> {
     out.iter()
