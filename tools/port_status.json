@@ -272,8 +272,8 @@
   "status": "done"
  },
  "hermes_cli.dashboard_auth.audit": {
-  "retarget_note": "retarget a6d60ed: upstream LOC 73 -> 116; re-certify line-by-line before promoting",
-  "status": "partial"
+  "retarget_note": "done at a6d60ed: bounded fields (256 chars, nested), 5MB/3-backup rotation, session_rejected + peer_control events",
+  "status": "done"
  },
  "hermes_cli.dashboard_auth.base": {
   "retarget_note": "retarget a6d60ed: upstream LOC 162 -> 195; re-certify line-by-line before promoting",
@@ -296,8 +296,8 @@
   "status": "done"
  },
  "hermes_cli.dashboard_auth.prefix": {
-  "retarget_note": "retarget a6d60ed: upstream LOC 130 -> 137; re-certify line-by-line before promoting",
-  "status": "partial"
+  "retarget_note": "done at a6d60ed: backslash reject + listener_public_url tier",
+  "status": "done"
  },
  "hermes_cli.dashboard_auth.public_paths": {
   "retarget_note": "re-certified at 5d59366 (2026-09-16, R1-adjudicated): raw-AST delta is redundant-pass removal in docstring-only bodies only (behavior-neutral); existing parity tests re-run green",

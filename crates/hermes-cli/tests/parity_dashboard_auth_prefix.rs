@@ -1,5 +1,5 @@
 //! Parity tests for `hermes_cli/dashboard_auth/{public_paths,prefix}.py`
-//! @ 5d59366. Prefix-normalisation and public-URL oracle cases mirror
+//! @ a6d60ed. Prefix-normalisation and public-URL oracle cases mirror
 //! `tests/hermes_cli/test_dashboard_auth_prefix.py` (the gate/cookie
 //! HTTP cases belong to the web-server surface); env tests serialize
 //! behind a mutex per the workspace convention.
@@ -10,6 +10,7 @@ use serde_json::json;
 
 use hermes_cli::dashboard_auth::prefix::{
     normalise_prefix, resolve_public_url, resolve_public_url_with,
+    resolve_public_url_with_listener,
 };
 use hermes_cli::dashboard_auth::public_paths::{is_public_api_path, PUBLIC_API_PATHS};
 
@@ -72,6 +73,7 @@ fn prefix_injection_attempts_rejected() {
         "/hermes\nnewline",
         "/her\"mes",
         "/her'mes",
+        "/her\\mes",
     ] {
         assert_eq!(normalise_prefix(Some(hostile)), "", "hostile: {hostile:?}");
     }
@@ -196,6 +198,33 @@ fn public_url_malformed_ipv6_rejected() {
     }
     unsafe { std::env::set_var("HERMES_DASHBOARD_PUBLIC_URL", "http://user@[::1]/") };
     assert_eq!(resolve_public_url_with(None), "http://user@[::1]");
+    unsafe { std::env::remove_var("HERMES_DASHBOARD_PUBLIC_URL") };
+}
+
+/// PARITY: `resolve_public_url(state=...)` — a listener that declares its
+/// own public URL wins verbatim; a declared empty string means "none" and
+/// never falls back to env/config.
+#[test]
+fn listener_public_url_wins_over_env_and_config() {
+    let _guard = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    unsafe { std::env::set_var("HERMES_DASHBOARD_PUBLIC_URL", "https://env.example.com") };
+    let dashboard = json!({"public_url": "https://config.example.com"});
+
+    assert_eq!(
+        resolve_public_url_with_listener(None, Some(&dashboard)),
+        "https://env.example.com",
+        "no listener leaves the env/config ladder unchanged"
+    );
+    assert_eq!(
+        resolve_public_url_with_listener(Some("https://listener.example.com"), Some(&dashboard)),
+        "https://listener.example.com"
+    );
+    assert_eq!(
+        resolve_public_url_with_listener(Some(""), Some(&dashboard)),
+        "",
+        "a declared empty listener URL is authoritative, not a fallback"
+    );
+
     unsafe { std::env::remove_var("HERMES_DASHBOARD_PUBLIC_URL") };
 }
 
