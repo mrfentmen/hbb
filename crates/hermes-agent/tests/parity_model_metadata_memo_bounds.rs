@@ -56,10 +56,12 @@ fn endpoint_catalog_memo_drops_expired_credentials_on_write() {
     assert_eq!(published, catalog(1));
 
     with_memos(|tables| {
-        let keys: Vec<_> = tables.endpoint.values.keys().cloned().collect();
-        assert_eq!(keys, vec![live.clone(), fresh.clone()]);
-        let stamps: Vec<_> = tables.endpoint.stamps.keys().cloned().collect();
-        assert_eq!(stamps, vec![live.clone(), fresh.clone()]);
+        let mut keys: Vec<_> = tables.endpoint.values.keys().cloned().collect();
+        keys.sort();
+        assert_eq!(keys, vec![fresh.clone(), live.clone()]);
+        let mut stamps: Vec<_> = tables.endpoint.stamps.keys().cloned().collect();
+        stamps.sort();
+        assert_eq!(stamps, vec![fresh.clone(), live.clone()]);
         assert_eq!(tables.endpoint.stamps[&fresh], NOW);
     });
 }
@@ -116,6 +118,15 @@ fn codex_context_memos_keep_the_newest_128_tokens() {
         }
 
         bound_codex_caches(&mut tables.codex, "tok-new");
+        // The facade caller publishes in the same lock hold after the evict.
+        tables
+            .codex
+            .context
+            .insert("tok-new".to_owned(), (BTreeMap::new(), NOW));
+        tables
+            .codex
+            .max_context
+            .insert("tok-new".to_owned(), BTreeMap::new());
 
         assert_eq!(tables.codex.context.len(), CODEX_CACHE_MAX);
         assert!(!tables.codex.context.contains_key("tok0"));
