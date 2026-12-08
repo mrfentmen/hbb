@@ -75,16 +75,8 @@ pub fn is_warned(home_key: &str, name: &str, kind: &str) -> bool {
 /// `_unavailable_warning_key` (upstream `agent/agent_init_memory_provider.py`
 /// lines 21-26): `(hermes_home_key(home), name, kind)`; `kind` defaults to
 /// `"unavailable"` for callers other than this module.
-pub fn unavailable_warning_key(
-    home_key: &str,
-    name: &str,
-    kind: &str,
-) -> (String, String, String) {
-    (
-        home_key.to_owned(),
-        name.to_owned(),
-        kind.to_owned(),
-    )
+pub fn unavailable_warning_key(home_key: &str, name: &str, kind: &str) -> (String, String, String) {
+    (home_key.to_owned(), name.to_owned(), kind.to_owned())
 }
 
 /// `_warn_once` (upstream `agent/agent_init_memory_provider.py` lines 29-37):
@@ -135,9 +127,7 @@ pub fn warn_dependency_blocked_plugins(
         } else {
             loaded.key
         };
-        if loaded.source == "bundled"
-            || is_warned(home_key, key, kind)
-        {
+        if loaded.source == "bundled" || is_warned(home_key, key, kind) {
             continue;
         }
         if loaded.missing_dependencies.is_empty() {

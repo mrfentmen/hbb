@@ -8,8 +8,8 @@
 //! so every test uses unique home/plugin keys.
 
 use hermes_agent::agent_init_plugin_deps::{
-    is_warned, unavailable_warning_key, warn_dependency_blocked_plugins, FailedPluginReport,
-    KIND, LOG_ONLY_KIND,
+    is_warned, unavailable_warning_key, warn_dependency_blocked_plugins, FailedPluginReport, KIND,
+    LOG_ONLY_KIND,
 };
 use std::cell::RefCell;
 
@@ -67,7 +67,10 @@ fn first_watched_turn_says_once_per_home_and_dedupes() {
         "{said:?}"
     );
     assert!(said[0].contains("`hermes pm repair`"), "{said:?}");
-    assert_eq!(said[0], message("lostdeps", &["hermes-missing-package-for-test>=1"]));
+    assert_eq!(
+        said[0],
+        message("lostdeps", &["hermes-missing-package-for-test>=1"])
+    );
 }
 
 // TIER: unit — the unattended (log-only) warning uses its own kind key and
@@ -78,7 +81,12 @@ fn first_watched_turn_says_once_per_home_and_dedupes() {
 #[test]
 fn log_only_warning_leaves_the_watched_notice_for_the_next_turn() {
     let home = "/test-home-log-only";
-    let loads = [failed("lonely", "lonely", "user", &["hermes-lonely-dep>=1"])];
+    let loads = [failed(
+        "lonely",
+        "lonely",
+        "user",
+        &["hermes-lonely-dep>=1"],
+    )];
 
     warn_dependency_blocked_plugins(None, home, &loads);
     assert!(is_warned(home, "lonely", LOG_ONLY_KIND));
@@ -136,13 +144,23 @@ fn importable_dependencies_produce_no_warning_and_no_key() {
 #[test]
 fn key_and_display_name_fall_back_differently() {
     let home = "/test-home-fallbacks";
-    let loads = [failed("", "display-name", "user", &["hermes-fallback-dep>=1"])];
+    let loads = [failed(
+        "",
+        "display-name",
+        "user",
+        &["hermes-fallback-dep>=1"],
+    )];
     warn_dependency_blocked_plugins(None, home, &loads);
     // dedup keyed by name (key was empty), displayed name = name.
     assert!(is_warned(home, "display-name", LOG_ONLY_KIND));
 
     let home2 = "/test-home-fallbacks-2";
-    let loads2 = [failed("registry-key", "", "user", &["hermes-fallback-dep>=1"])];
+    let loads2 = [failed(
+        "registry-key",
+        "",
+        "user",
+        &["hermes-fallback-dep>=1"],
+    )];
     let said = RefCell::new(Vec::new());
     warn_dependency_blocked_plugins(
         Some(&mut |m: &str| said.borrow_mut().push(m.to_owned())),
