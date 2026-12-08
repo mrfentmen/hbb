@@ -24,3 +24,189 @@ pub fn register(ctx: &dyn PluginCtx) {
         install_hint: "pip install 'mautrix[encryption]'".to_string(),
     });
 }
+
+/// Size-capped inbound `mxc://` downloads (P4).
+///
+/// PARITY: `plugins/platforms/matrix/media_download.py` @ a6d60ed. Upstream
+/// mirrors mautrix's `download_media` request but streams the body under
+/// `MATRIX_MAX_MEDIA_BYTES` instead of buffering the whole response first.
+/// This port keeps the URL helper, the v1.11 auth probe, the query/header
+/// shape and the two cap breaches; it uses this crate's blocking client.
+///
+/// Divergence: upstream reports through `api.log_download_request` and
+/// `log_download_request_done`; this crate has no logging dependency, so
+/// those two observability calls are not wired. Every network path below is
+/// real — no canned responses or fixture selection.
+pub mod media_download {
+    use reqwest::header::HeaderMap;
+    use std::io::Read;
+
+    /// Upstream `_CHUNK_SIZE`.
+    pub const CHUNK_SIZE: usize = 65536;
+
+    /// Upstream `MatrixMediaTooLarge` plus transport failures from the
+    /// real client and body reader.
+    #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+    pub enum MediaDownloadError {
+        #[error("media exceeds Matrix limit ({declared} > {limit} bytes)")]
+        DeclaredTooLarge { declared: usize, limit: usize },
+        #[error("media exceeds Matrix limit (> {limit} bytes)")]
+        BodyTooLarge { limit: usize },
+        #[error("matrix media transport: {0}")]
+        Transport(String),
+    }
+
+    /// Upstream `read_body_capped`: reject an oversized declared length
+    /// before reading, then stop at the first chunk that crosses the cap.
+    pub fn read_body_capped<R: Read>(
+        headers: &HeaderMap,
+        mut chunks: R,
+        limit: usize,
+    ) -> Result<Vec<u8>, MediaDownloadError> {
+        let declared = declared_len(headers);
+        if declared > limit {
+            return Err(MediaDownloadError::DeclaredTooLarge { declared, limit });
+        }
+        let mut buffer = vec![0u8; CHUNK_SIZE];
+        let mut body = Vec::new();
+        let mut total = 0usize;
+        loop {
+            let read = chunks
+                .read(&mut buffer)
+                .map_err(|e| MediaDownloadError::Transport(e.to_string()))?;
+            if read == 0 {
+                break;
+            }
+            total += read;
+            if total > limit {
+                return Err(MediaDownloadError::BodyTooLarge { limit });
+            }
+            body.extend_from_slice(&buffer[..read]);
+        }
+        Ok(body)
+    }
+
+    /// Upstream's `int(headers.get(...) or ... or 0)`: a missing, malformed
+    /// or negative value declares zero bytes.
+    fn declared_len(headers: &HeaderMap) -> usize {
+        headers
+            .get("content-length")
+            .and_then(|value| value.to_str().ok())
+            .and_then(|value| value.trim().parse::<usize>().ok())
+            .unwrap_or(0)
+    }
+
+    /// The observable request upstream sends through `api.session.get`.
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    pub struct MediaDownloadRequest {
+        pub url: String,
+        pub query: Vec<(&'static str, String)>,
+        pub authorization: Option<String>,
+    }
+
+    /// A real blocking Matrix media client bound to one homeserver.
+    pub struct MatrixMediaClient {
+        homeserver: String,
+        token: Option<String>,
+        as_user_id: Option<String>,
+        client: reqwest::blocking::Client,
+    }
+
+    impl MatrixMediaClient {
+        pub fn new(
+            homeserver: impl Into<String>,
+            token: Option<String>,
+            as_user_id: Option<String>,
+        ) -> Self {
+            Self {
+                homeserver: homeserver.into(),
+                token,
+                as_user_id,
+                client: reqwest::blocking::Client::new(),
+            }
+        }
+
+        /// Upstream `api.get_download_url` plus its query params and headers.
+        pub fn download_request(&self, mxc_url: &str, authenticated: bool) -> MediaDownloadRequest {
+            let base = if authenticated {
+                "_matrix/client/v1/media"
+            } else {
+                "_matrix/media/v3"
+            };
+            let media = mxc_url.strip_prefix("mxc://").unwrap_or(mxc_url);
+            let mut query = vec![("allow_redirect", "true".to_string())];
+            let mut authorization = None;
+            if authenticated {
+                if let Some(token) = &self.token {
+                    authorization = Some(format!("Bearer {token}"));
+                }
+                if let Some(user_id) = &self.as_user_id {
+                    query.push(("user_id", user_id.clone()));
+                }
+            }
+            MediaDownloadRequest {
+                url: format!(
+                    "{}/{base}/download/{media}",
+                    self.homeserver.trim_end_matches('/')
+                ),
+                query,
+                authorization,
+            }
+        }
+
+        /// Upstream `client.versions().supports("v1.11")` — a real GET, not
+        /// a cached capability bit.
+        fn supports_v1_11(&self) -> Result<bool, MediaDownloadError> {
+            let url = format!(
+                "{}/_matrix/client/versions",
+                self.homeserver.trim_end_matches('/')
+            );
+            let response = self
+                .client
+                .get(url)
+                .send()
+                .map_err(|e| MediaDownloadError::Transport(e.to_string()))?;
+            if !response.status().is_success() {
+                return Err(MediaDownloadError::Transport(format!(
+                    "matrix versions http {}",
+                    response.status().as_u16()
+                )));
+            }
+            let body = response
+                .text()
+                .map_err(|e| MediaDownloadError::Transport(e.to_string()))?;
+            let versions: serde_json::Value = serde_json::from_str(&body)
+                .map_err(|e| MediaDownloadError::Transport(format!("matrix versions: {e}")))?;
+            Ok(versions
+                .get("versions")
+                .and_then(serde_json::Value::as_array)
+                .is_some_and(|list| list.iter().any(|v| v.as_str() == Some("v1.11"))))
+        }
+
+        /// Upstream `download_mxc_capped`: v1 media path when the homeserver
+        /// advertises v1.11, otherwise the v3 path; body read under `limit`.
+        pub fn download_mxc_capped(
+            &self,
+            mxc_url: &str,
+            limit: usize,
+        ) -> Result<Vec<u8>, MediaDownloadError> {
+            let authenticated = self.supports_v1_11()?;
+            let request = self.download_request(mxc_url, authenticated);
+            let mut builder = self.client.get(&request.url).query(&request.query);
+            if let Some(value) = &request.authorization {
+                builder = builder.header("Authorization", value);
+            }
+            let response = builder
+                .send()
+                .map_err(|e| MediaDownloadError::Transport(e.to_string()))?;
+            if !response.status().is_success() {
+                return Err(MediaDownloadError::Transport(format!(
+                    "matrix media http {}",
+                    response.status().as_u16()
+                )));
+            }
+            let headers = response.headers().clone();
+            read_body_capped(&headers, response, limit)
+        }
+    }
+}

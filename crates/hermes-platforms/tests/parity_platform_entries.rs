@@ -10,10 +10,17 @@ use hermes_platforms::platforms::bluebubbles::{
     apply_env_overrides_with, Authz, PlatformConfig, AUTHZ, ENV_ENABLE_CREDENTIALS, PLATFORM_NAME,
 };
 use hermes_platforms::platforms::discord::adapter_authorization as authz;
+use hermes_platforms::platforms::matrix::media_download::{
+    read_body_capped, MatrixMediaClient, MediaDownloadError,
+};
 use hermes_platforms::{PlatformRegistration, RecordingCtx};
+use reqwest::header::HeaderMap;
 use serde_json::json;
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
+use std::io::{Read, Result as IoResult, Write};
+use std::net::TcpListener;
+use std::thread;
 use std::time::Duration;
 
 /// Run an entry against a recording ctx; return the single registration.
@@ -769,4 +776,220 @@ fn discord_roles_are_a_set_of_digit_only_values() {
         &a,
         &authz_source("group", Some("222222"), "42")
     ));
+}
+
+// --- Matrix size-capped media downloads (P4) -------------------------------
+//
+// PARITY: plugins/platforms/matrix/media_download.py @ a6d60ed
+// PARITY: tests/gateway/test_matrix_media_download_cap.py @ a6d60ed
+//
+// The cap helper is driven over a scripted chunk reader (a local test double
+// in this file); the loopback probe drives the real blocking client.
+
+/// A body reader that yields one scripted chunk per read, like aiohttp's
+/// `iter_chunked`; `reads` lets the tests prove where the reader stopped.
+struct Chunked<'a> {
+    chunks: &'a [&'a [u8]],
+    reads: usize,
+}
+
+impl Read for Chunked<'_> {
+    fn read(&mut self, buf: &mut [u8]) -> IoResult<usize> {
+        let Some(chunk) = self.chunks.get(self.reads) else {
+            return Ok(0);
+        };
+        self.reads += 1;
+        let len = chunk.len().min(buf.len());
+        buf[..len].copy_from_slice(&chunk[..len]);
+        Ok(len)
+    }
+}
+
+fn headers(pairs: &[(&'static str, &str)]) -> HeaderMap {
+    let mut map = HeaderMap::new();
+    for (name, value) in pairs {
+        map.insert(
+            *name,
+            value.parse().unwrap_or_else(|_| panic!("header value: {value}")),
+        );
+    }
+    map
+}
+
+// TIER: oracle — upstream test_under_cap_body_is_returned_with_auth_header.
+#[test]
+fn matrix_media_under_cap_is_returned_with_auth_and_v1_url() {
+    let client = MatrixMediaClient::new(
+        "https://hs.example.org",
+        Some("syt_loopback".to_string()),
+        None,
+    );
+    let request = client.download_request("mxc://example.org/ok", true);
+    assert_eq!(
+        request.url,
+        "https://hs.example.org/_matrix/client/v1/media/download/example.org/ok"
+    );
+    assert_eq!(request.query, [("allow_redirect", "true".to_string())]);
+    assert_eq!(request.authorization.as_deref(), Some("Bearer syt_loopback"));
+
+    let mut chunks = Chunked {
+        chunks: &[b"abc", b"def"],
+        reads: 0,
+    };
+    let body = read_body_capped(&HeaderMap::new(), &mut chunks, 10).expect("under cap");
+    assert_eq!(body, b"abcdef");
+    assert_eq!(chunks.reads, 2);
+}
+
+// TIER: derived — upstream get_download_url's unauthenticated branch.
+#[test]
+fn matrix_media_unauthenticated_uses_v3_path_without_auth() {
+    let client = MatrixMediaClient::new(
+        "https://hs.example.org/",
+        Some("syt_loopback".to_string()),
+        Some("@hermes:example.org".to_string()),
+    );
+    let request = client.download_request("mxc://example.org/ok", false);
+    assert_eq!(request.url, "https://hs.example.org/_matrix/media/v3/download/example.org/ok");
+    assert_eq!(request.authorization, None);
+    assert_eq!(request.query, [("allow_redirect", "true".to_string())]);
+}
+
+// TIER: derived — the user_id param rides only the authenticated branch.
+#[test]
+fn matrix_media_authenticated_adds_user_id_param() {
+    let client = MatrixMediaClient::new(
+        "https://hs.example.org",
+        None,
+        Some("@hermes:example.org".to_string()),
+    );
+    let request = client.download_request("mxc://example.org/ok", true);
+    assert_eq!(
+        request.query,
+        [
+            ("allow_redirect", "true".to_string()),
+            ("user_id", "@hermes:example.org".to_string()),
+        ]
+    );
+    assert_eq!(request.authorization, None);
+}
+
+// TIER: oracle — upstream test_stream_without_content_length_stops_once_cap_is_crossed.
+#[test]
+fn matrix_media_stream_stops_when_cap_crossed() {
+    let mut chunks = Chunked {
+        chunks: &[b"12345", b"67890", b"!", b"never-read"],
+        reads: 0,
+    };
+    let err = read_body_capped(&HeaderMap::new(), &mut chunks, 10).expect_err("over cap");
+    assert_eq!(err, MediaDownloadError::BodyTooLarge { limit: 10 });
+    assert_eq!(err.to_string(), "media exceeds Matrix limit (> 10 bytes)");
+    assert_eq!(chunks.reads, 3);
+}
+
+// TIER: oracle — upstream test_oversized_content_length_is_rejected_before_reading.
+#[test]
+fn matrix_media_declared_length_rejected_before_reading() {
+    let mut chunks = Chunked {
+        chunks: &[b"x"],
+        reads: 0,
+    };
+    let header = headers(&[("Content-Length", "11")]);
+    let err = read_body_capped(&header, &mut chunks, 10).expect_err("declared over cap");
+    assert_eq!(
+        err,
+        MediaDownloadError::DeclaredTooLarge {
+            declared: 11,
+            limit: 10,
+        }
+    );
+    assert_eq!(err.to_string(), "media exceeds Matrix limit (11 > 10 bytes)");
+    assert_eq!(chunks.reads, 0);
+}
+
+// TIER: derived — upstream's int() fallback to zero for malformed headers,
+// and a body exactly at the cap is kept.
+#[test]
+fn matrix_media_bad_declared_length_falls_back_to_body_cap() {
+    for value in ["not-a-number", " 10 ", "-1"] {
+        let mut chunks = Chunked {
+            chunks: &[b"12345", b"67890"],
+            reads: 0,
+        };
+        let header = headers(&[("content-length", value)]);
+        let body = read_body_capped(&header, &mut chunks, 10).expect("exact cap");
+        assert_eq!(body, b"1234567890");
+        assert_eq!(chunks.reads, 2);
+    }
+}
+
+// TIER: derived — the cap helper's two checks are independent: a small
+// declared length does not excuse an oversized stream.
+#[test]
+fn matrix_media_underreported_length_still_stops_the_stream() {
+    let mut chunks = Chunked {
+        chunks: &[b"12345", b"67890", b"!"],
+        reads: 0,
+    };
+    let header = headers(&[("Content-Length", "1")]);
+    let err = read_body_capped(&header, &mut chunks, 10).expect_err("underreported size");
+    assert_eq!(err, MediaDownloadError::BodyTooLarge { limit: 10 });
+    assert_eq!(chunks.reads, 3);
+}
+
+// TIER: oracle — real loopback GETs pin the versions probe, v1 URL, auth
+// header, query and streamed body. No packet leaves this machine.
+#[test]
+fn matrix_media_download_over_loopback_uses_cap_and_auth() {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("loopback listener");
+    let port = listener.local_addr().expect("local addr").port();
+    let server = thread::spawn(move || {
+        let responses = [
+            concat!(
+                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n",
+                "Connection: close\r\n\r\n",
+                r#"{"versions":["v1.11"]}"#
+            )
+            .to_string(),
+            concat!(
+                "HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\n",
+                "Connection: close\r\n\r\nabcdef"
+            )
+            .to_string(),
+        ];
+        let mut requests = Vec::new();
+        for response in responses {
+            let (mut stream, _) = listener.accept().expect("accept");
+            let mut request = Vec::new();
+            let mut byte = [0u8; 1];
+            while !request.ends_with(b"\r\n\r\n") {
+                if stream.read(&mut byte).expect("read request") == 0 {
+                    break;
+                }
+                request.push(byte[0]);
+                assert!(request.len() < 8192, "request header too long");
+            }
+            requests.push(String::from_utf8_lossy(&request).into_owned());
+            stream.write_all(response.as_bytes()).expect("write response");
+        }
+        requests
+    });
+
+    let client = MatrixMediaClient::new(
+        format!("http://127.0.0.1:{port}"),
+        Some("syt_loopback".to_string()),
+        None,
+    );
+    let body = client
+        .download_mxc_capped("mxc://example.org/ok", 10)
+        .expect("capped download");
+    assert_eq!(body, b"abcdef");
+
+    let requests = server.join().expect("server thread");
+    assert_eq!(requests.len(), 2);
+    assert!(requests[0].starts_with("GET /_matrix/client/versions "));
+    assert!(requests[1]
+        .contains("/_matrix/client/v1/media/download/example.org/ok"));
+    assert!(requests[1].contains("allow_redirect=true"));
+    assert!(requests[1].to_ascii_lowercase().contains("bearer syt_loopback"));
 }
