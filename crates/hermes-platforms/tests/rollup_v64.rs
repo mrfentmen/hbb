@@ -44,7 +44,7 @@
 //!   task-344 sample rewrite and is the integrator's to re-pin at the
 //!   next claim pass — this file pins the sample's CURRENT text instead).
 //! - platforms `src/` (8 root files incl. `security.rs`/`metrics.rs`, plus
-//!   `src/platforms/` with `mod.rs` and the 22 entries; 31 files) and batch
+//!   `src/platforms/` with `mod.rs` and the 22 entries; 32 files) and batch
 //!   `src/` (3 files) — the production trees task 644 audits and task 646
 //!   censuses.
 //! - workspace artifacts, read-only: `agents/vibe.md` (the task list),
@@ -139,7 +139,7 @@
 //!
 //! Two tiers, both textual and self-avoiding (needles assembled). Tier 1:
 //! the production trees the wave-seven files pin (batch `src/` = 3 files,
-//! platforms `src/` = 31 files) — code-only views (test-gated code dropped,
+//! platforms `src/` = 32 files) — code-only views (test-gated code dropped,
 //! comments stripped) are free of the full test-double and deferred-work
 //! vocabulary, and the batch impl-census pin holds (the only `ItemExecutor`
 //! impl is the cfg(test) double in `runner.rs`). Tier 2: the FOUR
@@ -1291,8 +1291,8 @@ fn task_642_reconcile_v55_v59_rollups_with_v60_v63() {
         .collect();
     assert_eq!(
         tests_claimed.len(),
-        52,
-        "task 642: rollup_v34's evidence-file table drifted (57 entries incl. \
+        53,
+        "task 642: rollup_v34's evidence-file table drifted (58 entries incl. \
          the 5 src pins)"
     );
     assert_eq!(
@@ -1385,7 +1385,7 @@ fn task_642_reconcile_v55_v59_rollups_with_v60_v63() {
         "count, 66,",
         "last, \"V69\",",
         "691–700",
-        "52,",
+        "53,",
         "one row per shipped wave V0–V69",
         "the last wave is V69",
         "the window ends at task 700",
@@ -1699,7 +1699,7 @@ fn production_sources() -> Vec<PathBuf> {
     files
 }
 
-/// Task 644: tier 1 — the production trees (platforms 32 + batch 3 files)
+/// Task 644: tier 1 — the production trees (platforms 33 + batch 3 files)
 /// are free of the full test-double and deferred-work vocabulary in
 /// code-only views, with the batch impl-census pin holding (the only
 /// `ItemExecutor` impl is the cfg(test) double in runner.rs); tier 2 — the
@@ -1714,8 +1714,8 @@ fn task_644_no_test_double_audit_for_wave_seven_code() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        35,
-        "task 644: expected the full production trees (platforms 32 + batch 3); \
+        36,
+        "task 644: expected the full production trees (platforms 33 + batch 3); \
          found {} — a source file moved; re-pin",
         sources.len()
     );
@@ -2269,8 +2269,8 @@ fn task_646_no_adapter_claims_support_without_a_real_caller() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        35,
-        "task 646: the production trees must be the pinned 35 files, found {}",
+        36,
+        "task 646: the production trees must be the pinned 36 files, found {}",
         sources.len()
     );
     for path in &sources {
