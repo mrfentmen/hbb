@@ -28,7 +28,7 @@ const PASSWORD: &str = "MatrixQzxPassword";
 #[test]
 fn whoami_failure_through_env_proxy_after_socks_fallback_hides_its_secret() {
     let socks_proxy = "socks5://127.0.0.1:1080";
-    let env_proxy = format!("http://bob:{PASSWORD}#x@127.0.0.1:1");
+    let env_proxy = format!("http://127.0.0.1:{PASSWORD}#x@127.0.0.1:1");
     let get = |key: &str| -> Option<String> {
         match key.to_ascii_lowercase().as_str() {
             "matrix_proxy" => Some(socks_proxy.to_string()),
@@ -82,7 +82,7 @@ fn configured_proxy_is_used_when_its_connector_is_available() {
 fn no_trust_env_never_redacts_against_the_environment() {
     let get = |key: &str| -> Option<String> {
         match key.to_ascii_lowercase().as_str() {
-            "https_proxy" => Some("http://bob:secret@127.0.0.1:1".to_string()),
+            "https_proxy" => Some("http://127.0.0.1:secret@127.0.0.1:1".to_string()),
             _ => None,
         }
     };
@@ -94,7 +94,7 @@ fn no_trust_env_never_redacts_against_the_environment() {
 fn no_proxy_bypass_keeps_the_transport_error_text() {
     let get = |key: &str| -> Option<String> {
         match key {
-            "https_proxy" => Some("http://proxy.example:8080".to_string()),
+            "https_proxy" => Some("http://127.0.0.1:8080".to_string()),
             "NO_PROXY" => Some("*".to_string()),
             _ => None,
         }
@@ -111,7 +111,7 @@ fn dice_update() -> DiceUpdate {
     DiceUpdate {
         update_id: 3003,
         dice: Some(Dice {
-            emoji: "🎲".to_string(),
+            face: "🎲".to_string(),
             value: 4,
         }),
     }

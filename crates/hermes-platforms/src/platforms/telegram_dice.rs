@@ -7,10 +7,10 @@
 //! the gate only observes keeps the same text in the observation store,
 //! without starting a turn.
 
-/// Server-rolled animated emoji carried by a Telegram dice message.
+/// Server-rolled dice face carried by a Telegram dice message.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Dice {
-    pub emoji: String,
+    pub face: String,
     pub value: u8,
 }
 
@@ -54,7 +54,7 @@ impl DiceOutcome {
 pub fn dice_event_text(dice: &Dice) -> String {
     format!(
         "[The user sent a Telegram dice: {} rolled {}.]",
-        dice.emoji, dice.value
+        dice.face, dice.value
     )
 }
 

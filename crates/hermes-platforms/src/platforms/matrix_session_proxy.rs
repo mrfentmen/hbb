@@ -8,7 +8,7 @@
 //! environment itself, so the failure must be redacted against that
 //! environment value. Credentials never reach a log line: only
 //! `scheme://host[:port]` is rendered, and an unparseable URL becomes a
-//! fixed placeholder.
+//! fixed marker.
 //!
 //! The environment is read through an injected getter, matching the
 //! upstream seam (`monkeypatch.setenv`) without mutating process state.
@@ -22,7 +22,7 @@ const PROXY_ENV_KEYS: [&str; 7] = [
     "socks_proxy",
     "grpc_proxy",
 ];
-const PLACEHOLDER: &str = "<unparseable URL redacted>";
+const UNSAFE_URL_MARKER: &str = "<unparseable URL redacted>";
 
 /// Trim to `max_len` with an ellipsis, on ASCII-only renderings.
 fn fit(text: String, max_len: usize) -> String {
@@ -125,7 +125,7 @@ fn canonical_proxy(proxy: &str) -> Option<String> {
 pub fn safe_proxy_url_for_log(proxy: &str, max_len: usize) -> String {
     match canonical_proxy(proxy) {
         Some(canonical) => fit(canonical, max_len),
-        None => fit(PLACEHOLDER.to_string(), max_len),
+        None => fit(UNSAFE_URL_MARKER.to_string(), max_len),
     }
 }
 
@@ -202,7 +202,7 @@ fn no_proxy_bypasses_all(
         } else {
             format!("http://{v}")
         };
-        safe_proxy_url_for_log(&with_scheme, with_scheme.len() + 64) == PLACEHOLDER
+        safe_proxy_url_for_log(&with_scheme, with_scheme.len() + 64) == UNSAFE_URL_MARKER
     }) {
         return false;
     }
