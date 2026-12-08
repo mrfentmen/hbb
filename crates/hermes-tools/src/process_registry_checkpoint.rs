@@ -489,9 +489,14 @@ impl ProcessCheckpoint {
                     .get("systemd_unit")
                     .and_then(Value::as_str)
                     .unwrap_or("");
-                if !unit.is_empty() && !policy.stop_systemd_unit(unit) {
-                    log::warn!("Could not reap persisted scope {unit} for dead wrapper pid {pid}");
-                    unresolved.push(entry);
+                if !unit.is_empty() {
+                    // A dead PID with a managed scope is never adopted, reaped or not.
+                    if !policy.stop_systemd_unit(unit) {
+                        log::warn!(
+                            "Could not reap persisted scope {unit} for dead wrapper pid {pid}"
+                        );
+                        unresolved.push(entry);
+                    }
                     continue;
                 }
             }
