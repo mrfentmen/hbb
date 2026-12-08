@@ -232,7 +232,7 @@ impl DeliveryQueue {
                 ],
             )
             .map_err(|err| err.to_string())?;
-            find_row(conn, &execution_id)
+            find_row(conn, &execution_id)?.ok_or_else(|| "enqueued row vanished".to_owned())
         })
     }
 
@@ -374,7 +374,8 @@ impl DeliveryQueue {
                     continue;
                 }
                 if !same_process
-                    && owner_pid.is_some_and(|pid| self.owner_is_live(pid as i32, owner_started_at))
+                    && owner_pid
+                        .is_some_and(|pid| (self.owner_is_live)(pid as i32, owner_started_at))
                 {
                     continue;
                 }
