@@ -64,7 +64,11 @@ fn source_identity_is_fingerprinted_not_minted() {
 #[test]
 fn minted_callable_gets_its_own_slot() {
     assert_eq!(
-        endpoint_memo_key("https://api.example/v1", ApiKeyRef::Minted { identity: 0x2a }, fingerprint),
+        endpoint_memo_key(
+            "https://api.example/v1",
+            ApiKeyRef::Minted { identity: 0x2a },
+            fingerprint
+        ),
         ("https://api.example/v1".to_owned(), "minted:2a".to_owned())
     );
 }
