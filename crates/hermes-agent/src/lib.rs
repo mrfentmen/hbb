@@ -33,6 +33,7 @@ pub mod manual_compression_feedback;
 pub mod markdown_tables;
 pub mod message_content;
 pub mod monitoring;
+pub mod pet;
 pub mod portal_tags;
 pub mod prompt;
 pub mod proxy_sources;
