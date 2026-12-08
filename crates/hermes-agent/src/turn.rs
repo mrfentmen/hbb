@@ -1802,7 +1802,10 @@ mod tests {
     // guard test in this module is pure in-process; no live provider.
     // Task 19: the no-mock audit is the CI xtask `scan-no-mock` over this
     // module; the guard stores only session-id strings, so it passes by
-    // construction.
+    // construction. Task 20: the secret scan is the CI xtask `scan-secrets`
+    // over this module; the guard holds no fixtures, and the test literals
+    // below are non-secret sentinels ("test-secret-value", session ids), so
+    // the scan has nothing credential-shaped to flag.
     #[test]
     fn guard_rejects_a_second_active_turn_and_releases_on_drop() {
         let sessions = ActiveTurnSessions::default();
