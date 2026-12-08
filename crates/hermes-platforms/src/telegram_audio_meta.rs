@@ -146,7 +146,9 @@ fn executable(path: &Path) -> bool {
 
 #[cfg(not(unix))]
 fn executable(path: &Path) -> bool {
-    fs::metadata(path).map(|meta| meta.is_file()).unwrap_or(false)
+    fs::metadata(path)
+        .map(|meta| meta.is_file())
+        .unwrap_or(false)
 }
 
 /// Best-effort whole-second audio length: WAV → ffprobe; `None` when unreadable.

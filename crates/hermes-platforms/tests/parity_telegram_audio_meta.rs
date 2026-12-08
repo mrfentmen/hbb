@@ -277,7 +277,10 @@ fn audio_player_fields_omit_missing_keys_and_need_no_cover_for_audio_only_files(
     assert_eq!(fake.calls().len(), 1);
 
     let no_probe = FakeExecutor::new(&[], vec![]);
-    assert_eq!(audio_player_fields_with(&path, &no_probe), AudioPlayerFields::default());
+    assert_eq!(
+        audio_player_fields_with(&path, &no_probe),
+        AudioPlayerFields::default()
+    );
     assert!(no_probe.calls().is_empty());
 }
 
