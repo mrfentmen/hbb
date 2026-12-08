@@ -126,8 +126,7 @@ fn h128_client_disconnect_with_open_session_ends_cleanly() {
         let mut line = String::new();
         while reader.read_line(&mut line).unwrap_or(0) > 0 {
             for outbound in server.handle_line(line.trim_end_matches('\n')) {
-                writeln!(writer, "{}", outbound.to_line())
-                    .expect("write to socket");
+                writeln!(writer, "{}", outbound.to_line()).expect("write to socket");
             }
             writer.flush().expect("flush socket");
             line.clear();
