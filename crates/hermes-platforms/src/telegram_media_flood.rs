@@ -322,27 +322,13 @@ impl<H: MediaFloodHost + 'static> MediaFlood<H> {
             );
         }
         let source = upload.source.unwrap_or(upload.path).to_path_buf();
-        let basename = upload
-            .path
-            .file_name()
-            .map(|name| name.to_string_lossy().into_owned())
-            .unwrap_or_default();
-        let what = format!("{} {}", upload.media_key, basename);
         let first = match self.wait_for_slot(upload.chat, upload.stage) {
             Ok(()) => redo.clone()(Some(source.clone()), upload.stage),
             Err(window) => Err(window),
         };
         match first {
             Ok(result) => result,
-            Err(error) => match self.recover(
-                &error,
-                upload.chat,
-                redo,
-                &what,
-                Some(source),
-                upload.metadata,
-                upload.stage,
-            ) {
+            Err(error) => match self.recover(&error, upload, redo, Some(source)) {
                 Some(Ok(result)) => result,
                 Some(Err(error)) => self.host.on_error(&error),
                 None => self.host.on_error(&error),
@@ -382,66 +368,63 @@ impl<H: MediaFloodHost + 'static> MediaFlood<H> {
     pub fn recover(
         &self,
         error: &MediaError,
-        chat: &str,
+        upload: LocalUpload<'_>,
         redo: Redo,
-        what: &str,
         source: Option<PathBuf>,
-        metadata: &Map<String, Value>,
-        stage: UploadStage,
     ) -> Option<RedoResult> {
         let wait = flood_wait_seconds(error)?;
+        let stage = upload.stage;
         if stage == UploadStage::Deferred {
             if !error.known_window {
-                self.host.record_flood_cooldown(chat, wait);
+                self.host.record_flood_cooldown(upload.chat, wait);
             }
             sleep_secs(wait);
             return None;
         }
         if error.known_window {
             let refused = MediaSendResult::flood_capped(wait);
-            return Some(Ok(
-                self.defer(chat, redo, source, wait, refused, what, metadata)
-            ));
+            return Some(Ok(self.defer(upload, redo, source, wait, refused)));
         }
         if stage == UploadStage::Fresh && wait <= self.inline_cap_secs {
             if wait > 0.0 {
-                self.host.record_flood_cooldown(chat, wait);
+                self.host.record_flood_cooldown(upload.chat, wait);
             }
             sleep_secs(wait);
             return Some(redo(source, UploadStage::InlineRetry));
         }
-        self.host.record_flood_cooldown(chat, wait);
+        self.host.record_flood_cooldown(upload.chat, wait);
         let refused = MediaSendResult::flood_capped(wait);
-        Some(Ok(
-            self.defer(chat, redo, source, wait, refused, what, metadata)
-        ))
+        Some(Ok(self.defer(upload, redo, source, wait, refused)))
     }
 
     /// Schedule one re-upload on a private copy of `source` and return the flagged refusal.
     fn defer(
         &self,
-        chat: &str,
+        upload: LocalUpload<'_>,
         redo: Redo,
         source: Option<PathBuf>,
         wait: f64,
         refused: MediaSendResult,
-        what: &str,
-        metadata: &Map<String, Value>,
     ) -> MediaSendResult {
         let kept = source.as_deref().and_then(keep_private_copy);
-        let upload = kept
+        let upload_path = kept
             .as_ref()
             .map(|copy| copy.path.clone())
             .or_else(|| source.clone());
         let host = self.host.clone();
-        let lock = self.chat_lock(chat);
-        let chat = chat.to_owned();
+        let lock = self.chat_lock(upload.chat);
+        let chat = upload.chat.to_owned();
         let source = source.unwrap_or_default();
-        let what = what.to_owned();
-        let metadata = metadata.clone();
+        let basename = upload
+            .path
+            .file_name()
+            .map(|name| name.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        let what = format!("{} {}", upload.media_key, basename);
+        let metadata = upload.metadata.clone();
         let handle = thread::spawn(move || {
             sleep_secs(wait);
-            let outcome = redo(upload.clone(), UploadStage::Deferred);
+            let outcome = redo(upload_path.clone(), UploadStage::Deferred);
             let is_voice = what.starts_with("voice ");
             match outcome {
                 Ok(result) => {
@@ -451,7 +434,7 @@ impl<H: MediaFloodHost + 'static> MediaFlood<H> {
                         host.record_flood_cooldown(&chat, again);
                         sleep_secs(again);
                         post_notice(host.as_ref(), &lock, &chat, &source, is_voice, &metadata);
-                    } else if upload.as_ref().is_some_and(|path| !path.exists()) {
+                    } else if upload_path.as_ref().is_some_and(|path| !path.exists()) {
                         post_notice(host.as_ref(), &lock, &chat, &source, is_voice, &metadata);
                     }
                     // A failure that reached the upload: its own on_error posted the notice once.
