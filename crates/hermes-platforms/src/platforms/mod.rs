@@ -22,3 +22,4 @@ pub mod teams;
 pub mod telegram;
 pub mod wecom;
 pub mod whatsapp;
+pub mod whatsapp_cloud;
