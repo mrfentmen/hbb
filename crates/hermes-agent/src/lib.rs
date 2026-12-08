@@ -53,6 +53,7 @@ pub mod subagents;
 pub mod think_scrubber;
 pub mod tool_result_classification;
 pub mod trajectory;
+pub mod tts_registry;
 pub mod turn;
 pub mod turn_handler;
 pub mod turn_retry_state;
