@@ -102,11 +102,18 @@ planted-secret asserts over the retry/turn.cancelled/tool.result metadata
 events are in `crates/hermes-agent/tests/event_serde_round_trip.rs` (landed
 with #268, main 21d2133). Ticked 29 (2026-12-08, tick 6): the `scan-no-mock`
 pin added to `crates/hermes-agent/src/turn_retry_state.rs` in the same PR.
-- [ ] 30. Add a secret scan for retry fixtures.
+- [x] 30. Add a secret scan for retry fixtures.
 
 ## W3 — Re-cut turn-cancelled event (31–40)
 
-- [ ] 31. Re-cut the cancellation event against current `main` (supersedes #73).
+- [x] 31. Re-cut the cancellation event against current `main` (supersedes #73).
+
+Ticked 30 (2026-12-08, tick 7): the `scan-secrets` pin added to
+`crates/hermes-agent/src/turn_retry_state.rs` in the same PR. Ticked 31
+(2026-12-08, tick 7): the re-cut `AgentEvent::TurnCancelled` (`turn.cancelled`
+wire name, turn-id-only payload, terminal — no event follows it) is in
+`crates/hermes-agent/src/event.rs` on `main` (landed with #137), pinned by
+the field-name snapshot in `crates/hermes-agent/tests/event_serde_round_trip.rs`.
 - [ ] 32. Emit cancellation with turn id and reason.
 - [ ] 33. Test cancel-before-start with no partial state.
 - [ ] 34. Test double-cancel with an idempotent outcome.
