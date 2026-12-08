@@ -72,6 +72,7 @@ pub mod validate;
 pub mod web;
 pub mod website_policy;
 pub mod working_diff;
+pub mod youtube_quiz;
 
 /// Availability helper for session_search's check_fn (hermes_state db home).
 pub fn session_search_check_expr() -> bool {
