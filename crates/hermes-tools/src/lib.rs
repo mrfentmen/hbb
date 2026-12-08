@@ -35,6 +35,7 @@ pub mod delegation_output_schema;
 pub mod desktop_ui;
 pub mod enabled;
 pub mod env_probe;
+pub mod extract_marker;
 pub mod fal_common;
 pub mod file_safety;
 pub mod file_state;
