@@ -43,6 +43,7 @@ pub mod reasoning_summaries;
 pub mod run_agent;
 pub mod secret_sources;
 pub mod ssl_guard;
+pub mod subagents;
 pub mod think_scrubber;
 pub mod tool_result_classification;
 pub mod trajectory;
