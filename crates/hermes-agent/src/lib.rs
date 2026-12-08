@@ -13,6 +13,7 @@ pub mod approval;
 pub mod auxiliary_client;
 pub mod billing_links;
 pub mod bounded_response;
+pub mod checkpoint_refs;
 pub mod compression;
 pub mod config;
 pub mod context;
