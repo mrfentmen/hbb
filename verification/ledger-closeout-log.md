@@ -112,6 +112,37 @@ open PR.
 - No count-pin changes without CI proof.
 - 18,008 rows remain open.
 
+## Batch 1 addendum: a6d60ed re-certification
+
+Rows closed: **2**. Rows remaining open: **18,006**.
+
+| Row | LOC | PR | Lane |
+|---|---:|---|---|
+| `hermes_cli.cli_output` | 86 | #479 | buffy/port |
+| `hermes_cli.toolset_validation` | 180 | #479 | buffy/port |
+
+`tools/port_status.json` now has 87 done, 131 partial, 17,875 missing.
+Strict: 87/18,093 = **0.48%**.
+
+- `cli_output`: added `print_truncated` / `truncated_line` (exact
+  `cli.shared.n_more` / `more_not_shown` English strings, optional hint,
+  U+2026 ellipsis) and `prompt_yes_no_localized` (catalog hint, localized
+  affirmative initial beside English `y`, empty-initial arm) with the
+  interactive `prompt_yes_no`.
+- `toolset_validation`: full a6d60ed module — `parse_platform_toolsets_value`
+  (list passthrough; Python list-literal parsing with `str()` element
+  stringification for str/int/float/True/False/None), the platform default
+  table with `whatsapp_cloud -> hermes-whatsapp` folding, per-platform
+  invalid/null/scalar fallback warnings, per-platform empty and
+  no-valid-toolsets warnings, platform-scope warnings, and the global
+  zero-valid net. Plugin bundle / registry lookups cross as injected closures
+  because those registry rows are not ported in this crate.
+- Tests: 13 upstream oracles plus parse, type-name, exact-text, bundle, and
+  localized yes/no / truncation cases.
+
+Seam noted in code: nested list/dict literals in a saved string value are
+rejected instead of `str()`-ed. No other divergence.
+
 ## Deferred checks
 
 `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`,
