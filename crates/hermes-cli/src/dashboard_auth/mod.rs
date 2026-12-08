@@ -17,6 +17,16 @@
 //! register their own providers via the plugin hook
 //! `ctx.register_dashboard_auth_provider`.
 
+pub use base::{
+    assert_protocol_compliance, classify_jwks_lookup_error, DashboardAuthProvider,
+    InvalidCodeError, InvalidCredentialsError, LoginStart, ProviderError, RefreshExpiredError,
+    Session, TokenPrincipal,
+};
+pub use registry::{
+    clear_providers, get_provider, list_interactive_providers, list_providers,
+    list_session_providers, list_token_providers, register_provider,
+};
+
 pub mod audit;
 pub mod base;
 pub mod cookies;

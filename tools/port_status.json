@@ -322,8 +322,7 @@
     "status": "done"
   },
   "hermes_cli.dashboard_auth.__init__": {
-    "retarget_note": "retarget a6d60ed: upstream LOC 20 -> 34; re-certify line-by-line before promoting",
-    "status": "partial"
+    "status": "done"
   },
   "hermes_cli.dashboard_auth.audit": {
     "retarget_note": "retarget a6d60ed: upstream LOC 73 -> 116; re-certify line-by-line before promoting",

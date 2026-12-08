@@ -263,6 +263,19 @@ pub fn list_session_providers() -> Vec<Arc<dyn DashboardAuthProvider>> {
         .collect()
 }
 
+/// Session providers that offer a browser sign-in flow
+/// (`interactive_login` true). Every login surface uses this; verify/refresh
+/// keeps [`list_session_providers`], so a provisioned-credential provider
+/// still authenticates.
+///
+/// PARITY: `list_interactive_providers` (upstream lines 96-101).
+pub fn list_interactive_providers() -> Vec<Arc<dyn DashboardAuthProvider>> {
+    list_session_providers()
+        .into_iter()
+        .filter(|p| p.interactive_login())
+        .collect()
+}
+
 /// Register a host-owned provider in the process-global slot (upsert).
 ///
 /// Always targets the global map (never an overlay) and *replaces* a
