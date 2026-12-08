@@ -12,9 +12,11 @@ pub mod cli_output;
 pub mod colors;
 pub mod config_defaults_auxiliary;
 pub mod config_issues;
+pub mod config_key_notices;
 pub mod config_turn_limit;
 pub mod dashboard_auth;
 pub mod default_soul;
+pub mod gateway_migrate_backends_timeouts;
 pub mod git_revision;
 pub mod input_sanitize;
 pub mod lifecycle;
@@ -35,7 +37,11 @@ pub mod utf8;
 pub use backend_migration_marker::{backend_retired_by_migration, MANIFEST_NAME};
 pub use config_defaults_auxiliary::auxiliary_defaults;
 pub use config_issues::{push_issue, ConfigIssue};
+pub use config_key_notices::unknown_subkey_refusal;
 pub use config_turn_limit::{turn_limit_label, TURN_LIMIT_UNLIMITED};
+pub use gateway_migrate_backends_timeouts::{
+    RESTART_HANDOFF_SECONDS, ROLLBACK_VERIFY_SECONDS, VERIFY_SECONDS,
+};
 pub use main_query_file::{
     query_file_error_message, read_query_file, QueryFileError, QUERY_FILE_EXIT_CODE,
 };

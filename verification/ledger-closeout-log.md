@@ -334,3 +334,27 @@ agent execution disabled.
 ## Main ledger refresh entry (merged from main)
 
 | 2026-12-08T18:08:56Z | status-closeout-33 | 29 | PR #565 | done |
+
+## Batch 1 addendum 9: config key notices and gateway timeout budgets
+
+Rows closed: **2**. Rows remaining open: **17,965**.
+
+| Row | LOC | PR | Lane |
+|---|---:|---|---|
+| `hermes_cli.config_key_notices` | 17 | #479 | buffy/port |
+| `hermes_cli.gateway_migrate_backends_timeouts` | 19 | #479 | buffy/port |
+
+`tools/port_status.json` now has 128 done, 121 partial, 17,844 missing.
+Strict: 128/18,093 = **0.71%**.
+
+- `config_key_notices`: ported `unknown_subkey_refusal` with the exact
+  refusal line, Python-truthy suggestion hint, and forced-write footer; 3
+  upstream-derived tests cover no suggestion, suggestion, and empty hint.
+- `gateway_migrate_backends_timeouts`: ported the three shared f64 budgets
+  as one leaf so plan/host/apply read the same values; 2 tests pin exact
+  values and their ordering.
+- Verification: pushed on PR #479; Ubuntu/macOS CI on the exact head is
+  pending. Ledger regeneration is deferred to the final closeout step.
+- Skipped rows named by open PRs: `utils.urls`, `utils.path_safety`,
+  `utils.spill_safety` are claimed by an open port PR, so this lane did not
+  duplicate them.
