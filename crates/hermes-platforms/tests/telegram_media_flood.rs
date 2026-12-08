@@ -52,7 +52,6 @@ struct Notice {
 
 #[derive(Default)]
 struct Events {
-    uploads: Vec<Vec<u8>>,
     notices: Vec<Notice>,
     cooldowns: Vec<(String, f64)>,
 }
