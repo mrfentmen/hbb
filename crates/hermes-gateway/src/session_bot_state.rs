@@ -63,9 +63,7 @@ pub fn bot_chat_state(authority: &BotChatAuthority, session_id: &str) -> &'stati
     }
     let waiting = |kind: &str| {
         live.pending.iter().any(|prompt| {
-            prompt.active
-                && prompt.kind == kind
-                && prompt.generation == live.execution_generation
+            prompt.active && prompt.kind == kind && prompt.generation == live.execution_generation
         })
     };
     if waiting("approval") {
