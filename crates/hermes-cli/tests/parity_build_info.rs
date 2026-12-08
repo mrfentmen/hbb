@@ -1,7 +1,9 @@
 // Tier: unit — mirrors tests/hermes_cli/test_build_info.py for
 // `hermes_cli/build_info.py`.
 
-use hermes_cli::build_info::{get_build_sha_at, get_build_sha_with, get_code_identity, CodeIdentity};
+use hermes_cli::build_info::{
+    get_build_sha_at, get_build_sha_with, get_code_identity, CodeIdentity,
+};
 use std::fs;
 use tempfile::tempdir;
 
