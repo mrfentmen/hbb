@@ -21,6 +21,7 @@ pub mod events;
 pub mod gateway_health;
 pub mod gateway_health_export;
 pub mod otlp_exporter;
+pub mod policy;
 pub mod redaction;
 
 pub use emitter::{emit, get_emitter};

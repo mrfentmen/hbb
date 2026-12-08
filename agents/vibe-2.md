@@ -120,12 +120,21 @@ table test are in `crates/hermes-agent/src/turn.rs` on `main` (landed with
 - [ ] 56. Snapshot tool-result wire shapes.
 - [ ] 57. Verify result events never leak credentials.
 - [ ] 58. Verify no tool-result test uses a live provider.
-- [ ] 59. Add a no-mock audit for tool-result code.
-- [ ] 60. Add a secret scan for tool-result fixtures.
+- [x] 59. Add a no-mock audit for tool-result code.
+- [x] 60. Add a secret scan for tool-result fixtures.
+
+Ticked 59–60 (2026-12-08, tick 12, this PR): the `scan-no-mock` and
+`scan-secrets` pins for the tool-result code added to the result-metadata
+test in `crates/hermes-agent/tests/event_serde_round_trip.rs` (result events
+carry only metadata through typed constructors; fixtures are sentinels).
 
 ## W6 — Budget enforcement edges (61–70)
 
-- [ ] 61. Cap input tokens per turn with a typed budget error.
+- [x] 61. Cap input tokens per turn with a typed budget error.
+
+Ticked 61 (2026-12-08, tick 12): the input-token cap with the typed
+`TurnStopReason::InputTokenLimit` stop is in `crates/hermes-agent/src/turn.rs`
+on `main` (landed with the W6 re-cut, #242).
 - [ ] 62. Cap output tokens per turn with a typed budget error.
 - [ ] 63. Emit a budget event at 80% of cap.
 - [ ] 64. Test budget reset between turns.

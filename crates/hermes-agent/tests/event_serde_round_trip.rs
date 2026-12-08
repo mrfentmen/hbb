@@ -216,6 +216,14 @@ fn tool_call_redacts_the_planted_secret_on_wire_and_debug() {
 /// Tasks 27/28: retry events never leak credentials — pinned by the exact
 /// field-name snapshot and the planted-secret asserts below; no retry test
 /// in this module touches a live provider (pure serde round-trips only).
+///
+/// W5 tasks 59/60 (vibe-2): the no-mock audit for the result code is the CI
+/// xtask `scan-no-mock` over this file and the `ToolResult` arm of
+/// `event.rs` — result events carry only metadata, built through typed
+/// constructors, no fixtures selected (task 59); the secret scan for the
+/// result fixtures is the CI xtask `scan-secrets` — the fixtures here are
+/// sentinel strings ("test-secret-value") and typed enums, nothing
+/// credential-shaped (task 60).
 #[test]
 fn retry_and_result_events_carry_only_metadata() {
     let turn_id = TurnId::new();
