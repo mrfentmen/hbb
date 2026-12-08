@@ -500,8 +500,7 @@
     "status": "done"
   },
   "plugins.model-providers.alibaba-coding-plan.__init__": {
-    "retarget_note": "retarget a6d60ed: upstream LOC 30 -> 41; re-certify line-by-line before promoting",
-    "status": "partial"
+    "status": "done"
   },
   "plugins.model-providers.alibaba.__init__": {
     "status": "done"

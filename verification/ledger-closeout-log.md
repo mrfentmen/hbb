@@ -30,3 +30,4 @@
 | 2026-12-08T21:23:31Z | tools.open_preview_tool | 89 | PR (OpenCode-2) | skip: claimed by open PR |
 | 2026-12-08T21:23:31Z | tools.browser_dialog_tool | 105 | PR (OpenCode-2) | skip: claimed by open PR |
 | 2026-12-08T21:24:32Z | hermes_cli.dashboard_auth.__init__ | 34 | PR #776 | cli |
+| 2026-12-08T21:26:07Z | plugins.model-providers.alibaba-coding-plan.__init__ | 41 | PR #776 | providers |
