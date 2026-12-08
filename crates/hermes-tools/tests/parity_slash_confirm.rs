@@ -1,5 +1,7 @@
 //! Parity oracles for the slash-command confirmation primitive, mirroring
-//! upstream tests/tools/test_slash_confirm.py @ b9aa928.
+//! upstream tests/approval/test_slash_confirm.py @ a6d60ed (plus the
+//! `authority` record added when the primitive moved from
+//! tests/tools/test_slash_confirm.py @ b9aa928 to approval/).
 //! Evidence tier: unit (no external subsystems; the async handler seam is
 //! exercised through boxed futures, see the module docs).
 
@@ -8,8 +10,9 @@ use std::pin::Pin;
 use std::sync::{Arc, Mutex};
 
 use hermes_tools::slash_confirm::{
-    clear, clear_if_stale, get_pending, register, resolve, resolve_sync_compat,
-    set_pending_created_at_for_test, SlashConfirmHandler, DEFAULT_TIMEOUT_SECONDS,
+    clear, clear_if_stale, get_pending, register, register_with_authority, resolve,
+    resolve_sync_compat, set_pending_created_at_for_test, SlashConfirmAuthority,
+    SlashConfirmHandler, DEFAULT_TIMEOUT_SECONDS,
 };
 
 fn now() -> f64 {
@@ -238,4 +241,87 @@ fn resolve_sync_compat_delegates() {
     let result = resolve_sync_compat("sess13", "cid1", "always");
     assert_eq!(result.as_deref(), Some("got always"));
     assert!(get_pending("sess13").is_none());
+}
+
+fn test_authority() -> SlashConfirmAuthority {
+    SlashConfirmAuthority {
+        requester_id: "u1".to_string(),
+        requester_name: "ann".to_string(),
+        chat_type: "direct".to_string(),
+        approvers: vec!["*".to_string()],
+    }
+}
+
+#[test]
+fn register_defaults_authority_to_none() {
+    let h = handler(|_| Some("x".to_string()));
+    register("sess-auth0", "cid1", "reload-mcp", h);
+
+    let pending = get_pending("sess-auth0").expect("pending entry");
+    assert!(pending.authority.is_none());
+    clear("sess-auth0");
+}
+
+#[test]
+fn register_with_authority_stores_record() {
+    let h = handler(|_| Some("x".to_string()));
+    register_with_authority(
+        "sess-auth1",
+        "cid1",
+        "reload-mcp",
+        h,
+        Some(test_authority()),
+    );
+
+    let pending = get_pending("sess-auth1").expect("pending entry");
+    assert_eq!(pending.authority, Some(test_authority()));
+    clear("sess-auth1");
+}
+
+#[test]
+fn get_pending_authority_copy_not_reference() {
+    let h = handler(|_| Some("x".to_string()));
+    register_with_authority("sess-auth2", "cid1", "cmd", h, Some(test_authority()));
+
+    let mut p1 = get_pending("sess-auth2").expect("pending entry");
+    p1.authority
+        .as_mut()
+        .expect("authority")
+        .requester_id = "mutated".to_string();
+
+    let p2 = get_pending("sess-auth2").expect("pending entry");
+    assert_eq!(p2.authority, Some(test_authority()));
+    clear("sess-auth2");
+}
+
+#[test]
+fn resolve_runs_handler_when_authority_present() {
+    // Upstream resolve never gates on authority (checked separately by
+    // gateway.approval_actor.slash_confirm_refusal); a stored authority
+    // must not block resolution.
+    let h = handler(|choice| Some(format!("resolved {choice}")));
+    register_with_authority("sess-auth3", "cid1", "cmd", h, Some(test_authority()));
+
+    let result = resolve("sess-auth3", "cid1", "once", DEFAULT_TIMEOUT_SECONDS);
+    assert_eq!(result.as_deref(), Some("resolved once"));
+    assert!(get_pending("sess-auth3").is_none());
+}
+
+#[test]
+fn reregister_supersedes_authority() {
+    let h1 = handler(|_| Some("one".to_string()));
+    register_with_authority("sess-auth4", "cid-1", "cmd", h1, Some(test_authority()));
+    let other = SlashConfirmAuthority {
+        requester_id: "u2".to_string(),
+        requester_name: "bob".to_string(),
+        chat_type: "group".to_string(),
+        approvers: vec!["u2".to_string()],
+    };
+    let h2 = handler(|_| Some("two".to_string()));
+    register_with_authority("sess-auth4", "cid-2", "cmd", h2, Some(other.clone()));
+
+    let pending = get_pending("sess-auth4").expect("pending entry");
+    assert_eq!(pending.confirm_id, "cid-2");
+    assert_eq!(pending.authority, Some(other));
+    clear("sess-auth4");
 }
