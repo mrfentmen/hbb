@@ -32,6 +32,7 @@
       "files": [
         "mod.rs",
         "a2a.rs",
+        "adapter_slash_payload.rs",
         "buzz.rs",
         "dingtalk.rs",
         "discord.rs",
