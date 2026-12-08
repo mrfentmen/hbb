@@ -71,6 +71,7 @@ pub mod tts_text_normalize;
 pub mod validate;
 pub mod web;
 pub mod website_policy;
+pub mod windows_hardline;
 pub mod working_diff;
 
 /// Availability helper for session_search's check_fn (hermes_state db home).
