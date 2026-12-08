@@ -61,6 +61,7 @@ pub mod adapter;
 pub mod discord;
 pub mod matrix;
 pub mod metrics;
+pub mod platform_support;
 pub mod platforms;
 pub mod security;
 pub mod slack;
