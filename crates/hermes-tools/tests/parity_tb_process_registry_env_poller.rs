@@ -22,13 +22,12 @@ fn parse_log_delta_reply(text: &str) -> Option<(usize, usize, Status)> {
     }
     let status = if status == "run" {
         Status::Run
-    } else if let Some(code) = status.strip_prefix("exit:") {
+    } else {
+        let code = status.strip_prefix("exit:")?;
         if code.is_empty() || code.len() > 9 || !code.bytes().all(|b| b.is_ascii_digit()) {
             return None;
         }
         Status::Exit(code.parse().ok()?)
-    } else {
-        return None;
     };
     if delta.len() < size {
         return None;

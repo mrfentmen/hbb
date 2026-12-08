@@ -132,7 +132,7 @@ fn rewrite(command: &str) -> String {
             insert_pos += 1;
         }
         let suffix: String = result[amp_pos + 1..].iter().collect();
-        let tail = suffix.trim_start_matches(|c| c == ' ' || c == '\t');
+        let tail = suffix.trim_start_matches([' ', '\t']);
         let needs_separator = !tail.is_empty()
             && (!";\n&|)}".contains(tail.chars().next().unwrap()) || tail.starts_with("&>"));
         let sep: Vec<char> = if needs_separator {
