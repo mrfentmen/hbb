@@ -182,7 +182,10 @@ pub fn egress_proxy_args_for_docker(
         ));
     }
     let Some(ca_path) = status.ca_cert_path.as_ref() else {
-        return degraded("iron-proxy CA cert vanished from None. Re-run `hermes egress setup` to regenerate it.".to_owned());
+        return degraded(
+            "iron-proxy CA cert vanished from None. Re-run `hermes egress setup` to regenerate it."
+                .to_owned(),
+        );
     };
     if !ca_path.exists() {
         return degraded(format!(
@@ -339,9 +342,9 @@ pub enum EnvFlagKind {
 /// flag consumes the next argument.
 pub fn env_flag_value(arg: &str) -> Option<(EnvFlagKind, Option<&str>)> {
     if let Some(long) = arg.strip_prefix("--") {
-        let (flag, inline) = long.split_once('=').map_or((long, None), |(flag, inline)| {
-            (flag, Some(inline))
-        });
+        let (flag, inline) = long
+            .split_once('=')
+            .map_or((long, None), |(flag, inline)| (flag, Some(inline)));
         return match flag {
             "env" => Some((EnvFlagKind::Env, inline)),
             "env-file" => Some((EnvFlagKind::EnvFile, inline)),
@@ -358,7 +361,10 @@ pub fn env_flag_value(arg: &str) -> Option<(EnvFlagKind, Option<&str>)> {
         if ch == 'e' {
             let rest = &arg[position + 2..];
             let rest = rest.strip_prefix('=').unwrap_or(rest);
-            return Some((EnvFlagKind::Env, if rest.is_empty() { None } else { Some(rest) }));
+            return Some((
+                EnvFlagKind::Env,
+                if rest.is_empty() { None } else { Some(rest) },
+            ));
         }
         return None;
     }
@@ -401,9 +407,8 @@ pub fn extra_args_egress_collisions(
             if kind == EnvFlagKind::EnvFile {
                 collisions.insert("--env-file".to_owned());
             } else {
-                let value = inline_value.unwrap_or_else(|| {
-                    extra_args.get(index + 1).map_or("", String::as_str)
-                });
+                let value = inline_value
+                    .unwrap_or_else(|| extra_args.get(index + 1).map_or("", String::as_str));
                 let name = value.split_once('=').map_or(value, |(name, _)| name);
                 if folded.contains(&name.to_uppercase()) {
                     collisions.insert(name.to_owned());
@@ -412,7 +417,10 @@ pub fn extra_args_egress_collisions(
             index += if inline_value.is_some() { 1 } else { 2 };
             continue;
         }
-        if matches!(arg.split_once('=').map_or(arg.as_str(), |(name, _)| name), "--network" | "--net") {
+        if matches!(
+            arg.split_once('=').map_or(arg.as_str(), |(name, _)| name),
+            "--network" | "--net"
+        ) {
             collisions.insert(arg.clone());
         }
         index += 1;
@@ -480,7 +488,9 @@ pub fn check_docker_env_collisions(
         if provider_keys.contains(name) {
             egress_env.get(name) != Some(user_value)
         } else {
-            egress_env.get(name).is_some_and(|value| value != user_value)
+            egress_env
+                .get(name)
+                .is_some_and(|value| value != user_value)
         }
     };
     let names: BTreeSet<String> = proxy_control_names()
@@ -533,11 +543,19 @@ pub fn merge_egress_env(
 ) -> BTreeMap<String, String> {
     let mut merged = if enforce && !egress_env.is_empty() {
         let mut merged = user_env.clone();
-        merged.extend(egress_env.iter().map(|(key, value)| (key.clone(), value.clone())));
+        merged.extend(
+            egress_env
+                .iter()
+                .map(|(key, value)| (key.clone(), value.clone())),
+        );
         merged
     } else {
         let mut merged = egress_env.clone();
-        merged.extend(user_env.iter().map(|(key, value)| (key.clone(), value.clone())));
+        merged.extend(
+            user_env
+                .iter()
+                .map(|(key, value)| (key.clone(), value.clone())),
+        );
         merged
     };
 

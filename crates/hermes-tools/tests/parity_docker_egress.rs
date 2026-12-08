@@ -50,16 +50,16 @@ fn proxy_args_build_route_with_sentinel_and_no_raw_node_options() {
     };
     let mappings = vec![mapping("OPENROUTER_API_KEY", "proxy-token", &["OR_KEY"])];
 
-    let args = egress_proxy_args_for_docker(
-        Some(&ProxyConfig::new(true, true)),
-        &status,
-        &mappings,
-    )
-    .unwrap();
+    let args =
+        egress_proxy_args_for_docker(Some(&ProxyConfig::new(true, true)), &status, &mappings)
+            .unwrap();
 
     assert_eq!(
         args.volume_args,
-        vec!["-v".to_owned(), format!("{}:{CONTAINER_CA}:ro", ca.display())]
+        vec![
+            "-v".to_owned(),
+            format!("{}:{CONTAINER_CA}:ro", ca.display())
+        ]
     );
     assert_eq!(
         args.host_args,
@@ -89,15 +89,21 @@ fn proxy_args_build_route_with_sentinel_and_no_raw_node_options() {
         Some("127.0.0.1,localhost,::1")
     );
     assert_eq!(
-        args.env_overrides.get("REQUESTS_CA_BUNDLE").map(String::as_str),
+        args.env_overrides
+            .get("REQUESTS_CA_BUNDLE")
+            .map(String::as_str),
         Some(CONTAINER_CA)
     );
     assert_eq!(
-        args.env_overrides.get("HERMES_EGRESS_PROXY").map(String::as_str),
+        args.env_overrides
+            .get("HERMES_EGRESS_PROXY")
+            .map(String::as_str),
         Some("1")
     );
     assert_eq!(
-        args.env_overrides.get(NODE_OPTIONS_SENTINEL).map(String::as_str),
+        args.env_overrides
+            .get(NODE_OPTIONS_SENTINEL)
+            .map(String::as_str),
         Some("--use-openssl-ca")
     );
     assert!(!args.env_overrides.contains_key("NODE_OPTIONS"));
@@ -113,7 +119,10 @@ fn proxy_args_build_route_with_sentinel_and_no_raw_node_options() {
     }
     assert_eq!(args.env_overrides.len(), 15);
     let debug = format!("{args:?} {:?}", mappings[0]);
-    assert!(!debug.contains("proxy-token"), "token leaked via Debug: {debug}");
+    assert!(
+        !debug.contains("proxy-token"),
+        "token leaked via Debug: {debug}"
+    );
 }
 
 #[test]
@@ -131,8 +140,14 @@ fn disabled_or_unavailable_proxy_is_empty_and_enforcement_default_is_safe() {
     );
     assert!(enforce_on_docker(None, true));
     assert!(!enforce_on_docker(None, false));
-    assert!(enforce_on_docker(Some(&ProxyConfig::new(true, true)), false));
-    assert!(!enforce_on_docker(Some(&ProxyConfig::new(true, false)), true));
+    assert!(enforce_on_docker(
+        Some(&ProxyConfig::new(true, true)),
+        false
+    ));
+    assert!(!enforce_on_docker(
+        Some(&ProxyConfig::new(true, false)),
+        true
+    ));
 }
 
 #[test]
@@ -184,7 +199,11 @@ fn half_configured_proxy_fails_closed_under_enforcement() {
             mappings.clone(),
             "CA cert vanished from",
         ),
-        (healthy.clone(), Vec::new(), "mappings.json is empty or corrupt"),
+        (
+            healthy.clone(),
+            Vec::new(),
+            "mappings.json is empty or corrupt",
+        ),
     ];
 
     for (status, mappings, needle) in cases {
@@ -289,13 +308,10 @@ fn collision_guards_fail_closed_and_cover_all_egress_written_names() {
     assert!(critical.contains("NODE_OPTIONS"));
     assert!(critical.contains("HTTPS_PROXY"));
 
-    let error = check_forward_env_collisions(
-        &["AWS_SECRET_ACCESS_KEY".to_owned()],
-        &critical,
-        true,
-    )
-    .unwrap_err()
-    .to_string();
+    let error =
+        check_forward_env_collisions(&["AWS_SECRET_ACCESS_KEY".to_owned()], &critical, true)
+            .unwrap_err()
+            .to_string();
     assert!(error.contains("docker_forward_env"), "{error}");
     assert!(error.contains("'AWS_SECRET_ACCESS_KEY'"), "{error}");
     assert!(error.contains("enforce_on_docker is enabled."), "{error}");
@@ -377,7 +393,11 @@ fn merge_env_appends_node_options_and_strips_conflicting_ca_mode() {
     );
 
     let empty_sentinel = env(&[(NODE_OPTIONS_SENTINEL, "")]);
-    let merged = merge_egress_env(&env(&[("NODE_OPTIONS", "--max-old-space-size=8192")]), &empty_sentinel, true);
+    let merged = merge_egress_env(
+        &env(&[("NODE_OPTIONS", "--max-old-space-size=8192")]),
+        &empty_sentinel,
+        true,
+    );
     assert_eq!(
         merged.get("NODE_OPTIONS").map(String::as_str),
         Some("--max-old-space-size=8192")
