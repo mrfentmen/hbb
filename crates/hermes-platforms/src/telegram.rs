@@ -907,3 +907,124 @@ pub mod telegram_dm_topic_send {
             .collect()
     }
 }
+
+// PARITY: `plugins/platforms/telegram/telegram_ids.py` @ a6d60ed (62 LOC).
+// Chat-identifier helpers at the send boundary: a bare `int(chat_id)` crashes
+// on the `@username` form the Bot API also accepts. Divergence: numeric ids
+// are i64 (Telegram's id width); Python's arbitrary-precision int outside that
+// range stays a string here. Digits are ASCII, as Telegram ids/topics are.
+pub mod telegram_ids {
+    use std::fmt::Display;
+
+    /// Upstream `int | str` chat id: numeric ids stay numbers, everything else
+    /// (e.g. `@username`) stays a stripped string.
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    pub enum ChatId {
+        Int(i64),
+        Text(String),
+    }
+
+    /// Upstream `normalize_telegram_chat_id`: `str(chat_id).strip()`, then
+    /// `int(...)` when it parses, else the stripped string. Never raises.
+    pub fn normalize_telegram_chat_id<V: Display>(chat_id: V) -> ChatId {
+        let text = chat_id.to_string();
+        let trimmed = text.trim();
+        match trimmed.parse::<i64>() {
+            Ok(id) => ChatId::Int(id),
+            Err(_) => ChatId::Text(trimmed.to_string()),
+        }
+    }
+
+    /// Upstream `looks_like_telegram_username`: `@` + 4..=32 ASCII
+    /// letters/digits/underscores over the stripped value; 4-char legacy
+    /// handles are tolerated.
+    pub fn looks_like_telegram_username<V: Display>(chat_id: V) -> bool {
+        let text = chat_id.to_string();
+        match text.trim().strip_prefix('@') {
+            Some(name) => {
+                (4..=32).contains(&name.len())
+                    && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+            }
+            None => false,
+        }
+    }
+
+    /// Upstream `parse_telegram_username_target`: the stripped value when it
+    /// is an `@username`, else `None`.
+    pub fn parse_telegram_username_target<V: Display>(target_ref: V) -> Option<String> {
+        let text = target_ref.to_string();
+        let trimmed = text.trim();
+        if looks_like_telegram_username(trimmed) {
+            Some(trimmed.to_string())
+        } else {
+            None
+        }
+    }
+
+    /// Upstream `parse_send_target`: `(chat_id, thread_id)` for
+    /// `<chat_id>[:<topic_id>]` or `<chat_id>:<named private-DM topic>`, an
+    /// `@username` for public channels/groups, else `None` (core's generic
+    /// rules decide). Usernames are never force-int'd.
+    pub fn parse_send_target<V: Display>(target_ref: V) -> Option<(String, Option<String>)> {
+        let text = target_ref.to_string();
+        let trimmed = text.trim();
+        if let Some(parsed) = parse_numeric_target(trimmed) {
+            return Some(parsed);
+        }
+        if let Some(parsed) = parse_named_dm_topic(trimmed) {
+            return Some(parsed);
+        }
+        if looks_like_telegram_username(trimmed) {
+            Some((trimmed.to_string(), None))
+        } else {
+            None
+        }
+    }
+
+    /// `^\s*(-?\d+)(?::(\d+))?\s*$` on an already-stripped value.
+    fn parse_numeric_target(text: &str) -> Option<(String, Option<String>)> {
+        let digits = text.strip_prefix('-').unwrap_or(text);
+        let chat_len = digits.bytes().take_while(|b| b.is_ascii_digit()).count();
+        if chat_len == 0 {
+            return None;
+        }
+        let chat_end = usize::from(text.starts_with('-')) + chat_len;
+        let chat = &text[..chat_end];
+        let remainder = &text[chat_end..];
+        if remainder.is_empty() {
+            return Some((chat.to_string(), None));
+        }
+        let topic = remainder.strip_prefix(':')?;
+        if topic.is_empty() || !topic.bytes().all(|b| b.is_ascii_digit()) {
+            return None;
+        }
+        Some((chat.to_string(), Some(topic.to_string())))
+    }
+
+    /// `^\s*(\d+):([^:\s][^:]*?)\s*$` on an already-stripped value. Only
+    /// positive chat ids are private DMs; groups keep numeric topics.
+    fn parse_named_dm_topic(text: &str) -> Option<(String, Option<String>)> {
+        let chat_end = text.bytes().take_while(|b| b.is_ascii_digit()).count();
+        if chat_end == 0 || chat_end == text.len() || text.as_bytes()[chat_end] != b':' {
+            return None;
+        }
+        let name = &text[chat_end + 1..];
+        let first = name.chars().next()?;
+        if first == ':' || first.is_whitespace() || name.contains(':') {
+            return None;
+        }
+        Some((text[..chat_end].to_string(), Some(name.to_string())))
+    }
+
+    /// Upstream `parse_telegram_message_id`: a positive integer message id,
+    /// else `None`. Synthetic JSON wake ids are opaque, never reply anchors.
+    /// Upstream `None` is the caller's `Option`; `""` has the same result.
+    pub fn parse_telegram_message_id<V: Display>(value: V) -> Option<i64> {
+        let text = value.to_string();
+        let text = text.trim();
+        if text.is_empty() || !text.bytes().all(|b| b.is_ascii_digit()) {
+            return None;
+        }
+        text.parse::<i64>().ok().filter(|&id| id > 0)
+    }
+}

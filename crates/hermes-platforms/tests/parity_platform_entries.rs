@@ -10,6 +10,10 @@ use hermes_platforms::platforms::bluebubbles::{
     apply_env_overrides_with, Authz, PlatformConfig, AUTHZ, ENV_ENABLE_CREDENTIALS, PLATFORM_NAME,
 };
 use hermes_platforms::platforms::discord::adapter_authorization as authz;
+use hermes_platforms::telegram::telegram_ids::{
+    looks_like_telegram_username, normalize_telegram_chat_id, parse_send_target,
+    parse_telegram_message_id, parse_telegram_username_target, ChatId,
+};
 use hermes_platforms::{PlatformRegistration, RecordingCtx};
 use serde_json::json;
 use std::cell::{Cell, RefCell};
@@ -769,4 +773,121 @@ fn discord_roles_are_a_set_of_digit_only_values() {
         &a,
         &authz_source("group", Some("222222"), "42")
     ));
+}
+
+// --- Telegram telegram_ids (P4) --------------------------------------------
+//
+// PARITY: plugins/platforms/telegram/telegram_ids.py @ a6d60ed
+// PARITY: tests/gateway/test_telegram_username_chat_id.py @ a6d60ed
+// The normalize table is upstream's parametrize; the target/id rows are
+// derived from the module's two regexes and its reply-anchor rule.
+
+#[test]
+fn telegram_ids_normalize_returns_int_or_passthrough_string() {
+    assert_eq!(
+        normalize_telegram_chat_id("123456789"),
+        ChatId::Int(123_456_789)
+    );
+    assert_eq!(
+        normalize_telegram_chat_id("-1001234567890"),
+        ChatId::Int(-1_001_234_567_890)
+    );
+    assert_eq!(
+        normalize_telegram_chat_id(123_456_789),
+        ChatId::Int(123_456_789)
+    );
+    assert_eq!(normalize_telegram_chat_id("  42 "), ChatId::Int(42));
+    assert_eq!(
+        normalize_telegram_chat_id("@some_user"),
+        ChatId::Text("@some_user".into())
+    );
+    assert_eq!(
+        normalize_telegram_chat_id("@a_channel"),
+        ChatId::Text("@a_channel".into())
+    );
+    assert_eq!(
+        normalize_telegram_chat_id("not_numeric"),
+        ChatId::Text("not_numeric".into())
+    );
+}
+
+#[test]
+fn telegram_ids_username_fullmatch_and_target() {
+    assert!(looks_like_telegram_username("@abcd")); // 4-char legacy handle
+    assert!(looks_like_telegram_username("@some_user"));
+    assert!(looks_like_telegram_username(format!("@{}", "a".repeat(32))));
+    assert!(!looks_like_telegram_username("@abc")); // too short
+    assert!(!looks_like_telegram_username(format!("@{}", "a".repeat(33))));
+    assert!(!looks_like_telegram_username("some_user")); // no @
+    assert!(!looks_like_telegram_username("@bad-name")); // hyphen
+    assert_eq!(
+        parse_telegram_username_target(" @some_user "),
+        Some("@some_user".into())
+    );
+    assert_eq!(parse_telegram_username_target("not_numeric"), None);
+    assert_eq!(parse_telegram_username_target("@abc"), None);
+}
+
+#[test]
+fn telegram_ids_send_target_numeric_chat_and_topic() {
+    assert_eq!(
+        parse_send_target("-1001234567890"),
+        Some(("-1001234567890".into(), None))
+    );
+    assert_eq!(parse_send_target("  42  "), Some(("42".into(), None)));
+    assert_eq!(
+        parse_send_target("-1001234567890:7"),
+        Some(("-1001234567890".into(), Some("7".into())))
+    );
+    assert_eq!(
+        parse_send_target("42:0012"),
+        Some(("42".into(), Some("0012".into())))
+    );
+    assert_eq!(parse_send_target("42:"), None);
+}
+
+#[test]
+fn telegram_ids_send_target_named_dm_topic() {
+    assert_eq!(
+        parse_send_target("42:general"),
+        Some(("42".into(), Some("general".into())))
+    );
+    assert_eq!(
+        parse_send_target("42:my topic"),
+        Some(("42".into(), Some("my topic".into())))
+    );
+    assert_eq!(
+        parse_send_target("42:spaced name  "),
+        Some(("42".into(), Some("spaced name".into())))
+    );
+    assert_eq!(
+        parse_send_target("42:abc"),
+        Some(("42".into(), Some("abc".into())))
+    );
+}
+
+#[test]
+fn telegram_ids_send_target_username_and_unmatched() {
+    assert_eq!(
+        parse_send_target(" @some_user "),
+        Some(("@some_user".into(), None))
+    );
+    assert_eq!(parse_send_target("@abc"), None);
+    assert_eq!(parse_send_target("not_numeric"), None); // generic rules decide
+    assert_eq!(parse_send_target("42:gen:eric"), None); // colon in named topic
+    assert_eq!(parse_send_target("-42:general"), None); // named topic id positive
+    assert_eq!(parse_send_target("   "), None);
+}
+
+#[test]
+fn telegram_ids_message_id_only_positive_ascii_digits() {
+    assert_eq!(parse_telegram_message_id(41), Some(41));
+    assert_eq!(parse_telegram_message_id(" 007 "), Some(7));
+    assert_eq!(parse_telegram_message_id(0), None);
+    assert_eq!(parse_telegram_message_id(-5), None);
+    assert_eq!(parse_telegram_message_id(true), None);
+    assert_eq!(parse_telegram_message_id(""), None);
+    assert_eq!(parse_telegram_message_id("{\"kind\":\"loop-tick\"}"), None);
+    assert_eq!(parse_telegram_message_id("+5"), None);
+    assert_eq!(parse_telegram_message_id("４２"), None); // non-ASCII digits
 }
