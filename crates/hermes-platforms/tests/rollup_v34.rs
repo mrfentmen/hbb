@@ -270,6 +270,12 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "hermes-platforms",
         "tests/parity_platform_entries.rs",
     ),
+    ("voice_mixer_src", "hermes-platforms", "src/voice_mixer.rs"),
+    (
+        "voice_mixer",
+        "hermes-platforms",
+        "tests/voice_mixer_parity.rs",
+    ),
     (
         "parity_slack",
         "hermes-platforms",
@@ -546,7 +552,7 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "51–60",
         "discord",
         "integration (REST adapter)",
-        &["parity_entries"],
+        &["parity_entries", "voice_mixer_src", "voice_mixer"],
     ),
     (
         "V6",
