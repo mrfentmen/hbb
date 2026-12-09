@@ -470,7 +470,9 @@ pub fn legacy_members_match(existing_json: &str, proposed: &[Value]) -> bool {
         let previous_target = previous.remove("target");
         let current_target = current.remove("target");
         let target_matches = match previous_target {
-            Some(target) if !target.is_null() && target != json!({}) => Some(target) == current_target,
+            Some(target) if !target.is_null() && target != json!({}) => {
+                Some(target) == current_target
+            }
             _ => true,
         };
         sorted(&Value::Object(previous)) == sorted(&Value::Object(current)) && target_matches
