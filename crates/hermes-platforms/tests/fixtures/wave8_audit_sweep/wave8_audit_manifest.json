@@ -27,6 +27,7 @@
         "telegram.rs",
         "telegram_chunking.rs",
         "telegram_media_retry.rs",
+        "telegram_standalone.rs",
         "telegram_topic_transfer.rs"
       ]
     },

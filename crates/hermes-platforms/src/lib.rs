@@ -68,4 +68,5 @@ pub mod slack_image_batch;
 pub mod telegram;
 pub mod telegram_chunking;
 pub mod telegram_media_retry;
+pub mod telegram_standalone;
 pub mod telegram_topic_transfer;
