@@ -206,14 +206,30 @@ fn defer_parks_one_private_record_and_keeps_existing_status() {
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        assert_eq!(fs::metadata(&path).unwrap().permissions().mode() & 0o777, 0o600);
         assert_eq!(
-            fs::metadata(pending_root(&home)).unwrap().permissions().mode() & 0o777,
+            fs::metadata(&path).unwrap().permissions().mode() & 0o777,
+            0o600
+        );
+        assert_eq!(
+            fs::metadata(pending_root(&home))
+                .unwrap()
+                .permissions()
+                .mode()
+                & 0o777,
             0o700
         );
     }
 
-    defer(&home, key, &json!({"id": "other"}), "changed", &home, false, 99).unwrap();
+    defer(
+        &home,
+        key,
+        &json!({"id": "other"}),
+        "changed",
+        &home,
+        false,
+        99,
+    )
+    .unwrap();
     assert_eq!(read(&path), record);
 
     assert!(defer(&home, "../escape", &json!({}), "x", &home, false, 1).is_err());
@@ -224,7 +240,11 @@ fn queued_skips_claimed_and_unreadable_and_sorts_by_sequence() {
     let tmp = tempfile::tempdir().unwrap();
     let home = profile(tmp.path());
     write_record(&home, "broken.json", Value::String("not json".to_owned()));
-    write_record(&home, "claimed.json", json!({"id": "c", "status": "claimed", "sequence": 0}));
+    write_record(
+        &home,
+        "claimed.json",
+        json!({"id": "c", "status": "claimed", "sequence": 0}),
+    );
     write_record(&home, "late.json", queued_record("late", &home, 9));
     write_record(&home, "early.json", queued_record("early", &home, 1));
 
@@ -241,14 +261,21 @@ fn missing_target_home_is_ambiguous_evidence() {
     let tmp = tempfile::tempdir().unwrap();
     let hermes_home = profile(tmp.path());
     let gone = tmp.path().join("gone-home");
-    let path = write_record(&hermes_home, "gone.json", queued_record("legacy-3", &gone, 1));
+    let path = write_record(
+        &hermes_home,
+        "gone.json",
+        queued_record("legacy-3", &gone, 1),
+    );
 
     drain_legacy_pending(&hermes_home, &TestServices::default(), &Warned::default());
 
     assert_eq!(status(&path), json!("ambiguous"));
     assert_eq!(
         read(&path)["error"],
-        json!(format!("bot-chat delivery target no longer exists: {}", gone.display()))
+        json!(format!(
+            "bot-chat delivery target no longer exists: {}",
+            gone.display()
+        ))
     );
 }
 
