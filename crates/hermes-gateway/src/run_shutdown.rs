@@ -111,7 +111,10 @@ pub struct ExitState {
 
 /// `_exit_with_failure_verdict` / `_resolve_gateway_exit_verdict`
 /// (upstream lines 45-74).
-pub fn resolve_gateway_exit_verdict(state: &ExitState, signal_initiated_shutdown: bool) -> ExitVerdict {
+pub fn resolve_gateway_exit_verdict(
+    state: &ExitState,
+    signal_initiated_shutdown: bool,
+) -> ExitVerdict {
     if state.should_exit_with_failure {
         return ExitVerdict::Failure;
     }
@@ -155,7 +158,11 @@ pub struct NoticeTargetKey {
     pub thread_id: Option<String>,
 }
 
-pub fn notice_target_key(platform: &str, chat_id: &str, thread_id: Option<&str>) -> NoticeTargetKey {
+pub fn notice_target_key(
+    platform: &str,
+    chat_id: &str,
+    thread_id: Option<&str>,
+) -> NoticeTargetKey {
     NoticeTargetKey {
         platform: platform.to_owned(),
         chat_id: chat_id.to_owned(),
