@@ -9,7 +9,8 @@ use std::cell::RefCell;
 
 use hermes_cron::skill_blueprints::{
     blueprint_spec_for_installed, blueprint_to_job_spec, parse_blueprint,
-    register_blueprint_suggestion, split_frontmatter, BlueprintError, BlueprintSpec, SuggestionDraft,
+    register_blueprint_suggestion, split_frontmatter, BlueprintError, BlueprintSpec,
+    SuggestionDraft,
 };
 use serde_json::{json, Map, Value};
 
@@ -75,7 +76,11 @@ fn parses_full_blueprint_and_keeps_raw_block() {
     assert_eq!(spec.skill_name, "morning-brief");
     assert_eq!(spec.schedule, "0 8 * * *");
     assert_eq!(spec.deliver, "telegram");
-    assert!(spec.prompt.as_deref().unwrap_or("").starts_with("Summarize"));
+    assert!(spec
+        .prompt
+        .as_deref()
+        .unwrap_or("")
+        .starts_with("Summarize"));
     assert_eq!(spec.raw.get("schedule"), Some(&json!("0 8 * * *")));
     assert!(!spec.no_agent);
 }
@@ -131,7 +136,10 @@ fn enabled_toolsets_must_be_a_list_when_present() {
     );
 
     let empty = "---\nname: x\nmetadata:\n  hermes:\n    blueprint:\n      schedule: \"0 9 * * *\"\n      enabled_toolsets: []\n---\nbody";
-    assert_eq!(parse_blueprint(empty).unwrap().unwrap().enabled_toolsets, None);
+    assert_eq!(
+        parse_blueprint(empty).unwrap().unwrap().enabled_toolsets,
+        None
+    );
 }
 
 #[test]
@@ -159,7 +167,11 @@ fn bom_and_leading_whitespace_are_stripped_before_frontmatter() {
 #[test]
 fn finds_and_parses_installed_blueprint() {
     let home = tempfile::tempdir().unwrap();
-    let dir = home.path().join("skills").join("productivity").join("morning-brief");
+    let dir = home
+        .path()
+        .join("skills")
+        .join("productivity")
+        .join("morning-brief");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("SKILL.md"), BLUEPRINT_SKILL).unwrap();
 
@@ -178,7 +190,9 @@ fn installed_lookup_falls_back_to_directory_name_and_skips_plain_skills() {
     let named = skills.join("weekly");
     std::fs::create_dir_all(&named).unwrap();
     std::fs::write(named.join("SKILL.md"), NO_NAME_BLUEPRINT).unwrap();
-    let spec = blueprint_spec_for_installed("weekly", &skills).unwrap().unwrap();
+    let spec = blueprint_spec_for_installed("weekly", &skills)
+        .unwrap()
+        .unwrap();
     assert_eq!(spec.skill_name, "weekly");
     assert_eq!(spec.schedule, "0 6 * * *");
 
@@ -250,7 +264,10 @@ fn installed_blueprint_job_spec_is_directly_usable() {
     .unwrap();
     let job = blueprint_to_job_spec(&spec, None);
     assert_eq!(job.get("skills"), Some(&json!(["live-dashboard"])));
-    assert_eq!(job["schedule"].as_str().unwrap().split_whitespace().count(), 5);
+    assert_eq!(
+        job["schedule"].as_str().unwrap().split_whitespace().count(),
+        5
+    );
     let prompt = job["prompt"].as_str().unwrap();
     assert!(prompt.contains("[SILENT]"));
     assert!(!prompt.contains("~/.hermes"));
