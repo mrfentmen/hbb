@@ -74,7 +74,7 @@ pub fn extract_retry_after_seconds(err: &Value) -> Option<f64> {
         })
         .collect();
     if !candidates.is_empty() {
-        return candidates.into_iter().fold(f64::NEG_INFINITY, f64::max);
+        return Some(candidates.into_iter().fold(f64::NEG_INFINITY, f64::max));
     }
     retry_after_from_message(&error_message(err))
 }
@@ -108,7 +108,7 @@ pub fn signal_send_timeout(num_attachments: i64) -> f64 {
     if num_attachments <= 0 {
         30.0
     } else {
-        (60.0).max(5.0 * num_attachments as f64)
+        60.0_f64.max(5.0 * num_attachments as f64)
     }
 }
 
