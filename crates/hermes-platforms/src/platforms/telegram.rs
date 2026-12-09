@@ -213,3 +213,712 @@ pub mod telegram_ingress {
         )
     }
 }
+
+// PARITY: `plugins/platforms/telegram/telegram_addressing.py` @ a6d60ed (127 LOC).
+// Who a group message is addressed to. Only a LEADING run of handles addresses anyone: a foreign
+// handle later in the text only talks about that bot (#136236). `/cmd@ourbot args` keeps one space
+// before its arguments (#56337). `addressing_sources` from `telegram_entities.py` is inlined here
+// because it is the seam this module reads through; no richer message state is invented.
+// Divergence: upstream `Any`/regex objects become typed data plus explicit scanners; entity
+// offsets stay in UTF-16 units as Telegram sends them.
+pub mod telegram_addressing {
+    use serde_json::Value;
+    use std::collections::{BTreeSet, HashMap};
+
+    const SEPARATORS: &[char] = &[' ', '\t', '\n', '\r', ',', ':', ';'];
+    const RICH_MASK_TYPES: [&str; 5] = ["code", "pre", "url", "link", "text_link"];
+    const RICH_MASK_MARK: &str = "\u{fffc}";
+    const MAX_RICH_DEPTH: usize = 64;
+
+    /// Upstream `entity.type`, lowercased after the last dot (`MessageEntityType.MENTION` -> mention).
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    pub enum EntityKind {
+        Mention,
+        BotCommand,
+        Other(String),
+    }
+
+    impl EntityKind {
+        pub fn from_type_name(name: &str) -> Self {
+            match name
+                .rsplit('.')
+                .next()
+                .unwrap_or("")
+                .to_ascii_lowercase()
+                .as_str()
+            {
+                "mention" => Self::Mention,
+                "bot_command" => Self::BotCommand,
+                _ => Self::Other(name.to_string()),
+            }
+        }
+    }
+
+    /// Upstream Telegram entity: `type`, `offset`, `length` (UTF-16 code units).
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    pub struct Entity {
+        pub kind: EntityKind,
+        pub offset: i64,
+        pub length: i64,
+    }
+
+    /// Observable message fields the addressing checks read.
+    #[derive(Debug, Clone, Default, PartialEq)]
+    pub struct Message {
+        pub text: Option<String>,
+        pub caption: Option<String>,
+        pub entities: Vec<Entity>,
+        pub caption_entities: Vec<Entity>,
+        /// `rich_message` for a text-less message (plain field or `api_kwargs` entry).
+        pub rich_message: Option<Value>,
+    }
+
+    fn is_word(c: char) -> bool {
+        c.is_alphanumeric() || c == '_'
+    }
+
+    fn is_handle_char(c: u8) -> bool {
+        c.is_ascii_alphanumeric() || c == b'_'
+    }
+
+    fn utf16_len(text: &str) -> usize {
+        text.encode_utf16().count()
+    }
+
+    /// `offsets[utf16_index] -> byte index`; a surrogate pair's low half maps to the pair itself.
+    fn utf16_offsets(text: &str) -> Vec<usize> {
+        let mut offsets = Vec::with_capacity(text.len() + 1);
+        for (index, ch) in text.char_indices() {
+            offsets.push(index);
+            if (ch as u32) > 0xFFFF {
+                offsets.push(index);
+            }
+        }
+        offsets.push(text.len());
+        offsets
+    }
+
+    fn entity_handle(kind: &EntityKind, span: &str) -> Option<String> {
+        let span = span.trim();
+        match kind {
+            EntityKind::Mention => Some(span.trim_start_matches('@').to_ascii_lowercase()),
+            EntityKind::BotCommand => {
+                let at = span.find('@')?;
+                Some(span[at + 1..].trim().to_ascii_lowercase())
+            }
+            EntityKind::Other(_) => None,
+        }
+    }
+
+    /// `(?:/[A-Za-z0-9_]+)?@([A-Za-z0-9_]{2,31})\b` at `pos`, with a Python-like `\b`.
+    fn raw_leading_handle(text: &str, pos: usize) -> Option<(usize, String)> {
+        let bytes = text.as_bytes();
+        let mut p = pos;
+        if bytes.get(p) == Some(&b'/') {
+            p += 1;
+            let start = p;
+            while p < bytes.len() && is_handle_char(bytes[p]) {
+                p += 1;
+            }
+            if p == start {
+                return None;
+            }
+        }
+        if bytes.get(p) != Some(&b'@') {
+            return None;
+        }
+        p += 1;
+        let start = p;
+        while p < bytes.len() && is_handle_char(bytes[p]) {
+            p += 1;
+        }
+        if !(2..=31).contains(&(p - start)) {
+            return None;
+        }
+        if text[p..].chars().next().is_some_and(is_word) {
+            return None;
+        }
+        Some((p, text[start..p].to_ascii_lowercase()))
+    }
+
+    /// Handles at the head of one source. With entities a handle counts only where a
+    /// mention/bot_command entity starts; without them the raw text is scanned.
+    fn leading_handles(text: &str, entities: &[Entity]) -> Vec<String> {
+        let mut found = Vec::new();
+        let mut starts: HashMap<usize, (usize, Option<String>)> = HashMap::new();
+        if !entities.is_empty() {
+            let offsets = utf16_offsets(text);
+            for entity in entities {
+                if !matches!(entity.kind, EntityKind::Mention | EntityKind::BotCommand)
+                    || entity.length <= 0
+                    || entity.offset < 0
+                {
+                    continue;
+                }
+                let (off, length) = (entity.offset as usize, entity.length as usize);
+                if off >= offsets.len() || off + length >= offsets.len() {
+                    continue;
+                }
+                let start = offsets[off];
+                let end = offsets[off + length];
+                let handle = entity_handle(&entity.kind, &text[start..end]);
+                starts.entry(start).or_insert((end, handle));
+            }
+        }
+        let mut pos = text.len() - text.trim_start().len();
+        while pos < text.len() {
+            let (next, handle) = if !entities.is_empty() {
+                match starts.get(&pos) {
+                    Some((end, handle)) => (*end, handle.clone()),
+                    None => return found,
+                }
+            } else {
+                match raw_leading_handle(text, pos) {
+                    Some((end, handle)) => (end, Some(handle)),
+                    None => return found,
+                }
+            };
+            let Some(handle) = handle else {
+                return found;
+            };
+            found.push(handle);
+            pos = next;
+            while pos < text.len() {
+                let ch = text[pos..].chars().next().unwrap_or(' ');
+                if SEPARATORS.contains(&ch) {
+                    pos += ch.len_utf8();
+                } else {
+                    break;
+                }
+            }
+        }
+        found
+    }
+
+    fn py_truthy_str(value: Option<&Value>) -> Option<String> {
+        match value {
+            Some(Value::String(s)) if !s.is_empty() => Some(s.clone()),
+            Some(Value::Number(n)) if n.as_i64().is_none_or(|v| v != 0) => Some(n.to_string()),
+            Some(Value::Bool(true)) => Some("True".to_string()),
+            _ => None,
+        }
+    }
+
+    fn py_truthy(value: Option<&Value>) -> bool {
+        match value {
+            None | Some(Value::Null) => false,
+            Some(Value::Bool(truth)) => *truth,
+            Some(Value::String(s)) => !s.is_empty(),
+            Some(Value::Array(items)) => !items.is_empty(),
+            Some(Value::Object(map)) => !map.is_empty(),
+            Some(Value::Number(n)) => n.as_i64().is_none_or(|v| v != 0),
+        }
+    }
+
+    /// `telegram_entities.rich_message_text(..., skip_code=True)`: code/link spans become a
+    /// neutral mark and hidden URLs are left out, so a `?u=@bot` in a URL cannot wake the bot.
+    fn rich_inline(value: &Value, depth: usize, urls: bool) -> String {
+        if depth > MAX_RICH_DEPTH {
+            return String::new();
+        }
+        match value {
+            Value::String(s) => s.clone(),
+            Value::Array(items) => items
+                .iter()
+                .map(|part| rich_inline(part, depth + 1, urls))
+                .collect(),
+            Value::Object(map) => {
+                if map
+                    .get("type")
+                    .and_then(Value::as_str)
+                    .is_some_and(|kind| RICH_MASK_TYPES.contains(&kind))
+                {
+                    return RICH_MASK_MARK.to_string();
+                }
+                for key in ["text", "children"] {
+                    if let Some(inner) = map.get(key) {
+                        if inner.is_null() {
+                            continue;
+                        }
+                        let text = rich_inline(inner, depth + 1, urls);
+                        let url = if urls {
+                            map.get("url").and_then(Value::as_str)
+                        } else {
+                            None
+                        };
+                        return match url {
+                            Some(url) if !url.is_empty() && url != text => {
+                                format!("{text} ({url})")
+                            }
+                            _ => text,
+                        };
+                    }
+                }
+                ["url", "expression", "alternative_text"]
+                    .iter()
+                    .find_map(|key| py_truthy_str(map.get(*key)))
+                    .unwrap_or_default()
+            }
+            _ => String::new(),
+        }
+    }
+
+    fn rich_lines(blocks: Option<&Value>, prefix: &str, depth: usize, urls: bool) -> Vec<String> {
+        let mut lines = Vec::new();
+        if depth > MAX_RICH_DEPTH {
+            return lines;
+        }
+        let Some(blocks) = blocks.and_then(Value::as_array) else {
+            return lines;
+        };
+        let mut prefix = prefix.to_string();
+        for block in blocks {
+            let Some(map) = block.as_object() else {
+                continue;
+            };
+            if map
+                .get("type")
+                .and_then(Value::as_str)
+                .is_some_and(|kind| RICH_MASK_TYPES.contains(&kind))
+            {
+                lines.push(format!("{prefix}{RICH_MASK_MARK}"));
+                prefix.clear();
+                continue;
+            }
+            for key in ["text", "summary", "expression"] {
+                if let Some(inner) = map.get(key) {
+                    lines.push(format!("{prefix}{}", rich_inline(inner, depth + 1, urls)));
+                    prefix.clear();
+                }
+            }
+            if let Some(cells) = map.get("cells").and_then(Value::as_array) {
+                for row in cells.iter().filter_map(Value::as_array) {
+                    let parts: Vec<String> = row
+                        .iter()
+                        .filter_map(Value::as_object)
+                        .map(|cell| {
+                            rich_inline(cell.get("text").unwrap_or(&Value::Null), depth + 1, urls)
+                        })
+                        .collect();
+                    lines.push(parts.join(" | "));
+                }
+            }
+            if let Some(items) = map.get("items").and_then(Value::as_array) {
+                for item in items.iter().filter_map(Value::as_object) {
+                    let label = py_truthy_str(item.get("label")).unwrap_or_else(|| "-".to_string());
+                    let child: Value = if py_truthy(item.get("blocks")) {
+                        item.get("blocks").cloned().unwrap_or(Value::Null)
+                    } else {
+                        Value::Array(vec![Value::Object(item.clone())])
+                    };
+                    lines.extend(rich_lines(
+                        Some(&child),
+                        &format!("{label} "),
+                        depth + 1,
+                        urls,
+                    ));
+                }
+            }
+            if py_truthy(map.get("blocks")) {
+                lines.extend(rich_lines(map.get("blocks"), &prefix, depth + 1, urls));
+            }
+        }
+        lines
+    }
+
+    /// Upstream `addressing_sources`: text, caption, else the rich blocks synthesized into
+    /// mention/bot_command entities at the UTF-16 offsets Telegram would have sent.
+    fn addressing_sources(message: &Message) -> Vec<(String, Vec<Entity>)> {
+        let text = message.text.clone().unwrap_or_default();
+        let caption = message.caption.clone().unwrap_or_default();
+        let mut sources = vec![
+            (text.clone(), message.entities.clone()),
+            (caption.clone(), message.caption_entities.clone()),
+        ];
+        if text.is_empty() && caption.is_empty() {
+            let rich = rich_lines(
+                message.rich_message.as_ref().and_then(|v| v.get("blocks")),
+                "",
+                0,
+                false,
+            )
+            .join("\n")
+            .trim()
+            .to_string();
+            sources.push((rich.clone(), rich_addressing_entities(&rich)));
+        }
+        sources
+    }
+
+    fn rich_addressing_entities(text: &str) -> Vec<Entity> {
+        let mut found: Vec<(usize, usize, EntityKind)> = Vec::new();
+        for (start, ch) in text.char_indices() {
+            if ch == '@' {
+                let prev = text[..start].chars().next_back();
+                if prev.is_some_and(
+                    |c| matches!(c, 'A'..='Z' | 'a'..='z' | '0'..='9' | '_' | '`' | '/'),
+                ) {
+                    continue;
+                }
+                let mut end = start + 1;
+                while end < text.len() && is_handle_char(text.as_bytes()[end]) && end - start <= 31
+                {
+                    end += 1;
+                }
+                if !(2..=31).contains(&(end - start - 1)) {
+                    continue;
+                }
+                if text[end..].chars().next().is_some_and(is_word) {
+                    continue;
+                }
+                found.push((start, end, EntityKind::Mention));
+            } else if ch == '/' {
+                if text[..start]
+                    .chars()
+                    .next_back()
+                    .is_some_and(|c| !c.is_whitespace())
+                {
+                    continue;
+                }
+                let mut end = start + 1;
+                while end < text.len() && is_handle_char(text.as_bytes()[end]) && end - start <= 64
+                {
+                    end += 1;
+                }
+                if end == start + 1 {
+                    continue;
+                }
+                if text.as_bytes().get(end) == Some(&b'@') {
+                    let mut handle_end = end + 1;
+                    while handle_end < text.len()
+                        && is_handle_char(text.as_bytes()[handle_end])
+                        && handle_end - end <= 32
+                    {
+                        handle_end += 1;
+                    }
+                    if handle_end - end > 2 {
+                        end = handle_end;
+                    }
+                }
+                if text[end..]
+                    .chars()
+                    .next()
+                    .is_some_and(|c| is_word(c) || matches!(c, '@' | '/' | '\\'))
+                {
+                    continue;
+                }
+                found.push((start, end, EntityKind::BotCommand));
+            }
+        }
+        found.sort_by_key(|(start, _, _)| *start);
+        found
+            .into_iter()
+            .map(|(start, end, kind)| Entity {
+                kind,
+                offset: utf16_len(&text[..start]) as i64,
+                length: utf16_len(&text[start..end]) as i64,
+            })
+            .collect()
+    }
+
+    /// Bot handles the head of the message text, caption or rich blocks is addressed to.
+    pub fn leading_bot_handles(
+        message: &Message,
+        is_bot_handle: impl Fn(&str) -> bool,
+    ) -> BTreeSet<String> {
+        let mut found = BTreeSet::new();
+        for (text, entities) in addressing_sources(message) {
+            for handle in leading_handles(&text, &entities) {
+                if is_bot_handle(&handle) {
+                    found.insert(handle);
+                }
+            }
+        }
+        found
+    }
+
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    struct CommandMatch {
+        /// Includes the leading `/`, like upstream's `group(1)`.
+        command: String,
+        target: Option<String>,
+        start: usize,
+        end: usize,
+    }
+
+    fn starts_with_ignore_ascii_case(text: &str, at: usize, needle: &str) -> bool {
+        let tail = &text[at..];
+        tail.len() >= needle.len()
+            && tail.as_bytes()[..needle.len()].eq_ignore_ascii_case(needle.as_bytes())
+    }
+
+    fn address_at(text: &str, pos: usize, bot: &str) -> Option<usize> {
+        if text.as_bytes().get(pos) != Some(&b'@') || bot.is_empty() {
+            return None;
+        }
+        let after = pos + 1;
+        if !starts_with_ignore_ascii_case(text, after, bot) {
+            return None;
+        }
+        let end = after + bot.len();
+        if text[end..].chars().next().is_some_and(is_word) {
+            return None;
+        }
+        let mut p = end;
+        while matches!(
+            text.as_bytes().get(p),
+            Some(&b',') | Some(&b':') | Some(&b'-')
+        ) {
+            p += 1;
+        }
+        while text[p..].chars().next().is_some_and(char::is_whitespace) {
+            p += text[p..].chars().next().unwrap_or(' ').len_utf8();
+        }
+        Some(p)
+    }
+
+    fn lookahead_ok(text: &str, pos: usize, has_entities: bool) -> bool {
+        if has_entities {
+            !matches!(text.as_bytes().get(pos), Some(&b'/') | Some(&b'\\'))
+        } else {
+            text[pos..]
+                .chars()
+                .next()
+                .is_none_or(|c| c.is_whitespace() || matches!(c, ',' | ':' | ';' | '-'))
+        }
+    }
+
+    /// `_command_after_address`: an opening `/cmd` (optionally after our address) with its
+    /// `@target` suffix. Without entities Telegram's menu form needs a separator afterwards.
+    fn command_after_address(text: &str, bot: &str, has_entities: bool) -> Option<CommandMatch> {
+        let bytes = text.as_bytes();
+        let mut pos = 0;
+        while text[pos..].chars().next().is_some_and(char::is_whitespace) {
+            pos += text[pos..].chars().next().unwrap_or(' ').len_utf8();
+        }
+        while let Some(next) = address_at(text, pos, bot) {
+            pos = next;
+        }
+        if bytes.get(pos) != Some(&b'/') {
+            return None;
+        }
+        let start = pos;
+        pos += 1;
+        let name_start = pos;
+        while pos < bytes.len() && (is_handle_char(bytes[pos]) || bytes[pos] == b'-') {
+            pos += 1;
+        }
+        if pos == name_start {
+            return None;
+        }
+        let command = text[start..pos].to_string();
+        let mut target = None;
+        let mut end = pos;
+        if bytes.get(pos) == Some(&b'@') {
+            let handle_start = pos + 1;
+            let mut available = 0;
+            while handle_start + available < bytes.len()
+                && is_handle_char(bytes[handle_start + available])
+                && available < 32
+            {
+                available += 1;
+            }
+            let mut matched = false;
+            for len in (1..=available).rev() {
+                let after = handle_start + len;
+                if lookahead_ok(text, after, has_entities) {
+                    target = Some(text[handle_start..after].to_ascii_lowercase());
+                    end = after;
+                    matched = true;
+                    break;
+                }
+            }
+            if !matched && !lookahead_ok(text, pos, has_entities) {
+                return None;
+            }
+        } else if !lookahead_ok(text, pos, has_entities) {
+            return None;
+        }
+        Some(CommandMatch {
+            command,
+            target,
+            start,
+            end,
+        })
+    }
+
+    /// Only an opening command, optionally after our address, can override our later mention.
+    pub fn foreign_command_target(message: &Message, bot_username: &str) -> Option<String> {
+        for (text, entities) in addressing_sources(message) {
+            let Some(command) = command_after_address(&text, bot_username, !entities.is_empty())
+            else {
+                continue;
+            };
+            let Some(target) = command.target.as_deref() else {
+                continue;
+            };
+            if target.eq_ignore_ascii_case(bot_username) {
+                continue;
+            }
+            let offset = utf16_len(&text[..command.start]) as i64;
+            let matches_entity = entities.iter().any(|entity| {
+                entity.kind == EntityKind::BotCommand
+                    && entity.offset == offset
+                    && (entity.length == (command.end - command.start) as i64
+                        || command
+                            .command
+                            .as_bytes()
+                            .get(entity.length.max(0) as usize)
+                            == Some(&b'-'))
+            });
+            if entities.is_empty() || matches_entity {
+                return Some(target.to_ascii_lowercase());
+            }
+        }
+        None
+    }
+
+    fn strip_prefix_separators(rest: &str) -> &str {
+        let mut p = 0;
+        while matches!(
+            rest.as_bytes().get(p),
+            Some(&b',') | Some(&b':') | Some(&b'-')
+        ) {
+            p += 1;
+        }
+        while rest[p..].chars().next().is_some_and(char::is_whitespace) {
+            p += rest[p..].chars().next().unwrap_or(' ').len_utf8();
+        }
+        &rest[p..]
+    }
+
+    /// `^(\s*)(?:@bot\b[,:-]*\s*)+` -> `\1`: drop leading addressee mentions.
+    fn strip_leading_addresses(rest: &str, bot: &str) -> String {
+        let whitespace = rest.len() - rest.trim_start().len();
+        let (prefix, mut body) = rest.split_at(whitespace);
+        let mut removed = false;
+        while let Some(next) = address_at(body, 0, bot) {
+            body = &body[next..];
+            removed = true;
+        }
+        if removed {
+            format!("{prefix}{body}")
+        } else {
+            rest.to_string()
+        }
+    }
+
+    fn is_dash(c: char) -> bool {
+        matches!(c, '-' | '\u{2013}' | '\u{2014}')
+    }
+
+    /// `(?:@bot\b[,:-]*\s*+)+(?=$|[-–—]++\w)` -> `""`: a mention at the tail or before a
+    /// dash-prefixed argument is an addressee, not a word in the command arguments.
+    fn strip_addressed_tail(rest: &str, bot: &str) -> String {
+        let lookahead = |at: usize| match rest[at..].chars().next() {
+            None => true,
+            Some(ch) if is_dash(ch) => rest[at..]
+                .chars()
+                .find(|c| !is_dash(*c))
+                .is_some_and(is_word),
+            _ => false,
+        };
+        let mut out = String::with_capacity(rest.len());
+        let mut pos = 0;
+        while pos < rest.len() {
+            let mut ends = Vec::new();
+            let mut at = pos;
+            while let Some(next) = address_at(&rest[at..], 0, bot) {
+                at += next;
+                ends.push(at);
+            }
+            // The `+` group backtracks: try the longest run of addressees first.
+            if let Some(end) = ends.into_iter().rev().find(|end| lookahead(*end)) {
+                pos = end;
+                continue;
+            }
+            let ch = rest[pos..].chars().next().unwrap_or(' ');
+            out.push(ch);
+            pos += ch.len_utf8();
+        }
+        out
+    }
+
+    /// Global `@bot\b[,:-]*\s*` removal for prose and for the legacy `/cmd@bot` path.
+    fn strip_all_addresses(text: &str, bot: &str) -> String {
+        let mut out = String::with_capacity(text.len());
+        let mut pos = 0;
+        while pos < text.len() {
+            if let Some(next) = address_at(&text[pos..], 0, bot) {
+                pos += next;
+                continue;
+            }
+            let ch = text[pos..].chars().next().unwrap_or(' ');
+            out.push(ch);
+            pos += ch.len_utf8();
+        }
+        out
+    }
+
+    /// Legacy `(?i)\s*(/[A-Za-z0-9_]+)@bot\b[,:-]*\s*` at the head of non-command text.
+    fn legacy_command(text: &str, bot: &str) -> Option<(String, usize)> {
+        let bytes = text.as_bytes();
+        let mut pos = 0;
+        while text[pos..].chars().next().is_some_and(char::is_whitespace) {
+            pos += text[pos..].chars().next().unwrap_or(' ').len_utf8();
+        }
+        if bytes.get(pos) != Some(&b'/') {
+            return None;
+        }
+        pos += 1;
+        let start = pos;
+        while pos < bytes.len() && is_handle_char(bytes[pos]) {
+            pos += 1;
+        }
+        if pos == start {
+            return None;
+        }
+        let command = text[start..pos].to_string();
+        address_at(text, pos, bot).map(|end| (command, end))
+    }
+
+    /// Drop our `@handle` from trigger text. A leading `/cmd@ourbot` keeps one space before its
+    /// arguments (`/reasoning@Bot medium` -> `/reasoning medium`), never gluing them to the command.
+    pub fn clean_bot_trigger_text(text: Option<&str>, bot_username: &str) -> Option<String> {
+        let text = text?;
+        if text.is_empty() || bot_username.is_empty() {
+            return Some(text.to_string());
+        }
+        if let Some(command) = command_after_address(text, bot_username, false) {
+            if command
+                .target
+                .as_deref()
+                .is_none_or(|target| target.eq_ignore_ascii_case(bot_username))
+            {
+                let mut rest = text[command.end..].to_string();
+                if command.target.is_some() {
+                    rest = format!(" {}", strip_prefix_separators(&rest));
+                }
+                rest = strip_leading_addresses(&rest, bot_username);
+                rest = strip_addressed_tail(&rest, bot_username);
+                return Some(format!("{}{}", command.command, rest).trim().to_string());
+            }
+        }
+        if let Some((command, end)) = legacy_command(text, bot_username) {
+            let rest = strip_all_addresses(&text[end..], bot_username);
+            let rest = rest.trim();
+            return Some(if rest.is_empty() {
+                format!("/{command}")
+            } else {
+                format!("/{command} {rest}")
+            });
+        }
+        let cleaned = strip_all_addresses(text, bot_username);
+        let trimmed = cleaned.trim();
+        Some(if trimmed.is_empty() {
+            text.to_string()
+        } else {
+            trimmed.to_string()
+        })
+    }
+}
