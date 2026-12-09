@@ -37,6 +37,7 @@ pub mod next_fire;
 pub mod parse;
 pub mod record;
 pub mod schedule;
+pub mod skill_blueprints;
 pub mod ticker;
 pub mod tz;
 
@@ -56,6 +57,10 @@ pub use next_fire::{compute_next_run, schedule_cadence_seconds, ONESHOT_GRACE_SE
 pub use parse::{natural_to_cron, parse_clock, parse_duration, parse_schedule, ClockTime};
 pub use record::{JobRecord, Repeat};
 pub use schedule::Schedule;
+pub use skill_blueprints::{
+    blueprint_spec_for_installed, blueprint_to_job_spec, parse_blueprint,
+    register_blueprint_suggestion, BlueprintError, BlueprintSpec,
+};
 pub use ticker::{
     advance_tick, fire_claim_is_stale, inactivity_limit, inactivity_timed_out,
     inflight_allowance_seconds, inflight_is_stale, live_owner_stale_after,
