@@ -170,8 +170,9 @@ impl VoiceMixer {
             .push(MixerChild::new(pcm, false, child_gain, fade_in_ms));
         state.speech_active = true;
         state.duck_release_left = 0;
+        let duck_gain = state.duck_gain;
         if let Some(ambient) = state.ambient.as_mut() {
-            ambient.gain = state.duck_gain;
+            ambient.gain = duck_gain;
         }
     }
 
@@ -211,13 +212,19 @@ impl VoiceMixer {
                 state.duck_release_left = state.duck_release_frames;
             }
         }
-        if let Some(ambient) = state.ambient.as_mut() {
+        let mut next_gain = None;
+        if state.ambient.is_some() {
             if state.duck_release_left > 0 && !state.speech_active {
                 state.duck_release_left -= 1;
                 let frac = 1.0 - state.duck_release_left as f32 / state.duck_release_frames as f32;
-                ambient.gain = state.duck_gain + (state.ambient_gain - state.duck_gain) * frac;
+                next_gain = Some(state.duck_gain + (state.ambient_gain - state.duck_gain) * frac);
             } else if !state.speech_active && state.duck_release_left == 0 {
-                ambient.gain = state.ambient_gain;
+                next_gain = Some(state.ambient_gain);
+            }
+        }
+        if let Some(ambient) = state.ambient.as_mut() {
+            if let Some(gain) = next_gain {
+                ambient.gain = gain;
             }
             if let Some(frame) = ambient.read_frame() {
                 acc = Some(match acc {
