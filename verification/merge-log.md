@@ -12,3 +12,5 @@ Append-only. Newest last.
 | 2026-12-09T19:21:43Z | 950 | agent/buffy/closure-1 | single-loop | all green (gates+ubuntu+macos, 36s/22s/16s) | edbe765d |
 | 2026-12-09T20:16:34Z | 951 | agent/buffy/wrap-949 | buffy-afk | all green (gates+ubuntu+macos; macos first CANCELLED no-step infra, rerun 48385147925 success) | 2c68e758 |
 | 2026-12-09T20:22:23Z | 952 | ci/ledger-refresh-48395799044 | buffy-afk | all green | 8d069e32 |
+| 2026-12-09T20:44:16Z | 948 | agent/opencode-1/p3-macos-open | buffy-afk | gates+ubuntu SUCCESS; macos QUEUED/CANCELLED infra exception (run 48367167321 rerun queued, no steps) | e968d568 |
+| 2026-12-09T20:32:44Z | 953 | agent/buffy/afk-ledger | buffy-afk | all green | 2fdeab75 |
