@@ -122,9 +122,7 @@ fn resolve(path: &Path) -> PathBuf {
     let absolute = if path.is_absolute() {
         path.to_path_buf()
     } else {
-        std::env::current_dir()
-            .unwrap_or_default()
-            .join(path)
+        std::env::current_dir().unwrap_or_default().join(path)
     };
     fs::canonicalize(&absolute).unwrap_or(absolute)
 }
@@ -140,16 +138,11 @@ fn log_once(warned: &Warned, path: &Path, warning: &str, debug: &str) {
 /// Write JSON through a private temp file in the same directory, fsync the
 /// file, replace atomically, then fsync the directory (`utils.atomic_json_write`).
 fn atomic_json_write(path: &Path, record: &Record) -> io::Result<()> {
-    let dir = path.parent().ok_or_else(|| {
-        io::Error::new(io::ErrorKind::InvalidInput, "record path has no parent")
-    })?;
+    let dir = path
+        .parent()
+        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "record path has no parent"))?;
     let stem = path.file_stem().and_then(OsStr::to_str).unwrap_or("record");
-    let tmp = dir.join(format!(
-        ".{}_{}_{}.tmp",
-        stem,
-        std::process::id(),
-        now_ns()
-    ));
+    let tmp = dir.join(format!(".{}_{}_{}.tmp", stem, std::process::id(), now_ns()));
     let result = (|| {
         let mut options = OpenOptions::new();
         options.write(true).create_new(true).mode(0o600);
@@ -390,7 +383,10 @@ pub fn dispose<S: LegacyServices>(
     }
 
     let home = resolve(Path::new(record["home"].as_str().unwrap_or_default()));
-    let for_failure = record.get("for_failure").and_then(Value::as_bool).unwrap_or(false);
+    let for_failure = record
+        .get("for_failure")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
     if !home.join("state.db").is_file() {
         set_status(
             record,
@@ -451,11 +447,7 @@ pub fn dispose<S: LegacyServices>(
 ///
 /// Each record is isolated: an unreadable file is kept as evidence, a failed
 /// hand-off leaves that record queued, and a write failure leaves it queued too.
-pub fn drain_legacy_pending<S: LegacyServices>(
-    hermes_home: &Path,
-    services: &S,
-    warned: &Warned,
-) {
+pub fn drain_legacy_pending<S: LegacyServices>(hermes_home: &Path, services: &S, warned: &Warned) {
     let root = pending_root(hermes_home);
     if !root.is_dir() {
         return;
@@ -473,7 +465,10 @@ pub fn drain_legacy_pending<S: LegacyServices>(
             );
             continue;
         }
-        let name = path.file_name().map(OsStr::to_string_lossy).unwrap_or_default();
+        let name = path
+            .file_name()
+            .map(OsStr::to_string_lossy)
+            .unwrap_or_default();
         let status = record.get("status").and_then(Value::as_str).unwrap_or("");
         log::info!("Legacy Bot Chat pending record {name} -> {status}");
     }
