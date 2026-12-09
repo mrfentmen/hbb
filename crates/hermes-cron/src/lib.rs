@@ -65,6 +65,7 @@ pub mod scheduler_bookkeeping;
 pub mod scheduler_delivery_room;
 pub mod scheduler_delivery_standalone;
 pub mod scheduler_turn_verdict;
+pub mod scheduler_worker_env;
 pub mod skill_blueprints;
 pub mod suggestion_catalog;
 pub mod suggestions;
@@ -137,6 +138,7 @@ pub use scheduler_delivery_standalone::{
 pub use scheduler_turn_verdict::{
     cron_failure_marker_error, refused_turn_error, CRON_FAILURE_MARKER,
 };
+pub use scheduler_worker_env::pin_hermes_tree_on_pythonpath;
 pub use skill_blueprints::{
     blueprint_spec_for_installed, blueprint_to_job_spec, parse_blueprint,
     register_blueprint_suggestion, BlueprintError, BlueprintSpec,
