@@ -15,7 +15,7 @@ use hermes_tools::docker_egress::{
     EgressProxyArgs, EnvFlagKind, ProxyConfig, ProxyMapping, ProxyStatus, CONTAINER_CA,
     NODE_OPTIONS_SENTINEL,
 };
-use sha2::Digest;
+use sha2::{Digest, Sha256};
 
 fn mapping(name: &str, token: &str, aliases: &[&str]) -> ProxyMapping {
     ProxyMapping {
