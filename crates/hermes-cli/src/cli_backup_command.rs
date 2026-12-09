@@ -38,11 +38,9 @@ pub fn run_backup_command(
     handlers: &dyn BackupHandlers,
     usage_lines: &[String],
 ) -> String {
-    let mut words = cmd.splitn(3, char::is_whitespace).filter(|w| !w.is_empty());
     // `cmd.split(maxsplit=2)`: word 0 is "/backup", word 1 the subcommand,
     // word 2 the untouched remainder.
     let all: Vec<&str> = cmd.split_whitespace().collect();
-    let _ = &mut words;
     let sub = all.get(1).map(|w| w.to_lowercase()).unwrap_or_default();
     let rest: Vec<&str> = all.iter().skip(2).copied().collect();
     let line = std::iter::once(format!("/{sub}"))

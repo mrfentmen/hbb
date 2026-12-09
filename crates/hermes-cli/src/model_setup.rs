@@ -9,7 +9,7 @@
 //! as the injected [`ModelSetupIO`] seam. The section build order and
 //! the credential scrub are this module's logic.
 
-use serde_json::{Map, Value};
+use serde_json::{json, Map, Value};
 
 /// The config doors `_persist_model` walks through, in upstream order:
 /// record the choice, open the section, save, deactivate.
@@ -182,4 +182,3 @@ mod tests {
     }
 }
 
-use serde_json::json;

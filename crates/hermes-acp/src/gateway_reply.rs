@@ -385,22 +385,7 @@ mod tests {
         Extra, PermissionOptionKind, PermissionOutcomeKind,
     };
 
-    struct RecordingTools {
-        calls: Vec<String>,
-    }
-
-    impl RecordingTools {
-        fn new() -> Self {
-            Self { calls: Vec::new() }
-        }
-        fn update(&self, call_id: &str, status: KnownToolCallStatus) -> SessionUpdate {
-            SessionUpdate {
-                tool_call_id: Some(call_id.to_string()),
-                status: Some(ToolCallStatus::Known(status)),
-                ..Default::default()
-            }
-        }
-    }
+    struct RecordingTools;
 
     impl ToolUpdates for RecordingTools {
         fn start(&self, call_id: &str, tool_name: &str, _args: &Value) -> SessionUpdate {
@@ -576,7 +561,7 @@ mod tests {
     #[test]
     fn tool_start_closes_segment_and_message_and_remembers_args() {
         let mut reply = GatewayReply::default();
-        let tools = RecordingTools::new();
+        let tools = RecordingTools;
         let mut gen = ids();
         reply.stream("a1", "before tool");
         let _ = reply.chunk("s1", "before tool", false, &mut gen);
@@ -601,7 +586,7 @@ mod tests {
     #[test]
     fn tool_complete_uses_started_identity_and_executor_verdict() {
         let mut reply = GatewayReply::default();
-        let tools = RecordingTools::new();
+        let tools = RecordingTools;
         let _ = reply.project_tool(
             "tool.start",
             "s1",
@@ -636,7 +621,7 @@ mod tests {
     #[test]
     fn finish_reply_flushes_open_tools_as_failed() {
         let mut reply = GatewayReply::default();
-        let tools = RecordingTools::new();
+        let tools = RecordingTools;
         let mut gen = ids();
         let _ = reply.project_tool(
             "tool.start",
