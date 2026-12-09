@@ -67,6 +67,7 @@ pub mod threat_patterns;
 pub mod todo_tool;
 pub mod tool;
 pub mod tool_backend_helpers;
+pub mod tool_labels;
 pub mod tool_output_limits;
 pub mod tool_result_storage;
 pub mod tour_presets;
