@@ -2102,6 +2102,9 @@ fn task537_no_platform_test_dials_a_live_vendor_host() {
                 || h == "{LOOPBACK_HOST}"
                 || h == "{loopback_host}"
                 || h == "{addr}"
+                // Ground (CI run 48222498932): Block Kit parity fixtures use
+                // example.com only as inline renderer input; no client target.
+                || h == "example.com"
         }),
         "unexpected non-loopback URL host in the test tree: {hosts:?}"
     );

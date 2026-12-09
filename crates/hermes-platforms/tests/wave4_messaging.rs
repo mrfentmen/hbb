@@ -2160,6 +2160,9 @@ fn task487_no_platform_test_touches_the_live_network_host_allowlist() {
         "{LOOPBACK_HOST}",
         "{loopback_host}",
         "{addr}",
+        // Ground (CI run 48222498932): Block Kit parity fixtures use
+        // example.com only as inline renderer input; no client target.
+        "example.com",
     ];
     assert!(
         all_hosts

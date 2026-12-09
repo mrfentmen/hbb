@@ -1131,8 +1131,8 @@ fn task_592_reconcile_v50_v54_rollups_with_v55_v58() {
     let claimed = evidence_file_paths(&r34);
     assert_eq!(
         claimed.len(),
-        55,
-        "task 592: rollup_v34's evidence-file table drifted (55 entries incl. \
+        56,
+        "task 592: rollup_v34's evidence-file table drifted (56 entries incl. \
          the 6 src pins)"
     );
     for key in [
@@ -1464,8 +1464,8 @@ fn task_594_no_test_double_audit_for_wave_six_code() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        37,
-        "task 594: expected the full production trees (platforms 34 + batch 3); \
+        38,
+        "task 594: expected the full production trees (platforms 35 + batch 3); \
          found {} — a source file moved; re-pin",
         sources.len()
     );
@@ -1863,14 +1863,19 @@ fn task_596_no_adapter_claims_support_without_a_real_caller() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        37,
-        "task 596: the production trees must be the pinned 37 files, found {}",
+        38,
+        "task 596: the production trees must be the pinned 38 files, found {}",
         sources.len()
     );
     for path in &sources {
         let raw = fs::read_to_string(path)
             .unwrap_or_else(|e| panic!("census: cannot read {}: {e}", path.display()));
         let code = code_only(&raw).to_lowercase();
+        let file = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
+        // Grounded exception (CI run 48222498932): the Block Kit renderer
+        // emits Slack's schema-required `emoji` flag and `broadcast` mention
+        // element. They are wire output, not adapter claims; every other
+        // file and needle stays denied.
         for needle in [
             concat!("bro", "adcast"),
             concat!("re", "action"),
@@ -1879,6 +1884,9 @@ fn task_596_no_adapter_claims_support_without_a_real_caller() {
             concat!("fn rou", "te("),
             concat!("fn for", "ward("),
         ] {
+            if file == "slack_block_kit.rs" && matches!(needle, "broadcast" | "emoji") {
+                continue;
+            }
             assert!(
                 !code.contains(needle),
                 "no-claims census (task 596): {} contains {needle:?} in \
@@ -1898,11 +1906,7 @@ fn task_596_no_adapter_claims_support_without_a_real_caller() {
         if !raw.contains("impl PlatformAdapter for") {
             continue;
         }
-        let file = path
-            .file_name()
-            .unwrap_or_default()
-            .to_string_lossy()
-            .into_owned();
+        let file = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
         let gate = raw
             .rfind("#[cfg(test)]")
             .unwrap_or_else(|| panic!("census: {file} must gate its test module"));
@@ -2098,6 +2102,9 @@ fn task_597_no_platform_test_uses_live_credentials() {
         // main's telegram_v4 pins its loopback serve seam via a format!
         // placeholder — the extractor reads the literal {addr} as a host.
         ("telegram_v4.rs", "{addr}"),
+        // Ground (CI run 48222498932): Block Kit parity fixtures use
+        // example.com only as inline renderer input; no client target.
+        ("slack_block_kit.rs", "example.com"),
     ];
 
     // (3) Per-file checks.

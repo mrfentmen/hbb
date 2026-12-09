@@ -385,7 +385,7 @@ fn find_slack_link(s: &str, from: usize) -> Option<(usize, usize, String, Option
                         j += 1;
                     }
                     if j > target_start && j < bytes.len() {
-                        let url = s[target_start..j].to_string();
+                        let url = s[i + 1..j].to_string();
                         let label = if bytes[j] == b'|' {
                             j += 1;
                             let label_start = j;
