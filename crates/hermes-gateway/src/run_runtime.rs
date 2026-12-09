@@ -374,12 +374,12 @@ pub fn stop_spawning_managed(authority: &mut AuthorityState, reason: Option<&str
         if authority.managed_workers.contains_key(&sid) {
             continue;
         }
-        if let Some(reason) = reason {
-            if authority.pending_stops.get(&sid).copied() != Some(generation) {
-                authority
-                    .pending_stop_causes
-                    .insert(sid.clone(), (generation, reason.to_owned()));
-            }
+        let new_reason =
+            reason.filter(|_| authority.pending_stops.get(&sid).copied() != Some(generation));
+        if let Some(reason) = new_reason {
+            authority
+                .pending_stop_causes
+                .insert(sid.clone(), (generation, reason.to_owned()));
         }
         authority.pending_stops.insert(sid, generation);
         stopped += 1;
