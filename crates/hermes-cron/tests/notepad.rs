@@ -69,8 +69,9 @@ fn jobs_and_profiles_are_isolated_and_rows_survive_reopen() {
 
     // A second profile's DB is never touched by the first profile's writes.
     let other = Notepad::new(dir.path().join("other").join("cron").join("notepad.db"));
-    assert!(other.get_note("job-1", "k").unwrap().is_none());
+    // Assert before the read: get_note opens (and creates) the profile DB.
     assert!(!other.path().exists());
+    assert!(other.get_note("job-1", "k").unwrap().is_none());
 }
 
 #[test]
