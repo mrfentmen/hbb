@@ -364,7 +364,7 @@ pub mod telegram_overflow_edit {
             .raw_chunks
             .iter()
             .take(delivered_chunks.len())
-            .map(strip_chunk_indicator)
+            .map(|chunk| strip_chunk_indicator(chunk.as_str()))
             .collect();
         let mut raw = Map::new();
         raw.insert("partial_overflow".to_string(), Value::Bool(true));
