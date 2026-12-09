@@ -271,6 +271,11 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/parity_platform_entries.rs",
     ),
     (
+        "discord_config_readers",
+        "hermes-platforms",
+        "tests/discord_config_readers.rs",
+    ),
+    (
         "parity_slack",
         "hermes-platforms",
         "tests/parity_slack_entry.rs",
@@ -546,7 +551,7 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "51–60",
         "discord",
         "integration (REST adapter)",
-        &["parity_entries"],
+        &["parity_entries", "discord_config_readers"],
     ),
     (
         "V6",

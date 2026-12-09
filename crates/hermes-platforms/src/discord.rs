@@ -14,6 +14,10 @@ use crate::adapter::{
     InboundMessage, MediaId, MediaRef, MediaUpload, MessageRef, OutboundMessage, PlatformAdapter,
     PlatformError, RateLimitMeta, ReplyRef,
 };
+pub use crate::discord_config_readers::{
+    read_discord_prompt_timeout, read_dm_role_auth_guild, resolve_exec_approval_admin_gate,
+    DISCORD_PROMPT_TIMEOUT_DEFAULT, DISCORD_PROMPT_TIMEOUT_MAX, DISCORD_PROMPT_TIMEOUT_MIN,
+};
 use serde::de::DeserializeOwned;
 use serde::Deserialize;
 use std::time::Duration;
