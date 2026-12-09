@@ -61,6 +61,7 @@ pub mod adapter;
 pub mod discord;
 pub mod matrix;
 pub mod metrics;
+pub mod photon_sidecar_paths;
 pub mod platforms;
 pub mod security;
 pub mod slack;
