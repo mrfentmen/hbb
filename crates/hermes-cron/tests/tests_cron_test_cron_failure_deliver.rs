@@ -5,7 +5,7 @@
 //! grammar cases share the deliver normalizer; those normalization and
 //! thread-segment cases are pinned here.
 
-use hermes_cron::job_args::{clean_str_list, normalize_deliver_param};
+use hermes_cron::job_args::normalize_deliver_param;
 use serde_json::json;
 
 #[test]
@@ -17,10 +17,12 @@ fn failure_target_resolves_the_explicit_value() {
 }
 
 #[test]
-fn comma_list_and_thread_grammar() {
+fn comma_list_is_preserved_for_the_target_resolver() {
+    // Comma splitting lives in the later target resolver; the normalizer
+    // hands the raw combined value through unchanged.
     assert_eq!(
-        clean_str_list(Some(&json!("slack:D0ALERTS,telegram:-1001:17"))),
-        vec!["slack:D0ALERTS".to_owned(), "telegram:-1001:17".to_owned()]
+        normalize_deliver_param(Some(&json!("slack:D0ALERTS,telegram:-1001:17"))),
+        Some("slack:D0ALERTS,telegram:-1001:17".to_owned())
     );
 }
 

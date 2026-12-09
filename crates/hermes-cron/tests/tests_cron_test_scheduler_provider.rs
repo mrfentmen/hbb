@@ -29,7 +29,12 @@ fn ticker_deadline_advances_by_fixed_intervals() {
         next2,
         now() + Duration::seconds(2 * TICKER_INTERVAL_SECONDS)
     );
-    assert_eq!(delay2, wait - tick_took);
+    // The wait is measured from the tick's completion, so it spans the
+    // remaining part of the current interval plus the whole next one.
+    assert_eq!(
+        delay2,
+        Duration::seconds(2 * TICKER_INTERVAL_SECONDS) - tick_took
+    );
 }
 
 #[test]
