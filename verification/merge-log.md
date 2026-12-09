@@ -14,3 +14,4 @@ Append-only. Newest last.
 | 2026-12-09T20:22:23Z | 952 | ci/ledger-refresh-48395799044 | buffy-afk | all green | 8d069e32 |
 | 2026-12-09T20:44:16Z | 948 | agent/opencode-1/p3-macos-open | buffy-afk | gates+ubuntu SUCCESS; macos QUEUED/CANCELLED infra exception (run 48367167321 rerun queued, no steps) | e968d568 |
 | 2026-12-09T20:32:44Z | 953 | agent/buffy/afk-ledger | buffy-afk | all green | 2fdeab75 |
+| 2026-12-09T20:54:38Z | 940 | agent/hermes/run-config-loaders | buffy-afk | all green | 3a4f2be1 |
