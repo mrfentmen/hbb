@@ -175,9 +175,9 @@ impl SecondaryConnectBatch {
 
     /// PARITY: `rollback`: release only the items staged past the checkpoint and rebuild the claim
     /// set from what remains, so a cancelled sweep cannot leak a provisional hold.
-    pub fn rollback<F: Fn(&StagedAdapter)>(
+    pub fn rollback<F: FnMut(&StagedAdapter)>(
         &mut self,
-        release_claim: F,
+        mut release_claim: F,
         checkpoint: (usize, usize),
     ) {
         let (staged_start, deferred_start) = checkpoint;

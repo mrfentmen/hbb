@@ -129,7 +129,6 @@ fn connect_batch_stages_defers_and_rolls_back_claims() {
         claims: (Some(claim.into()), None),
     };
     let mut batch = SecondaryConnectBatch::default();
-    let start = batch.checkpoint();
     assert!(!batch.has_work());
 
     batch.stage(item(1, "discord", "token-a"));
