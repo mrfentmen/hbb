@@ -8,8 +8,8 @@
 //! Divergence: upstream mixes with numpy float32 arrays and synthesises noise
 //! with `default_rng(7)`. This crate has no numpy dependency, so it uses f32
 //! arithmetic and a deterministic seed-7 generator for the same filtered-noise
-//! shape; the exact noise samples differ. Windows WinGet ffmpeg discovery is
-//! also left to `FFMPEG_PATH`/`PATH`. No code is executed by the agent.
+//! shape; the exact noise samples differ. ffmpeg executable resolution is a
+//! caller concern (this crate reads no environment). No code is executed here.
 //!
 //! Checks deferred — agent execution disabled (RULES §0.1).
 
@@ -252,20 +252,13 @@ impl VoiceMixer {
     }
 }
 
-fn ffmpeg_executable() -> String {
-    std::env::var("FFMPEG_PATH")
-        .ok()
-        .map(|path| path.trim().to_string())
-        .filter(|path| !path.is_empty())
-        .unwrap_or_else(|| "ffmpeg".to_string())
-}
-
 /// Decode any audio file to 48 kHz / stereo / s16le PCM via ffmpeg; `None` on
-/// failure (timeout, missing executable or non-zero exit).
-pub fn decode_to_pcm(path: &str, timeout: Duration) -> Option<Vec<u8>> {
+/// failure (timeout, missing executable or non-zero exit). The caller supplies
+/// the executable because this crate reads no environment variables.
+pub fn decode_to_pcm(path: &str, ffmpeg: &str, timeout: Duration) -> Option<Vec<u8>> {
     let rate = SAMPLE_RATE.to_string();
     let channels = CHANNELS.to_string();
-    let mut child = Command::new(ffmpeg_executable())
+    let mut child = Command::new(ffmpeg)
         .args([
             "-y",
             "-loglevel",
