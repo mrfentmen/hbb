@@ -546,7 +546,9 @@ fn model_switch_one_turn_and_channel_override_precedence() {
         target_provider: "nous".to_string(),
         ..ResolvedModel::default()
     };
-    let reply = commands.commit_model_switch(&result, &ctx, false, false, true);
+    // Local sessions refuse --once; this is the normal gateway path with a
+    // channel override present.
+    let reply = commands.commit_model_switch(&result, &ctx, true, false, false);
     assert!(reply.contains("next turn only"));
     assert!(commands
         .pending_note("chat:1")
