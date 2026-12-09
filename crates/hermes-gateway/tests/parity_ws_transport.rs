@@ -518,8 +518,7 @@ fn fresh_token_marker_survives_a_network_failure() {
 
 #[test]
 fn pre_handshake_4401_without_credentials_is_remembered_and_forgettable() {
-    let mut transport =
-        RelayTransportState::new("ws://credentials-case", options());
+    let mut transport = RelayTransportState::new("ws://credentials-case", options());
     transport.dialed_without_credentials = true;
     assert_eq!(
         transport.classify_close(&close(4401, "unauthorized")),
