@@ -144,6 +144,10 @@ pub fn allow_user_or_role(
     interaction: &SlashInteraction,
     gates: &SlashAuthGates,
 ) -> bool {
+    // No allowlist configured: the gateway's default-open decision applies.
+    if gates.allowed_users.is_empty() && gates.allowed_roles.is_empty() {
+        return true;
+    }
     if gates.allowed_users.contains(user_id) {
         return true;
     }
