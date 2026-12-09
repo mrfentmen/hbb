@@ -9,13 +9,13 @@ use std::collections::BTreeMap;
 
 use hermes_gateway::relay::ws_transport::{
     close_code_of, close_reason_of, credentials_missing_message, disconnect_drain_grace_s,
-    env_disconnect_budget_s, event_from_wire, forget_credentials_refusal, inbound_ack_frame,
+    env_disconnect_budget_s, event_from_wire, forget_credentials_refusal,
     media_filenames_from_wire, media_types_from_wire, passthrough_from_wire, render_relay_context,
     ws_dial_url, CloseDisposition, CloseError, CloseFrame, DormantDecision, MessageType,
     RelayTransportState, TransportError, TransportOptions, DISCONNECT_DRAIN_GRACE_S,
     RELAY_EXPIRED_CLOSE_REASON, TEARDOWN_AWAIT_TIMEOUT_S,
 };
-use serde_json::{json, Map, Value};
+use serde_json::{json, Value};
 
 fn options() -> TransportOptions {
     TransportOptions::new("discord", "appShared")
@@ -316,7 +316,10 @@ fn outbound_frame_carries_matching_platform_and_bot_id() {
         .begin_outbound(&json!({"op": "typing"}), Some("telegram"), "rid-2")
         .unwrap();
     assert!(untagged.get("botId").is_none());
-    assert_eq!(inbound_ack_frame("buf-1")["bufferId"], json!("buf-1"));
+    assert_eq!(
+        RelayTransportState::inbound_ack_frame("buf-1")["bufferId"],
+        json!("buf-1")
+    );
 }
 
 #[test]
