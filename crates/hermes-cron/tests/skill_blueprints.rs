@@ -258,7 +258,7 @@ fn job_spec_shape_matches_create_job_kwargs() {
 #[test]
 fn installed_blueprint_job_spec_is_directly_usable() {
     let spec = parse_blueprint(
-        "---\nname: live-dashboard\nmetadata:\n  hermes:\n    blueprint:\n      schedule: \"0 9 * * 1\"\n      prompt: \"Refresh the [SILENT] dashboard without ~/.hermes paths.\"\n---\nbody",
+        "---\nname: live-dashboard\nmetadata:\n  hermes:\n    blueprint:\n      schedule: \"0 9 * * 1\"\n      prompt: \"Refresh the [SILENT] dashboard without absolute install paths.\"\n---\nbody",
     )
     .unwrap()
     .unwrap();
