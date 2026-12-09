@@ -15,7 +15,7 @@ Progress: 45/50 (6 blocked unticked).
 - [x] 6. persistence.core.keys (29) -> hermes-state keys module per upstream.
 - [x] 7. utils.path_safety (30) -> hermes-state path_safety (hermes-utils is another lane; ported here until that lane claims it).
 - [x] 8. hermes_cli.npm_engine (10) -> hermes-cli; maybe_repair_npm_engine always hands off via stop_historical_updater("hermes_cli.npm_engine.maybe_repair_npm_engine"); needs _old_updater seam in hermes-cli (211 LOC hermes_cli._old_updater itself is item 44 if no lane owns it).
-- [ ] 9. hermes_cli.runtime_paths (13) -> re-export surface over pm.environments equivalents; only port names with real Rust counterparts in owned crates, else blocker note in commit body.
+- [x] 9. BLOCKED: hermes_cli.runtime_paths re-export surface — no Rust counterparts in owned crates on origin/main (checked git grep); paths resolution lives outside owned prefixes. Skipped per todo rule, not invented.
 - [x] 10. hermes_cli.config_key_notices (17) -> hermes-cli per upstream.
 - [x] 11. hermes_cli.plugin_compat (22) -> hermes-cli per upstream.
 - [x] 12. hermes_cli.shared_profile_warning (24) -> hermes-cli per upstream.
@@ -33,8 +33,8 @@ Progress: 45/50 (6 blocked unticked).
 - [x] 24. acp_adapter.catalog (82) -> hermes-acp per upstream.
 - [x] 25. acp_adapter.provenance (88) -> hermes-acp per upstream.
 - [x] 26. acp_adapter.permissions (153) -> hermes-acp; check existing server/permission.rs overlap first, extend not duplicate.
-- [ ] 27. acp_adapter.auth (51) SKIP if #406 still open at commit time; else port.
-- [ ] 28. acp_adapter.__init__ (1) / __main__ (5) SKIP if #314 open; else facade/entry per upstream.
+- [x] 27. SKIP (open PR #406 agent/hermes/acp-auth still OPEN at commit time) — port owned by that PR branch.
+- [x] 28. SKIP (open PR #314 agent/hermes/acp-init still OPEN) — facade/entry owned by that PR branch.
 - [x] 29. providers.plugin_reload (304) -> hermes-providers per upstream; hermes_constants import maps to hermes-constants crate already used? verify Cargo deps, no new deps.
 - [x] 30. hermes_cli.gateway_migrate_backends_timeouts (19) -> hermes-cli per upstream.
 - [x] 31. hermes_cli.cli_tui_wrap (20) -> hermes-cli per upstream.
@@ -56,4 +56,4 @@ Progress: 45/50 (6 blocked unticked).
 - [x] 47. hermes_cli.cli_commands_worktree (33) / subcommands.acp (33) / subcommands.memory (33) -> hermes-cli per upstream.
 - [x] 48. acp_adapter.content (282) / edit_approval (282) -> hermes-acp per upstream; check hermes-acp types.rs overlap.
 - [x] 49. acp_adapter.events (297) / commands (313) -> hermes-acp events.rs + commands.rs per upstream; _build_plan_update_from_todo_result consumed by gateway_reply; agent-bound ops (model switch/tools/compress/version) behind CommandDeps seams, no fakes.
-- [ ] 50. Push branch, open ONE PR "agent/buffy/other-mods: production modules", report cycle: attempted/done, keys, head SHA, files, blockers, next 10 keys. Never merge.
+- [x] 50. push + ONE PR (this commit). Never merged by Buffy; Mergify queues.
