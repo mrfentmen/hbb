@@ -82,7 +82,10 @@ pub fn pad_inline_flags(event: &Event) -> Vec<Option<bool>> {
 
 /// The event's text without inlined file content (its full text when none was inlined).
 pub fn caption_text(event: &Event) -> &str {
-    event.caption_text.as_deref().unwrap_or(event.text.as_deref().unwrap_or(""))
+    event
+        .caption_text
+        .as_deref()
+        .unwrap_or(event.text.as_deref().unwrap_or(""))
 }
 
 pub fn item_notes(event: &Event) -> &[String] {
@@ -219,7 +222,10 @@ where
 }
 
 fn thread_id(event: &Event) -> Option<String> {
-    event.source.as_ref().and_then(|source| source.thread_id.clone())
+    event
+        .source
+        .as_ref()
+        .and_then(|source| source.thread_id.clone())
 }
 
 fn has_session_key(event: &Event) -> bool {
@@ -253,7 +259,9 @@ where
     let route = route_key(&event);
     let mut reroute = reroute;
     let mut lane = format!("{key}|{}", route.as_deref().unwrap_or("None"));
-    let base_differs = pending.get(key).is_some_and(|base| route_key(base) != route);
+    let base_differs = pending
+        .get(key)
+        .is_some_and(|base| route_key(base) != route);
     if let Some(base) = pending.get_mut(key).filter(|_| base_differs) {
         reroute(base);
     }
@@ -286,7 +294,12 @@ where
             )
         })
         .unwrap_or_default();
-    let text = merged_text(existing.text.as_deref(), &event, incoming_text.as_deref(), merge);
+    let text = merged_text(
+        existing.text.as_deref(),
+        &event,
+        incoming_text.as_deref(),
+        merge,
+    );
     existing.text = text;
 
     if existing.caption_text.is_some() || event.caption_text.is_some() {
@@ -295,7 +308,13 @@ where
             existing.text = Some(captions);
             existing.media_text_inlined = pad_inline_flags(existing)
                 .into_iter()
-                .map(|flag| if flag == Some(true) { Some(false) } else { flag })
+                .map(|flag| {
+                    if flag == Some(true) {
+                        Some(false)
+                    } else {
+                        flag
+                    }
+                })
                 .collect();
         }
     }

@@ -25,7 +25,10 @@ fn inlined_event(caption: &str, injection: &str, path: &str) -> Event {
 }
 
 fn route(event: &Event) -> Option<String> {
-    event.source.as_ref().and_then(|source| source.thread_id.clone())
+    event
+        .source
+        .as_ref()
+        .and_then(|source| source.thread_id.clone())
 }
 
 #[test]
@@ -82,7 +85,11 @@ fn plain_caption_album_keeps_inlined_file_text() {
 fn command_caption_leads_and_inlined_siblings_become_attachments() {
     let mut pending = HashMap::new();
     for (caption, path, body) in [
-        ("/goal summarize both reports", "a.txt", "[Content of a.txt]:\nx"),
+        (
+            "/goal summarize both reports",
+            "a.txt",
+            "[Content of a.txt]:\nx",
+        ),
         ("", "b.txt", "[Content of b.txt]:\ny"),
     ] {
         let event = inlined_event(caption, body, path);
@@ -234,9 +241,7 @@ fn routing_adopt_and_recovery_pin_the_turn() {
     resolve_routing(&mut fresh, false, |_| {
         panic!("a pinned route must not be recovered again")
     });
-    resolve_routing(&mut fresh, true, |_| {
-        panic!("a bound route stays bound")
-    });
+    resolve_routing(&mut fresh, true, |_| panic!("a bound route stays bound"));
 
     let mut keyed = Event {
         source: Some(Source::default()),
