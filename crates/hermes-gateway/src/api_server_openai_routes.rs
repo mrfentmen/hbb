@@ -493,24 +493,20 @@ pub fn trim_tool_items(items: &mut [Value]) {
                 item["arguments"] = Value::String(serde_json::to_string(&args).unwrap_or_default());
             }
             Some("function_call_output") => {
-                let _ = item
-                    .get_mut("output")
-                    .and_then(Value::as_array_mut)
-                    .and_then(|output| output.first_mut())
-                    .and_then(|first| {
-                        let text = if field_str(first, "type") == Some("input_text") {
-                            first
-                                .get("text")
-                                .and_then(Value::as_str)
-                                .filter(|text| text.chars().count() > 1000)
-                        } else {
-                            None
-                        };
-                        if let Some(text) = text {
-                            first["text"] = Value::String(cap_text(text, 500));
-                        }
-                        Some(())
-                    });
+                let output = item.get_mut("output").and_then(Value::as_array_mut);
+                if let Some(first) = output.and_then(|rows| rows.first_mut()) {
+                    let text = if field_str(first, "type") == Some("input_text") {
+                        first
+                            .get("text")
+                            .and_then(Value::as_str)
+                            .filter(|text| text.chars().count() > 1000)
+                    } else {
+                        None
+                    };
+                    if let Some(text) = text {
+                        first["text"] = Value::String(cap_text(text, 500));
+                    }
+                }
             }
             _ => {}
         }
@@ -2157,7 +2153,7 @@ impl ResponsesStream {
         if self.config.terminal_replay {
             self.final_response_text = if agent_final.is_empty() {
                 redact_api_error_text(
-                    &field_str(result, "error").unwrap_or("(No response generated)"),
+                    field_str(result, "error").unwrap_or("(No response generated)"),
                     None,
                 )
             } else {
@@ -2365,7 +2361,7 @@ impl ResponsesStream {
         }
         let error = if status == "failed" {
             Some(redact_api_error_text(
-                &field_str(&result, "error")
+                field_str(&result, "error")
                     .filter(|s| !s.is_empty())
                     .unwrap_or("The admitted turn failed."),
                 None,
