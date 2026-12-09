@@ -30,6 +30,7 @@
 //!   no SQLite dependency and the root `Cargo.lock` is owned by Buffy. Behavior,
 //!   row shape, dedup and lifecycle match upstream (see module docs).
 
+pub mod classify_items;
 pub mod cron_expr;
 pub mod delivery_origin;
 pub mod error;
