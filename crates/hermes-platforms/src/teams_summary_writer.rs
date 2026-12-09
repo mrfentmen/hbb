@@ -45,9 +45,11 @@ impl WebhookTransport for SystemWebhookTransport {
             .timeout(Duration::from_secs(20))
             .build()
             .map_err(|error| error.to_string())?;
+        let payload = serde_json::to_string(body).map_err(|error| error.to_string())?;
         let response = client
             .post(url)
-            .json(body)
+            .header("Content-Type", "application/json")
+            .body(payload)
             .send()
             .map_err(|error| error.to_string())?;
         let status = response.status();
