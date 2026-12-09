@@ -272,7 +272,7 @@ fn listing_orders_by_instant_across_dst_fall_back() {
     let index = AtomicUsize::new(0);
     let stamps = [earlier, later];
     let store = IncidentStore::with_clock(path.clone(), move || {
-        stamps[index.fetch_add(1, Ordering::Relaxed)].clone()
+        stamps[index.fetch_add(1, Ordering::Relaxed)]
     });
 
     let (first, _) = store
