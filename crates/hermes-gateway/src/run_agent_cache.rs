@@ -167,11 +167,12 @@ pub fn agent_config_signature(input: SignatureInput<'_>) -> String {
     fnv16(&fields.join("\u{1f}"))
 }
 
-fn cfg_get<'a>(config: Option<&'a Map<String, Value>>, section: &str, key: &str) -> Option<&'a Value> {
-    config?
-        .get(section)?
-        .as_object()?
-        .get(key)
+fn cfg_get<'a>(
+    config: Option<&'a Map<String, Value>>,
+    section: &str,
+    key: &str,
+) -> Option<&'a Value> {
+    config?.get(section)?.as_object()?.get(key)
 }
 
 fn cfg_value<'a>(

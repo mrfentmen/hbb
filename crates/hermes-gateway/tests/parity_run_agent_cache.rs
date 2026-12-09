@@ -25,7 +25,10 @@ fn signature(model: &str, api_key: &str, provider: &str) -> String {
 
 #[test]
 fn signature_separates_credentials_and_full_tokens() {
-    assert_ne!(signature("claude-sonnet-4", "k", "p"), signature("claude-opus-4.6", "k", "p"));
+    assert_ne!(
+        signature("claude-sonnet-4", "k", "p"),
+        signature("claude-opus-4.6", "k", "p")
+    );
     assert_ne!(
         signature("gpt-5.3-codex", "eyJhbGci.token-a", "openai-codex"),
         signature("gpt-5.3-codex", "eyJhbGci.token-b", "openai-codex")
@@ -104,11 +107,16 @@ fn cache_busting_config_uses_defaults_and_legacy_toggle() {
     let legacy_out = extract_cache_busting_config(Some(&legacy), &defaults, None, &BTreeMap::new());
     let modern_out = extract_cache_busting_config(Some(&modern), &defaults, None, &BTreeMap::new());
     let checkpoints = |out: &BTreeMap<String, Value>| -> Vec<(&String, &Value)> {
-        out.iter().filter(|(key, _)| key.starts_with("checkpoints.")).collect()
+        out.iter()
+            .filter(|(key, _)| key.starts_with("checkpoints."))
+            .collect()
     };
     assert_eq!(checkpoints(&legacy_out), checkpoints(&modern_out));
 
-    let broken = json!({"compression": "broken"}).as_object().unwrap().clone();
+    let broken = json!({"compression": "broken"})
+        .as_object()
+        .unwrap()
+        .clone();
     let safe = extract_cache_busting_config(Some(&broken), &defaults, None, &BTreeMap::new());
     assert_eq!(safe["compression.enabled"], json!(true));
 
@@ -151,7 +159,10 @@ fn run_generations_are_monotonic_and_one_shot_notes_are_consumed() {
     assert_eq!(generations.invalidate("k"), 2);
     assert!(generations.is_current("k", 2));
     assert!(!generations.is_current("k", 1));
-    assert!(generations.is_current("", 99), "empty key is always current");
+    assert!(
+        generations.is_current("", 99),
+        "empty key is always current"
+    );
 
     let mut notes = SidecarNotes::default();
     notes.set("k", vec!["must deliver".to_owned()]);
@@ -201,12 +212,7 @@ fn eviction_plans_protect_mid_turn_and_recent_sessions() {
         ("midturn".to_owned(), "running".to_owned()),
     ];
     assert_eq!(
-        plan_pressure_evictions(
-            &pressure,
-            |_key, agent| agent != "running",
-            2,
-            2
-        ),
+        plan_pressure_evictions(&pressure, |_key, agent| agent != "running", 2, 2),
         vec!["old".to_owned()]
     );
 }
