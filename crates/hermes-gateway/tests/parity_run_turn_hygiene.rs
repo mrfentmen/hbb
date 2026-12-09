@@ -745,7 +745,7 @@ fn turn_hold_timeout_and_unwind_outcomes_stay_fail_closed() {
     assert!(outcome.notice.is_none());
 }
 
-#[derive(Default)]
+#[derive(Default, Clone)]
 struct FlowCalls {
     codex: usize,
     detach: usize,
