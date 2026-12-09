@@ -62,6 +62,7 @@ pub mod scheduler_bookkeeping;
 pub mod scheduler_delivery_standalone;
 pub mod scheduler_turn_verdict;
 pub mod skill_blueprints;
+pub mod suggestion_catalog;
 pub mod suggestions;
 pub mod ticker;
 pub mod tz;
@@ -130,6 +131,10 @@ pub use scheduler_turn_verdict::{
 pub use skill_blueprints::{
     blueprint_spec_for_installed, blueprint_to_job_spec, parse_blueprint,
     register_blueprint_suggestion, BlueprintError, BlueprintSpec,
+};
+pub use suggestion_catalog::{
+    classify_items_script_path, seed_catalog_suggestions, CatalogEntry, JobSpec,
+    SuggestionRequest, CATALOG,
 };
 pub use ticker::{
     advance_tick, fire_claim_is_stale, inactivity_limit, inactivity_timed_out,
