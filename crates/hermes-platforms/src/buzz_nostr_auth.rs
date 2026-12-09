@@ -61,10 +61,10 @@ impl U256 {
 
     fn shr1(self) -> Self {
         let mut out = [0u64; 4];
-        for i in (0..4).rev() {
+        for i in 0..4 {
             out[i] = self.0[i] >> 1;
-            if i > 0 {
-                out[i] |= self.0[i - 1] << 63;
+            if i + 1 < 4 {
+                out[i] |= self.0[i + 1] << 63;
             }
         }
         Self(out)
