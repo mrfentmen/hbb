@@ -9,14 +9,14 @@
 use std::cell::{Cell, RefCell};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use hermes_cron::scheduler_detached_worker::{
     close_late_session_db_result, defer_teardown_to_running_worker,
     reap_terminal_worker_in_background, DoneCallback, DoneFuture, StoreHandle, TeardownContext,
 };
 
-type Log = Arc<RefCell<Vec<String>>>;
+type Log = Arc<Mutex<Vec<String>>>;
 
 struct FakeFuture {
     done: Cell<bool>,
@@ -95,7 +95,7 @@ fn callbacks(
     let teardown_log = Arc::clone(log);
     (
         move |ctx: &TeardownContext| {
-            finalize_log.borrow_mut().push(format!(
+            finalize_log.lock().unwrap().push(format!(
                 "finalize:{}:{}:{}:{}",
                 ctx.job_id,
                 ctx.job_name,
@@ -104,14 +104,14 @@ fn callbacks(
             ));
         },
         move |job_id: &str| {
-            teardown_log.borrow_mut().push(format!("teardown:{job_id}"));
+            teardown_log.lock().unwrap().push(format!("teardown:{job_id}"));
         },
     )
 }
 
 #[test]
 fn teardown_is_deferred_until_the_future_completes() {
-    let log: Log = Arc::new(RefCell::new(Vec::new()));
+    let log: Log = Arc::new(Mutex::new(Vec::new()));
     let future = FakeFuture::running();
     let (finalize, teardown) = callbacks(&log);
 
@@ -122,11 +122,11 @@ fn teardown_is_deferred_until_the_future_completes() {
         finalize,
         teardown
     ));
-    assert!(log.borrow().is_empty());
+    assert!(log.lock().unwrap().is_empty());
 
     future.complete();
     assert_eq!(
-        *log.borrow(),
+        log.lock().unwrap().clone(),
         vec![
             "finalize:detached-worker:detached worker:cron_detached-worker:-".to_owned(),
             "teardown:detached-worker".to_owned(),
@@ -136,7 +136,7 @@ fn teardown_is_deferred_until_the_future_completes() {
 
 #[test]
 fn absent_or_done_future_returns_false_without_registering() {
-    let log: Log = Arc::new(RefCell::new(Vec::new()));
+    let log: Log = Arc::new(Mutex::new(Vec::new()));
     let (finalize, teardown) = callbacks(&log);
     assert!(!defer_teardown_to_running_worker(
         None,
@@ -145,7 +145,7 @@ fn absent_or_done_future_returns_false_without_registering() {
         finalize,
         teardown
     ));
-    assert!(log.borrow().is_empty());
+    assert!(log.lock().unwrap().is_empty());
 
     let future = FakeFuture::finished();
     let (finalize, teardown) = callbacks(&log);
@@ -157,12 +157,12 @@ fn absent_or_done_future_returns_false_without_registering() {
         teardown
     ));
     assert_eq!(future.callbacks.borrow().len(), 0);
-    assert!(log.borrow().is_empty());
+    assert!(log.lock().unwrap().is_empty());
 }
 
 #[test]
 fn no_session_db_skips_finalize_but_still_tears_down() {
-    let log: Log = Arc::new(RefCell::new(Vec::new()));
+    let log: Log = Arc::new(Mutex::new(Vec::new()));
     let future = FakeFuture::running();
     let (finalize, teardown) = callbacks(&log);
 
@@ -175,14 +175,14 @@ fn no_session_db_skips_finalize_but_still_tears_down() {
     ));
     future.complete();
 
-    let entries = log.borrow();
+    let entries = log.lock().unwrap();
     assert_eq!(entries.len(), 1);
     assert_eq!(entries[0], "teardown:detached-worker");
 }
 
 #[test]
 fn inline_completion_runs_the_callback_exactly_once() {
-    let log: Log = Arc::new(RefCell::new(Vec::new()));
+    let log: Log = Arc::new(Mutex::new(Vec::new()));
     let (finalize, teardown) = callbacks(&log);
 
     assert!(defer_teardown_to_running_worker(
@@ -192,19 +192,19 @@ fn inline_completion_runs_the_callback_exactly_once() {
         finalize,
         teardown
     ));
-    assert_eq!(log.borrow().len(), 2);
+    assert_eq!(log.lock().unwrap().len(), 2);
 }
 
 #[test]
 fn teardown_runs_even_when_finalize_unwinds() {
-    let log: Log = Arc::new(RefCell::new(Vec::new()));
+    let log: Log = Arc::new(Mutex::new(Vec::new()));
     let teardown_log = Arc::clone(&log);
     let future = FakeFuture::running();
     let finalize = |_ctx: &TeardownContext| {
         panic!("finalize failed");
     };
     let teardown = move |job_id: &str| {
-        teardown_log.borrow_mut().push(format!("teardown:{job_id}"));
+        teardown_log.lock().unwrap().push(format!("teardown:{job_id}"));
     };
 
     assert!(defer_teardown_to_running_worker(
@@ -215,7 +215,10 @@ fn teardown_runs_even_when_finalize_unwinds() {
         teardown
     ));
     future.complete_with_panic();
-    assert_eq!(*log.borrow(), vec!["teardown:detached-worker".to_owned()]);
+    assert_eq!(
+        log.lock().unwrap().clone(),
+        vec!["teardown:detached-worker".to_owned()]
+    );
 }
 
 struct CountingHandle {
