@@ -81,7 +81,12 @@ pub fn cfg_str(config: Option<&Value>, section: &str, key: &str) -> String {
 }
 
 /// `_env_or_cfg_str` (upstream lines 144-147).
-pub fn env_or_cfg_str(env: Option<&str>, config: Option<&Value>, section: &str, key: &str) -> String {
+pub fn env_or_cfg_str(
+    env: Option<&str>,
+    config: Option<&Value>,
+    section: &str,
+    key: &str,
+) -> String {
     let env = env.unwrap_or("").trim();
     if !env.is_empty() {
         return env.to_owned();
@@ -143,7 +148,10 @@ pub struct ChannelPlatformConfig {
 /// loader's merge machinery: the nested `platforms.<name>` block supplies the
 /// defaults, a top-level `<name>` block wins when it sets `channel_overrides`,
 /// and the root block's own keys win for `allow_silence`.
-pub fn platform_block_from_config(raw: Option<&Value>, platform: &str) -> Option<ChannelPlatformConfig> {
+pub fn platform_block_from_config(
+    raw: Option<&Value>,
+    platform: &str,
+) -> Option<ChannelPlatformConfig> {
     let raw = raw?.as_object()?;
     let nested = raw
         .get("platforms")
@@ -259,7 +267,8 @@ pub fn silence_allowed_for_source(
     if silence_allowed(display_kind, reply_expected, None, agent_result) {
         return true;
     }
-    let shared = !DM_CHAT_TYPES.contains(&chat_type.unwrap_or("").trim().to_ascii_lowercase().as_str());
+    let shared =
+        !DM_CHAT_TYPES.contains(&chat_type.unwrap_or("").trim().to_ascii_lowercase().as_str());
     if allow_silence.is_none() && shared && warning_notice_suppressed {
         return silence_allowed(display_kind, reply_expected, Some(true), agent_result);
     }
@@ -305,11 +314,7 @@ pub fn load_busy_input_mode(env: Option<&str>, config: Option<&Value>) -> String
 
 /// `_load_busy_text_mode` (upstream lines 451-462): an explicit legacy
 /// interrupt/queue wins; otherwise follow `busy_input_mode == queue`.
-pub fn load_busy_text_mode(
-    env: Option<&str>,
-    config: Option<&Value>,
-    input_mode: &str,
-) -> String {
+pub fn load_busy_text_mode(env: Option<&str>, config: Option<&Value>, input_mode: &str) -> String {
     let legacy = env_or_cfg_str(env, config, "display", "busy_text_mode").to_ascii_lowercase();
     if legacy == "interrupt" || legacy == "queue" {
         return legacy;
@@ -326,8 +331,14 @@ pub fn load_busy_text_mode(
 pub fn busy_text_timing_from_config(config: Option<&Value>, warn: &dyn Fn(&str)) -> (f64, f64) {
     let mut out = Vec::new();
     for (key, default) in [
-        ("busy_text_debounce_seconds", DEFAULT_BUSY_TEXT_DEBOUNCE_SECONDS),
-        ("busy_text_hard_cap_seconds", DEFAULT_BUSY_TEXT_HARD_CAP_SECONDS),
+        (
+            "busy_text_debounce_seconds",
+            DEFAULT_BUSY_TEXT_DEBOUNCE_SECONDS,
+        ),
+        (
+            "busy_text_hard_cap_seconds",
+            DEFAULT_BUSY_TEXT_HARD_CAP_SECONDS,
+        ),
     ] {
         let Some(raw) = cfg_get(config, "display", key) else {
             out.push(default);
@@ -337,11 +348,16 @@ pub fn busy_text_timing_from_config(config: Option<&Value>, warn: &dyn Fn(&str))
             out.push(default);
             continue;
         }
-        let parsed = py_string(raw).parse::<f64>().ok().filter(|value| *value >= 0.0 && value.is_finite());
+        let parsed = py_string(raw)
+            .parse::<f64>()
+            .ok()
+            .filter(|value| *value >= 0.0 && value.is_finite());
         match parsed {
             Some(value) => out.push(value),
             None => {
-                warn(&format!("display.{key}={raw} is not a non-negative number; using {default}"));
+                warn(&format!(
+                    "display.{key}={raw} is not a non-negative number; using {default}"
+                ));
                 out.push(default);
             }
         }
@@ -360,7 +376,9 @@ pub fn human_delay_from_config(config: Option<&Value>, warn: &dyn Fn(&str)) -> O
     let (mut lo, mut hi) = DEFAULT_HUMAN_DELAY_RANGE_MS;
     if mode != "natural" {
         if mode != "custom" {
-            warn(&format!("human_delay.mode={mode} is not off/natural/custom; using natural"));
+            warn(&format!(
+                "human_delay.mode={mode} is not off/natural/custom; using natural"
+            ));
             return DEFAULT_HUMAN_DELAY_RANGE_MS.into();
         }
         let mut bounds = Vec::new();
@@ -370,12 +388,16 @@ pub fn human_delay_from_config(config: Option<&Value>, warn: &dyn Fn(&str)) -> O
                 None | Some(Value::Null) => default,
                 Some(Value::String(s)) if s.is_empty() => default,
                 Some(value) => py_string(value).parse::<i64>().unwrap_or_else(|_| {
-                    warn(&format!("human_delay.{key}={raw:?} is not a non-negative integer; using {default}"));
+                    warn(&format!(
+                        "human_delay.{key}={raw:?} is not a non-negative integer; using {default}"
+                    ));
                     default
                 }),
             };
             if value < 0 {
-                warn(&format!("human_delay.{key}={value} is not a non-negative integer; using {default}"));
+                warn(&format!(
+                    "human_delay.{key}={value} is not a non-negative integer; using {default}"
+                ));
                 bounds.push(default);
             } else {
                 bounds.push(value);
@@ -384,7 +406,9 @@ pub fn human_delay_from_config(config: Option<&Value>, warn: &dyn Fn(&str)) -> O
         lo = bounds[0];
         hi = bounds[1];
         if lo > hi {
-            warn(&format!("human_delay.min_ms={lo} exceeds human_delay.max_ms={hi}; using natural range"));
+            warn(&format!(
+                "human_delay.min_ms={lo} exceeds human_delay.max_ms={hi}; using natural range"
+            ));
             lo = DEFAULT_HUMAN_DELAY_RANGE_MS.0;
             hi = DEFAULT_HUMAN_DELAY_RANGE_MS.1;
         }
@@ -400,7 +424,8 @@ pub fn parse_reasoning_command_args(raw_args: &str) -> (String, bool) {
     if text.is_empty() {
         return (String::new(), false);
     }
-    let tokens = shlex_split(&text).unwrap_or_else(|| text.split_whitespace().map(str::to_owned).collect());
+    let tokens =
+        shlex_split(&text).unwrap_or_else(|| text.split_whitespace().map(str::to_owned).collect());
     let persist = tokens.iter().any(|token| token == "--global");
     let value = tokens
         .into_iter()
