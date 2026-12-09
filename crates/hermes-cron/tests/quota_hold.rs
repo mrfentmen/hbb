@@ -107,8 +107,8 @@ fn weekly_cron_recovers_at_the_window_boundary_and_fingerprints_the_fire() {
     let parked = held["next_run_at"].as_str().unwrap().to_owned();
     assert_eq!(
         parked,
-        utc("2026-09-19T08:01:00Z").to_rfc3339(),
-        "20h + slack lands before the next weekly occurrence"
+        utc("2026-09-19T08:02:00Z").to_rfc3339(),
+        "20h + 60s slack lands before the next weekly occurrence"
     );
     assert_eq!(held[STATE_KEY].as_str(), Some(parked.as_str()));
     assert_eq!(
@@ -121,7 +121,8 @@ fn weekly_cron_recovers_at_the_window_boundary_and_fingerprints_the_fire() {
 
     // The stale-error re-arm sees the marker and leaves the job parked. At
     // the boundary it is no longer active, so the job is due again.
-    assert!(!hold_active(&held, utc("2026-09-19T08:01:00Z")));
+    assert!(hold_active(&held, utc("2026-09-19T08:01:00Z")));
+    assert!(!hold_active(&held, utc("2026-09-19T08:02:00Z")));
 
     let mut edited = held.clone();
     edited["schedule"] = json!({"kind": "cron", "expr": "0 9 * * *"});
