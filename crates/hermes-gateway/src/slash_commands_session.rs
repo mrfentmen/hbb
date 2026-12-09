@@ -233,17 +233,14 @@ pub fn is_shared_session_source(source: &SessionSource, isolation: SessionIsolat
 
 /// PARITY: `_same_matrix_room` (lines 405-411).
 pub fn same_matrix_room(current: &SessionSource, origin: Option<&SessionSource>) -> bool {
-    match origin {
+    matches!(
+        origin,
         Some(origin)
             if origin.platform == MATRIX
                 && current.platform == MATRIX
                 && origin.chat_id == current.chat_id
-                && origin.thread_id == current.thread_id =>
-        {
-            true
-        }
-        _ => false,
-    }
+                && origin.thread_id == current.thread_id
+    )
 }
 
 /// PARITY: `_same_non_dm_origin` (lines 435-449).
@@ -798,7 +795,7 @@ fn grouped_number(value: usize) -> String {
     let len = digits.len();
     let mut out = String::with_capacity(len + (len - 1) / 3);
     for (index, digit) in digits.chars().enumerate() {
-        if index > 0 && (len - index) % 3 == 0 {
+        if index > 0 && (len - index).is_multiple_of(3) {
             out.push(',');
         }
         out.push(digit);
@@ -1056,7 +1053,7 @@ pub fn parse_save_args(raw: &str) -> Result<(String, bool), String> {
 /// host, not just the one `os.path.basename` runs on.
 pub fn save_filename(filename: &str, session_id: &str, fmt: &str) -> String {
     let base = filename
-        .rsplit(|c| c == '/' || c == '\\')
+        .rsplit(['/', '\\'])
         .next()
         .unwrap_or(filename);
     if base.is_empty() {
@@ -1144,7 +1141,7 @@ pub fn resume_listing_title(include_unnamed: bool, search_query: Option<&str>) -
 }
 
 /// PARITY: the numbered row filter of `_resolve_resume_target` (lines 1183-1194).
-pub fn resume_pick<'a>(rows: &'a [SessionRow], index: usize) -> Option<&'a SessionRow> {
+pub fn resume_pick(rows: &[SessionRow], index: usize) -> Option<&SessionRow> {
     if index == 0 {
         return None;
     }
