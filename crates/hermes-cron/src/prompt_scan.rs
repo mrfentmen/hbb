@@ -60,7 +60,7 @@ fn find_positions(text: &str, needle: &str) -> Vec<usize> {
     text.match_indices(needle).map(|(pos, _)| pos).collect()
 }
 
-fn command_line<'a>(text: &'a str, pos: usize, len: usize) -> Option<&'a str> {
+fn command_line(text: &str, pos: usize, len: usize) -> Option<&str> {
     let after = required_ws(text, pos + len)?;
     let end = text[after..]
         .find('\n')
@@ -541,8 +541,8 @@ pub fn strip_invisible_unicode(prompt: &str) -> (String, Vec<char>) {
     let mut start = 0;
     while start + 6 < chars.len() {
         if is_rgi_flag_at(&chars, start) {
-            for idx in start + 1..start + 7 {
-                flag_tags[idx] = true;
+            for flag in flag_tags.iter_mut().skip(start + 1).take(6) {
+                *flag = true;
             }
             start += 7;
         } else {
