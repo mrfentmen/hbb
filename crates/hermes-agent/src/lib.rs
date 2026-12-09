@@ -15,6 +15,7 @@ pub mod agent_runtime_helpers_placeholders;
 pub mod api_error_summary;
 pub mod approval;
 pub mod async_utils;
+pub mod aux_accounting;
 pub mod auxiliary_client;
 pub mod auxiliary_local_runtime;
 pub mod auxiliary_profile_gates;
