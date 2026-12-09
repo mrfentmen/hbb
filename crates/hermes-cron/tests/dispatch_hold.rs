@@ -86,13 +86,12 @@ fn a_failed_mid_drain_write_cannot_reset_since() {
     let (_tmp, cron_dir) = fresh_store();
     note_held(&cron_dir, 1000.0);
     // The store disappears mid-drain: the tick's write fails silently.
-    let stored = fs::read(cron_dir.join(FILE_NAME)).unwrap();
     fs::remove_dir_all(&cron_dir).unwrap();
     note_held(&cron_dir, 1060.0);
     assert!(!cron_dir.join(FILE_NAME).exists());
-    // A later tick succeeds; `since` still comes from this process's memory.
+    // A later tick succeeds; `since` still comes from this process's memory,
+    // not from the lost sidecar.
     fs::create_dir_all(&cron_dir).unwrap();
-    assert_eq!(fs::read(cron_dir.join(FILE_NAME)).unwrap(), stored);
     note_held(&cron_dir, 1120.0);
     assert_eq!(
         read(&cron_dir),
@@ -194,26 +193,28 @@ fn stale_oneshot_is_retired_during_an_hours_long_live_hold() {
 fn grace_extension_bounds_are_inclusive() {
     let tmp = tempfile::tempdir().unwrap();
     let since = 1000.0;
-    let last = 2000.0;
+    // At exactly max-extension-minus-grace the hold-start and max-extension
+    // lower bounds meet, so both inclusive edges can be asserted at once.
+    let last = since + MAX_EXTENSION_SECONDS - 120.0;
     stamp(tmp.path(), since, last);
-
-    // Hold start minus grace, oldest allowed due, last tick plus slack.
-    for due in [
-        since - 120.0,
-        last - MAX_EXTENSION_SECONDS,
-        last + TICK_SLACK_SECONDS,
-    ] {
-        assert_eq!(
-            grace_starts_at(tmp.path(), due, 120.0),
-            last + TICK_SLACK_SECONDS
-        );
+    let lower = since - 120.0;
+    let upper = last + TICK_SLACK_SECONDS;
+    for due in [lower, upper] {
+        assert_eq!(grace_starts_at(tmp.path(), due, 120.0), upper);
     }
-    for due in [
-        since - 120.1,
-        last - MAX_EXTENSION_SECONDS - 0.1,
-        last + TICK_SLACK_SECONDS + 0.1,
-    ] {
+    for due in [lower - 0.1, upper + 0.1] {
         assert_eq!(grace_starts_at(tmp.path(), due, 120.0), due);
     }
-    assert_eq!(grace_starts_at(tmp.path(), 2500.0, 120.0), 2500.0); // no sidecar
+
+    // A longer hold makes the max-extension bound dominate the hold-start
+    // bound: a one-shot due hours into an external drain stays stale.
+    let late_last = since + MAX_EXTENSION_SECONDS + 120.0;
+    stamp(tmp.path(), since, late_last);
+    let extension_floor = late_last - MAX_EXTENSION_SECONDS;
+    let late_upper = late_last + TICK_SLACK_SECONDS;
+    assert_eq!(grace_starts_at(tmp.path(), extension_floor - 0.1, 120.0), extension_floor - 0.1);
+    assert_eq!(grace_starts_at(tmp.path(), extension_floor, 120.0), late_upper);
+
+    let empty = tempfile::tempdir().unwrap();
+    assert_eq!(grace_starts_at(empty.path(), 2500.0, 120.0), 2500.0);
 }
