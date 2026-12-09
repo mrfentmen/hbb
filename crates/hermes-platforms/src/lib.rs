@@ -67,4 +67,5 @@ pub mod slack;
 pub mod slack_image_batch;
 pub mod telegram;
 pub mod telegram_media_retry;
+pub mod telegram_send_path_recovery;
 pub mod telegram_topic_transfer;
