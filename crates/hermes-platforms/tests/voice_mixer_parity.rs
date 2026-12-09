@@ -47,7 +47,7 @@ fn ambient_loops_and_stays_below_the_configured_gain() {
     mixer.set_ambient(Some(&ambient), Some(0.2));
     let peaks: Vec<i16> = (0..100).map(|_| peak(&mixer.read())).collect();
     assert!(peaks[10..].iter().any(|p| *p > 0));
-    assert!(peaks.iter().copied().max().unwrap_or(0) < (32767 * 0.5) as i16);
+    assert!(peaks.iter().copied().max().unwrap_or(0) < 16_383);
 }
 
 #[test]
