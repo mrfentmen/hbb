@@ -10,6 +10,9 @@ use hermes_platforms::platforms::bluebubbles::{
     apply_env_overrides_with, Authz, PlatformConfig, AUTHZ, ENV_ENABLE_CREDENTIALS, PLATFORM_NAME,
 };
 use hermes_platforms::platforms::discord::adapter_authorization as authz;
+use hermes_platforms::platforms::discord::adapter_thread_titles::{
+    ChannelRef, ChannelView, SemanticThreadRenames, ThreadView, MAX_RECORDS,
+};
 use hermes_platforms::platforms::matrix::media_download::{
     download_mxc_capped, download_request, read_body_capped, MediaDownloadError,
 };
@@ -1013,4 +1016,146 @@ fn matrix_media_download_over_loopback_uses_cap_and_auth() {
     assert!(requests[1]
         .to_ascii_lowercase()
         .contains("bearer synthetic-token"));
+}
+
+// Parity for plugins/platforms/discord/adapter_thread_titles.py @ a6d60ed (inventory key
+// `plugins.platforms.discord.adapter_thread_titles`). The caller owns the REST edit and the
+// gateway event delivery; these tests drive the real record lifecycle and chat-name rendering.
+
+const OPENING: &str = "what broke?";
+const TITLE: &str = "Database outage";
+
+#[test]
+fn discord_thread_titles_hermes_title_keeps_the_replaced_name() {
+    let mut renames = SemanticThreadRenames::default();
+    let result: Result<(), ()> = renames.attempt("800", OPENING, TITLE, |_| Ok(()));
+    assert_eq!(result, Ok(()));
+    renames.observe_event("800", TITLE);
+
+    // A cache that has not caught up with the edit still reads as the pre-title turn.
+    assert_eq!(renames.display_name("800", OPENING), OPENING);
+    assert_eq!(renames.display_name("800", TITLE), OPENING);
+}
+
+#[test]
+fn discord_thread_titles_moderator_rename_retires_the_record() {
+    let mut renames = SemanticThreadRenames::default();
+    let _: Result<(), ()> = renames.attempt("800", OPENING, TITLE, |_| Ok(()));
+    renames.observe_event("800", TITLE);
+    renames.observe_event("800", "Renamed by a moderator");
+    assert_eq!(
+        renames.display_name("800", "Renamed by a moderator"),
+        "Renamed by a moderator"
+    );
+    assert_eq!(renames.display_name("800", TITLE), TITLE);
+}
+
+#[test]
+fn discord_thread_titles_restoring_the_title_after_a_moderator_edit_shows_as_itself() {
+    let mut renames = SemanticThreadRenames::default();
+    let _: Result<(), ()> = renames.attempt("800", OPENING, TITLE, |_| Ok(()));
+    renames.observe_event("800", TITLE);
+    // Equal text is not edit provenance: this is a moderator's change, not Hermes's step.
+    renames.observe_event("800", OPENING);
+    assert_eq!(renames.display_name("800", TITLE), TITLE);
+}
+
+#[test]
+fn discord_thread_titles_moderator_round_trip_during_the_edit_retires_the_record() {
+    let mut renames = SemanticThreadRenames::default();
+    let result: Result<(), ()> = renames.attempt("800", OPENING, TITLE, |active| {
+        for event in [TITLE, OPENING, TITLE] {
+            active.observe_event("800", event);
+        }
+        Ok(())
+    });
+    assert_eq!(result, Ok(()));
+    assert_eq!(renames.display_name("800", TITLE), TITLE);
+}
+
+#[test]
+fn discord_thread_titles_failed_edit_drops_its_record_but_keeps_a_newer_one() {
+    let mut renames = SemanticThreadRenames::default();
+    let failed: Result<(), &str> =
+        renames.attempt("800", OPENING, TITLE, |_| Err("REST edit failed"));
+    assert_eq!(failed, Err("REST edit failed"));
+    assert_eq!(renames.display_name("800", TITLE), TITLE);
+
+    let nested: Result<(), &str> = renames.attempt("800", OPENING, TITLE, |active| {
+        let _: Result<(), &str> = active.attempt("800", OPENING, TITLE, |_| Ok(()));
+        Err("outer edit failed")
+    });
+    assert_eq!(nested, Err("outer edit failed"));
+    assert_eq!(renames.display_name("800", TITLE), OPENING);
+}
+
+#[test]
+fn discord_thread_titles_evicts_the_oldest_record_over_the_cap() {
+    let mut renames = SemanticThreadRenames::default();
+    for index in 0..MAX_RECORDS {
+        let _: Result<(), ()> =
+            renames.attempt(&format!("thread-{index}"), "old", "new", |_| Ok(()));
+    }
+    let _: Result<(), ()> = renames.attempt("newest", "old", "new", |_| Ok(()));
+    assert_eq!(renames.display_name("thread-0", "new"), "new");
+    assert_eq!(renames.display_name("newest", "new"), "old");
+}
+
+#[test]
+fn discord_thread_titles_render_forum_guild_and_parent_context() {
+    let mut renames = SemanticThreadRenames::default();
+    let _: Result<(), ()> = renames.attempt("800", OPENING, TITLE, |_| Ok(()));
+    renames.observe_event("800", TITLE);
+
+    let forum = ThreadView {
+        id: "800".into(),
+        name: TITLE.into(),
+        parent_name: Some("ops".into()),
+        guild_name: Some("Hermes Server".into()),
+        forum_parent: true,
+        topic: Some("topic".into()),
+    };
+    let (chat_name, topic) = renames.guild_channel_labels(&ChannelRef::Thread(forum.clone()));
+    assert_eq!(chat_name, "Hermes Server / ops / what broke?");
+    assert_eq!(topic.as_deref(), Some("topic"));
+
+    let channel = ChannelRef::Thread(ThreadView {
+        forum_parent: false,
+        ..forum
+    });
+    assert_eq!(
+        renames.guild_channel_labels(&channel).0,
+        "Hermes Server / #ops / what broke?"
+    );
+
+    let parent_only = ThreadView {
+        id: "801".into(),
+        name: "plain".into(),
+        parent_name: Some("ops".into()),
+        guild_name: None,
+        forum_parent: false,
+        topic: None,
+    };
+    assert_eq!(renames.format_thread_chat_name(&parent_only), "ops / plain");
+
+    let fallback = ThreadView {
+        id: "802".into(),
+        name: String::new(),
+        parent_name: None,
+        guild_name: None,
+        forum_parent: false,
+        topic: None,
+    };
+    assert_eq!(renames.format_thread_chat_name(&fallback), "802");
+
+    let guild = ChannelRef::Guild(ChannelView {
+        id: "700".into(),
+        name: "general".into(),
+        guild_name: Some("Hermes Server".into()),
+        topic: None,
+    });
+    assert_eq!(
+        renames.guild_channel_labels(&guild).0,
+        "Hermes Server / #general"
+    );
 }
