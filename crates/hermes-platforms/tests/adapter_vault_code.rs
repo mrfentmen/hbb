@@ -86,7 +86,9 @@ fn mrkdwn_escape_orders_ampersand_before_angle_brackets() {
 
 #[test]
 fn sdk_log_filter_drops_only_frames_carrying_the_submit_callback() {
-    assert!(!keep_log_record(&json!({"id": VIEW_CALLBACK, "value": CODE}).to_string()));
+    assert!(!keep_log_record(
+        &json!({"id": VIEW_CALLBACK, "value": CODE}).to_string()
+    ));
     assert!(keep_log_record(&json!({"type": "hello"}).to_string()));
 }
 
@@ -152,7 +154,12 @@ fn a_failed_or_unacknowledged_send_indexes_no_card() {
         chat_id: CHAT,
     };
     assert!(!record_sent_prompt(&mut cards, TOKEN, make_card(), &failed));
-    assert!(!record_sent_prompt(&mut cards, TOKEN, make_card(), &unacknowledged));
+    assert!(!record_sent_prompt(
+        &mut cards,
+        TOKEN,
+        make_card(),
+        &unacknowledged
+    ));
     assert!(cards.is_empty());
     assert!(cards.live(TOKEN, 11.0).is_none());
 }
@@ -172,7 +179,10 @@ fn only_the_author_opens_the_modal_and_others_get_a_private_notice() {
     assert_eq!(view["submit"]["text"], json!("Submit code"));
     assert!(view["title"]["text"].as_str().unwrap().chars().count() <= MODAL_TITLE_LIMIT);
     assert_eq!(view["blocks"][0]["block_id"], json!(BLOCK_ID));
-    assert_eq!(view["blocks"][0]["element"]["action_id"], json!(INPUT_ACTION));
+    assert_eq!(
+        view["blocks"][0]["element"]["action_id"],
+        json!(INPUT_ACTION)
+    );
     assert_eq!(view["blocks"][0]["element"]["max_length"], json!(32));
     assert!(!view.to_string().contains(CODE));
 
@@ -236,7 +246,14 @@ fn a_forged_submit_from_another_member_never_reaches_the_waiting_turn() {
     let token = extract_token(&body["view"]);
     assert_eq!(token, TOKEN);
     assert!(matches!(
-        submit_outcome(&cards, &token, OTHER, TEAM, &extract_code(&body["view"]), 11.0),
+        submit_outcome(
+            &cards,
+            &token,
+            OTHER,
+            TEAM,
+            &extract_code(&body["view"]),
+            11.0
+        ),
         SubmitOutcome::Rejected(KEY_NOT_AUTHOR)
     ));
     assert_eq!(calls.load(Ordering::SeqCst), 0);
@@ -270,7 +287,14 @@ fn a_trimmed_code_reaches_the_turn_once_and_bad_values_are_refused() {
     let body = submission(AUTHOR, &format!("  {CODE}  "));
     assert_eq!(extract_code(&body["view"]), CODE);
     assert!(matches!(
-        submit_outcome(&cards, TOKEN, AUTHOR, TEAM, &extract_code(&body["view"]), 11.0),
+        submit_outcome(
+            &cards,
+            TOKEN,
+            AUTHOR,
+            TEAM,
+            &extract_code(&body["view"]),
+            11.0
+        ),
         SubmitOutcome::Accepted
     ));
     assert_eq!(*seen.lock().unwrap(), vec![CODE.to_string()]);
