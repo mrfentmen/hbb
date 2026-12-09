@@ -23,6 +23,13 @@ const NO_TRANSFORM_FLAGS: [&str; 10] =
 /// `" ' " $_H_APP " ' "`.
 const APP_SPLICE: &str = "\"'\"$_H_APP\"'\"";
 
+/// `_H_APP` assignment for bare `open <file>`: the target app is unknown at
+/// transform time, so it resolves at runtime from the frontmost process.
+const RUNTIME_APP_ASSIGN: &str = "_H_APP=\"$(osascript -e 'tell application \"System Events\" to get name of first application process whose frontmost is true' 2>/dev/null)\"";
+
+/// Names the application process currently holding focus (outcome report).
+const FRONTMOST_NAME_QUERY: &str = "osascript -e 'tell application \"System Events\" to get name of first application process whose frontmost is true' 2>/dev/null";
+
 /// Wrap an AppleScript snippet in an `osascript -e` invocation.
 ///
 /// Errors are suppressed so a swallowed AppleEvent falls through to the next
@@ -40,7 +47,7 @@ pub fn osascript_app(script: &str) -> String {
 pub fn build_macos_open_raise_ladder(app: Option<&str>, file: &str) -> String {
     let app_assign = match app {
         Some(name) => format!("_H_APP={}", shlex_quote(name)),
-        None => "_H_APP=\"$(osascript -e 'tell application \"System Events\" to get name of first application process whose frontmost is true' 2>/dev/null)\"".to_string(),
+        None => RUNTIME_APP_ASSIGN.to_string(),
     };
     let file_q = shlex_quote(file);
 
@@ -62,7 +69,7 @@ pub fn build_macos_open_raise_ladder(app: Option<&str>, file: &str) -> String {
     // Outcome reporting from the FINAL observed frontmost state. The two
     // branches are deliberately distinct so a focus race can never read as
     // success.
-    let frontmost_name = "osascript -e 'tell application \"System Events\" to get name of first application process whose frontmost is true' 2>/dev/null";
+    let frontmost_name = FRONTMOST_NAME_QUERY;
     let report = format!(
         "if {frontmost}; then echo open: {file_q} is now frontmost; \
          else _H_FOCUS=$({frontmost_name}); \
