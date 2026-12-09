@@ -31,6 +31,7 @@ pub mod browser_dialog_tool;
 pub mod budget_config;
 pub mod calls;
 pub mod computer_use_schema;
+pub mod context;
 pub mod credential_files;
 pub mod daemon_pool;
 pub mod debug_helpers;
