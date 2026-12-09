@@ -1089,23 +1089,12 @@ pub fn limit_offer_due(
 // ---- Exhaustion reset decisions (run_turn_persistence.py lines 402-500) -----------------------
 
 /// What a compression-exhausted turn decided about its session.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ExhaustionDecision {
     pub append_guidance: Option<String>,
     pub defer_reset: bool,
     pub rotate_session: bool,
     pub append_auto_reset_notice: bool,
-}
-
-impl Default for ExhaustionDecision {
-    fn default() -> Self {
-        Self {
-            append_guidance: None,
-            defer_reset: false,
-            rotate_session: false,
-            append_auto_reset_notice: false,
-        }
-    }
 }
 
 /// PARITY: `_hmwa_compression_exhaustion_reset` (upstream lines 402-437).
