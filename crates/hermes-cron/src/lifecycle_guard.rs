@@ -3102,7 +3102,16 @@ pub fn contains_gateway_lifecycle_command_or_referenced_script(
 /// Whether *text* fits a fresh scan budget. `false` is not a verdict: callers
 /// must still run the full guard (`lifecycle_scan_root_within_budget` upstream).
 pub fn lifecycle_scan_root_within_budget(text: &str) -> bool {
-    ScanBudget::new(ScanLimits::default()).charge_text(text, false)
+    lifecycle_scan_root_within_budget_with_limits(text, ScanLimits::default())
+}
+
+/// `lifecycle_scan_root_within_budget` with explicit work limits. Upstream
+/// tests lower the module constants; Rust callers and tests inject `ScanLimits`.
+pub fn lifecycle_scan_root_within_budget_with_limits(
+    text: &str,
+    limits: ScanLimits,
+) -> bool {
+    ScanBudget::new(limits).charge_text(text, false)
 }
 
 /// Raise `GatewayLifecycleBlocked` if the prompt or cron script contains a

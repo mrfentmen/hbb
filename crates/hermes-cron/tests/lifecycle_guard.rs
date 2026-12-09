@@ -13,7 +13,7 @@ use std::rc::Rc;
 use hermes_cron::lifecycle_guard::{
     check_gateway_lifecycle, contains_gateway_lifecycle_command,
     contains_gateway_lifecycle_command_or_referenced_script, lifecycle_scan_root_within_budget,
-    scan_gateway_lifecycle_with_limits, ScanLimits,
+    lifecycle_scan_root_within_budget_with_limits, scan_gateway_lifecycle_with_limits, ScanLimits,
 };
 use tempfile::TempDir;
 
@@ -391,8 +391,15 @@ fn budget_limits_bound_the_whole_walk() {
         scan_gateway_lifecycle_with_limits("x".repeat(9).as_str(), None, None, None, None, limits)
             .0
     );
-    assert!(lifecycle_scan_root_within_budget(&"x".repeat(8)));
-    assert!(!lifecycle_scan_root_within_budget(&"x".repeat(9)));
+    assert!(lifecycle_scan_root_within_budget_with_limits(
+        &"x".repeat(8),
+        limits
+    ));
+    assert!(!lifecycle_scan_root_within_budget_with_limits(
+        &"x".repeat(9),
+        limits
+    ));
+    assert!(lifecycle_scan_root_within_budget(&"x".repeat(9)));
 
     let line_limits = ScanLimits {
         max_lines: 2,

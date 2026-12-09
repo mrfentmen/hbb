@@ -56,7 +56,8 @@ pub use jobs_tristate::{normalize_catch_up, normalize_wrap_response};
 pub use lifecycle_guard::{
     check_gateway_lifecycle, check_gateway_lifecycle_with_limits,
     contains_gateway_lifecycle_command, contains_gateway_lifecycle_command_or_referenced_script,
-    first_gateway_lifecycle_match, lifecycle_scan_root_within_budget, scan_gateway_lifecycle,
+    first_gateway_lifecycle_match, lifecycle_scan_root_within_budget,
+    lifecycle_scan_root_within_budget_with_limits, scan_gateway_lifecycle,
     scan_gateway_lifecycle_with_limits, GatewayLifecycleBlocked, ScanLimits,
     HOST_INTERPRETER_KILL_REJECTION, MAX_REFERENCED_SCRIPT_BYTES,
 };
