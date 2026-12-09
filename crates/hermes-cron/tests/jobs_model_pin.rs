@@ -16,11 +16,7 @@ fn sources(config: Value, provider: Option<&str>) -> ModelPinSources {
     let provider = provider.map(str::to_owned);
     ModelPinSources {
         config: Ok(config),
-        resolve_runtime: Arc::new(move || {
-            provider
-                .as_deref()
-                .map(RuntimeInfo::new)
-        }),
+        resolve_runtime: Arc::new(move || provider.as_deref().map(RuntimeInfo::new)),
         ..Default::default()
     }
 }
