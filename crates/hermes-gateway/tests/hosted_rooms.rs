@@ -15,8 +15,8 @@ use hermes_gateway::hosted_rooms::{
     prepare_event, revoke_room_grant_scope, room_grant_scope_key, room_id, user_event_id,
     validate_actor, validate_event_kind, validate_members, validate_room_name, AppendEvent,
     CreateRoom, GrantClaims, GrantRevoke, HostedRoomError, HostedRoomPeers, HostedRoomStore,
-    Placement, CONTROL_EVENT_BYTE_RESERVE, CONTROL_EVENT_COUNT_RESERVE, MAX_GATEWAY_EVENT_BYTES,
-    MAX_ROOM_EVENT_BYTES,
+    Placement, CONTROL_EVENT_BYTE_RESERVE, CONTROL_EVENT_COUNT_RESERVE, MAX_EVENTS_PER_ROOM,
+    MAX_GATEWAY_EVENT_BYTES, MAX_ROOM_EVENT_BYTES,
 };
 use rusqlite::{params, Connection};
 use serde_json::{json, Value};
@@ -451,14 +451,15 @@ fn grant_scope_keys_and_revocation_expiry_are_enforced() {
 #[test]
 fn event_capacity_reserves_control_headroom() {
     let bytes = event_account_bytes("turn-1", "message.user", "{}", "{}");
-    assert_eq!(bytes, 22);
+    let accounted = bytes as i64;
+    assert_eq!(accounted, 22);
     assert!(prepare_event(MAX_EVENTS_PER_ROOM + 1, 0, 0, bytes, false).is_err());
     assert!(prepare_event(1, MAX_ROOM_EVENT_BYTES, 0, bytes, false).is_err());
     assert!(prepare_event(1, 0, MAX_GATEWAY_EVENT_BYTES, bytes, false).is_err());
     assert!(prepare_event(
         MAX_EVENTS_PER_ROOM + CONTROL_EVENT_COUNT_RESERVE,
-        MAX_ROOM_EVENT_BYTES - bytes + CONTROL_EVENT_BYTE_RESERVE,
-        MAX_GATEWAY_EVENT_BYTES - bytes + CONTROL_EVENT_BYTE_RESERVE,
+        MAX_ROOM_EVENT_BYTES - accounted + CONTROL_EVENT_BYTE_RESERVE,
+        MAX_GATEWAY_EVENT_BYTES - accounted + CONTROL_EVENT_BYTE_RESERVE,
         bytes,
         true
     )
