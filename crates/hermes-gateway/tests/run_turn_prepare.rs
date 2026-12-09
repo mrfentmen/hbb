@@ -13,10 +13,10 @@
 use serde_json::{json, Map, Value};
 
 use hermes_gateway::run_turn_prepare::{
-    deep_merge_request_overrides, default_model_if_unset, recover_model,
-    resolve_channel_runtime, resolve_session_override_runtime, resolve_turn_agent_config,
-    session_open_flags, session_override_snapshot, session_override_uses_managed_oauth,
-    turn_owner, ChannelOverride, RecoveryState, RuntimeMap,
+    deep_merge_request_overrides, default_model_if_unset, recover_model, resolve_channel_runtime,
+    resolve_session_override_runtime, resolve_turn_agent_config, session_open_flags,
+    session_override_snapshot, session_override_uses_managed_oauth, turn_owner, ChannelOverride,
+    RecoveryState, RuntimeMap,
 };
 
 fn runtime_map(value: Value) -> RuntimeMap {
@@ -164,9 +164,10 @@ fn channel_provider_adopts_its_bundled_model_only_when_none_was_chosen() {
     assert_eq!(model.as_deref(), Some("chosen"));
     assert!(!runtime.contains_key("model"));
 
-    let unchanged = resolve_channel_runtime(None, Some("global".to_owned()), base.clone(), |_, _| {
-        panic!("no provider resolution without a channel")
-    });
+    let unchanged =
+        resolve_channel_runtime(None, Some("global".to_owned()), base.clone(), |_, _| {
+            panic!("no provider resolution without a channel")
+        });
     assert_eq!(unchanged.0.as_deref(), Some("global"));
     assert_eq!(unchanged.1, base);
 }
@@ -207,7 +208,10 @@ fn fast_mode_overrides_merge_under_provider_overrides() {
         route["request_overrides"]["extra_body"]["enable_thinking"],
         json!(true)
     );
-    assert_eq!(route["request_overrides"]["service_tier"], json!("priority"));
+    assert_eq!(
+        route["request_overrides"]["service_tier"],
+        json!("priority")
+    );
     assert_eq!(route["service_tier"], json!("priority"));
 }
 
@@ -287,22 +291,28 @@ fn turn_owner_is_a_stable_uuid5_of_the_transport_namespace() {
     assert_eq!(owner.len(), 36);
     assert!(owner.chars().all(|c| c.is_ascii_hexdigit() || c == '-'));
     assert_eq!(&owner[14..15], "5");
-    assert_eq!(owner, turn_owner(
-        "telegram",
-        Some("default"),
-        None,
-        "-100",
-        Some("42"),
-        Some("msg-1"),
-    ));
-    assert_ne!(owner, turn_owner(
-        "telegram",
-        Some("default"),
-        None,
-        "-100",
-        Some("42"),
-        Some("msg-2"),
-    ));
+    assert_eq!(
+        owner,
+        turn_owner(
+            "telegram",
+            Some("default"),
+            None,
+            "-100",
+            Some("42"),
+            Some("msg-1"),
+        )
+    );
+    assert_ne!(
+        owner,
+        turn_owner(
+            "telegram",
+            Some("default"),
+            None,
+            "-100",
+            Some("42"),
+            Some("msg-2"),
+        )
+    );
     let keyless = turn_owner("telegram", Some("default"), None, "-100", None, None);
     assert_eq!(&keyless[14..15], "4");
     assert_ne!(keyless, turn_owner("telegram", Some("default"), None, "-100", None, None));

@@ -93,7 +93,10 @@ pub fn default_model_if_unset(
 pub fn session_override_snapshot(over: &RuntimeMap) -> RuntimeMap {
     let mut snapshot = RuntimeMap::new();
     for key in SNAPSHOT_KEYS {
-        snapshot.insert(key.to_owned(), over.get(key).cloned().unwrap_or(Value::Null));
+        snapshot.insert(
+            key.to_owned(),
+            over.get(key).cloned().unwrap_or(Value::Null),
+        );
     }
     let capabilities = match over.get("capabilities") {
         Some(Value::Object(map)) => map.clone(),
@@ -143,10 +146,12 @@ pub fn resolve_session_override_runtime(
     runtime: RuntimeMap,
 ) -> Result<RuntimeMap, String> {
     if managed_oauth {
-        let provider_matches = as_text(runtime.get("provider"))
-            == as_text(over.get("provider"))
+        let provider_matches = as_text(runtime.get("provider")) == as_text(over.get("provider"))
             && as_text(over.get("provider")).is_some();
-        let base_matches = match (as_text(runtime.get("base_url")), as_text(over.get("base_url"))) {
+        let base_matches = match (
+            as_text(runtime.get("base_url")),
+            as_text(over.get("base_url")),
+        ) {
             (Some(runtime_base), Some(over_base)) => {
                 trim_slash(runtime_base) == trim_slash(over_base)
             }
@@ -157,7 +162,10 @@ pub fn resolve_session_override_runtime(
             return Err("Managed OAuth resolution no longer matches the session route".to_owned());
         }
         let api_key = runtime.get("api_key").cloned().unwrap_or(Value::Null);
-        let pool = runtime.get("credential_pool").cloned().unwrap_or(Value::Null);
+        let pool = runtime
+            .get("credential_pool")
+            .cloned()
+            .unwrap_or(Value::Null);
         over.insert("api_key".to_owned(), api_key);
         over.insert("credential_pool".to_owned(), pool);
     }
@@ -243,9 +251,15 @@ where
     ];
     let mut runtime = RuntimeMap::new();
     for key in keys {
-        runtime.insert(key.to_owned(), runtime_kwargs.get(key).cloned().unwrap_or(Value::Null));
+        runtime.insert(
+            key.to_owned(),
+            runtime_kwargs.get(key).cloned().unwrap_or(Value::Null),
+        );
     }
-    let args = runtime_kwargs.get("args").cloned().unwrap_or_else(|| json!([]));
+    let args = runtime_kwargs
+        .get("args")
+        .cloned()
+        .unwrap_or_else(|| json!([]));
     runtime.insert("args".to_owned(), args);
     let capabilities = match runtime_kwargs.get("capabilities") {
         Some(Value::Object(map)) => map.clone(),
@@ -296,7 +310,10 @@ pub fn recover_model(
 ) -> RecoveryResult {
     if !non_empty(model.as_deref()) {
         return RecoveryResult {
-            model: state.session_last.clone().or_else(|| state.star_last.clone()),
+            model: state
+                .session_last
+                .clone()
+                .or_else(|| state.star_last.clone()),
             ..Default::default()
         };
     }
@@ -354,8 +371,8 @@ pub fn turn_owner(
 
     // uuid.NAMESPACE_URL bytes (RFC 4122).
     const NAMESPACE_URL: [u8; 16] = [
-        0x6b, 0xa7, 0xb8, 0x11, 0x9d, 0xad, 0x11, 0xd1, 0x80, 0xb4, 0x00, 0xc0, 0x4f, 0xd4,
-        0x30, 0xc8,
+        0x6b, 0xa7, 0xb8, 0x11, 0x9d, 0xad, 0x11, 0xd1, 0x80, 0xb4, 0x00, 0xc0, 0x4f, 0xd4, 0x30,
+        0xc8,
     ];
     let mut input = NAMESPACE_URL.to_vec();
     input.extend_from_slice(name.as_bytes());
