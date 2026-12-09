@@ -71,6 +71,9 @@ pub struct MediaFile {
     pub is_voice: bool,
 }
 
+/// The adapter's in-process redelivery arming callback.
+pub type FloodScheduler = Arc<dyn Fn(&str, Option<&str>) + Send + Sync>;
+
 /// The fields of `_TargetDelivery` the standalone lane reads.
 #[derive(Clone, Default)]
 pub struct TargetDelivery {
@@ -85,7 +88,7 @@ pub struct TargetDelivery {
     pub adapter_profile: Option<String>,
     /// Whether the cron worker can marshal onto a gateway loop.
     pub has_loop: bool,
-    pub flood_scheduler: Option<Arc<dyn Fn(&str, Option<&str>) + Send + Sync>>,
+    pub flood_scheduler: Option<FloodScheduler>,
     pub standalone_in_flight: bool,
     pub notify_delivery: bool,
     pub force_document: bool,
@@ -403,11 +406,11 @@ fn sha256(data: &[u8]) -> [u8; 32] {
     }
     padded.extend_from_slice(&bit_len.to_be_bytes());
 
-    for block in padded.chunks_exact(64) {
+    for block in padded.as_chunks::<64>().0 {
         let mut w = [0u32; 64];
-        for i in 0..16 {
+        for (i, word) in w.iter_mut().enumerate().take(16) {
             let offset = 4 * i;
-            w[i] = u32::from_be_bytes([
+            *word = u32::from_be_bytes([
                 block[offset],
                 block[offset + 1],
                 block[offset + 2],
