@@ -23,8 +23,9 @@ use hermes_gateway::run_turn_persistence::{
     should_ledger_uncertain_final, silence_allowed, status_hint, status_hint_key,
     strip_trailing_silence_marker, usage_window_chat_wording, AdmissionDisplay, AgentErrorContext,
     Platform, ReasoningStyle, ReplayContext, ShapeContext, ShapeSource, UserTranscriptEvent,
-    AUTO_RESET_CONTEXT_EXHAUSTED, EMPTY_RESPONSE_EXPLANATION, FAILED_TURN_NOTICE,
-    GENERIC_FAILED_WITH_HINT, PARTIAL_FAILED_TURN_NOTICE, UNEXPECTED_SILENCE_REPLY,
+    AUTO_RESET_CONTEXT_EXHAUSTED, CONTEXT_OVERFLOW_REPLY, EMPTY_RESPONSE_EXPLANATION,
+    FAILED_TURN_NOTICE, GENERIC_FAILED_WITH_HINT, PARTIAL_FAILED_TURN_NOTICE,
+    UNEXPECTED_SILENCE_REPLY,
 };
 
 fn source(platform: Platform, is_bot: bool) -> ShapeSource {
