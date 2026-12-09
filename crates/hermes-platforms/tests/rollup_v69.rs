@@ -2221,8 +2221,8 @@ fn task_692_reconcile_all_rollups_across_the_lanes_700_tasks() {
         .collect();
     assert_eq!(
         tests_claimed.len(),
-        56,
-        "task 692: rollup_v34's evidence-file table drifted (62 entries incl. \
+        81,
+        "task 692: rollup_v34's evidence-file table drifted (87 entries incl. \
          the 6 src pins)"
     );
     assert_eq!(
@@ -3748,8 +3748,8 @@ fn task_700_lane_completion_report_published() {
         test_fns += test_attr_count(&text);
     }
     assert_eq!(
-        test_fns, 682,
-        "task 700: the test-file test count moved (672 across the 55 claimed \
+        test_fns, 790,
+        "task 700: the test-file test count moved (780 across the 81 claimed \
          files + this file's 10) — re-pin"
     );
     let mut src_fns = 0usize;
