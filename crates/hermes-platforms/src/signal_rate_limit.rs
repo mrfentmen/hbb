@@ -186,7 +186,10 @@ impl fmt::Debug for SignalAttachmentScheduler {
 
 impl Default for SignalAttachmentScheduler {
     fn default() -> Self {
-        Self::new(SIGNAL_RATE_LIMIT_BUCKET_CAPACITY, SIGNAL_RATE_LIMIT_DEFAULT_RETRY_AFTER)
+        Self::new(
+            SIGNAL_RATE_LIMIT_BUCKET_CAPACITY,
+            SIGNAL_RATE_LIMIT_DEFAULT_RETRY_AFTER,
+        )
     }
 }
 
@@ -219,7 +222,8 @@ impl SignalAttachmentScheduler {
     fn projected(&self, state: &BucketState, now: f64) -> f64 {
         let elapsed = now - state.last_refill;
         if elapsed > 0.0 && state.tokens < self.capacity {
-            self.capacity.min(state.tokens + elapsed * state.refill_rate)
+            self.capacity
+                .min(state.tokens + elapsed * state.refill_rate)
         } else {
             state.tokens
         }
@@ -358,17 +362,18 @@ pub fn reset_scheduler() {
 
 fn system_monotonic() -> f64 {
     static ORIGIN: OnceLock<Instant> = OnceLock::new();
-    ORIGIN
-        .get_or_init(Instant::now)
-        .elapsed()
-        .as_secs_f64()
+    ORIGIN.get_or_init(Instant::now).elapsed().as_secs_f64()
 }
 
 fn parse_retry_after_seconds(value: &Value) -> Option<f64> {
     match value {
         Value::Null | Value::Bool(_) | Value::Array(_) => None,
         Value::Number(number) => number.as_f64().map(|seconds| seconds.max(0.0)),
-        Value::String(text) => text.trim().parse::<f64>().ok().map(|seconds| seconds.max(0.0)),
+        Value::String(text) => text
+            .trim()
+            .parse::<f64>()
+            .ok()
+            .map(|seconds| seconds.max(0.0)),
         Value::Object(map) => map
             .get("Retry-After")
             .or_else(|| map.get("retry-after"))
@@ -416,7 +421,10 @@ fn retry_after_from_message(message: &str) -> Option<f64> {
         if digits > 0 {
             let mut end = digits;
             if rest.as_bytes().get(end) == Some(&b'.') {
-                let fraction = rest[end + 1..].bytes().take_while(u8::is_ascii_digit).count();
+                let fraction = rest[end + 1..]
+                    .bytes()
+                    .take_while(u8::is_ascii_digit)
+                    .count();
                 if fraction > 0 {
                     end += 1 + fraction;
                 }
@@ -426,7 +434,10 @@ fn retry_after_from_message(message: &str) -> Option<f64> {
                 .to_ascii_lowercase()
                 .starts_with("second")
             {
-                return rest[..end].parse::<f64>().ok().map(|seconds| seconds.max(0.0));
+                return rest[..end]
+                    .parse::<f64>()
+                    .ok()
+                    .map(|seconds| seconds.max(0.0));
             }
         }
         offset = start;

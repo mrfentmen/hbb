@@ -11,7 +11,7 @@ use std::thread;
 
 use hermes_platforms::signal_rate_limit::{
     extract_retry_after_seconds, format_wait, get_scheduler, is_signal_rate_limit_error,
-    reset_scheduler, signal_send_timeout, SignalAttachmentScheduler, SchedulerState,
+    reset_scheduler, signal_send_timeout, SchedulerState, SignalAttachmentScheduler,
     SIGNAL_MAX_ATTACHMENTS_PER_MSG, SIGNAL_RATE_LIMIT_BUCKET_CAPACITY,
     SIGNAL_RATE_LIMIT_DEFAULT_RETRY_AFTER, SIGNAL_RPC_ERROR_RATELIMIT,
 };
@@ -70,11 +70,16 @@ fn drain(scheduler: &SignalAttachmentScheduler) {
 #[test]
 fn estimate_wait_is_proportional_to_deficit_when_empty() {
     let time = FakeTime::new();
-    let scheduler =
-        time.scheduler(SIGNAL_RATE_LIMIT_BUCKET_CAPACITY, SIGNAL_RATE_LIMIT_DEFAULT_RETRY_AFTER);
+    let scheduler = time.scheduler(
+        SIGNAL_RATE_LIMIT_BUCKET_CAPACITY,
+        SIGNAL_RATE_LIMIT_DEFAULT_RETRY_AFTER,
+    );
     drain(&scheduler);
 
-    close(scheduler.estimate_wait(SIGNAL_MAX_ATTACHMENTS_PER_MSG), 128.0);
+    close(
+        scheduler.estimate_wait(SIGNAL_MAX_ATTACHMENTS_PER_MSG),
+        128.0,
+    );
     close(scheduler.estimate_wait(1), 4.0);
     close(
         scheduler.estimate_wait(SIGNAL_MAX_ATTACHMENTS_PER_MSG),
@@ -85,20 +90,27 @@ fn estimate_wait_is_proportional_to_deficit_when_empty() {
 #[test]
 fn acquire_within_capacity_does_not_sleep_but_the_rpc_deducts() {
     let time = FakeTime::new();
-    let scheduler =
-        time.scheduler(SIGNAL_RATE_LIMIT_BUCKET_CAPACITY, SIGNAL_RATE_LIMIT_DEFAULT_RETRY_AFTER);
+    let scheduler = time.scheduler(
+        SIGNAL_RATE_LIMIT_BUCKET_CAPACITY,
+        SIGNAL_RATE_LIMIT_DEFAULT_RETRY_AFTER,
+    );
 
     close(scheduler.acquire(10).unwrap(), 0.0);
     assert!(time.sleeps().is_empty());
     scheduler.report_rpc_duration(0.001, 10);
-    close(scheduler.available_tokens(), SIGNAL_RATE_LIMIT_BUCKET_CAPACITY - 10.0);
+    close(
+        scheduler.available_tokens(),
+        SIGNAL_RATE_LIMIT_BUCKET_CAPACITY - 10.0,
+    );
 }
 
 #[test]
 fn acquire_when_empty_sleeps_for_the_deficit() {
     let time = FakeTime::new();
-    let scheduler =
-        time.scheduler(SIGNAL_RATE_LIMIT_BUCKET_CAPACITY, SIGNAL_RATE_LIMIT_DEFAULT_RETRY_AFTER);
+    let scheduler = time.scheduler(
+        SIGNAL_RATE_LIMIT_BUCKET_CAPACITY,
+        SIGNAL_RATE_LIMIT_DEFAULT_RETRY_AFTER,
+    );
     drain(&scheduler);
 
     let waited = scheduler.acquire(SIGNAL_MAX_ATTACHMENTS_PER_MSG).unwrap();
@@ -112,14 +124,18 @@ fn acquire_when_empty_sleeps_for_the_deficit() {
 #[test]
 fn acquire_rejects_an_impossible_request_and_ignores_zero() {
     let time = FakeTime::new();
-    let scheduler =
-        time.scheduler(SIGNAL_RATE_LIMIT_BUCKET_CAPACITY, SIGNAL_RATE_LIMIT_DEFAULT_RETRY_AFTER);
+    let scheduler = time.scheduler(
+        SIGNAL_RATE_LIMIT_BUCKET_CAPACITY,
+        SIGNAL_RATE_LIMIT_DEFAULT_RETRY_AFTER,
+    );
     drain(&scheduler);
 
     close(scheduler.acquire(0).unwrap(), 0.0);
     assert!(time.sleeps().is_empty());
 
-    let error = scheduler.acquire(SIGNAL_RATE_LIMIT_BUCKET_CAPACITY as usize + 1).unwrap_err();
+    let error = scheduler
+        .acquire(SIGNAL_RATE_LIMIT_BUCKET_CAPACITY as usize + 1)
+        .unwrap_err();
     assert_eq!(
         error.to_string(),
         "Signal scheduler was called requesting 51 tokens (max is 50.0)"
@@ -129,8 +145,10 @@ fn acquire_rejects_an_impossible_request_and_ignores_zero() {
 #[test]
 fn feedback_calibrates_refill_rate_from_retry_after() {
     let time = FakeTime::new();
-    let scheduler =
-        time.scheduler(SIGNAL_RATE_LIMIT_BUCKET_CAPACITY, SIGNAL_RATE_LIMIT_DEFAULT_RETRY_AFTER);
+    let scheduler = time.scheduler(
+        SIGNAL_RATE_LIMIT_BUCKET_CAPACITY,
+        SIGNAL_RATE_LIMIT_DEFAULT_RETRY_AFTER,
+    );
     let original = scheduler.refill_rate();
     scheduler.feedback(Some(42.0), 1);
 
@@ -142,14 +160,19 @@ fn feedback_calibrates_refill_rate_from_retry_after() {
 #[test]
 fn refill_clamps_at_capacity_after_a_long_window() {
     let time = FakeTime::new();
-    let scheduler =
-        time.scheduler(SIGNAL_RATE_LIMIT_BUCKET_CAPACITY, SIGNAL_RATE_LIMIT_DEFAULT_RETRY_AFTER);
+    let scheduler = time.scheduler(
+        SIGNAL_RATE_LIMIT_BUCKET_CAPACITY,
+        SIGNAL_RATE_LIMIT_DEFAULT_RETRY_AFTER,
+    );
     drain(&scheduler);
 
     time.advance(365.0 * 24.0 * 3600.0);
     close(scheduler.acquire(1).unwrap(), 0.0);
     scheduler.report_rpc_duration(0.0, 1);
-    close(scheduler.available_tokens(), SIGNAL_RATE_LIMIT_BUCKET_CAPACITY - 1.0);
+    close(
+        scheduler.available_tokens(),
+        SIGNAL_RATE_LIMIT_BUCKET_CAPACITY - 1.0,
+    );
     assert_eq!(
         scheduler.state(),
         SchedulerState {
@@ -183,7 +206,9 @@ fn concurrent_acquires_serialize_and_second_waits_for_a_full_refill() {
                     released = cv.wait(released).unwrap();
                 }
             }
-            let waited = scheduler.acquire(SIGNAL_RATE_LIMIT_BUCKET_CAPACITY as usize).unwrap();
+            let waited = scheduler
+                .acquire(SIGNAL_RATE_LIMIT_BUCKET_CAPACITY as usize)
+                .unwrap();
             scheduler.report_rpc_duration(1e-12, SIGNAL_RATE_LIMIT_BUCKET_CAPACITY as usize);
             results.lock().unwrap().push((label, waited));
             *finished.0.lock().unwrap() = true;
@@ -208,7 +233,10 @@ fn concurrent_acquires_serialize_and_second_waits_for_a_full_refill() {
     assert_eq!(results[0].0, "A");
     assert_eq!(results[1].0, "B");
     close(results[0].1, 0.0);
-    close(results[1].1, SIGNAL_RATE_LIMIT_BUCKET_CAPACITY / scheduler.refill_rate());
+    close(
+        results[1].1,
+        SIGNAL_RATE_LIMIT_BUCKET_CAPACITY / scheduler.refill_rate(),
+    );
 }
 
 #[test]
@@ -224,17 +252,30 @@ fn retry_after_is_read_from_results_then_from_the_message() {
 
     let from_message = json!({"message": "AttachmentInvalidException: Retry after 3.5 Seconds"});
     assert_eq!(extract_retry_after_seconds(&from_message), Some(3.5));
-    assert_eq!(extract_retry_after_seconds(&json!({"message": "no hint"})), None);
+    assert_eq!(
+        extract_retry_after_seconds(&json!({"message": "no hint"})),
+        None
+    );
 }
 
 #[test]
 fn rate_limit_errors_cover_typed_legacy_and_wrapped_forms() {
-    assert!(is_signal_rate_limit_error(&json!({"code": SIGNAL_RPC_ERROR_RATELIMIT})));
-    assert!(is_signal_rate_limit_error(&json!({"message": "[429] too many attachments"})));
-    assert!(is_signal_rate_limit_error(&json!({"message": "RateLimitException"})));
-    assert!(is_signal_rate_limit_error(&json!({"message": "RetryLaterException"})));
+    assert!(is_signal_rate_limit_error(
+        &json!({"code": SIGNAL_RPC_ERROR_RATELIMIT})
+    ));
+    assert!(is_signal_rate_limit_error(
+        &json!({"message": "[429] too many attachments"})
+    ));
+    assert!(is_signal_rate_limit_error(
+        &json!({"message": "RateLimitException"})
+    ));
+    assert!(is_signal_rate_limit_error(
+        &json!({"message": "RetryLaterException"})
+    ));
     assert!(is_signal_rate_limit_error(&json!("Retry after 4 seconds")));
-    assert!(!is_signal_rate_limit_error(&json!({"code": 1, "message": "ok"})));
+    assert!(!is_signal_rate_limit_error(
+        &json!({"code": 1, "message": "ok"})
+    ));
 }
 
 #[test]
