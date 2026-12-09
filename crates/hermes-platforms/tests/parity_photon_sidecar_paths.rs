@@ -48,11 +48,7 @@ fn seed_source(source: &Path, with_node_modules: bool) {
     }
     if with_node_modules {
         fs::create_dir_all(source.join("node_modules")).unwrap();
-        fs::write(
-            source.join("node_modules").join(".package-lock.json"),
-            "{}",
-        )
-        .unwrap();
+        fs::write(source.join("node_modules").join(".package-lock.json"), "{}").unwrap();
     }
 }
 
@@ -99,11 +95,7 @@ fn read_only_source_with_fresh_baked_deps_runs_in_place() {
     seed_source(&source, true);
     // Marker newer than lockfile means the baked install is current.
     std::thread::sleep(std::time::Duration::from_millis(50));
-    fs::write(
-        source.join("node_modules").join(".package-lock.json"),
-        "{}",
-    )
-    .unwrap();
+    fs::write(source.join("node_modules").join(".package-lock.json"), "{}").unwrap();
     assert!(!lock_newer_than_install(&source));
     assert_eq!(
         resolve_sidecar_dir(&source, &readonly_options(tmp.path())),
@@ -187,8 +179,16 @@ fn a_failed_mirror_falls_back_to_the_read_only_source() {
 #[test]
 fn sealed_bundle_is_never_probed_and_mirrors_instead() {
     let tmp = TempDir::new();
-    let bundle = tmp.path().join("Hermes.app").join("Contents").join("agent-payload");
-    let source = bundle.join("plugins").join("platforms").join("photon").join("sidecar");
+    let bundle = tmp
+        .path()
+        .join("Hermes.app")
+        .join("Contents")
+        .join("agent-payload");
+    let source = bundle
+        .join("plugins")
+        .join("platforms")
+        .join("photon")
+        .join("sidecar");
     seed_source(&source, false);
     fs::write(
         bundle.join("install-stamp.json"),
@@ -274,4 +274,3 @@ fn resolver_caches_first_answer_and_derives_the_npm_error_log() {
     overridden.sidecar_dir(|| source.clone());
     assert_eq!(overridden.npm_error_log(Some(log.clone())), log);
 }
-
