@@ -53,6 +53,7 @@ pub mod quota_hold;
 pub mod record;
 pub mod schedule;
 pub mod scheduler_bookkeeping;
+pub mod scheduler_ownership;
 pub mod scheduler_turn_verdict;
 pub mod ticker;
 pub mod tz;
@@ -103,6 +104,13 @@ pub use scheduler_bookkeeping::{
     classify_delivery_outcome, end_and_release_cron_session, fail_empty_response,
     finish_completed_run, finish_interrupted_run, BoundedCronSessionDB, DeliveryOutcome,
     EMPTY_RESPONSE_ERROR,
+};
+pub use scheduler_ownership::{
+    claim_owner_is_dead, cron_run_scheduler_owned, hermes_home_key, legacy_cron_run_job,
+    live_gateway_ticking, profile_label_for_home, record_serves_profile, run_is_active,
+    run_is_scheduler_owned, runtime_status_is_stale, same_hermes_home, store_key, CronRunSession,
+    DepartedHomes, Execution, GatewaySnapshot, OwnershipState, ProfileContext,
+    OWNERSHIP_CLAIM_GRACE_SECONDS, RUNTIME_STATUS_STALE_TTL_SECONDS,
 };
 pub use scheduler_turn_verdict::{
     cron_failure_marker_error, refused_turn_error, CRON_FAILURE_MARKER,
