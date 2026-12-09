@@ -54,19 +54,28 @@ fn wedged_diagnostic_records_the_claim_and_the_removal() {
     let at = "2026-12-09T00:00:00Z";
     let by = "scheduler-1";
     let removed = "2026-12-09T00:05:00Z";
-    let expected = format!(concat!(
-        "# Cron job removed without producing output\n\n",
-        "- job id: {id}\n",
-        "- name: {name}\n",
-        "- dispatch claimed: {completed}/{times}\n",
-        "- run claimed at: {at} by {by}\n",
-        "- removed at: {removed}\n\n",
-        "This one-shot job's dispatch was claimed, but the run never ",
-        "completed (`last_run_at` was never written) — the scheduler ",
-        "process was most likely killed or restarted mid-execution. ",
-        "The job has been removed to stop it re-firing; recreate it ",
-        "to run again.\n"
-    ));
+    let expected = format!(
+        concat!(
+            "# Cron job removed without producing output\n\n",
+            "- job id: {id}\n",
+            "- name: {name}\n",
+            "- dispatch claimed: {completed}/{times}\n",
+            "- run claimed at: {at} by {by}\n",
+            "- removed at: {removed}\n\n",
+            "This one-shot job's dispatch was claimed, but the run never ",
+            "completed (`last_run_at` was never written) — the scheduler ",
+            "process was most likely killed or restarted mid-execution. ",
+            "The job has been removed to stop it re-firing; recreate it ",
+            "to run again.\n"
+        ),
+        id = id,
+        name = name,
+        completed = completed,
+        times = times,
+        at = at,
+        by = by,
+        removed = removed,
+    );
 
     assert!(write_wedged(&writer, &job, removed));
     assert_eq!(writes(&writer), vec![(id.to_owned(), expected)]);
@@ -103,19 +112,28 @@ fn wedged_diagnostic_uses_upstream_defaults_for_missing_fields() {
     let at = "unknown";
     let by = "unknown";
     let removed = "2026-12-09T00:05:00Z";
-    let expected = format!(concat!(
-        "# Cron job removed without producing output\n\n",
-        "- job id: {id}\n",
-        "- name: {name}\n",
-        "- dispatch claimed: {completed}/{times}\n",
-        "- run claimed at: {at} by {by}\n",
-        "- removed at: {removed}\n\n",
-        "This one-shot job's dispatch was claimed, but the run never ",
-        "completed (`last_run_at` was never written) — the scheduler ",
-        "process was most likely killed or restarted mid-execution. ",
-        "The job has been removed to stop it re-firing; recreate it ",
-        "to run again.\n"
-    ));
+    let expected = format!(
+        concat!(
+            "# Cron job removed without producing output\n\n",
+            "- job id: {id}\n",
+            "- name: {name}\n",
+            "- dispatch claimed: {completed}/{times}\n",
+            "- run claimed at: {at} by {by}\n",
+            "- removed at: {removed}\n\n",
+            "This one-shot job's dispatch was claimed, but the run never ",
+            "completed (`last_run_at` was never written) — the scheduler ",
+            "process was most likely killed or restarted mid-execution. ",
+            "The job has been removed to stop it re-firing; recreate it ",
+            "to run again.\n"
+        ),
+        id = id,
+        name = name,
+        completed = completed,
+        times = times,
+        at = at,
+        by = by,
+        removed = removed,
+    );
 
     assert!(write_wedged(&writer, &job, removed));
     assert_eq!(writes(&writer), vec![(id.to_owned(), expected)]);
@@ -147,20 +165,27 @@ fn missed_diagnostic_records_the_slot_and_grace_window() {
     let next_run = "2026-12-08T09:00:00Z";
     let grace = 120;
     let removed = "2026-12-09T00:05:00Z";
-    let expected = format!(concat!(
-        "# Cron job removed before firing (run time outside grace window)\n\n",
-        "- job id: {id}\n",
-        "- name: {name}\n",
-        "- scheduled run time: {next_run}\n",
-        "- grace window: {grace}s\n",
-        "- removed at: {removed}\n\n",
-        "This one-shot's run time is more than the grace window in the ",
-        "past (scheduler down past the window, host asleep, or jobs.json ",
-        "edited), which is outside the 'will never fire' contract ",
-        "enforced at create/update/resume time. The job was removed ",
-        "without running; recreate it (or use the Run button) to ",
-        "schedule it again.\n"
-    ));
+    let expected = format!(
+        concat!(
+            "# Cron job removed before firing (run time outside grace window)\n\n",
+            "- job id: {id}\n",
+            "- name: {name}\n",
+            "- scheduled run time: {next_run}\n",
+            "- grace window: {grace}s\n",
+            "- removed at: {removed}\n\n",
+            "This one-shot's run time is more than the grace window in the ",
+            "past (scheduler down past the window, host asleep, or jobs.json ",
+            "edited), which is outside the 'will never fire' contract ",
+            "enforced at create/update/resume time. The job was removed ",
+            "without running; recreate it (or use the Run button) to ",
+            "schedule it again.\n"
+        ),
+        id = id,
+        name = name,
+        next_run = next_run,
+        grace = grace,
+        removed = removed,
+    );
 
     assert!(write_missed(&writer, &job, next_run, removed));
     assert_eq!(writes(&writer), vec![(id.to_owned(), expected)]);
