@@ -524,7 +524,7 @@ pub fn parse_session_listing_parts(parts: &[String]) -> (bool, bool, String, Opt
                 continue;
             }
             if matches!(lower.as_str(), "all" | "--all" | "full" | "--full") {
-                match lower.trim_start_matches('-').as_str() {
+                match lower.trim_start_matches('-') {
                     "all" => include_all = true,
                     "full" => include_unnamed = true,
                     _ => {}
@@ -792,6 +792,20 @@ pub fn partial_split_counts(messages: &[ChatMessage], keep_last: usize) -> (usiz
     }
 }
 
+/// Python's `f"{n:,}"` grouping; Rust format strings have no comma flag.
+fn grouped_number(value: usize) -> String {
+    let digits = value.to_string();
+    let len = digits.len();
+    let mut out = String::with_capacity(len + (len - 1) / 3);
+    for (index, digit) in digits.chars().enumerate() {
+        if index > 0 && (len - index) % 3 == 0 {
+            out.push(',');
+        }
+        out.push(digit);
+    }
+    out
+}
+
 /// PARITY: `hermes_cli.partial_compress.summarize_compress_preview`.
 pub fn summarize_compress_preview(
     messages: &[ChatMessage],
@@ -805,10 +819,11 @@ pub fn summarize_compress_preview(
         (total, 0)
     };
     let effective_partial = request.partial && tail_count > 0;
+    let tokens = grouped_number(approx_tokens);
     let mut lines = vec![
         "Preview — no changes made.".to_owned(),
         format!(
-            "Would compress {head_count} of {total} message(s) (~{approx_tokens:,} tokens currently in context)."
+            "Would compress {head_count} of {total} message(s) (~{tokens} tokens currently in context)."
         ),
     ];
     if effective_partial {
