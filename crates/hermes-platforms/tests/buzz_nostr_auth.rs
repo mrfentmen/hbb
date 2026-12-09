@@ -31,7 +31,8 @@ fn sha256(data: &[u8]) -> [u8; 32] {
 
 #[test]
 fn schnorr_sign_matches_official_bip340_vector_zero() {
-    let signature = schnorr_sign(&[0u8; 32], TEST_PRIVATE_KEY, Some([0u8; 32])).unwrap();
+    let signature =
+        schnorr_sign(&[0u8; 32], TEST_PRIVATE_KEY, Some([0u8; 32])).unwrap();
     assert_eq!(
         public_key_hex(TEST_PRIVATE_KEY).unwrap().to_uppercase(),
         "F9308A019258C31049344F85F89D5229B531C845836F99B08601F113BCE036F9"
@@ -98,7 +99,11 @@ fn nsec_decodes_the_same_secret_as_hex() {
     }
 
     // Independent bech32 encoder: the production decoder must round-trip it.
-    let secret: Vec<u8> = [0u8; 31].iter().copied().chain(std::iter::once(3u8)).collect();
+    let secret: Vec<u8> = [0u8; 31]
+        .iter()
+        .copied()
+        .chain(std::iter::once(3u8))
+        .collect();
     let mut data = convert_bits(&secret);
     data.extend_from_slice(&[0; 6]);
     let mut values = hrp_expand("nsec");
@@ -107,7 +112,10 @@ fn nsec_decodes_the_same_secret_as_hex() {
     for index in 0..6 {
         data.push((checksum >> (5 * (5 - index))) & 31);
     }
-    let body: String = data.iter().map(|v| CHARSET[*v as usize] as char).collect();
+    let body: String = data
+        .iter()
+        .map(|v| CHARSET[*v as usize] as char)
+        .collect();
     let encoded = format!("nsec1{body}");
 
     let mut expected = [0u8; 32];

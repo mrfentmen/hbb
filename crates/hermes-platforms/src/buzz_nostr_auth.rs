@@ -302,7 +302,8 @@ pub fn decode_private_key(value: &str) -> Result<[u8; 32], String> {
     let bytes = if raw.to_lowercase().starts_with("nsec1") {
         decode_nsec(raw)?
     } else {
-        let decoded = hex_decode(raw).map_err(|_| "private key must be 64 hex characters or nsec")?;
+        let decoded = hex_decode(raw)
+            .map_err(|_| "private key must be 64 hex characters or nsec")?;
         if decoded.len() != 32 {
             return Err("private key must be 32 bytes".into());
         }
@@ -353,7 +354,8 @@ fn double_point(point: Jacobian, field: U256) -> Option<Jacobian> {
     let y3 = m
         .mul_mod(s.sub_mod(x3, field), field)
         .sub_mod(U256::from_u64(8).mul_mod(yyyy, field), field);
-    let z3 = U256::from_u64(2).mul_mod(point.y.mul_mod(point.z, field), field);
+    let z3 = U256::from_u64(2)
+        .mul_mod(point.y.mul_mod(point.z, field), field);
     Some(Jacobian { x: x3, y: y3, z: z3 })
 }
 
@@ -368,7 +370,11 @@ fn add_points(left: Option<Jacobian>, right: Option<Jacobian>, field: U256) -> O
     let s1 = p.y.mul_mod(q.z.mul_mod(z2z2, field), field);
     let s2 = q.y.mul_mod(p.z.mul_mod(z1z1, field), field);
     if u1 == u2 {
-        return if s1 == s2 { double_point(p, field) } else { None };
+        return if s1 == s2 {
+            double_point(p, field)
+        } else {
+            None
+        };
     }
     let h = u2.sub_mod(u1, field);
     let r = s2.sub_mod(s1, field);
@@ -423,7 +429,8 @@ fn reduce_mod_order(value: U256) -> U256 {
 
 fn random_aux() -> Result<[u8; 32], String> {
     use std::io::Read;
-    let mut file = std::fs::File::open("/dev/urandom").map_err(|_| "no system entropy")?;
+    let mut file = std::fs::File::open("/dev/urandom")
+        .map_err(|_| "no system entropy")?;
     let mut out = [0u8; 32];
     file.read_exact(&mut out).map_err(|_| "no system entropy")?;
     Ok(out)
