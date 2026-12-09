@@ -15,7 +15,10 @@ fn one_sweep_at_a_time_with_a_bounded_wait() {
     let coordination = WorktreeMaintenance::default();
     assert_eq!(SWEEP_WAIT_SECONDS, 120.0);
     assert!(coordination.claim_sweep_slot(Some(0.0)));
-    assert!(!coordination.claim_sweep_slot(Some(0.0)), "no parallel sweep");
+    assert!(
+        !coordination.claim_sweep_slot(Some(0.0)),
+        "no parallel sweep"
+    );
 
     let shared = Arc::new(coordination);
     let discovered = Arc::new(AtomicBool::new(false));
@@ -32,14 +35,20 @@ fn one_sweep_at_a_time_with_a_bounded_wait() {
             |_repo| Ok::<(), String>(()),
         )
     });
-    assert!(!handle.join().unwrap(), "the waiting sweep must give up bounded");
+    assert!(
+        !handle.join().unwrap(),
+        "the waiting sweep must give up bounded"
+    );
     assert!(
         !discovered.load(Ordering::SeqCst),
         "discovery must not fork beside the running sweep"
     );
 
     shared.release_sweep_slot();
-    assert!(shared.claim_sweep_slot(Some(0.0)), "slot released after holder");
+    assert!(
+        shared.claim_sweep_slot(Some(0.0)),
+        "slot released after holder"
+    );
     shared.release_sweep_slot();
 }
 
@@ -58,7 +67,11 @@ fn shared_repo_is_pruned_once_per_interval() {
         private.display().to_string(),
     ];
     let first = coordination.claim_due_worktree_repos(&repos, 3600.0);
-    assert_eq!(first.len(), 2, "the alias must not prune the shared repo twice");
+    assert_eq!(
+        first.len(),
+        2,
+        "the alias must not prune the shared repo twice"
+    );
     assert!(coordination
         .claim_due_worktree_repos(&repos, 3600.0)
         .is_empty());
@@ -99,7 +112,11 @@ fn run_sweep_prunes_due_repos_and_releases_the_slot() {
             Ok::<(), String>(())
         },
     );
-    assert_eq!(*pruned.lock().unwrap(), repos, "no second prune in interval");
+    assert_eq!(
+        *pruned.lock().unwrap(),
+        repos,
+        "no second prune in interval"
+    );
     assert!(coordination.claim_sweep_slot(Some(0.0)), "slot released");
     coordination.release_sweep_slot();
 }
@@ -133,6 +150,9 @@ fn discovery_and_prune_errors_never_escape_or_leak_the_slot() {
         },
     );
     assert_eq!(*pruned.lock().unwrap(), vec!["first", "second"]);
-    assert!(coordination.claim_sweep_slot(Some(0.0)), "slot released on prune error");
+    assert!(
+        coordination.claim_sweep_slot(Some(0.0)),
+        "slot released on prune error"
+    );
     coordination.release_sweep_slot();
 }
