@@ -19,7 +19,7 @@ fn sources(config: Value, provider: Option<&str>) -> ModelPinSources {
         resolve_runtime: Arc::new(move || {
             provider
                 .as_deref()
-                .map(|provider| RuntimeInfo::new(provider))
+                .map(RuntimeInfo::new)
         }),
         ..Default::default()
     }
