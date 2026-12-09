@@ -181,14 +181,9 @@ pub fn end_suppressed_cron_session(
     workdir: Option<&str>,
     now: NowFn,
 ) {
-    if let Err(error) = suppressed_cleanup_result(
-        persistence,
-        job_id,
-        job_name,
-        session_id,
-        workdir,
-        now,
-    ) {
+    if let Err(error) =
+        suppressed_cleanup_result(persistence, job_id, job_name, session_id, workdir, now)
+    {
         debug!("Job '{job_id}': suppressed session cleanup failed: {error}");
     }
 }
