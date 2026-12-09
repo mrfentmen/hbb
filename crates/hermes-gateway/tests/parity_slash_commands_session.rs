@@ -230,7 +230,11 @@ fn persisted_rows_prove_owner_and_fail_closed_on_legacy_or_alt_keys() {
     alt_caller.user_id_alt = "u-alt".to_owned();
     let mut alt_row = row("s1", "u1", "");
     alt_row.source = "signal".to_owned();
-    assert!(!persisted_row_proves_owner(&alt_caller, &alt_row, isolation));
+    assert!(!persisted_row_proves_owner(
+        &alt_caller,
+        &alt_row,
+        isolation
+    ));
 
     let mut group = source(TELEGRAM, "c1", "group", "", "u1");
     group.shared_session = true;
