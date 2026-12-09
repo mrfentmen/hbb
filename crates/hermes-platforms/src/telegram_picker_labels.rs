@@ -181,7 +181,7 @@ where
             let mut others: Vec<&str> = group
                 .iter()
                 .filter(|other| names[**other] != names[*index])
-                .map(|other| names[**other].as_str())
+                .map(|other| names[*other].as_str())
                 .collect();
             if others.is_empty() {
                 others.push("");
