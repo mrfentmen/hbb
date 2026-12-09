@@ -48,9 +48,7 @@ fn hint_comes_only_from_a_rate_limited_auth_error_in_the_chain() {
         None
     );
     assert_eq!(
-        hold_seconds_from_failure(&[Failure::Other(
-            "HTTP 429: retry after 60s".to_owned()
-        )]),
+        hold_seconds_from_failure(&[Failure::Other("HTTP 429: retry after 60s".to_owned())]),
         None
     );
 
@@ -61,10 +59,7 @@ fn hint_comes_only_from_a_rate_limited_auth_error_in_the_chain() {
         ..quota_error()
     };
     assert!(!is_rate_limited_auth_error(&relogin));
-    assert_eq!(
-        hold_seconds_from_failure(&[Failure::Auth(relogin)]),
-        None
-    );
+    assert_eq!(hold_seconds_from_failure(&[Failure::Auth(relogin)]), None);
 
     // The structured hint wins over text; a non-positive one does not fall
     // back to the message.
@@ -145,7 +140,12 @@ fn dense_schedules_and_repeat_holds_keep_the_natural_instant() {
     }));
     let natural = dense["next_run_at"].clone();
     assert!(
-        !plan_hold(&mut dense, 57.0 * 60.0 - HOLD_SLACK_SECONDS as f64, true, now),
+        !plan_hold(
+            &mut dense,
+            57.0 * 60.0 - HOLD_SLACK_SECONDS as f64,
+            true,
+            now
+        ),
         "two minutes before :00 is too close to the hourly occurrence"
     );
     assert_eq!(dense["next_run_at"], natural);
