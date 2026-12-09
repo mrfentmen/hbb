@@ -152,11 +152,15 @@ fn string_of(value: Option<&Value>) -> String {
 
 /// `LIVE_GATEWAY_SILENT_MARKERS`, whole-response markers only.
 pub const LIVE_GATEWAY_SILENT_MARKERS: &[&str] = &[
-    "[SILENT]", "SILENT", "NO_REPLY", "NO REPLY", "[静默]", "静默", "[沉默]", "沉默", "[审核]", "审核",
+    "[SILENT]", "SILENT", "NO_REPLY", "NO REPLY", "[静默]", "静默", "[沉默]", "沉默", "[审核]",
+    "审核",
 ];
 /// `MACHINERY_DISPLAY_KINDS`.
-pub const MACHINERY_DISPLAY_KINDS: &[&str] =
-    &["internal_notification", "process_complete", "async_delegation_complete"];
+pub const MACHINERY_DISPLAY_KINDS: &[&str] = &[
+    "internal_notification",
+    "process_complete",
+    "async_delegation_complete",
+];
 /// `NOTIFICATION_NO_REPLY_EXIT`.
 pub const NOTIFICATION_NO_REPLY_EXIT: &str = "notification_no_reply";
 const MARKER_LENGTH_CAP: usize = 64;
@@ -206,7 +210,10 @@ fn canonical_silence_candidate(text: &str) -> String {
 }
 
 fn is_edge_punctuation(c: char) -> bool {
-    c != '[' && c != ']' && (c.is_ascii_punctuation() || matches!(c,
+    c != '['
+        && c != ']'
+        && (c.is_ascii_punctuation()
+            || matches!(c,
         '\u{2010}'..='\u{2027}' | '\u{2030}'..='\u{205E}' | '\u{3001}'..='\u{303F}'))
 }
 
@@ -236,18 +243,19 @@ pub fn is_intentional_silence_response(response: &str) -> bool {
     } else {
         vec![stripped, depunctuated.as_str()]
     };
-    forms
-        .iter()
-        .any(|form| {
-            LIVE_GATEWAY_SILENT_MARKERS.contains(&canonical_silence_candidate(form).as_str())
-        })
+    forms.iter().any(|form| {
+        LIVE_GATEWAY_SILENT_MARKERS.contains(&canonical_silence_candidate(form).as_str())
+    })
 }
 
 /// `strip_trailing_silence_marker`: drop a marker closing a real reply on its own line; a bare
 /// marker and a marker inside a line are returned unchanged.
 pub fn strip_trailing_silence_marker(response: &str) -> String {
     let (head, tail) = match response.trim_end().rfind('\n') {
-        Some(at) => (response.trim_end()[..at].trim_end(), &response.trim_end()[at + 1..]),
+        Some(at) => (
+            response.trim_end()[..at].trim_end(),
+            &response.trim_end()[at + 1..],
+        ),
         None => return response.to_owned(),
     };
     if !head.trim().is_empty() && is_intentional_silence_response(tail) {
@@ -329,9 +337,7 @@ pub fn hmwa_failed_turn_notice(agent_result: &Value) -> &'static str {
         .unwrap_or(0) as usize;
     for row in current_turn_messages(messages, offset) {
         let role = row.get("role").and_then(Value::as_str);
-        if role == Some("tool")
-            || (role == Some("assistant") && truthy(row.get("tool_calls")))
-        {
+        if role == Some("tool") || (role == Some("assistant") && truthy(row.get("tool_calls"))) {
             return PARTIAL_FAILED_TURN_NOTICE;
         }
     }
@@ -349,13 +355,29 @@ const CONTEXT_PRESSURE_REASONS: &[&str] =
     &["context_overflow", "payload_too_large", "long_context_tier"];
 const GENERIC_REASONS: &[&str] = &["format_error", "unknown"];
 const CONTEXT_OVERFLOW_PHRASES: &[&str] = &[
-    "context length", "context size", "context window", "maximum context", "token limit",
-    "too many tokens", "reduce the length", "exceeds the limit", "request entity too large",
-    "prompt is too long", "payload too large", "input is too long",
+    "context length",
+    "context size",
+    "context window",
+    "maximum context",
+    "token limit",
+    "too many tokens",
+    "reduce the length",
+    "exceeds the limit",
+    "request entity too large",
+    "prompt is too long",
+    "payload too large",
+    "input is too long",
 ];
 const SITE_FAILURE_CODES: &[&str] = &[
-    "context_overflow", "truncated", "invalid_response", "empty_response", "loop_error",
-    "interpreter_shutdown", "session_busy", "gateway_connection", "host_error",
+    "context_overflow",
+    "truncated",
+    "invalid_response",
+    "empty_response",
+    "loop_error",
+    "interpreter_shutdown",
+    "session_busy",
+    "gateway_connection",
+    "host_error",
 ];
 
 /// `_overflow_verdict` shared by the result and escaped-exception classifiers.
@@ -381,7 +403,9 @@ pub fn is_context_overflow_failure_result(agent_result: &Value, history_len: usi
     if truthy(agent_result.get("compression_exhausted")) {
         return true;
     }
-    let reason = string_of(agent_result.get("failure_reason")).trim().to_owned();
+    let reason = string_of(agent_result.get("failure_reason"))
+        .trim()
+        .to_owned();
     overflow_verdict(
         &reason,
         &string_of(agent_result.get("error")).to_lowercase(),
@@ -402,7 +426,9 @@ pub fn is_gateway_hidden_reasoning_incomplete_turn(agent_result: &Value) -> bool
     if !error.contains("remained incomplete after") {
         return false;
     }
-    let final_response = string_of(agent_result.get("final_response")).trim().to_owned();
+    let final_response = string_of(agent_result.get("final_response"))
+        .trim()
+        .to_owned();
     final_response.is_empty() || final_response == string_of(agent_result.get("error")).trim()
 }
 
@@ -411,7 +437,10 @@ pub fn should_clear_resume_pending_after_turn(agent_result: &Value) -> bool {
     if !agent_result.is_object() || truthy(agent_result.get("interrupted")) {
         return false;
     }
-    if ["failed", "partial", "error"].iter().any(|k| truthy(agent_result.get(*k))) {
+    if ["failed", "partial", "error"]
+        .iter()
+        .any(|k| truthy(agent_result.get(*k)))
+    {
         return false;
     }
     agent_result.get("completed") != Some(&Value::Bool(false))
@@ -426,10 +455,7 @@ pub struct FailureClass {
 }
 
 /// PARITY: `_hmwa_classify_turn_failure` (upstream lines 365-400).
-pub fn hmwa_classify_turn_failure(
-    agent_result: &Value,
-    history_len: usize,
-) -> FailureClass {
+pub fn hmwa_classify_turn_failure(agent_result: &Value, history_len: usize) -> FailureClass {
     FailureClass {
         agent_failed_early: truthy(agent_result.get("failed")),
         hidden_reasoning_incomplete: is_gateway_hidden_reasoning_incomplete_turn(agent_result),
@@ -452,17 +478,25 @@ pub fn looks_like_gateway_provider_error(text: &str) -> bool {
     let lowered = body.to_lowercase();
     let front = lowered.trim_start_matches(|c: char| !c.is_alphanumeric());
     let markers = [
-        "api failed", "api call failed", "provider authentication failed", "non-retryable error",
-        "rate limited after", "error code:", "http ", "incorrect api key", "invalid api key",
-        "unexpected status ", "all connection attempts failed", "connection error",
-        "connection failed", "could not connect", "connection timed out",
+        "api failed",
+        "api call failed",
+        "provider authentication failed",
+        "non-retryable error",
+        "rate limited after",
+        "error code:",
+        "http ",
+        "incorrect api key",
+        "invalid api key",
+        "unexpected status ",
+        "all connection attempts failed",
+        "connection error",
+        "connection failed",
+        "could not connect",
+        "connection timed out",
     ];
     let has_marker = markers.iter().any(|m| front.starts_with(m));
-    let has_http = front.starts_with("http ")
-        && front[5..]
-            .chars()
-            .take(3)
-            .all(|c| c.is_ascii_digit());
+    let has_http =
+        front.starts_with("http ") && front[5..].chars().take(3).all(|c| c.is_ascii_digit());
     has_marker || has_http
 }
 
@@ -566,7 +600,10 @@ pub fn sanitize_gateway_final_response(platform: Platform, text: &str) -> String
         Some(at) => text[..at].trim_end().to_owned(),
         None => text.to_owned(),
     };
-    if out.trim_start().starts_with(INTERRUPT_WAITING_FOR_MODEL_PREFIX) {
+    if out
+        .trim_start()
+        .starts_with(INTERRUPT_WAITING_FOR_MODEL_PREFIX)
+    {
         return String::new();
     }
     // Upstream additionally redacts user-facing secrets here; that layer lives in `gateway/run.py`
@@ -604,7 +641,10 @@ impl Platform {
 
     /// `_GATEWAY_RAW_TEXT_PLATFORMS` (run.py line 350).
     pub fn passes_raw_text(self) -> bool {
-        matches!(self, Self::Local | Self::ApiServer | Self::Webhook | Self::MsGraphWebhook)
+        matches!(
+            self,
+            Self::Local | Self::ApiServer | Self::Webhook | Self::MsGraphWebhook
+        )
     }
 }
 
@@ -675,7 +715,10 @@ pub fn hmwa_reasoning_block(
         format!(
             "{}{}",
             lines[..15].join("\n"),
-            format_template(translate("gateway.reasoning.more_lines"), &[("count", more.as_str())]),
+            format_template(
+                translate("gateway.reasoning.more_lines"),
+                &[("count", more.as_str())]
+            ),
         )
     } else {
         reasoning.trim().to_owned()
@@ -719,8 +762,13 @@ pub fn hmwa_prepend_reasoning(
     show_reasoning: bool,
     style: ReasoningStyle,
 ) -> String {
-    let block =
-        hmwa_reasoning_block(agent_result, response, intentional_silence, show_reasoning, style);
+    let block = hmwa_reasoning_block(
+        agent_result,
+        response,
+        intentional_silence,
+        show_reasoning,
+        style,
+    );
     if block.is_empty() {
         response.to_owned()
     } else {
@@ -730,11 +778,7 @@ pub fn hmwa_prepend_reasoning(
 
 /// `_hmwa_runtime_footer_line`: the footer rides only non-finite chat replies. `build` returns
 /// `None` when the unported footer builder fails, matching upstream's fail-open `""`.
-pub fn hmwa_runtime_footer_line<F>(
-    finite_turn: bool,
-    notices_allowed: bool,
-    build: F,
-) -> String
+pub fn hmwa_runtime_footer_line<F>(finite_turn: bool, notices_allowed: bool, build: F) -> String
 where
     F: FnOnce() -> Option<String>,
 {
@@ -747,10 +791,13 @@ where
 /// `chat_refusal_wording` Portal rewrites; the clock-dependent reset-window wording belongs to the
 /// credits-tracker layer and is not duplicated here.
 pub fn chat_refusal_wording(text: &str) -> String {
-    text.replace("turn on Keep going in /billing topup", "turn on Keep going in the Portal")
-        .replace("(turn on in /billing topup)", "(turn on in the Portal)")
-        .replace("/billing topup to add credits", "add credits in the Portal")
-        .replace("add credits in /billing topup", "add credits in the Portal")
+    text.replace(
+        "turn on Keep going in /billing topup",
+        "turn on Keep going in the Portal",
+    )
+    .replace("(turn on in /billing topup)", "(turn on in the Portal)")
+    .replace("/billing topup to add credits", "add credits in the Portal")
+    .replace("add credits in /billing topup", "add credits in the Portal")
 }
 
 /// `_usage_window_chat_wording`: only a usage-window refusal is rewritten.
@@ -813,7 +860,9 @@ pub fn hmwa_user_transcript_entry(event: &UserTranscriptEvent, ts: f64) -> Map<S
         }
     }
     let bound = event.admission.as_ref().filter(|a| {
-        a.message_id.as_deref().is_some_and(|id| Some(id) == event.message_id.as_deref())
+        a.message_id
+            .as_deref()
+            .is_some_and(|id| Some(id) == event.message_id.as_deref())
     });
     let mut metadata = Map::new();
     if event.is_internal {
@@ -841,7 +890,10 @@ pub fn hmwa_user_transcript_entry(event: &UserTranscriptEvent, ts: f64) -> Map<S
     if let Some(owner) = event.persistence_owner.as_deref().filter(|s| !s.is_empty()) {
         metadata.insert("gateway_input_owner".into(), Value::from(owner));
     }
-    if let Some(id) = bound.and_then(|a| a.submission_id.as_deref()).filter(|s| !s.is_empty()) {
+    if let Some(id) = bound
+        .and_then(|a| a.submission_id.as_deref())
+        .filter(|s| !s.is_empty())
+    {
         metadata.insert("submission_id".into(), Value::from(id));
     }
     if !metadata.is_empty() {
@@ -955,8 +1007,8 @@ pub fn hmwa_shape_agent_response(
         .and_then(Value::as_array)
         .cloned()
         .unwrap_or_default();
-    let clear_resume_pending = ctx.session_key.is_some()
-        && should_clear_resume_pending_after_turn(agent_result);
+    let clear_resume_pending =
+        ctx.session_key.is_some() && should_clear_resume_pending_after_turn(agent_result);
 
     if !intentional_silence {
         response = strip_trailing_silence_marker(&response);
@@ -1074,7 +1126,11 @@ pub fn hmwa_compression_exhaustion_reset(
     if truthy(agent_result.get("compression_exhausted"))
         && (platform == Platform::ApiServer || detached_route)
     {
-        let guidance = if detached_route { CONTEXT_OVERFLOW_REPLY } else { "" };
+        let guidance = if detached_route {
+            CONTEXT_OVERFLOW_REPLY
+        } else {
+            ""
+        };
         if !guidance.is_empty() && !out.contains(guidance) {
             out = hmwa_add_failed_turn_notice(Some(&out), guidance);
             decision.append_guidance = Some(guidance.to_owned());
@@ -1113,11 +1169,7 @@ pub struct ReplayContext<'a> {
 
 /// PARITY: `_hmwa_replay_exhausted_request` (upstream lines 439-474).
 pub fn replay_exhausted_request_allowed(ctx: &ReplayContext<'_>) -> bool {
-    if ctx.event_internal
-        || ctx.already_sent
-        || ctx.response_previewed
-        || ctx.has_event_audio
-    {
+    if ctx.event_internal || ctx.already_sent || ctx.response_previewed || ctx.has_event_audio {
         return false;
     }
     if ctx.executing_admission && !ctx.adapter_drains_after {
@@ -1127,8 +1179,10 @@ pub fn replay_exhausted_request_allowed(ctx: &ReplayContext<'_>) -> bool {
         return false;
     }
     if ctx.new_messages.iter().any(|m| {
-        matches!(m.get("role").and_then(Value::as_str), Some("tool") | Some("function"))
-            || truthy(m.get("tool_calls"))
+        matches!(
+            m.get("role").and_then(Value::as_str),
+            Some("tool") | Some("function")
+        ) || truthy(m.get("tool_calls"))
     }) || ctx.fresh_has_pending_input
     {
         return false;
