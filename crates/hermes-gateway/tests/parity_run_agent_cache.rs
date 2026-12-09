@@ -148,7 +148,7 @@ fn partial_model_override_never_clobbers_defaults() {
     assert_eq!(runtime["request_overrides"], Value::Null);
 
     let snapshot = snapshot_override(Some(&partial));
-    assert_eq!(snapshot.had_override, true);
+    assert!(snapshot.had_override);
     assert_eq!(restored_override(&snapshot), Some(partial));
     assert_eq!(restored_override(&snapshot_override(None)), None);
 }
