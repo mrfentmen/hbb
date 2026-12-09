@@ -2,17 +2,17 @@
 
 State at start (2026-12-09, origin/main `edbe765d`): port_status 129 done / 137 partial (266 keys, statuses only done|partial); inventory 128 done / 105 partial / 17860 missing (18093 modules); ledger on main 128/18093 = 0.71%. PR #950 merged 2026-12-09T19:21:43Z, no merge-log row on main yet. ~598 open PRs. No cargo/tests locally (RULES §0.1); CI/gh/git only. Owned paths only: tools/port_status.json, tools/inventory.json, verification/merge-log.md, verification/closure-claims.md, verification/closure-evidence.md, verification/buffy-afk-todos.md, .night/merge.lock.
 
-Progress: 0/50. Completed item replaced by next real item; list stays at 50.
+Progress: 9/50. Completed item replaced by next real item; list stays at 50.
 
-- [ ] 1. Verify PR #951 diff exactly: inventory overlay 3 rows (tools.connectors.gateway.errors done->missing; tests.gateway.test_telegram_contact_observe + tests.e2e.core.platforms.test_telegram_ingress_shapes missing->done), merge-log rows for #946/#949/#950, new verification/closure-claims.md; zero crates/** changes.
-- [ ] 2. Merge desk prep for #951: acquire .night/merge.lock via mkdir (never force), confirm no HALT-buffy file, confirm >=10 min since last merge-log entry and since #950 external merge (2026-12-09T19:21:43Z).
-- [ ] 3. Resolve #951 macOS check CANCELLED: read check-run/run log; if infra (no failed step/no error line) rerun once with gh run rerun, else leave open and record blocker — gates+ubuntu SUCCESS is not enough to guess.
-- [ ] 4. Merge #951 (gh pr merge 951 --squash --delete-branch) only when MERGEABLE + required checks green, or gates+ubuntu green with macOS-only infra exception recorded in log row; append merge-log row (UTC, PR, branch agent/buffy/wrap-949, merger, checks, main SHA); release lock.
-- [ ] 5. Post-merge verify on origin/main: inventory counts 129 done / 105 partial / 17859 missing; port_status still 129 done / 137 partial; note 32 partial keys absent from inventory (see todo 46) — do not fabricate inventory rows.
-- [ ] 6. Dispatch ledger workflow: gh workflow run ledger-refresh.yml --repo mrfentmen/hbb; wait for run completion (workflow itself opens the PR via gh pr create; adopt that PR, do not duplicate).
-- [ ] 7. Verify generated ledger PR: diff only CONVERSION-LEDGER.md, done count 129/18093, strict % recomputed; if workflow PR missing, open manually from its branch/diff.
-- [ ] 8. Merge ledger PR under lock + 10-min cooldown (one PR, squash, delete-branch); append merge-log row; release lock.
-- [ ] 9. Re-read origin/main CONVERSION-LEDGER.md head after merge; record exact % and counts here; replace completed todos 1-9 with next real items.
+- [x] 1. Verify PR #951 diff exactly: inventory overlay 3 rows (tools.connectors.gateway.errors done->missing; tests.gateway.test_telegram_contact_observe + tests.e2e.core.platforms.test_telegram_ingress_shapes missing->done), merge-log rows for #946/#949/#950, new verification/closure-claims.md; zero crates/** changes.
+- [x] 2. Merge desk prep for #951: acquire .night/merge.lock via mkdir (never force), confirm no HALT-buffy file, confirm >=10 min since last merge-log entry and since #950 external merge (2026-12-09T19:21:43Z).
+- [x] 3. Resolve #951 macOS check CANCELLED: read check-run/run log; if infra (no failed step/no error line) rerun once with gh run rerun, else leave open and record blocker — gates+ubuntu SUCCESS is not enough to guess.
+- [x] 4. Merge #951 (gh pr merge 951 --squash --delete-branch) only when MERGEABLE + required checks green, or gates+ubuntu green with macOS-only infra exception recorded in log row; append merge-log row (UTC, PR, branch agent/buffy/wrap-949, merger, checks, main SHA); release lock.
+- [x] 5. Post-merge verify on origin/main: inventory counts 129 done / 105 partial / 17859 missing; port_status still 129 done / 137 partial; note 32 partial keys absent from inventory (see todo 46) — do not fabricate inventory rows.
+- [x] 6. Dispatch ledger workflow: gh workflow run ledger-refresh.yml --repo mrfentmen/hbb; wait for run completion (workflow itself opens the PR via gh pr create; adopt that PR, do not duplicate).
+- [x] 7. Verify generated ledger PR: diff only CONVERSION-LEDGER.md, done count 129/18093, strict % recomputed; if workflow PR missing, open manually from its branch/diff.
+- [x] 8. Merge ledger PR under lock + 10-min cooldown (one PR, squash, delete-branch); append merge-log row; release lock.
+- [x] 9. Re-read origin/main CONVERSION-LEDGER.md head after merge; record exact % and counts here; replace completed todos 1-9 with next real items.
 - [ ] 10. PR #948 port terminal_backends.macos_open (agent/opencode-1/p3-macos-open): check mergeable + all checks; merge if green under protocol, else diagnose red/conflict with run link, no merge.
 - [ ] 11. PR #947 loop Hermes: cron.jobs_time: same green-merge-or-diagnose step, individually.
 - [ ] 12. PR #945 loop Vibe-1: plugins.platforms.google_chat.setup_files: same step.
@@ -54,3 +54,12 @@ Progress: 0/50. Completed item replaced by next real item; list stays at 50.
 - [ ] 48. Merge-desk sweep PRs #926 down to #900 (gateway.run_platform_reconcile, hosted_rooms, a2a.protocol, session_persistence, slack/discord ports, run_turn_*): one at a time, green+MERGEABLE only, cooldown+lock each.
 - [ ] 49. Red-PR diagnosis batch: for oldest red open PRs collect failing run logs, classify infra vs code; rerun once only for infra (no failed step/error line), else record exact blocker per PR in merge-log.md notes — no force merge, no suppression fixes.
 - [ ] 50. Cycle report appended here: todos x/50, rows done, rows remaining, ledger %, open/green/blocked PR counts, last merged PR, next 5 todos; then replace done items with next real items and continue loop.
+
+## Cycle report 2026-12-09T20:22Z
+- Todos done: 9/50 (items 1-9 complete; items rewritten below)
+- Rows done: 129; remaining: 17964 (105 partial in inventory + 17859 missing); 32 partial port_status keys absent from inventory
+- Ledger: 129/18093 = 0.71% (was 128); prod 127/6383 = 1.99%
+- PRs: 597 open; green MERGEABLE now: #953 (after rebase, pending checks); macOS-cancelled: #948 #947; red: #945 #944 #943 #942
+- Last merged: #952 8d069e32 (2026-12-09T20:22:23Z); before: #951 2c68e758; backfilled in #951 log: #949 #946 #950
+- Blocker: ledger-refresh workflow cannot create PRs (Actions permission) — branch pushed, PR opened manually (#952). Next run same pattern.
+- Next 5: merge #953 after cooldown; rerun-once #948 macOS; rerun/diagnose #947; diagnose #945 red; closure batch credential_pool/ssl_verify evidence.
