@@ -48,7 +48,11 @@ fn empty_means_inherit_the_profile() {
 
 #[test]
 fn unknown_zone_is_rejected_before_storage() {
-    for value in [json!("Mars/Olympus_Mons"), json!("not a zone"), json!("/etc/passwd")] {
+    for value in [
+        json!("Mars/Olympus_Mons"),
+        json!("not a zone"),
+        json!("/etc/passwd"),
+    ] {
         let err = normalize_timezone(&value).unwrap_err();
         assert!(invalid_job(&err).contains("Unknown timezone"), "{value}");
     }
@@ -127,7 +131,10 @@ fn absent_or_null_inherits_the_profile() {
 #[test]
 fn pinned_zone_is_returned() {
     reset_warning_state();
-    assert_eq!(zone_for_job(&json!({"timezone": "America/New_York"})), Some(ny()));
+    assert_eq!(
+        zone_for_job(&json!({"timezone": "America/New_York"})),
+        Some(ny())
+    );
 }
 
 #[test]
