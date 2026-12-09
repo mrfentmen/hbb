@@ -62,6 +62,7 @@ pub mod skill_provenance;
 pub mod slash_confirm;
 pub mod sudo_askpass;
 pub mod terminal_hints;
+pub mod terminal_tool_result;
 pub mod thread_context;
 pub mod threat_patterns;
 pub mod todo_tool;
