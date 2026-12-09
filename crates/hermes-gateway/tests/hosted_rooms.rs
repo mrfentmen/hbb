@@ -29,16 +29,9 @@ struct RoomLog {
     last_create: RefCell<Option<CreateRoom>>,
 }
 
+#[derive(Default)]
 struct Rooms {
     log: RoomLog,
-}
-
-impl Default for Rooms {
-    fn default() -> Self {
-        Self {
-            log: RoomLog::default(),
-        }
-    }
 }
 
 impl HostedRoomStore for Rooms {
