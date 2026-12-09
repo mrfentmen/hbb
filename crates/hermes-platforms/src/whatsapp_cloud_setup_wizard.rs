@@ -246,19 +246,26 @@ const CREDENTIAL_STEPS: &[CredentialStep] = &[
     },
 ];
 
-const OPTIONAL_ID_STEPS: &[(&str, &str, fn(&str) -> Validation, &str)] = &[
-    (
-        "App ID (optional, press Enter to skip)",
-        APP_ID,
-        validate_app_id as fn(&str) -> Validation,
-        "Found in: App Dashboard → Settings → Basic → 'App ID' at the\ntop of the page. Numeric, ~15-16 digits.\nNot required for messaging — useful only for analytics later.",
-    ),
-    (
-        "WABA ID (optional, press Enter to skip)",
-        WABA_ID,
-        validate_waba_id as fn(&str) -> Validation,
-        "WhatsApp Business Account ID. Found in: App Dashboard →\nWhatsApp → API Setup, near the top — 'WhatsApp Business\nAccount ID'. Numeric, ~15+ digits.\nWhen set, inbound webhooks must match this business account.",
-    ),
+struct OptionalIdStep {
+    label: &'static str,
+    env_var: &'static str,
+    validator: fn(&str) -> Validation,
+    help: &'static str,
+}
+
+const OPTIONAL_ID_STEPS: &[OptionalIdStep] = &[
+    OptionalIdStep {
+        label: "App ID (optional, press Enter to skip)",
+        env_var: APP_ID,
+        validator: validate_app_id as fn(&str) -> Validation,
+        help: "Found in: App Dashboard → Settings → Basic → 'App ID' at the\ntop of the page. Numeric, ~15-16 digits.\nNot required for messaging — useful only for analytics later.",
+    },
+    OptionalIdStep {
+        label: "WABA ID (optional, press Enter to skip)",
+        env_var: WABA_ID,
+        validator: validate_waba_id as fn(&str) -> Validation,
+        help: "WhatsApp Business Account ID. Found in: App Dashboard →\nWhatsApp → API Setup, near the top — 'WhatsApp Business\nAccount ID'. Numeric, ~15+ digits.\nWhen set, inbound webhooks must match this business account.",
+    },
 ];
 
 struct Reader {
@@ -325,9 +332,7 @@ fn prompt_validated(
     let mut attempts = 0;
     loop {
         attempts += 1;
-        let Some(value) = prompt(reader, out, &format!("  → {message}"), current, secret) else {
-            return None;
-        };
+        let value = prompt(reader, out, &format!("  → {message}"), current, secret)?;
         if value.is_empty() {
             return None;
         }
@@ -337,15 +342,13 @@ fn prompt_validated(
         }
         out.push(format!("    ✗ {}", checked.reason.unwrap_or_default()));
         if attempts >= 3 {
-            let Some(again) = prompt(
+            let again = prompt(
                 reader,
                 out,
                 "    Try again, or press Enter to skip:",
                 None,
                 false,
-            ) else {
-                return None;
-            };
+            )?;
             if again.is_empty() {
                 return None;
             }
@@ -467,26 +470,26 @@ pub fn run_wizard(
         "STEP 4 — App ID & WABA ID (optional; WABA ID binds inbound webhooks)",
     );
     let mut effective_waba = None;
-    for (label, env_var, validator, help) in OPTIONAL_ID_STEPS {
-        let current = env.get(*env_var).cloned();
+    for step in OPTIONAL_ID_STEPS {
+        let current = env.get(step.env_var).cloned();
         let value = prompt_validated(
             &mut reader,
             &mut result.output,
-            label,
-            *validator,
+            step.label,
+            step.validator,
             current.as_deref(),
-            Some(help),
+            Some(step.help),
             false,
         );
         let effective = persist(
-            env_var,
+            step.env_var,
             value,
             current,
             "  ✓ Saved: {v}",
             "  ✓ Keeping existing: {v}",
             &mut result,
         );
-        if *env_var == WABA_ID {
+        if step.env_var == WABA_ID {
             effective_waba = effective;
         }
     }
