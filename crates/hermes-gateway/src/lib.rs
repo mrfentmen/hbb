@@ -22,6 +22,7 @@ pub mod run_turn_runner_approval_transport;
 pub mod runtime_contract;
 pub mod server;
 pub mod session_bot_state;
+pub mod session_managed_worker;
 pub mod session_skin;
 pub mod session_stall;
 pub mod webhook_targets;
