@@ -19,11 +19,12 @@ use hermes_gateway::slash_commands_session::{
     persisted_row_proves_owner, private_topic_lanes_of_one_chat, reset_reply, reset_title_plan,
     resume_caller_is_admin, resume_listing_title, resume_pick, resume_reply, resume_row_visible,
     resume_target_allowed, retry_unsafe, row_is_shared_session, same_dm_origin, same_matrix_room,
-    save_filename, telegram_private_chat_owner, title_current_reply, title_error_reply,
-    title_set_reply, topic_action, topic_bound_status, topic_capability_block, undo_count,
-    undo_invalid_count, undo_preview, undo_removed, user_message_count, AdmissionRow, BranchReply,
-    ChatMessage, CompressSummary, CompressorState, DISCARD_NOTHING, HISTORY_UNREADABLE, MATRIX,
-    MIN_COMPRESS_MESSAGES, RETRY_NO_PREVIOUS, SAVE_USAGE, TELEGRAM, TITLE_EMPTY_AFTER_CLEAN,
+    same_non_dm_origin, same_origin_chat, save_filename, telegram_private_chat_owner,
+    title_current_reply, title_error_reply, title_set_reply, topic_action, topic_bound_status,
+    topic_capability_block, undo_count, undo_invalid_count, undo_preview, undo_removed,
+    user_message_count, AdmissionRow, BranchReply, ChatMessage, CompressSummary, CompressorState,
+    DISCARD_NOTHING, DISCORD, HISTORY_UNREADABLE, MATRIX, MIN_COMPRESS_MESSAGES,
+    RETRY_NO_PREVIOUS, SAVE_USAGE, TELEGRAM, TITLE_EMPTY_AFTER_CLEAN,
     TOPIC_RESTORE_NEEDS_TOPIC, TOPIC_TOPICS_DISABLED, TOPIC_USER_DISALLOWED, UNDO_NOTHING,
 };
 use hermes_gateway::slash_commands_session::{
@@ -505,10 +506,10 @@ fn branch_args_and_destinations_follow_each_platforms_key_shape() {
 
 #[test]
 fn undo_count_and_preview_follow_the_handler() {
-    assert_eq!(undo_count(""), 1);
-    assert_eq!(undo_count("3 extra"), 3);
-    assert_eq!(undo_count("0"), 1);
-    assert_eq!(undo_count("-5"), 1);
+    assert_eq!(undo_count(""), Ok(1));
+    assert_eq!(undo_count("3 extra"), Ok(3));
+    assert_eq!(undo_count("0"), Ok(1));
+    assert_eq!(undo_count("-5"), Ok(1));
     assert_eq!(undo_count("many"), Err("many".to_owned()));
     assert_eq!(
         undo_invalid_count("many"),
