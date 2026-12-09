@@ -2,10 +2,11 @@
 //! (`cron/jobs.py`), per the frozen contract in
 //! `verification/cron-contract.md` (tasks 61–63 core; starts task 76).
 //!
-//! Scope v1 (pure scheduling math only — no threads, no process spawning,
-//! no file I/O, no dispatch):
+//! Scope v1 (pure scheduling math, plus the legacy Bot Chat pending queue):
 //! - schedule parse ([`parse::parse_schedule`], contract §61,
 //!   `cron/jobs.py:791-864`)
+//! - legacy Bot Chat pending queue ([`bot_chat_legacy`],
+//!   `cron/bot_chat_legacy.py`)
 //! - timezone-aware next-fire ([`next_fire::compute_next_run`], §62,
 //!   `cron/jobs.py:1195-1262`)
 //! - grace/lateness classification ([`grace`], catch-up.json)
@@ -17,7 +18,8 @@
 //!   `cron/scheduler_delivery_room.py`; store probes and posting are seams)
 //!
 //! Not in v1 (later packages, deliberately not invented here): run ledger,
-//! overlap/claim policy, retry ladders, dispatch, CLI, any I/O.
+//! overlap/claim policy, retry ladders, scheduler dispatch, CLI. The legacy
+//! queue writes its own pending records only.
 //!
 //! Divergences (documented per RULES §2):
 //! - cron matching implements the standard 5-field subset (plus croniter's
@@ -37,6 +39,7 @@
 //! - error scrubbing uses the crate-local masks in [`jobs_error_text`] until
 //!   `Cargo.toml` ownership permits the shared `hermes_logging` redactor.
 
+pub mod bot_chat_legacy;
 pub mod classify_items;
 pub mod constants;
 pub mod cron_expr;
