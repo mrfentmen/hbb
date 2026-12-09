@@ -90,10 +90,11 @@ fn graph_mode_without_a_client_names_the_teams_pipeline_plugin() {
 
 #[test]
 fn graph_client_factory_receives_the_resolved_access_token() {
-    let tokens = RefCell::new(Vec::new());
+    let tokens = Rc::new(RefCell::new(Vec::new()));
+    let seen = tokens.clone();
     let client = FakeGraph::new(json!({"id": "m1"}));
     let writer = TeamsSummaryWriter::new().with_graph_client_factory(Box::new(move |token| {
-        tokens.borrow_mut().push(token.to_string());
+        seen.borrow_mut().push(token.to_string());
         Ok(Box::new(client.clone()) as Box<dyn GraphClient>)
     }));
     let cfg = config(json!({
@@ -277,14 +278,15 @@ fn explicit_config_wins_over_platform_config_and_env_fallback_keys_are_callers_j
         token: "platform-token".to_string(),
         home_channel_chat_id: Some("home-channel".to_string()),
     };
-    let tokens = RefCell::new(Vec::new());
+    let tokens = Rc::new(RefCell::new(Vec::new()));
+    let seen = tokens.clone();
     let client = FakeGraph::new(json!({"id": "g"}));
     let webhook = FakeWebhook::new(200);
     let writer = TeamsSummaryWriter::new()
         .with_platform_config(platform)
         .with_webhook_transport(Box::new(webhook.clone()))
         .with_graph_client_factory(Box::new(move |token| {
-            tokens.borrow_mut().push(token.to_string());
+            seen.borrow_mut().push(token.to_string());
             Ok(Box::new(client.clone()) as Box<dyn GraphClient>)
         }));
 
