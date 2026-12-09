@@ -17,8 +17,8 @@ fn card() -> Value {
     json!({
         "name": "Peer Agent",
         "description": "a peer",
-        "url": "https://peer.example/rpc",
-        "supportedInterfaces": [{"url": "https://peer.example/rpc", "protocolBinding": "JSONRPC"}],
+        "url": "http://127.0.0.1:9001/rpc",
+        "supportedInterfaces": [{"url": "http://127.0.0.1:9001/rpc", "protocolBinding": "JSONRPC"}],
         "skills": [{"id": "general", "name": "general"}],
         "capabilities": {"streaming": true},
     })
@@ -146,7 +146,7 @@ fn tampering_after_signing_is_refused() {
     tampered
         .as_object_mut()
         .expect("card is an object")
-        .insert("url".into(), json!("https://evil.example/rpc"));
+        .insert("url".into(), json!("http://127.0.0.1:9002/rpc"));
     let (ok, reason) = verify_card_signatures(
         Some(&tampered),
         &trusted(json!({"kty": "EC"})),
@@ -255,9 +255,12 @@ fn malformed_signature_entries_are_refused() {
 #[test]
 fn a_float_card_reports_the_canonicalisation_failure() {
     let mut card = card();
-    card.as_object_mut()
-        .expect("card is an object")
-        .insert("x".into(), json!(1.5));
+    let fields = card.as_object_mut().expect("card is an object");
+    fields.insert("x".into(), json!(1.5));
+    fields.insert(
+        "signatures".into(),
+        json!([{"protected": "e30", "signature": "e30"}]),
+    );
     let (ok, reason) = verify_card_signatures(
         Some(&card),
         &trusted(json!({"kty": "EC"})),
