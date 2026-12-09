@@ -62,6 +62,7 @@ pub mod discord;
 pub mod matrix;
 pub mod metrics;
 pub mod platforms;
+pub mod resolver_core;
 pub mod security;
 pub mod slack;
 pub mod slack_image_batch;
