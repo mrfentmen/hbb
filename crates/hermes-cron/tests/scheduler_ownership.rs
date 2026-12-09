@@ -64,7 +64,7 @@ fn ticked_homes_are_republished_and_departed_stores_reported() {
     assert_eq!(snapshot.get(&hermes_home_key(&home_a)), Some(&home_a));
     assert_eq!(snapshot.get(&hermes_home_key(&home_b)), Some(&home_b));
 
-    let departed = state.register_ticked_homes(&[home_a.clone()]);
+    let departed = state.register_ticked_homes(std::slice::from_ref(&home_a));
     assert_eq!(departed.home_keys, vec![hermes_home_key(&home_b)]);
     assert_eq!(departed.store_keys, vec![store_key(&home_b)]);
     assert!(!state.ticked_homes().contains_key(&hermes_home_key(&home_b)));
@@ -108,7 +108,7 @@ fn tick_ownership_needs_both_the_runtime_lock_and_the_ticked_home() {
     let home = dir.path().join("default");
     let other = dir.path().join("worker");
     let state = OwnershipState::new();
-    state.register_ticked_homes(&[home.clone()]);
+    state.register_ticked_homes(std::slice::from_ref(&home));
     let active = test_scope(home.clone(), home.clone(), "testhost");
     let routed = test_scope(other.clone(), home, "testhost");
 
