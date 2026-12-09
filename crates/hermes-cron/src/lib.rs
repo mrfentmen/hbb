@@ -67,6 +67,7 @@ pub mod schedule;
 pub mod scheduler_bookkeeping;
 pub mod scheduler_delivery_room;
 pub mod scheduler_delivery_standalone;
+pub mod scheduler_gateway_gate;
 pub mod scheduler_turn_verdict;
 pub mod scheduler_worker_env;
 pub mod skill_blueprints;
