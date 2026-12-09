@@ -271,6 +271,16 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/parity_platform_entries.rs",
     ),
     (
+        "slash_auth_src",
+        "hermes-platforms",
+        "src/discord_slash_auth.rs",
+    ),
+    (
+        "slash_auth",
+        "hermes-platforms",
+        "tests/discord_slash_auth_parity.rs",
+    ),
+    (
         "parity_slack",
         "hermes-platforms",
         "tests/parity_slack_entry.rs",
@@ -546,7 +556,7 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "51–60",
         "discord",
         "integration (REST adapter)",
-        &["parity_entries"],
+        &["parity_entries", "slash_auth_src", "slash_auth"],
     ),
     (
         "V6",
