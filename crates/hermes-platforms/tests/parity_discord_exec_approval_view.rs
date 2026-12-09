@@ -346,21 +346,21 @@ fn a_failed_resolution_keeps_the_card_live_for_a_retry() {
 
 #[test]
 fn timeout_and_settlement_serialize_retirement() {
-    let mut view = view(Some("request-1"));
+    let mut card = view(Some("request-1"));
     assert_eq!(
-        view.on_timeout(&Tr),
+        card.on_timeout(&Tr),
         Some("[platform.discord.prompt.expired_footer]".into())
     );
-    assert!(view.resolved);
-    assert!(!view.backend_settled);
-    assert!(view.disabled);
+    assert!(card.resolved);
+    assert!(!card.backend_settled);
+    assert!(card.disabled);
     assert_eq!(
-        view.on_timeout(&Tr),
+        card.on_timeout(&Tr),
         None,
         "a queued timeout cannot overwrite the settlement"
     );
     assert_eq!(
-        view.retire(RetireReason::Resolved, true, &Tr),
+        card.retire(RetireReason::Resolved, true, &Tr),
         None,
         "a click that settled the backend suppresses every later edit"
     );
