@@ -1125,15 +1125,15 @@ fn task_592_reconcile_v50_v54_rollups_with_v55_v58() {
         );
     }
 
-    // (3) The evidence-file table: 43 entries claiming every test file in
-    // both crates' trees; every claimed tests/ path is a real, non-empty
-    // file; the wave-six keys are present.
+    // (3) The evidence-file table: every test file in both crates' trees is
+    // claimed; every claimed tests/ path is a real, non-empty file; the
+    // wave-six keys are present.
     let claimed = evidence_file_paths(&r34);
     assert_eq!(
         claimed.len(),
-        55,
-        "task 592: rollup_v34's evidence-file table drifted (55 entries incl. \
-         the 6 src pins)"
+        56,
+        "task 592: rollup_v34's evidence-file table drifted (56 entries incl. \
+         the 7 src pins)"
     );
     for key in [
         "wave6_batch",
@@ -1450,7 +1450,7 @@ fn production_sources() -> Vec<PathBuf> {
     files
 }
 
-/// Task 594: tier 1 — the production trees (platforms 34 + batch 3 files)
+/// Task 594: tier 1 — the production trees (platforms 35 + batch 3 files)
 /// are free of the full test-double and deferred-work vocabulary in
 /// code-only views, with the batch impl-census pin holding (the only
 /// `ItemExecutor` impl is the cfg(test) double in runner.rs); tier 2 — the
@@ -1464,8 +1464,8 @@ fn task_594_no_test_double_audit_for_wave_six_code() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        37,
-        "task 594: expected the full production trees (platforms 34 + batch 3); \
+        38,
+        "task 594: expected the full production trees (platforms 35 + batch 3); \
          found {} — a source file moved; re-pin",
         sources.len()
     );
@@ -1863,8 +1863,8 @@ fn task_596_no_adapter_claims_support_without_a_real_caller() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        37,
-        "task 596: the production trees must be the pinned 37 files, found {}",
+        38,
+        "task 596: the production trees must be the pinned 38 files, found {}",
         sources.len()
     );
     for path in &sources {
