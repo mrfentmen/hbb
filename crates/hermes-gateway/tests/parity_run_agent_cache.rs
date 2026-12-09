@@ -106,9 +106,10 @@ fn cache_busting_config_uses_defaults_and_legacy_toggle() {
         .clone();
     let legacy_out = extract_cache_busting_config(Some(&legacy), &defaults, None, &BTreeMap::new());
     let modern_out = extract_cache_busting_config(Some(&modern), &defaults, None, &BTreeMap::new());
-    let checkpoints = |out: &BTreeMap<String, Value>| -> Vec<(&String, &Value)> {
+    let checkpoints = |out: &BTreeMap<String, Value>| -> Vec<(String, Value)> {
         out.iter()
             .filter(|(key, _)| key.starts_with("checkpoints."))
+            .map(|(key, value)| (key.clone(), value.clone()))
             .collect()
     };
     assert_eq!(checkpoints(&legacy_out), checkpoints(&modern_out));
