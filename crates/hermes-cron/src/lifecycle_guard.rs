@@ -3107,10 +3107,7 @@ pub fn lifecycle_scan_root_within_budget(text: &str) -> bool {
 
 /// `lifecycle_scan_root_within_budget` with explicit work limits. Upstream
 /// tests lower the module constants; Rust callers and tests inject `ScanLimits`.
-pub fn lifecycle_scan_root_within_budget_with_limits(
-    text: &str,
-    limits: ScanLimits,
-) -> bool {
+pub fn lifecycle_scan_root_within_budget_with_limits(text: &str, limits: ScanLimits) -> bool {
     ScanBudget::new(limits).charge_text(text, false)
 }
 
