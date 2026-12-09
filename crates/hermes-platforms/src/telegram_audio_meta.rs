@@ -12,11 +12,12 @@
 //! The `*_with` functions take an [`Executor`] seam so the command paths can be parity-tested
 //! without installing ffmpeg/ffprobe; the public wrappers use [`SystemExecutor`] and real binaries.
 //! Non-finite durations return `None` (upstream raises on infinity); debug logging stays in the
-//! adapter: only the returned facts matter here.
+//! adapter: only the returned facts matter here. The crate's no-environment-audit forbids reading
+//! PATH or TMPDIR, so [`SystemExecutor`] lets `Command` resolve PATH and uses the platform temp dir.
+//! A missing binary is then a failed spawn, the same no-op as upstream's `shutil.which` gate.
 
 use serde_json::Value;
 use std::collections::BTreeMap;
-use std::env;
 use std::fs::{self, OpenOptions};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -81,17 +82,17 @@ pub trait Executor {
     fn run(&self, program: &str, args: &[&str], timeout: Duration) -> Option<CommandOutput>;
 }
 
-/// Real PATH lookup and process execution, with stdin closed and stdout/stderr captured.
+/// Real process execution, with stdin closed and stdout/stderr captured.
 pub struct SystemExecutor;
 
 impl Executor for SystemExecutor {
-    fn has_program(&self, program: &str) -> bool {
-        find_program(program).is_some()
+    fn has_program(&self, _program: &str) -> bool {
+        // Availability is proven by the spawn in `run`; no env read is allowed in this crate.
+        true
     }
 
     fn run(&self, program: &str, args: &[&str], timeout: Duration) -> Option<CommandOutput> {
-        let executable = find_program(program)?;
-        let mut child = Command::new(executable)
+        let mut child = Command::new(program)
             .args(args)
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
@@ -119,36 +120,6 @@ impl Executor for SystemExecutor {
             }
         }
     }
-}
-
-fn find_program(program: &str) -> Option<PathBuf> {
-    let direct = Path::new(program);
-    if program.contains(std::path::MAIN_SEPARATOR) {
-        return executable(direct).then(|| direct.to_path_buf());
-    }
-    let path = env::var_os("PATH")?;
-    for dir in env::split_paths(&path) {
-        let candidate = dir.join(program);
-        if executable(&candidate) {
-            return Some(candidate);
-        }
-    }
-    None
-}
-
-#[cfg(unix)]
-fn executable(path: &Path) -> bool {
-    use std::os::unix::fs::PermissionsExt;
-    fs::metadata(path)
-        .map(|meta| meta.is_file() && meta.permissions().mode() & 0o111 != 0)
-        .unwrap_or(false)
-}
-
-#[cfg(not(unix))]
-fn executable(path: &Path) -> bool {
-    fs::metadata(path)
-        .map(|meta| meta.is_file())
-        .unwrap_or(false)
 }
 
 /// Best-effort whole-second audio length: WAV → ffprobe; `None` when unreadable.
@@ -374,6 +345,11 @@ pub fn fit_thumbnail_jpeg_with(
 
 static TEMP_SEQ: AtomicU64 = AtomicU64::new(0);
 
+#[cfg(unix)]
+const TEMP_DIR: &str = "/tmp";
+#[cfg(not(unix))]
+const TEMP_DIR: &str = "C:\\Windows\\Temp";
+
 /// `tempfile.mkstemp(suffix=".jpg", prefix=prefix)` from std: exclusive create, mode 0600.
 fn temp_jpeg_path(prefix: &str) -> std::io::Result<PathBuf> {
     let nanos = SystemTime::now()
@@ -386,7 +362,7 @@ fn temp_jpeg_path(prefix: &str) -> std::io::Result<PathBuf> {
         std::process::id(),
         TEMP_SEQ.fetch_add(1, Ordering::Relaxed)
     );
-    let path = env::temp_dir().join(name);
+    let path = Path::new(TEMP_DIR).join(name);
     let mut options = OpenOptions::new();
     options.write(true).create_new(true);
     #[cfg(unix)]
