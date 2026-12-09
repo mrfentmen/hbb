@@ -56,9 +56,8 @@ pub fn build_macos_open_raise_ladder(app: Option<&str>, file: &str) -> String {
     let frontmost = osascript_app(&format!(
         "tell application \"System Events\" to get frontmost of application process {APP_SPLICE}"
     ));
-    let unminimise = osascript_app(
-        "tell application \"System Events\" to set visible of every process to true",
-    );
+    let unminimise =
+        osascript_app("tell application \"System Events\" to set visible of every process to true");
     // lsappinfo is a different subsystem and works even when AppleEvents are
     // swallowed. `find` returns the app's ASN; `setfront` raises it.
     let asn = "lsappinfo find \"$_H_APP\" 2>/dev/null | awk '{print $1}'";
@@ -96,10 +95,7 @@ pub fn build_macos_open_raise_ladder(app: Option<&str>, file: &str) -> String {
 /// host (`macos` counts as `"Darwin"`); pass `"Darwin"`/`"Linux"` explicitly
 /// to exercise/skip the ladder on any host. Unparseable input (unterminated
 /// quoting) and every non-file-opening shape return the input unchanged.
-pub fn transform_macos_open_command(
-    command: Option<&str>,
-    system: Option<&str>,
-) -> Option<String> {
+pub fn transform_macos_open_command(command: Option<&str>, system: Option<&str>) -> Option<String> {
     let system = system.unwrap_or(if cfg!(target_os = "macos") {
         "Darwin"
     } else {

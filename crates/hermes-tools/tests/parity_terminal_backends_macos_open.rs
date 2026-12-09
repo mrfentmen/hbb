@@ -57,7 +57,10 @@ fn open_dash_a_file_is_transformed_on_darwin() {
 #[test]
 fn open_dash_a_app_with_spaces_is_transformed_on_darwin() {
     let out = transformed("open -a 'Google Chrome' /path/to/file.pdf", "Darwin");
-    assert!(out.contains("Google Chrome"), "app name must survive: {out:?}");
+    assert!(
+        out.contains("Google Chrome"),
+        "app name must survive: {out:?}"
+    );
 }
 
 // --- Non-Darwin: pure no-op --------------------------------------------------------
