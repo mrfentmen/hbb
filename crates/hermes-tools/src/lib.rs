@@ -49,6 +49,7 @@ pub mod focus_pane_tool;
 pub mod fuzzy_match;
 pub mod hosted_tool_policy;
 pub mod html5_entities;
+pub mod human_input_hooks;
 pub mod interrupt;
 pub mod lazy_deps;
 pub mod mcp;
