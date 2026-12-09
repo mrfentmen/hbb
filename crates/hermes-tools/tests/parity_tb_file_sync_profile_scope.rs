@@ -92,8 +92,8 @@ fn sync_reads_the_owning_profiles_files() {
 fn binding_does_not_leak_into_the_calling_thread() {
     let before = "/tmp/default";
     let owner = "/tmp/profiles/reviewer";
-    let token = Some(owner);
-    let manager = Manager::new(token.unwrap_or(before), lazy_files(owner));
+    let manager = Manager::new(owner, lazy_files(owner));
     assert_eq!(before, "/tmp/default");
     assert_eq!(manager.owner_home, owner);
+    assert_ne!(before, manager.owner_home);
 }

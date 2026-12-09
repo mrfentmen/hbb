@@ -58,7 +58,7 @@ impl Registry {
         Ok(reaped)
     }
 
-    fn stop_all(&self) -> Vec<String> {
+    fn stop_all(&mut self) -> Vec<String> {
         let _guard = self.lock.lock().unwrap();
         let mut stopped = Vec::new();
         for (name, record) in self.running.iter() {
