@@ -23,9 +23,9 @@ use hermes_gateway::slash_commands_session::{
     title_current_reply, title_error_reply, title_set_reply, topic_action, topic_bound_status,
     topic_capability_block, undo_count, undo_invalid_count, undo_preview, undo_removed,
     user_message_count, AdmissionRow, BranchReply, ChatMessage, CompressSummary, CompressorState,
-    DISCARD_NOTHING, DISCORD, HISTORY_UNREADABLE, MATRIX, MIN_COMPRESS_MESSAGES,
-    RETRY_NO_PREVIOUS, SAVE_USAGE, TELEGRAM, TITLE_EMPTY_AFTER_CLEAN,
-    TOPIC_RESTORE_NEEDS_TOPIC, TOPIC_TOPICS_DISABLED, TOPIC_USER_DISALLOWED, UNDO_NOTHING,
+    DISCARD_NOTHING, DISCORD, HISTORY_UNREADABLE, MATRIX, MIN_COMPRESS_MESSAGES, RETRY_NO_PREVIOUS,
+    SAVE_USAGE, TELEGRAM, TITLE_EMPTY_AFTER_CLEAN, TOPIC_RESTORE_NEEDS_TOPIC,
+    TOPIC_TOPICS_DISABLED, TOPIC_USER_DISALLOWED, UNDO_NOTHING,
 };
 use hermes_gateway::slash_commands_session::{
     ResumeStore, SessionIsolation, SessionRow, SessionSource, SlashPolicy, TopicAction,
