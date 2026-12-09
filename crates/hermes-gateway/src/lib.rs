@@ -12,6 +12,7 @@ pub mod cgroup_cleanup;
 pub mod code_skew;
 pub mod cwd_placeholder;
 pub mod handoff_target;
+pub mod hosted_rooms;
 pub mod platform_http_limits;
 pub mod qqbot;
 pub mod readiness;
