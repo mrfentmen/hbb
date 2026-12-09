@@ -37,6 +37,7 @@ pub mod grace;
 pub mod history;
 pub mod incidents;
 pub mod job_args;
+pub mod jobs_time;
 pub mod jobs_tristate;
 pub mod lifecycle_guard;
 pub mod next_fire;
@@ -61,6 +62,11 @@ pub use history::{rotate, MAX_TERMINAL_EXECUTIONS, RUN_OUTPUT_KEEP};
 pub use incidents::{
     classify_failure_type, error_signature, incident_id, normalize_error, Incident, IncidentStore,
     INCIDENT_STATES, MAX_ERROR_CHARS,
+};
+pub use jobs_time::{
+    grace_seconds_override, normalize_grace_minutes, normalize_timezone, oneshot_instant,
+    prune_inherited_knobs, reset_warning_state, zone_for_job, GRACE_KEY, MAX_GRACE_MINUTES,
+    MIN_GRACE_MINUTES, TIMEZONE_KEY,
 };
 pub use jobs_tristate::{normalize_catch_up, normalize_wrap_response};
 pub use lifecycle_guard::{
