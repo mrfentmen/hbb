@@ -6,10 +6,10 @@
 //! (`test_terminal_early_return_reaps_a_real_worker_process`).
 //! Executable check deferred to CI (RULES §0.1).
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, RefCell};
+use std::sync::Arc;
 
 use hermes_cron::scheduler_detached_worker::{
     close_late_session_db_result, defer_teardown_to_running_worker,
