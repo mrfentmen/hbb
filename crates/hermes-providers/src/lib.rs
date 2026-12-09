@@ -2,6 +2,7 @@
 //! the runtime provider contract the agent loop calls.
 
 pub mod base;
+pub mod plugin_reload;
 /// Provider model catalog: the live model list, with the profile's
 /// documented fallback when the live read is unavailable.
 pub mod catalog;

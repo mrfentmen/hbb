@@ -33,6 +33,7 @@ pub mod model_setup;
 pub mod models_process_fingerprint;
 pub mod model_search;
 pub mod npm_engine;
+pub mod old_updater;
 pub mod plugin_compat;
 pub mod plugin_host_http_auth;
 pub mod plugin_install_phase;

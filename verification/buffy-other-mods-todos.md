@@ -35,7 +35,7 @@ Progress: 45/50 (6 blocked unticked).
 - [x] 26. acp_adapter.permissions (153) -> hermes-acp; check existing server/permission.rs overlap first, extend not duplicate.
 - [ ] 27. acp_adapter.auth (51) SKIP if #406 still open at commit time; else port.
 - [ ] 28. acp_adapter.__init__ (1) / __main__ (5) SKIP if #314 open; else facade/entry per upstream.
-- [ ] 29. providers.plugin_reload (304) -> hermes-providers per upstream; hermes_constants import maps to hermes-constants crate already used? verify Cargo deps, no new deps.
+- [x] 29. providers.plugin_reload (304) -> hermes-providers per upstream; hermes_constants import maps to hermes-constants crate already used? verify Cargo deps, no new deps.
 - [x] 30. hermes_cli.gateway_migrate_backends_timeouts (19) -> hermes-cli per upstream.
 - [x] 31. hermes_cli.cli_tui_wrap (20) -> hermes-cli per upstream.
 - [x] 32. hermes_cli.dashboard_auth.plugin_activation (20) -> hermes-cli dashboard_auth per upstream.
@@ -50,7 +50,7 @@ Progress: 45/50 (6 blocked unticked).
 - [x] 41. hermes_cli.sessions_owner (38) / cli_undo_hint (38) -> hermes-cli per upstream.
 - [x] 42. hermes_cli.config_secret_display (38) / config_defaults_voice (38) -> hermes-config or hermes-cli per upstream ownership.
 - [x] 43. hermes_cli.web_server_session_token (38) / web_server_static_assets (41) -> hermes-cli per upstream.
-- [ ] 44. hermes_cli._old_updater (279) -> hermes-cli seam needed by item 8; port frame-detection equivalent only if expressible without Python frames, else blocker.
+- [x] 44. hermes_cli._old_updater (279) -> hermes-cli seam needed by item 8; port frame-detection equivalent only if expressible without Python frames, else blocker.
 - [x] 45. hermes_cli.update_cmd_common (38) -> hermes-cli per upstream.
 - [x] 46. hermes_cli.gateway_host_record (32) / gateway_replay_gap (32) -> hermes-cli; replay-gap owed_reply also consumed by item 21.
 - [x] 47. hermes_cli.cli_commands_worktree (33) / subcommands.acp (33) / subcommands.memory (33) -> hermes-cli per upstream.
