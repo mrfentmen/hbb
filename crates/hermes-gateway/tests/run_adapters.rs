@@ -164,12 +164,14 @@ fn unserved_platform_status_dedups_and_fails_closed() {
     assert_eq!(status.error_code, "whatsapp_unpaired");
     assert!(note_unserved_secondary_platform(&mut noted, "work", "whatsapp", |_| false).is_none());
 
-    let mut noted = BTreeSet::new();
+    let mut default_owned = BTreeSet::new();
     assert!(
-        note_unserved_secondary_platform(&mut noted, "work", "relay", |_| true).is_none(),
+        note_unserved_secondary_platform(&mut default_owned, "work", "relay", |_| true).is_none(),
         "default-owned shared ingress serves the secondary"
     );
-    let status = note_unserved_secondary_platform(&mut noted, "work", "relay", |_| false).unwrap();
+    let mut unserved = BTreeSet::new();
+    let status =
+        note_unserved_secondary_platform(&mut unserved, "work", "relay", |_| false).unwrap();
     assert_eq!(status.error_code, "multiplex_shared_ingress");
     assert_eq!(status.platform_state, "disabled");
 }
