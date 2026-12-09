@@ -328,6 +328,16 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/parity_telegram_media_retry.rs",
     ),
     (
+        "discord_media_src",
+        "hermes-platforms",
+        "src/discord_adapter_media.rs",
+    ),
+    (
+        "discord_media",
+        "hermes-platforms",
+        "tests/parity_discord_adapter_media.rs",
+    ),
+    (
         "telegram_ingress",
         "hermes-platforms",
         "tests/telegram_ingress.rs",
@@ -545,8 +555,8 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "V5",
         "51–60",
         "discord",
-        "integration (REST adapter)",
-        &["parity_entries"],
+        "integration (REST adapter + native media)",
+        &["parity_entries", "discord_media_src", "discord_media"],
     ),
     (
         "V6",
