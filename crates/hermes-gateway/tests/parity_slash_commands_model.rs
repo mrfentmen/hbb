@@ -30,8 +30,14 @@ fn write_config(path: &PathBuf, text: &str) {
 #[test]
 fn reasoning_args_accept_ascii_and_smart_global_flags() {
     // tests/gateway/test_reasoning_command.py::test_parse_reasoning_command_args...
-    assert_eq!(parse_reasoning_command_args("high --global"), ("high".to_string(), true));
-    assert_eq!(parse_reasoning_command_args("—global xhigh"), ("xhigh".to_string(), true));
+    assert_eq!(
+        parse_reasoning_command_args("high --global"),
+        ("high".to_string(), true)
+    );
+    assert_eq!(
+        parse_reasoning_command_args("—global xhigh"),
+        ("xhigh".to_string(), true)
+    );
     assert_eq!(parse_reasoning_command_args(""), (String::new(), false));
 }
 
@@ -46,7 +52,10 @@ fn fast_selection_maps_every_argument() {
     assert_eq!(normal.saved_value, "normal");
     assert_eq!(auto_or_cold(fast_selection("auto")), ("auto", "auto"));
     assert_eq!(auto_or_cold(fast_selection("cold")), ("cold", "cold"));
-    assert_eq!(fast_selection("ultra").unwrap().service_tier, Some("ultrafast"));
+    assert_eq!(
+        fast_selection("ultra").unwrap().service_tier,
+        Some("ultrafast")
+    );
     assert!(fast_selection("bogus").is_none());
 }
 
@@ -83,7 +92,11 @@ fn fast_gate_follows_the_session_route() {
         provider: Some("openai-codex".to_string()),
         base_url: "https://chatgpt.com/backend-api/codex".to_string(),
     };
-    assert!(fast_route_supports("gpt-6-astra", &codex, Some("ultrafast")));
+    assert!(fast_route_supports(
+        "gpt-6-astra",
+        &codex,
+        Some("ultrafast")
+    ));
     assert!(!fast_route_supports("gpt-5.4", &codex, Some("ultrafast")));
     // Anthropic fast models only on api.anthropic.com.
     let anthropic = RouteRuntime {
@@ -95,14 +108,21 @@ fn fast_gate_follows_the_session_route() {
         provider: Some("openrouter".to_string()),
         base_url: String::new(),
     };
-    assert!(!fast_route_supports("claude-opus-5-5", &anthropic_proxy, None));
+    assert!(!fast_route_supports(
+        "claude-opus-5-5",
+        &anthropic_proxy,
+        None
+    ));
 }
 
 #[test]
 fn effort_display_label_reports_the_wire_clamp() {
     // #61634: `ultra` on a route without max must not be presented as distinct.
     let supported = ["none", "low", "medium", "high", "xhigh"];
-    assert_eq!(effort_display_label("ultra", &supported), "ultra (sends xhigh on this route)");
+    assert_eq!(
+        effort_display_label("ultra", &supported),
+        "ultra (sends xhigh on this route)"
+    );
     assert_eq!(effort_display_label("high", &supported), "high");
     assert_eq!(effort_display_label("", &supported), "");
 }
@@ -167,20 +187,35 @@ fn persist_behavior_matches_resolve_persist_behavior() {
     assert!(!resolve_persist_behavior(&empty, false, true, false, ""));
     let configured: serde_yaml::Value =
         serde_yaml::from_str("model:\n  default: m1\n  provider: openrouter\n").unwrap();
-    assert!(!resolve_persist_behavior(&configured, false, false, false, ""));
-    let opted_in: serde_yaml::Value = serde_yaml::from_str(
-        "model:\n  default: m1\n  persist_switch_by_default: true\n",
-    )
-    .unwrap();
-    assert!(resolve_persist_behavior(&opted_in, false, false, false, "nous"));
+    assert!(!resolve_persist_behavior(
+        &configured,
+        false,
+        false,
+        false,
+        ""
+    ));
+    let opted_in: serde_yaml::Value =
+        serde_yaml::from_str("model:\n  default: m1\n  persist_switch_by_default: true\n").unwrap();
+    assert!(resolve_persist_behavior(
+        &opted_in, false, false, false, "nous"
+    ));
 }
 
 #[test]
 fn base_url_host_and_runtime_flag_helpers() {
-    assert_eq!(base_url_hostname("https://user@api.openai.com:443/v1"), "api.openai.com");
-    assert!(base_url_host_matches("https://openrouter.ai/api/v1", "openrouter.ai"));
+    assert_eq!(
+        base_url_hostname("https://user@api.openai.com:443/v1"),
+        "api.openai.com"
+    );
+    assert!(base_url_host_matches(
+        "https://openrouter.ai/api/v1",
+        "openrouter.ai"
+    ));
     assert_eq!(runtime_flag_args("--runtime"), Some(String::new()));
-    assert_eq!(runtime_flag_args("--runtime codex_app_server"), Some("codex_app_server".to_string()));
+    assert_eq!(
+        runtime_flag_args("--runtime codex_app_server"),
+        Some("codex_app_server".to_string())
+    );
     assert_eq!(runtime_flag_args("m1 --runtime"), None);
 }
 
@@ -192,13 +227,24 @@ fn base_url_host_and_runtime_flag_helpers() {
 fn config_key_write_is_atomic_and_preserves_unknown_keys() {
     let (_dir, path) = home();
     write_config(&path, "model:\n  default: old\ncustom:\n  keep: yes\n");
-    assert!(write_config_key(&path, "model.default", serde_yaml::Value::String("new".to_string())));
-    assert!(write_config_key(&path, "agent.reasoning_effort", serde_yaml::Value::String("high".to_string())));
+    assert!(write_config_key(
+        &path,
+        "model.default",
+        serde_yaml::Value::String("new".to_string())
+    ));
+    assert!(write_config_key(
+        &path,
+        "agent.reasoning_effort",
+        serde_yaml::Value::String("high".to_string())
+    ));
     let raw = std::fs::read_to_string(&path).unwrap();
     assert!(raw.contains("keep: yes"), "unknown keys survive: {raw}");
     let parsed: serde_yaml::Value = serde_yaml::from_str(&raw).unwrap();
     assert_eq!(scalar_value(&parsed, &["model", "default"]), "new");
-    assert_eq!(scalar_value(&parsed, &["agent", "reasoning_effort"]), "high");
+    assert_eq!(
+        scalar_value(&parsed, &["agent", "reasoning_effort"]),
+        "high"
+    );
     assert!(!path.with_file_name(".config.yaml.hbb-tmp-0").exists());
 }
 
@@ -246,15 +292,27 @@ fn switch_context_reads_config_then_session_override_wins() {
 #[test]
 fn codex_runtime_parsing_and_persistence() {
     assert_eq!(parse_codex_runtime_args("").unwrap(), None);
-    assert_eq!(parse_codex_runtime_args("on").unwrap(), Some("codex_app_server".to_string()));
-    assert_eq!(parse_codex_runtime_args("hermes").unwrap(), Some("auto".to_string()));
+    assert_eq!(
+        parse_codex_runtime_args("on").unwrap(),
+        Some("codex_app_server".to_string())
+    );
+    assert_eq!(
+        parse_codex_runtime_args("hermes").unwrap(),
+        Some("auto".to_string())
+    );
     assert!(parse_codex_runtime_args("banana").is_err());
-    let mut config: serde_yaml::Value = serde_yaml::from_str("model:\n  openai_runtime: auto\n").unwrap();
+    let mut config: serde_yaml::Value =
+        serde_yaml::from_str("model:\n  openai_runtime: auto\n").unwrap();
     assert_eq!(get_current_runtime(&config), "auto");
-    assert_eq!(set_runtime(&mut config, "codex_app_server").unwrap(), "auto");
+    assert_eq!(
+        set_runtime(&mut config, "codex_app_server").unwrap(),
+        "auto"
+    );
     assert_eq!(get_current_runtime(&config), "codex_app_server");
     assert_eq!(
-        get_configured_codex_binary(&serde_yaml::from_str("model:\n  codex_bin: /opt/codex\n").unwrap()),
+        get_configured_codex_binary(
+            &serde_yaml::from_str("model:\n  codex_bin: /opt/codex\n").unwrap()
+        ),
         "/opt/codex"
     );
 }
@@ -298,7 +356,9 @@ fn reasoning_accepts_extended_efforts_and_display_toggles() {
         .handle_reasoning("max", "chat:1", "telegram", &route)
         .contains("max"));
     assert_eq!(
-        commands.reasoning_config().and_then(|c| c.effort.as_deref()),
+        commands
+            .reasoning_config()
+            .and_then(|c| c.effort.as_deref()),
         Some("max")
     );
     assert!(commands
@@ -310,7 +370,13 @@ fn reasoning_accepts_extended_efforts_and_display_toggles() {
     assert!(commands.show_reasoning());
     let parsed: serde_yaml::Value =
         serde_yaml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
-    assert_eq!(scalar_value(&parsed, &["display", "platforms", "telegram", "show_reasoning"]), "true");
+    assert_eq!(
+        scalar_value(
+            &parsed,
+            &["display", "platforms", "telegram", "show_reasoning"]
+        ),
+        "true"
+    );
     assert!(commands
         .handle_reasoning("reset --global", "chat:1", "telegram", &route)
         .contains("not supported"));
@@ -386,7 +452,10 @@ fn codex_runtime_command_reports_state_and_errors() {
     assert!(changed.contains("Effective on next session"));
     let parsed: serde_yaml::Value =
         serde_yaml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
-    assert_eq!(scalar_value(&parsed, &["model", "openai_runtime"]), "codex_app_server");
+    assert_eq!(
+        scalar_value(&parsed, &["model", "openai_runtime"]),
+        "codex_app_server"
+    );
 }
 
 #[test]
@@ -403,17 +472,25 @@ fn personality_lists_sets_and_clears() {
     );
     let parsed: serde_yaml::Value =
         serde_yaml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
-    assert_eq!(scalar_value(&parsed, &["display", "personality"]), "technical");
+    assert_eq!(
+        scalar_value(&parsed, &["display", "personality"]),
+        "technical"
+    );
     assert!(commands
         .handle_personality("bogus")
         .starts_with("Unknown personality: `bogus`"));
-    assert!(commands.handle_personality("none").contains("Personality cleared"));
+    assert!(commands
+        .handle_personality("none")
+        .contains("Personality cleared"));
 }
 
 #[test]
 fn model_switch_commit_records_notes_and_globals() {
     let (_dir, path) = home();
-    write_config(&path, "model:\n  default: old-model\n  provider: openrouter\n");
+    write_config(
+        &path,
+        "model:\n  default: old-model\n  provider: openrouter\n",
+    );
     let mut commands = ModelCommands::new(&path);
     let mut ctx = ModelSwitchContext::new("chat:1", path.clone(), false);
     ctx.read_config();
@@ -436,7 +513,10 @@ fn model_switch_commit_records_notes_and_globals() {
     assert!(reply.contains("Max output: 32,000 tokens"));
     assert!(reply.contains("session only"));
     assert!(!reply.contains("secret"));
-    assert_eq!(commands.model_override("chat:1").unwrap().model, "new-model");
+    assert_eq!(
+        commands.model_override("chat:1").unwrap().model,
+        "new-model"
+    );
     let note = commands.pending_note("chat:1").unwrap();
     assert!(note.contains("switched from old-model to new-model"));
     assert!(!note.contains("next turn only"));
@@ -447,7 +527,8 @@ fn model_switch_commit_records_notes_and_globals() {
     let reply = commands.commit_model_switch(&result, &global_ctx, false, false, false);
     assert!(reply.contains("Saved to config.yaml"));
     assert!(commands.model_override("chat:2").is_none());
-    let parsed: serde_yaml::Value = serde_yaml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+    let parsed: serde_yaml::Value =
+        serde_yaml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
     assert_eq!(scalar_value(&parsed, &["model", "default"]), "new-model");
     assert_eq!(scalar_value(&parsed, &["model", "provider"]), "nous");
 }
@@ -467,7 +548,10 @@ fn model_switch_one_turn_and_channel_override_precedence() {
     };
     let reply = commands.commit_model_switch(&result, &ctx, false, false, true);
     assert!(reply.contains("next turn only"));
-    assert!(commands.pending_note("chat:1").unwrap().contains("next turn only"));
+    assert!(commands
+        .pending_note("chat:1")
+        .unwrap()
+        .contains("next turn only"));
     assert_eq!(commands.model_override("chat:1").unwrap().model, "temp");
 }
 
@@ -480,7 +564,10 @@ fn model_reset_clears_override_and_keeps_history() {
     assert!(reply.contains("Session model override cleared"));
     assert!(reply.contains("default-model"));
     assert!(commands.model_override("chat:1").is_none());
-    assert!(commands.pending_note("chat:1").unwrap().contains("override was cleared"));
+    assert!(commands
+        .pending_note("chat:1")
+        .unwrap()
+        .contains("override was cleared"));
     let none = commands.model_reset_reply("chat:1", "default-model", "openrouter");
     assert!(none.starts_with("No session model override is active"));
 }
@@ -508,7 +595,10 @@ impl ModelSwitchResolver for TestResolver {
 #[test]
 fn handle_model_lists_switches_and_reports_errors() {
     let (_dir, path) = home();
-    write_config(&path, "model:\n  provider: anthropic\n  default: claude-x\n");
+    write_config(
+        &path,
+        "model:\n  provider: anthropic\n  default: claude-x\n",
+    );
     let mut commands = ModelCommands::new(&path);
     let providers = vec![ProviderListing {
         name: "Anthropic".to_string(),
@@ -525,7 +615,14 @@ fn handle_model_lists_switches_and_reports_errors() {
 
     let reply = commands.handle_model("m2", "chat:1", None, &providers, "Anthropic", &TestResolver);
     assert!(reply.contains("Model switched to `m2`"));
-    let error = commands.handle_model("missing", "chat:1", None, &providers, "Anthropic", &TestResolver);
+    let error = commands.handle_model(
+        "missing",
+        "chat:1",
+        None,
+        &providers,
+        "Anthropic",
+        &TestResolver,
+    );
     assert_eq!(error, "Error: model not available");
 }
 
@@ -571,17 +668,30 @@ fn usage_limit_choices_and_next_steps() {
 fn usage_limit_switch_landed_requires_a_provider_change() {
     let before = SessionOverride::new("old", "nous");
     let after = SessionOverride::new("example/model-free:free", "nous");
-    assert!(usage_limit_switch_landed(Some(&before), Some(&after), "nous"));
-    assert!(!usage_limit_switch_landed(Some(&after), Some(&after), "nous"));
-    assert!(!usage_limit_switch_landed(Some(&before), Some(&after), "openrouter"));
+    assert!(usage_limit_switch_landed(
+        Some(&before),
+        Some(&after),
+        "nous"
+    ));
+    assert!(!usage_limit_switch_landed(
+        Some(&after),
+        Some(&after),
+        "nous"
+    ));
+    assert!(!usage_limit_switch_landed(
+        Some(&before),
+        Some(&after),
+        "openrouter"
+    ));
     assert!(usage_limit_switch_landed(None, Some(&after), "nous"));
 }
 
 #[test]
 fn skew_guard_and_cancel_copy_are_exact() {
     // tests/hermes_cli/test_code_skew.py::test_model_switch_skew_guard
-    let reply = model_switch_skew_guard(|| Some(("abc1234567".to_string(), "def1234567".to_string())))
-        .unwrap();
+    let reply =
+        model_switch_skew_guard(|| Some(("abc1234567".to_string(), "def1234567".to_string())))
+            .unwrap();
     assert!(reply.starts_with("Error: This gateway is running code from abc1234567"));
     assert!(reply.contains("hermes gateway restart"));
     assert!(model_switch_skew_guard(|| None).is_none());
@@ -590,7 +700,10 @@ fn skew_guard_and_cancel_copy_are_exact() {
         "🟡 Model switch cancelled. Current model unchanged (old)."
     );
     assert!(ModelCommands::model_guard_confirm("!", "cost", "warning").contains("`!approve`"));
-    assert_eq!(codex_runtime_config_load_failed("boom"), "❌ Could not load config: boom");
+    assert_eq!(
+        codex_runtime_config_load_failed("boom"),
+        "❌ Could not load config: boom"
+    );
 }
 
 #[test]
