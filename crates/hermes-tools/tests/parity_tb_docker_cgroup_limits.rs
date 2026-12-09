@@ -79,7 +79,10 @@ fn successful_probe_is_cached_and_flags_are_present() {
 #[test]
 fn definitive_cgroup_failure_is_cached() {
     let mut cache = None;
-    assert!(!cgroup_available(&mut cache, Probe::DefinitiveCgroupFailure));
+    assert!(!cgroup_available(
+        &mut cache,
+        Probe::DefinitiveCgroupFailure
+    ));
     assert!(!cgroup_available(&mut cache, Probe::Success));
     assert_eq!(cache, Some(false));
 }

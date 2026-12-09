@@ -58,10 +58,7 @@ fn execute(states: &[&str], timeout: u32) -> ExecResult {
 
 #[test]
 fn execute_polls_until_completed() {
-    let result = execute(
-        &["created", "exec", "running", "completed:0|hello"],
-        60,
-    );
+    let result = execute(&["created", "exec", "running", "completed:0|hello"], 60);
     assert_eq!(
         result,
         ExecResult {

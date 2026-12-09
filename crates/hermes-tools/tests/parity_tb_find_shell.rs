@@ -11,9 +11,9 @@ fn leaf(path: &str) -> &str {
 }
 
 fn find_bash(store_bash: Option<&str>) -> Result<String, String> {
-    store_bash.map(str::to_owned).ok_or_else(|| {
-        "No shell found. Run `hermes pm install` to provision bash.".to_owned()
-    })
+    store_bash
+        .map(str::to_owned)
+        .ok_or_else(|| "No shell found. Run `hermes pm install` to provision bash.".to_owned())
 }
 
 fn find_shell(

@@ -10,9 +10,16 @@ const SECRET_MARKER: &str = "SYNTH";
 
 fn is_secret(name: &str) -> bool {
     let upper = name.to_ascii_uppercase();
-    ["TOKEN", "SECRET", "KEY", "COOKIE", "WEBHOOK", "DATABASE_URL"]
-        .iter()
-        .any(|marker| upper.contains(*marker))
+    [
+        "TOKEN",
+        "SECRET",
+        "KEY",
+        "COOKIE",
+        "WEBHOOK",
+        "DATABASE_URL",
+    ]
+    .iter()
+    .any(|marker| upper.contains(*marker))
 }
 
 fn snapshot_text(env: &BTreeMap<String, String>) -> String {
@@ -53,7 +60,10 @@ fn readonly_and_array_secrets_keep_their_shape_in_memory() {
     env.insert("API_TOKEN".to_owned(), "SYNTH one|SYNTH two".to_owned());
     let next = carry(&env, &[("ODD_CUSTOM_NAME", "SYNTH-reintroduced")]);
     assert_eq!(next.get("RO_TOKEN"), Some(&"SYNTH-ro".to_owned()));
-    assert_eq!(next.get("API_TOKEN"), Some(&"SYNTH one|SYNTH two".to_owned()));
+    assert_eq!(
+        next.get("API_TOKEN"),
+        Some(&"SYNTH one|SYNTH two".to_owned())
+    );
     assert!(next.get("ODD_CUSTOM_NAME").is_some());
     assert!(!snapshot_text(&next).contains(SECRET_MARKER));
 }

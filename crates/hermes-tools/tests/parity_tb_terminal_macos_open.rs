@@ -4,9 +4,7 @@
 //!
 //! Checks deferred to CI — agent execution disabled (RULES §0.1).
 
-const EXCLUDED_FLAGS: [&str; 10] = [
-    "-R", "-e", "-t", "-f", "-g", "-n", "-W", "-h", "-b", "-D",
-];
+const EXCLUDED_FLAGS: [&str; 10] = ["-R", "-e", "-t", "-f", "-g", "-n", "-W", "-h", "-b", "-D"];
 
 fn ladder(command: &str, app: &str) -> String {
     format!(

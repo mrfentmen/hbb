@@ -38,7 +38,10 @@ fn build(
         return Err(());
     }
     let mut scope = BTreeMap::new();
-    let mut backend = profile.backend.clone().unwrap_or_else(|| "local".to_owned());
+    let mut backend = profile
+        .backend
+        .clone()
+        .unwrap_or_else(|| "local".to_owned());
     let mut timeout = profile.timeout.or(Some(120));
     if dotenv_readable && managed.backend.is_none() {
         for (key, value) in dotenv {
@@ -111,7 +114,9 @@ fn managed_docker_env_merges_per_key() {
         .docker_env
         .insert("A".to_owned(), "managed".to_owned());
     let mut profile = Terminal::default();
-    profile.docker_env.insert("A".to_owned(), "profile".to_owned());
+    profile
+        .docker_env
+        .insert("A".to_owned(), "profile".to_owned());
     profile.docker_env.insert("B".to_owned(), "keep".to_owned());
     let scope = build(&managed, &profile, &[], true, &[]).unwrap();
     assert_eq!(

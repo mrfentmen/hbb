@@ -68,7 +68,9 @@ fn sync_back_from_an_unscoped_thread_uses_the_owner_home() {
             "/tmp/profiles/reviewer/skills/review/references/new.md".to_owned()
         ]
     );
-    assert!(written.iter().all(|path| path.starts_with("/tmp/profiles/reviewer")));
+    assert!(written
+        .iter()
+        .all(|path| path.starts_with("/tmp/profiles/reviewer")));
     assert!(!written.iter().any(|path| path.contains("/default/")));
     assert_eq!(manager.lock_path(), "/tmp/profiles/reviewer/.sync.lock");
 }

@@ -48,10 +48,8 @@ fn shell_metacharacters_are_quoted() {
 #[test]
 fn bootstrap_still_records_a_directory_after_login_profiles() {
     let script = bootstrap("/my/project");
-    assert!(
-        script.ends_with(&format!(
-            "export TERMINAL_SESSION_CWD={}",
-            shell_quote("/my/project")
-        ))
-    );
+    assert!(script.ends_with(&format!(
+        "export TERMINAL_SESSION_CWD={}",
+        shell_quote("/my/project")
+    )));
 }

@@ -94,7 +94,10 @@ fn first_start_does_not_need_a_preinstalled_lock() {
 fn attach_shares_the_registry_lock() {
     let registry = Registry::default();
     let guard = registry.lock.lock().unwrap();
-    assert!(registry.lock.try_lock().is_err(), "attach used a different lock");
+    assert!(
+        registry.lock.try_lock().is_err(),
+        "attach used a different lock"
+    );
     drop(guard);
 }
 

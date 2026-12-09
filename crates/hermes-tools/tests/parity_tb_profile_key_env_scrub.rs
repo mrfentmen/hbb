@@ -81,10 +81,7 @@ fn snapshot_text(env: &BTreeMap<String, String>, blocked: &BTreeSet<String>) -> 
         .collect()
 }
 
-fn resolve_pointers(
-    names: &BTreeSet<String>,
-    env: &BTreeMap<String, String>,
-) -> BTreeSet<String> {
+fn resolve_pointers(names: &BTreeSet<String>, env: &BTreeMap<String, String>) -> BTreeSet<String> {
     names
         .iter()
         .map(|name| env.get(name).cloned().unwrap_or_else(|| name.clone()))
@@ -93,7 +90,10 @@ fn resolve_pointers(
 
 #[test]
 fn minted_names_are_slugified() {
-    assert_eq!(minted_key("my endpoint"), "HERMES_CUSTOM_MY_ENDPOINT_API_KEY");
+    assert_eq!(
+        minted_key("my endpoint"),
+        "HERMES_CUSTOM_MY_ENDPOINT_API_KEY"
+    );
     assert_eq!(
         minted_key("127.0.0.1:1234"),
         "HERMES_CUSTOM_127_0_0_1_1234_API_KEY"
@@ -116,7 +116,11 @@ fn children_keep_only_operator_look_alikes() {
     for name in ["THETA_PROXY_KEY", "CORP_LLM_TOKEN", minted.as_str()] {
         env.insert(name.to_owned(), SECRET.to_owned());
     }
-    for name in ["HERMES_CUSTOM_BANNER", "MY_CUSTOM_API_KEY", "THETA_PROXY_URL"] {
+    for name in [
+        "HERMES_CUSTOM_BANNER",
+        "MY_CUSTOM_API_KEY",
+        "THETA_PROXY_URL",
+    ] {
         env.insert(name.to_owned(), SECRET.to_owned());
     }
     let child = scrub(&env, &blocked);

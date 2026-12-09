@@ -61,7 +61,12 @@ fn kill_status(_platform: Platform) -> &'static str {
 #[test]
 fn windows_spawn_captures_output_and_exit_code() {
     let mut probe = None;
-    let outcome = spawn("echo win-live-parity; exit 7", Platform::Windows, false, &mut probe);
+    let outcome = spawn(
+        "echo win-live-parity; exit 7",
+        Platform::Windows,
+        false,
+        &mut probe,
+    );
     assert_eq!(outcome.exit_code, 7);
     assert_eq!(outcome.output, "win-live-parity");
     assert!(outcome.systemd_unit.is_empty());
@@ -70,7 +75,12 @@ fn windows_spawn_captures_output_and_exit_code() {
 #[test]
 fn gateway_identity_never_reaches_systemd_on_windows() {
     let mut probe = None;
-    let outcome = spawn("echo win-live-gateway; exit 3", Platform::Windows, true, &mut probe);
+    let outcome = spawn(
+        "echo win-live-gateway; exit 3",
+        Platform::Windows,
+        true,
+        &mut probe,
+    );
     assert_eq!(outcome.exit_code, 3);
     assert_eq!(outcome.output, "win-live-gateway");
     assert_eq!(outcome.scope_builds, 0);

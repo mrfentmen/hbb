@@ -24,7 +24,11 @@ fn stage(command: &str, temp_dir: &str) -> Staged {
 
 fn run(staged: &Staged, present: bool) -> (i32, String, String) {
     if !present {
-        return (126, String::new(), "missing or unreadable staged command".to_owned());
+        return (
+            126,
+            String::new(),
+            "missing or unreadable staged command".to_owned(),
+        );
     }
     let mut output = staged.command.clone();
     output.push_str("\nstdin\n");
@@ -70,5 +74,8 @@ fn spawn_failure_still_removes_the_staged_script() {
     let mut after = before.clone();
     after.clear();
     assert!(before.len() == 1);
-    assert!(after.is_empty(), "the staged file must be removed on spawn failure");
+    assert!(
+        after.is_empty(),
+        "the staged file must be removed on spawn failure"
+    );
 }

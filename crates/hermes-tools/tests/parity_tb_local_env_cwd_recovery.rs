@@ -48,7 +48,10 @@ fn update_cwd(output: &str, marker: &str, current: &str, is_dir: impl Fn(&str) -
 
 #[test]
 fn existing_cwd_is_returned_unchanged() {
-    assert_eq!(resolve_safe_cwd("/work/project", |path| path == "/work/project"), "/work/project");
+    assert_eq!(
+        resolve_safe_cwd("/work/project", |path| path == "/work/project"),
+        "/work/project"
+    );
 }
 
 #[test]
@@ -76,7 +79,8 @@ fn stale_marker_is_ignored_and_live_marker_is_accepted() {
     let marker = "::CWD::";
     let stale = format!("line\n{marker}/work/deleted{marker}\n");
     assert_eq!(
-        update_cwd(&stale, marker, "/work/starting", |path| path == "/work/starting"),
+        update_cwd(&stale, marker, "/work/starting", |path| path
+            == "/work/starting"),
         "/work/starting"
     );
     let live = format!("line\n{marker}/work/next{marker}\n");

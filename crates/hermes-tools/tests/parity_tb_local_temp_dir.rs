@@ -20,14 +20,9 @@ fn join(home: &str, tail: &str) -> String {
 }
 
 fn temp_root(envs: Envs<'_>, exists: impl Fn(&str) -> bool) -> String {
-    for candidate in [
-        envs.terminal_temp,
-        envs.tmpdir,
-        envs.tmp,
-        envs.temp,
-    ]
-    .into_iter()
-    .flatten()
+    for candidate in [envs.terminal_temp, envs.tmpdir, envs.tmp, envs.temp]
+        .into_iter()
+        .flatten()
     {
         if !candidate.is_empty() && exists(candidate) {
             return candidate.to_owned();
@@ -71,8 +66,7 @@ fn cleanup(entries: &[Entry], max_age_hours: u64) -> (usize, BTreeSet<String>) {
     for entry in entries {
         let group = bg_group(entry.name).map(str::to_owned);
         let stale = entry.age_hours >= max_age_hours;
-        let keep = entry.name.starts_with("hermes-snap-")
-            && !stale
+        let keep = entry.name.starts_with("hermes-snap-") && !stale
             || group.as_deref().is_some_and(|id| live.contains(id));
         if keep || !entry.readable {
             survivors.insert(entry.name.to_owned());

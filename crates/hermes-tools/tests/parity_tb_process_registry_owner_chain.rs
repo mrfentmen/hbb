@@ -108,7 +108,12 @@ fn wsl_launcher_is_stamped_from_the_command_shape() {
 
 #[test]
 fn list_entry_surfaces_the_wsl_hint() {
-    let session = Session::new("proc_w", "default", "sa-1-abc123", "wsl.exe -e bash -lc 'x'");
+    let session = Session::new(
+        "proc_w",
+        "default",
+        "sa-1-abc123",
+        "wsl.exe -e bash -lc 'x'",
+    );
     assert!(session.wsl_chain);
     assert!(session.command.to_lowercase().contains("wsl"));
 }
