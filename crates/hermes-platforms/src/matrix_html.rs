@@ -454,10 +454,9 @@ fn tag_name_from(text: &str) -> String {
     text[..p].to_ascii_lowercase()
 }
 
-fn parse_start_tag(
-    html: &str,
-    start: usize,
-) -> Option<(usize, String, Vec<(String, Option<String>)>, bool)> {
+type StartTag = (usize, String, Vec<(String, Option<String>)>, bool);
+
+fn parse_start_tag(html: &str, start: usize) -> Option<StartTag> {
     let bytes = html.as_bytes();
     let mut quote = None;
     let mut j = start + 1;
@@ -695,7 +694,7 @@ impl Sanitizer<'_> {
                 },
                 _ => {
                     let next = html[i..]
-                        .find(|c| c == '<' || c == '&')
+                        .find(['<', '&'])
                         .map(|rel| i + rel)
                         .unwrap_or(html.len());
                     self.emit_data(&html[i..next]);
