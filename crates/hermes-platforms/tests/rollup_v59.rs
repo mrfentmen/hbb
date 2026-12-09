@@ -1125,15 +1125,15 @@ fn task_592_reconcile_v50_v54_rollups_with_v55_v58() {
         );
     }
 
-    // (3) The evidence-file table: 43 entries claiming every test file in
-    // both crates' trees; every claimed tests/ path is a real, non-empty
-    // file; the wave-six keys are present.
+    // (3) The evidence-file table: every test file in both crates' trees is
+    // claimed; every claimed tests/ path is a real, non-empty file; the
+    // wave-six keys are present.
     let claimed = evidence_file_paths(&r34);
     assert_eq!(
         claimed.len(),
-        55,
-        "task 592: rollup_v34's evidence-file table drifted (55 entries incl. \
-         the 6 src pins)"
+        56,
+        "task 592: rollup_v34's evidence-file table drifted (56 entries incl. \
+         the 7 src pins)"
     );
     for key in [
         "wave6_batch",

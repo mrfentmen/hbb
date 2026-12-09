@@ -2756,8 +2756,8 @@ fn task_694_no_test_double_audit_for_all_production_code() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        37,
-        "task 694: expected the full production trees (platforms 34 + batch 3); \
+        38,
+        "task 694: expected the full production trees (platforms 35 + batch 3); \
          found {} — a source file moved; re-pin",
         sources.len()
     );
