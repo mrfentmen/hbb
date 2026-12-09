@@ -103,7 +103,10 @@ fn descriptor_ready_and_drain_follow_the_bootstrap_edges() {
     assert_eq!(descriptor.state, "ready");
     assert_eq!(descriptor.capabilities.len(), READY_CAPABILITIES.len());
     for capability in READY_CAPABILITIES {
-        assert!(descriptor.capabilities.iter().any(|item| item == capability));
+        assert!(descriptor
+            .capabilities
+            .iter()
+            .any(|item| item == capability));
     }
 
     descriptor.drain_reason = Some(RESTART_WAIT_REASON.to_owned());
@@ -168,7 +171,10 @@ fn store_failure_names_the_recorded_error_not_ownership_mismatch() {
         "/srv/alpha/state.db is unavailable (its last open failed; retry pending)"
     );
     assert_eq!(
-        store_open_failure(&home("/srv/alpha"), &["".to_owned(), "migration failed".to_owned()]),
+        store_open_failure(
+            &home("/srv/alpha"),
+            &["".to_owned(), "migration failed".to_owned()]
+        ),
         "/srv/alpha/state.db did not open: migration failed"
     );
 }
@@ -193,7 +199,10 @@ fn reservation_grows_and_shrinks_only_the_named_home() {
     assert!(grown.as_ref().is_some_and(|homes| homes.len() == 2));
     let shrunk = withdraw_profile_home(grown.as_deref(), &home("/srv/./alpha"));
     assert!(shrunk.as_ref().is_some_and(|homes| homes.len() == 1));
-    assert_eq!(shrunk.as_ref().map(|homes| homes[0].name.as_str()), Some("default"));
+    assert_eq!(
+        shrunk.as_ref().map(|homes| homes[0].name.as_str()),
+        Some("default")
+    );
 
     assert_eq!(release_profile_home(false), Ok(()));
     assert_eq!(release_profile_home(true), Err(AUTHORITY_RETAINED));
@@ -247,7 +256,10 @@ fn spawning_stop_latches_generation_and_reason() {
     authority.pending_stops.insert("s1".to_owned(), 6);
     assert_eq!(stop_spawning_managed(&mut authority, Some("shutdown")), 2);
     assert_eq!(authority.pending_stops["s1"], 7);
-    assert_eq!(authority.pending_stop_causes["s1"], (7, "shutdown".to_owned()));
+    assert_eq!(
+        authority.pending_stop_causes["s1"],
+        (7, "shutdown".to_owned())
+    );
     assert_eq!(authority.pending_stops["s2"], 8);
     assert!(!authority.pending_stop_causes.contains_key("s2"));
     assert!(!authority.pending_stops.contains_key("s3"));
@@ -317,7 +329,10 @@ fn stop_authority_turns_signals_each_turn_once() {
         authority.managed_workers["m1"].stop_cause.as_deref(),
         Some("shutdown")
     );
-    assert_eq!(stop_authority_turns(&mut authority, &[], &HashMap::new(), false, None), 1);
+    assert_eq!(
+        stop_authority_turns(&mut authority, &[], &HashMap::new(), false, None),
+        1
+    );
 }
 
 #[test]
@@ -340,8 +355,14 @@ fn stop_managed_turns_sums_signals_across_authorities() {
         },
     ];
     assert_eq!(stop_managed_turns(&mut authorities, Some("shutdown")), 2);
-    assert_eq!(authorities[0].managed_workers["m1"].stop_cause.as_deref(), Some("shutdown"));
-    assert_eq!(authorities[1].pending_stop_causes["m2"], (4, "shutdown".to_owned()));
+    assert_eq!(
+        authorities[0].managed_workers["m1"].stop_cause.as_deref(),
+        Some("shutdown")
+    );
+    assert_eq!(
+        authorities[1].pending_stop_causes["m2"],
+        (4, "shutdown".to_owned())
+    );
 }
 
 #[test]
