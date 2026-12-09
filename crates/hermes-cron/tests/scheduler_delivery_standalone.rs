@@ -63,12 +63,14 @@ impl DeliveryLedger for RecordingLedger {
     }
 }
 
+type SchedulerCalls = Arc<Mutex<Vec<(String, Option<String>)>>>;
+
 struct RecordingScheduler {
-    calls: Arc<Mutex<Vec<(String, Option<String>)>>>,
+    calls: SchedulerCalls,
 }
 
 impl RecordingScheduler {
-    fn new() -> (Self, Arc<Mutex<Vec<(String, Option<String>)>>>) {
+    fn new() -> (Self, SchedulerCalls) {
         let calls = Arc::new(Mutex::new(Vec::new()));
         (
             Self {
@@ -154,7 +156,10 @@ fn retryable_pre_send_rejection_queues_one_failed_obligation() {
     assert_eq!(obligation.content, "the report");
     assert_eq!(obligation.adapter_profile.as_deref(), Some("primary"));
     assert_eq!(obligation.error, "Not connected");
-    assert_eq!(ledger.rows.borrow().as_slice(), &[obligation.clone()]);
+    assert_eq!(
+        ledger.rows.borrow().as_slice(),
+        std::slice::from_ref(&obligation)
+    );
     assert_eq!(
         ledger.failed.borrow().as_slice(),
         &[(obligation.id.clone(), "Not connected".to_owned())]
