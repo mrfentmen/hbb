@@ -570,7 +570,11 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "71–80",
         "additional platforms",
         "parity",
-        &["parity_entries", "teams_summary_writer_src", "teams_summary_writer"],
+        &[
+            "parity_entries",
+            "teams_summary_writer_src",
+            "teams_summary_writer",
+        ],
     ),
     (
         "V8",

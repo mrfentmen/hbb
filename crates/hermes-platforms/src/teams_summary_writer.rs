@@ -126,7 +126,10 @@ impl TeamsSummaryWriter {
                 merged.insert(key.clone(), value.clone());
             }
             if !platform.token.is_empty() && !merged.contains_key("access_token") {
-                merged.insert("access_token".to_string(), Value::String(platform.token.clone()));
+                merged.insert(
+                    "access_token".to_string(),
+                    Value::String(platform.token.clone()),
+                );
             }
             if let Some(chat_id) = &platform.home_channel_chat_id {
                 merged
@@ -246,7 +249,10 @@ impl TeamsSummaryWriter {
             .expect("an object literal")
             .clone();
         result.extend(target.as_object().expect("an object literal").clone());
-        result.insert("message_id".to_string(), response.get("id").cloned().unwrap_or(Value::Null));
+        result.insert(
+            "message_id".to_string(),
+            response.get("id").cloned().unwrap_or(Value::Null),
+        );
         result.insert(
             "web_url".to_string(),
             response.get("webUrl").cloned().unwrap_or(Value::Null),

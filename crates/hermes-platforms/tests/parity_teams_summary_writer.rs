@@ -138,7 +138,10 @@ fn graph_delivery_posts_html_to_the_quoted_channel_path() {
     let content = calls[0].1["body"]["content"].as_str().unwrap();
     assert!(content.contains("Weekly Sync"), "{content}");
     assert!(content.contains("<h2>Weekly Sync</h2>"), "{content}");
-    assert!(content.contains("<li>Proceed with staged rollout.</li>"), "{content}");
+    assert!(
+        content.contains("<li>Proceed with staged rollout.</li>"),
+        "{content}"
+    );
     drop(calls);
 
     let mut special = payload();
@@ -177,10 +180,22 @@ fn webhook_delivery_posts_rendered_markdown() {
     assert_eq!(calls.len(), 1);
     assert_eq!(calls[0].0, "https://teams.example/hook");
     let text = calls[0].1["text"].as_str().unwrap();
-    assert!(text.starts_with("**Weekly Sync**\n\nSummary: Discussed launch readiness."), "{text}");
-    assert!(text.contains("Key decisions:\n- Proceed with staged rollout."), "{text}");
-    assert!(text.contains("Action items:\n- Send launch checklist."), "{text}");
-    assert!(text.contains("Risks:\n- QA sign-off still pending."), "{text}");
+    assert!(
+        text.starts_with("**Weekly Sync**\n\nSummary: Discussed launch readiness."),
+        "{text}"
+    );
+    assert!(
+        text.contains("Key decisions:\n- Proceed with staged rollout."),
+        "{text}"
+    );
+    assert!(
+        text.contains("Action items:\n- Send launch checklist."),
+        "{text}"
+    );
+    assert!(
+        text.contains("Risks:\n- QA sign-off still pending."),
+        "{text}"
+    );
 }
 
 #[test]
@@ -229,7 +244,9 @@ fn delivery_mode_is_inferred_and_graph_ids_are_url_quoted() {
         .with_graph_client(Box::new(graph.clone()));
 
     let webhook = config(json!({"incoming_webhook_url": "https://teams.example/hook"}));
-    let result = writer.write_summary(&payload(), Some(&webhook), None).unwrap();
+    let result = writer
+        .write_summary(&payload(), Some(&webhook), None)
+        .unwrap();
     assert_eq!(result["delivery_mode"], "incoming_webhook");
 
     let chat = config(json!({"chat_id": "c/1"}));
@@ -244,7 +261,9 @@ fn delivery_mode_is_inferred_and_graph_ids_are_url_quoted() {
     assert_eq!(calls[1].0, "/teams/t%201/channels/ch%2F2/messages");
 
     let no_mode = config(json!({}));
-    let error = writer.write_summary(&payload(), Some(&no_mode), None).unwrap_err();
+    let error = writer
+        .write_summary(&payload(), Some(&no_mode), None)
+        .unwrap_err();
     assert!(error.contains("delivery_mode"), "{error}");
 }
 
@@ -274,8 +293,15 @@ fn explicit_config_wins_over_platform_config_and_env_fallback_keys_are_callers_j
     assert_eq!(webhook.calls.borrow()[0].0, "https://teams.example/extra");
 
     let explicit = config(json!({"delivery_mode": "graph", "access_token": "override"}));
-    writer.write_summary(&payload(), Some(&explicit), None).unwrap();
+    writer
+        .write_summary(&payload(), Some(&explicit), None)
+        .unwrap();
     let inherited = config(json!({"delivery_mode": "graph"}));
-    writer.write_summary(&payload(), Some(&inherited), None).unwrap();
-    assert_eq!(*tokens.borrow(), vec!["override".to_string(), "platform-token".to_string()]);
+    writer
+        .write_summary(&payload(), Some(&inherited), None)
+        .unwrap();
+    assert_eq!(
+        *tokens.borrow(),
+        vec!["override".to_string(), "platform-token".to_string()]
+    );
 }
