@@ -18,6 +18,7 @@
       "files": [
         "adapter.rs",
         "discord.rs",
+        "discord_standalone_rest.rs",
         "lib.rs",
         "matrix.rs",
         "metrics.rs",
