@@ -29,6 +29,7 @@ pub mod browser;
 pub mod browser_camofox_state;
 pub mod browser_dialog_tool;
 pub mod budget_config;
+pub mod calls;
 pub mod computer_use_schema;
 pub mod credential_files;
 pub mod daemon_pool;
@@ -90,6 +91,7 @@ pub mod clarify;
 pub mod close_terminal_tool;
 pub mod registry;
 pub mod schema_sanitizer;
+pub mod schemas;
 pub mod session_search;
 
 // M1 local tools: files merged by OpenCode-1 PRs #12-#18/#106 but never
