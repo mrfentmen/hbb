@@ -37,6 +37,7 @@ pub mod grace;
 pub mod history;
 pub mod incidents;
 pub mod job_args;
+pub mod jobs_oneshot_diagnostics;
 pub mod jobs_tristate;
 pub mod lifecycle_guard;
 pub mod next_fire;
@@ -62,6 +63,7 @@ pub use incidents::{
     classify_failure_type, error_signature, incident_id, normalize_error, Incident, IncidentStore,
     INCIDENT_STATES, MAX_ERROR_CHARS,
 };
+pub use jobs_oneshot_diagnostics::{write_missed, write_wedged, DiagnosticsJob, JobOutputWriter};
 pub use jobs_tristate::{normalize_catch_up, normalize_wrap_response};
 pub use lifecycle_guard::{
     check_gateway_lifecycle, check_gateway_lifecycle_with_limits,
