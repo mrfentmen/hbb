@@ -41,7 +41,7 @@ pub const PHOTON: &str = "photon";
 /// `_UnresolvedProfileHome`: a NAMED profile whose home does not resolve.
 /// Distinct from [`ProfileHome::Launch`], which is the launch profile's own
 /// work (`gateway/run_adapters.py:54-65`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ProfileHome {
     Launch,
     Unresolved,
@@ -313,10 +313,11 @@ pub fn routed_runtime_home(
     identity_runtime_home: Option<PathBuf>,
     profile_home: ProfileHome,
 ) -> ProfileHome {
-    if identity_runtime_home.is_none() || profile_home == UNRESOLVED_PROFILE_HOME {
-        return profile_home;
+    match identity_runtime_home {
+        None => profile_home,
+        Some(path) if profile_home == UNRESOLVED_PROFILE_HOME => profile_home,
+        Some(path) => ProfileHome::Path(path),
     }
-    ProfileHome::Path(identity_runtime_home.expect("identity home checked"))
 }
 
 /// `_credential_claim_origin` env-name subset (`gateway/config.py:502-508`).
