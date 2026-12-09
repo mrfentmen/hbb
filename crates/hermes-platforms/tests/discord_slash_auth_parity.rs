@@ -43,13 +43,17 @@ fn no_allowlist_allows_with_gateway_allow_all() {
 
 #[test]
 fn allowed_user_and_role_pass() {
-    let mut g = SlashAuthGates::default();
-    g.allowed_users = set(&["100200300"]);
+    let g = SlashAuthGates {
+        allowed_users: set(&["100200300"]),
+        ..Default::default()
+    };
     let i = interaction(Some("100200300"), Some("12345"), ChannelKind::Guild);
     assert_eq!(evaluate(&i, &g), AuthVerdict::Allowed);
 
-    let mut g = SlashAuthGates::default();
-    g.allowed_roles = set(&["1234"]);
+    let g = SlashAuthGates {
+        allowed_roles: set(&["1234"]),
+        ..Default::default()
+    };
     let i = interaction(Some("999999999"), Some("12345"), ChannelKind::Guild);
     assert_eq!(evaluate(&i, &g), AuthVerdict::Allowed);
     assert!(slash_role_grant(&i, &g, &|uid, i| allow_user_or_role(
@@ -59,8 +63,10 @@ fn allowed_user_and_role_pass() {
 
 #[test]
 fn channel_not_in_allowlist_is_rejected() {
-    let mut g = SlashAuthGates::default();
-    g.allowed_channels = set(&["1111", "2222"]);
+    let g = SlashAuthGates {
+        allowed_channels: set(&["1111", "2222"]),
+        ..Default::default()
+    };
     let i = interaction(Some("100200300"), Some("9999"), ChannelKind::Guild);
     assert_eq!(
         evaluate(&i, &g),
@@ -70,8 +76,10 @@ fn channel_not_in_allowlist_is_rejected() {
 
 #[test]
 fn thread_parent_in_allowlist_passes() {
-    let mut g = SlashAuthGates::default();
-    g.allowed_channels = set(&["5555"]);
+    let g = SlashAuthGates {
+        allowed_channels: set(&["5555"]),
+        ..Default::default()
+    };
     let mut i = interaction(Some("100200300"), Some("9999"), ChannelKind::Thread);
     i.parent_channel_id = Some("5555".to_string());
     i.channel_keys.insert("5555".to_string());
@@ -80,9 +88,11 @@ fn thread_parent_in_allowlist_passes() {
 
 #[test]
 fn ignored_beats_allowed() {
-    let mut g = SlashAuthGates::default();
-    g.allowed_channels = set(&["1111"]);
-    g.ignored_channels = set(&["1111"]);
+    let g = SlashAuthGates {
+        allowed_channels: set(&["1111"]),
+        ignored_channels: set(&["1111"]),
+        ..Default::default()
+    };
     let i = interaction(Some("100200300"), Some("1111"), ChannelKind::Guild);
     assert_eq!(
         evaluate(&i, &g),
@@ -99,8 +109,10 @@ fn missing_user_is_fail_closed_even_with_allow_all_or_allowlist() {
         AuthVerdict::Denied(REASON_MISSING_USER)
     );
 
-    let mut with_allowlist = SlashAuthGates::default();
-    with_allowlist.allowed_users = set(&["100200300"]);
+    let with_allowlist = SlashAuthGates {
+        allowed_users: set(&["100200300"]),
+        ..Default::default()
+    };
     assert_eq!(
         evaluate(&i, &with_allowlist),
         AuthVerdict::Denied(REASON_MISSING_USER_ALLOWLIST)
@@ -109,8 +121,10 @@ fn missing_user_is_fail_closed_even_with_allow_all_or_allowlist() {
 
 #[test]
 fn missing_channel_id_with_channel_policy_fails_closed() {
-    let mut g = SlashAuthGates::default();
-    g.allowed_channels = set(&["1111"]);
+    let g = SlashAuthGates {
+        allowed_channels: set(&["1111"]),
+        ..Default::default()
+    };
     let i = interaction(Some("100200300"), None, ChannelKind::Guild);
     assert_eq!(
         evaluate(&i, &g),
@@ -120,13 +134,17 @@ fn missing_channel_id_with_channel_policy_fails_closed() {
 
 #[test]
 fn wildcard_allow_and_ignore() {
-    let mut allowed = SlashAuthGates::default();
-    allowed.allowed_channels = set(&["*"]);
+    let allowed = SlashAuthGates {
+        allowed_channels: set(&["*"]),
+        ..Default::default()
+    };
     let i = interaction(Some("100200300"), Some("9999"), ChannelKind::Guild);
     assert_eq!(evaluate(&i, &allowed), AuthVerdict::Allowed);
 
-    let mut ignored = SlashAuthGates::default();
-    ignored.ignored_channels = set(&["*"]);
+    let ignored = SlashAuthGates {
+        ignored_channels: set(&["*"]),
+        ..Default::default()
+    };
     assert_eq!(
         evaluate(&i, &ignored),
         AuthVerdict::Denied(REASON_CHANNEL_IGNORED)
@@ -135,13 +153,17 @@ fn wildcard_allow_and_ignore() {
 
 #[test]
 fn dm_skips_channel_scope_but_keeps_the_user_gate() {
-    let mut g = SlashAuthGates::default();
-    g.allowed_channels = set(&["1111"]);
+    let g = SlashAuthGates {
+        allowed_channels: set(&["1111"]),
+        ..Default::default()
+    };
     let i = interaction(Some("100200300"), None, ChannelKind::Dm);
     assert_eq!(evaluate(&i, &g), AuthVerdict::Allowed);
 
-    let mut g = SlashAuthGates::default();
-    g.allowed_users = set(&["999"]);
+    let g = SlashAuthGates {
+        allowed_users: set(&["999"]),
+        ..Default::default()
+    };
     assert_eq!(
         evaluate(&i, &g),
         AuthVerdict::Denied(REASON_USER_NOT_ALLOWED)
@@ -150,10 +172,11 @@ fn dm_skips_channel_scope_but_keeps_the_user_gate() {
 
 #[test]
 fn role_grant_requires_a_role_allowlist_and_a_passing_actor() {
-    let mut g = SlashAuthGates::default();
-    g.allowed_roles = set(&["1234"]);
-    let mut allowed_actor = interaction(Some("999999999"), Some("12345"), ChannelKind::Guild);
-    allowed_actor.in_guild = true;
+    let g = SlashAuthGates {
+        allowed_roles: set(&["1234"]),
+        ..Default::default()
+    };
+    let allowed_actor = interaction(Some("999999999"), Some("12345"), ChannelKind::Guild);
     assert!(slash_role_grant(&allowed_actor, &g, &|uid, i| {
         allow_user_or_role(uid, i, &g)
     }));
