@@ -42,12 +42,7 @@ pub struct SemanticThreadRenames {
 
 impl SemanticThreadRenames {
     /// Record a rename before its REST edit; re-recording moves this thread to the newest slot.
-    pub fn begin_attempt(
-        &mut self,
-        thread_id: &str,
-        replaced: &str,
-        title: &str,
-    ) -> AttemptToken {
+    pub fn begin_attempt(&mut self, thread_id: &str, replaced: &str, title: &str) -> AttemptToken {
         self.next_id += 1;
         let id = self.next_id;
         if let Some(index) = self.index(thread_id) {
@@ -192,7 +187,10 @@ where
         });
     let thread_name = renames.display_name(&thread.id, &raw_name);
     let parent = thread.parent.as_ref();
-    let guild = thread.guild.as_ref().or_else(|| parent.and_then(|p| p.guild.as_ref()));
+    let guild = thread
+        .guild
+        .as_ref()
+        .or_else(|| parent.and_then(|p| p.guild.as_ref()));
     let guild_name = guild.and_then(|g| non_empty(g.name.as_ref()));
     let parent_name = parent.and_then(|p| non_empty(p.name.as_ref()));
     if is_forum_parent(parent) {
@@ -224,7 +222,10 @@ where
             effective_topic(channel, true),
         ),
         Channel::Guild { id, name, guild } => {
-            let chat_name = match (guild.as_ref().and_then(|g| non_empty(g.name.as_ref())), non_empty(name.as_ref())) {
+            let chat_name = match (
+                guild.as_ref().and_then(|g| non_empty(g.name.as_ref())),
+                non_empty(name.as_ref()),
+            ) {
                 (Some(guild), Some(name)) => format!("{guild} / #{name}"),
                 _ => non_empty(name.as_ref())
                     .map(str::to_string)

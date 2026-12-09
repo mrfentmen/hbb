@@ -81,7 +81,10 @@ fn the_oldest_record_is_evicted_at_the_cap() {
         renames.finish_attempt(&format!("thread-{index}"), attempt, true);
     }
     assert_eq!(renames.display_name("thread-0", TITLE), TITLE);
-    assert_eq!(renames.display_name(&format!("thread-{MAX_RECORDS}"), TITLE), OPENING);
+    assert_eq!(
+        renames.display_name(&format!("thread-{MAX_RECORDS}"), TITLE),
+        OPENING
+    );
 }
 
 #[test]
@@ -123,7 +126,10 @@ fn non_forum_threads_and_bare_threads_render_fallbacks() {
 
     thread.parent = None;
     thread.name = None;
-    assert_eq!(format_thread_chat_name(&thread, &mut renames, |_| false), "800");
+    assert_eq!(
+        format_thread_chat_name(&thread, &mut renames, |_| false),
+        "800"
+    );
 }
 
 #[test]
