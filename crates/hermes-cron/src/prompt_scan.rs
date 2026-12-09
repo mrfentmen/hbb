@@ -303,7 +303,7 @@ fn slice_eq_ci(chars: &[char], start: usize, end: usize, pattern: &str) -> bool 
 
 /// Length of the negator immediately before `end`, if one is present with the
 /// upstream boundary. Mirrors `_NEGATOR` in `approval/threat_patterns.py`.
-fn negator_before(chars: &[char], end: usize, boundary: usize) -> Option<usize> {
+fn negator_before(chars: &[char], end: usize) -> Option<usize> {
     let stems = [
         "do", "does", "did", "ca", "could", "would", "should", "wo", "must", "need", "is", "are",
         "was", "were", "ai", "has", "have", "had",
@@ -320,9 +320,13 @@ fn negator_before(chars: &[char], end: usize, boundary: usize) -> Option<usize> 
             continue;
         };
         if slice_eq_ci(chars, start, end, &form) {
-            if boundary > 0 {
-                let before = chars[boundary - 1];
-                if is_word(before) || matches!(before, '*' | '\'' | '\u{2019}') {
+            let mut group_start = start;
+            while group_start > 0 && matches!(chars[group_start - 1], '*' | '_') {
+                group_start -= 1;
+            }
+            if group_start > 0 {
+                let before = chars[group_start - 1];
+                if is_word(before) || matches!(before, '\'' | '\u{2019}') {
                     return None;
                 }
             }
@@ -378,11 +382,7 @@ fn mask_negated_forget(text: &str) -> String {
                 j -= 1;
             }
         }
-        let before_marks = j;
-        while j > 0 && matches!(chars[j - 1], '*' | '_') {
-            j -= 1;
-        }
-        if negator_before(&chars, j, before_marks).is_some() {
+        if negator_before(&chars, j).is_some() {
             masked[i..i + 6].fill(' ');
         }
         i += 1;
