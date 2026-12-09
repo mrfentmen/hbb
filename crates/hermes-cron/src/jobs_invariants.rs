@@ -35,7 +35,7 @@ fn script_command_line_error(scripts_dir: &str, script: &str) -> String {
 /// that resolves to no file is a command line; a plain missing filename stays
 /// creatable (`hermes cron doctor` reports it).
 pub fn script_is_command_line(script: &str, file_exists: impl Fn(&str) -> bool) -> bool {
-    if !script.strip().chars().any(|c| c.is_whitespace()) {
+    if !script.trim().chars().any(|c| c.is_whitespace()) {
         return false;
     }
     !file_exists(script)
