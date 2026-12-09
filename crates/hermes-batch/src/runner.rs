@@ -322,6 +322,13 @@ pub fn run_batch(
             };
             match rx.recv_timeout(poll) {
                 Ok((idx, result)) => {
+                    // A result queued after the budget deadline must not be applied:
+                    // recv_timeout can return it instead of the expiry on a busy host, which
+                    // would flip an item already due for cancellation back to Done. External
+                    // cancellation is different: work that finished before the flip stays Done.
+                    if budget_deadline.is_some_and(|deadline| Instant::now() >= deadline) {
+                        continue;
+                    }
                     let expired = deadlines
                         .lock()
                         .unwrap()
