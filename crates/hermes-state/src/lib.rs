@@ -3,6 +3,7 @@
 //! hermes_state_portability.py, hermes_state_search.py).
 //! Port target: upstream @ 5d59366 (per-module re-cert dates in PLAN §7).
 pub mod activity;
+pub mod admin_base;
 pub mod canonical;
 pub mod capabilities;
 pub mod cfg;
@@ -22,12 +23,14 @@ pub mod locks;
 pub mod meta;
 pub mod portability;
 pub mod path_safety;
+pub mod local_migration;
 pub mod prune;
 pub mod reactions;
 pub mod registry;
 pub mod rewrite;
 pub mod rich;
 pub mod routing;
+pub mod receipts;
 pub mod schema;
 pub mod search;
 pub mod session_keys;
@@ -36,3 +39,4 @@ pub mod state;
 pub mod token;
 pub mod topics;
 pub mod wal;
+pub mod write_guards;

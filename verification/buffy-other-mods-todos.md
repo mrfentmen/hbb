@@ -5,7 +5,7 @@ No merges, no status writes (port_status/inventory/ledger/merge-log untouched). 
 Each item: read upstream @ a6d60ed + upstream tests, real Rust in owning crate, parity tests, one logical commit.
 Skip if already on origin/main or named by open PR (checked 2026-12-09: auth->__init__ named by #406/#314, excluded).
 
-Progress: 36/50 (9 blocked unticked).
+Progress: 40/50 (9 blocked unticked).
 
 - [x] 1. hermes_cli.sizefmt (20 LOC) -> crates/hermes-cli/src/sizefmt.rs + parity_sizefmt.rs; format_bytes incl. "?" fallback, TB tail.
 - [x] 2. persistence.sqlite._dashboard_procs (14) -> crates/hermes-state/src/dashboard_procs.rs + tests; subcommand index + ephemeral --port 0 detection ("serve"/"dashboard", "--port=0" strip).
@@ -44,10 +44,10 @@ Progress: 36/50 (9 blocked unticked).
 - [x] 35. hermes_cli.subcommands.insights/status/moa (18-19) -> hermes-cli per upstream behavior.
 - [x] 36. hermes_cli.subcommands.monitoring/pets/prompt_size/vault (21) -> hermes-cli per upstream.
 - [x] 37. hermes_state_registry (37) -> hermes-state registry per upstream (check existing hermes-state/src files overlap).
-- [ ] 38. persistence.sqlite.admin.store (14) / admin _base (54) -> hermes-state per upstream.
-- [ ] 39. persistence.workers.receipts (28) -> hermes-state per upstream.
-- [ ] 40. persistence.sqlite.conversation._store.local_migration (20) / write_guards (27) -> hermes-state per upstream.
-- [ ] 41. hermes_cli.sessions_owner (38) / cli_undo_hint (38) -> hermes-cli per upstream.
+- [x] 38. persistence.sqlite.admin.store (14) / admin _base (54) -> hermes-state per upstream.
+- [x] 39. persistence.workers.receipts (28) -> hermes-state per upstream.
+- [x] 40. persistence.sqlite.conversation._store.local_migration (20) / write_guards (27) -> hermes-state per upstream.
+- [x] 41. hermes_cli.sessions_owner (38) / cli_undo_hint (38) -> hermes-cli per upstream.
 - [x] 42. hermes_cli.config_secret_display (38) / config_defaults_voice (38) -> hermes-config or hermes-cli per upstream ownership.
 - [x] 43. hermes_cli.web_server_session_token (38) / web_server_static_assets (41) -> hermes-cli per upstream.
 - [ ] 44. hermes_cli._old_updater (279) -> hermes-cli seam needed by item 8; port frame-detection equivalent only if expressible without Python frames, else blocker.
