@@ -47155,7 +47155,7 @@
     "tools.connectors.gateway.errors": {
       "lines": 177,
       "imports": [],
-      "port_status": "done",
+      "port_status": "missing",
       "is_test": false
     },
     "hermes_cli.web_server_file_tickets": {
@@ -90606,7 +90606,7 @@
     "tests.e2e.core.platforms.test_telegram_ingress_shapes": {
       "lines": 69,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "tests.gateway.test_purge_profile_routing": {
@@ -115256,7 +115256,7 @@
     "tests.gateway.test_telegram_contact_observe": {
       "lines": 24,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "tests.gateway.test_text_batch_delay_defaults": {
