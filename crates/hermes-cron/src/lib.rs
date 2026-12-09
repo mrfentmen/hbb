@@ -32,6 +32,7 @@ pub mod error;
 pub mod grace;
 pub mod history;
 pub mod job_args;
+pub mod jobs_oneshot_diagnostics;
 pub mod jobs_tristate;
 pub mod next_fire;
 pub mod parse;
@@ -51,6 +52,7 @@ pub use grace::{
     LATE_DISPATCH_TOLERANCE_SECONDS, MAX_GRACE_SECONDS, MIN_GRACE_SECONDS,
 };
 pub use history::{rotate, MAX_TERMINAL_EXECUTIONS, RUN_OUTPUT_KEEP};
+pub use jobs_oneshot_diagnostics::{write_missed, write_wedged, DiagnosticsJob, JobOutputWriter};
 pub use jobs_tristate::{normalize_catch_up, normalize_wrap_response};
 pub use next_fire::{compute_next_run, schedule_cadence_seconds, ONESHOT_GRACE_SECONDS};
 pub use parse::{natural_to_cron, parse_clock, parse_duration, parse_schedule, ClockTime};
