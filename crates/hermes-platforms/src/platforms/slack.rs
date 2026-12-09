@@ -161,6 +161,7 @@ pub mod adapter_vault_code {
     }
 
     /// The bounded token-to-card store, keyed in insertion order for oldest-first trimming.
+    /// Timer-driven retirement stays with the host; it calls `remove` when the window closes.
     #[derive(Default)]
     pub struct VaultCodeRequests {
         cards: HashMap<String, VaultCodeCard>,
