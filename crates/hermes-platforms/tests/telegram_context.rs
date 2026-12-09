@@ -49,7 +49,7 @@ fn with_mention(mut message: Message, handle: &str) -> Message {
     message
 }
 
-fn adapter() -> ContextAdapter {
+fn test_adapter() -> ContextAdapter {
     ContextAdapter {
         bot: Some(Bot {
             id: Some(999),
@@ -85,7 +85,7 @@ fn adapter() -> ContextAdapter {
 
 #[test]
 fn other_participants_are_named_by_handle_or_user_id() {
-    let adapter = adapter();
+    let adapter = test_adapter();
     let own = with_mention(group("@hermes_bot deploy"), "@hermes_bot");
     assert!(!mentions_other_participants(&adapter, &own));
 
@@ -106,7 +106,7 @@ fn other_participants_are_named_by_handle_or_user_id() {
 
 #[test]
 fn entity_spans_use_utf16_offsets() {
-    let adapter = adapter();
+    let adapter = test_adapter();
     let mut message = group("🙂 @ops_bot deploy");
     // The emoji is two UTF-16 units, the space one: the handle starts at unit 3.
     message.entities = vec![mention(3, "@ops_bot")];
@@ -115,7 +115,7 @@ fn entity_spans_use_utf16_offsets() {
 
 #[test]
 fn only_a_leading_foreign_mention_counts_as_a_new_addressee() {
-    let adapter = adapter();
+    let adapter = test_adapter();
     let leading = with_mention(group("@ops_bot are we buying the fridge?"), "@ops_bot");
     assert!(starts_with_other_participant_mention(&adapter, &leading));
 
@@ -125,7 +125,7 @@ fn only_a_leading_foreign_mention_counts_as_a_new_addressee() {
 
 #[test]
 fn reply_expected_follows_who_the_group_message_addresses() {
-    let adapter = adapter();
+    let adapter = test_adapter();
     let cases: Vec<(Message, Option<bool>)> = vec![
         (
             with_mention(group("@hermes_bot when is rent due?"), "@hermes_bot"),
@@ -254,7 +254,7 @@ fn reply_expected_follows_who_the_group_message_addresses() {
 
 #[test]
 fn rich_only_group_messages_are_addressed_like_plain_text() {
-    let adapter = adapter();
+    let adapter = test_adapter();
     let plain = with_mention(group("@ops_bot deploy now"), "@ops_bot");
     let rich = Message {
         text: String::new(),
@@ -272,7 +272,7 @@ fn rich_only_group_messages_are_addressed_like_plain_text() {
 
 #[test]
 fn trigger_handle_is_stripped_only_for_the_sole_addressee() {
-    let adapter = adapter();
+    let adapter = test_adapter();
     let sole = with_mention(group("@hermes_bot deploy"), "@hermes_bot");
     assert_eq!(
         group_trigger_text(&adapter, &sole, Some(&sole.text)),
@@ -300,7 +300,7 @@ fn trigger_handle_is_stripped_only_for_the_sole_addressee() {
 
 #[test]
 fn identity_line_is_stable_and_only_added_in_groups_with_a_bot() {
-    let adapter = adapter();
+    let adapter = test_adapter();
     let message = group("hello");
     let line = "Your Telegram bot username in this group: @hermes_bot. \
                 Mentions of other bots are not requests for you to relay the message.";
@@ -324,7 +324,7 @@ fn identity_line_is_stable_and_only_added_in_groups_with_a_bot() {
 
     let no_bot = ContextAdapter {
         bot: None,
-        ..adapter()
+        ..test_adapter()
     };
     assert_eq!(
         group_identity_prompt(&no_bot, &message, Some("You are Hermes.")),
@@ -336,7 +336,7 @@ fn identity_line_is_stable_and_only_added_in_groups_with_a_bot() {
             id: Some(999),
             username: None,
         }),
-        ..adapter()
+        ..test_adapter()
     };
     assert_eq!(
         group_identity_prompt(&no_username, &message, Some("You are Hermes.")),
