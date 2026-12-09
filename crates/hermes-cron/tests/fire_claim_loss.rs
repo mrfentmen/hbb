@@ -54,14 +54,14 @@ fn adoption_fails_closed_on_stale_owner_or_missing_fence() {
         now(),
         true
     ));
-    assert!(!stale["fire_claim"].contains_key("adopted_by"));
+    assert!(stale["fire_claim"].get("adopted_by").is_none());
 
     let mut held = job(json!({"fire_claim": {"by": "gateway:1"}}));
     assert!(
         !adopt_fire_claim_owner(&mut held, "gateway:1", "worker:2", now(), false),
         "an unavailable fence never adopts"
     );
-    assert!(!held["fire_claim"].contains_key("adopted_by"));
+    assert!(held["fire_claim"].get("adopted_by").is_none());
 
     let mut no_claim = job(json!({}));
     assert!(!adopt_fire_claim_owner(
