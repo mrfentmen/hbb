@@ -69,7 +69,7 @@ impl MixerChild {
         let chunk = &self.pcm[self.pos..self.pos + FRAME_SIZE];
         self.pos += FRAME_SIZE;
         let mut samples = Vec::with_capacity(SAMPLES_PER_FRAME * CHANNELS);
-        for pair in chunk.chunks_exact(SAMPLE_WIDTH) {
+        for pair in chunk.as_chunks::<SAMPLE_WIDTH>().0 {
             let value = i16::from_le_bytes([pair[0], pair[1]]);
             samples.push(value as f32);
         }
@@ -357,12 +357,13 @@ pub fn synth_ambient_pcm(seconds: f64) -> Vec<u8> {
     }
     // np.convolve(noise, ones(64)/64, mode="same"): window [i-32, i+31].
     let mut filtered = vec![0.0f64; n];
-    for i in 0..n {
-        let mut sum = 0.0;
-        for k in i.saturating_sub(32)..=(i + 31).min(n - 1) {
-            sum += noise[k];
-        }
-        filtered[i] = sum / 64.0;
+    for (i, slot) in filtered.iter_mut().enumerate() {
+        let sum: f64 = noise
+            .iter()
+            .take((i + 31).min(n - 1) + 1)
+            .skip(i.saturating_sub(32))
+            .sum();
+        *slot = sum / 64.0;
     }
     let mut peak = 0.0f64;
     for i in 0..n {
