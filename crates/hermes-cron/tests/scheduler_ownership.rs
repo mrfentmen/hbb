@@ -8,7 +8,7 @@ use std::path::PathBuf;
 use chrono::{DateTime, Utc};
 use hermes_cron::scheduler_ownership::{
     claim_owner_is_dead, cron_run_scheduler_owned, hermes_home_key, legacy_cron_run_job,
-    profile_label_for_home, record_serves_profile, run_is_active, run_is_scheduler_owned,
+    live_inflight_execution, profile_label_for_home, record_serves_profile, run_is_active,
     runtime_status_is_stale, store_key, CronRunSession, Execution, GatewaySnapshot, OwnershipState,
     ProfileContext,
 };
@@ -20,7 +20,7 @@ fn epoch(stamp: &str) -> f64 {
     parsed.timestamp() as f64
 }
 
-fn scope(active: PathBuf, process: PathBuf, host: &str) -> ProfileContext {
+fn test_scope(active: PathBuf, process: PathBuf, host: &str) -> ProfileContext {
     ProfileContext {
         active_home: active,
         process_home: process,
@@ -109,8 +109,8 @@ fn tick_ownership_needs_both_the_runtime_lock_and_the_ticked_home() {
     let other = dir.path().join("worker");
     let state = OwnershipState::new();
     state.register_ticked_homes(&[home.clone()]);
-    let active = scope(home.clone(), home.clone(), "testhost");
-    let routed = scope(other.clone(), home, "testhost");
+    let active = test_scope(home.clone(), home.clone(), "testhost");
+    let routed = test_scope(other.clone(), home, "testhost");
 
     assert!(state.serves_profile(None, &active));
     assert!(!state.serves_profile(Some(&other), &active));
@@ -154,7 +154,7 @@ fn a_status_record_proves_its_own_home_or_a_published_profile_label() {
     // A single-profile gateway publishes an empty served set; the record's own
     // home still proves the holder's profile.
     let launch = json!({});
-    let launch_scope = scope(default.clone(), default.clone(), "testhost");
+    let launch_scope = test_scope(default.clone(), default.clone(), "testhost");
     assert!(record_serves_profile(&launch, None, &launch_scope));
 
     let published = json!({"hermes_home": outsider.to_string_lossy(),
@@ -184,7 +184,7 @@ fn another_gateway_must_be_live_and_cover_the_home() {
         .join("homes")
         .join("profiles")
         .join("worker_alpha");
-    let scope = scope(home, dir.path().join("homes"), "testhost");
+    let scope = test_scope(home, dir.path().join("homes"), "testhost");
     let state = OwnershipState::new();
     let now: DateTime<Utc> = "2026-09-29T12:30:00Z".parse().unwrap();
     let record = json!({
@@ -243,7 +243,7 @@ fn another_gateway_must_be_live_and_cover_the_home() {
 
 #[test]
 fn a_claim_dies_only_when_a_local_owner_pid_is_proven_dead() {
-    let host = scope(
+    let host = test_scope(
         PathBuf::from("/tmp/active"),
         PathBuf::from("/tmp/active"),
         "testhost",
