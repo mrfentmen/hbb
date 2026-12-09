@@ -62,6 +62,8 @@ pub struct SessionOpenFlags {
     pub is_new_session: bool,
 }
 
+// Upstream uses Python truthiness on already-normalized strings here: a
+// whitespace-only string is still truthy and must not be recovered over.
 fn non_empty(value: Option<&str>) -> bool {
     value.is_some_and(|text| !text.is_empty())
 }
