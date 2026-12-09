@@ -159,8 +159,8 @@ fn bom_and_leading_whitespace_are_stripped_before_frontmatter() {
     let fm = split_frontmatter("\u{feff}---\nname: bp\n---\nbody").unwrap();
     assert_eq!(fm.get("name"), Some(&json!("bp")));
 
-    let skill = format!("\u{feff}\n---\nname: bp\nmetadata:\n  hermes:\n    blueprint:\n      schedule: \"0 9 * * *\"\n---\nbody");
-    let spec = parse_blueprint(&skill).unwrap().unwrap();
+    const SKILL: &str = "\u{feff}\n---\nname: bp\nmetadata:\n  hermes:\n    blueprint:\n      schedule: \"0 9 * * *\"\n---\nbody";
+    let spec = parse_blueprint(SKILL).unwrap().unwrap();
     assert_eq!(spec.skill_name, "bp");
 }
 
