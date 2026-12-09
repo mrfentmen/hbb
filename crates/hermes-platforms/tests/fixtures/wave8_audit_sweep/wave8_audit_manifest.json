@@ -18,6 +18,7 @@
       "files": [
         "adapter.rs",
         "discord.rs",
+        "discord_voice_info.rs",
         "lib.rs",
         "matrix.rs",
         "metrics.rs",
