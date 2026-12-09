@@ -128,7 +128,9 @@ fn acquire_rejects_an_impossible_request_and_ignores_zero() {
 
 #[test]
 fn feedback_calibrates_refill_rate_from_retry_after() {
-    let scheduler = SignalAttachmentScheduler::default();
+    let time = FakeTime::new();
+    let scheduler =
+        time.scheduler(SIGNAL_RATE_LIMIT_BUCKET_CAPACITY, SIGNAL_RATE_LIMIT_DEFAULT_RETRY_AFTER);
     let original = scheduler.refill_rate();
     scheduler.feedback(Some(42.0), 1);
 
