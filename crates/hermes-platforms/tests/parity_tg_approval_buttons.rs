@@ -34,7 +34,7 @@ fn callback_query_only_update_is_not_a_new_message() {
 #[test]
 fn resolved_approval_keeps_the_original_reply_anchor() {
     let retry = dead_topic_retry_kwargs(&kwargs(&[
-        ("chat_id", json!("111")),
+        ("chat_id", json!("-100123")),
         ("text", json!("Approved by Alice")),
         ("reply_to_message_id", json!(42)),
     ]));

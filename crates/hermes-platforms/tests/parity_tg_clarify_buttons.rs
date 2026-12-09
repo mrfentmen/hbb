@@ -34,7 +34,7 @@ fn clarify_tap_callback_is_not_normalized_as_a_message() {
 #[test]
 fn clarify_answer_keeps_the_request_message_anchor() {
     let retry = dead_topic_retry_kwargs(&kwargs(&[
-        ("chat_id", json!("777000")),
+        ("chat_id", json!("-100123")),
         ("text", json!("option-a")),
         ("reply_to_message_id", json!(42)),
         ("message_thread_id", json!(20189)),

@@ -25,13 +25,13 @@ fn has<'a>(items: &'a [(String, Value)], key: &str) -> Option<&'a Value> {
 #[test]
 fn reply_mode_off_drops_the_anchor_from_split_parts() {
     let first = dead_topic_retry_kwargs(&kwargs(&[
-        ("chat_id", json!("123")),
+        ("chat_id", json!("-100123")),
         ("reply_to_message_id", json!(999)),
         ("text", json!("part one")),
     ]));
     // Off mode is a caller policy: no anchor reaches the retry kwargs at all.
     let off = dead_topic_retry_kwargs(&kwargs(&[
-        ("chat_id", json!("123")),
+        ("chat_id", json!("-100123")),
         ("text", json!("part one")),
     ]));
     assert_eq!(has(&first, "reply_to_message_id"), Some(&json!(999)));

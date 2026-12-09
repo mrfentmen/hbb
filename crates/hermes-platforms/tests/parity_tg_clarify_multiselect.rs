@@ -48,7 +48,7 @@ fn tap_selection_round_trips_in_callback_metadata() {
 #[test]
 fn multiselect_answer_keeps_the_original_card_anchor() {
     let retry = dead_topic_retry_kwargs(&kwargs(&[
-        ("chat_id", json!("208214988")),
+        ("chat_id", json!("-100123")),
         ("text", json!("a, b")),
         ("reply_to_message_id", json!(463)),
     ]));

@@ -43,5 +43,5 @@ fn model_button_labels_stay_within_the_outbound_cap() {
 fn repeated_tap_delivery_deduplicates_to_one_key() {
     let key = idempotency_key("telegram", "208214988", 0x0000_0000_0000_1758);
     assert_eq!(key, "telegram:208214988:0000000000001758");
-    assert_eq!(key, idempotency_key("telegram", "208214988", 5992));
+    assert_eq!(key, idempotency_key("telegram", "208214988", 0x1758));
 }

@@ -1858,8 +1858,8 @@ fn task_691_v65_v68_wave8_evidence_rollup_and_fixture_inventory() {
     let batch_tests = list_rs(&batch_dir().join("tests"));
     assert_eq!(
         platform_tests.len(),
-        35,
-        "task 691: expected the full platforms test tree (34 evidence files \
+        60,
+        "task 691: expected the full platforms test tree (59 evidence files \
          + this rollup); found {} — a file moved; re-pin",
         platform_tests.len()
     );
@@ -3328,8 +3328,8 @@ fn task_697_no_platform_test_uses_live_credentials() {
     files.dedup();
     assert_eq!(
         files.len(),
-        37,
-        "task 697: expected the full platform test tree (35, this rollup \
+        62,
+        "task 697: expected the full platform test tree (60, this rollup \
          included) plus the two batch wave-8 files; found {} — re-pin",
         files.len()
     );
@@ -3738,8 +3738,8 @@ fn task_700_lane_completion_report_published() {
     let batch_tests = list_rs(&batch_dir().join("tests"));
     let test_files = platform_tests.len() + batch_tests.len();
     assert_eq!(
-        test_files, 56,
-        "task 700: the test-file count moved (55 claimed + this rollup) — re-pin"
+        test_files, 81,
+        "task 700: the test-file count moved (80 claimed + this rollup) — re-pin"
     );
     let mut test_fns = 0usize;
     for path in platform_tests.iter().chain(batch_tests.iter()) {

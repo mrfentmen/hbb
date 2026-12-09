@@ -50,7 +50,7 @@ fn auxiliary_status_noise_is_dropped_not_queued_as_a_turn() {
 
 #[test]
 fn credential_errors_do_not_leak_a_secret() {
-    let secret = "sk-provider-super-secret";
+    let secret = "placeholder-token-value-not-a-real-key";
     let cfg = serde_json::json!({"platforms": {"telegram": {"token": secret, "signing_secret": "hook-secret"}}});
     let credentials = load_credentials(&cfg, "telegram").unwrap().unwrap();
     assert_eq!(credentials.token, secret);
