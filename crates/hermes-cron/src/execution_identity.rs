@@ -70,7 +70,11 @@ pub fn enter_cron_execution(
             .filter(|value| is_truthy(value))
             .or_else(|| job.get("id")),
     );
-    let profile = if profile.is_empty() { "default" } else { profile };
+    let profile = if profile.is_empty() {
+        "default"
+    } else {
+        profile
+    };
     let execution = CronExecution {
         job_id,
         job_name,
@@ -99,7 +103,12 @@ pub fn current_cron_execution(delegated_child: bool) -> Option<CronExecution> {
     if delegated_child {
         return None;
     }
-    CURRENT.with(|current| current.borrow().as_ref().map(|bound| bound.execution.clone()))
+    CURRENT.with(|current| {
+        current
+            .borrow()
+            .as_ref()
+            .map(|bound| bound.execution.clone())
+    })
 }
 
 /// `_current_cron_execution_job`: delivery-relevant snapshot of the firing

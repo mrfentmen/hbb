@@ -7,8 +7,8 @@
 //! Executable check deferred to CI (RULES §0.1).
 
 use hermes_cron::execution_identity::{
-    current_cron_execution, current_cron_execution_job, enter_cron_execution,
-    exit_cron_execution, snapshot_delivery_job,
+    current_cron_execution, current_cron_execution_job, enter_cron_execution, exit_cron_execution,
+    snapshot_delivery_job,
 };
 use serde_json::{json, Map, Value};
 
@@ -160,6 +160,9 @@ fn identity_does_not_cross_threads() {
     .join()
     .unwrap();
 
-    assert_eq!(current_cron_execution(false).unwrap().execution_id, "exec-1");
+    assert_eq!(
+        current_cron_execution(false).unwrap().execution_id,
+        "exec-1"
+    );
     exit_cron_execution(Some(token));
 }
