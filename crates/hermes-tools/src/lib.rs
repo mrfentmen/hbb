@@ -36,6 +36,7 @@ pub mod desktop_ui;
 pub mod docker_egress;
 pub mod enabled;
 pub mod env_probe;
+pub mod escape_drift_autocorrect;
 pub mod fal_common;
 pub mod file_safety;
 pub mod file_state;
