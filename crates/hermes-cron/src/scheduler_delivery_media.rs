@@ -155,7 +155,9 @@ pub fn send_media_via_adapter(
     let mut errors = Vec::new();
     for (raw_path, _) in request.media_files {
         if !request.filtered_paths.contains(raw_path) {
-            errors.push(format!("attachment dropped by media path policy: {raw_path}"));
+            errors.push(format!(
+                "attachment dropped by media path policy: {raw_path}"
+            ));
         }
     }
     let route_platform = request.platform.or_else(|| dispatcher.platform());
@@ -163,7 +165,12 @@ pub fn send_media_via_adapter(
         if !request.filtered_paths.contains(media_path) {
             continue;
         }
-        let route = route_media(route_platform, media_path, *is_voice, request.force_document);
+        let route = route_media(
+            route_platform,
+            media_path,
+            *is_voice,
+            request.force_document,
+        );
         let Some(result) = dispatcher.dispatch(
             route,
             request.chat_id,

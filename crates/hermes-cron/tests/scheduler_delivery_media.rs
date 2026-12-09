@@ -71,10 +71,7 @@ impl MediaDispatcher for RecordingDispatcher {
 }
 
 fn job() -> Map<String, serde_json::Value> {
-    json!({"id": "job-media-1"})
-        .as_object()
-        .unwrap()
-        .clone()
+    json!({"id": "job-media-1"}).as_object().unwrap().clone()
 }
 
 #[test]
@@ -116,7 +113,10 @@ fn routes_media_by_file_extension() {
 #[test]
 fn route_names_match_the_adapter_methods() {
     assert_eq!(MediaRoute::Voice { is_voice: true }.method(), "send_voice");
-    assert_eq!(MediaRoute::Voice { is_voice: true }.path_key(), "audio_path");
+    assert_eq!(
+        MediaRoute::Voice { is_voice: true }.path_key(),
+        "audio_path"
+    );
     assert_eq!(MediaRoute::Video.method(), "send_video");
     assert_eq!(MediaRoute::Video.path_key(), "video_path");
     assert_eq!(MediaRoute::Image.method(), "send_image_file");
@@ -144,7 +144,10 @@ fn failed_media_send_returns_errors() {
         filtered_paths: &filtered,
     };
     let errors = send_media_via_adapter(&dispatcher, &request, &mut job());
-    assert_eq!(errors, vec!["media send failed for /tmp/report.pdf: upload rejected"]);
+    assert_eq!(
+        errors,
+        vec!["media send failed for /tmp/report.pdf: upload rejected"]
+    );
 }
 
 #[test]
@@ -166,7 +169,10 @@ fn unknown_send_failure_is_reported_as_unknown() {
         filtered_paths: &filtered,
     };
     let errors = send_media_via_adapter(&dispatcher, &request, &mut job());
-    assert_eq!(errors, vec!["media send failed for /tmp/report.pdf: unknown"]);
+    assert_eq!(
+        errors,
+        vec!["media send failed for /tmp/report.pdf: unknown"]
+    );
 }
 
 #[test]
