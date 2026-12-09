@@ -40,7 +40,9 @@ fn a_shared_namespace_is_cut_after_a_dot_and_stripped() {
             .map(|id| id.strip_prefix("global.anthropic.").unwrap().to_string())
             .collect::<Vec<_>>()
     );
-    assert!(labels.iter().all(|label| label.chars().count() <= MODEL_LABEL_BUDGET));
+    assert!(labels
+        .iter()
+        .all(|label| label.chars().count() <= MODEL_LABEL_BUDGET));
 }
 
 #[test]
@@ -59,7 +61,9 @@ fn over_budget_labels_keep_head_and_tail_next_to_the_plan_word() {
 
     assert_eq!(labels.len(), 2);
     assert_ne!(labels[0], labels[1]);
-    assert!(labels.iter().all(|label| label.chars().count() <= MODEL_LABEL_BUDGET));
+    assert!(labels
+        .iter()
+        .all(|label| label.chars().count() <= MODEL_LABEL_BUDGET));
     assert!(labels[0].starts_with("claude-4-5-s"));
     assert!(labels[0].ends_with("-20250929 · Large"));
     assert!(labels[1].starts_with("claude-4-5-o"));
@@ -86,10 +90,15 @@ fn ids_differing_in_the_middle_get_distinct_labels() {
     });
 
     assert_eq!(
-        labels.iter().collect::<std::collections::HashSet<_>>().len(),
+        labels
+            .iter()
+            .collect::<std::collections::HashSet<_>>()
+            .len(),
         catalog.len()
     );
-    assert!(labels.iter().all(|label| label.chars().count() <= MODEL_LABEL_BUDGET));
+    assert!(labels
+        .iter()
+        .all(|label| label.chars().count() <= MODEL_LABEL_BUDGET));
     assert!(labels[0].contains("3-1"));
     assert!(labels[1].contains("3-2"));
     assert!(labels[0].ends_with(" · Large"));
@@ -128,10 +137,15 @@ fn long_lookalikes_never_share_a_label() {
     let labels = model_button_labels(&catalog, |_| String::new());
 
     assert_eq!(
-        labels.iter().collect::<std::collections::HashSet<_>>().len(),
+        labels
+            .iter()
+            .collect::<std::collections::HashSet<_>>()
+            .len(),
         catalog.len()
     );
-    assert!(labels.iter().all(|label| label.chars().count() <= MODEL_LABEL_BUDGET));
+    assert!(labels
+        .iter()
+        .all(|label| label.chars().count() <= MODEL_LABEL_BUDGET));
 }
 
 #[test]

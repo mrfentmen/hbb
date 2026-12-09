@@ -125,7 +125,10 @@ fn around_difference(name: &str, others: &[&str], room: usize) -> String {
         return label;
     }
     let head = (room / 4).max(4).min(room.saturating_sub(1));
-    let start = difference.saturating_sub(4).max(head + 1).min(characters.len());
+    let start = difference
+        .saturating_sub(4)
+        .max(head + 1)
+        .min(characters.len());
     let end = (start + room.saturating_sub(head + 1)).min(characters.len());
     let mut body = characters[start..end].to_vec();
     if end < characters.len() && !body.is_empty() {
