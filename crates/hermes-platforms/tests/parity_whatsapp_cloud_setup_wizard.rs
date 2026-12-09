@@ -49,7 +49,11 @@ fn validators_catch_the_common_paste_mistakes() {
     assert!(reason.to_lowercase().contains("phone number"), "{reason}");
     assert!(reason.contains("Phone number ID"), "{reason}");
 
-    assert!(validate_access_token("").reason.unwrap().to_lowercase().contains("required"));
+    assert!(validate_access_token("")
+        .reason
+        .unwrap()
+        .to_lowercase()
+        .contains("required"));
     let github = validate_access_token("ghp_abcdefghijklmnop");
     assert!(!github.ok);
     assert!(github.reason.unwrap().contains("GitHub"));
@@ -77,21 +81,36 @@ fn happy_path_writes_required_fields_and_prints_next_steps() {
     let result = run_wizard(&env, happy_answers("", &access), generated);
 
     assert_eq!(result.rc, 0);
-    assert_eq!(token_result(&result.env_writes, PHONE_NUMBER_ID), Some("7794189252778687"));
-    assert_eq!(token_result(&result.env_writes, ACCESS_TOKEN), Some(access.as_str()));
+    assert_eq!(
+        token_result(&result.env_writes, PHONE_NUMBER_ID),
+        Some("7794189252778687")
+    );
+    assert_eq!(
+        token_result(&result.env_writes, ACCESS_TOKEN),
+        Some(access.as_str())
+    );
     assert_eq!(
         token_result(&result.env_writes, APP_SECRET),
         Some("0123456789abcdef0123456789abcdef")
     );
-    assert_eq!(token_result(&result.env_writes, VERIFY_TOKEN), Some(generated));
-    assert_eq!(token_result(&result.env_writes, ALLOWED_USERS), Some("15551234567"));
+    assert_eq!(
+        token_result(&result.env_writes, VERIFY_TOKEN),
+        Some(generated)
+    );
+    assert_eq!(
+        token_result(&result.env_writes, ALLOWED_USERS),
+        Some("15551234567")
+    );
     assert!(token_result(&result.env_writes, APP_ID).is_none());
     assert!(token_result(&result.env_writes, WABA_ID).is_none());
 
     let output = result.output.join("\n");
     assert!(output.contains("SETUP COMPLETE"), "{output}");
     assert!(output.contains(generated), "{output}");
-    assert!(output.contains("cloudflared tunnel --url http://localhost:8090"), "{output}");
+    assert!(
+        output.contains("cloudflared tunnel --url http://localhost:8090"),
+        "{output}"
+    );
     assert!(output.contains("hermes gateway"), "{output}");
 }
 
@@ -122,12 +141,19 @@ fn keeping_an_existing_verify_token_does_not_regenerate_it() {
 fn a_waba_id_deeplinks_the_profile_instructions() {
     let env = HashMap::new();
     let waba = "987654321098765";
-    let result = run_wizard(&env, happy_answers(waba, &access_token()), "generated-verify-token");
+    let result = run_wizard(
+        &env,
+        happy_answers(waba, &access_token()),
+        "generated-verify-token",
+    );
 
     assert_eq!(token_result(&result.env_writes, WABA_ID), Some(waba));
     let output = result.output.join("\n");
     assert!(output.contains(&format!("waba_id={waba}")), "{output}");
-    assert!(!output.contains("select your WhatsApp Business Account"), "{output}");
+    assert!(
+        !output.contains("select your WhatsApp Business Account"),
+        "{output}"
+    );
 }
 
 #[test]

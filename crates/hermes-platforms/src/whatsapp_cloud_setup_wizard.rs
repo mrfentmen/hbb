@@ -344,9 +344,13 @@ fn prompt_validated(
         }
         out.push(format!("    ✗ {}", checked.reason.unwrap_or_default()));
         if attempts >= 3 {
-            let Some(again) =
-                prompt(reader, out, "    Try again, or press Enter to skip:", None, false)
-            else {
+            let Some(again) = prompt(
+                reader,
+                out,
+                "    Try again, or press Enter to skip:",
+                None,
+                false,
+            ) else {
                 return None;
             };
             if again.is_empty() {
@@ -502,7 +506,13 @@ pub fn run_wizard(
             "  An existing verify token is already set ({}...).",
             token.chars().take(8).collect::<String>()
         ));
-        match prompt(&mut reader, &mut result.output, "  Generate a new one? [y/N]:", None, false) {
+        match prompt(
+            &mut reader,
+            &mut result.output,
+            "  Generate a new one? [y/N]:",
+            None,
+            false,
+        ) {
             Some(answer) => matches!(answer.to_ascii_lowercase().as_str(), "y" | "yes"),
             None => false,
         }
@@ -510,16 +520,22 @@ pub fn run_wizard(
         true
     };
     let verify_token = if regenerate {
-        result.env_writes.push((VERIFY_TOKEN.to_string(), generated_token.to_string()));
+        result
+            .env_writes
+            .push((VERIFY_TOKEN.to_string(), generated_token.to_string()));
         let label = if existing_token.is_some() {
             "New verify token"
         } else {
             "Generated"
         };
-        result.output.push(format!("  ✓ {label}: {generated_token}"));
+        result
+            .output
+            .push(format!("  ✓ {label}: {generated_token}"));
         generated_token.to_string()
     } else {
-        result.output.push("  ✓ Keeping existing verify token".to_string());
+        result
+            .output
+            .push("  ✓ Keeping existing verify token".to_string());
         existing_token.unwrap_or_default()
     };
     for line in [
@@ -559,10 +575,12 @@ pub fn run_wizard(
         result.env_writes.push(entry);
         result.output.push(format!("  ✓ Saved: {normalized}"));
     } else {
-        result.output.push("  ⚠ No allowlist — every inbound message will be denied.".to_string());
         result
             .output
-            .push("    Re-run this wizard or set WHATSAPP_CLOUD_ALLOWED_USERS manually.".to_string());
+            .push("  ⚠ No allowlist — every inbound message will be denied.".to_string());
+        result.output.push(
+            "    Re-run this wizard or set WHATSAPP_CLOUD_ALLOWED_USERS manually.".to_string(),
+        );
     }
     result.output.push(String::new());
 
@@ -611,7 +629,9 @@ pub fn run_wizard(
     ] {
         result.output.push(line.to_string());
     }
-    result.output.push(format!("         Verify Token: {verify_token}"));
+    result
+        .output
+        .push(format!("         Verify Token: {verify_token}"));
     for line in [
         "         → Click 'Verify and save'",
         "         → Then 'Manage' webhook fields → subscribe to 'messages'",
@@ -642,13 +662,13 @@ pub fn run_wizard(
         result.output.push(line.to_string());
     }
     let profile_url = match &effective_waba {
-        Some(waba) => format!(
-            "        https://business.facebook.com/wa/manage/phone-numbers/?waba_id={waba}"
-        ),
+        Some(waba) => {
+            format!("        https://business.facebook.com/wa/manage/phone-numbers/?waba_id={waba}")
+        }
         None => {
-            result.output.push(
-                "        (select your WhatsApp Business Account on that page)".to_string(),
-            );
+            result
+                .output
+                .push("        (select your WhatsApp Business Account on that page)".to_string());
             "        https://business.facebook.com/wa/manage/phone-numbers/".to_string()
         }
     };
