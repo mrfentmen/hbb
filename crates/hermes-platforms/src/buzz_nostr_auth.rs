@@ -2,10 +2,10 @@
 //! dependency-free secp256k1 / BIP-340 signing for Buzz NIP-42 WebSocket auth.
 //!
 //! Branchless 256-bit arithmetic is implemented here with four `u64` limbs;
-//! `sha2` is the only dependency. Point operations use Jacobian coordinates so
-//! one field inversion suffices per signing operation. The canonical event
-//! JSON is assembled in the upstream's exact key order and compact separator
-//! form, because its SHA-256 is the event id.
+//! `sha2` is the only dependency. Point operations use affine arithmetic with
+//! field inversions, mirroring the upstream implementation exactly. The
+//! canonical event JSON is assembled in the upstream's exact key order and
+//! compact separator form, because its SHA-256 is the event id.
 //!
 //! Divergence: `parse_auth_tag` accepts a JSON string only (the Python also
 //! accepts an already-parsed list); Rust callers can deserialize a `Value`
@@ -336,90 +336,61 @@ fn tagged_hash(tag: &str, payload: &[u8]) -> [u8; 32] {
 }
 
 #[derive(Clone, Copy)]
-struct Jacobian {
+struct Affine {
     x: U256,
     y: U256,
-    z: U256,
 }
 
-fn double_point(point: Jacobian, field: U256) -> Option<Jacobian> {
+fn inverse(value: U256, field: U256) -> U256 {
+    U256::pow_mod(value, field.wrapping_sub(U256::from_u64(2)), field)
+}
+
+fn double_point(point: Affine, field: U256) -> Option<Affine> {
     if point.y.is_zero() {
         return None;
     }
-    let yy = point.y.mul_mod(point.y, field);
-    let s = U256::from_u64(4).mul_mod(point.x.mul_mod(yy, field), field);
-    let m = U256::from_u64(3).mul_mod(point.x.mul_mod(point.x, field), field);
-    let x3 = m.mul_mod(m, field).sub_mod(s.double_mod(field), field);
-    let yyyy = yy.mul_mod(yy, field);
-    let y3 = m
-        .mul_mod(s.sub_mod(x3, field), field)
-        .sub_mod(U256::from_u64(8).mul_mod(yyyy, field), field);
-    let z3 = U256::from_u64(2).mul_mod(point.y.mul_mod(point.z, field), field);
-    Some(Jacobian {
-        x: x3,
-        y: y3,
-        z: z3,
-    })
+    let numerator = U256::from_u64(3).mul_mod(point.x.mul_mod(point.x, field), field);
+    let slope = numerator.mul_mod(inverse(point.y.double_mod(field), field), field);
+    let x3 = slope
+        .mul_mod(slope, field)
+        .sub_mod(point.x.double_mod(field), field);
+    let y3 = slope
+        .mul_mod(point.x.sub_mod(x3, field), field)
+        .sub_mod(point.y, field);
+    Some(Affine { x: x3, y: y3 })
 }
 
-fn add_points(left: Option<Jacobian>, right: Option<Jacobian>, field: U256) -> Option<Jacobian> {
+fn add_points(left: Option<Affine>, right: Option<Affine>, field: U256) -> Option<Affine> {
     let (Some(p), Some(q)) = (left, right) else {
         return left.or(right);
     };
-    let z1z1 = p.z.mul_mod(p.z, field);
-    let z2z2 = q.z.mul_mod(q.z, field);
-    let u1 = p.x.mul_mod(z2z2, field);
-    let u2 = q.x.mul_mod(z1z1, field);
-    let s1 = p.y.mul_mod(q.z.mul_mod(z2z2, field), field);
-    let s2 = q.y.mul_mod(p.z.mul_mod(z1z1, field), field);
-    if u1 == u2 {
-        return if s1 == s2 {
-            double_point(p, field)
-        } else {
+    if p.x == q.x {
+        return if p.y.add_mod(q.y, field).is_zero() {
             None
+        } else {
+            double_point(p, field)
         };
     }
-    let h = u2.sub_mod(u1, field);
-    let r = s2.sub_mod(s1, field);
-    let hh = h.mul_mod(h, field);
-    let hhh = hh.mul_mod(h, field);
-    let v = u1.mul_mod(hh, field);
-    let x3 = r
-        .mul_mod(r, field)
-        .sub_mod(hhh, field)
-        .sub_mod(v.double_mod(field), field);
-    let y3 = r
-        .mul_mod(v.sub_mod(x3, field), field)
-        .sub_mod(s1.mul_mod(hhh, field), field);
-    let z3 = h.mul_mod(p.z.mul_mod(q.z, field), field);
-    Some(Jacobian {
-        x: x3,
-        y: y3,
-        z: z3,
-    })
-}
-
-fn affine_from_jacobian(point: Jacobian, field: U256, exponent: U256) -> Option<(U256, U256)> {
-    if point.z.is_zero() {
-        return None;
-    }
-    let z_inv = U256::pow_mod(point.z, exponent, field);
-    let z2_inv = z_inv.mul_mod(z_inv, field);
-    let z3_inv = z2_inv.mul_mod(z_inv, field);
-    Some((
-        point.x.mul_mod(z2_inv, field),
-        point.y.mul_mod(z3_inv, field),
-    ))
+    let slope = q
+        .y
+        .sub_mod(p.y, field)
+        .mul_mod(inverse(q.x.sub_mod(p.x, field), field), field);
+    let x3 = slope
+        .mul_mod(slope, field)
+        .sub_mod(p.x, field)
+        .sub_mod(q.x, field);
+    let y3 = slope
+        .mul_mod(p.x.sub_mod(x3, field), field)
+        .sub_mod(p.y, field);
+    Some(Affine { x: x3, y: y3 })
 }
 
 fn scalar_multiply(scalar: U256, point: (U256, U256)) -> Option<(U256, U256)> {
     let field = field_order();
-    let exponent = field.wrapping_sub(U256::from_u64(2));
-    let mut result: Option<Jacobian> = None;
-    let mut addend = Some(Jacobian {
+    let mut result: Option<Affine> = None;
+    let mut addend = Some(Affine {
         x: point.0,
         y: point.1,
-        z: U256::ONE,
     });
     for bit in 0..256 {
         if scalar.bit(bit) {
@@ -427,7 +398,7 @@ fn scalar_multiply(scalar: U256, point: (U256, U256)) -> Option<(U256, U256)> {
         }
         addend = double_point(addend?, field);
     }
-    result.and_then(|point| affine_from_jacobian(point, field, exponent))
+    result.map(|point| (point.x, point.y))
 }
 
 fn reduce_mod_order(value: U256) -> U256 {
