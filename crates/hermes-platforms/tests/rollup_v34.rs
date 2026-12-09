@@ -338,6 +338,11 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/telegram_chunking.rs",
     ),
     (
+        "discord_opus",
+        "hermes-platforms",
+        "tests/parity_discord_adapter_opus.rs",
+    ),
+    (
         "durability",
         "hermes-batch",
         "tests/hardening_durability.rs",
@@ -546,7 +551,7 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "51–60",
         "discord",
         "integration (REST adapter)",
-        &["parity_entries"],
+        &["parity_entries", "discord_opus"],
     ),
     (
         "V6",
