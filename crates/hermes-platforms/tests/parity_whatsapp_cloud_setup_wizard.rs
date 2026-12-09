@@ -54,7 +54,7 @@ fn validators_catch_the_common_paste_mistakes() {
         .unwrap()
         .to_lowercase()
         .contains("required"));
-    let github = validate_access_token("ghp_abcdefghijklmnop");
+    let github = validate_access_token("ghp_short");
     assert!(!github.ok);
     assert!(github.reason.unwrap().contains("GitHub"));
     let short = validate_access_token(&format!("EAA{}", "x".repeat(5)));
