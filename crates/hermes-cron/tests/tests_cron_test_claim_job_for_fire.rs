@@ -61,14 +61,15 @@ fn firing_a_slot_rearms_the_next_occurrence() {
         panic!("expected cron schedule");
     };
     let slot = chrono::DateTime::parse_from_rfc3339("2026-07-12T19:00:00+00:00").unwrap();
-    let early = slot - Duration::seconds(2);
+    let slot_utc = slot.with_timezone(&Utc);
+    let early = (slot - Duration::seconds(2)).with_timezone(&Utc);
     let (claimed, _) = compute_next_run(&schedule, None, early, utc_zone())
         .unwrap()
         .expect("armed slot");
-    assert_eq!(claimed.with_timezone(&Utc), slot.with_timezone(&Utc));
+    assert_eq!(claimed.with_timezone(&Utc), slot_utc);
 
-    let (rearmed, _) = compute_next_run(&schedule, Some(slot), slot, utc_zone())
+    let (rearmed, _) = compute_next_run(&schedule, Some(slot), slot_utc, utc_zone())
         .unwrap()
         .expect("re-armed slot");
-    assert!(rearmed > slot.with_timezone(&Utc), "{rearmed}");
+    assert!(rearmed > slot_utc, "{rearmed}");
 }
