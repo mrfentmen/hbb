@@ -224,13 +224,13 @@ fn another_topic_or_a_later_binding_does_not_hold_the_question() {
 #[test]
 fn a_due_flush_waits_only_for_a_live_claim() {
     let pairing = Pairing::new();
-    let mut key = |_: &mut Event| "k".to_string();
+    let key = |_: &mut Event| "k".to_string();
     pairing.queue_text("k", text_event("1", "question"));
 
     let msg = photo_msg(13, "1");
     let handler = pairing.track_media_handler(&msg);
     let photo = media_event("1", Some("10"));
-    assert!(pairing.claim_pending_text(&msg, &photo, &mut key));
+    assert!(pairing.claim_pending_text(&msg, &photo, key));
 
     assert_eq!(CLAIM_MAX_WAIT_SECONDS, 8.0);
     let sleeps = Rc::new(RefCell::new(Vec::new()));
@@ -290,32 +290,32 @@ fn an_unclaimed_batch_flushes_on_time_and_album_items_are_counted() {
 #[test]
 fn a_claim_cannot_take_a_non_text_or_already_populated_batch() {
     let pairing = Pairing::new();
-    let mut key = |_: &mut Event| "k".to_string();
+    let key = |_: &mut Event| "k".to_string();
     let mut non_text = text_event("1", "text");
     non_text.message_type = MessageKind::Other;
     pairing.queue_text("k", non_text);
-    assert!(!pairing.claim_pending_text(&photo_msg(15, "1"), &media_event("1", None), &mut key));
+    assert!(!pairing.claim_pending_text(&photo_msg(15, "1"), &media_event("1", None), key));
 
     let mut with_media = text_event("1", "text");
     with_media.media_urls.push("/already.jpg".into());
     pairing.queue_text("k", with_media);
-    assert!(!pairing.claim_pending_text(&photo_msg(16, "1"), &media_event("1", None), &mut key));
+    assert!(!pairing.claim_pending_text(&photo_msg(16, "1"), &media_event("1", None), key));
 
     let msg = photo_msg(17, "1");
     let handler = pairing.track_media_handler(&msg);
-    assert!(pairing.claim_pending_text(&msg, &media_event("1", None), &mut key));
-    assert!(!pairing.claim_pending_text(&msg, &media_event("1", None), &mut key));
+    assert!(pairing.claim_pending_text(&msg, &media_event("1", None), key));
+    assert!(!pairing.claim_pending_text(&msg, &media_event("1", None), key));
     drop(handler);
 }
 
 #[test]
 fn an_expired_claim_does_not_absorb_a_flushed_batch() {
     let pairing = Pairing::new();
-    let mut key = |_: &mut Event| "k".to_string();
+    let key = |_: &mut Event| "k".to_string();
     pairing.queue_text("k", text_event("1", "question"));
     let msg = photo_msg(18, "1");
     let handler = pairing.track_media_handler(&msg);
-    assert!(pairing.claim_pending_text(&msg, &media_event("1", None), &mut key));
+    assert!(pairing.claim_pending_text(&msg, &media_event("1", None), key));
 
     pairing.state_mut().pending_text_batches.remove("k");
     pairing
@@ -325,7 +325,7 @@ fn an_expired_claim_does_not_absorb_a_flushed_batch() {
 
     let mut photo = media_event("1", Some("10"));
     photo.media_urls.push("/tmp/post.jpg".into());
-    assert!(!pairing.absorb_claimed_text(&msg, &mut photo, &mut key));
+    assert!(!pairing.absorb_claimed_text(&msg, &mut photo, key));
     assert_eq!(photo.text, "");
     assert_eq!(photo.media_urls, vec!["/tmp/post.jpg"]);
     drop(handler);
@@ -334,7 +334,7 @@ fn an_expired_claim_does_not_absorb_a_flushed_batch() {
 #[test]
 fn absorbed_comment_joins_the_caption_with_the_command_first() {
     let pairing = Pairing::new();
-    let mut key = |_: &mut Event| "k".to_string();
+    let key = |_: &mut Event| "k".to_string();
     let mut question = text_event("1", "Look at these");
     question.reply_to_message_id = Some("41".into());
     question.reply_to_text = Some("earlier".into());
@@ -348,8 +348,8 @@ fn absorbed_comment_joins_the_caption_with_the_command_first() {
     let mut photo = media_event("1", Some("10"));
     photo.caption_text = Some("/goal summarize".into());
     let handler = pairing.track_media_handler(&msg);
-    assert!(pairing.claim_pending_text(&msg, &photo, &mut key));
-    assert!(pairing.absorb_claimed_text(&msg, &mut photo, &mut key));
+    assert!(pairing.claim_pending_text(&msg, &photo, key));
+    assert!(pairing.absorb_claimed_text(&msg, &mut photo, key));
     drop(handler);
 
     let expected = "/goal summarize\n\nLook at these";
