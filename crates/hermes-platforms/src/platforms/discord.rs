@@ -294,7 +294,7 @@ pub mod adapter_component_auth {
 
     /// The gateway's per-call check: `None` means unwired, `None`/`true` admit a snapshot
     /// match, and an explicit `false` vetoes it.
-    pub type LiveAuth = dyn Fn(&ComponentInteraction) -> Option<bool>;
+    pub type LiveAuth<'a> = dyn Fn(&ComponentInteraction) -> Option<bool> + 'a;
 
     /// Upstream's truthy spelling after `.strip().lower()`.
     fn allow_all(raw: Option<String>) -> bool {
@@ -310,7 +310,7 @@ pub mod adapter_component_auth {
         allowed_user_ids: &[String],
         allowed_role_ids: &[String],
         gate_env: &dyn Fn(&str) -> Option<String>,
-        live_auth: Option<&LiveAuth>,
+        live_auth: Option<&LiveAuth<'_>>,
         pairing_approved: &dyn Fn(&str, &str) -> bool,
     ) -> bool {
         let Some(user) = interaction.user.as_ref() else {

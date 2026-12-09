@@ -9,9 +9,9 @@ use hermes_platforms::platforms::discord::adapter_component_auth::{
     ComponentUser, ComponentView, Guild, RefusalResolvers,
 };
 use serde_json::{json, Value};
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 
-fn env(pairs: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> + '_ {
+fn env<'a>(pairs: &'a [(&'a str, &'a str)]) -> impl Fn(&str) -> Option<String> + 'a {
     move |key| {
         pairs
             .iter()
@@ -101,9 +101,9 @@ fn snapshot_user_is_confirmed_with_the_live_check() {
     for snapshot in [&["11111"][..], &["*"][..]] {
         let allowed: Vec<String> = snapshot.iter().map(|s| s.to_string()).collect();
         for (verdict, expected) in [(None, true), (Some(true), true), (Some(false), false)] {
-            let seen = Cell::new(None::<String>);
+            let seen = RefCell::new(None::<String>);
             let live = |i: &ComponentInteraction| -> Option<bool> {
-                seen.set(i.user.as_ref().and_then(|u| u.id.clone()));
+                *seen.borrow_mut() = i.user.as_ref().and_then(|u| u.id.clone());
                 verdict
             };
             assert_eq!(
@@ -117,7 +117,7 @@ fn snapshot_user_is_confirmed_with_the_live_check() {
                 ),
                 expected
             );
-            assert_eq!(seen.get().as_deref(), Some("11111"));
+            assert_eq!(seen.borrow().as_deref(), Some("11111"));
         }
     }
 }
@@ -193,9 +193,9 @@ fn missing_role_data_fails_closed_before_pairing() {
 
 #[test]
 fn denied_user_falls_through_to_pairing() {
-    let mut seen = Vec::new();
+    let seen = RefCell::new(Vec::new());
     let approved = |p: &str, u: &str| -> bool {
-        seen.push((p.to_string(), u.to_string()));
+        seen.borrow_mut().push((p.to_string(), u.to_string()));
         true
     };
     assert!(check_auth(
@@ -206,7 +206,10 @@ fn denied_user_falls_through_to_pairing() {
         None,
         &approved
     ));
-    assert_eq!(seen, vec![("discord".to_string(), "11111".to_string())]);
+    assert_eq!(
+        seen.into_inner(),
+        vec![("discord".to_string(), "11111".to_string())]
+    );
 }
 
 #[test]
