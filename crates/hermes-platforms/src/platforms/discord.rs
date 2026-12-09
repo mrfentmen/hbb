@@ -223,3 +223,157 @@ pub mod adapter_authorization {
             && member.role_ids.iter().any(|role| roles.contains(role))
     }
 }
+
+// PARITY: `plugins/platforms/discord/adapter_opus.py` @ a6d60ed (72 LOC).
+// Discord's codec is probed at most once per process, off the gateway event loop:
+// a host without libopus must not repeat `ldconfig`/`gcc` forks on each reconnect,
+// and a libopus installed later needs a restart. Upstream reaches the native
+// codec through `discord.opus`/`ctypes.util.find_library`; Rust has neither, so
+// the codec, library finder and file probe cross as seams (the same pattern as
+// `adapter_authorization`'s live authority). This crate reads no process env.
+pub mod adapter_opus {
+    use std::path::{Path, PathBuf};
+    use std::sync::Mutex;
+
+    /// Upstream `sys.platform` values this module branches on.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub enum Platform {
+        Windows,
+        Darwin,
+        Other,
+    }
+
+    impl Platform {
+        /// Compile-time platform of the running binary.
+        pub fn current() -> Self {
+            if cfg!(windows) {
+                Self::Windows
+            } else if cfg!(target_os = "macos") {
+                Self::Darwin
+            } else {
+                Self::Other
+            }
+        }
+    }
+
+    /// Upstream Homebrew fallback paths, in search order (Apple Silicon, Intel).
+    pub const HOMEBREW_OPUS: [&str; 2] = [
+        "/opt/homebrew/lib/libopus.dylib",
+        "/usr/local/lib/libopus.dylib",
+    ];
+
+    /// `discord.opus` seam. Implement over the real native loader.
+    /// `is_loaded` is the module state re-checked after each attempted load.
+    pub trait OpusCodec {
+        fn is_loaded(&self) -> bool;
+        fn load_opus(&self, path: &Path) -> Result<(), String>;
+    }
+
+    // PARITY: `_probe_lock` + `_probed`. The flag flips before probing, so a
+    // failed attempt is never retried within the process.
+    static PROBED: Mutex<bool> = Mutex::new(false);
+
+    /// Test seam for upstream's `_probed = False` monkeypatch.
+    pub fn reset_for_tests() {
+        if let Ok(mut probed) = PROBED.lock() {
+            *probed = false;
+        }
+    }
+
+    // PARITY: `_find_discord_windows_bundled_opus` (lines 60-72). `opus_file`
+    // is `discord.opus.__file__`, already resolved by the caller.
+    pub fn find_discord_windows_bundled_opus(
+        platform: Platform,
+        opus_file: Option<&Path>,
+        is_file: &dyn Fn(&Path) -> bool,
+    ) -> Option<PathBuf> {
+        if platform != Platform::Windows {
+            return None;
+        }
+        let parent = opus_file?.parent()?;
+        let bits = if cfg!(target_pointer_width = "64") {
+            "x64"
+        } else {
+            "x86"
+        };
+        let bundled = parent.join("bin").join(format!("libopus-0.{bits}.dll"));
+        is_file(&bundled).then_some(bundled)
+    }
+
+    // PARITY: `opus_candidates` assembly in `load_opus_codec` (lines 37-48).
+    /// Bundled Windows DLL first, then the library finder; on macOS only, the
+    /// first existing Homebrew path when the finder misses.
+    pub fn opus_candidates(
+        platform: Platform,
+        opus_file: Option<&Path>,
+        find_library: &dyn Fn(&str) -> Option<String>,
+        is_file: &dyn Fn(&Path) -> bool,
+    ) -> Vec<PathBuf> {
+        let mut candidates = Vec::new();
+        if let Some(bundled) = find_discord_windows_bundled_opus(platform, opus_file, is_file) {
+            candidates.push(bundled);
+        }
+        if let Some(found) = find_library("opus").filter(|name| !name.is_empty()) {
+            candidates.push(PathBuf::from(found));
+        } else if platform == Platform::Darwin {
+            for path in HOMEBREW_OPUS {
+                let path = PathBuf::from(path);
+                if is_file(&path) {
+                    candidates.push(path);
+                    break;
+                }
+            }
+        }
+        candidates
+    }
+
+    // PARITY: `load_opus_codec` (lines 25-58), with host/Fs seams injected.
+    /// Probe once; try every candidate until `is_loaded()` turns true. A
+    /// loader error warns and the next candidate still runs. Warnings go to
+    /// stderr (this crate has no logger). Returns the real loaded state.
+    pub fn load_opus_codec_with(
+        platform: Platform,
+        codec: &dyn OpusCodec,
+        opus_file: Option<&Path>,
+        find_library: &dyn Fn(&str) -> Option<String>,
+        is_file: &dyn Fn(&Path) -> bool,
+    ) -> bool {
+        let mut probed = PROBED.lock().unwrap_or_else(|e| e.into_inner());
+        if *probed || codec.is_loaded() {
+            return codec.is_loaded();
+        }
+        *probed = true;
+        for path in opus_candidates(platform, opus_file, find_library, is_file) {
+            match codec.load_opus(&path) {
+                Ok(()) if codec.is_loaded() => break,
+                Ok(()) => {}
+                Err(err) => eprintln!(
+                    "Opus codec found at {} but failed to load: {}",
+                    path.display(),
+                    err
+                ),
+            }
+        }
+        if !codec.is_loaded() {
+            eprintln!("Opus codec not found — voice channel playback disabled");
+        }
+        codec.is_loaded()
+    }
+
+    // PARITY: the no-argument upstream entry point, with the live codec and
+    // `ctypes.util.find_library` supplied by the caller. Filesystem checks are
+    // real here; only tests use the `_with` form to inject a file probe.
+    pub fn load_opus_codec(
+        codec: &dyn OpusCodec,
+        opus_file: Option<&Path>,
+        find_library: &dyn Fn(&str) -> Option<String>,
+    ) -> bool {
+        load_opus_codec_with(
+            Platform::current(),
+            codec,
+            opus_file,
+            find_library,
+            &Path::is_file,
+        )
+    }
+}
