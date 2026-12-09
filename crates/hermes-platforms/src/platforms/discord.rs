@@ -223,3 +223,189 @@ pub mod adapter_authorization {
             && member.role_ids.iter().any(|role| roles.contains(role))
     }
 }
+
+/// Keep a Hermes auto-thread title rename out of the pinned session-context prompt (@ `a6d60ed`).
+///
+/// PARITY: `plugins/platforms/discord/adapter_thread_titles.py`. A record is installed before the
+/// REST edit (gateway events can overtake the response), retired on any rename other than Hermes's
+/// own `replaced -> title` step, and consumed once the title is rendered back as the replaced name.
+/// Records are memory-only: after a restart each renamed thread renders once.
+pub mod adapter_thread_titles {
+    use std::collections::{HashMap, VecDeque};
+
+    pub const MAX_RECORDS: usize = 2000;
+
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    struct TitleRename {
+        replaced: String,
+        title: String,
+        last_event_name: String,
+        title_seen: bool,
+        generation: u64,
+    }
+
+    #[derive(Debug, Clone, Default)]
+    pub struct SemanticThreadRenames {
+        records: HashMap<String, TitleRename>,
+        order: VecDeque<String>,
+        next_generation: u64,
+    }
+
+    #[derive(Debug, Clone, Default, PartialEq, Eq)]
+    pub struct ThreadView {
+        pub id: String,
+        pub name: String,
+        pub parent_name: Option<String>,
+        pub guild_name: Option<String>,
+        pub forum_parent: bool,
+        pub topic: Option<String>,
+    }
+
+    #[derive(Debug, Clone, Default, PartialEq, Eq)]
+    pub struct ChannelView {
+        pub id: String,
+        pub name: String,
+        pub guild_name: Option<String>,
+        pub topic: Option<String>,
+    }
+
+    /// A guild channel or thread as a message posted there sees it.
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    pub enum ChannelRef {
+        Thread(ThreadView),
+        Guild(ChannelView),
+    }
+
+    impl SemanticThreadRenames {
+        fn remove(&mut self, thread_id: &str) {
+            self.records.remove(thread_id);
+            self.order.retain(|id| id != thread_id);
+        }
+
+        /// Install a record before the REST edit and drop it if the edit fails. A newer nested
+        /// attempt owns a different record, so an older failure cannot retire it.
+        pub fn attempt<T, E, F>(
+            &mut self,
+            thread_id: &str,
+            replaced: &str,
+            title: &str,
+            edit: F,
+        ) -> Result<T, E>
+        where
+            F: FnOnce(&mut Self) -> Result<T, E>,
+        {
+            self.next_generation += 1;
+            let generation = self.next_generation;
+            self.remove(thread_id); // re-insert last: eviction is oldest first
+            self.records.insert(
+                thread_id.to_owned(),
+                TitleRename {
+                    replaced: replaced.to_owned(),
+                    title: title.to_owned(),
+                    last_event_name: replaced.to_owned(),
+                    title_seen: false,
+                    generation,
+                },
+            );
+            self.order.push_back(thread_id.to_owned());
+            while self.records.len() > MAX_RECORDS {
+                if let Some(oldest) = self.order.pop_front() {
+                    self.records.remove(&oldest);
+                }
+            }
+            match edit(self) {
+                Ok(value) => Ok(value),
+                Err(error) => {
+                    if self
+                        .records
+                        .get(thread_id)
+                        .is_some_and(|record| record.generation == generation)
+                    {
+                        self.remove(thread_id);
+                    }
+                    Err(error)
+                }
+            }
+        }
+
+        /// One gateway rename event. Repeated names are not edits; only Hermes's own step keeps
+        /// the record.
+        pub fn observe_event(&mut self, thread_id: &str, name: &str) {
+            let own_step = match self.records.get(thread_id) {
+                Some(record) if name != record.last_event_name => {
+                    record.last_event_name == record.replaced && name == record.title
+                }
+                _ => return,
+            };
+            if own_step {
+                if let Some(record) = self.records.get_mut(thread_id) {
+                    record.last_event_name = name.to_owned();
+                }
+            } else {
+                self.remove(thread_id);
+            }
+        }
+
+        /// The name to render for a thread currently called `name`.
+        pub fn display_name(&mut self, thread_id: &str, name: &str) -> String {
+            let retire = match self.records.get_mut(thread_id) {
+                Some(record) if name == record.title => {
+                    record.title_seen = true;
+                    return record.replaced.clone();
+                }
+                Some(record) => record.title_seen || name != record.replaced,
+                None => return name.to_owned(),
+            };
+            if retire {
+                self.remove(thread_id);
+            }
+            name.to_owned()
+        }
+
+        /// A readable chat name for a thread, including forum and guild context when available.
+        pub fn format_thread_chat_name(&mut self, thread: &ThreadView) -> String {
+            let fallback = if thread.id.is_empty() {
+                "thread".to_owned()
+            } else {
+                thread.id.clone()
+            };
+            let raw_name = if thread.name.is_empty() {
+                fallback
+            } else {
+                thread.name.clone()
+            };
+            let name = self.display_name(&thread.id, &raw_name);
+            match (&thread.parent_name, &thread.guild_name, thread.forum_parent) {
+                (Some(parent), Some(guild), true) => {
+                    format!("{guild} / {parent} / {name}")
+                }
+                (Some(parent), Some(guild), false) => {
+                    format!("{guild} / #{parent} / {name}")
+                }
+                (Some(parent), None, _) => format!("{parent} / {name}"),
+                (None, _, _) => name,
+            }
+        }
+
+        /// `(chat_name, chat_topic)` for a guild channel or thread.
+        pub fn guild_channel_labels(&mut self, channel: &ChannelRef) -> (String, Option<String>) {
+            match channel {
+                ChannelRef::Thread(thread) => {
+                    (self.format_thread_chat_name(thread), thread.topic.clone())
+                }
+                ChannelRef::Guild(channel) => {
+                    let name = if channel.name.is_empty() {
+                        channel.id.clone()
+                    } else {
+                        channel.name.clone()
+                    };
+                    let chat_name = match &channel.guild_name {
+                        Some(guild) => format!("{guild} / #{name}"),
+                        None => name,
+                    };
+                    (chat_name, channel.topic.clone())
+                }
+            }
+        }
+    }
+}
