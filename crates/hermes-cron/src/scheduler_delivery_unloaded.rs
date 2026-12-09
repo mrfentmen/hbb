@@ -41,6 +41,12 @@ pub struct RefTarget {
     pub error: Option<String>,
 }
 
+/// The gateway's `entry_parsed_target` seam (no claim = `None`).
+pub type ParsedTarget<'a> = dyn Fn(&str, &str) -> Option<RefTarget> + 'a;
+
+/// The gateway's `validated_target` seam.
+pub type ValidateTarget<'a> = dyn Fn(&str, &str, &str, Option<&str>) -> RefTarget + 'a;
+
 /// Python truthiness of a config value.
 fn py_truthy(value: &Value) -> bool {
     match value {
@@ -156,8 +162,8 @@ pub fn moved_platform_hint(
 pub fn moved_platform_ref(
     platform_key: &str,
     reference: &str,
-    primary_parsed: &dyn Fn(&str, &str) -> Option<RefTarget>,
-    validate: &dyn Fn(&str, &str, &str, Option<&str>) -> RefTarget,
+    primary_parsed: &ParsedTarget<'_>,
+    validate: &ValidateTarget<'_>,
 ) -> RefTarget {
     if let Some(claimed) = primary_parsed(platform_key, reference) {
         return claimed;
@@ -166,5 +172,5 @@ pub fn moved_platform_ref(
         Some((chat, thread)) => (chat, (!thread.is_empty()).then_some(thread)),
         None => (reference, None),
     };
-    validate(platform_key, reference, chat_id, thread_id.as_deref())
+    validate(platform_key, reference, chat_id, thread_id)
 }
