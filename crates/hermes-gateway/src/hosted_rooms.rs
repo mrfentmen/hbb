@@ -470,7 +470,7 @@ pub fn legacy_members_match(existing_json: &str, proposed: &[Value]) -> bool {
         let previous_target = previous.remove("target");
         let current_target = current.remove("target");
         let target_matches = match previous_target {
-            Some(target) if !target.is_null() && target != json!({}) => target == current_target,
+            Some(target) if !target.is_null() && target != json!({}) => Some(target) == current_target,
             _ => true,
         };
         sorted(&Value::Object(previous)) == sorted(&Value::Object(current)) && target_matches
@@ -588,7 +588,7 @@ pub fn prepare_event(
         (0, 0)
     };
     let gateway_limit = MAX_GATEWAY_EVENT_BYTES + byte_reserve;
-    if room_next_seq - 1 >= MAX_EVENTS_PER_ROOM + count_reserve {
+    if room_next_seq > MAX_EVENTS_PER_ROOM + count_reserve {
         return Err(invalid(
             "This Group Chat reached its history limit. Start a new Group Chat to continue.",
         ));
@@ -822,7 +822,7 @@ pub fn claim_authority(
     let (kind, actor_json, claimed_epoch, payload_json) =
         authority_claim_content(&expected_gateway_id, &new_gateway_id, target_epoch)?;
 
-    let conn = open_store(db_path)?;
+    let mut conn = open_store(db_path)?;
     let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let row = authority_row(&tx, &room)?;
     let existing = event_content(&tx, &room, &event)?;
@@ -929,7 +929,7 @@ pub fn peer_room_is_reserved(
     let room = room_id(room)?;
     let profile = actor_id(target_profile, "target_profile")?;
     let timestamp = clock(now);
-    let conn = open_store(db_path)?;
+    let mut conn = open_store(db_path)?;
     let tx = conn.transaction()?;
     let found = tx
         .query_row(
@@ -950,7 +950,7 @@ pub fn list_remote_run_receipts(
     target_profile: Option<&str>,
     session_id: Option<&str>,
 ) -> Result<Vec<Value>> {
-    let conn = open_store(db_path)?;
+    let mut conn = open_store(db_path)?;
     let tx = conn.transaction()?;
     let mut sql = "SELECT * FROM hosted_room_remote_runs".to_owned();
     let mut filters: Vec<(&str, String)> = Vec::new();
@@ -1005,6 +1005,7 @@ pub fn list_remote_run_receipts(
     for row in rows {
         result.push(row?);
     }
+    drop(statement);
     tx.commit()?;
     Ok(result)
 }
