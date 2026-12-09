@@ -74,7 +74,10 @@ pub fn pending_slot(
 /// back on the slot in the same save, so a crash before completion cannot
 /// lose the scheduled occurrence.
 pub fn stamp_claim(job: &mut JobRecord, slot: &str) {
-    let mut claim = job.extra.remove(FIRE_CLAIM).unwrap_or_else(|| Value::Object(Map::new()));
+    let mut claim = job
+        .extra
+        .remove(FIRE_CLAIM)
+        .unwrap_or_else(|| Value::Object(Map::new()));
     if !claim.is_object() {
         claim = Value::Object(Map::new());
     }
@@ -104,7 +107,11 @@ pub fn held_markers(job: &JobRecord) -> BTreeMap<String, Value> {
     }
     MARKERS
         .iter()
-        .filter_map(|key| job.extra.get(*key).map(|value| ((*key).to_owned(), value.clone())))
+        .filter_map(|key| {
+            job.extra
+                .get(*key)
+                .map(|value| ((*key).to_owned(), value.clone()))
+        })
         .collect()
 }
 
@@ -113,7 +120,8 @@ pub fn held_markers(job: &JobRecord) -> BTreeMap<String, Value> {
 /// a scheduled fire that would spend a repeat run and drop the saved slot.
 pub fn reschedule(job: &mut JobRecord, at: &str) {
     if queued(job) {
-        job.extra.insert(MANUAL_RUN_AT.to_owned(), Value::String(at.to_owned()));
+        job.extra
+            .insert(MANUAL_RUN_AT.to_owned(), Value::String(at.to_owned()));
     }
     job.next_run_at = Some(at.to_owned());
 }
@@ -145,7 +153,10 @@ pub fn settle(job: &mut JobRecord, now: &str, zones: ZoneContext) -> Result<(), 
 }
 
 fn marker(job: &JobRecord, key: &str) -> Option<String> {
-    job.extra.get(key).and_then(Value::as_str).map(ToOwned::to_owned)
+    job.extra
+        .get(key)
+        .and_then(Value::as_str)
+        .map(ToOwned::to_owned)
 }
 
 fn future_slot(value: Option<&str>, now: DateTime<Utc>, zones: ZoneContext) -> Option<String> {

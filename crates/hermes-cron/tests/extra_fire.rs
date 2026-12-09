@@ -17,7 +17,9 @@ const START2: &str = "2026-10-28T09:00:20-07:00";
 const PASSED: &str = "2026-10-28T10:00:05-07:00";
 
 fn instant(text: &str) -> DateTime<Utc> {
-    DateTime::parse_from_rfc3339(text).unwrap().with_timezone(&Utc)
+    DateTime::parse_from_rfc3339(text)
+        .unwrap()
+        .with_timezone(&Utc)
 }
 
 fn once_schedule() -> Value {
@@ -43,9 +45,11 @@ fn job(schedule: Value, times: Option<i64>) -> JobRecord {
 fn trigger(job: &mut JobRecord, at: &str) {
     if !queued(job) {
         let slot = job.next_run_at.clone().unwrap();
-        job.extra.insert(RESTORE_KEY.to_owned(), Value::String(slot));
+        job.extra
+            .insert(RESTORE_KEY.to_owned(), Value::String(slot));
     }
-    job.extra.insert("manual_run_at".to_owned(), Value::String(at.to_owned()));
+    job.extra
+        .insert("manual_run_at".to_owned(), Value::String(at.to_owned()));
     job.next_run_at = Some(at.to_owned());
 }
 
@@ -114,7 +118,10 @@ fn a_recurring_manual_fire_neither_spends_a_run_nor_shifts_the_schedule() {
     // next natural occurrence instead of re-firing the stale slot.
     assert!(pending_slot(&job, instant(PASSED), false, ZoneContext::default()).is_none());
     settle(&mut job, PASSED, ZoneContext::default()).unwrap();
-    assert_eq!(job.next_run_at.as_deref(), Some("2026-10-28T11:00:05-07:00"));
+    assert_eq!(
+        job.next_run_at.as_deref(),
+        Some("2026-10-28T11:00:05-07:00")
+    );
 }
 
 #[test]
@@ -129,7 +136,8 @@ fn a_passed_oneshot_slot_fires_at_the_settle_instant() {
 fn a_trigger_during_an_extra_fire_survives_its_completion() {
     let mut job = job(once_schedule(), Some(1));
     stamp_claim(&mut job, SLOT); // first extra fire is in flight
-    job.extra.insert("manual_run_prompt".to_owned(), json!("do it"));
+    job.extra
+        .insert("manual_run_prompt".to_owned(), json!("do it"));
     trigger(&mut job, START2);
 
     assert!(queued(&job));
@@ -137,7 +145,12 @@ fn a_trigger_during_an_extra_fire_survives_its_completion() {
     assert_eq!(held.len(), 3);
     assert_eq!(held[RESTORE_KEY], json!(SLOT));
 
-    settle(&mut job, "2026-10-28T09:00:30-07:00", ZoneContext::default()).unwrap();
+    settle(
+        &mut job,
+        "2026-10-28T09:00:30-07:00",
+        ZoneContext::default(),
+    )
+    .unwrap();
     assert!(queued(&job));
     assert_eq!(job.next_run_at.as_deref(), Some(START2));
     assert_eq!(
@@ -189,9 +202,11 @@ fn malformed_or_empty_claim_markers_never_reserve_a_slot() {
     );
     assert!(!is_extra(&job));
 
-    job.extra.insert("fire_claim".to_owned(), json!({"extra_slot": ""}));
+    job.extra
+        .insert("fire_claim".to_owned(), json!({"extra_slot": ""}));
     assert!(!is_extra(&job));
-    job.extra.insert("fire_claim".to_owned(), json!({"extra_slot": SLOT}));
+    job.extra
+        .insert("fire_claim".to_owned(), json!({"extra_slot": SLOT}));
     assert!(is_extra(&job));
     assert!(held_markers(&job).is_empty());
 }
