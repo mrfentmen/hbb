@@ -328,6 +328,16 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/parity_telegram_media_retry.rs",
     ),
     (
+        "buzz_cursors_src",
+        "hermes-platforms",
+        "src/buzz_cursors.rs",
+    ),
+    (
+        "buzz_cursors",
+        "hermes-platforms",
+        "tests/parity_buzz_cursors.rs",
+    ),
+    (
         "telegram_ingress",
         "hermes-platforms",
         "tests/telegram_ingress.rs",
@@ -559,8 +569,8 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "V7",
         "71–80",
         "additional platforms",
-        "parity",
-        &["parity_entries"],
+        "parity + durable cursors",
+        &["parity_entries", "buzz_cursors_src", "buzz_cursors"],
     ),
     (
         "V8",
