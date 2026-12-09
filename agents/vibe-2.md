@@ -150,6 +150,7 @@ field-name snapshot are all in `crates/hermes-agent/src/event.rs` and
 - [x] 51. Re-cut tool-result metadata against current `main` (supersedes #71).
 - [x] 52. Emit tool completion with call id and truncation flag.
 
+<<<<<<< HEAD
 Ticked 50 (2026-12-08, tick 13, this PR): the `scan-secrets` pin added to the
 tool-call redaction test in
 `crates/hermes-agent/tests/event_serde_round_trip.rs`. Ticked 51–52
@@ -157,17 +158,33 @@ tool-call redaction test in
 `output_size` byte count, `truncated` flag, output text never carried) is in
 `crates/hermes-agent/src/event.rs` on `main` (landed with #137), pinned by
 the field-name snapshot.
-- [ ] 53. Emit tool error with call id and typed error.
-- [ ] 54. Test output truncation markers.
-- [ ] 55. Document the tool-result taxonomy.
-- [ ] 56. Snapshot tool-result wire shapes.
-- [ ] 57. Verify result events never leak credentials.
-- [ ] 58. Verify no tool-result test uses a live provider.
+- [x] 53. Emit tool error with call id and typed error.
+- [x] 54. Test output truncation markers.
+- [x] 55. Document the tool-result taxonomy.
+
+Ticked 53 (2026-12-08, tick 14): the re-cut `AgentEvent::ToolError`
+(`tool.error`, `call_id` + `message`, no raw args or output) is in
+`crates/hermes-agent/src/event.rs` on `main` (landed with #137). Ticked 54
+(2026-12-08, tick 14, video-gen PR): the truncation-marker test
+(`tool_result_truncation_markers_are_typed` — byte count + flag, no output
+text on the wire) added to `crates/hermes-agent/src/event.rs`; the W31
+deferral note updated. Ticked 55 (2026-12-08, tick 14): the tool-result
+taxonomy doc on the `ToolResult` variant (landed with #137).
+- [x] 56. Snapshot tool-result wire shapes.
+- [x] 57. Verify result events never leak credentials.
+- [x] 58. Verify no tool-result test uses a live provider.
+
+Ticked 56–58 (2026-12-08, tick 15): the tool.call/tool.result field-name
+snapshots and the planted-secret asserts (result events carry only metadata —
+counters, ids, classifications) are in
+`crates/hermes-agent/tests/event_serde_round_trip.rs` on `main` (landed with
+#137 and #268); no tool-result test touches a live provider (pure serde
+round-trips).
 - [x] 59. Add a no-mock audit for tool-result code.
 - [x] 60. Add a secret scan for tool-result fixtures.
 
-Ticked 59–60 (2026-12-08, tick 12, this PR): the `scan-no-mock` and
-`scan-secrets` pins for the tool-result code added to the result-metadata
+Ticked 59–60 (2026-12-08, tick 12, monitoring-policy PR): the `scan-no-mock`
+and `scan-secrets` pins for the tool-result code added to the result-metadata
 test in `crates/hermes-agent/tests/event_serde_round_trip.rs` (result events
 carry only metadata through typed constructors; fixtures are sentinels).
 

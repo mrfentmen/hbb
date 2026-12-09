@@ -812,13 +812,45 @@ mod tests {
         );
     }
 
+    // W5 task 54: output truncation markers — a capped tool result carries
+    // the byte count and the truncated flag; the output text itself is never
+    // carried (untrusted, may contain secrets). #137's tool.result event
+    // landed, so the marker contract deferred below is pinned here.
+    #[test]
+    fn tool_result_truncation_markers_are_typed() {
+        let turn_id = TurnId::new();
+        let truncated = AgentEvent::ToolResult {
+            turn_id: turn_id.clone(),
+            call_id: "big-output".into(),
+            output_size: 65_536,
+            truncated: true,
+        };
+        assert_eq!(truncated.event_type(), "tool.result");
+        let wire = serde_json::to_value(&truncated).unwrap();
+        assert_eq!(wire["truncated"], true);
+        assert_eq!(wire["output_size"], 65_536);
+        assert_eq!(wire["call_id"], "big-output");
+        // The wire carries no output-text field at all.
+        assert!(wire.get("output").is_none() && wire.get("text").is_none());
+
+        let whole = AgentEvent::ToolResult {
+            turn_id,
+            call_id: "small-output".into(),
+            output_size: 12,
+            truncated: false,
+        };
+        let wire = serde_json::to_value(&whole).unwrap();
+        assert_eq!(wire["truncated"], false);
+    }
+
     // W31 tasks 318/319: pure in-process channel tests, no live provider;
     // no-mock audit deferred to CI xtask scanners, passes by construction.
     //
     // W31 tasks 312/314/315 DEFERRED (named blockers): tool-result
-    // truncation markers (needs #137's tool.result event), bounded-queue
+    // truncation markers are now pinned above (task 54 delivered them;
+    // #137's tool.result event landed); bounded-queue
     // backpressure (the channel is deliberately unbounded — the shortcut
-    // comment on event_channel names the upgrade path), and
+    // comment on event_channel names the upgrade path) and
     // exactly-once cancelled-event delivery (needs #137's turn.cancelled
     // event) are event-contract work gated on PR #137. Not stubbed.
 }
