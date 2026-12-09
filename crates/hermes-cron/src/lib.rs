@@ -16,6 +16,8 @@
 //!   `cron/jobs_error_text.py`)
 //! - room delivery target/error contract ([`scheduler_delivery_room`],
 //!   `cron/scheduler_delivery_room.py`; store probes and posting are seams)
+//! - adopted-worker failure visibility ([`scheduler_worker_failure`],
+//!   `cron/scheduler_worker_failure.py`; ledger/fence/delivery are seams)
 //!
 //! Not in v1 (later packages, deliberately not invented here): run ledger,
 //! overlap/claim policy, retry ladders, scheduler dispatch, CLI. The legacy
@@ -72,6 +74,7 @@ pub mod scheduler_detached_worker;
 pub mod scheduler_gateway_gate;
 pub mod scheduler_turn_verdict;
 pub mod scheduler_worker_env;
+pub mod scheduler_worker_failure;
 pub mod scheduler_worktree_maintenance;
 pub mod skill_blueprints;
 pub mod suggestion_catalog;
