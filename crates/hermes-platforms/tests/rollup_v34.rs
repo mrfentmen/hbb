@@ -491,6 +491,16 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/wave8_audit_sweep.rs",
     ),
     ("rollup_v69", "hermes-platforms", "tests/rollup_v69.rs"),
+    (
+        "discord_rest_src",
+        "hermes-platforms",
+        "src/discord_standalone_rest.rs",
+    ),
+    (
+        "discord_rest",
+        "hermes-platforms",
+        "tests/parity_discord_standalone_rest.rs",
+    ),
 ];
 
 /// One row per shipped wave: (wave, tasks, package, status, evidence file
@@ -546,7 +556,7 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "51–60",
         "discord",
         "integration (REST adapter)",
-        &["parity_entries"],
+        &["parity_entries", "discord_rest_src", "discord_rest"],
     ),
     (
         "V6",
