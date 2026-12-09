@@ -385,12 +385,21 @@ pub fn shutdown_watchdog_snapshot(
     now: f64,
 ) -> Map<String, Value> {
     let mut snapshot = Map::new();
-    snapshot.insert("restart_requested".to_owned(), Value::Bool(state.restart_requested));
+    snapshot.insert(
+        "restart_requested".to_owned(),
+        Value::Bool(state.restart_requested),
+    );
     snapshot.insert("draining".to_owned(), Value::Bool(state.draining));
     snapshot.insert("running".to_owned(), Value::Bool(state.running));
     snapshot.insert("active_agents".to_owned(), json_number(state.active_agents));
-    snapshot.insert("active_cron_jobs".to_owned(), json_number(state.active_cron_jobs));
-    snapshot.insert("active_api_runs".to_owned(), json_number(state.active_api_runs));
+    snapshot.insert(
+        "active_cron_jobs".to_owned(),
+        json_number(state.active_cron_jobs),
+    );
+    snapshot.insert(
+        "active_api_runs".to_owned(),
+        json_number(state.active_api_runs),
+    );
     snapshot.insert(
         "active_deferred_agent_workers".to_owned(),
         json_number(ctx.deferred_count),
@@ -399,7 +408,10 @@ pub fn shutdown_watchdog_snapshot(
         "restart_drain_timeout".to_owned(),
         json_float(state.restart_drain_timeout),
     );
-    snapshot.insert("effective_drain_timeout".to_owned(), json_float(effective_drain));
+    snapshot.insert(
+        "effective_drain_timeout".to_owned(),
+        json_float(effective_drain),
+    );
     snapshot.insert(
         "launchd_exit_timeout_s".to_owned(),
         state.launchd_exit_timeout_s.map_or(Value::Null, json_float),

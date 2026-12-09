@@ -7,12 +7,11 @@
 //! Executable check deferred to CI (RULES §0.1).
 
 use hermes_gateway::run_shutdown::{
-    active_async_delegation_count, active_work_count, awaitable_work_count,
-    delivery_target_key, effective_watchdog_leash, looks_like_telegram_private_chat_id,
-    notice_allowed, read_json_counts, resolve_gateway_exit_verdict, restart_loop_guard_config,
-    send_error, send_failed, should_emit_long_running_notification, shutdown_watchdog_snapshot,
-    stuck_loop_session_keys, ExitState, ExitVerdict, StopContext, WatchdogState, STUCK_LOOP_FILE,
-    STUCK_LOOP_THRESHOLD,
+    active_async_delegation_count, active_work_count, awaitable_work_count, delivery_target_key,
+    effective_watchdog_leash, looks_like_telegram_private_chat_id, notice_allowed, read_json_counts,
+    resolve_gateway_exit_verdict, restart_loop_guard_config, send_error, send_failed,
+    should_emit_long_running_notification, shutdown_watchdog_snapshot, stuck_loop_session_keys,
+    ExitState, ExitVerdict, StopContext, WatchdogState, STUCK_LOOP_FILE, STUCK_LOOP_THRESHOLD,
 };
 use serde_json::json;
 
