@@ -318,6 +318,11 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/telegram_topic_transfer.rs",
     ),
     (
+        "telegram_overflow_edit",
+        "hermes-platforms",
+        "tests/telegram_overflow_edit.rs",
+    ),
+    (
         "telegram_retry_src",
         "hermes-platforms",
         "src/telegram_media_retry.rs",
@@ -533,6 +538,7 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
             "telegram_retry",
             "telegram_ingress",
             "telegram_topic_transfer",
+            "telegram_overflow_edit",
         ],
     ),
     (
