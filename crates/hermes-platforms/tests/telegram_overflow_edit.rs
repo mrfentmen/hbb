@@ -7,8 +7,8 @@
 //! `SendResult` shape and the recorded call order. Executable checks deferred to CI (RULES §0.1).
 
 use hermes_platforms::platforms::telegram::telegram_overflow_edit::{
-    edit_overflow_split, ContinuationOutcome, ContinuationRequest, OverflowAdapter, OverflowRequest,
-    OverflowResult, EDIT_FALLBACK_WARNING,
+    edit_overflow_split, ContinuationOutcome, ContinuationRequest, OverflowAdapter,
+    OverflowRequest, OverflowResult, EDIT_FALLBACK_WARNING,
 };
 use serde_json::{json, Map, Value};
 use std::collections::VecDeque;
@@ -93,9 +93,11 @@ impl OverflowAdapter for ScriptedAdapter {
     }
 
     fn edit_text(&mut self, chat_id: &str, message_id: &str, text: &str) -> Result<(), String> {
-        self.calls
-            .plain_edits
-            .push((chat_id.to_string(), message_id.to_string(), text.to_string()));
+        self.calls.plain_edits.push((
+            chat_id.to_string(),
+            message_id.to_string(),
+            text.to_string(),
+        ));
         self.first_edit.clone()
     }
 
@@ -167,7 +169,13 @@ fn run(
 #[test]
 fn a_single_chunk_edits_the_existing_message_and_indexes_it() {
     let mut adapter = ScriptedAdapter::new(vec![]);
-    let result = run(&mut adapter, "short answer", vec!["short answer".into()], vec![], true);
+    let result = run(
+        &mut adapter,
+        "short answer",
+        vec!["short answer".into()],
+        vec![],
+        true,
+    );
 
     assert!(result.success);
     assert_eq!(result.message_id.as_deref(), Some(FIRST_ID));
@@ -337,7 +345,10 @@ fn a_later_stop_is_a_retryable_partial_delivery_with_the_visible_prefix() {
     assert_eq!(result.message_id.as_deref(), Some("202"));
     assert!(result.retryable);
     assert_eq!(result.retry_after, None);
-    assert_eq!(result.error.as_deref(), Some("overflow_continuation_failed"));
+    assert_eq!(
+        result.error.as_deref(),
+        Some("overflow_continuation_failed")
+    );
     assert_eq!(result.continuation_message_ids, vec!["202"]);
     assert_eq!(result.raw_response["partial_overflow"], json!(true));
     assert_eq!(result.raw_response["delivered_chunks"], json!(2));

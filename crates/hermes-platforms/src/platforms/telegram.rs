@@ -486,12 +486,8 @@ pub mod telegram_overflow_edit {
         let mut prev_id = message_id.to_string();
         for chunk in effective.iter().skip(1) {
             let reply_to = prev_id.parse::<i64>().ok();
-            let thread_kwargs = adapter.thread_kwargs_for_send(
-                chat_id,
-                thread_id.as_deref(),
-                metadata,
-                reply_to,
-            );
+            let thread_kwargs =
+                adapter.thread_kwargs_for_send(chat_id, thread_id.as_deref(), metadata, reply_to);
             let continuation = ContinuationRequest {
                 chat_id,
                 chunk,
