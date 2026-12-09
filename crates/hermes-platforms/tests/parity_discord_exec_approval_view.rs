@@ -354,7 +354,11 @@ fn timeout_and_settlement_serialize_retirement() {
     assert!(view.resolved);
     assert!(!view.backend_settled);
     assert!(view.disabled);
-    assert_eq!(view.on_timeout(&Tr), None, "a queued timeout cannot overwrite the settlement");
+    assert_eq!(
+        view.on_timeout(&Tr),
+        None,
+        "a queued timeout cannot overwrite the settlement"
+    );
     assert_eq!(
         view.retire(RetireReason::Resolved, true, &Tr),
         None,
@@ -362,10 +366,22 @@ fn timeout_and_settlement_serialize_retirement() {
     );
 
     for (reason, footer) in [
-        (RetireReason::Resolved, "[platform.discord.approval.already_resolved]"),
-        (RetireReason::Timeout, "[platform.discord.prompt.expired_footer]"),
-        (RetireReason::Gone, "[platform.discord.approval.no_longer_pending]"),
-        (RetireReason::Cancel, "[platform.discord.slash_confirm.resolved_cancel]"),
+        (
+            RetireReason::Resolved,
+            "[platform.discord.approval.already_resolved]",
+        ),
+        (
+            RetireReason::Timeout,
+            "[platform.discord.prompt.expired_footer]",
+        ),
+        (
+            RetireReason::Gone,
+            "[platform.discord.approval.no_longer_pending]",
+        ),
+        (
+            RetireReason::Cancel,
+            "[platform.discord.slash_confirm.resolved_cancel]",
+        ),
     ] {
         let mut card = view(None);
         assert_eq!(card.retire(reason, true, &Tr), Some(footer.to_string()));
