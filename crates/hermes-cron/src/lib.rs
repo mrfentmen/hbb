@@ -29,6 +29,8 @@
 //!   `cron_incidents` SQLite table in `cron/executions.db`: `hermes-cron` has
 //!   no SQLite dependency and the root `Cargo.lock` is owned by Buffy. Behavior,
 //!   row shape, dedup and lifecycle match upstream (see module docs).
+//! - `SupervisedTickerThread` uses an `Arc<AtomicBool>` stop flag and Rust
+//!   threads (not Python daemon threads); process exit terminates them.
 
 pub mod cron_expr;
 pub mod delivery_origin;
@@ -44,6 +46,7 @@ pub mod parse;
 pub mod record;
 pub mod schedule;
 pub mod scheduler_bookkeeping;
+pub mod scheduler_thread;
 pub mod ticker;
 pub mod tz;
 
@@ -80,6 +83,7 @@ pub use scheduler_bookkeeping::{
     finish_completed_run, finish_interrupted_run, BoundedCronSessionDB, DeliveryOutcome,
     EMPTY_RESPONSE_ERROR,
 };
+pub use scheduler_thread::SupervisedTickerThread;
 pub use ticker::{
     advance_tick, fire_claim_is_stale, inactivity_limit, inactivity_timed_out,
     inflight_allowance_seconds, inflight_is_stale, live_owner_stale_after,
