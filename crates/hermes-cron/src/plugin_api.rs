@@ -216,11 +216,7 @@ pub trait PluginApiServices {
         request: &CreateJobRequest,
     ) -> Result<Job, PluginApiError>;
 
-    fn register_job(
-        &self,
-        home: Option<&Path>,
-        job: &Job,
-    ) -> Result<(), RegistrationFailure>;
+    fn register_job(&self, home: Option<&Path>, job: &Job) -> Result<(), RegistrationFailure>;
 
     fn resolve_delivery_targets(
         &self,
@@ -243,8 +239,8 @@ fn expand_vars_once(raw: &str) -> String {
                 if let Some(end) = raw[index + 2..].find('}') {
                     let close = index + 2 + end;
                     let name = &raw[index + 2..close];
-                    let replacement = env::var(name)
-                        .unwrap_or_else(|_| raw[index..=close].to_owned());
+                    let replacement =
+                        env::var(name).unwrap_or_else(|_| raw[index..=close].to_owned());
                     out.push_str(&replacement);
                     index = close + 1;
                     continue;
@@ -312,11 +308,13 @@ fn register<S: PluginApiServices>(
     }
     match services.register_job(home, job) {
         Ok(()) => Ok(job.clone()),
-        Err(failure) => Err(PluginApiError::Registration(CronSchedulerRegistrationError {
-            job: job.clone(),
-            cause_type: failure.type_name,
-            cause_message: failure.message,
-        })),
+        Err(failure) => Err(PluginApiError::Registration(
+            CronSchedulerRegistrationError {
+                job: job.clone(),
+                cause_type: failure.type_name,
+                cause_message: failure.message,
+            },
+        )),
     }
 }
 
