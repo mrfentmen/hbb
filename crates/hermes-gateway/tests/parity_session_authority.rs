@@ -77,7 +77,10 @@ fn a_stop_before_adoption_reaches_the_stale_agent_and_is_latched_for_the_new_one
     assert!(stop.latch_pending_stop);
 
     let adopted = authority.adopt_agent(SID, 7, "fresh".to_owned());
-    assert!(adopted.interrupt, "the rebuilt agent must start interrupted");
+    assert!(
+        adopted.interrupt,
+        "the rebuilt agent must start interrupted"
+    );
     assert!(!adopted.clear_interrupt);
     assert!(authority.pending_stops.is_empty());
 
@@ -143,12 +146,14 @@ fn steers_only_reach_the_generation_that_latched_them() {
     );
 
     let adopted = authority.adopt_agent(SID, 7, "fresh".to_owned());
-    assert_eq!(adopted.steers, vec!["first".to_owned(), "second".to_owned()]);
-
-    authority.pending_steers.insert(
-        SID.to_owned(),
-        (7, vec!["wrong-generation".to_owned()]),
+    assert_eq!(
+        adopted.steers,
+        vec!["first".to_owned(), "second".to_owned()]
     );
+
+    authority
+        .pending_steers
+        .insert(SID.to_owned(), (7, vec!["wrong-generation".to_owned()]));
     let later = authority.adopt_agent(SID, 8, "fresh".to_owned());
     assert!(later.steers.is_empty());
 }
@@ -157,7 +162,9 @@ fn steers_only_reach_the_generation_that_latched_them() {
 fn authorize_checks_identity_capabilities_and_live_presence() {
     let authority = authority();
     let allowed = actor("u", &["session:control"]);
-    assert!(authority.authorize(&allowed, &session_ref(), "session:control").is_ok());
+    assert!(authority
+        .authorize(&allowed, &session_ref(), "session:control")
+        .is_ok());
 
     let mut wrong_profile = allowed.clone();
     wrong_profile.profile_id = "other".to_owned();
@@ -196,7 +203,9 @@ fn a_local_session_only_admits_its_owner_or_an_operator() {
         Err(AuthorityRefusal::PermissionDenied)
     );
     let operator = actor("stranger", &["session:read", "session:operator"]);
-    assert!(authority.authorize(&operator, &session_ref(), "session:read").is_ok());
+    assert!(authority
+        .authorize(&operator, &session_ref(), "session:read")
+        .is_ok());
 }
 
 #[test]
@@ -229,7 +238,9 @@ fn handle_state_and_approval_fences_follow_pending_rows() {
     let handle = authority.handle(&session_ref()).unwrap();
     assert_eq!(handle.execution_state, ExecutionState::Running);
     assert_eq!(handle.execution_generation, 7);
-    assert!(authority.check_approval_generation(&session_ref(), 7).is_ok());
+    assert!(authority
+        .check_approval_generation(&session_ref(), 7)
+        .is_ok());
     assert_eq!(
         authority.check_approval_generation(&session_ref(), 8),
         Err(AuthorityRefusal::StaleGeneration)
@@ -301,7 +312,9 @@ fn naming_a_lane_detaches_other_views_and_moves_the_named_one() {
 #[test]
 fn admission_identity_follows_the_compression_lineage() {
     let mut authority = authority();
-    authority.lineage.insert("branch".to_owned(), SID.to_owned());
+    authority
+        .lineage
+        .insert("branch".to_owned(), SID.to_owned());
     authority.lineage.insert(SID.to_owned(), "root".to_owned());
 
     assert_eq!(authority.logical_owner("branch"), "root");

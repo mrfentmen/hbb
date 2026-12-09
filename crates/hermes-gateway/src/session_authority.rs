@@ -176,7 +176,10 @@ impl SessionAuthority {
         if !actor.capabilities.contains(capability) {
             return Err(AuthorityRefusal::PermissionDenied);
         }
-        let live = self.sessions.get(&ref_.session_id).ok_or(AuthorityRefusal::NotFound)?;
+        let live = self
+            .sessions
+            .get(&ref_.session_id)
+            .ok_or(AuthorityRefusal::NotFound)?;
         if let SessionSource::Local { user_id } = &live.source {
             if user_id != &actor.subject && !actor.capabilities.contains("session:operator") {
                 return Err(AuthorityRefusal::PermissionDenied);
@@ -246,10 +249,20 @@ impl SessionAuthority {
         if !self.sessions.contains_key(&ref_.session_id) {
             return Err(AuthorityRefusal::NotFound);
         }
-        let rows = self.admissions.get(&ref_.session_id).map(Vec::as_slice).unwrap_or(&[]);
-        let state = if rows.iter().any(|row| row.status == AdmissionStatus::Unknown) {
+        let rows = self
+            .admissions
+            .get(&ref_.session_id)
+            .map(Vec::as_slice)
+            .unwrap_or(&[]);
+        let state = if rows
+            .iter()
+            .any(|row| row.status == AdmissionStatus::Unknown)
+        {
             ExecutionState::Unknown
-        } else if rows.iter().any(|row| row.status == AdmissionStatus::Started) {
+        } else if rows
+            .iter()
+            .any(|row| row.status == AdmissionStatus::Started)
+        {
             ExecutionState::Running
         } else {
             ExecutionState::Idle
@@ -300,7 +313,10 @@ impl SessionAuthority {
         let route = self.sessions[sid].route.clone();
         let returned = self.execution_generation.get(sid) == Some(&generation)
             && self.executing.get(sid) != Some(&generation);
-        let adopted = self.adopted.get(sid).map(|(gen, agent)| (*gen, agent.clone()));
+        let adopted = self
+            .adopted
+            .get(sid)
+            .map(|(gen, agent)| (*gen, agent.clone()));
         let agent = if let Some((adopted_gen, adopted_agent)) = adopted {
             if adopted_gen == generation {
                 Some(adopted_agent)
@@ -334,14 +350,19 @@ impl SessionAuthority {
         generation: i64,
         agent: String,
     ) -> AdoptDecision {
-        self.adopted.insert(session_id.to_owned(), (generation, agent));
+        self.adopted
+            .insert(session_id.to_owned(), (generation, agent));
         let delivered = self.delivered_stops.remove(session_id) != Some(generation);
         let latch = self.pending_stops.get(session_id) == Some(&generation);
         if latch {
             self.pending_stops.remove(session_id);
         }
         let (latched_gen, steers) = self.pending_steers.remove(session_id).unwrap_or_default();
-        let steers = if latched_gen == generation { steers } else { Vec::new() };
+        let steers = if latched_gen == generation {
+            steers
+        } else {
+            Vec::new()
+        };
         AdoptDecision {
             clear_interrupt: delivered,
             interrupt: latch,
@@ -357,9 +378,12 @@ impl SessionAuthority {
         if self.executing.get(session_id) == Some(&generation) {
             self.executing.remove(session_id);
         }
-        self.admissions.entry(session_id.to_owned()).or_default().retain(|row| {
-            row.status == AdmissionStatus::Queued || row.status == AdmissionStatus::Started
-        });
+        self.admissions
+            .entry(session_id.to_owned())
+            .or_default()
+            .retain(|row| {
+                row.status == AdmissionStatus::Queued || row.status == AdmissionStatus::Started
+            });
     }
 
     /// `check_approval_generation`: approvals and clarifies never outlive a claim.
