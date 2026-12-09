@@ -5,8 +5,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use hermes_gateway::run_platform_reconcile::{
-    credential_print, pending_answer, plan_platform_changes, platform_build_print, receipt,
-    publish_runner_owned_settings, resolve_home, turn_platform, unreadable_receipt,
+    credential_print, pending_answer, plan_platform_changes, platform_build_print,
+    publish_runner_owned_settings, receipt, resolve_home, turn_platform, unreadable_receipt,
     unserved_receipt, BuildPrint, HomeResolution, PlatformChangeLedger, PlatformPlan,
 };
 use serde_json::{json, Value};
@@ -28,7 +28,13 @@ fn slack_build_print(
     owned_env: Option<&BTreeMap<String, String>>,
     skip: &[String],
 ) -> BuildPrint {
-    platform_build_print(settings, registered, owned_env, skip, &["SLACK_".to_owned()])
+    platform_build_print(
+        settings,
+        registered,
+        owned_env,
+        skip,
+        &["SLACK_".to_owned()],
+    )
 }
 
 fn slack_print(settings: Value, pairs: &[(&str, &str)]) -> BuildPrint {
@@ -135,8 +141,14 @@ fn only_build_owned_adapters_are_stopped() {
 
 #[test]
 fn changed_prints_are_started_or_restarted_by_liveness() {
-    let old = BuildPrint { config: "old".into(), env: None };
-    let new = BuildPrint { config: "new".into(), env: None };
+    let old = BuildPrint {
+        config: "old".into(),
+        env: None,
+    };
+    let new = BuildPrint {
+        config: "new".into(),
+        env: None,
+    };
     let mut wanted = BTreeMap::new();
     wanted.insert("telegram".to_owned(), new.clone());
     wanted.insert("discord".to_owned(), new.clone());
@@ -149,13 +161,22 @@ fn changed_prints_are_started_or_restarted_by_liveness() {
 
     let plan = plan_platform_changes(&wanted, &built, &live);
     assert_eq!(plan.restart, BTreeSet::from(["telegram".to_owned()]));
-    assert_eq!(plan.start, BTreeSet::from(["discord".to_owned(), "slack".to_owned()]));
+    assert_eq!(
+        plan.start,
+        BTreeSet::from(["discord".to_owned(), "slack".to_owned()])
+    );
 }
 
 #[test]
 fn a_gone_built_platform_is_forgotten_when_not_live() {
     let mut built = BTreeMap::new();
-    built.insert("webhook".to_owned(), BuildPrint { config: "w".into(), env: None });
+    built.insert(
+        "webhook".to_owned(),
+        BuildPrint {
+            config: "w".into(),
+            env: None,
+        },
+    );
     let plan = plan_platform_changes(&BTreeMap::new(), &built, &BTreeSet::new());
     assert!(plan.stop.is_empty());
     assert_eq!(plan.forget, BTreeSet::from(["webhook".to_owned()]));
@@ -258,10 +279,7 @@ fn the_change_ledger_accumulates_and_drains_once() {
     assert_eq!(started.len(), 2);
     assert!(started.iter().any(|name| name.as_str() == Some("telegram")));
     assert!(started.iter().any(|name| name.as_str() == Some("discord")));
-    assert_eq!(
-        answer["platforms"],
-        json!({"discord": "connected"})
-    );
+    assert_eq!(answer["platforms"], json!({"discord": "connected"}));
     assert_eq!(answer["changed"], json!(true));
 
     let again = ledger.drain("p").unwrap();
@@ -288,9 +306,7 @@ fn forgetting_a_profile_drops_its_owed_changes() {
 
 #[test]
 fn the_verb_home_routes_to_the_launch_profile_or_a_served_one() {
-    let served = vec![
-        ("b".to_owned(), "/primary/profiles/b".to_owned()),
-    ];
+    let served = vec![("b".to_owned(), "/primary/profiles/b".to_owned())];
     assert_eq!(
         resolve_home("/primary", "/primary", "/primary", &served),
         HomeResolution::Primary

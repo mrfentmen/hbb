@@ -89,8 +89,7 @@ pub fn platform_build_print(
             .filter(|(name, _)| {
                 owned_prefixes.iter().any(|prefix| name.starts_with(prefix))
                     && !runner_read_env.iter().any(|read| {
-                        name.as_str() == read.as_str()
-                            || name.starts_with(&format!("{read}_"))
+                        name.as_str() == read.as_str() || name.starts_with(&format!("{read}_"))
                     })
             })
             .collect();
@@ -175,7 +174,15 @@ pub fn receipt(
 
 /// `_unserved_receipt`: the profile was parked or removed; nothing of it runs.
 pub fn unserved_receipt(profile: &str, stopped: &[String]) -> Value {
-    let mut answer = receipt(profile, &[], &[], stopped, &BTreeMap::new(), &BTreeMap::new(), &[]);
+    let mut answer = receipt(
+        profile,
+        &[],
+        &[],
+        stopped,
+        &BTreeMap::new(),
+        &BTreeMap::new(),
+        &[],
+    );
     if let Some(obj) = answer.as_object_mut() {
         obj.insert("applied".to_owned(), Value::Bool(false));
         obj.insert("reason".to_owned(), Value::String("not_served".to_owned()));
@@ -202,7 +209,10 @@ pub fn unreadable_receipt(
     let mut answer = receipt(profile, &[], &[], &[], states, &BTreeMap::new(), installed);
     if let Some(obj) = answer.as_object_mut() {
         obj.insert("applied".to_owned(), Value::Bool(false));
-        obj.insert("reason".to_owned(), Value::String("config_unreadable".to_owned()));
+        obj.insert(
+            "reason".to_owned(),
+            Value::String("config_unreadable".to_owned()),
+        );
         obj.insert(
             "error".to_owned(),
             Value::String(format!(
@@ -262,7 +272,9 @@ impl PlatformChangeLedger {
         for field in CHANGE_LISTS {
             latest.remove(field);
         }
-        state.latest.insert(profile.to_owned(), Value::Object(latest));
+        state
+            .latest
+            .insert(profile.to_owned(), Value::Object(latest));
         let changed: Vec<(String, Vec<String>)> = CHANGE_LISTS
             .iter()
             .filter_map(|field| {
