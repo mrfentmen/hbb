@@ -586,7 +586,7 @@ pub fn merge_egress_env(
         }
         tokens.retain(|token| !CA_MODE_FLAGS.contains(&token.as_str()) || *token == append_token);
     }
-    if !tokens.iter().any(|token| *token == append_token) {
+    if !tokens.contains(&append_token) {
         tokens.push(append_token);
     }
     let joined = tokens.join(" ");
