@@ -165,7 +165,7 @@ pub enum PluginApiError {
     HomeNotFound(PathBuf),
     HomeRequired,
     Ambiguous(AmbiguousJobReference),
-    Registration(CronSchedulerRegistrationError),
+    Registration(Box<CronSchedulerRegistrationError>),
     Scope(ScopeError),
     Store(String),
 }
@@ -308,13 +308,13 @@ fn register<S: PluginApiServices>(
     }
     match services.register_job(home, job) {
         Ok(()) => Ok(job.clone()),
-        Err(failure) => Err(PluginApiError::Registration(
+        Err(failure) => Err(PluginApiError::Registration(Box::new(
             CronSchedulerRegistrationError {
                 job: job.clone(),
                 cause_type: failure.type_name,
                 cause_message: failure.message,
             },
-        )),
+        ))),
     }
 }
 
