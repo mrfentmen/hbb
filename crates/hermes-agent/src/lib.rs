@@ -12,6 +12,7 @@
 pub mod agent_init_plugin_deps;
 pub mod agent_runtime_credentials;
 pub mod agent_runtime_helpers_placeholders;
+pub mod api_error_summary;
 pub mod approval;
 pub mod auxiliary_client;
 pub mod auxiliary_local_runtime;

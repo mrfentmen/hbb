@@ -21,6 +21,7 @@
 
 pub mod ansi_strip;
 pub mod arg_coercion;
+pub mod arg_validation;
 pub mod audio_container;
 pub mod binary_extensions;
 pub mod blueprints;
