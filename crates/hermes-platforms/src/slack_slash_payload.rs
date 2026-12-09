@@ -241,7 +241,7 @@ pub fn slash_thread_id(command: &Value) -> Option<String> {
         for payload in &candidates {
             if let Some(value) = payload.get(key) {
                 if truthy(value) {
-                    return Some(scalar_text(value));
+                    return Some(scalar_text(Some(value)));
                 }
             }
         }
