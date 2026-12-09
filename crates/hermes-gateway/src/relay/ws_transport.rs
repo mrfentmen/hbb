@@ -57,8 +57,9 @@ static CREDENTIALS_REQUIRED_URLS: Lazy<Mutex<HashSet<String>>> =
     Lazy::new(|| Mutex::new(HashSet::new()));
 
 /// `gateway.platforms.event.MessageType`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum MessageType {
+    #[default]
     Text,
     Location,
     Photo,
@@ -139,12 +140,6 @@ pub struct MessageEvent {
     pub media_filenames: Vec<String>,
     pub channel_context: Option<String>,
     pub prompt_response: Option<Map<String, Value>>,
-}
-
-impl Default for MessageType {
-    fn default() -> Self {
-        Self::Text
-    }
 }
 
 /// A connector-forwarded passthrough-plane request (§5.1 of the contract).
@@ -654,7 +649,7 @@ pub enum FrameAction {
     Ignored,
     Malformed,
     Descriptor(CapabilityDescriptor),
-    Inbound(MessageEvent, Option<String>),
+    Inbound(Box<MessageEvent>, Option<String>),
     OutboundResult(String, Value),
     GoingIdleAck,
     InterruptInbound(String, String),
@@ -903,9 +898,7 @@ impl RelayTransportState {
 
     pub fn on_outbound_result(&mut self, frame: &Map<String, Value>) -> Option<(String, Value)> {
         let request_id = frame.get("requestId")?.as_str()?.to_owned();
-        if self.pending.remove(&request_id).is_none() {
-            return None;
-        }
+        self.pending.remove(&request_id)?;
         Some((
             request_id,
             frame.get("result").cloned().unwrap_or_else(|| json!({})),
@@ -976,6 +969,7 @@ impl RelayTransportState {
         let Ok(Value::Object(frame)) = serde_json::from_str::<Value>(line) else {
             return FrameAction::Malformed;
         };
+        let empty = Map::new();
         match frame.get("type").and_then(Value::as_str) {
             Some("descriptor") => {
                 let descriptor = CapabilityDescriptor::from_wire(
@@ -997,11 +991,11 @@ impl RelayTransportState {
                     frame
                         .get("event")
                         .and_then(Value::as_object)
-                        .unwrap_or(&Map::new()),
+                        .unwrap_or(&empty),
                     &self.slack_commands,
                 );
                 let buffer_id = json_string(frame.get("bufferId"));
-                FrameAction::Inbound(event, buffer_id)
+                FrameAction::Inbound(Box::new(event), buffer_id)
             }
             Some("outbound_result") => self
                 .on_outbound_result(&frame)
@@ -1023,7 +1017,7 @@ impl RelayTransportState {
                     frame
                         .get("forward")
                         .and_then(Value::as_object)
-                        .unwrap_or(&Map::new()),
+                        .unwrap_or(&empty),
                 ),
                 json_string(frame.get("bufferId")),
             ),
