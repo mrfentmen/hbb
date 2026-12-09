@@ -331,7 +331,8 @@ pub fn credentials_missing_message(problem: Option<&str>) -> String {
 
 /// `agent.redact`-independent filename cleanup at the wire boundary.
 pub fn clean_attachment_filename(name: &str) -> String {
-    let base = name.replace('\\', "/").rsplit('/').next().unwrap_or("");
+    let normalized = name.replace('\\', "/");
+    let base = normalized.rsplit('/').next().unwrap_or("");
     let filtered: String = base
         .chars()
         .filter(|ch| {
