@@ -1237,8 +1237,8 @@ fn task_544_no_test_double_audit_for_wave_five_code() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        38,
-        "task 544: expected the full production trees (platforms 35 + batch \
+        39,
+        "task 544: expected the full production trees (platforms 36 + batch \
          3); found {} — a source file moved; re-pin",
         sources.len()
     );
@@ -1255,6 +1255,7 @@ fn task_544_no_test_double_audit_for_wave_five_code() {
         "matrix.rs",
         "security.rs",
         "metrics.rs",
+        "signal_rate_limit.rs",
     ] {
         assert!(
             names.iter().any(|n| n == must),

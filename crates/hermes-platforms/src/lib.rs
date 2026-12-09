@@ -63,6 +63,7 @@ pub mod matrix;
 pub mod metrics;
 pub mod platforms;
 pub mod security;
+pub mod signal_rate_limit;
 pub mod slack;
 pub mod slack_image_batch;
 pub mod telegram;
