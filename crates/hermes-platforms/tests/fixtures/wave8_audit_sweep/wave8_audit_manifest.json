@@ -16,6 +16,7 @@
       "key": "platforms_sources",
       "dir": "crates/hermes-platforms/src",
       "files": [
+        "a2a_protocol.rs",
         "adapter.rs",
         "discord.rs",
         "lib.rs",
