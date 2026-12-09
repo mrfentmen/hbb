@@ -33,8 +33,18 @@ fn stamp(cron_dir: &std::path::Path, since: f64, last: f64) {
 fn read_tolerates_bom_and_extra_keys_but_not_bad_values() {
     let tmp = tempfile::tempdir().unwrap();
     let path = tmp.path().join(FILE_NAME);
-    fs::write(&path, "\u{feff}{\"since\": 1000, \"last\": 2000.5, \"extra\": true}").unwrap();
-    assert_eq!(read(tmp.path()), Some(DispatchHold { since: 1000.0, last: 2000.5 }));
+    fs::write(
+        &path,
+        "\u{feff}{\"since\": 1000, \"last\": 2000.5, \"extra\": true}",
+    )
+    .unwrap();
+    assert_eq!(
+        read(tmp.path()),
+        Some(DispatchHold {
+            since: 1000.0,
+            last: 2000.5
+        })
+    );
     assert_eq!(
         serde_json::to_value(read(tmp.path()).unwrap()).unwrap(),
         json!({"since": 1000.0, "last": 2000.5})
@@ -54,9 +64,21 @@ fn read_tolerates_bom_and_extra_keys_but_not_bad_values() {
 fn note_held_keeps_first_stamp_and_refreshes_last() {
     let (_tmp, cron_dir) = fresh_store();
     note_held(&cron_dir, 1000.0);
-    assert_eq!(read(&cron_dir), Some(DispatchHold { since: 1000.0, last: 1000.0 }));
+    assert_eq!(
+        read(&cron_dir),
+        Some(DispatchHold {
+            since: 1000.0,
+            last: 1000.0
+        })
+    );
     note_held(&cron_dir, 1060.0);
-    assert_eq!(read(&cron_dir), Some(DispatchHold { since: 1000.0, last: 1060.0 }));
+    assert_eq!(
+        read(&cron_dir),
+        Some(DispatchHold {
+            since: 1000.0,
+            last: 1060.0
+        })
+    );
 }
 
 #[test]
@@ -72,7 +94,13 @@ fn a_failed_mid_drain_write_cannot_reset_since() {
     fs::create_dir_all(&cron_dir).unwrap();
     assert_eq!(fs::read(cron_dir.join(FILE_NAME)).unwrap(), stored);
     note_held(&cron_dir, 1120.0);
-    assert_eq!(read(&cron_dir), Some(DispatchHold { since: 1000.0, last: 1120.0 }));
+    assert_eq!(
+        read(&cron_dir),
+        Some(DispatchHold {
+            since: 1000.0,
+            last: 1120.0
+        })
+    );
 }
 
 #[test]
@@ -80,11 +108,23 @@ fn a_new_process_continues_a_recent_hold_and_starts_a_stale_one() {
     let (_tmp, cron_dir) = fresh_store();
     stamp(&cron_dir, 1000.0, 1900.0);
     note_held(&cron_dir, 1960.0);
-    assert_eq!(read(&cron_dir), Some(DispatchHold { since: 1000.0, last: 1960.0 }));
+    assert_eq!(
+        read(&cron_dir),
+        Some(DispatchHold {
+            since: 1000.0,
+            last: 1960.0
+        })
+    );
 
     note_dispatching(&cron_dir);
     note_held(&cron_dir, 4000.0);
-    assert_eq!(read(&cron_dir), Some(DispatchHold { since: 4000.0, last: 4000.0 }));
+    assert_eq!(
+        read(&cron_dir),
+        Some(DispatchHold {
+            since: 4000.0,
+            last: 4000.0
+        })
+    );
 }
 
 #[test]
@@ -97,7 +137,13 @@ fn note_held_profiles_stamps_each_profile_store() {
     }
     note_held_profiles(homes.clone(), 1234.0);
     for home in &homes {
-        assert_eq!(read(&home.join("cron")), Some(DispatchHold { since: 1234.0, last: 1234.0 }));
+        assert_eq!(
+            read(&home.join("cron")),
+            Some(DispatchHold {
+                since: 1234.0,
+                last: 1234.0
+            })
+        );
     }
 }
 
@@ -157,7 +203,10 @@ fn grace_extension_bounds_are_inclusive() {
         last - MAX_EXTENSION_SECONDS,
         last + TICK_SLACK_SECONDS,
     ] {
-        assert_eq!(grace_starts_at(tmp.path(), due, 120.0), last + TICK_SLACK_SECONDS);
+        assert_eq!(
+            grace_starts_at(tmp.path(), due, 120.0),
+            last + TICK_SLACK_SECONDS
+        );
     }
     for due in [
         since - 120.1,
