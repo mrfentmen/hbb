@@ -414,7 +414,7 @@ pub fn parse_reasoning_command_args(raw: &str) -> (String, bool) {
         return (String::new(), false);
     }
     let tokens: Vec<&str> = text.split_whitespace().collect();
-    let persist = tokens.iter().any(|t| *t == "--global");
+    let persist = tokens.contains(&"--global");
     let value = tokens
         .into_iter()
         .filter(|t| *t != "--global")
@@ -490,7 +490,7 @@ fn read_raw_config(path: &Path) -> Value {
 }
 
 fn mapping_get<'a>(value: &'a Value, key: &str) -> Option<&'a Value> {
-    value.as_mapping()?.get(&Value::String(key.to_string()))
+    value.as_mapping()?.get(Value::String(key.to_string()))
 }
 
 fn ensure_mapping(value: &mut Value) -> &mut Mapping {
@@ -525,7 +525,7 @@ fn comma_separated(n: usize) -> String {
     let digits = n.to_string();
     let mut out = String::with_capacity(digits.len() + digits.len() / 3);
     for (index, ch) in digits.chars().enumerate() {
-        if index > 0 && (digits.len() - index) % 3 == 0 {
+        if index > 0 && (digits.len() - index).is_multiple_of(3) {
             out.push(',');
         }
         out.push(ch);
@@ -1014,12 +1014,10 @@ impl ModelSwitchContext {
                     .unwrap_or_default();
             }
         }
-        if let Some(excl) =
+        if let Some(Value::Sequence(seq)) =
             mapping_get(&cfg, "model_catalog").and_then(|m| mapping_get(m, "excluded_providers"))
         {
-            if let Value::Sequence(seq) = excl {
-                self.excluded_provs = seq.iter().map(scalar_text).collect();
-            }
+            self.excluded_provs = seq.iter().map(scalar_text).collect();
         }
     }
 
@@ -1056,7 +1054,7 @@ impl ModelInfo {
 }
 
 /// PARITY: `switch_model()` result fields consumed by this module.
-#[derive(Clone, PartialEq)]
+#[derive(Clone, Default, PartialEq)]
 pub struct ResolvedModel {
     pub new_model: String,
     pub target_provider: String,
@@ -1069,24 +1067,6 @@ pub struct ResolvedModel {
     pub request_overrides: Vec<(String, String)>,
     pub runtime_capabilities: Vec<(String, bool)>,
     pub model_info: Option<ModelInfo>,
-}
-
-impl Default for ResolvedModel {
-    fn default() -> Self {
-        Self {
-            new_model: String::new(),
-            target_provider: String::new(),
-            provider_label: String::new(),
-            api_key: String::new(),
-            base_url: String::new(),
-            api_mode: String::new(),
-            warning_message: String::new(),
-            alias_endpoint_applied: false,
-            request_overrides: Vec::new(),
-            runtime_capabilities: Vec::new(),
-            model_info: None,
-        }
-    }
 }
 
 impl fmt::Debug for ResolvedModel {
@@ -1397,7 +1377,6 @@ fn available_personalities(config: &Value) -> Vec<(String, String)> {
 struct SessionSettings {
     reasoning_override: Option<ReasoningConfig>,
     service_tier_override: Option<Option<String>>,
-    show_reasoning: bool,
 }
 
 /// Inputs needed to render the `/reasoning` status and picker labels.
@@ -1664,21 +1643,21 @@ impl ModelCommands {
     pub fn resolve_session_reasoning_config(&self, model: &str) -> Option<ReasoningConfig> {
         let cfg = read_raw_config(&self.config_path);
         let agent = mapping_get(&cfg, "agent");
-        if let Some(overrides) = agent.and_then(|a| mapping_get(a, "reasoning_overrides")) {
-            if let Value::Mapping(map) = overrides {
-                let key = if model.is_empty() {
-                    mapping_get(&cfg, "model")
-                        .and_then(|m| mapping_get(m, "default"))
-                        .map(scalar_text)
-                        .unwrap_or_default()
-                } else {
-                    model.to_string()
-                };
-                if let Some(value) = map.get(&Value::String(key)) {
-                    let text = scalar_text(value);
-                    if let Some(parsed) = parse_reasoning_effort(text.as_str()) {
-                        return Some(parsed);
-                    }
+        if let Some(Value::Mapping(map)) =
+            agent.and_then(|a| mapping_get(a, "reasoning_overrides"))
+        {
+            let key = if model.is_empty() {
+                mapping_get(&cfg, "model")
+                    .and_then(|m| mapping_get(m, "default"))
+                    .map(scalar_text)
+                    .unwrap_or_default()
+            } else {
+                model.to_string()
+            };
+            if let Some(value) = map.get(Value::String(key)) {
+                let text = scalar_text(value);
+                if let Some(parsed) = parse_reasoning_effort(text.as_str()) {
+                    return Some(parsed);
                 }
             }
         }
