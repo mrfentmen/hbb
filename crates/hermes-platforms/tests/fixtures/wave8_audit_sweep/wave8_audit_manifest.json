@@ -17,6 +17,7 @@
       "dir": "crates/hermes-platforms/src",
       "files": [
         "adapter.rs",
+        "buzz_nostr_auth.rs",
         "discord.rs",
         "lib.rs",
         "matrix.rs",

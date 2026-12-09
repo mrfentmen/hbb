@@ -281,6 +281,11 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/slack_image_batch.rs",
     ),
     (
+        "buzz_nostr_auth",
+        "hermes-platforms",
+        "tests/buzz_nostr_auth.rs",
+    ),
+    (
         "semantics",
         "hermes-platforms",
         "tests/hardening_semantics_ext.rs",
@@ -560,7 +565,7 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "71–80",
         "additional platforms",
         "parity",
-        &["parity_entries"],
+        &["parity_entries", "buzz_nostr_auth"],
     ),
     (
         "V8",
