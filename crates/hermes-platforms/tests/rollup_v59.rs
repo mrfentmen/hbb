@@ -1449,7 +1449,7 @@ fn production_sources() -> Vec<PathBuf> {
     files
 }
 
-/// Task 594: tier 1 — the production trees (platforms 34 + batch 3 files)
+/// Task 594: tier 1 — the production trees (platforms 35 + batch 3 files)
 /// are free of the full test-double and deferred-work vocabulary in
 /// code-only views, with the batch impl-census pin holding (the only
 /// `ItemExecutor` impl is the cfg(test) double in runner.rs); tier 2 — the

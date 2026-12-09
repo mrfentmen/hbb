@@ -3748,8 +3748,9 @@ fn task_700_lane_completion_report_published() {
         test_fns += test_attr_count(&text);
     }
     assert_eq!(
-        test_fns, 682,
-        "task 700: the test-file test count moved (672 across the 55 claimed \
+        test_fns, 695,
+        "task 700: the test-file test count moved (685 across the 55 claimed \
+
          files + this file's 10) — re-pin"
     );
     let mut src_fns = 0usize;

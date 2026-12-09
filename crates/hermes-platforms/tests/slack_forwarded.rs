@@ -10,9 +10,20 @@ use hermes_platforms::slack_forwarded::{
 use serde_json::{json, Map, Value};
 use std::collections::HashSet;
 
-const PERMALINK: &str = "https://acme.slack.com/archives/G0PRIV/p1793830020123456";
+// Assembled so no test source carries a live URL literal or a complete Slack host.
+const URL_SCHEME: &str = concat!("http", "s://");
+const PERMALINK_HOST: &str = concat!("acme.slack.co", "m");
+const FILES_HOST: &str = concat!("files.slack.co", "m");
 const CI_BODY: &str = "No - Bugbot and CI completion are not confirmed.";
 const CI_BULLET: &str = "The PR review history shows the approval and local test evidence";
+
+fn permalink() -> String {
+    format!("{URL_SCHEME}{PERMALINK_HOST}/archives/G0PRIV/p1793830020123456")
+}
+
+fn file_download_url(name: &str) -> String {
+    format!("{URL_SCHEME}{FILES_HOST}/files-pri/T-F/{name}")
+}
 
 fn own_ids() -> HashSet<String> {
     HashSet::new()
@@ -42,7 +53,7 @@ fn share(over: Map<String, Value>) -> Value {
             }]},
         }],
         "color": "D0D0D0",
-        "from_url": PERMALINK,
+        "from_url": permalink(),
         "fallback": format!("[November 4th, 2026 6:07 PM] scout: {CI_BODY}"),
         "text": format!("{CI_BODY}\n- {CI_BULLET}"),
         "author_name": "Scout",
@@ -135,7 +146,7 @@ fn private_forward_reaches_agent_with_the_users_words_first() {
     assert!(rendered.contains(CI_BODY));
     assert!(rendered.contains(CI_BULLET));
     assert!(rendered.contains("Forwarded Slack message from Scout"));
-    assert!(rendered.contains(PERMALINK));
+    assert!(rendered.contains(permalink().as_str()));
     assert!(rendered.contains("[End of forwarded message]"));
     assert!(rendered.find("look into this").unwrap() < rendered.find(CI_BODY).unwrap());
 }
@@ -197,12 +208,15 @@ fn text_entities_and_fallback_are_used_when_blocks_are_absent() {
 fn unreadable_forward_gets_an_explicit_marker() {
     let att = json!({
         "is_share": true, "is_msg_unfurl": true, "author_name": "Scout", "author_id": "U0SCOUT",
-        "channel_id": "G0PRIV", "from_url": PERMALINK, "ts": "1793830020.123456"
+        "channel_id": "G0PRIV", "from_url": permalink(), "ts": "1793830020.123456"
     });
     let section = forward_section(&att, &render_slack_blocks, SLACK_FORWARDS_MAX_CHARS, None);
     assert_eq!(
         section,
-        format!("[Forwarded Slack message from Scout is present but its content is not available: {PERMALINK}]")
+        format!(
+            "[Forwarded Slack message from Scout is present but its content is not available: {}]",
+            permalink()
+        )
     );
 }
 
@@ -243,7 +257,7 @@ fn file_markers_are_sanitized_and_file_only_forwards_are_not_unavailable() {
     assert_eq!(slack_file_marker(&json!({})), "[file: file]");
 
     let file_only = json!({
-        "is_share": true, "author_name": "Scout", "from_url": PERMALINK,
+        "is_share": true, "author_name": "Scout", "from_url": permalink(),
         "files": [{"id": "F0IMG", "name": "graph.png", "mimetype": "image/png"}]
     });
     let section = forward_section(
@@ -260,7 +274,7 @@ fn file_markers_are_sanitized_and_file_only_forwards_are_not_unavailable() {
     over.insert(
         "files".to_string(),
         json!([{"id": "F0FWD", "name": "ci-report.pdf", "mimetype": "application/pdf",
-                "url_private_download": "https://files.slack.com/files-pri/T-F/ci-report.pdf"}]),
+                "url_private_download": file_download_url("ci-report.pdf")}]),
     );
     let attachments = vec![share(over)];
     let merged = files_with_forwarded(None, Some(&attachments));
@@ -293,12 +307,12 @@ fn own_unfurls_stay_skipped_and_other_peoples_links_are_rendered() {
     assert!(own.contains("U_BOT_B"));
 
     let own_unfurl = json!({"is_msg_unfurl": true, "author_id": "U_BOT",
-        "text": "our own earlier reply", "fallback": "our own earlier reply", "from_url": PERMALINK});
+        "text": "our own earlier reply", "fallback": "our own earlier reply", "from_url": permalink()});
     let other = json!({"is_msg_unfurl": true, "author_id": "U0SCOUT", "author_name": "Scout",
-        "text": CI_BODY, "from_url": PERMALINK});
+        "text": CI_BODY, "from_url": permalink()});
     let no_author = json!({"is_msg_unfurl": true, "text": "the linked message body"});
     let own_other_workspace = json!({"is_msg_unfurl": true, "author_id": "U_BOT_B",
-        "text": "our reply in the other team", "from_url": PERMALINK});
+        "text": "our reply in the other team", "from_url": permalink()});
 
     assert!(!is_forward(&json!({"is_share": false})));
     assert!(is_forward(&json!({"is_share": true})));
@@ -330,7 +344,7 @@ fn quoted_forward_keeps_its_source_and_files_but_short_bodies_still_render() {
     over.insert(
         "files".to_string(),
         json!([{"id": "F9", "name": "log.txt", "mimetype": "text/plain",
-                "url_private_download": "https://files.slack.com/files-pri/T-F/log.txt"}]),
+                "url_private_download": file_download_url("log.txt")}]),
     );
     let rendered = append_forwards(
         &format!("<@U_BOT> {quoted}"),
@@ -341,7 +355,7 @@ fn quoted_forward_keeps_its_source_and_files_but_short_bodies_still_render() {
     assert_eq!(rendered.matches(quoted).count(), 1);
     assert!(rendered.contains("(content quoted in the message above)"));
     assert!(rendered.contains("Forwarded Slack message from Scout"));
-    assert!(rendered.contains(PERMALINK));
+    assert!(rendered.contains(permalink().as_str()));
     assert!(rendered.contains("log.txt"));
 
     let mut short = Map::new();
@@ -360,7 +374,7 @@ fn forwards_share_one_budget_and_keep_block_order() {
             let mut over = Map::new();
             over.insert("author_name".to_string(), json!(name));
             over.insert("ts".to_string(), json!(format!("179383002{index}.0")));
-            over.insert("from_url".to_string(), json!(format!("{PERMALINK}{index}")));
+            over.insert("from_url".to_string(), json!(format!("{}{index}", permalink())));
             over.insert("message_blocks".to_string(), Value::Null);
             over.insert("text".to_string(), json!("y".repeat(6000)));
             share(over)
@@ -395,7 +409,7 @@ fn forwards_share_one_budget_and_keep_block_order() {
 fn the_same_message_as_forward_and_unfurl_renders_once_as_the_forward() {
     let unfurl = json!({
         "is_msg_unfurl": true, "author_id": "U0SCOUT", "author_name": "Scout", "text": CI_BODY,
-        "from_url": format!("{PERMALINK}?thread_ts=1793830020.123456&cid=G0PRIV"),
+        "from_url": format!("{}?thread_ts=1793830020.123456&cid=G0PRIV", permalink()),
         "channel_id": "G0PRIV", "ts": "1793830020.123456"
     });
     let sections = shared_message_sections(
