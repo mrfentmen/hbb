@@ -34,6 +34,15 @@ fn classify(pending: &[u8], rows: u32, cols: u32) -> Verdict {
         if digits.is_empty() {
             return Verdict::Wait;
         }
+        if digits.ends_with(b"$") {
+            let mode = &digits[..digits.len() - 1];
+            if !mode.is_empty()
+                && mode.len() <= MAX_MODE_DIGITS
+                && mode.iter().all(u8::is_ascii_digit)
+            {
+                return Verdict::Wait;
+            }
+        }
         if digits.ends_with(b"$p") {
             let mode = &digits[..digits.len() - 2];
             if !mode.is_empty()
