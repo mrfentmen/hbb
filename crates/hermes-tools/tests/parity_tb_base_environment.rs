@@ -4,7 +4,11 @@
 //!
 //! Checks deferred to CI — agent execution disabled (RULES §0.1).
 
-use hermes_tools::path_utils::{sanitize_task_id_for_path, SANDBOX_DIR_MAX_LEN};
+// `src/lib.rs` is owned by another lane; include the source directly, as the
+// existing parity_path_utils.rs test does.
+#[path = "../src/path_utils.rs"]
+mod path_utils;
+use path_utils::{sanitize_task_id_for_path, SANDBOX_DIR_MAX_LEN};
 use std::process::Command;
 
 #[derive(Default)]
