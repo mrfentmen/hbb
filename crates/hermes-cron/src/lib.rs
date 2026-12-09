@@ -29,6 +29,7 @@
 pub mod cron_expr;
 pub mod delivery_origin;
 pub mod error;
+pub mod extra_fire;
 pub mod grace;
 pub mod history;
 pub mod job_args;
@@ -46,6 +47,10 @@ mod tests;
 pub use cron_expr::CronExpr;
 pub use delivery_origin::{stamp_origin_discriminators, DeliveryOrigin};
 pub use error::{CronError, SCHEDULE_USAGE};
+pub use extra_fire::{
+    held_markers, is_extra, pending_slot, queued, reschedule, restore_target, settle, stamp_claim,
+    RESTORE_KEY,
+};
 pub use grace::{
     catch_up_allowed, classify_dispatch_lateness, compute_grace_seconds, DispatchKind,
     LATE_DISPATCH_TOLERANCE_SECONDS, MAX_GRACE_SECONDS, MIN_GRACE_SECONDS,
