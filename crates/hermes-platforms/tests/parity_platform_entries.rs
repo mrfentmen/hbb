@@ -10,16 +10,24 @@ use hermes_platforms::platforms::bluebubbles::{
     apply_env_overrides_with, Authz, PlatformConfig, AUTHZ, ENV_ENABLE_CREDENTIALS, PLATFORM_NAME,
 };
 use hermes_platforms::platforms::discord::adapter_authorization as authz;
+use hermes_platforms::platforms::matrix::adapter_catch_up::{
+    checkpoint_path, load_since, prepare_store, resolve_catch_up_window, retry_since_sync,
+    select_catch_up_ids, write_checkpoint, CatchUpError, CatchUpSelection, CatchUpState,
+    CheckpointOutcome, SyncFailure, OVERALL_CAP, PER_ROOM_CAP, RETRY_DELAYS,
+};
 use hermes_platforms::platforms::matrix::media_download::{
     download_mxc_capped, download_request, read_body_capped, MediaDownloadError,
 };
 use hermes_platforms::{PlatformRegistration, RecordingCtx};
 use reqwest::header::HeaderMap;
-use serde_json::json;
+use serde_json::{json, Value};
 use std::cell::{Cell, RefCell};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
 use std::io::{Read, Result as IoResult, Write};
 use std::net::TcpListener;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::thread;
 use std::time::Duration;
 
@@ -1013,4 +1021,330 @@ fn matrix_media_download_over_loopback_uses_cap_and_auth() {
     assert!(requests[1]
         .to_ascii_lowercase()
         .contains("bearer synthetic-token"));
+}
+
+// Parity for plugins/platforms/matrix/adapter_catch_up.py @ a6d60ed (inventory key
+// `plugins.platforms.matrix.adapter_catch_up`): an opt-in startup replay resumes from a durable
+// cursor, excludes rooms the bot itself joined inside the window, and never falls past a throttled
+// cursor. No mautrix/gateway orchestration exists in this crate; these tests drive the real
+// checkpoint, selection and retry policy with a scripted client seam.
+
+const CATCH_UP_NOW: f64 = 1_800_000_000.0;
+const CATCH_UP_USER: &str = "@bot:example.org";
+const CATCH_UP_ROOM: &str = "!active:example.org";
+
+static NEXT_STORE: AtomicU64 = AtomicU64::new(0);
+
+struct TempStore(PathBuf);
+
+impl TempStore {
+    fn new() -> Self {
+        let dir = std::env::temp_dir().join(format!(
+            "hbb-matrix-catchup-{}-{}",
+            std::process::id(),
+            NEXT_STORE.fetch_add(1, Ordering::Relaxed)
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        Self(dir)
+    }
+
+    fn path(&self) -> &Path {
+        &self.0
+    }
+}
+
+impl Drop for TempStore {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn catch_up_event(index: usize, age: i64, kind: &str, sender: &str) -> Value {
+    json!({
+        "event_id": format!("$event{index}"),
+        "type": kind,
+        "origin_server_ts": (CATCH_UP_NOW as i64 - age) * 1000,
+        "sender": sender,
+        "content": {"msgtype": "m.text", "body": format!("hello {index}")},
+    })
+}
+
+#[test]
+fn matrix_catch_up_checkpoint_survives_restart_and_rejects_foreign_accounts() {
+    let store = TempStore::new();
+    assert_eq!(load_since(store.path(), CATCH_UP_USER), None);
+
+    let saved_at = CATCH_UP_NOW - 120.0;
+    assert_eq!(
+        write_checkpoint(store.path(), CATCH_UP_USER, "s0", saved_at),
+        CheckpointOutcome::Saved
+    );
+    assert_eq!(
+        load_since(store.path(), CATCH_UP_USER),
+        Some(("s0".to_owned(), saved_at))
+    );
+    assert_eq!(load_since(store.path(), "@other:example.org"), None);
+
+    let path = checkpoint_path(store.path());
+    let raw = fs::read_to_string(&path).unwrap();
+    fs::write(&path, format!("\u{feff}{raw}")).unwrap();
+    assert_eq!(
+        load_since(store.path(), CATCH_UP_USER),
+        Some(("s0".to_owned(), saved_at))
+    );
+
+    for invalid in [
+        json!({"user_id": CATCH_UP_USER, "next_batch": "", "saved_at": saved_at}),
+        json!({"user_id": CATCH_UP_USER, "next_batch": "s0", "saved_at": "not a number"}),
+        json!({"user_id": CATCH_UP_USER, "next_batch": "s0", "saved_at": true}),
+    ] {
+        fs::write(&path, invalid.to_string()).unwrap();
+        assert_eq!(load_since(store.path(), CATCH_UP_USER), None, "{invalid}");
+    }
+}
+
+#[test]
+fn matrix_catch_up_window_clamps_the_configured_seconds() {
+    for (raw, expected) in [
+        (json!(0), 0),
+        (json!(-1), 0),
+        (json!(50), 50),
+        (json!(3600), 3600),
+        (json!(90000), 86400),
+        (json!("soon"), 0),
+        (json!(true), 1),
+    ] {
+        let mut extra = BTreeMap::new();
+        extra.insert("catch_up_window_seconds".to_owned(), raw);
+        assert_eq!(
+            resolve_catch_up_window(&extra.into_iter().collect()),
+            expected
+        );
+    }
+}
+
+#[test]
+fn matrix_catch_up_selects_only_offline_events_outside_the_window() {
+    let sync = json!({"rooms": {"join": {
+        CATCH_UP_ROOM: {"timeline": {"events": [
+            catch_up_event(0, 60, "m.room.message", "@alice:example.org"),
+            catch_up_event(2, 60, "m.room.encrypted", "@alice:example.org"),
+        ]}},
+        "!other:example.org": {"timeline": {"events": [
+            catch_up_event(1, 3601, "m.room.message", "@alice:example.org"),
+        ]}},
+    }}});
+    let selection = select_catch_up_ids(
+        &sync,
+        CATCH_UP_NOW,
+        3600,
+        PER_ROOM_CAP,
+        CATCH_UP_NOW - 120.0,
+        CATCH_UP_USER,
+    );
+    assert_eq!(
+        selection.ids,
+        BTreeSet::from(["$event0".to_owned(), "$event2".to_owned()])
+    );
+    assert!(!selection.ids.contains("$event1"));
+    assert!(selection.limited_rooms.is_empty());
+    assert!(!selection.overflow);
+}
+
+#[test]
+fn matrix_catch_up_skips_rooms_we_joined_and_applies_the_caps() {
+    let own_join = json!({
+        "type": "m.room.member",
+        "state_key": CATCH_UP_USER,
+        "content": {"membership": "join"},
+        "unsigned": {"prev_content": {"membership": "invite"}},
+        "origin_server_ts": (CATCH_UP_NOW as i64 - 60) * 1000,
+    });
+    let sync = json!({"rooms": {"join": {
+        CATCH_UP_ROOM: {"timeline": {
+            "limited": true,
+            "events": [catch_up_event(0, 60, "m.room.message", "@alice:example.org"), own_join],
+        }},
+    }}});
+    let selection = select_catch_up_ids(
+        &sync,
+        CATCH_UP_NOW,
+        3600,
+        PER_ROOM_CAP,
+        CATCH_UP_NOW - 120.0,
+        CATCH_UP_USER,
+    );
+    assert!(selection.ids.is_empty());
+    assert_eq!(selection.limited_rooms, vec![CATCH_UP_ROOM.to_owned()]);
+
+    let own_sender = catch_up_event(9, 60, "m.room.message", CATCH_UP_USER);
+    let sync = json!({"rooms": {"join": {
+        CATCH_UP_ROOM: {"timeline": {"events": [own_sender]}},
+    }}});
+    assert!(select_catch_up_ids(
+        &sync,
+        CATCH_UP_NOW,
+        3600,
+        PER_ROOM_CAP,
+        CATCH_UP_NOW - 120.0,
+        CATCH_UP_USER,
+    )
+    .ids
+    .is_empty());
+
+    let events: Vec<Value> = (0..25)
+        .map(|i| catch_up_event(i, 60, "m.room.message", "@alice:example.org"))
+        .collect();
+    let sync = json!({"rooms": {"join": {
+        CATCH_UP_ROOM: {"timeline": {"events": events}},
+    }}});
+    let capped = select_catch_up_ids(
+        &sync,
+        CATCH_UP_NOW,
+        3600,
+        PER_ROOM_CAP,
+        CATCH_UP_NOW - 120.0,
+        CATCH_UP_USER,
+    );
+    assert_eq!(capped.ids.len(), PER_ROOM_CAP);
+    assert!(capped.ids.contains("$event24"));
+    assert!(capped.overflow);
+
+    let mut rooms = serde_json::Map::new();
+    for room in 0..6 {
+        let events: Vec<Value> = (0..20)
+            .map(|i| catch_up_event(room * 20 + i, 60, "m.room.message", "@alice:example.org"))
+            .collect();
+        rooms.insert(
+            format!("!room{room}:example.org"),
+            json!({"timeline": {"events": events}}),
+        );
+    }
+    let sync = json!({"rooms": {"join": rooms}});
+    let overall = select_catch_up_ids(
+        &sync,
+        CATCH_UP_NOW,
+        3600,
+        PER_ROOM_CAP,
+        CATCH_UP_NOW - 120.0,
+        CATCH_UP_USER,
+    );
+    assert_eq!(overall.ids.len(), OVERALL_CAP);
+    assert!(overall.overflow);
+}
+
+#[test]
+fn matrix_catch_up_retries_a_throttled_cursor_and_keeps_it_on_failure() {
+    let sleeps = RefCell::new(Vec::new());
+    let mut calls = 0;
+    let throttled = retry_since_sync(
+        || {
+            calls += 1;
+            Err::<Value, _>(SyncFailure::RateLimited {
+                status: Some(429),
+                errcode: Some("M_LIMIT_EXCEEDED".to_owned()),
+            })
+        },
+        |delay| sleeps.borrow_mut().push(delay),
+    );
+    assert_eq!(throttled, Err(CatchUpError::RateLimited));
+    assert_eq!(calls, RETRY_DELAYS.len() + 1);
+    assert_eq!(*sleeps.borrow(), RETRY_DELAYS.to_vec());
+
+    sleeps.borrow_mut().clear();
+    calls = 0;
+    let failures = [
+        SyncFailure::RateLimited {
+            status: Some(429),
+            errcode: None,
+        },
+        SyncFailure::Http { status: 502 },
+        SyncFailure::Http { status: 502 },
+    ];
+    let mixed = retry_since_sync(
+        || {
+            let result = if calls < failures.len() {
+                Err(failures[calls].clone())
+            } else {
+                Ok(json!({"next_batch": "s1"}))
+            };
+            calls += 1;
+            result
+        },
+        |delay| sleeps.borrow_mut().push(delay),
+    );
+    let data = mixed.expect("the fourth try succeeds").expect("sync data");
+    assert_eq!(data["next_batch"], "s1");
+    assert_eq!(calls, RETRY_DELAYS.len() + 1);
+    assert_eq!(*sleeps.borrow(), RETRY_DELAYS.to_vec());
+
+    sleeps.borrow_mut().clear();
+    calls = 0;
+    let rejected = retry_since_sync(
+        || {
+            calls += 1;
+            Err::<Value, _>(SyncFailure::Http { status: 400 })
+        },
+        |delay| sleeps.borrow_mut().push(delay),
+    );
+    assert_eq!(rejected, Ok(None));
+    assert_eq!(calls, 1);
+    assert!(sleeps.borrow().is_empty());
+}
+
+#[test]
+fn matrix_catch_up_reports_startup_grace_drops_once_per_phase() {
+    let mut state = CatchUpState::new(3600);
+    assert_eq!(state.drops(), (0, 0.0, f64::INFINITY));
+    let selection = CatchUpSelection {
+        ids: BTreeSet::from(["$replay".to_owned()]),
+        ..Default::default()
+    };
+    state.arm(&selection);
+    assert!(state.take_exemption("$replay"));
+    assert!(!state.take_exemption("$replay"));
+
+    state.count_drop(1200.0);
+    state.count_drop(360.0);
+    assert_eq!(state.drops(), (2, 1200.0, 360.0));
+    assert_eq!(
+        state.report_initial_sync(true),
+        Some((2, 1200.0, 360.0, true))
+    );
+    assert_eq!(state.drops(), (0, 0.0, f64::INFINITY));
+
+    state.count_drop(600.0);
+    assert_eq!(state.flush_backlog(), Some((1, 600.0, 600.0, true)));
+    assert_eq!(state.flush_backlog(), None);
+    state.start_connect();
+    assert_eq!(state.drops(), (0, 0.0, f64::INFINITY));
+
+    let mut disabled = CatchUpState::new(0);
+    disabled.count_drop(60.0);
+    assert_eq!(
+        disabled.report_initial_sync(false),
+        Some((1, 60.0, 60.0, false))
+    );
+}
+
+#[test]
+fn matrix_catch_up_send_only_adapter_leaves_the_cursor_alone() {
+    let store = TempStore::new();
+    write_checkpoint(store.path(), CATCH_UP_USER, "s0", CATCH_UP_NOW - 120.0);
+
+    assert!(!prepare_store(store.path(), 3600, false));
+    assert_eq!(
+        load_since(store.path(), CATCH_UP_USER),
+        Some(("s0".to_owned(), CATCH_UP_NOW - 120.0))
+    );
+
+    assert!(!prepare_store(store.path(), 0, true));
+    assert_eq!(load_since(store.path(), CATCH_UP_USER), None);
+
+    write_checkpoint(store.path(), CATCH_UP_USER, "s0", CATCH_UP_NOW - 120.0);
+    assert!(prepare_store(store.path(), 3600, true));
+    assert_eq!(
+        load_since(store.path(), CATCH_UP_USER),
+        Some(("s0".to_owned(), CATCH_UP_NOW - 120.0))
+    );
 }
