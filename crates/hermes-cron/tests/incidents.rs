@@ -252,12 +252,12 @@ fn recovery_resolves_open_incidents_and_a_repeat_reopens_them() {
     assert_eq!(row.alerted_at, None);
 
     let (acked, _) = store
-        .upsert_incident("job-1", "known flaky", None, None)
+        .upsert_incident("job-3", "known flaky", None, None)
         .unwrap();
     assert!(store.ack_incident(&acked).unwrap());
-    assert_eq!(store.close_incidents_for_recovered_job("job-1").unwrap(), 0);
+    assert_eq!(store.close_incidents_for_recovered_job("job-3").unwrap(), 0);
     let (same, reopened) = store
-        .upsert_incident("job-1", "known flaky", None, None)
+        .upsert_incident("job-3", "known flaky", None, None)
         .unwrap();
     assert_eq!(same, acked);
     assert!(!reopened);
