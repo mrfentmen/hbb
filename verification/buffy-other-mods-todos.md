@@ -5,7 +5,7 @@ No merges, no status writes (port_status/inventory/ledger/merge-log untouched). 
 Each item: read upstream @ a6d60ed + upstream tests, real Rust in owning crate, parity tests, one logical commit.
 Skip if already on origin/main or named by open PR (checked 2026-12-09: auth->__init__ named by #406/#314, excluded).
 
-Progress: 5/50.
+Progress: 8/50.
 
 - [x] 1. hermes_cli.sizefmt (20 LOC) -> crates/hermes-cli/src/sizefmt.rs + parity_sizefmt.rs; format_bytes incl. "?" fallback, TB tail.
 - [x] 2. persistence.sqlite._dashboard_procs (14) -> crates/hermes-state/src/dashboard_procs.rs + tests; subcommand index + ephemeral --port 0 detection ("serve"/"dashboard", "--port=0" strip).
@@ -14,7 +14,7 @@ Progress: 5/50.
 - [x] 5. persistence.core.canonical (28) -> hermes-state canonical module per upstream.
 - [x] 6. persistence.core.keys (29) -> hermes-state keys module per upstream.
 - [ ] 7. utils.path_safety (30) -> owning crate per upstream imports (hermes-utils not owned: check first; if utils-owned, record blocker, do not edit hermes-utils).
-- [ ] 8. hermes_cli.npm_engine (10) -> hermes-cli; maybe_repair_npm_engine always hands off via stop_historical_updater("hermes_cli.npm_engine.maybe_repair_npm_engine"); needs _old_updater seam in hermes-cli (211 LOC hermes_cli._old_updater itself is item 44 if no lane owns it).
+- [x] 8. hermes_cli.npm_engine (10) -> hermes-cli; maybe_repair_npm_engine always hands off via stop_historical_updater("hermes_cli.npm_engine.maybe_repair_npm_engine"); needs _old_updater seam in hermes-cli (211 LOC hermes_cli._old_updater itself is item 44 if no lane owns it).
 - [ ] 9. hermes_cli.runtime_paths (13) -> re-export surface over pm.environments equivalents; only port names with real Rust counterparts in owned crates, else blocker note in commit body.
 - [ ] 10. hermes_cli.config_key_notices (17) -> hermes-cli per upstream.
 - [ ] 11. hermes_cli.plugin_compat (22) -> hermes-cli per upstream.
@@ -26,8 +26,8 @@ Progress: 5/50.
 - [ ] 17. hermes_cli.plugin_host_http_auth (23) -> hermes-cli per upstream.
 - [ ] 18. persistence.core.health (36) -> hermes-state per upstream.
 - [ ] 19. persistence.core.capabilities (31) -> hermes-state per upstream.
-- [ ] 20. acp_adapter.gateway_media (111) -> hermes-acp gateway_media.rs; stage_user_content text/media split, data: URL decode (validate), remote URL degrade-to-text, sniffed-mime staging via injected cache seam, submit_fingerprint SHA-256 (session_id, kind+u64be len+value).
-- [ ] 21. acp_adapter.gateway_reply (144) -> hermes-acp; _text null guard, final-remainder exactly-once logic, segment close, permission-card outcome mapping; async conn parts behind existing Server/Outbound seam only.
+- [x] 20. acp_adapter.gateway_media (111) -> hermes-acp gateway_media.rs; stage_user_content text/media split, data: URL decode (validate), remote URL degrade-to-text, sniffed-mime staging via injected cache seam, submit_fingerprint SHA-256 (session_id, kind+u64be len+value).
+- [x] 21. acp_adapter.gateway_reply (144) -> hermes-acp; _text null guard, final-remainder exactly-once logic, segment close, permission-card outcome mapping; async conn parts behind existing Server/Outbound seam only.
 - [ ] 22. acp_adapter.gateway_commands (295) -> hermes-acp per upstream; blocked parts (other-lane APIs) recorded, pure parts ported.
 - [ ] 23. acp_adapter.elicitation (71) -> hermes-acp per upstream.
 - [ ] 24. acp_adapter.catalog (82) -> hermes-acp per upstream.
