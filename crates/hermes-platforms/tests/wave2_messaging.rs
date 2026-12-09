@@ -1557,6 +1557,10 @@ fn task387_no_platform_test_touches_the_live_network() {
     let known_doc_hosts = [
         "github.com",
         "raft.build",
+        // Matrix adapter_html parity literals from the pinned upstream tests;
+        // compared as strings, never used as a client target.
+        "example.com",
+        "e.com",
         "host",
         "{LOOPBACK_HOST}",
         "{loopback_host}",

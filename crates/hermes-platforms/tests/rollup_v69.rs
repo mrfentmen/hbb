@@ -1858,8 +1858,8 @@ fn task_691_v65_v68_wave8_evidence_rollup_and_fixture_inventory() {
     let batch_tests = list_rs(&batch_dir().join("tests"));
     assert_eq!(
         platform_tests.len(),
-        35,
-        "task 691: expected the full platforms test tree (34 evidence files \
+        36,
+        "task 691: expected the full platforms test tree (35 evidence files \
          + this rollup); found {} — a file moved; re-pin",
         platform_tests.len()
     );
@@ -2755,8 +2755,8 @@ fn task_694_no_test_double_audit_for_all_production_code() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        38,
-        "task 694: expected the full production trees (platforms 35 + batch 3); \
+        39,
+        "task 694: expected the full production trees (platforms 36 + batch 3); \
          found {} — a source file moved; re-pin",
         sources.len()
     );
@@ -3139,8 +3139,8 @@ fn task_696_no_adapter_claims_support_without_a_real_caller() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        38,
-        "task 696: the production trees must be the pinned 38 files, found {}",
+        39,
+        "task 696: the production trees must be the pinned 39 files, found {}",
         sources.len()
     );
     for path in &sources {
@@ -3328,8 +3328,8 @@ fn task_697_no_platform_test_uses_live_credentials() {
     files.dedup();
     assert_eq!(
         files.len(),
-        37,
-        "task 697: expected the full platform test tree (35, this rollup \
+        38,
+        "task 697: expected the full platform test tree (36, this rollup \
          included) plus the two batch wave-8 files; found {} — re-pin",
         files.len()
     );
@@ -3363,9 +3363,25 @@ fn task_697_no_platform_test_uses_live_credentials() {
         wave2.contains("const LOOPBACK_HOST: &str = \"127.0.0.1\";"),
         "task 697: the wave-2 template's host must stay the loopback"
     );
+    let matrix_html = fs::read_to_string(
+        crate_dir()
+            .join("tests")
+            .join("parity_matrix_adapter_html.rs"),
+    )
+    .expect("task 697: the matrix html parity file");
+    let example_literal = format!("{}{}", concat!("htt", "ps://"), "example.com");
+    let e_literal = format!("{}{}", concat!("htt", "ps://"), "e.com");
+    assert!(
+        matrix_html.contains(&example_literal) && matrix_html.contains(&e_literal),
+        "task 697: the matrix html parity literals moved — re-pin the exception"
+    );
     let allowed: &[(&str, &str)] = &[
         ("parity_platform_entries.rs", "github.com"),
         ("parity_platform_entries.rs", "raft.build"),
+        // Matrix adapter_html parity literals from the pinned upstream tests;
+        // compared as strings, never used as a client target.
+        ("parity_matrix_adapter_html.rs", "example.com"),
+        ("parity_matrix_adapter_html.rs", "e.com"),
         ("rollup_v34.rs", "host"),
         ("wave2_adapters.rs", "{LOOPBACK_HOST}"),
         // main's telegram_v4 pins its loopback serve seam via a format!
@@ -3738,8 +3754,8 @@ fn task_700_lane_completion_report_published() {
     let batch_tests = list_rs(&batch_dir().join("tests"));
     let test_files = platform_tests.len() + batch_tests.len();
     assert_eq!(
-        test_files, 56,
-        "task 700: the test-file count moved (55 claimed + this rollup) — re-pin"
+        test_files, 57,
+        "task 700: the test-file count moved (56 claimed + this rollup) — re-pin"
     );
     let mut test_fns = 0usize;
     for path in platform_tests.iter().chain(batch_tests.iter()) {

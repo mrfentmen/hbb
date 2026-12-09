@@ -80,13 +80,21 @@ fn tex_in_link_text_renders_but_tex_in_url_cannot_break_out() {
         )
     );
 
-    for url in [
-        "https://e.com/$onmouseover=alert(1)//$",
-        "https://e.com/$ onfocus=alert(1) autofocus tabindex=1 //$",
+    for (url, restored) in [
+        (
+            "https://e.com/$onmouseover=alert(1)//$",
+            "https://e.com/$onmouseover=alert(1)//$",
+        ),
+        (
+            "https://e.com/$ onfocus=alert(1) autofocus tabindex=1 //$",
+            // Upstream `_latex_to_tokens` strips the tex before storing it, so
+            // `_tokens_to_tex_source` restores `$onfocus…$` without the space.
+            "https://e.com/$onfocus=alert(1) autofocus tabindex=1 //$",
+        ),
     ] {
         let (tokens, store) = latex_to_tokens(url);
         let html = sanitize_matrix_html(&format!("<a href=\"{tokens}\">x</a>"), &store);
-        assert_eq!(html, format!("<a href=\"{url}\">x</a>"), "{url}");
+        assert_eq!(html, format!("<a href=\"{restored}\">x</a>"), "{url}");
         assert!(!html.contains("data-mx-maths"), "{html}");
         assert!(!html.contains("<span"), "{html}");
         assert_eq!(html.matches("href=").count(), 1, "{html}");

@@ -1463,8 +1463,8 @@ fn task_594_no_test_double_audit_for_wave_six_code() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        38,
-        "task 594: expected the full production trees (platforms 35 + batch 3); \
+        39,
+        "task 594: expected the full production trees (platforms 36 + batch 3); \
          found {} — a source file moved; re-pin",
         sources.len()
     );
@@ -1862,8 +1862,8 @@ fn task_596_no_adapter_claims_support_without_a_real_caller() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        38,
-        "task 596: the production trees must be the pinned 38 files, found {}",
+        39,
+        "task 596: the production trees must be the pinned 39 files, found {}",
         sources.len()
     );
     for path in &sources {
@@ -2089,9 +2089,25 @@ fn task_597_no_platform_test_uses_live_credentials() {
         wave2.contains("const LOOPBACK_HOST: &str = \"127.0.0.1\";"),
         "task 597: the wave-2 template's host must stay the loopback"
     );
+    let matrix_html = fs::read_to_string(
+        crate_dir()
+            .join("tests")
+            .join("parity_matrix_adapter_html.rs"),
+    )
+    .expect("task 597: the matrix html parity file");
+    let example_literal = format!("{}{}", concat!("htt", "ps://"), "example.com");
+    let e_literal = format!("{}{}", concat!("htt", "ps://"), "e.com");
+    assert!(
+        matrix_html.contains(&example_literal) && matrix_html.contains(&e_literal),
+        "task 597: the matrix html parity literals moved — re-pin the exception"
+    );
     let allowed: &[(&str, &str)] = &[
         ("parity_platform_entries.rs", "github.com"),
         ("parity_platform_entries.rs", "raft.build"),
+        // Matrix adapter_html parity literals from the pinned upstream tests;
+        // compared as strings, never used as a client target.
+        ("parity_matrix_adapter_html.rs", "example.com"),
+        ("parity_matrix_adapter_html.rs", "e.com"),
         ("rollup_v34.rs", "host"),
         ("wave2_adapters.rs", "{LOOPBACK_HOST}"),
         // main's telegram_v4 pins its loopback serve seam via a format!
