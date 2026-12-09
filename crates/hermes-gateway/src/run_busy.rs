@@ -50,8 +50,7 @@ pub fn strip_slot(text: &str, slot: &str) -> Option<String> {
     if text == slot {
         return Some(String::new());
     }
-    text.strip_prefix(&format!("{slot}:"))
-        .map(str::to_owned)
+    text.strip_prefix(&format!("{slot}:")).map(str::to_owned)
 }
 
 /// `_tail_has_slot` (`:77-80`).
@@ -115,7 +114,8 @@ pub fn same_chat_runs(
 
 /// `_sibling_thread_run_keys` (`:1494-1508`).
 pub fn sibling_thread_run_keys(source: &SourceRef, runs: &[ChatRun]) -> Vec<String> {
-    let (Some(thread_id), false) = (source.thread_id.as_deref(), source.chat_type.is_empty()) else {
+    let (Some(thread_id), false) = (source.thread_id.as_deref(), source.chat_type.is_empty())
+    else {
         return Vec::new();
     };
     runs.iter()
@@ -128,7 +128,9 @@ pub fn sibling_thread_run_keys(source: &SourceRef, runs: &[ChatRun]) -> Vec<Stri
 pub fn chat_scoped_run_keys(source: &SourceRef, runs: &[ChatRun]) -> Vec<String> {
     let thread_id = source.thread_id.as_deref().unwrap_or_default();
     runs.iter()
-        .filter(|run| thread_id.is_empty() || run.tail.is_empty() || tail_has_slot(&run.tail, thread_id))
+        .filter(|run| {
+            thread_id.is_empty() || run.tail.is_empty() || tail_has_slot(&run.tail, thread_id)
+        })
         .map(|run| run.key.clone())
         .collect()
 }
@@ -221,7 +223,10 @@ pub fn active_session_rejection(
 /// the resolved display setting (default true).
 pub fn busy_steer_ack_enabled(env: Option<&str>, configured: bool) -> bool {
     match env {
-        Some(value) => matches!(value.trim().to_lowercase().as_str(), "1" | "true" | "yes" | "on"),
+        Some(value) => matches!(
+            value.trim().to_lowercase().as_str(),
+            "1" | "true" | "yes" | "on"
+        ),
         None => configured,
     }
 }
@@ -268,7 +273,10 @@ pub fn busy_slash_route(
         }
     }
     if matches!(&route, BusySlashRoute::Reject(_))
-        && matches!(command.busy_policy.as_str(), "dispatch" | "interrupt_then_dispatch")
+        && matches!(
+            command.busy_policy.as_str(),
+            "dispatch" | "interrupt_then_dispatch"
+        )
     {
         if let Some(handler) = plain_handlers.get(&command.name) {
             route = BusySlashRoute::Plain(handler.clone());
@@ -328,7 +336,10 @@ pub fn run_confirmed_destructive_slash(
     let persisted = choice == "always" && save_optout();
     let result = execute();
     if choice == "always" {
-        format!("{result}{}", destructive_optout_note(persisted, |key| translate(key, command)))
+        format!(
+            "{result}{}",
+            destructive_optout_note(persisted, |key| translate(key, command))
+        )
     } else {
         result
     }
@@ -385,7 +396,9 @@ pub fn is_stale_restart_redelivery(
             consume_boot_signal: true,
         };
     }
-    let fresh = marker.requested_at.is_none_or(|requested| now.saturating_sub(requested) < RESTART_MARKER_AGE_LIMIT);
+    let fresh = marker
+        .requested_at
+        .is_none_or(|requested| now.saturating_sub(requested) < RESTART_MARKER_AGE_LIMIT);
     RestartDecision {
         stale: fresh,
         consume_boot_signal: false,
