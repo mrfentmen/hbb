@@ -338,6 +338,16 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/telegram_chunking.rs",
     ),
     (
+        "discord_exec_approval_view_src",
+        "hermes-platforms",
+        "src/discord_exec_approval_view.rs",
+    ),
+    (
+        "discord_exec_approval_view",
+        "hermes-platforms",
+        "tests/parity_discord_exec_approval_view.rs",
+    ),
+    (
         "durability",
         "hermes-batch",
         "tests/hardening_durability.rs",
@@ -546,7 +556,11 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "51–60",
         "discord",
         "integration (REST adapter)",
-        &["parity_entries"],
+        &[
+            "parity_entries",
+            "discord_exec_approval_view_src",
+            "discord_exec_approval_view",
+        ],
     ),
     (
         "V6",

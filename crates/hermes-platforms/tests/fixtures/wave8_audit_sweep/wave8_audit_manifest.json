@@ -18,6 +18,7 @@
       "files": [
         "adapter.rs",
         "discord.rs",
+        "discord_exec_approval_view.rs",
         "lib.rs",
         "matrix.rs",
         "metrics.rs",

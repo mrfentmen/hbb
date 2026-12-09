@@ -301,7 +301,9 @@ fn a_request_settled_elsewhere_is_not_resolved_by_a_late_click() {
         ),
         ResolveAction::Ephemeral("[platform.discord.approval.no_longer_pending]".into())
     );
-    assert!(!view.resolved);
+    // Upstream leaves `resolved` set before the resolve call; the card is left alone but will
+    // answer later clicks with the already-resolved notice. Only the settle flag is rolled back.
+    assert!(view.resolved);
     assert!(!view.backend_settled);
 }
 
@@ -354,15 +356,15 @@ fn timeout_and_settlement_serialize_retirement() {
     assert!(card.resolved);
     assert!(!card.backend_settled);
     assert!(card.disabled);
+    // A text answer arriving after the timeout owns the final footer.
+    assert_eq!(
+        card.retire(RetireReason::Resolved, true, &Tr),
+        Some("[platform.discord.approval.already_resolved]".into())
+    );
     assert_eq!(
         card.on_timeout(&Tr),
         None,
         "a queued timeout cannot overwrite the settlement"
-    );
-    assert_eq!(
-        card.retire(RetireReason::Resolved, true, &Tr),
-        None,
-        "a click that settled the backend suppresses every later edit"
     );
 
     for (reason, footer) in [
