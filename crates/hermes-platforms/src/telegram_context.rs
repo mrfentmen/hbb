@@ -115,8 +115,8 @@ fn entity_span(source: &str, entity: &Entity) -> Option<String> {
         return None;
     }
     let units: Vec<u16> = source.encode_utf16().collect();
-    let start = entity.offset.checked_mul(2)?;
-    let end = entity.offset.checked_add(entity.length)?.checked_mul(2)?;
+    let start = entity.offset;
+    let end = entity.offset.checked_add(entity.length)?;
     let span = units.get(start..end)?;
     String::from_utf16(span).ok()
 }

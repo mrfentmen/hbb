@@ -154,7 +154,7 @@ fn reply_expected_follows_who_the_group_message_addresses() {
         (group(" /status"), Some(true)),
         (
             Message {
-                chat_type: "private".to_string(),
+                chat_type: "dm".to_string(),
                 ..group("hello")
             },
             Some(true),
