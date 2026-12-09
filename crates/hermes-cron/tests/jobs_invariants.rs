@@ -57,10 +57,15 @@ fn no_agent_needs_script() {
         validate_job_mode_invariants(None, None, true, None, "/h/scripts", resolver(dir.path()))
             .unwrap_err();
     assert_eq!(e.to_string(), NO_AGENT_WITHOUT_SCRIPT_ERROR);
-    assert!(
-        validate_job_mode_invariants(None, None, true, Some("s.sh"), "/h/scripts", resolver(dir.path()))
-            .is_ok()
-    );
+    assert!(validate_job_mode_invariants(
+        None,
+        None,
+        true,
+        Some("s.sh"),
+        "/h/scripts",
+        resolver(dir.path())
+    )
+    .is_ok());
 }
 
 #[test]
@@ -84,10 +89,15 @@ fn command_line_script_rejected_names_scripts_dir() {
 fn plain_missing_filename_stays_creatable() {
     let dir = tempfile::tempdir().unwrap();
     assert!(!script_is_command_line("missing.sh", resolver(dir.path())));
-    assert!(
-        validate_job_mode_invariants(None, None, false, Some("missing.sh"), "/h/scripts", resolver(dir.path()))
-            .is_ok()
-    );
+    assert!(validate_job_mode_invariants(
+        None,
+        None,
+        false,
+        Some("missing.sh"),
+        "/h/scripts",
+        resolver(dir.path())
+    )
+    .is_ok());
 }
 
 #[test]
@@ -115,9 +125,15 @@ fn timezone_normalize() {
 fn grace_normalize() {
     assert_eq!(normalize_grace_minutes_value(&json!(null)).unwrap(), None);
     assert_eq!(normalize_grace_minutes_value(&json!("  ")).unwrap(), None);
-    assert_eq!(normalize_grace_minutes_value(&json!("30")).unwrap(), Some(30));
+    assert_eq!(
+        normalize_grace_minutes_value(&json!("30")).unwrap(),
+        Some(30)
+    );
     assert_eq!(normalize_grace_minutes_value(&json!(0)).unwrap(), Some(0));
-    assert_eq!(normalize_grace_minutes_value(&json!(30.0)).unwrap(), Some(30));
+    assert_eq!(
+        normalize_grace_minutes_value(&json!(30.0)).unwrap(),
+        Some(30)
+    );
     assert!(normalize_grace_minutes_value(&json!(true)).is_err());
     assert!(normalize_grace_minutes_value(&json!("abc")).is_err());
     assert!(normalize_grace_minutes_value(&json!(30.5)).is_err());
