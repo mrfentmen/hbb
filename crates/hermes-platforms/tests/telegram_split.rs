@@ -9,8 +9,8 @@ use std::rc::Rc;
 
 use hermes_platforms::telegram_split::{
     build_reply_document, quotable_text, reply_message_count, send_reply_document,
-    split_reply_anchor, strip_mdv2, utf16_len, DocumentSend, Metadata, DEFERRED_REUPLOAD_FLOOD_STAGE,
-    REPLY_FILE_MAX_BYTES,
+    split_reply_anchor, strip_mdv2, utf16_len, DocumentSend, Metadata,
+    DEFERRED_REUPLOAD_FLOOD_STAGE, REPLY_FILE_MAX_BYTES,
 };
 
 fn identity(text: &str) -> String {
@@ -70,7 +70,14 @@ fn reply_message_count_uses_rich_parts_then_utf16_chunks() {
         7
     );
     assert_eq!(
-        reply_message_count(4, "long content", None, no_rich_parts, identity, three_chunks),
+        reply_message_count(
+            4,
+            "long content",
+            None,
+            no_rich_parts,
+            identity,
+            three_chunks
+        ),
         3
     );
     assert_eq!(
@@ -93,9 +100,8 @@ fn utf16_len_counts_surrogate_pairs_and_message_budget() {
 
 #[test]
 fn reply_document_request_uses_basename_and_capped_caption() {
-    let short_caption = |caption: Option<&str>| {
-        caption.map(|text| text.chars().take(4).collect::<String>())
-    };
+    let short_caption =
+        |caption: Option<&str>| caption.map(|text| text.chars().take(4).collect::<String>());
     let doc = build_reply_document(
         "handle-1",
         "/tmp/replies/long-reply.md",

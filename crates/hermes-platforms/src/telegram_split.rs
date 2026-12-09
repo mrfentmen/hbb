@@ -107,9 +107,13 @@ pub fn build_reply_document(
     caption: Option<&str>,
     caption_1024: impl FnOnce(Option<&str>) -> Option<String>,
 ) -> ReplyDocument {
-    let filename = file_name
-        .map(str::to_string)
-        .unwrap_or_else(|| file_path.rsplit('/').next().unwrap_or(file_path).to_string());
+    let filename = file_name.map(str::to_string).unwrap_or_else(|| {
+        file_path
+            .rsplit('/')
+            .next()
+            .unwrap_or(file_path)
+            .to_string()
+    });
     ReplyDocument {
         handle: handle.into(),
         filename,
@@ -214,8 +218,24 @@ fn unescape_formatting(text: &str) -> String {
             && i + 1 < chars.len()
             && matches!(
                 chars[i + 1],
-                '_' | '*' | '[' | ']' | '(' | ')' | '~' | '`' | '>' | '#' | '+' | '-' | '=' | '|'
-                    | '{' | '}' | '.' | '!' | '\\'
+                '_' | '*'
+                    | '['
+                    | ']'
+                    | '('
+                    | ')'
+                    | '~'
+                    | '`'
+                    | '>'
+                    | '#'
+                    | '+'
+                    | '-'
+                    | '='
+                    | '|'
+                    | '{'
+                    | '}'
+                    | '.'
+                    | '!'
+                    | '\\'
             )
         {
             out.push(chars[i + 1]);
@@ -290,9 +310,7 @@ fn unescape_code_backslashes(region: &str) -> String {
     let mut out = String::new();
     let mut i = 0;
     while i < chars.len() {
-        if chars[i] == '\\'
-            && i + 1 < chars.len()
-            && (chars[i + 1] == '`' || chars[i + 1] == '\\')
+        if chars[i] == '\\' && i + 1 < chars.len() && (chars[i + 1] == '`' || chars[i + 1] == '\\')
         {
             out.push(chars[i + 1]);
             i += 2;
