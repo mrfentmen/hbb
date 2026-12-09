@@ -11,7 +11,9 @@ use hermes_platforms::voice_mixer::{
 
 fn peak(frame: &[u8]) -> i16 {
     frame
-        .chunks_exact(2)
+        .as_chunks::<2>()
+        .0
+        .iter()
         .map(|pair| i16::from_le_bytes([pair[0], pair[1]]))
         .fold(0i16, |best, sample| best.max(sample.abs()))
 }
