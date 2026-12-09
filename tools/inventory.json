@@ -13362,7 +13362,7 @@
     "agent.completion_notices.rendering": {
       "lines": 591,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tests.hermes_cli.test_win_pty_bridge": {
@@ -13451,7 +13451,7 @@
         "hermes_constants",
         "hermes_time"
       ],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "ts:apps.desktop.src.app.artifacts.artifact-utils": {
@@ -20015,7 +20015,7 @@
       "imports": [
         "hermes_constants"
       ],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "gateway.hosted_room_work_records": {
@@ -22101,7 +22101,7 @@
     "terminal_backends.sudo_askpass": {
       "lines": 372,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "ts:apps.desktop.src.themes.vscode": {
@@ -47155,7 +47155,7 @@
     "tools.connectors.gateway.errors": {
       "lines": 177,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "hermes_cli.web_server_file_tickets": {
@@ -47710,7 +47710,7 @@
     "terminal_backends.process_registry_checkpoint": {
       "lines": 176,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "ts:apps.desktop.electron.notification-ipc.test": {
@@ -52857,7 +52857,7 @@
     "agent.vault_backends.base": {
       "lines": 157,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "speech.transcription.chunking": {
@@ -63993,7 +63993,7 @@
     "agent.completion_notices.awaiting": {
       "lines": 124,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tui_gateway.synthetic_turn": {
@@ -74624,7 +74624,7 @@
     "terminal_backends.remote_common": {
       "lines": 99,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "gateway.session_worker_delegation": {
@@ -83533,7 +83533,7 @@
     "plugins.platforms.telegram.telegram_topic_transfer": {
       "lines": 81,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "plugins.model-providers.kimi-coding.__init__": {
@@ -84830,7 +84830,7 @@
     "plugins.platforms.telegram.telegram_ingress": {
       "lines": 79,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "optional-skills.security.unbroker.scripts.paths": {
@@ -88204,7 +88204,7 @@
     "plugins.platforms.telegram.telegram_media_retry": {
       "lines": 73,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tests.test_display_hermes_home": {
@@ -90176,7 +90176,7 @@
     "utils.urls": {
       "lines": 70,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "agent.daemon_pool": {
@@ -105485,7 +105485,7 @@
     "plugins.platforms.telegram.telegram_dm_topic_send": {
       "lines": 43,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "plugins.model-providers.lmstudio.__init__": {
@@ -106338,7 +106338,7 @@
     "agent.browser_page_backend": {
       "lines": 42,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tui_gateway.contracts.machine": {
@@ -112044,7 +112044,7 @@
     "plugins.platforms.bluebubbles.gateway_env": {
       "lines": 31,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "plugins.platforms.matrix.adapter_sync": {
@@ -112282,7 +112282,7 @@
     "agent.auxiliary_profile_gates": {
       "lines": 31,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "agent.credential_pool_timestamps": {
@@ -113250,7 +113250,7 @@
     "agent.browser_page_registry": {
       "lines": 29,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "agent.jiter_preload": {
