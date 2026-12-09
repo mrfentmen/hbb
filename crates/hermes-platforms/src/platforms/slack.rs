@@ -183,9 +183,7 @@ pub mod adapter_vault_code {
         }
 
         pub fn live(&self, token: &str, now: f64) -> Option<&VaultCodeCard> {
-            self.cards
-                .get(token)
-                .filter(|card| now < card.expires_at)
+            self.cards.get(token).filter(|card| now < card.expires_at)
         }
 
         pub fn remove(&mut self, token: &str) -> Option<VaultCodeCard> {
@@ -239,12 +237,7 @@ pub mod adapter_vault_code {
             && (card.team_id.is_empty() || team_id.is_empty() || team_id == card.team_id)
     }
 
-    fn modal_view(
-        token: &str,
-        title: &str,
-        submit: &str,
-        label: &str,
-    ) -> Value {
+    fn modal_view(token: &str, title: &str, submit: &str, label: &str) -> Value {
         json!({
             "type": "modal",
             "callback_id": VIEW_CALLBACK,
@@ -303,12 +296,7 @@ pub mod adapter_vault_code {
             return OpenDecision::Ephemeral(KEY_NOT_AUTHOR);
         }
         OpenDecision::Modal {
-            view: modal_view(
-                started.token,
-                texts.title,
-                texts.submit,
-                texts.label,
-            ),
+            view: modal_view(started.token, texts.title, texts.submit, texts.label),
             trigger_id: started.trigger_id.to_string(),
         }
     }
