@@ -27,13 +27,15 @@ fn dm_event(text: &str) -> MessageEvent {
 }
 
 fn adapter_with_topic(thread_id: i64, name: &str, created: bool) -> TopicTransferAdapter {
-    let mut adapter = TopicTransferAdapter::default();
-    adapter.topic_transfer_fn = Some(Box::new(move |_| {
-        Ok(Some(TopicTransfer {
-            thread_id: thread_id.to_string(),
-            created,
-        }))
-    }));
+    let mut adapter = TopicTransferAdapter {
+        topic_transfer_fn: Some(Box::new(move |_| {
+            Ok(Some(TopicTransfer {
+                thread_id: thread_id.to_string(),
+                created,
+            }))
+        })),
+        ..TopicTransferAdapter::default()
+    };
     adapter
         .dm_topics
         .push((format!("208214988:{name}"), thread_id));
@@ -128,9 +130,9 @@ fn plaintext_restart_is_coerced_before_the_lobby_command_guard() {
 
 #[test]
 fn recovery_applies_prompt_inputs_only_when_the_thread_changes() {
-    let mut adapter = adapter_with_topic(17585, "research", false);
+    let adapter = adapter_with_topic(17585, "research", false);
     let mut event = dm_event("resume");
-    apply_topic_recovery_with_inputs(&mut adapter, &mut event, |event| {
+    apply_topic_recovery_with_inputs(&adapter, &mut event, |event| {
         if let Some(source) = event.source.as_mut() {
             source.thread_id = Some("17585".into());
         }

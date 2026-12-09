@@ -27,13 +27,15 @@ fn event(text: &str) -> MessageEvent {
 
 #[test]
 fn opt_in_transfer_opens_a_topic_and_clears_the_root_anchor() {
-    let mut adapter = TopicTransferAdapter::default();
-    adapter.topic_transfer_fn = Some(Box::new(|_| {
-        Ok(Some(TopicTransfer {
-            thread_id: "17585".into(),
-            created: true,
-        }))
-    }));
+    let mut adapter = TopicTransferAdapter {
+        topic_transfer_fn: Some(Box::new(|_| {
+            Ok(Some(TopicTransfer {
+                thread_id: "17585".into(),
+                created: true,
+            }))
+        })),
+        ..TopicTransferAdapter::default()
+    };
     adapter.dm_topics.push(("208214988:Research".into(), 17585));
     adapter.dm_topics_config.push(json!({
         "chat_id": "208214988",
@@ -58,8 +60,10 @@ fn opt_in_transfer_opens_a_topic_and_clears_the_root_anchor() {
 
 #[test]
 fn topic_creation_failure_leaves_lobby_recovery_untouched() {
-    let mut adapter = TopicTransferAdapter::default();
-    adapter.topic_transfer_fn = Some(Box::new(|_| Err("createForumTopic: 429".into())));
+    let mut adapter = TopicTransferAdapter {
+        topic_transfer_fn: Some(Box::new(|_| Err("createForumTopic: 429".into()))),
+        ..TopicTransferAdapter::default()
+    };
     let mut event = event("start research");
     let before = event.clone();
     apply_root_dm_topic_transfer(&mut adapter, &mut event);
@@ -68,13 +72,15 @@ fn topic_creation_failure_leaves_lobby_recovery_untouched() {
 
 #[test]
 fn root_dm_command_stays_in_the_lobby_even_when_opted_in() {
-    let mut adapter = TopicTransferAdapter::default();
-    adapter.topic_transfer_fn = Some(Box::new(|_| {
-        Ok(Some(TopicTransfer {
-            thread_id: "17585".into(),
-            created: true,
-        }))
-    }));
+    let mut adapter = TopicTransferAdapter {
+        topic_transfer_fn: Some(Box::new(|_| {
+            Ok(Some(TopicTransfer {
+                thread_id: "17585".into(),
+                created: true,
+            }))
+        })),
+        ..TopicTransferAdapter::default()
+    };
     let mut event = event("/topic");
     event.allow_gateway_control = true;
     apply_root_dm_topic_transfer(&mut adapter, &mut event);
@@ -92,6 +98,6 @@ fn parent_chat_prompt_is_used_when_thread_has_no_prompt() {
     if let Some(source) = event.source.as_mut() {
         source.thread_id = Some("9999".into());
     }
-    apply_topic_prompt_inputs(&mut adapter, &mut event);
+    apply_topic_prompt_inputs(&adapter, &mut event);
     assert_eq!(event.channel_prompt.as_deref(), Some("dm prompt"));
 }

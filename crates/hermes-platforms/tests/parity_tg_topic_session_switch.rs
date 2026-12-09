@@ -26,13 +26,15 @@ fn event(text: &str) -> MessageEvent {
 }
 
 fn adapter(thread_id: i64) -> TopicTransferAdapter {
-    let mut adapter = TopicTransferAdapter::default();
-    adapter.topic_transfer_fn = Some(Box::new(move |_| {
-        Ok(Some(TopicTransfer {
-            thread_id: thread_id.to_string(),
-            created: false,
-        }))
-    }));
+    let mut adapter = TopicTransferAdapter {
+        topic_transfer_fn: Some(Box::new(move |_| {
+            Ok(Some(TopicTransfer {
+                thread_id: thread_id.to_string(),
+                created: false,
+            }))
+        })),
+        ..TopicTransferAdapter::default()
+    };
     adapter
         .dm_topics
         .push(("208214988:Quarterly Tax Planning".into(), thread_id));
@@ -83,18 +85,18 @@ fn root_activation_without_a_transfer_creates_no_extra_topic() {
 
 #[test]
 fn recovery_reapplies_inputs_only_after_a_thread_change() {
-    let mut adapter = adapter(17585);
+    let adapter = adapter(17585);
     let mut event = event("resume");
     if let Some(source) = event.source.as_mut() {
         source.thread_id = Some("17585".into());
     }
     let before = event.source.clone();
-    apply_topic_recovery_with_inputs(&mut adapter, &mut event, |_| {});
+    apply_topic_recovery_with_inputs(&adapter, &mut event, |_| {});
     assert_eq!(event.source, before);
     assert_eq!(event.channel_prompt, None);
 
     let mut event = event("resume");
-    apply_topic_recovery_with_inputs(&mut adapter, &mut event, |event| {
+    apply_topic_recovery_with_inputs(&adapter, &mut event, |event| {
         if let Some(source) = event.source.as_mut() {
             source.thread_id = Some("17585".into());
         }
