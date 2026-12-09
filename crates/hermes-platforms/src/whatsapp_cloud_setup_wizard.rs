@@ -74,33 +74,26 @@ pub fn validate_phone_number_id(value: &str) -> Validation {
     Validation::valid()
 }
 
-fn numeric_id(
-    label: &str,
-    lo: usize,
-    hi: usize,
-    expected: &str,
-) -> impl Fn(&str) -> Validation + '_ {
-    move |value: &str| {
-        if value.is_empty() {
-            return required(label);
-        }
-        let s = value.trim();
-        if s.is_empty() || !s.bytes().all(|byte| byte.is_ascii_digit()) {
-            return Validation::invalid(format!("{label} must be numeric"));
-        }
-        if s.len() < lo || s.len() > hi {
-            return Validation::invalid(format!("{label} looks wrong (expected {expected})"));
-        }
-        Validation::valid()
+fn numeric_id(value: &str, label: &str, lo: usize, hi: usize, expected: &str) -> Validation {
+    if value.is_empty() {
+        return required(label);
     }
+    let s = value.trim();
+    if s.is_empty() || !s.bytes().all(|byte| byte.is_ascii_digit()) {
+        return Validation::invalid(format!("{label} must be numeric"));
+    }
+    if s.len() < lo || s.len() > hi {
+        return Validation::invalid(format!("{label} looks wrong (expected {expected})"));
+    }
+    Validation::valid()
 }
 
 pub fn validate_waba_id(value: &str) -> Validation {
-    numeric_id("WABA ID", 10, 25, "10-25 digits")(value)
+    numeric_id(value, "WABA ID", 10, 25, "10-25 digits")
 }
 
 pub fn validate_app_id(value: &str) -> Validation {
-    numeric_id("App ID", 13, 20, "15-16 digits")(value)
+    numeric_id(value, "App ID", 13, 20, "15-16 digits")
 }
 
 fn is_hex(s: &str) -> bool {
