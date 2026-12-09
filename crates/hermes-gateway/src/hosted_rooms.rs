@@ -385,7 +385,7 @@ pub fn validate_actor(actor: &Value, kind: &str) -> Result<(Value, String)> {
         .into_iter()
         .chain(OPTIONAL_ACTOR_FIELDS.iter().map(|(name, _)| *name))
         .collect();
-    let unknown: Vec<&str> = map
+    let unknown: BTreeSet<&str> = map
         .keys()
         .map(String::as_str)
         .filter(|key| !allowed.contains(key))
@@ -393,7 +393,7 @@ pub fn validate_actor(actor: &Value, kind: &str) -> Result<(Value, String)> {
     if !unknown.is_empty() {
         return Err(invalid(format!(
             "unknown actor fields: {}",
-            unknown.join(", ")
+            unknown.into_iter().collect::<Vec<_>>().join(", ")
         )));
     }
     let actor_kind = map
