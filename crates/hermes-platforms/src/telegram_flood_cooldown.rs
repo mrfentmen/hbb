@@ -154,7 +154,7 @@ impl TelegramFloodCooldown {
     ) -> FloodSendResult {
         self.load(now);
         let key = normalize_chat_id(chat_id);
-        let window = wait.max(1.0).min(MAX_WINDOW_SECONDS);
+        let window = wait.clamp(1.0, MAX_WINDOW_SECONDS);
         self.until.insert(key, now.loop_secs + window);
         self.dirty = true;
         FloodSendResult {
