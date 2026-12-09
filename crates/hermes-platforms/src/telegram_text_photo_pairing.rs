@@ -124,9 +124,11 @@ pub struct Event {
 impl Event {
     /// Upstream `MessageEvent.sender_id()`: the event's author, else the source's user.
     pub fn sender_id(&self) -> Option<String> {
-        self.user_id
-            .clone()
-            .or_else(|| self.source.as_ref().and_then(|source| source.user_id.clone()))
+        self.user_id.clone().or_else(|| {
+            self.source
+                .as_ref()
+                .and_then(|source| source.user_id.clone())
+        })
     }
 }
 
@@ -279,7 +281,12 @@ impl Pairing {
     }
 
     /// Move the claimed text into this media event and cancel its flush, only in the same lane.
-    pub fn absorb_claimed_text<F>(&self, msg: &Message, event: &mut Event, text_batch_key: F) -> bool
+    pub fn absorb_claimed_text<F>(
+        &self,
+        msg: &Message,
+        event: &mut Event,
+        text_batch_key: F,
+    ) -> bool
     where
         F: FnOnce(&mut Event) -> String,
     {

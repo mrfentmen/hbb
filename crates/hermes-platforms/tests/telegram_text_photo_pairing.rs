@@ -70,13 +70,15 @@ fn media_event(sender: &str, thread_id: Option<&str>) -> Event {
 /// The adapter's `_text_batch_key`: topic recovery runs on the copy and may rewrite its thread.
 fn batch_key(bindings: Vec<(String, String)>) -> impl FnMut(&mut Event) -> String {
     move |event| {
-        if let Some(source) = event.source.as_mut() {
-            if source.thread_id.is_none() {
-                for (chat, thread) in &bindings {
-                    if chat == &source.chat_id {
-                        source.thread_id = Some(thread.clone());
-                        break;
-                    }
+        if let Some(source) = event
+            .source
+            .as_mut()
+            .filter(|source| source.thread_id.is_none())
+        {
+            for (chat, thread) in &bindings {
+                if chat == &source.chat_id {
+                    source.thread_id = Some(thread.clone());
+                    break;
                 }
             }
         }
@@ -213,7 +215,10 @@ fn another_topic_or_a_later_binding_does_not_hold_the_question() {
     drop(handler);
 
     assert_eq!(event.text, "");
-    assert!(pairing.state().pending_text_batches.contains_key("100|10|1"));
+    assert!(pairing
+        .state()
+        .pending_text_batches
+        .contains_key("100|10|1"));
 }
 
 #[test]
@@ -245,10 +250,15 @@ fn a_due_flush_waits_only_for_a_live_claim() {
     assert_eq!(*waits.borrow(), vec![CLAIM_MAX_WAIT]);
 
     drop(handler); // the media handler returned, so the claim is set
-    pairing.wait_text_flush("k", Duration::from_millis(180), |_| {}, |delay| {
-        waits.borrow_mut().push(delay);
-        false
-    });
+    pairing.wait_text_flush(
+        "k",
+        Duration::from_millis(180),
+        |_| {},
+        |delay| {
+            waits.borrow_mut().push(delay);
+            false
+        },
+    );
     assert_eq!(*waits.borrow(), vec![CLAIM_MAX_WAIT]);
 }
 
@@ -258,10 +268,15 @@ fn an_unclaimed_batch_flushes_on_time_and_album_items_are_counted() {
     pairing.queue_text("k", text_event("1", "question"));
 
     let waits = Rc::new(RefCell::new(Vec::new()));
-    pairing.wait_text_flush("k", Duration::from_millis(180), |_| {}, |delay| {
-        waits.borrow_mut().push(delay);
-        false
-    });
+    pairing.wait_text_flush(
+        "k",
+        Duration::from_millis(180),
+        |_| {},
+        |delay| {
+            waits.borrow_mut().push(delay);
+            false
+        },
+    );
     assert!(waits.borrow().is_empty());
 
     let mut msg = photo_msg(14, "1");
