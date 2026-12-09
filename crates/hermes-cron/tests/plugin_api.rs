@@ -11,8 +11,8 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use hermes_cron::plugin_api::{
-    ensure_named_job, delivery_platforms, CreateJobRequest, DeliveryTarget, Job,
-    PluginApiError, PluginApiServices, RegistrationFailure, ScopeError,
+    delivery_platforms, ensure_named_job, CreateJobRequest, DeliveryTarget, Job, PluginApiError,
+    PluginApiServices, RegistrationFailure, ScopeError,
 };
 
 #[derive(Default)]
@@ -116,11 +116,7 @@ impl PluginApiServices for TestServices {
         Ok(job)
     }
 
-    fn register_job(
-        &self,
-        home: Option<&Path>,
-        job: &Job,
-    ) -> Result<(), RegistrationFailure> {
+    fn register_job(&self, home: Option<&Path>, job: &Job) -> Result<(), RegistrationFailure> {
         let storage = self.storage_key(home);
         self.registrations
             .borrow_mut()
@@ -154,7 +150,11 @@ impl PluginApiServices for TestServices {
             if all || platform.eq_ignore_ascii_case("telegram") {
                 targets.push(DeliveryTarget {
                     platform: "Telegram".to_owned(),
-                    chat_id: if all { channel.clone() } else { part.to_owned() },
+                    chat_id: if all {
+                        channel.clone()
+                    } else {
+                        part.to_owned()
+                    },
                 });
             }
             if all || platform.eq_ignore_ascii_case("discord") {
@@ -248,8 +248,13 @@ fn existing_enabled_job_is_registered_again_and_left_unchanged() {
     let existing = job("j-1", "follow-up", "original", None, true);
     services.put(None, existing.clone());
 
-    let found =
-        ensure_named_job("follow-up", &request("new prompt", "every 9h"), None, &services).unwrap();
+    let found = ensure_named_job(
+        "follow-up",
+        &request("new prompt", "every 9h"),
+        None,
+        &services,
+    )
+    .unwrap();
 
     assert_eq!(found.id, existing.id);
     assert_eq!(found.prompt, "original");
@@ -265,8 +270,13 @@ fn existing_disabled_job_is_returned_without_registering() {
     let services = TestServices::default();
     services.put(None, job("j-1", "follow-up", "original", None, false));
 
-    let found =
-        ensure_named_job("follow-up", &request("new prompt", "every 9h"), None, &services).unwrap();
+    let found = ensure_named_job(
+        "follow-up",
+        &request("new prompt", "every 9h"),
+        None,
+        &services,
+    )
+    .unwrap();
 
     assert_eq!(found.id, "j-1");
     assert!(!found.enabled);
@@ -279,8 +289,13 @@ fn two_jobs_with_the_name_raise_and_create_nothing() {
     services.put(None, job("j-1", "follow-up", "a", None, true));
     services.put(None, job("j-2", "follow-up", "b", None, false));
 
-    let error =
-        ensure_named_job("follow-up", &request("c", "every 1h"), None, &services).unwrap_err();
+    let error = ensure_named_job(
+        "follow-up",
+        &request("c", "every 1h"),
+        None,
+        &services,
+    )
+    .unwrap_err();
     let message = error_text(&error);
 
     match error {
@@ -320,7 +335,10 @@ fn failed_registration_keeps_the_job_and_next_call_registers_it() {
                     registration.to_dict()["scheduler_registered"],
                     serde_json::json!(false)
                 );
-                assert_eq!(registration.to_dict()["retry_create"], serde_json::json!(false));
+                assert_eq!(
+                    registration.to_dict()["retry_create"],
+                    serde_json::json!(false)
+                );
                 assert!(registration.user_message().contains("The job is kept"));
             }
             other => panic!("expected registration error, got {other:?}"),
@@ -328,8 +346,13 @@ fn failed_registration_keeps_the_job_and_next_call_registers_it() {
         assert_eq!(services.all_jobs(None).len(), 1);
     }
 
-    let saved = ensure_named_job("follow-up", &request("check in", "every 1h"), None, &services)
-        .unwrap();
+    let saved = ensure_named_job(
+        "follow-up",
+        &request("check in", "every 1h"),
+        None,
+        &services,
+    )
+    .unwrap();
     assert_eq!(saved.id, "job-1");
     let registrations = services.registrations.borrow();
     assert_eq!(registrations.len(), 3);
@@ -340,8 +363,8 @@ fn failed_registration_keeps_the_job_and_next_call_registers_it() {
 fn names_cron_cannot_store_verbatim_are_refused_before_anything_is_written() {
     let services = TestServices::default();
     for name in ["", "  ", " follow-up "] {
-        let error = ensure_named_job(name, &request("check in", "every 1h"), None, &services)
-            .unwrap_err();
+        let error =
+            ensure_named_job(name, &request("check in", "every 1h"), None, &services).unwrap_err();
         assert!(error_text(&error).contains("non-empty with no leading or trailing whitespace"));
     }
     assert!(services.all_jobs(None).is_empty());
@@ -406,12 +429,20 @@ fn home_wins_over_a_cron_store_the_caller_is_already_inside() {
     let services = TestServices::default();
     *services.active_home.borrow_mut() = Some(mine.clone());
 
-    ensure_named_job("follow-up", &request("check in", "every 1h"), Some(&other), &services)
-        .unwrap();
+    ensure_named_job(
+        "follow-up",
+        &request("check in", "every 1h"),
+        Some(&other),
+        &services,
+    )
+    .unwrap();
 
     assert!(services.all_jobs(Some(&mine)).is_empty());
     assert_eq!(services.all_jobs(Some(&other)).len(), 1);
-    assert_eq!(services.active_home.borrow().as_deref(), Some(mine.as_path()));
+    assert_eq!(
+        services.active_home.borrow().as_deref(),
+        Some(mine.as_path())
+    );
 }
 
 #[test]
@@ -428,7 +459,10 @@ fn a_hosted_activity_cannot_target_another_profile() {
         &services,
     )
     .unwrap_err();
-    assert!(matches!(error, PluginApiError::Scope(ScopeError::ProfileSwitchRefused)));
+    assert!(matches!(
+        error,
+        PluginApiError::Scope(ScopeError::ProfileSwitchRefused)
+    ));
 
     assert!(services.all_jobs(Some(&other)).is_empty());
     assert!(services.registrations.borrow().is_empty());
@@ -437,7 +471,10 @@ fn a_hosted_activity_cannot_target_another_profile() {
 #[test]
 fn unique_unknown_job_and_no_cron_run_answer_none() {
     let services = TestServices::default();
-    assert_eq!(delivery_platforms(Some("no-such-job"), None, &services).unwrap(), None);
+    assert_eq!(
+        delivery_platforms(Some("no-such-job"), None, &services).unwrap(),
+        None
+    );
     assert_eq!(delivery_platforms(None, None, &services).unwrap(), None);
 }
 
@@ -448,20 +485,24 @@ fn explicit_home_requires_a_job_id_and_a_missing_home_answers_none() {
     let services = TestServices::default();
 
     let error = delivery_platforms(None, Some(tmp.path()), &services).unwrap_err();
-    assert_eq!(error_text(&error), "job_id is required when home is specified");
-    assert_eq!(delivery_platforms(Some("j-1"), Some(&missing), &services).unwrap(), None);
+    assert_eq!(
+        error_text(&error),
+        "job_id is required when home is specified"
+    );
+    assert_eq!(
+        delivery_platforms(Some("j-1"), Some(&missing), &services).unwrap(),
+        None
+    );
     assert!(!missing.exists());
 }
 
 #[test]
 fn no_job_id_uses_the_firing_run_even_after_a_disk_edit_or_delete() {
     let services = TestServices::default();
-    let mut run = job("j-1", "run", "p", Some("telegram"), true);
+    let run = job("j-1", "run", "p", Some("telegram"), true);
     *services.firing.borrow_mut() = Some(run.clone());
-    services.put(None, run.clone());
+    services.put(None, run);
 
-    run.deliver = Some("local".to_owned());
-    *services.firing.borrow_mut() = Some(run.clone());
     let mut saved = services.all_jobs(None).remove(0);
     saved.deliver = Some("local".to_owned());
     services
@@ -502,7 +543,10 @@ fn platforms_are_lowercased_deduped_and_never_carry_chat_ids() {
         .channels
         .borrow_mut()
         .insert(PathBuf::new(), "-100111222".to_owned());
-    services.put(None, job("j-1", "run", "p", Some("all,telegram:-100999"), true));
+    services.put(
+        None,
+        job("j-1", "run", "p", Some("all,telegram:-100999"), true),
+    );
 
     let result = delivery_platforms(Some("j-1"), None, &services).unwrap();
 
@@ -534,7 +578,10 @@ fn a_target_home_uses_that_profiles_channels() {
 
     let platforms = delivery_platforms(Some(&created.id), Some(&other), &services).unwrap();
 
-    assert_eq!(platforms, Some(vec!["telegram".to_owned(), "discord".to_owned()]));
+    assert_eq!(
+        platforms,
+        Some(vec!["telegram".to_owned(), "discord".to_owned()])
+    );
     assert!(services.active_home.borrow().is_none());
 }
 
