@@ -1223,7 +1223,7 @@ fn production_sources() -> Vec<PathBuf> {
     files
 }
 
-/// Task 544: tier 1 — the production trees (platforms 34 + batch 3 files)
+/// Task 544: tier 1 — the production trees (platforms 36 + batch 3 files)
 /// are free of the full test-double and deferred-work vocabulary in
 /// code-only views, with the batch impl-census pin holding (the only
 /// `ItemExecutor` impl is the cfg(test) double in runner.rs); tier 2 — the
@@ -1237,8 +1237,8 @@ fn task_544_no_test_double_audit_for_wave_five_code() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        38,
-        "task 544: expected the full production trees (platforms 35 + batch \
+        39,
+        "task 544: expected the full production trees (platforms 36 + batch \
          3); found {} — a source file moved; re-pin",
         sources.len()
     );
