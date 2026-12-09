@@ -7,6 +7,7 @@
 pub mod backend_migration_marker;
 pub mod build_info;
 pub mod cli_backup_command;
+pub mod cli_commands_worktree;
 pub mod cli_reload_command;
 pub mod cli_output;
 pub mod cli_tui_wrap;

@@ -3,7 +3,8 @@
 //!
 //! PARITY: the `build_*_parser` modules @ a6d60ed (console, bundles,
 //! checkpoints, completion, logout, dump, insights, status, moa,
-//! monitoring, pets, prompt_size, vault), plus `add_json_flag` in
+//! monitoring, pets, prompt_size, vault, acp, memory), plus
+//! `add_json_flag`, `add_accept_hooks_flag` and `add_yes_flag` in
 //! `subcommands/_shared.py`.
 //!
 //! The Rust CLI (`cli.rs`) is M1-surface-only on purpose: commands
@@ -313,6 +314,87 @@ pub fn vault() -> SubcommandSpec {
     )
 }
 
+/// `acp`: the ACP server mode flags; handler `cmd_acp`. Carries the
+/// shared `--accept-hooks` flag (`add_accept_hooks_flag`).
+pub fn acp() -> SubcommandSpec {
+    spec(
+        "acp",
+        "Run Hermes Agent as an ACP (Agent Client Protocol) server",
+        "Start Hermes Agent in ACP mode for editor integration (VS Code, Zed, JetBrains)",
+        vec![
+            ArgSpec::flag(
+                "--accept-hooks",
+                "Auto-approve unseen shell hooks without a TTY prompt \
+                 (equivalent to HERMES_ACCEPT_HOOKS=1 / hooks_auto_accept: true).",
+            ),
+            ArgSpec::flag(
+                "--version",
+                "Print Hermes ACP version and exit",
+            ),
+            ArgSpec::flag(
+                "--check",
+                "Verify ACP dependencies and adapter imports, then exit",
+            ),
+            ArgSpec::flag(
+                "--setup",
+                "Run interactive Hermes provider/model setup for ACP terminal auth",
+            ),
+            ArgSpec::flag(
+                "--setup-browser",
+                "Install PM's pinned Chromium for browser_exec (idempotent).",
+            ),
+            ArgSpec::flag(
+                "--yes",
+                "Accept all prompts (used by --setup-browser to skip the \
+                 ~400 MB Chromium download confirmation).",
+            ),
+        ],
+        SubcommandHandler::Cmd("cmd_acp"),
+    )
+}
+
+/// `memory`: nested `setup|status|off|reset`; handler `cmd_memory`.
+/// `reset` carries the shared `--yes/-y` flag (`add_yes_flag`) and a
+/// `--target` choice defaulting to `all`.
+pub fn memory() -> SubcommandSpec {
+    let mut memory = spec(
+        "memory",
+        "Configure external memory provider",
+        "Set up and manage external memory provider plugins.\n\n\
+         Catalog providers (e.g. honcho, hindsight, supermemory,\n\
+         mem0, openviking, holographic): hermes plugins install <name>.\n\n\
+         Only one external provider can be active at a time.\n\
+         Built-in memory (MEMORY.md/USER.md) is always active.",
+        vec![],
+        SubcommandHandler::Cmd("cmd_memory"),
+    );
+    memory.nested = vec![
+        ("setup", &[]),
+        ("status", &[]),
+        ("off", &[]),
+        ("reset", &[]),
+    ];
+    memory
+}
+
+/// `memory reset`'s arguments: the shared `--yes/-y` flag plus the
+/// `--target` choice (`all` default).
+pub fn memory_reset_args() -> Vec<ArgSpec> {
+    vec![
+        ArgSpec::flag("--yes", "Skip confirmation prompt"),
+        ArgSpec::choice("--target", "Which store to reset: 'all' (default), 'memory', or 'user'", &["all", "memory", "user"], "all"),
+    ]
+}
+
+/// `memory setup`'s optional provider argument ("Provider to
+/// configure directly (e.g. honcho), skipping the picker").
+pub fn memory_setup_provider_arg() -> ArgSpec {
+    ArgSpec::option(
+        "provider",
+        "Provider to configure directly (e.g. honcho), skipping the picker",
+    )
+}
+
 /// Every subcommand spec above, in upstream module order.
 pub fn all() -> Vec<SubcommandSpec> {
     vec![
@@ -329,6 +411,8 @@ pub fn all() -> Vec<SubcommandSpec> {
         pets(),
         prompt_size(),
         vault(),
+        acp(),
+        memory(),
     ]
 }
 
@@ -356,19 +440,20 @@ mod tests {
     use super::*;
 
     #[test]
-    fn all_thirteen_specs_present_with_handlers() {
+    fn all_fifteen_specs_present_with_handlers() {
         let specs = all();
         let names: Vec<&str> = specs.iter().map(|s| s.name).collect();
         assert_eq!(
             names,
             [
                 "console", "bundles", "checkpoints", "completion", "logout", "dump",
-                "insights", "status", "moa", "monitoring", "pets", "prompt-size", "vault"
+                "insights", "status", "moa", "monitoring", "pets", "prompt-size", "vault",
+                "acp", "memory"
             ]
         );
         assert_eq!(
             specs.iter().filter(|s| matches!(s.handler, SubcommandHandler::Cmd(_))).count(),
-            8
+            10
         );
     }
 
@@ -424,5 +509,38 @@ mod tests {
         assert!(matches!(vault().handler, SubcommandHandler::RegisterCli(_)));
         assert!(matches!(pets().handler, SubcommandHandler::RegisterCliBestEffort(_)));
         assert!(matches!(completion().handler, SubcommandHandler::CompletionWithParser));
+    }
+    #[test]
+    fn acp_flags_match_upstream_parser() {
+        let acp = acp();
+        assert!(matches!(acp.handler, SubcommandHandler::Cmd("cmd_acp")));
+        let names: Vec<&str> = acp.args.iter().map(|a| a.name.as_str()).collect();
+        assert_eq!(names, ["--accept-hooks", "--version", "--check", "--setup", "--setup-browser", "--yes"]);
+        assert!(acp.args.iter().all(|a| a.is_flag));
+        assert!(acp.description.contains("VS Code, Zed, JetBrains"));
+    }
+
+    #[test]
+    fn memory_nested_and_reset_args_match_upstream() {
+        let memory = memory();
+        assert!(matches!(memory.handler, SubcommandHandler::Cmd("cmd_memory")));
+        assert_eq!(
+            memory.nested,
+            vec![
+                ("setup", &[][..]),
+                ("status", &[][..]),
+                ("off", &[][..]),
+                ("reset", &[][..])
+            ]
+        );
+        assert!(memory.description.contains("hermes plugins install <name>"));
+        assert!(memory.description.contains("Built-in memory (MEMORY.md/USER.md) is always active."));
+        let reset = memory_reset_args();
+        assert!(reset[0].is_flag && reset[0].name == "--yes");
+        assert_eq!(reset[1].choices, ["all", "memory", "user"]);
+        assert_eq!(reset[1].default.as_deref(), Some("all"));
+        assert!(validate_value(&memory, "--target", "user").is_err());
+        let provider = memory_setup_provider_arg();
+        assert!(!provider.required && provider.default.is_none());
     }
 }

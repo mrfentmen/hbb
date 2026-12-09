@@ -5,7 +5,7 @@ No merges, no status writes (port_status/inventory/ledger/merge-log untouched). 
 Each item: read upstream @ a6d60ed + upstream tests, real Rust in owning crate, parity tests, one logical commit.
 Skip if already on origin/main or named by open PR (checked 2026-12-09: auth->__init__ named by #406/#314, excluded).
 
-Progress: 40/50 (9 blocked unticked).
+Progress: 41/50 (9 blocked unticked).
 
 - [x] 1. hermes_cli.sizefmt (20 LOC) -> crates/hermes-cli/src/sizefmt.rs + parity_sizefmt.rs; format_bytes incl. "?" fallback, TB tail.
 - [x] 2. persistence.sqlite._dashboard_procs (14) -> crates/hermes-state/src/dashboard_procs.rs + tests; subcommand index + ephemeral --port 0 detection ("serve"/"dashboard", "--port=0" strip).
@@ -53,7 +53,7 @@ Progress: 40/50 (9 blocked unticked).
 - [ ] 44. hermes_cli._old_updater (279) -> hermes-cli seam needed by item 8; port frame-detection equivalent only if expressible without Python frames, else blocker.
 - [x] 45. hermes_cli.update_cmd_common (38) -> hermes-cli per upstream.
 - [x] 46. hermes_cli.gateway_host_record (32) / gateway_replay_gap (32) -> hermes-cli; replay-gap owed_reply also consumed by item 21.
-- [ ] 47. hermes_cli.cli_commands_worktree (33) / subcommands.acp (33) / subcommands.memory (33) -> hermes-cli per upstream.
+- [x] 47. hermes_cli.cli_commands_worktree (33) / subcommands.acp (33) / subcommands.memory (33) -> hermes-cli per upstream.
 - [ ] 48. acp_adapter.content (282) / edit_approval (282) -> hermes-acp per upstream; check hermes-acp types.rs overlap.
 - [ ] 49. acp_adapter.events (297) / commands (313) -> hermes-acp per upstream; _build_plan_update_from_todo_result consumed by gateway_reply.
 - [ ] 50. Push branch, open ONE PR "agent/buffy/other-mods: production modules", report cycle: attempted/done, keys, head SHA, files, blockers, next 10 keys. Never merge.
