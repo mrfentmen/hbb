@@ -6,9 +6,7 @@
 
 use std::path::Path;
 
-use hermes_cron::notepad::{
-    Notepad, MAX_JOB_TOTAL_BYTES, MAX_KEY_CHARS, MAX_VALUE_BYTES,
-};
+use hermes_cron::notepad::{Notepad, MAX_JOB_TOTAL_BYTES, MAX_KEY_CHARS, MAX_VALUE_BYTES};
 
 fn db_in(dir: &Path) -> std::path::PathBuf {
     dir.join("cron").join("notepad.db")
@@ -22,17 +20,16 @@ fn set_get_overwrite_delete_and_list_sorted_by_key() {
     assert!(np.get_note("job-1", "cursor").unwrap().is_none());
     let note = np.set_note("job-1", "cursor", "page=1").unwrap();
     assert_eq!(
-        (
-            note.job_id.as_str(),
-            note.key.as_str(),
-            note.value.as_str()
-        ),
+        (note.job_id.as_str(), note.key.as_str(), note.value.as_str()),
         ("job-1", "cursor", "page=1")
     );
     assert!(!note.updated_at.is_empty());
 
     np.set_note("job-1", "cursor", "page=2").unwrap();
-    assert_eq!(np.get_note("job-1", "cursor").unwrap().as_deref(), Some("page=2"));
+    assert_eq!(
+        np.get_note("job-1", "cursor").unwrap().as_deref(),
+        Some("page=2")
+    );
     assert_eq!(np.list_notes("job-1").unwrap().len(), 1);
 
     np.set_note("job-1", "beta", "2").unwrap();
@@ -60,8 +57,14 @@ fn jobs_and_profiles_are_isolated_and_rows_survive_reopen() {
 
     // A fresh handle = a fresh cron wake-up reading the same profile DB.
     let reopened = Notepad::new(&db);
-    assert_eq!(reopened.get_note("job-1", "k").unwrap().as_deref(), Some("one"));
-    assert_eq!(reopened.get_note("job-2", "k").unwrap().as_deref(), Some("two"));
+    assert_eq!(
+        reopened.get_note("job-1", "k").unwrap().as_deref(),
+        Some("one")
+    );
+    assert_eq!(
+        reopened.get_note("job-2", "k").unwrap().as_deref(),
+        Some("two")
+    );
     assert_eq!(reopened.list_notes("job-1").unwrap().len(), 1);
 
     // A second profile's DB is never touched by the first profile's writes.
@@ -99,7 +102,10 @@ fn per_value_and_key_caps_match_upstream_and_leave_store_untouched() {
 
     let exact = "x".repeat(MAX_VALUE_BYTES);
     np.set_note("job-1", "exact", &exact).unwrap();
-    assert_eq!(np.get_note("job-1", "exact").unwrap().as_deref(), Some(exact.as_str()));
+    assert_eq!(
+        np.get_note("job-1", "exact").unwrap().as_deref(),
+        Some(exact.as_str())
+    );
 
     let key = "k".repeat(MAX_KEY_CHARS);
     np.set_note("job-1", &key, "v").unwrap();
@@ -107,8 +113,14 @@ fn per_value_and_key_caps_match_upstream_and_leave_store_untouched() {
         .set_note("job-1", &"k".repeat(MAX_KEY_CHARS + 1), "v")
         .unwrap_err()
         .contains("key too long"));
-    assert!(np.set_note("job-1", "", "v").unwrap_err().contains("key must be non-empty"));
-    assert!(np.set_note("", "k", "v").unwrap_err().contains("job_id must be non-empty"));
+    assert!(np
+        .set_note("job-1", "", "v")
+        .unwrap_err()
+        .contains("key must be non-empty"));
+    assert!(np
+        .set_note("", "k", "v")
+        .unwrap_err()
+        .contains("job_id must be non-empty"));
 }
 
 #[test]
@@ -117,7 +129,10 @@ fn cap_counts_utf8_bytes_not_characters() {
     let np = Notepad::new(db_in(dir.path()));
     let exact = "é".repeat(MAX_VALUE_BYTES / 2);
     np.set_note("job-1", "unicode", &exact).unwrap();
-    assert_eq!(np.get_note("job-1", "unicode").unwrap().as_deref(), Some(exact.as_str()));
+    assert_eq!(
+        np.get_note("job-1", "unicode").unwrap().as_deref(),
+        Some(exact.as_str())
+    );
     assert!(np
         .set_note("job-1", "unicode", &"é".repeat(MAX_VALUE_BYTES / 2 + 1))
         .unwrap_err()

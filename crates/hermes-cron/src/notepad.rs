@@ -128,7 +128,8 @@ impl Notepad {
         .map_err(|err| err.to_string())?;
         let result = body(&conn);
         if result.is_ok() {
-            conn.execute_batch("COMMIT").map_err(|err| err.to_string())?;
+            conn.execute_batch("COMMIT")
+                .map_err(|err| err.to_string())?;
         } else {
             let _ = conn.execute_batch("ROLLBACK");
         }
