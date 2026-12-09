@@ -8,9 +8,9 @@ use std::path::PathBuf;
 use chrono::{DateTime, Utc};
 use hermes_cron::scheduler_ownership::{
     claim_owner_is_dead, cron_run_scheduler_owned, hermes_home_key, legacy_cron_run_job,
-    live_gateway_ticking, profile_label_for_home, record_serves_profile, run_is_active,
-    run_is_scheduler_owned, runtime_status_is_stale, store_key, CronRunSession, Execution,
-    GatewaySnapshot, OwnershipState, ProfileContext,
+    profile_label_for_home, record_serves_profile, run_is_active, run_is_scheduler_owned,
+    runtime_status_is_stale, store_key, CronRunSession, Execution, GatewaySnapshot, OwnershipState,
+    ProfileContext,
 };
 use serde_json::json;
 use tempfile::tempdir;
