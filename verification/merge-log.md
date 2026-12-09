@@ -7,7 +7,6 @@ Append-only. Newest last.
 | 2026-12-07T23:52:56Z | 265 | agent/buffy/h10-gateway-hardening | lead | all green | 7d783c6 |
 | 2026-12-07T23:53:04Z | 266 | agent/vibe-2/w1-guard-pins | lead | all green | 5932b55 |
 | 2026-12-07T23:53:11Z | 268 | agent/vibe-2/w2-retry-events | lead | all green | 21d2133 |
-<<<<<<< HEAD
 | 2026-12-09T19:19:56Z | 949 | agent/hermes/p2-jobs_invariants | single-loop | all green (gates+ubuntu+macos) | 5f49c2c6 |
 | 2026-12-09T19:21:23Z | 946 | agent/opencode-1/p1-process-registry-wsl | single-loop | all green (gates+ubuntu+macos) | edbe765d |
 | 2026-12-09T19:21:43Z | 950 | agent/buffy/closure-1 | single-loop | all green (gates+ubuntu+macos, 36s/22s/16s) | edbe765d |
