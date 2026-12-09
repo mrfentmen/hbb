@@ -1,7 +1,7 @@
 # Hermes Agent → Hermes Agent Rust Conversion Ledger
 
-**Current strict completion: 0.61% of all tracked upstream modules (110/18093).**
-Production-only strict completion: **1.72%** (110/6383 production modules).
+**Current strict completion: 0.71% of all tracked upstream modules (128/18093).**
+Production-only strict completion: **2.01%** (128/6383 production modules).
 
 > This file is generated from `tools/inventory.json`; update the source ledger in `tools/port_status.json`, regenerate the inventory, then run `cargo run -q -p xtask -- ledger`. Only `done` counts toward the percentage. `partial` is intentionally zero credit until its stated parity seams are closed. AGENTS: generated-only — query JSON summaries per AGENTS.md §2; never read this file whole.
 
@@ -9,8 +9,8 @@ Production-only strict completion: **1.72%** (110/6383 production modules).
 
 | Scope | Done | Partial | Missing | Strict completion | Lines |
 |---|---:|---:|---:|---:|---:|
-| All tracked modules | 110 | 105 | 17878 | 0.61% | 5,737/4,158,815 done LOC |
-| Production modules | 110 | 105 | 6168 | 1.72% | 5,737/1,791,438 done LOC |
+| All tracked modules | 128 | 105 | 17860 | 0.71% | 8,906/4,158,815 done LOC |
+| Production modules | 128 | 105 | 6150 | 2.01% | 8,906/1,791,438 done LOC |
 
 Inventory source: `/Users/test/Desktop/hermes but better/.upstream-pin/a6d60ed` at `2026-12-05T09:57:05`.
 
@@ -142,25 +142,25 @@ Work bottom-up by phase. The list is regenerated from missing production rows, w
 | Order | Module | Phase | Upstream LOC | Task |
 |---:|---|---|---:|---|
 | 1 | `utils.spill_safety` | P1 | 92 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 2 | `utils.urls` | P1 | 70 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 3 | `utils.path_safety` | P1 | 30 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 4 | `agent.context_compressor` | P2 | 5,104 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 5 | `agent.conversation_compression` | P2 | 4,189 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 6 | `agent.chat_completion_helpers` | P2 | 3,922 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 7 | `agent.agent_runtime_helpers` | P2 | 3,258 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 8 | `agent.model_metadata` | P2 | 2,606 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 9 | `terminal_backends.process_registry` | P2 | 2,190 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 10 | `agent.agent_init` | P2 | 2,179 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 11 | `scripts.releases.authors_legacy` | P2 | 2,043 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 12 | `agent.tool_executor` | P2 | 2,000 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 13 | `agent.conversation_loop` | P2 | 1,994 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 14 | `agent.turn_recovery` | P2 | 1,993 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 15 | `persistence.sqlite._schema` | P2 | 1,982 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 16 | `persistence.sqlite.conversation._store.messages` | P2 | 1,981 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 17 | `agent.error_classifier` | P2 | 1,976 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 18 | `pm.packages` | P2 | 1,963 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 19 | `approval.detection.patterns` | P2 | 1,920 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 20 | `persistence.sqlite.conversation._store.sessions` | P2 | 1,920 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 2 | `utils.path_safety` | P1 | 30 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 3 | `agent.context_compressor` | P2 | 5,104 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 4 | `agent.conversation_compression` | P2 | 4,189 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 5 | `agent.chat_completion_helpers` | P2 | 3,922 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 6 | `agent.agent_runtime_helpers` | P2 | 3,258 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 7 | `agent.model_metadata` | P2 | 2,606 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 8 | `terminal_backends.process_registry` | P2 | 2,190 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 9 | `agent.agent_init` | P2 | 2,179 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 10 | `scripts.releases.authors_legacy` | P2 | 2,043 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 11 | `agent.tool_executor` | P2 | 2,000 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 12 | `agent.conversation_loop` | P2 | 1,994 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 13 | `agent.turn_recovery` | P2 | 1,993 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 14 | `persistence.sqlite._schema` | P2 | 1,982 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 15 | `persistence.sqlite.conversation._store.messages` | P2 | 1,981 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 16 | `agent.error_classifier` | P2 | 1,976 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 17 | `pm.packages` | P2 | 1,963 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 18 | `approval.detection.patterns` | P2 | 1,920 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 19 | `persistence.sqlite.conversation._store.sessions` | P2 | 1,920 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 20 | `tools.terminal_tool` | P2 | 1,890 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
 
 ## Operating protocol
 
@@ -243,7 +243,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `agent.auxiliary_managed_local` | production | P2 | 44 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `agent.auxiliary_openai_url` | production | P2 | 91 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `agent.auxiliary_plugin_oauth` | production | P2 | 45 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `agent.auxiliary_profile_gates` | production | P2 | 31 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `agent.auxiliary_profile_gates` | production | P2 | 31 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `agent.auxiliary_rate_limit_backoff` | production | P2 | 71 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `agent.auxiliary_reasoning_floor` | production | P2 | 126 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `agent.auxiliary_stream_recovery` | production | P2 | 68 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
@@ -263,8 +263,8 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `agent.billing_view` | production | P2 | 378 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `agent.bot_chain` | production | P2 | 178 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `agent.bounded_response` | production | P2 | 79 | 🟡 partial | Close every documented seam, add parity evidence, then promote to done. |
-| `agent.browser_page_backend` | production | P2 | 42 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `agent.browser_page_registry` | production | P2 | 29 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `agent.browser_page_backend` | production | P2 | 42 | ✅ done | Maintain parity evidence; no remaining task in this row. |
+| `agent.browser_page_registry` | production | P2 | 29 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `agent.browser_provider` | production | P2 | 57 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `agent.browser_registry` | production | P2 | 61 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `agent.cache_bounds` | production | P2 | 48 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
@@ -294,8 +294,8 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `agent.compaction_display` | production | P2 | 72 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `agent.compaction_events` | production | P2 | 345 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `agent.completion_notices.__init__` | production | P2 | 5 | ✅ done | Maintain parity evidence; no remaining task in this row. |
-| `agent.completion_notices.awaiting` | production | P2 | 124 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `agent.completion_notices.rendering` | production | P2 | 591 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `agent.completion_notices.awaiting` | production | P2 | 124 | ✅ done | Maintain parity evidence; no remaining task in this row. |
+| `agent.completion_notices.rendering` | production | P2 | 591 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `agent.compression_automation` | production | P2 | 25 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `agent.compression_facade` | production | P2 | 334 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `agent.compression_marker` | production | P2 | 86 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
@@ -695,7 +695,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `agent.usage_pricing` | production | P2 | 904 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `agent.vault_backend_registry` | production | P2 | 83 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `agent.vault_backends.__init__` | production | P2 | 18 | ✅ done | Maintain parity evidence; no remaining task in this row. |
-| `agent.vault_backends.base` | production | P2 | 157 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `agent.vault_backends.base` | production | P2 | 157 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `agent.vault_backends.bitwarden` | production | P2 | 135 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `agent.vault_backends.browser` | production | P2 | 224 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `agent.vault_backends.local` | production | P2 | 38 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
@@ -817,7 +817,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `cron.fire_claim_loss` | production | P4 | 68 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `cron.inbox` | production | P4 | 124 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `cron.incidents` | production | P4 | 293 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `cron.job_args` | production | P4 | 587 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `cron.job_args` | production | P4 | 587 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `cron.job_definition` | production | P4 | 88 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `cron.jobs` | production | P4 | 3,421 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `cron.jobs_error_text` | production | P4 | 40 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
@@ -2830,7 +2830,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `plugins.platforms.a2a.tools` | production | P4 | 369 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.bluebubbles.__init__` | production | P4 | 3 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.bluebubbles.adapter` | production | P4 | 774 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `plugins.platforms.bluebubbles.gateway_env` | production | P4 | 31 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `plugins.platforms.bluebubbles.gateway_env` | production | P4 | 31 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `plugins.platforms.buzz.__init__` | production | P4 | 3 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `plugins.platforms.buzz.adapter` | production | P4 | 1,966 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.buzz.buzz_cursors` | production | P4 | 88 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
@@ -2948,7 +2948,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `plugins.platforms.telegram.telegram_clarify_multi` | production | P4 | 129 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.telegram.telegram_context` | production | P4 | 108 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.telegram.telegram_dice` | production | P4 | 28 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `plugins.platforms.telegram.telegram_dm_topic_send` | production | P4 | 43 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `plugins.platforms.telegram.telegram_dm_topic_send` | production | P4 | 43 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `plugins.platforms.telegram.telegram_draft_budget` | production | P4 | 39 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.telegram.telegram_entities` | production | P4 | 252 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.telegram.telegram_flood_cooldown` | production | P4 | 138 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
@@ -2956,7 +2956,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `plugins.platforms.telegram.telegram_group_observe` | production | P4 | 54 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.telegram.telegram_held_inbound` | production | P4 | 199 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.telegram.telegram_ids` | production | P4 | 62 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `plugins.platforms.telegram.telegram_ingress` | production | P4 | 79 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `plugins.platforms.telegram.telegram_ingress` | production | P4 | 79 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `plugins.platforms.telegram.telegram_intake` | production | P4 | 18 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.telegram.telegram_latex` | production | P4 | 114 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.telegram.telegram_live_gates` | production | P4 | 30 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
@@ -2966,7 +2966,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `plugins.platforms.telegram.telegram_media_fetch` | production | P4 | 158 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.telegram.telegram_media_flood` | production | P4 | 254 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.telegram.telegram_media_group` | production | P4 | 122 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `plugins.platforms.telegram.telegram_media_retry` | production | P4 | 73 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `plugins.platforms.telegram.telegram_media_retry` | production | P4 | 73 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `plugins.platforms.telegram.telegram_network` | production | P4 | 573 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.telegram.telegram_outbound` | production | P4 | 91 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.telegram.telegram_overflow_edit` | production | P4 | 86 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
@@ -2982,7 +2982,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `plugins.platforms.telegram.telegram_status_indicator` | production | P4 | 117 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.telegram.telegram_text_photo_pairing` | production | P4 | 131 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.telegram.telegram_topic_routing` | production | P4 | 220 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `plugins.platforms.telegram.telegram_topic_transfer` | production | P4 | 81 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `plugins.platforms.telegram.telegram_topic_transfer` | production | P4 | 81 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `plugins.platforms.telegram.telegram_typing_gate` | production | P4 | 52 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.telegram.telegram_vault_code` | production | P4 | 195 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.telegram.telegram_voice_mention` | production | P4 | 58 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
@@ -3407,7 +3407,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `terminal_backends.modal` | production | P2 | 444 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `terminal_backends.path_utils` | production | P2 | 34 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `terminal_backends.process_registry` | production | P2 | 2,190 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `terminal_backends.process_registry_checkpoint` | production | P2 | 176 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `terminal_backends.process_registry_checkpoint` | production | P2 | 176 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `terminal_backends.process_registry_env_log` | production | P2 | 97 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `terminal_backends.process_registry_env_scope` | production | P2 | 44 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `terminal_backends.process_registry_output_log` | production | P2 | 135 | ✅ done | Maintain parity evidence; no remaining task in this row. |
@@ -3417,16 +3417,16 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `terminal_backends.process_registry_wait` | production | P2 | 32 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `terminal_backends.process_registry_wsl` | production | P2 | 34 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `terminal_backends.pty_query_responder` | production | P2 | 118 | ✅ done | Maintain parity evidence; no remaining task in this row. |
-| `terminal_backends.remote_common` | production | P2 | 99 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `terminal_backends.remote_common` | production | P2 | 99 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `terminal_backends.ssh` | production | P2 | 368 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `terminal_backends.streams` | production | P2 | 272 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `terminal_backends.sudo` | production | P2 | 569 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `terminal_backends.sudo_askpass` | production | P2 | 372 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `terminal_backends.sudo_askpass` | production | P2 | 372 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `terminal_backends.sudo_password_note` | production | P2 | 60 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `terminal_backends.teardown_scope` | production | P2 | 171 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `terminal_backends.terminal_scope` | production | P2 | 313 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `terminal_backends.vercel_sandbox` | production | P2 | 424 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `terminal_backends.workspace_paths` | production | P2 | 407 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `terminal_backends.workspace_paths` | production | P2 | 407 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `tests.__init__` | oracle/test | oracle | 0 | ⬜ missing | Read the upstream test; add the matching Rust parity coverage and evidence. |
 | `tests._fixtures.__init__` | oracle/test | oracle | 1 | ⬜ missing | Read the upstream test; add the matching Rust parity coverage and evidence. |
 | `tests._fixtures.child_lazy_install_fence` | oracle/test | oracle | 47 | ⬜ missing | Read the upstream test; add the matching Rust parity coverage and evidence. |
@@ -13048,7 +13048,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `tools.connectors.gateway.bridge` | production | P2 | 252 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `tools.connectors.gateway.client` | production | P2 | 559 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `tools.connectors.gateway.config` | production | P2 | 169 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `tools.connectors.gateway.errors` | production | P2 | 177 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `tools.connectors.gateway.errors` | production | P2 | 177 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `tools.connectors.gateway.files` | production | P2 | 325 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `tools.connectors.gateway.merge` | production | P2 | 223 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `tools.connectors.gateway.names` | production | P2 | 61 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
@@ -18269,7 +18269,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `utils.spill_safety` | production | P1 | 92 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `utils.text` | production | P1 | 111 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `utils.url_safety` | production | P1 | 694 | ✅ done | Maintain parity evidence; no remaining task in this row. |
-| `utils.urls` | production | P1 | 70 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `utils.urls` | production | P1 | 70 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 
 ---
 
