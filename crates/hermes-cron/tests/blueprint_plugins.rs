@@ -10,7 +10,7 @@ use hermes_cron::blueprint_plugins::{
 };
 use serde_json::{json, Map, Value};
 
-fn input(schedule: &str, prompt: &str) -> BlueprintInput<'_> {
+fn input<'a>(schedule: &'a str, prompt: &'a str) -> BlueprintInput<'a> {
     BlueprintInput {
         title: "Team standup digest",
         description: "Weekday summary of what changed in a repo.",
