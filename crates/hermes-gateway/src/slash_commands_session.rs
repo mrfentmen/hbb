@@ -169,7 +169,11 @@ pub fn telegram_private_chat_owner(
     chat_id: &str,
     user_id: &str,
 ) -> Option<(String, String)> {
-    if platform != TELEGRAM || !chat_type.eq_ignore_ascii_case("dm") || chat_id.is_empty() || user_id.is_empty() {
+    if platform != TELEGRAM
+        || !chat_type.eq_ignore_ascii_case("dm")
+        || chat_id.is_empty()
+        || user_id.is_empty()
+    {
         return None;
     }
     Some((chat_id.to_owned(), user_id.to_owned()))
@@ -315,12 +319,8 @@ pub fn persisted_row_proves_owner(
     if caller_uid.is_empty() {
         return false;
     }
-    let row_dm_owner = telegram_private_chat_owner(
-        &row.source,
-        &row.chat_type,
-        &row.chat_id,
-        &row.user_id,
-    );
+    let row_dm_owner =
+        telegram_private_chat_owner(&row.source, &row.chat_type, &row.chat_id, &row.user_id);
     if owner_of(source).is_some() && owner_of(source) == row_dm_owner {
         return true;
     }
@@ -464,7 +464,9 @@ fn split_shlex(raw: &str) -> Result<Vec<String>, String> {
                     quote = None;
                 } else if ch == '\\' {
                     match chars.next() {
-                        Some(next) if matches!(next, '"' | '\\' | '$' | '`' | '\n') => current.push(next),
+                        Some(next) if matches!(next, '"' | '\\' | '$' | '`' | '\n') => {
+                            current.push(next)
+                        }
                         Some(next) => {
                             current.push('\\');
                             current.push(next);
@@ -531,12 +533,22 @@ pub fn parse_session_listing_parts(parts: &[String]) -> (bool, bool, String, Opt
             }
             if matches!(lower.as_str(), "search" | "find") {
                 let query = parts[index + 1..].join(" ");
-                return (include_all, include_unnamed, String::new(), Some(query.trim().to_owned()));
+                return (
+                    include_all,
+                    include_unnamed,
+                    String::new(),
+                    Some(query.trim().to_owned()),
+                );
             }
         }
         target_parts.push(part.clone());
     }
-    (include_all, include_unnamed, target_parts.join(" ").trim().to_owned(), None)
+    (
+        include_all,
+        include_unnamed,
+        target_parts.join(" ").trim().to_owned(),
+        None,
+    )
 }
 
 /// PARITY: `_parse_resume_args` (lines 141-154).
@@ -629,7 +641,10 @@ pub fn parse_partial_compress_args(raw: &str) -> (bool, usize, Option<String>) {
     let tokens: Vec<&str> = lowered.split_whitespace().collect();
     let head = tokens.first().copied().unwrap_or("");
     if head == "here" {
-        let keep = tokens.get(1).map(|token| coerce_keep(token)).unwrap_or(DEFAULT_KEEP_LAST);
+        let keep = tokens
+            .get(1)
+            .map(|token| coerce_keep(token))
+            .unwrap_or(DEFAULT_KEEP_LAST);
         return (true, keep, None);
     }
     if matches!(head, "--keep" | "-k") && tokens.len() >= 2 {
@@ -685,7 +700,9 @@ pub struct CompressorState {
 /// shapes with an unmistakable prefix are masked; full redaction lives with
 /// `agent.redact` and is not reimplemented here.
 fn redact_for_ui(text: &str) -> String {
-    const PREFIXES: &[&str] = &["sk-", "sk-proj-", "ghp_", "gho_", "ghu_", "ghs_", "ghr_", "xoxb-", "xoxp-", "AKIA"];
+    const PREFIXES: &[&str] = &[
+        "sk-", "sk-proj-", "ghp_", "gho_", "ghu_", "ghs_", "ghr_", "xoxb-", "xoxp-", "AKIA",
+    ];
     let mut out = String::with_capacity(text.len());
     let mut rest = text;
     loop {
@@ -805,7 +822,11 @@ pub fn summarize_compress_preview(
                 .to_owned(),
         );
     }
-    if let Some(topic) = request.focus_topic.as_deref().filter(|topic| !topic.is_empty()) {
+    if let Some(topic) = request
+        .focus_topic
+        .as_deref()
+        .filter(|topic| !topic.is_empty())
+    {
         lines.push(format!("Focus topic: \"{topic}\""));
     }
     lines.push("Run the command again without --preview to apply.".to_owned());
@@ -828,7 +849,10 @@ pub fn compress_preview_reply(
         .cloned()
         .collect();
     let (_, _, _, _, report) = summarize_compress_preview(&visible, request, approx_tokens);
-    let mut lines: Vec<String> = report.into_iter().map(|line| format!("🗜️ {line}")).collect();
+    let mut lines: Vec<String> = report
+        .into_iter()
+        .map(|line| format!("🗜️ {line}"))
+        .collect();
     if !agg_note.is_empty() {
         lines.push(agg_note.to_owned());
     }
@@ -931,7 +955,9 @@ pub fn branch_reply(input: &BranchReply) -> String {
             input.title, input.msg_count, input.parent, input.new
         );
         if input.thread_fallback {
-            reply.push_str("\nNo thread could be created here, so the branch replaced this chat's session.");
+            reply.push_str(
+                "\nNo thread could be created here, so the branch replaced this chat's session.",
+            );
         }
         reply
     } else {
@@ -961,7 +987,10 @@ pub fn undo_preview(text: &str) -> String {
     if chars.len() > UNDO_PREVIEW_CHARS {
         format!(
             "{}...",
-            chars[..UNDO_PREVIEW_CHARS].iter().copied().collect::<String>()
+            chars[..UNDO_PREVIEW_CHARS]
+                .iter()
+                .copied()
+                .collect::<String>()
         )
     } else {
         text.to_owned()
@@ -975,7 +1004,9 @@ pub fn normalize_save_format(fmt: &str) -> Result<String, String> {
         "json" | "snapshot" => Ok("json".to_owned()),
         "md" | "markdown" => Ok("md".to_owned()),
         "html" => Ok("html".to_owned()),
-        _ => Err(format!("Unknown format '{token}' — expected one of: json, md, html")),
+        _ => Err(format!(
+            "Unknown format '{token}' — expected one of: json, md, html"
+        )),
     }
 }
 
@@ -1048,7 +1079,11 @@ pub fn format_gateway_session_listing(
         } else {
             format!("{numbered}.")
         };
-        let current_part = if row.is_current_session { " (current)" } else { "" };
+        let current_part = if row.is_current_session {
+            " (current)"
+        } else {
+            ""
+        };
         let source_part = if include_source && !row.source.is_empty() {
             format!(" `{}`", row.source)
         } else {
@@ -1060,7 +1095,11 @@ pub fn format_gateway_session_listing(
         } else {
             format!(" — _{preview}_")
         };
-        let row_title = if row.title.is_empty() { "—" } else { &row.title };
+        let row_title = if row.title.is_empty() {
+            "—"
+        } else {
+            &row.title
+        };
         lines.push(format!(
             "{marker} **{row_title}**{current_part}{source_part} — `{}`{preview_part}",
             row.id
@@ -1074,9 +1113,7 @@ pub fn format_gateway_session_listing(
         Some(command) => lines.push(format!(
             "Resume: `{command} 1` (a number above), `/resume <title>` or `/resume <session id>`."
         )),
-        None => lines.push(
-            "Resume: `/resume <title>` or `/resume <session id>`.".to_owned(),
-        ),
+        None => lines.push("Resume: `/resume <title>` or `/resume <session id>`.".to_owned()),
     }
     lines.push("More: `/resume all`, `/resume full`, `/resume search <query>`.".to_owned());
     lines.join("\n")
@@ -1186,7 +1223,8 @@ pub fn title_error_reply(error: &str) -> String {
     format!("⚠️ {error}")
 }
 
-pub const TITLE_EMPTY_AFTER_CLEAN: &str = "⚠️ Title is empty after cleanup. Please use printable characters.";
+pub const TITLE_EMPTY_AFTER_CLEAN: &str =
+    "⚠️ Title is empty after cleanup. Please use printable characters.";
 pub const TITLE_NOT_FOUND: &str = "Session not found in database.";
 
 /// PARITY: the `/topic` dispatch order (lines 989-998).
@@ -1220,7 +1258,8 @@ pub struct TopicCapabilities {
     pub allows_users_to_create_topics: Option<bool>,
 }
 
-pub const TOPIC_NOT_TELEGRAM_DM: &str = "The /topic command is only available in Telegram private chats.";
+pub const TOPIC_NOT_TELEGRAM_DM: &str =
+    "The /topic command is only available in Telegram private chats.";
 pub const TOPIC_UNAUTHORIZED: &str = "You are not authorized to use /topic on this bot.";
 pub const TOPIC_RESTORE_NEEDS_TOPIC: &str = "To restore a session, first create or open a Telegram topic, then send /topic <session-id> inside that topic. To create a new topic, open All Messages and send any message there.";
 pub const TOPIC_TOPICS_DISABLED: &str = "Telegram topics are not enabled for this bot yet.\n\nHow to enable them:\n1. Open @BotFather.\n2. Choose your bot.\n3. Open Bot Settings → Threads Settings.\n4. Turn on Threaded Mode and make sure users are allowed to create new threads.\n\nThen send /topic again.";
@@ -1270,9 +1309,11 @@ pub fn undo_removed(turns: usize, count: usize, preview: &str) -> String {
 }
 
 /// PARITY: the `/compress` replies decided before a provider call (lines 842-854).
-pub const COMPRESS_NOT_ENOUGH: &str = "Not enough conversation to compress (need at least 4 messages).";
+pub const COMPRESS_NOT_ENOUGH: &str =
+    "Not enough conversation to compress (need at least 4 messages).";
 pub const COMPRESS_NO_PROVIDER: &str = "No provider configured -- cannot compress.";
-pub const COMPRESS_NOTHING_TO_DO: &str = "Nothing to compress yet (the transcript is still all protected context).";
+pub const COMPRESS_NOTHING_TO_DO: &str =
+    "Nothing to compress yet (the transcript is still all protected context).";
 
 pub fn compress_failed(error: &str) -> String {
     format!("Compression failed: {error}")
@@ -1280,5 +1321,8 @@ pub fn compress_failed(error: &str) -> String {
 
 /// PARITY: the user-visible message count of a session transcript.
 pub fn user_message_count(history: &[ChatMessage]) -> usize {
-    history.iter().filter(|message| message.role == "user").count()
+    history
+        .iter()
+        .filter(|message| message.role == "user")
+        .count()
 }

@@ -22,10 +22,9 @@ use hermes_gateway::slash_commands_session::{
     save_filename, telegram_private_chat_owner, title_current_reply, title_error_reply,
     title_set_reply, topic_action, topic_bound_status, topic_capability_block, undo_count,
     undo_invalid_count, undo_preview, undo_removed, user_message_count, AdmissionRow, BranchReply,
-    ChatMessage, CompressorState, CompressSummary, DISCARD_NOTHING,
-    HISTORY_UNREADABLE, MATRIX, MIN_COMPRESS_MESSAGES, RETRY_NO_PREVIOUS,
-    SAVE_USAGE, TELEGRAM, TITLE_EMPTY_AFTER_CLEAN, TOPIC_RESTORE_NEEDS_TOPIC,
-    TOPIC_TOPICS_DISABLED, TOPIC_USER_DISALLOWED, UNDO_NOTHING,
+    ChatMessage, CompressSummary, CompressorState, DISCARD_NOTHING, HISTORY_UNREADABLE, MATRIX,
+    MIN_COMPRESS_MESSAGES, RETRY_NO_PREVIOUS, SAVE_USAGE, TELEGRAM, TITLE_EMPTY_AFTER_CLEAN,
+    TOPIC_RESTORE_NEEDS_TOPIC, TOPIC_TOPICS_DISABLED, TOPIC_USER_DISALLOWED, UNDO_NOTHING,
 };
 use hermes_gateway::slash_commands_session::{
     ResumeStore, SessionIsolation, SessionRow, SessionSource, SlashPolicy, TopicAction,
@@ -127,9 +126,18 @@ fn telegram_private_owner_requires_both_ids_and_a_dm() {
         telegram_private_chat_owner(TELEGRAM, "dm", "67890", "12345"),
         Some(("67890".to_owned(), "12345".to_owned()))
     );
-    assert_eq!(telegram_private_chat_owner(TELEGRAM, "DM", "67890", ""), None);
-    assert_eq!(telegram_private_chat_owner("signal", "dm", "67890", "12345"), None);
-    assert_eq!(telegram_private_chat_owner(TELEGRAM, "group", "67890", "12345"), None);
+    assert_eq!(
+        telegram_private_chat_owner(TELEGRAM, "DM", "67890", ""),
+        None
+    );
+    assert_eq!(
+        telegram_private_chat_owner("signal", "dm", "67890", "12345"),
+        None
+    );
+    assert_eq!(
+        telegram_private_chat_owner(TELEGRAM, "group", "67890", "12345"),
+        None
+    );
 }
 
 #[test]
@@ -176,7 +184,10 @@ fn shared_key_detection_follows_the_isolation_flags() {
     let mut observe = group.clone();
     observe.shared_session = true;
     assert!(is_shared_session_source(&observe, isolation));
-    assert!(!is_shared_session_source(&source(TELEGRAM, "c1", "dm", "", "u1"), isolation));
+    assert!(!is_shared_session_source(
+        &source(TELEGRAM, "c1", "dm", "", "u1"),
+        isolation
+    ));
     assert!(same_non_dm_origin(&observe, &group, isolation));
 }
 
@@ -208,7 +219,11 @@ fn persisted_rows_prove_owner_and_fail_closed_on_legacy_or_alt_keys() {
 
     let mut alt_caller = caller.clone();
     alt_caller.user_id_alt = "u-alt".to_owned();
-    assert!(!persisted_row_proves_owner(&alt_caller, &row("s1", "u1", "c1"), isolation));
+    assert!(!persisted_row_proves_owner(
+        &alt_caller,
+        &row("s1", "u1", "c1"),
+        isolation
+    ));
 
     let mut group = source(TELEGRAM, "c1", "group", "", "u1");
     group.shared_session = true;
@@ -229,21 +244,40 @@ fn resume_target_uses_live_origin_then_the_persisted_row() {
         origins: vec![("live".to_owned(), source(TELEGRAM, "c1", "dm", "", "u1"))],
         rows: vec![row("stored", "u1", "c1")],
     };
-    assert!(resume_target_allowed(&caller, "live", false, &policy, &store, isolation));
-    assert!(resume_target_allowed(&caller, "stored", false, &policy, &store, isolation));
-    assert!(!resume_target_allowed(&caller, "missing", false, &policy, &store, isolation));
+    assert!(resume_target_allowed(
+        &caller, "live", false, &policy, &store, isolation
+    ));
+    assert!(resume_target_allowed(
+        &caller, "stored", false, &policy, &store, isolation
+    ));
+    assert!(!resume_target_allowed(
+        &caller, "missing", false, &policy, &store, isolation
+    ));
 
     let intruder = source(TELEGRAM, "c1", "dm", "", "u2");
-    assert!(!resume_target_allowed(&intruder, "stored", false, &policy, &store, isolation));
-    assert!(!resume_target_allowed(&intruder, "stored", true, &policy, &store, isolation));
+    assert!(!resume_target_allowed(
+        &intruder, "stored", false, &policy, &store, isolation
+    ));
+    assert!(!resume_target_allowed(
+        &intruder, "stored", true, &policy, &store, isolation
+    ));
     let admin = source(TELEGRAM, "other-chat", "dm", "", "boss");
     assert!(resume_caller_is_admin(&admin, &policy));
-    assert!(resume_target_allowed(&admin, "stored", true, &policy, &store, isolation));
+    assert!(resume_target_allowed(
+        &admin, "stored", true, &policy, &store, isolation
+    ));
     // Gating disabled is not an admin grant for cross-origin resume.
     let gating_off = SlashPolicy::default();
     assert!(gating_off.is_admin("u2"));
     assert!(!resume_caller_is_admin(&intruder, &gating_off));
-    assert!(!resume_target_allowed(&intruder, "stored", true, &gating_off, &store, isolation));
+    assert!(!resume_target_allowed(
+        &intruder,
+        "stored",
+        true,
+        &gating_off,
+        &store,
+        isolation
+    ));
 }
 
 #[test]
@@ -260,10 +294,20 @@ fn matrix_listing_rows_are_room_scoped() {
         ],
         rows: vec![],
     };
-    assert!(same_matrix_room(&caller, store.origin_for_session_id("s1").as_ref()));
-    assert!(!same_matrix_room(&caller, store.origin_for_session_id("s2").as_ref()));
-    assert!(resume_row_visible(&caller, &same, false, &policy, &store, isolation));
-    assert!(!resume_row_visible(&caller, &other, false, &policy, &store, isolation));
+    assert!(same_matrix_room(
+        &caller,
+        store.origin_for_session_id("s1").as_ref()
+    ));
+    assert!(!same_matrix_room(
+        &caller,
+        store.origin_for_session_id("s2").as_ref()
+    ));
+    assert!(resume_row_visible(
+        &caller, &same, false, &policy, &store, isolation
+    ));
+    assert!(!resume_row_visible(
+        &caller, &other, false, &policy, &store, isolation
+    ));
 }
 
 #[test]
@@ -280,8 +324,17 @@ fn resume_args_parse_flags_quotes_and_search() {
     let args = parse_resume_args("search release notes").unwrap();
     assert_eq!(args.target, "");
     assert_eq!(args.search_query.as_deref(), Some("release notes"));
-    assert_eq!(parse_resume_args("search").unwrap().search_query.as_deref(), Some(""));
-    assert_eq!(parse_resume_args("find old work").unwrap().search_query.as_deref(), Some("old work"));
+    assert_eq!(
+        parse_resume_args("search").unwrap().search_query.as_deref(),
+        Some("")
+    );
+    assert_eq!(
+        parse_resume_args("find old work")
+            .unwrap()
+            .search_query
+            .as_deref(),
+        Some("old work")
+    );
     assert!(parse_resume_args("\"unterminated").is_err());
 }
 
@@ -308,24 +361,45 @@ fn compress_flags_are_parsed_anywhere_and_keep_counts_are_clamped() {
 #[test]
 fn preview_reports_the_boundary_without_writing_and_prefixes_every_line() {
     let history = vec![
-        ChatMessage { role: "user".into(), content: "a".into() },
-        ChatMessage { role: "assistant".into(), content: "b".into() },
-        ChatMessage { role: "user".into(), content: "c".into() },
-        ChatMessage { role: "assistant".into(), content: "d".into() },
-        ChatMessage { role: "tool".into(), content: "ignored".into() },
+        ChatMessage {
+            role: "user".into(),
+            content: "a".into(),
+        },
+        ChatMessage {
+            role: "assistant".into(),
+            content: "b".into(),
+        },
+        ChatMessage {
+            role: "user".into(),
+            content: "c".into(),
+        },
+        ChatMessage {
+            role: "assistant".into(),
+            content: "d".into(),
+        },
+        ChatMessage {
+            role: "tool".into(),
+            content: "ignored".into(),
+        },
     ];
     assert_eq!(partial_split_counts(&history, 1), (2, 3));
     let request = parse_compress_args("--preview here 1");
     let reply = compress_preview_reply(&history, &request, "", 1234);
     assert!(reply.starts_with("🗜️ Preview — no changes made."));
-    assert!(reply.contains("Would compress 2 of 4 message(s) (~1,234 tokens currently in context)."));
+    assert!(
+        reply.contains("Would compress 2 of 4 message(s) (~1,234 tokens currently in context).")
+    );
     assert!(reply.contains("🗜️ Boundary: keeping the last 1 exchange(s) (2 message(s)) verbatim."));
     assert!(reply.contains("Run the command again without --preview to apply."));
     assert!(!reply.contains("ignored"));
 
-    let all_users = vec![ChatMessage { role: "assistant".into(), content: "x".into() }];
+    let all_users = vec![ChatMessage {
+        role: "assistant".into(),
+        content: "x".into(),
+    }];
     assert_eq!(partial_split_counts(&all_users, 1), (1, 0));
-    let fallback = compress_preview_reply(&all_users, &parse_compress_args("--preview here 1"), "", 7);
+    let fallback =
+        compress_preview_reply(&all_users, &parse_compress_args("--preview here 1"), "", 7);
     assert!(fallback.contains("falling back to full compression"));
     assert!(!fallback.contains("verbatim"));
     let note = compress_preview_reply(&history, &request, "agg note", 7);
@@ -372,8 +446,14 @@ fn compression_reply_surfaces_abort_and_aux_failure_but_never_the_secret() {
 #[test]
 fn branch_args_and_destinations_follow_each_platforms_key_shape() {
     assert_eq!(parse_branch_args("--here work"), (true, "work".to_owned()));
-    assert_eq!(parse_branch_args("--HERE  work "), (true, "work".to_owned()));
-    assert_eq!(parse_branch_args("work --here"), (false, "work --here".to_owned()));
+    assert_eq!(
+        parse_branch_args("--HERE  work "),
+        (true, "work".to_owned())
+    );
+    assert_eq!(
+        parse_branch_args("work --here"),
+        (false, "work --here".to_owned())
+    );
     assert_eq!(parse_branch_args(""), (false, String::new()));
 
     let mut discord = source(DISCORD, "42", "thread", "42", "u1");
@@ -393,7 +473,10 @@ fn branch_args_and_destinations_follow_each_platforms_key_shape() {
     assert_eq!(dest.chat_id, "c1");
     assert_eq!(dest.chat_type, "dm");
     assert_eq!(format_thread_ref(TELEGRAM, "t2"), "`t2`");
-    assert_eq!(branch_session_id("20260101_000000", "abc123"), "20260101_000000_abc123");
+    assert_eq!(
+        branch_session_id("20260101_000000", "abc123"),
+        "20260101_000000_abc123"
+    );
 
     let one = branch_reply(&BranchReply {
         title: "clone".into(),
@@ -427,7 +510,10 @@ fn undo_count_and_preview_follow_the_handler() {
     assert_eq!(undo_count("0"), 1);
     assert_eq!(undo_count("-5"), 1);
     assert_eq!(undo_count("many"), Err("many".to_owned()));
-    assert_eq!(undo_invalid_count("many"), "Invalid count \"many\" — use /undo or /undo N.");
+    assert_eq!(
+        undo_invalid_count("many"),
+        "Invalid count \"many\" — use /undo or /undo N."
+    );
     assert_eq!(UNDO_NOTHING, "Nothing to undo.");
     assert_eq!(undo_preview("short"), "short");
     let long = "a".repeat(205);
@@ -440,13 +526,30 @@ fn undo_count_and_preview_follow_the_handler() {
 fn save_parsing_normalizes_formats_and_strips_chat_input_paths() {
     assert!(parse_save_args("").is_err());
     assert_eq!(parse_save_args("").unwrap_err(), SAVE_USAGE);
-    assert_eq!(parse_save_args("md notes.md redact").unwrap(), ("md".to_owned(), true));
-    assert_eq!(parse_save_args("markdown --redact").unwrap(), ("md".to_owned(), true));
-    assert_eq!(parse_save_args("snapshot").unwrap(), ("json".to_owned(), false));
-    assert!(parse_save_args("exe").unwrap_err().starts_with("Unknown format 'exe'"));
+    assert_eq!(
+        parse_save_args("md notes.md redact").unwrap(),
+        ("md".to_owned(), true)
+    );
+    assert_eq!(
+        parse_save_args("markdown --redact").unwrap(),
+        ("md".to_owned(), true)
+    );
+    assert_eq!(
+        parse_save_args("snapshot").unwrap(),
+        ("json".to_owned(), false)
+    );
+    assert!(parse_save_args("exe")
+        .unwrap_err()
+        .starts_with("Unknown format 'exe'"));
     assert_eq!(normalize_save_format(" HTML ").unwrap(), "html");
-    assert_eq!(save_filename("../../secret.html", "s1", "html"), "secret.html");
-    assert_eq!(save_filename("..\\..\\secrets.md", "s1", "md"), "secrets.md");
+    assert_eq!(
+        save_filename("../../secret.html", "s1", "html"),
+        "secret.html"
+    );
+    assert_eq!(
+        save_filename("..\\..\\secrets.md", "s1", "md"),
+        "secrets.md"
+    );
     assert_eq!(save_filename("", "s!1", "json"), "hermes_session_s1.json");
 }
 
@@ -481,7 +584,10 @@ fn listing_format_numbers_only_non_current_rows() {
     assert!(listing.contains("Resume: `/resume all 1`"));
     assert!(listing.contains("More: `/resume all`"));
     assert_eq!(resume_listing_title(true, None), "Sessions");
-    assert_eq!(resume_listing_title(false, Some("abc")), "Sessions matching “abc”");
+    assert_eq!(
+        resume_listing_title(false, Some("abc")),
+        "Sessions matching “abc”"
+    );
 
     let empty = format_gateway_session_listing(&[], false, "Named Sessions", Some("notice"), None);
     assert!(empty.contains("No sessions found."));
@@ -491,15 +597,35 @@ fn listing_format_numbers_only_non_current_rows() {
 #[test]
 fn resume_picks_and_replies_match_the_count() {
     let rows = vec![
-        SessionRow { id: "current".into(), is_current_session: true, ..Default::default() },
-        SessionRow { id: "old".into(), title: "Old".into(), ..Default::default() },
+        SessionRow {
+            id: "current".into(),
+            is_current_session: true,
+            ..Default::default()
+        },
+        SessionRow {
+            id: "old".into(),
+            title: "Old".into(),
+            ..Default::default()
+        },
     ];
     assert_eq!(resume_pick(&rows, 0).map(|row| row.id.as_str()), None);
-    assert_eq!(resume_pick(&rows, 1).map(|row| row.id.as_str()), Some("old"));
+    assert_eq!(
+        resume_pick(&rows, 1).map(|row| row.id.as_str()),
+        Some("old")
+    );
     assert_eq!(resume_pick(&rows, 2), None);
-    assert_eq!(resume_reply("Old", 0), "↻ Resumed session **Old**. Conversation restored.");
-    assert_eq!(resume_reply("Old", 1), "↻ Resumed session **Old** (1 message). Conversation restored.");
-    assert_eq!(resume_reply("Old", 2), "↻ Resumed session **Old** (2 messages). Conversation restored.");
+    assert_eq!(
+        resume_reply("Old", 0),
+        "↻ Resumed session **Old**. Conversation restored."
+    );
+    assert_eq!(
+        resume_reply("Old", 1),
+        "↻ Resumed session **Old** (1 message). Conversation restored."
+    );
+    assert_eq!(
+        resume_reply("Old", 2),
+        "↻ Resumed session **Old** (2 messages). Conversation restored."
+    );
 }
 
 #[test]
@@ -520,14 +646,22 @@ fn reset_and_title_replies_preserve_upstream_text() {
     let titled = reset_title_plan("header", Ok(Some("My Title".to_owned())));
     assert_eq!(titled.header, "✨ New session started: My Title");
     assert_eq!(titled.set_title.as_deref(), Some("My Title"));
-    assert!(reset_title_plan("header", Err("bad".to_owned())).note.contains("Title rejected: bad"));
+    assert!(reset_title_plan("header", Err("bad".to_owned()))
+        .note
+        .contains("Title rejected: bad"));
     assert_eq!(
         reset_title_plan("header", Ok(None)).note,
         "\n⚠️ Title is empty after cleanup — session started untitled."
     );
 
-    assert_eq!(title_current_reply("s1", None), "📌 Session: `s1`\nNo title set. Usage: `/title My Session Name`");
-    assert_eq!(title_current_reply("s1", Some("T")), "📌 Session: `s1`\nTitle: **T**");
+    assert_eq!(
+        title_current_reply("s1", None),
+        "📌 Session: `s1`\nNo title set. Usage: `/title My Session Name`"
+    );
+    assert_eq!(
+        title_current_reply("s1", Some("T")),
+        "📌 Session: `s1`\nTitle: **T**"
+    );
     assert_eq!(title_set_reply("T"), "✏️ Session title set: **T**");
     assert_eq!(title_error_reply("bad"), "⚠️ bad");
     assert!(TITLE_EMPTY_AFTER_CLEAN.contains("printable"));
@@ -560,12 +694,27 @@ fn topic_dispatch_and_capability_refusals_keep_their_order() {
 #[test]
 fn retry_undo_and_compress_refusals_are_decided_before_writes() {
     assert_eq!(RETRY_NO_PREVIOUS, "No previous message to retry.");
-    assert_eq!(retry_unsafe("bad content"), "Cannot retry that message safely: bad content");
+    assert_eq!(
+        retry_unsafe("bad content"),
+        "Cannot retry that message safely: bad content"
+    );
     let history = vec![
-        ChatMessage { role: "user".into(), content: "a".into() },
-        ChatMessage { role: "tool".into(), content: "b".into() },
-        ChatMessage { role: "assistant".into(), content: "c".into() },
-        ChatMessage { role: "user".into(), content: "d".into() },
+        ChatMessage {
+            role: "user".into(),
+            content: "a".into(),
+        },
+        ChatMessage {
+            role: "tool".into(),
+            content: "b".into(),
+        },
+        ChatMessage {
+            role: "assistant".into(),
+            content: "c".into(),
+        },
+        ChatMessage {
+            role: "user".into(),
+            content: "d".into(),
+        },
     ];
     assert_eq!(user_message_count(&history), 2);
 }
