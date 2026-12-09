@@ -28,6 +28,7 @@ pub mod server;
 pub mod session_authority;
 pub mod session_bot_state;
 pub mod session_persistence;
+pub mod session_policy;
 pub mod session_skin;
 pub mod session_stall;
 pub mod tui_gateway_env;
