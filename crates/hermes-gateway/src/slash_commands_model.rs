@@ -1643,8 +1643,7 @@ impl ModelCommands {
     pub fn resolve_session_reasoning_config(&self, model: &str) -> Option<ReasoningConfig> {
         let cfg = read_raw_config(&self.config_path);
         let agent = mapping_get(&cfg, "agent");
-        if let Some(Value::Mapping(map)) =
-            agent.and_then(|a| mapping_get(a, "reasoning_overrides"))
+        if let Some(Value::Mapping(map)) = agent.and_then(|a| mapping_get(a, "reasoning_overrides"))
         {
             let key = if model.is_empty() {
                 mapping_get(&cfg, "model")
