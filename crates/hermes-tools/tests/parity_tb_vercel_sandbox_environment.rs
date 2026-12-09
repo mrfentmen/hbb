@@ -7,7 +7,7 @@
 
 use serde_json::{json, Value};
 
-fn resolve_cwd(configured: &str, remote_cwd: &str, remote_home: &str) -> &str {
+fn resolve_cwd<'a>(configured: &'a str, remote_cwd: &'a str, remote_home: &'a str) -> &'a str {
     if configured == "~" {
         remote_home
     } else if configured.is_empty() {

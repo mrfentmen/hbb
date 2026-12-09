@@ -75,7 +75,10 @@ fn list_leaves_the_live_reader_as_completion_owner() {
     // First refresh requests the finish, second sees the child exited.
     assert_eq!(registry.list_status("proc_owned_reader"), "exited");
     assert_eq!(registry.list_status("proc_owned_reader"), "exited");
-    assert!(session.lock().unwrap().reader_finish_requested);
+    let session_state = session.lock().unwrap();
+    assert!(session_state.reader_finish_requested);
+    assert_eq!(session_state.exit_code, 0);
+    drop(session_state);
     assert!(registry.completions.is_empty());
     assert!(registry.publish_once("proc_owned_reader", "owner-owner"));
     assert!(!registry.publish_once("proc_owned_reader", "other-owner"));
