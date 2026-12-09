@@ -12,10 +12,7 @@ fn render(markdown: &str) -> Vec<Value> {
 }
 
 fn rich_blocks(blocks: &[Value]) -> Vec<&Value> {
-    blocks
-        .iter()
-        .filter(|b| b["type"] == "rich_text")
-        .collect()
+    blocks.iter().filter(|b| b["type"] == "rich_text").collect()
 }
 
 fn bullet_elements(blocks: &[Value]) -> &Vec<Value> {
@@ -132,20 +129,19 @@ fn slack_mrkdwn_link_in_bullet_becomes_link_element() {
 fn markdown_link_becomes_link_element() {
     let blocks = render("- see [Hermes](https://example.com/hermes)");
     let elements = bullet_elements(&blocks);
-    assert!(elements.iter().any(|element| element == &json!({
-        "type": "link",
-        "url": "https://example.com/hermes",
-        "text": "Hermes",
-    })));
+    assert!(elements.iter().any(|element| element
+        == &json!({
+            "type": "link",
+            "url": "https://example.com/hermes",
+            "text": "Hermes",
+        })));
 }
 
 #[test]
 fn slack_mentions_in_bullet_are_not_links() {
     let blocks = render("- ping <@U123> in <#C456>");
     let elements = bullet_elements(&blocks);
-    assert!(elements
-        .iter()
-        .all(|element| element["type"] != "link"));
+    assert!(elements.iter().all(|element| element["type"] != "link"));
     assert!(elements.contains(&json!({"type": "user", "user_id": "U123"})));
     assert!(elements.contains(&json!({"type": "channel", "channel_id": "C456"})));
     assert!(!elements.iter().any(|element| element
@@ -421,11 +417,9 @@ fn all_null_column_settings_are_dropped() {
 
 #[test]
 fn sanitize_drops_empty_blocks_and_caps_payload() {
-    let mut blocks: Vec<Value> = vec![json!({"type": "section", "text": {"type": "mrkdwn", "text": " "}})];
-    blocks.extend(
-        (0..MAX_BLOCKS + 5)
-            .map(|_| json!({"type": "divider"})),
-    );
+    let mut blocks: Vec<Value> =
+        vec![json!({"type": "section", "text": {"type": "mrkdwn", "text": " "}})];
+    blocks.extend((0..MAX_BLOCKS + 5).map(|_| json!({"type": "divider"})));
     let out = sanitize_blocks(&blocks).unwrap();
     assert_eq!(out.len(), MAX_BLOCKS);
 }

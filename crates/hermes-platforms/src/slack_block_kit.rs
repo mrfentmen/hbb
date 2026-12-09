@@ -249,10 +249,7 @@ fn list_match(line: &str) -> Option<(String, bool, String)> {
 }
 
 fn indent_level(spaces: &str) -> usize {
-    let width: usize = spaces
-        .chars()
-        .map(|c| if c == '\t' { 4 } else { 1 })
-        .sum();
+    let width: usize = spaces.chars().map(|c| if c == '\t' { 4 } else { 1 }).sum();
     (width / 2).min(5)
 }
 
@@ -377,8 +374,7 @@ fn find_slack_link(s: &str, from: usize) -> Option<(usize, usize, String, Option
             if j < bytes.len() && bytes[j].is_ascii_alphabetic() {
                 j += 1;
                 while j < bytes.len()
-                    && (bytes[j].is_ascii_alphanumeric()
-                        || matches!(bytes[j], b'+' | b'.' | b'-'))
+                    && (bytes[j].is_ascii_alphanumeric() || matches!(bytes[j], b'+' | b'.' | b'-'))
                 {
                     j += 1;
                 }
@@ -426,17 +422,29 @@ fn find_mention(s: &str, from: usize) -> Option<(usize, usize, String)> {
             let body_end = if j < bytes.len() && matches!(bytes[j], b'@' | b'#') {
                 j += 1;
                 let start = j;
-                while j < bytes.len() && (bytes[j].is_ascii_uppercase() || bytes[j].is_ascii_digit()) {
+                while j < bytes.len()
+                    && (bytes[j].is_ascii_uppercase() || bytes[j].is_ascii_digit())
+                {
                     j += 1;
                 }
-                if j > start { Some(j) } else { None }
+                if j > start {
+                    Some(j)
+                } else {
+                    None
+                }
             } else if s[j..].starts_with("!subteam^") {
                 j += "!subteam^".len();
                 let start = j;
-                while j < bytes.len() && (bytes[j].is_ascii_uppercase() || bytes[j].is_ascii_digit()) {
+                while j < bytes.len()
+                    && (bytes[j].is_ascii_uppercase() || bytes[j].is_ascii_digit())
+                {
                     j += 1;
                 }
-                if j > start { Some(j) } else { None }
+                if j > start {
+                    Some(j)
+                } else {
+                    None
+                }
             } else {
                 ["!here", "!channel", "!everyone"]
                     .iter()
@@ -680,7 +688,10 @@ fn nonempty_elements(elements: Vec<Value>) -> Vec<Value> {
         .into_iter()
         .filter(|e| {
             !((e.get("type").and_then(Value::as_str) == Some("text"))
-                && e.get("text").and_then(Value::as_str).unwrap_or("").is_empty())
+                && e.get("text")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .is_empty())
         })
         .collect();
     if out.is_empty() {
@@ -842,9 +853,7 @@ fn table_block(rows: &[String], sep_line: &str) -> Option<Value> {
         .collect();
     let cells: Vec<Value> = parsed
         .iter()
-        .map(|row| {
-            Value::Array(row.iter().map(rich_text_cell).collect())
-        })
+        .map(|row| Value::Array(row.iter().map(rich_text_cell).collect()))
         .collect();
     let mut block = json!({"type": "table", "rows": cells});
     if !column_settings.is_empty() {
@@ -1143,7 +1152,8 @@ pub fn sanitize_blocks(blocks: &[Value]) -> Option<Vec<Value>> {
                     if text.trim().is_empty() && !has_body {
                         continue;
                     }
-                    let clamped = clamp_text_obj(&Value::Object(text_obj.clone()), MAX_SECTION_TEXT);
+                    let clamped =
+                        clamp_text_obj(&Value::Object(text_obj.clone()), MAX_SECTION_TEXT);
                     if clamped.get("text").and_then(Value::as_str) != Some(text) {
                         map.insert("text".into(), clamped);
                     }
@@ -1177,7 +1187,10 @@ pub fn sanitize_blocks(blocks: &[Value]) -> Option<Vec<Value>> {
                 let clamped: Vec<Value> = elements
                     .iter()
                     .map(|el| {
-                        let is_text = el.as_object().and_then(|o| o.get("type")).and_then(Value::as_str)
+                        let is_text = el
+                            .as_object()
+                            .and_then(|o| o.get("type"))
+                            .and_then(Value::as_str)
                             .is_some_and(|t| matches!(t, "mrkdwn" | "plain_text"));
                         if is_text {
                             let c = clamp_text_obj(el, MAX_SECTION_TEXT);
@@ -1207,7 +1220,13 @@ pub fn sanitize_blocks(blocks: &[Value]) -> Option<Vec<Value>> {
                     if settings.iter().any(|cs| !cs.is_object()) {
                         let mut fixed: Vec<Value> = settings
                             .iter()
-                            .map(|cs| if cs.is_object() { cs.clone() } else { json!({}) })
+                            .map(|cs| {
+                                if cs.is_object() {
+                                    cs.clone()
+                                } else {
+                                    json!({})
+                                }
+                            })
                             .collect();
                         while fixed.last().is_some_and(|cs| !truthy(Some(cs))) {
                             fixed.pop();
