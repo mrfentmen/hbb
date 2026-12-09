@@ -432,45 +432,36 @@ pub fn effort_display_label(effort: &str, supported: &[&str]) -> String {
     let ladder = [
         "none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra",
     ];
-    let normalized: Vec<&str> = supported
+    let normalized: Vec<String> = supported
         .iter()
         .map(|s| s.trim().to_lowercase())
         .filter(|s| ladder.contains(&s.as_str()))
-        .collect::<Vec<_>>()
-        .iter()
-        .map(|s| s.as_str())
         .collect();
     let clamped = if normalized.is_empty()
-        || normalized.contains(&requested.as_str())
+        || normalized.iter().any(|s| s == &requested)
         || !ladder.contains(&requested.as_str())
     {
         requested.clone()
     } else {
         let idx = ladder.iter().position(|l| *l == requested).unwrap();
-        let candidates: Vec<&str> = normalized
-            .iter()
-            .copied()
-            .filter(|l| *l != "none")
-            .collect();
+        let candidates: Vec<&String> = normalized.iter().filter(|l| l.as_str() != "none").collect();
         if candidates.is_empty() {
             requested.clone()
         } else {
-            let below: Vec<&str> = candidates
+            let below: Vec<&String> = candidates
                 .iter()
                 .copied()
-                .filter(|l| ladder.iter().position(|x| x == l).unwrap() < idx)
+                .filter(|l| ladder.iter().position(|x| x == l.as_str()).unwrap() < idx)
                 .collect();
             let best = if below.is_empty() {
                 candidates
                     .iter()
-                    .copied()
-                    .min_by_key(|l| ladder.iter().position(|x| x == l).unwrap())
+                    .min_by_key(|l| ladder.iter().position(|x| x == l.as_str()).unwrap())
                     .unwrap()
             } else {
                 below
                     .iter()
-                    .copied()
-                    .max_by_key(|l| ladder.iter().position(|x| x == l).unwrap())
+                    .max_by_key(|l| ladder.iter().position(|x| x == l.as_str()).unwrap())
                     .unwrap()
             };
             best.to_string()
@@ -520,13 +511,26 @@ fn nested_mut<'a>(root: &'a mut Value, parents: &[&str]) -> &'a mut Value {
     node
 }
 
-fn scalar_text(value: Option<&Value>) -> String {
+fn scalar_text(value: &Value) -> String {
     match value {
-        Some(Value::String(s)) => s.clone(),
-        Some(Value::Bool(b)) => b.to_string(),
-        Some(Value::Number(n)) => n.to_string(),
+        Value::String(s) => s.clone(),
+        Value::Bool(b) => b.to_string(),
+        Value::Number(n) => n.to_string(),
         _ => String::new(),
     }
+}
+
+/// Python's `f"{n:,}"` grouping, used by the confirmation labels.
+fn comma_separated(n: usize) -> String {
+    let digits = n.to_string();
+    let mut out = String::with_capacity(digits.len() + digits.len() / 3);
+    for (index, ch) in digits.chars().enumerate() {
+        if index > 0 && (digits.len() - index) % 3 == 0 {
+            out.push(',');
+        }
+        out.push(ch);
+    }
+    out
 }
 
 fn atomic_write_yaml(path: &Path, value: &Value) -> bool {
@@ -992,7 +996,7 @@ impl ModelSwitchContext {
     pub fn read_config(&mut self) {
         let cfg = read_raw_config(&self.config_path);
         if let Some(model_cfg) = mapping_get(&cfg, "model") {
-            if let Some(Value::Mapping(_)) = model_cfg {
+            if matches!(model_cfg, Value::Mapping(_)) {
                 self.current_model = mapping_get(model_cfg, "default")
                     .map(scalar_text)
                     .unwrap_or_default();
@@ -1016,7 +1020,7 @@ impl ModelSwitchContext {
             if let Value::Sequence(seq) = excl {
                 self.excluded_provs = seq
                     .iter()
-                    .filter_map(|v| Some(scalar_text(Some(v))))
+                    .map(scalar_text)
                     .collect();
             }
         }
@@ -1348,7 +1352,7 @@ fn available_personalities(config: &Value) -> Vec<(String, String)> {
     for block in user_blocks.into_iter().flatten() {
         if let Value::Mapping(map) = block {
             for (name, definition) in map {
-                let key = normalize_personality_name(&scalar_text(Some(name)));
+                let key = normalize_personality_name(&scalar_text(name));
                 if key.is_empty() {
                     continue;
                 }
@@ -1371,11 +1375,11 @@ fn available_personalities(config: &Value) -> Vec<(String, String)> {
                     }
                     Value::Sequence(seq) => seq
                         .iter()
-                        .filter_map(|v| Some(scalar_text(Some(v))))
+                        .map(scalar_text)
                         .filter(|s| !s.is_empty())
                         .collect::<Vec<_>>()
                         .join("\n"),
-                    other => scalar_text(Some(other)),
+                    other => scalar_text(other),
                 };
                 if let Some(existing) = merged.iter_mut().find(|(n, _)| n == &key) {
                     existing.1 = text;
@@ -1579,7 +1583,7 @@ impl ModelCommands {
     fn load_reasoning_config(&self) -> Option<ReasoningConfig> {
         let cfg = read_raw_config(&self.config_path);
         let raw = mapping_get(&cfg, "agent").and_then(|a| mapping_get(a, "reasoning_effort"));
-        let raw = scalar_text(raw);
+        let raw = raw.map(scalar_text).unwrap_or_default();
         parse_reasoning_effort(raw.as_str())
     }
 
@@ -1664,7 +1668,7 @@ impl ModelCommands {
         let cfg = read_raw_config(&self.config_path);
         let agent = mapping_get(&cfg, "agent");
         if let Some(overrides) = agent.and_then(|a| mapping_get(a, "reasoning_overrides")) {
-            if let Some(Value::Mapping(map)) = overrides {
+            if let Value::Mapping(map) = overrides {
                 let key = if model.is_empty() {
                     mapping_get(&cfg, "model")
                         .and_then(|m| mapping_get(m, "default"))
@@ -1674,7 +1678,7 @@ impl ModelCommands {
                     model.to_string()
                 };
                 if let Some(value) = map.get(&Value::String(key)) {
-                    let text = scalar_text(Some(value));
+                    let text = scalar_text(value);
                     if let Some(parsed) = parse_reasoning_effort(text.as_str()) {
                         return Some(parsed);
                     }
@@ -1743,11 +1747,15 @@ impl ModelCommands {
                 _ => None,
             }
         };
-        self.service_tier = self
+        self.service_tier = match self
             .sessions
             .get(session_key)
-            .and_then(|s| s.service_tier_override.clone())
-            .or(configured_tier);
+            .and_then(|s| s.service_tier_override.as_ref())
+        {
+            // An explicit "normal" override (Some(None)) must beat the config.
+            Some(tier) => tier.clone(),
+            None => configured_tier,
+        };
         if !fast_route_supports(effective_model, runtime, None) {
             return FAST_NOT_SUPPORTED.to_string();
         }
@@ -1951,7 +1959,7 @@ impl ModelCommands {
         let model_cfg = mapping_get(&cfg, "model");
         let config_ctx = model_cfg
             .and_then(|m| mapping_get(m, "context_length"))
-            .and_then(|v| scalar_text(Some(v)).parse::<usize>().ok());
+            .and_then(|v| scalar_text(v).parse::<usize>().ok());
         let base_url = if result.base_url.is_empty() {
             ctx.current_base_url.clone()
         } else {
@@ -1983,14 +1991,14 @@ impl ModelCommands {
         if let Some(tokens) = ctx_len {
             lines.push(fill(
                 MODEL_CONTEXT_LABEL,
-                &[("tokens", &format!("{tokens:,}"))],
+                &[("tokens", &comma_separated(tokens))],
             ));
         }
         if let Some(info) = &result.model_info {
             if let Some(max_output) = info.max_output {
                 lines.push(fill(
                     MODEL_MAX_OUTPUT_LABEL,
-                    &[("tokens", &format!("{max_output:,}"))],
+                    &[("tokens", &comma_separated(max_output))],
                 ));
             }
             if !info.capabilities.is_empty() {
@@ -2067,7 +2075,7 @@ impl ModelCommands {
         }
         let mut global_error = None;
         if ctx.persist_global {
-            let mut ok = write_config_key(
+            let ok = write_config_key(
                 &self.config_path,
                 "model.default",
                 Value::String(result.new_model.clone()),
