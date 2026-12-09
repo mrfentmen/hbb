@@ -58,7 +58,10 @@ fn next_run_lands_on_the_job_wall_clock() {
 
     let wall = pinned.with_timezone(&ny());
     assert_eq!((wall.hour(), wall.minute()), (9, 0));
-    assert_eq!(wall.date_naive(), NaiveDate::from_ymd_opt(2026, 10, 23).unwrap());
+    assert_eq!(
+        wall.date_naive(),
+        NaiveDate::from_ymd_opt(2026, 10, 23).unwrap()
+    );
     let la: chrono_tz::Tz = "America/Los_Angeles".parse().unwrap();
     assert_eq!(inherited.with_timezone(&la).hour(), 9);
     assert_ne!(pinned, inherited);
@@ -106,7 +109,10 @@ fn computed_window_classifies_a_45_min_late_hourly_run_as_catch_up() {
     };
     let grace = compute_grace_seconds(&hourly, None);
     assert_eq!(grace, 1800);
-    assert_eq!(classify_dispatch_lateness(45 * 60, grace), DispatchKind::CatchUp);
+    assert_eq!(
+        classify_dispatch_lateness(45 * 60, grace),
+        DispatchKind::CatchUp
+    );
 }
 
 #[test]
@@ -116,7 +122,10 @@ fn override_widens_the_window_so_the_same_run_is_only_late() {
     };
     let grace = compute_grace_seconds(&hourly, Some(120));
     assert_eq!(grace, 7200);
-    assert_eq!(classify_dispatch_lateness(45 * 60, grace), DispatchKind::Late);
+    assert_eq!(
+        classify_dispatch_lateness(45 * 60, grace),
+        DispatchKind::Late
+    );
 }
 
 #[test]
@@ -127,7 +136,11 @@ fn zero_grace_skips_outright_when_catch_up_is_disabled() {
     let zero = compute_grace_seconds(&hourly, Some(0));
     assert_eq!(zero, 120);
     assert!(!catch_up_allowed(false, 60 * 60, zero));
-    assert!(catch_up_allowed(false, 60 * 60, compute_grace_seconds(&hourly, Some(120))));
+    assert!(catch_up_allowed(
+        false,
+        60 * 60,
+        compute_grace_seconds(&hourly, Some(120))
+    ));
 }
 
 #[test]
