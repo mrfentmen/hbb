@@ -31,8 +31,7 @@ fn sha256(data: &[u8]) -> [u8; 32] {
 
 #[test]
 fn schnorr_sign_matches_official_bip340_vector_zero() {
-    let signature =
-        schnorr_sign(&[0u8; 32], TEST_PRIVATE_KEY, Some([0u8; 32])).unwrap();
+    let signature = schnorr_sign(&[0u8; 32], TEST_PRIVATE_KEY, Some([0u8; 32])).unwrap();
     assert_eq!(
         public_key_hex(TEST_PRIVATE_KEY).unwrap().to_uppercase(),
         "F9308A019258C31049344F85F89D5229B531C845836F99B08601F113BCE036F9"
@@ -112,16 +111,16 @@ fn nsec_decodes_the_same_secret_as_hex() {
     for index in 0..6 {
         data.push((checksum >> (5 * (5 - index))) & 31);
     }
-    let body: String = data
-        .iter()
-        .map(|v| CHARSET[*v as usize] as char)
-        .collect();
+    let body: String = data.iter().map(|v| CHARSET[*v as usize] as char).collect();
     let encoded = format!("nsec1{body}");
 
     let mut expected = [0u8; 32];
     expected[31] = 3;
     assert_eq!(decode_private_key(&encoded).unwrap(), expected);
-    assert_eq!(public_key_hex(&encoded).unwrap(), public_key_hex(TEST_PRIVATE_KEY).unwrap());
+    assert_eq!(
+        public_key_hex(&encoded).unwrap(),
+        public_key_hex(TEST_PRIVATE_KEY).unwrap()
+    );
 
     let mixed = format!("nsec1{}", encoded[5..].to_uppercase());
     assert!(decode_private_key(&mixed).is_err());
@@ -180,6 +179,9 @@ fn event_id_is_sha256_of_canonical_serialization() {
         "b".repeat(64),
         "c".repeat(128)
     );
-    assert_eq!(canonical_event_json(&pubkey, 1_700_000_000, &event.tags), expected);
+    assert_eq!(
+        canonical_event_json(&pubkey, 1_700_000_000, &event.tags),
+        expected
+    );
     assert_eq!(event.id, hex_encode(&sha256(expected.as_bytes())));
 }
