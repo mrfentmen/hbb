@@ -22,6 +22,7 @@ pub mod plugin_install_phase;
 pub mod relay_plugin_cutover;
 pub mod secret_prompt;
 pub mod setup_hidden_env;
+pub mod sizefmt;
 pub mod sqlite_util;
 pub mod timefmt;
 pub mod timeouts;
@@ -43,6 +44,7 @@ pub use relay_plugin_cutover::{
     LEGACY_RELAY_PLUGIN_KEYS, RELAY_PLUGINS_CONFIG_ENV,
 };
 pub use toolset_scope::toolset_allowed_for_platform;
+pub use sizefmt::{format_bytes, BytesInput};
 pub use url_utils::format_url_host;
 
 /// PARITY: `hermes_cli.__version__` (upstream `hermes_cli/__init__.py` line 17),
