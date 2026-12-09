@@ -328,6 +328,11 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/parity_telegram_media_retry.rs",
     ),
     (
+        "google_chat_oauth",
+        "hermes-platforms",
+        "tests/parity_google_chat_oauth.rs",
+    ),
+    (
         "telegram_ingress",
         "hermes-platforms",
         "tests/telegram_ingress.rs",
@@ -924,7 +929,7 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "631–640",
         "adapter matrix",
         "integration",
-        &["wave7_adapter_matrix"],
+        &["wave7_adapter_matrix", "google_chat_oauth"],
     ),
     (
         "V64",
