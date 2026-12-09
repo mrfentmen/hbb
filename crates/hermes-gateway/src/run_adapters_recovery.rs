@@ -109,7 +109,11 @@ impl StagedAdapter {
     /// PARITY: `_StagedProfileAdapter.wave_keys`: a wave-only key defers a sibling to a later wave
     /// instead of refusing it.
     pub fn wave_keys(&self) -> Vec<String> {
-        let mut keys: Vec<String> = self.non_none_claims().into_iter().map(str::to_owned).collect();
+        let mut keys: Vec<String> = self
+            .non_none_claims()
+            .into_iter()
+            .map(str::to_owned)
+            .collect();
         if ONE_PER_WAVE_PLATFORMS.contains(&self.platform.as_str()) {
             keys.push(format!("wave:{}", self.platform));
         }
@@ -264,18 +268,13 @@ impl TokenContentionState {
         if !retryable || !is_token_contention(error_code) {
             return TokenContentionDecision::default();
         }
-        let (count, last) = self
-            .strikes
-            .get(status_key)
-            .copied()
-            .unwrap_or((0, now));
+        let (count, last) = self.strikes.get(status_key).copied().unwrap_or((0, now));
         let count = if now - last > TOKEN_CONTENTION_EPISODE_SECS {
             1
         } else {
             count + 1
         };
-        self.strikes
-            .insert(status_key.to_owned(), (count, now));
+        self.strikes.insert(status_key.to_owned(), (count, now));
         if count <= TOKEN_CONTENTION_RECONNECT_DELAYS.len() {
             return TokenContentionDecision {
                 delay: TOKEN_CONTENTION_RECONNECT_DELAYS[count - 1],
@@ -336,13 +335,7 @@ pub struct ClaimLedger {
 }
 
 impl ClaimLedger {
-    pub fn hold(
-        &mut self,
-        profile_name: &str,
-        platform: &str,
-        owner_id: u64,
-        claims: Vec<String>,
-    ) {
+    pub fn hold(&mut self, profile_name: &str, platform: &str, owner_id: u64, claims: Vec<String>) {
         self.holds.insert(
             (profile_name.to_owned(), platform.to_owned()),
             ClaimHold { owner_id, claims },
@@ -428,9 +421,10 @@ impl ClaimLedger {
         running: bool,
         live: &HashMap<String, String>,
     ) -> HashMap<String, String> {
-        let mine = self.teardown_holds.values().any(|h| {
-            h.profile_name == profile_name && h.platform == platform
-        });
+        let mine = self
+            .teardown_holds
+            .values()
+            .any(|h| h.profile_name == profile_name && h.platform == platform);
         let exclude = mine.then_some((profile_name, platform));
         let mut owners = if running {
             self.current_claim_owners(exclude, live)
@@ -485,7 +479,9 @@ pub fn stage_or_defer_adapter(
         live,
     );
     for (claim, owner) in claimed {
-        external.entry(claim.clone()).or_insert_with(|| owner.clone());
+        external
+            .entry(claim.clone())
+            .or_insert_with(|| owner.clone());
     }
     if non_none.iter().any(|c| external.contains_key(*c)) {
         return StageDecision::Refused;

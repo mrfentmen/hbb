@@ -14,8 +14,8 @@ use hermes_gateway::run_adapters_recovery::{
     is_foreign_startup_conflict, is_global_startup_conflict, is_token_contention,
     mark_adapter_unavailable, may_install_adapter, next_load_rearms, plugin_load_rearm_allowed,
     schedule_reconnect_allowed, secondary_attempt_outcome, should_release_slot,
-    stage_or_defer_adapter, stand_down_unbuilt_secondary, startup_reconnect_gate, ClaimLedger,
-    AttemptOutcome, SecondaryConnectBatch, StageDecision, StagedAdapter, StartupReconnect,
+    stage_or_defer_adapter, stand_down_unbuilt_secondary, startup_reconnect_gate, AttemptOutcome,
+    ClaimLedger, SecondaryConnectBatch, StageDecision, StagedAdapter, StartupReconnect,
     StatusWrite, TokenContentionState, MAX_PLUGIN_LOAD_REARMS, RECONNECT_SUSPEND_GAP_SECS,
     TOKEN_CONTENTION_RECONNECT_DELAYS,
 };
@@ -35,8 +35,14 @@ fn adapter_unavailable_copy_keeps_the_hint_after_a_retry() {
 #[test]
 fn suspend_overrun_ages_only_entries_that_were_already_waiting() {
     let mut entries = [
-        json!({"queued_at": 100.0, "attempts": 1}).as_object().unwrap().clone(),
-        json!({"queued_at": 200.0, "attempts": 0}).as_object().unwrap().clone(),
+        json!({"queued_at": 100.0, "attempts": 1})
+            .as_object()
+            .unwrap()
+            .clone(),
+        json!({"queued_at": 200.0, "attempts": 0})
+            .as_object()
+            .unwrap()
+            .clone(),
     ];
     // 13 h suspend inside a 30 s idle wait.
     let waited_from = 90.0;
@@ -45,9 +51,15 @@ fn suspend_overrun_ages_only_entries_that_were_already_waiting() {
     discount_suspended_wait(&mut entries, waited_from, planned, now);
 
     let overrun = now - waited_from - planned;
-    assert_eq!(entries[0].get("queued_at").unwrap().as_f64().unwrap(), 100.0 + overrun);
+    assert_eq!(
+        entries[0].get("queued_at").unwrap().as_f64().unwrap(),
+        100.0 + overrun
+    );
     // Queued after resume: keeps its own clock.
-    assert_eq!(entries[1].get("queued_at").unwrap().as_f64().unwrap(), 200.0);
+    assert_eq!(
+        entries[1].get("queued_at").unwrap().as_f64().unwrap(),
+        200.0
+    );
 
     let mut fresh = [json!({"queued_at": 100.0}).as_object().unwrap().clone()];
     discount_suspended_wait(
@@ -63,15 +75,23 @@ fn suspend_overrun_ages_only_entries_that_were_already_waiting() {
 fn conflict_verdicts_match_by_code_only() {
     assert!(is_token_contention(Some("TELEGRAM_POLLING_CONFLICT")));
     assert!(is_token_contention(Some("discord_polling_conflict ")));
-    assert!(!is_token_contention(Some("Conflict: terminated by other getUpdates request")));
+    assert!(!is_token_contention(Some(
+        "Conflict: terminated by other getUpdates request"
+    )));
     assert!(!is_token_contention(None));
 
     assert!(is_global_startup_conflict(Some("lock_conflict")));
     assert!(is_global_startup_conflict(Some("telegram_lock")));
     assert!(!is_global_startup_conflict(Some("auth_failed")));
     assert!(!is_global_startup_conflict(None));
-    assert!(!is_foreign_startup_conflict(Some("telegram_lock"), Some("telegram_lock")));
-    assert!(is_foreign_startup_conflict(Some("telegram_lock"), Some("discord_lock")));
+    assert!(!is_foreign_startup_conflict(
+        Some("telegram_lock"),
+        Some("telegram_lock")
+    ));
+    assert!(is_foreign_startup_conflict(
+        Some("telegram_lock"),
+        Some("discord_lock")
+    ));
 }
 
 #[test]
@@ -91,7 +111,11 @@ fn staged_wave_keys_defers_a_sibling_whatsapp() {
     };
     assert_eq!(
         whatsapp.wave_keys(),
-        vec!["bridge:9222".to_owned(), "socket".to_owned(), "wave:whatsapp".to_owned()]
+        vec![
+            "bridge:9222".to_owned(),
+            "socket".to_owned(),
+            "wave:whatsapp".to_owned()
+        ]
     );
     assert_eq!(whatsapp.non_none_claims(), vec!["bridge:9222", "socket"]);
 }
@@ -207,7 +231,10 @@ fn plugin_rearms_stop_after_three_successful_attempts() {
     }
     assert_eq!(rearms, MAX_PLUGIN_LOAD_REARMS);
     assert_eq!(next_load_rearms(1, false), 1);
-    assert_eq!(next_load_rearms(MAX_PLUGIN_LOAD_REARMS, true), MAX_PLUGIN_LOAD_REARMS);
+    assert_eq!(
+        next_load_rearms(MAX_PLUGIN_LOAD_REARMS, true),
+        MAX_PLUGIN_LOAD_REARMS
+    );
 }
 
 #[test]
@@ -243,16 +270,27 @@ fn status_writes_name_the_unavailable_cause_and_the_stand_down_reason() {
 #[test]
 fn holds_are_owner_scoped_and_a_newer_owner_keeps_the_claim() {
     let mut ledger = ClaimLedger::default();
-    ledger.hold("reviewer", "irc", 1, vec!["token-a".into(), "bridge-b".into()]);
+    ledger.hold(
+        "reviewer",
+        "irc",
+        1,
+        vec!["token-a".into(), "bridge-b".into()],
+    );
     ledger.release("reviewer", "irc", 2); // a stale owner cannot drop it
     assert_eq!(
-        ledger.held_claim_owners(None).get("token-a").map(String::as_str),
+        ledger
+            .held_claim_owners(None)
+            .get("token-a")
+            .map(String::as_str),
         Some("reviewer")
     );
     ledger.hold("reviewer", "irc", 2, vec!["token-a".into()]);
     ledger.release("reviewer", "irc", 1); // the superseded hold must not drop the newer one
     assert_eq!(
-        ledger.held_claim_owners(None).get("token-a").map(String::as_str),
+        ledger
+            .held_claim_owners(None)
+            .get("token-a")
+            .map(String::as_str),
         Some("reviewer")
     );
     ledger.release("reviewer", "irc", 2);
@@ -262,11 +300,16 @@ fn holds_are_owner_scoped_and_a_newer_owner_keeps_the_claim() {
     ledger.release("reviewer", "irc", 3);
     ledger.hold_teardown("other", "reviewer", "irc", 9, vec!["token-a".into()]);
     assert_eq!(
-        ledger.held_claim_owners(Some(("reviewer", "irc"))).get("token-a"),
+        ledger
+            .held_claim_owners(Some(("reviewer", "irc")))
+            .get("token-a"),
         None
     );
     assert_eq!(
-        ledger.held_claim_owners(None).get("token-a").map(String::as_str),
+        ledger
+            .held_claim_owners(None)
+            .get("token-a")
+            .map(String::as_str),
         Some("reviewer")
     );
     ledger.release("reviewer", "irc", 9);
@@ -286,7 +329,14 @@ fn staging_refuses_live_claims_defers_wave_conflicts_and_stages_free_adapters() 
     let ledger = ClaimLedger::default();
     let mut batch = SecondaryConnectBatch::default();
     assert_eq!(
-        stage_or_defer_adapter(&candidate, &claimed, &ledger, &mut batch, true, &HashMap::new()),
+        stage_or_defer_adapter(
+            &candidate,
+            &claimed,
+            &ledger,
+            &mut batch,
+            true,
+            &HashMap::new()
+        ),
         StageDecision::Refused
     );
     assert!(!batch.has_work());
@@ -388,8 +438,14 @@ fn slot_release_and_startup_gates_never_steal_a_newer_task() {
     assert!(!may_install_adapter(false, false, false, None, 7));
 
     assert_eq!(startup_reconnect_gate(false, false), StartupReconnect::Skip);
-    assert_eq!(startup_reconnect_gate(true, true), StartupReconnect::ParkFatal);
-    assert_eq!(startup_reconnect_gate(true, false), StartupReconnect::Bridge);
+    assert_eq!(
+        startup_reconnect_gate(true, true),
+        StartupReconnect::ParkFatal
+    );
+    assert_eq!(
+        startup_reconnect_gate(true, false),
+        StartupReconnect::Bridge
+    );
 
     assert!(schedule_reconnect_allowed(true, true, false, false));
     assert!(!schedule_reconnect_allowed(false, true, false, false));
