@@ -5,14 +5,14 @@ No merges, no status writes (port_status/inventory/ledger/merge-log untouched). 
 Each item: read upstream @ a6d60ed + upstream tests, real Rust in owning crate, parity tests, one logical commit.
 Skip if already on origin/main or named by open PR (checked 2026-12-09: auth->__init__ named by #406/#314, excluded).
 
-Progress: 0/50.
+Progress: 5/50.
 
-- [ ] 1. hermes_cli.sizefmt (20 LOC) -> crates/hermes-cli/src/sizefmt.rs + parity_sizefmt.rs; format_bytes incl. "?" fallback, TB tail.
-- [ ] 2. persistence.sqlite._dashboard_procs (14) -> crates/hermes-state/src/dashboard_procs.rs + tests; subcommand index + ephemeral --port 0 detection ("serve"/"dashboard", "--port=0" strip).
-- [ ] 3. persistence.core.fences (14) -> hermes-state fences module; AuthorityEpoch/SessionRevision/ExecutionGeneration opaque counters, equality only.
-- [ ] 4. hermes_cli.fs_utils (23) -> hermes-cli fs_utils.rs; rmtree_force clears read-only bits and retries (Windows git objects).
-- [ ] 5. persistence.core.canonical (28) -> hermes-state canonical module per upstream.
-- [ ] 6. persistence.core.keys (29) -> hermes-state keys module per upstream.
+- [x] 1. hermes_cli.sizefmt (20 LOC) -> crates/hermes-cli/src/sizefmt.rs + parity_sizefmt.rs; format_bytes incl. "?" fallback, TB tail.
+- [x] 2. persistence.sqlite._dashboard_procs (14) -> crates/hermes-state/src/dashboard_procs.rs + tests; subcommand index + ephemeral --port 0 detection ("serve"/"dashboard", "--port=0" strip).
+- [x] 3. persistence.core.fences (14) -> hermes-state fences module; AuthorityEpoch/SessionRevision/ExecutionGeneration opaque counters, equality only.
+- [x] 4. hermes_cli.fs_utils (23) -> hermes-cli fs_utils.rs; rmtree_force clears read-only bits and retries (Windows git objects).
+- [x] 5. persistence.core.canonical (28) -> hermes-state canonical module per upstream.
+- [x] 6. persistence.core.keys (29) -> hermes-state keys module per upstream.
 - [ ] 7. utils.path_safety (30) -> owning crate per upstream imports (hermes-utils not owned: check first; if utils-owned, record blocker, do not edit hermes-utils).
 - [ ] 8. hermes_cli.npm_engine (10) -> hermes-cli; maybe_repair_npm_engine always hands off via stop_historical_updater("hermes_cli.npm_engine.maybe_repair_npm_engine"); needs _old_updater seam in hermes-cli (211 LOC hermes_cli._old_updater itself is item 44 if no lane owns it).
 - [ ] 9. hermes_cli.runtime_paths (13) -> re-export surface over pm.environments equivalents; only port names with real Rust counterparts in owned crates, else blocker note in commit body.
