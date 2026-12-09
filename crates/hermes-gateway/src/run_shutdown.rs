@@ -27,7 +27,7 @@
 
 use std::path::Path;
 
-use serde_json::{Map, Value};
+use serde_json::{json, Map, Value};
 
 /// `gateway.restart.GATEWAY_SERVICE_RESTART_EXIT_CODE`.
 pub const SERVICE_RESTART_EXIT_CODE: i32 = 75;
@@ -384,48 +384,23 @@ pub fn shutdown_watchdog_snapshot(
     watchdog_delay: f64,
     now: f64,
 ) -> Map<String, Value> {
-    let mut snapshot = Map::new();
-    snapshot.insert(
-        "restart_requested".to_owned(),
-        Value::Bool(state.restart_requested),
-    );
-    snapshot.insert("draining".to_owned(), Value::Bool(state.draining));
-    snapshot.insert("running".to_owned(), Value::Bool(state.running));
-    snapshot.insert("active_agents".to_owned(), json_number(state.active_agents));
-    snapshot.insert(
-        "active_cron_jobs".to_owned(),
-        json_number(state.active_cron_jobs),
-    );
-    snapshot.insert(
-        "active_api_runs".to_owned(),
-        json_number(state.active_api_runs),
-    );
-    snapshot.insert(
-        "active_deferred_agent_workers".to_owned(),
-        json_number(ctx.deferred_count),
-    );
-    snapshot.insert(
-        "restart_drain_timeout".to_owned(),
-        json_float(state.restart_drain_timeout),
-    );
-    snapshot.insert(
-        "effective_drain_timeout".to_owned(),
-        json_float(effective_drain),
-    );
-    snapshot.insert(
-        "launchd_exit_timeout_s".to_owned(),
-        state.launchd_exit_timeout_s.map_or(Value::Null, json_float),
-    );
-    snapshot.insert("watchdog_delay_s".to_owned(), json_float(watchdog_delay));
-    snapshot.insert(
-        "phase_elapsed_s".to_owned(),
-        ctx.elapsed(now).map_or(Value::Null, json_float),
-    );
-    snapshot
-}
-
-fn json_number(value: i64) -> Value {
-    Value::Number(value.into())
+    let value = json!({
+        "restart_requested": state.restart_requested,
+        "draining": state.draining,
+        "running": state.running,
+        "active_agents": state.active_agents,
+        "active_cron_jobs": state.active_cron_jobs,
+        "active_api_runs": state.active_api_runs,
+        "active_deferred_agent_workers": ctx.deferred_count,
+        "restart_drain_timeout": json_float(state.restart_drain_timeout),
+        "effective_drain_timeout": json_float(effective_drain),
+        "launchd_exit_timeout_s": state
+            .launchd_exit_timeout_s
+            .map_or(Value::Null, json_float),
+        "watchdog_delay_s": json_float(watchdog_delay),
+        "phase_elapsed_s": ctx.elapsed(now).map_or(Value::Null, json_float),
+    });
+    value.as_object().cloned().unwrap_or_default()
 }
 
 fn json_float(value: f64) -> Value {
