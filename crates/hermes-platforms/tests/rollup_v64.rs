@@ -1291,9 +1291,9 @@ fn task_642_reconcile_v55_v59_rollups_with_v60_v63() {
         .collect();
     assert_eq!(
         tests_claimed.len(),
-        55,
-        "task 642: rollup_v34's evidence-file table drifted (61 entries incl. \
-         the 6 src pins)"
+        56,
+        "task 642: rollup_v34's evidence-file table drifted (63 entries incl. \
+         the 7 src pins)"
     );
     assert_eq!(
         src_claimed,
@@ -1302,10 +1302,11 @@ fn task_642_reconcile_v55_v59_rollups_with_v60_v63() {
             "src/lib.rs".to_string(),
             "src/runner.rs".to_string(),
             "src/telegram.rs".to_string(),
+            "src/telegram_media_group.rs".to_string(),
             "src/telegram_media_retry.rs".to_string(),
             "src/trajectories.rs".to_string(),
         ],
-        "task 642: rollup_v34's six src pins moved"
+        "task 642: rollup_v34's seven src pins moved"
     );
     for key in [
         "rollup_v54",
@@ -1386,7 +1387,7 @@ fn task_642_reconcile_v55_v59_rollups_with_v60_v63() {
         "count, 66,",
         "last, \"V69\",",
         "691–700",
-        "55,",
+        "56,",
         "one row per shipped wave V0–V69",
         "the last wave is V69",
         "the window ends at task 700",
@@ -1715,7 +1716,7 @@ fn task_644_no_test_double_audit_for_wave_seven_code() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        37,
+        38,
         "task 644: expected the full production trees (platforms 34 + batch 3); \
          found {} — a source file moved; re-pin",
         sources.len()
@@ -2270,8 +2271,8 @@ fn task_646_no_adapter_claims_support_without_a_real_caller() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        37,
-        "task 646: the production trees must be the pinned 37 files, found {}",
+        38,
+        "task 646: the production trees must be the pinned 38 files, found {}",
         sources.len()
     );
     for path in &sources {
