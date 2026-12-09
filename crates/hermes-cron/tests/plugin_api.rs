@@ -289,13 +289,8 @@ fn two_jobs_with_the_name_raise_and_create_nothing() {
     services.put(None, job("j-1", "follow-up", "a", None, true));
     services.put(None, job("j-2", "follow-up", "b", None, false));
 
-    let error = ensure_named_job(
-        "follow-up",
-        &request("c", "every 1h"),
-        None,
-        &services,
-    )
-    .unwrap_err();
+    let error =
+        ensure_named_job("follow-up", &request("c", "every 1h"), None, &services).unwrap_err();
     let message = error_text(&error);
 
     match error {
@@ -319,8 +314,13 @@ fn failed_registration_keeps_the_job_and_next_call_registers_it() {
     services.register_failures_left.set(2);
 
     for _ in 0..2 {
-        let error = ensure_named_job("follow-up", &request("check in", "every 1h"), None, &services)
-            .unwrap_err();
+        let error = ensure_named_job(
+            "follow-up",
+            &request("check in", "every 1h"),
+            None,
+            &services,
+        )
+        .unwrap_err();
         match error {
             PluginApiError::Registration(registration) => {
                 assert_eq!(registration.job.id, "job-1");
