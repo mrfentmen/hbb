@@ -34,6 +34,7 @@ pub mod history;
 pub mod job_args;
 pub mod jobs_tristate;
 pub mod next_fire;
+pub mod notepad;
 pub mod parse;
 pub mod record;
 pub mod schedule;
@@ -53,6 +54,10 @@ pub use grace::{
 pub use history::{rotate, MAX_TERMINAL_EXECUTIONS, RUN_OUTPUT_KEEP};
 pub use jobs_tristate::{normalize_catch_up, normalize_wrap_response};
 pub use next_fire::{compute_next_run, schedule_cadence_seconds, ONESHOT_GRACE_SECONDS};
+pub use notepad::{
+    clear_notepad, delete_note, get_note, list_notes, notepad_file, render_notepad_section,
+    set_note, Note, Notepad, MAX_JOB_TOTAL_BYTES, MAX_KEY_CHARS, MAX_VALUE_BYTES,
+};
 pub use parse::{natural_to_cron, parse_clock, parse_duration, parse_schedule, ClockTime};
 pub use record::{JobRecord, Repeat};
 pub use schedule::Schedule;
