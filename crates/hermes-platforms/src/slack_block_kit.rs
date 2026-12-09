@@ -822,7 +822,7 @@ fn table_block(rows: &[String], sep_line: &str) -> Option<Value> {
     let mut parsed: Vec<Vec<String>> = rows
         .iter()
         .filter(|r| !r.trim().is_empty())
-        .map(split_row)
+        .map(|r| split_row(r))
         .collect();
     if parsed.is_empty() {
         return None;
@@ -853,7 +853,7 @@ fn table_block(rows: &[String], sep_line: &str) -> Option<Value> {
         .collect();
     let cells: Vec<Value> = parsed
         .iter()
-        .map(|row| Value::Array(row.iter().map(rich_text_cell).collect()))
+        .map(|row| Value::Array(row.iter().map(|cell| rich_text_cell(cell)).collect()))
         .collect();
     let mut block = json!({"type": "table", "rows": cells});
     if !column_settings.is_empty() {
