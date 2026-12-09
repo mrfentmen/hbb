@@ -2315,7 +2315,7 @@ fn task_692_reconcile_all_rollups_across_the_lanes_700_tasks() {
         "count, 66,",
         "last, \"V69\",",
         "691–700",
-        "55,",
+        "56,",
         "one row per shipped wave V0–V69",
         "the last wave is V69",
         "the window ends at task 700",
@@ -2340,7 +2340,7 @@ fn task_692_reconcile_all_rollups_across_the_lanes_700_tasks() {
         "last, \"V69\",",
         "691–700",
         "tests_claimed.len()",
-        "55,",
+        "56,",
     ] {
         assert!(
             block64.contains(snapshot),
@@ -3671,11 +3671,11 @@ const COMPLETION_REPORT: &[(&str, &str)] = &[
     ("packages shipped", "2 (hermes-batch, hermes-platforms)"),
     (
         "evidence test files",
-        "55 (54 claimed by rollup_v34's table + this rollup)",
+        "56 (55 claimed by rollup_v34's table + this rollup)",
     ),
     (
         "test-file tests",
-        "674 (664 across the 54 claimed files + this file's 10)",
+        "687 (677 across the 55 claimed files + this file's 10)",
     ),
     ("production src unit tests", "101 (both crates' src trees)"),
     ("fixture files", "34 (19 platforms + 15 batch, all scanned)"),
