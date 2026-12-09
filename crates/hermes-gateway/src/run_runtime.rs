@@ -233,7 +233,10 @@ pub fn mark_ready(
         return Err(ReadinessRefusal::Draining);
     }
     descriptor.state = "ready".to_owned();
-    descriptor.capabilities = READY_CAPABILITIES.iter().map(|item| (*item).to_owned()).collect();
+    descriptor.capabilities = READY_CAPABILITIES
+        .iter()
+        .map(|item| (*item).to_owned())
+        .collect();
     Ok(())
 }
 
@@ -426,13 +429,16 @@ pub fn stop_authority_turns(
         };
         match agent {
             None | Some(AgentState::Pending) => {
-                authority.pending_stops.insert(live.session_id.clone(), generation);
+                authority
+                    .pending_stops
+                    .insert(live.session_id.clone(), generation);
             }
             Some(AgentState::Managed(mut worker)) => {
                 signalled += stop_managed_worker(&mut worker, reason);
-                authority
-                    .adopted
-                    .insert(live.session_id.clone(), (generation, AgentState::Managed(worker)));
+                authority.adopted.insert(
+                    live.session_id.clone(),
+                    (generation, AgentState::Managed(worker)),
+                );
             }
             Some(AgentState::InProcess) => {
                 // The caller interrupts the live agent; upstream latches no Stop here.
