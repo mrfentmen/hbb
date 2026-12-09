@@ -264,7 +264,7 @@ fn code_block_ranges(text: &[char]) -> Vec<CodeRange> {
                         // body, exactly as the lazy `.*?` leaves them.
                         // Upstream then applies `inner.rstrip("\n")`.
                         let mut inner_end = end - width;
-                        while inner_end > inner_start && chars[inner_end - 1] == '\n' {
+                        while inner_end > inner_start && text[inner_end - 1] == '\n' {
                             inner_end -= 1;
                         }
                         out.push((i, end, inner_start, inner_end));
