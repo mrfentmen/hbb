@@ -3675,7 +3675,7 @@ const COMPLETION_REPORT: &[(&str, &str)] = &[
     ),
     (
         "test-file tests",
-        "674 (664 across the 54 claimed files + this file's 10)",
+        "678 (668 across the 54 claimed files + this file's 10)",
     ),
     ("production src unit tests", "101 (both crates' src trees)"),
     ("fixture files", "34 (19 platforms + 15 batch, all scanned)"),
@@ -3748,7 +3748,7 @@ fn task_700_lane_completion_report_published() {
         test_fns += test_attr_count(&text);
     }
     assert_eq!(
-        test_fns, 674,
+        test_fns, 678,
         "task 700: the test-file test count moved (664 across the 54 claimed \
          files + this file's 10) — re-pin"
     );

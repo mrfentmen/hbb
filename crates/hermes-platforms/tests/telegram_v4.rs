@@ -390,3 +390,37 @@ fn dm_missing_or_nonnumeric_chat_id_keeps_the_anchor() {
         vec![dm_kw("chat_id", json!(123))]
     );
 }
+
+// Parity for tests/gateway/test_telegram_username_chat_id.py @ a6d60ed
+// (inventory key tests.gateway.test_telegram_username_chat_id): numeric ids go to the Bot API as
+// numbers, and @usernames or other strings pass through without an int() crash.
+#[test]
+fn gateway_test_telegram_username_chat_id_reaches_send_message_unchanged() {
+    let cases = [
+        ("123456789", json!(123456789)),
+        ("-1001234567890", json!(-1001234567890i64)),
+        ("123456789", json!(123456789)), // an already numeric value is carried as text by this API
+        ("  42 ", json!(42)),
+        ("@some_user", json!("@some_user")),
+        ("@a_channel", json!("@a_channel")),
+        ("not_numeric", json!("not_numeric")),
+    ];
+    let response = r#"{"ok":true,"result":{"message_id":99,"chat":{"id":42}}}"#;
+    let (base, server) = spawn_server(vec![(200, response); cases.len()]);
+    let adapter = TelegramAdapter::with_base_url("tok", base);
+    for (chat, _) in &cases {
+        let msg = OutboundMessage {
+            chat: (*chat).into(),
+            ..text_message("hello world")
+        };
+        assert_eq!(adapter.send(&msg).unwrap().message_id, "99", "{chat}");
+    }
+    let requests = server.join().unwrap();
+    assert_eq!(requests.len(), cases.len());
+    for ((chat, expected), (head, body)) in cases.iter().zip(&requests) {
+        assert!(head.starts_with("POST /bottok/sendMessage "), "{chat}");
+        let sent: serde_json::Value = serde_json::from_slice(body).unwrap();
+        assert_eq!(&sent["chat_id"], expected, "{chat}");
+        assert_eq!(sent["text"], "hello world");
+    }
+}
