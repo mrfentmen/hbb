@@ -181,7 +181,7 @@ impl SecondaryConnectBatch {
         checkpoint: (usize, usize),
     ) {
         let (staged_start, deferred_start) = checkpoint;
-        for item in self.staged[staged_start..].to_vec() {
+        for item in self.staged[staged_start..].iter().cloned() {
             release_claim(&item);
             self.staged_owners.remove(&item.adapter_id);
         }
@@ -437,9 +437,9 @@ impl ClaimLedger {
         let provisional: HashSet<&str> = self
             .holds
             .iter()
-            .filter(|((profile, platform), hold)| {
+            .filter(|((profile, key_platform), hold)| {
                 staged_owners.contains(&hold.owner_id)
-                    && !(mine && profile == profile_name && platform == platform)
+                    && !(mine && profile == profile_name && key_platform == platform)
             })
             .flat_map(|(_, hold)| hold.claims.iter().map(String::as_str))
             .collect();
