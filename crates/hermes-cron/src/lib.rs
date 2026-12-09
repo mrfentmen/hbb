@@ -37,6 +37,7 @@ pub mod next_fire;
 pub mod parse;
 pub mod record;
 pub mod schedule;
+pub mod scheduler_adoption;
 pub mod ticker;
 pub mod tz;
 
@@ -56,6 +57,11 @@ pub use next_fire::{compute_next_run, schedule_cadence_seconds, ONESHOT_GRACE_SE
 pub use parse::{natural_to_cron, parse_clock, parse_duration, parse_schedule, ClockTime};
 pub use record::{JobRecord, Repeat};
 pub use schedule::Schedule;
+pub use scheduler_adoption::{
+    adopt_with_retry, is_contention, raise_if_never_adopted, retry_pause, AdoptionClock,
+    SqliteOperationalError, WorkerNeverAdoptedError, HANDOFF_ADOPTION_GRACE_SECONDS,
+    MAX_BACKOFF_SECONDS, SQLITE_BUSY, SQLITE_LOCKED,
+};
 pub use ticker::{
     advance_tick, fire_claim_is_stale, inactivity_limit, inactivity_timed_out,
     inflight_allowance_seconds, inflight_is_stale, live_owner_stale_after,
