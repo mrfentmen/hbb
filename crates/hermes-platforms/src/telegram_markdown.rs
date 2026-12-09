@@ -38,7 +38,7 @@ fn eq_ci_at(x: &[char], i: usize, pat: &str) -> bool {
 }
 fn find_pat(x: &[char], pat: &str, from: usize, to: usize) -> Option<usize> {
     let p = t(pat);
-    if p.is_empty() || from > to || to > x.len() {
+    if p.is_empty() || from > to || to > x.len() || p.len() > to {
         return None;
     }
     (from..=to.saturating_sub(p.len())).find(|&i| x[i..i + p.len()] == p[..])
@@ -2690,7 +2690,7 @@ fn protect_fenced(x: &[char], stash: &mut Stash) -> T {
                 while e < line_end && x[e] != '`' && x[e] != '\n' {
                     e += 1;
                 }
-                if e < line_end && x[e] == '\n' {
+                if e <= line_end && x.get(e) == Some(&'\n') {
                     let mut j = e + 1;
                     while j < x.len() {
                         let le = find_char(x, '\n', j, x.len()).unwrap_or(x.len());
@@ -2933,7 +2933,7 @@ fn wrap_delims(x: &[char], open: &str, delim: &str, close: &str, stash: &mut Sta
             if let Some(end) = find_pat(x, delim, i + o.len(), line_end) {
                 if end > i + o.len() {
                     out.extend_from_slice(&x[pos..i]);
-                    let mut value = o.clone();
+                    let mut value = c.clone();
                     value.extend_from_slice(&escape_md(&x[i + o.len()..end]));
                     value.extend_from_slice(&c);
                     out.extend_from_slice(&stash.put(value));

@@ -33,7 +33,7 @@ fn expandable_quote_keeps_its_opener_and_closer() {
         ),
         (
             "**> Step 1.\n> Done (ok)!||",
-            "**> Step 1\\.\n> Done \\(ok\\)!||",
+            "**> Step 1\\.\n> Done \\(ok\\)\\!||",
         ),
         (
             "**> First line||\n> Second line",

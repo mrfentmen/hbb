@@ -2232,8 +2232,8 @@ fn task_692_reconcile_all_rollups_across_the_lanes_700_tasks() {
             "src/lib.rs".to_string(),
             "src/runner.rs".to_string(),
             "src/telegram.rs".to_string(),
-            "src/telegram_media_retry.rs".to_string(),
             "src/telegram_markdown.rs".to_string(),
+            "src/telegram_media_retry.rs".to_string(),
             "src/trajectories.rs".to_string(),
         ],
         "task 692: rollup_v34's seven src pins moved"

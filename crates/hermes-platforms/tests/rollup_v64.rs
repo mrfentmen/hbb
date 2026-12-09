@@ -1302,8 +1302,8 @@ fn task_642_reconcile_v55_v59_rollups_with_v60_v63() {
             "src/lib.rs".to_string(),
             "src/runner.rs".to_string(),
             "src/telegram.rs".to_string(),
-            "src/telegram_media_retry.rs".to_string(),
             "src/telegram_markdown.rs".to_string(),
+            "src/telegram_media_retry.rs".to_string(),
             "src/trajectories.rs".to_string(),
         ],
         "task 642: rollup_v34's seven src pins moved"
