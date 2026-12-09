@@ -26,7 +26,7 @@ fn card() -> Value {
 
 fn signed(base: &Value, kid: &str, alg: &str, signature: &[u8]) -> Value {
     let protected = b64url_encode(json!({"alg": alg, "kid": kid}).to_string().as_bytes());
-    let payload = b64url_encode(canonicalize(base).expect("card canonicalises"));
+    let payload = b64url_encode(&canonicalize(base).expect("card canonicalises"));
     let expected_input = format!("{protected}.{payload}");
     assert_eq!(
         b64url_decode(&b64url_encode(expected_input.as_bytes())).expect("round trip"),
@@ -86,7 +86,7 @@ fn base64url_is_unpadded_and_round_trips() {
 fn valid_signature_verifies_against_a_trusted_signer() {
     let base = card();
     let signed = signed(&base, "signer-1", "ES256", b"legit-signature");
-    let payload = b64url_encode(canonicalize(&base).unwrap());
+    let payload = b64url_encode(&canonicalize(&base).unwrap());
     let expected = signed["signatures"][0]["protected"]
         .as_str()
         .unwrap()
@@ -141,7 +141,7 @@ fn forged_signature_under_a_legitimate_kid_is_refused() {
 fn tampering_after_signing_is_refused() {
     let base = card();
     let signed = signed(&base, "signer-1", "ES256", b"legit-signature");
-    let original_payload = b64url_encode(canonicalize(&base).unwrap());
+    let original_payload = b64url_encode(&canonicalize(&base).unwrap());
     let mut tampered = signed.clone();
     tampered
         .as_object_mut()
