@@ -20,6 +20,7 @@
 //!   tool-catalog list once the tool renderers land.
 
 pub mod ansi_strip;
+pub mod approval_floors;
 pub mod audio_container;
 pub mod binary_extensions;
 pub mod blueprints;
