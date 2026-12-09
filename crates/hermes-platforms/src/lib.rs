@@ -58,6 +58,7 @@ pub use security::{
 };
 pub use slack::SlackAdapter;
 pub mod adapter;
+pub mod bridge_ownership;
 pub mod discord;
 pub mod matrix;
 pub mod metrics;
