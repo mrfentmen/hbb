@@ -451,17 +451,17 @@ pub fn effort_display_label(effort: &str, supported: &[&str]) -> String {
             let below: Vec<&String> = candidates
                 .iter()
                 .copied()
-                .filter(|l| ladder.iter().position(|x| x == l.as_str()).unwrap() < idx)
+                .filter(|l| ladder.iter().position(|x| *x == l.as_str()).unwrap() < idx)
                 .collect();
             let best = if below.is_empty() {
                 candidates
                     .iter()
-                    .min_by_key(|l| ladder.iter().position(|x| x == l.as_str()).unwrap())
+                    .min_by_key(|l| ladder.iter().position(|x| *x == l.as_str()).unwrap())
                     .unwrap()
             } else {
                 below
                     .iter()
-                    .max_by_key(|l| ladder.iter().position(|x| x == l.as_str()).unwrap())
+                    .max_by_key(|l| ladder.iter().position(|x| *x == l.as_str()).unwrap())
                     .unwrap()
             };
             best.to_string()
