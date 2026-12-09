@@ -13,10 +13,7 @@ use hermes_cron::scheduler_session_cleanup::{
 };
 
 fn fixed_now() -> DateTime<Local> {
-    Local
-        .with_ymd_and_hms(2026, 12, 8, 9, 5, 0)
-        .single()
-        .expect("fixed local time")
+    Local.with_ymd_and_hms(2026, 12, 8, 9, 5, 0).single().expect("fixed local time")
 }
 
 #[derive(Debug, Default)]
@@ -29,10 +26,7 @@ struct RecordingSessions {
 
 impl CronSessions for RecordingSessions {
     fn end(&self, session_id: &str, reason: &str) -> Result<(), SessionWriteError> {
-        self.calls
-            .lock()
-            .unwrap()
-            .push(format!("end:{session_id}:{reason}"));
+        self.calls.lock().unwrap().push(format!("end:{session_id}:{reason}"));
         if self.end_error {
             return Err(SessionWriteError::Other("broken store".to_owned()));
         }
@@ -40,10 +34,7 @@ impl CronSessions for RecordingSessions {
     }
 
     fn set_title(&self, session_id: &str, title: &str) -> Result<(), SessionWriteError> {
-        self.calls
-            .lock()
-            .unwrap()
-            .push(format!("title:{session_id}:{title}"));
+        self.calls.lock().unwrap().push(format!("title:{session_id}:{title}"));
         match self.title_error.clone() {
             Some(error) => Err(error),
             None => Ok(()),
@@ -51,10 +42,7 @@ impl CronSessions for RecordingSessions {
     }
 
     fn update_cwd(&self, session_id: &str, cwd: &str) -> Result<(), SessionWriteError> {
-        self.calls
-            .lock()
-            .unwrap()
-            .push(format!("cwd:{session_id}:{cwd}"));
+        self.calls.lock().unwrap().push(format!("cwd:{session_id}:{cwd}"));
         Ok(())
     }
 
