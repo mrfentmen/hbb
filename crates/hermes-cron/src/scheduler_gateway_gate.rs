@@ -132,9 +132,7 @@ pub fn refuse_agent_jobs_without_gateway(
     now: DateTime<Utc>,
     observe: impl FnOnce(&Path, f64) -> GatewayDiscovery,
 ) -> Vec<Map<String, Value>> {
-    let has_agent_jobs = due_jobs
-        .iter()
-        .any(|job| !truthy(job.get("no_agent")));
+    let has_agent_jobs = due_jobs.iter().any(|job| !truthy(job.get("no_agent")));
     if !has_agent_jobs {
         return due_jobs;
     }

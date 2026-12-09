@@ -53,14 +53,8 @@ fn headless_tick_holds_agent_jobs_without_spawning_or_drift() {
         .map(|job| job["next_run_at"].clone())
         .collect();
 
-    let dispatched = refuse_agent_jobs_without_gateway(
-        due,
-        &mut stored,
-        &home(),
-        None,
-        now(),
-        absent,
-    );
+    let dispatched =
+        refuse_agent_jobs_without_gateway(due, &mut stored, &home(), None, now(), absent);
     assert!(dispatched.is_empty(), "no agent job may be dispatched");
     let stamp_time = now().to_rfc3339();
     for (index, stored_job) in stored.iter().enumerate() {
@@ -93,7 +87,10 @@ fn starting_or_silent_owner_is_held_with_a_status_hint() {
         .as_str()
         .unwrap()
         .to_owned();
-    assert!(detail.contains("the gateway is starting (deadline)"), "{detail}");
+    assert!(
+        detail.contains("the gateway is starting (deadline)"),
+        "{detail}"
+    );
     assert!(detail.contains("hermes gateway status"), "{detail}");
     assert_eq!(stored[0]["next_run_at"], json!("2026-09-18T12:00:00+00:00"));
 
@@ -127,7 +124,9 @@ fn ready_or_explicit_remote_gateway_dispatches_everything() {
         |_home, _timeout| GatewayDiscovery::new("ready", None),
     );
     assert_eq!(dispatched, due);
-    assert!(stored.iter().all(|job| !job.contains_key("last_fire_error")));
+    assert!(stored
+        .iter()
+        .all(|job| !job.contains_key("last_fire_error")));
 
     let mut untouched = due.clone();
     let dispatched = refuse_agent_jobs_without_gateway(
@@ -155,7 +154,10 @@ fn no_agent_jobs_still_fire_with_no_gateway() {
     );
     assert_eq!(dispatched, due);
     assert!(!stored[0].contains_key("last_fire_error"));
-    assert!(stored[0].contains_key("pending_slot"), "the slot is dispatched");
+    assert!(
+        stored[0].contains_key("pending_slot"),
+        "the slot is dispatched"
+    );
 }
 
 #[test]
