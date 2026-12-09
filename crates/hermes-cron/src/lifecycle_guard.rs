@@ -196,7 +196,7 @@ fn find_ci_from(haystack: &str, needle: &str, start: usize) -> Option<usize> {
         hay[index..index + pat.len()]
             .iter()
             .zip(pat)
-            .all(|(a, b)| a.to_ascii_lowercase() == b.to_ascii_lowercase())
+            .all(|(a, b)| a.eq_ignore_ascii_case(b))
     })
 }
 
@@ -206,7 +206,7 @@ fn starts_with_ci(text: &str, prefix: &str) -> bool {
             .as_bytes()
             .iter()
             .zip(prefix.as_bytes())
-            .all(|(a, b)| a.to_ascii_lowercase() == b.to_ascii_lowercase())
+            .all(|(a, b)| a.eq_ignore_ascii_case(b))
 }
 
 fn char_before(text: &str, index: usize) -> Option<char> {
@@ -892,7 +892,7 @@ fn python_image_syntax(name: &str) -> bool {
 fn is_interpreter_image(value: &str, substring: bool) -> bool {
     let name = value
         .trim()
-        .trim_matches(|ch| ch == '\'' || ch == '"')
+        .trim_matches(['\'', '"'])
         .to_ascii_lowercase();
     let name = strip_exe(&name);
     if name.is_empty() {
@@ -931,7 +931,7 @@ fn gateway_cmdline_token(text: &str) -> bool {
 fn pattern_reaches_host_interpreter(pattern: &str, full_cmdline: bool, exact: bool) -> bool {
     let core = pattern
         .trim()
-        .trim_matches(|ch| ch == '\'' || ch == '"')
+        .trim_matches(['\'', '"'])
         .trim_start_matches('^');
     let core = core.strip_suffix('$').unwrap_or(core);
     let (head, rest) = if full_cmdline {
@@ -973,12 +973,12 @@ fn killer_value_option(name: &str, token: &str) -> bool {
 fn taskkill_image_filter(value: &str) -> Option<&str> {
     let trimmed = value
         .trim_start()
-        .trim_start_matches(|ch| ch == '\'' || ch == '"');
+        .trim_start_matches(['\'', '"']);
     let rest = trimmed.to_ascii_lowercase();
     let rest = rest.strip_prefix("imagename")?;
     let rest = rest.trim_start();
     let rest = rest.strip_prefix("eq")?;
-    let target = rest.trim_start().split_whitespace().next()?;
+    let target = rest.split_whitespace().next()?;
     let offset = value.to_ascii_lowercase().find(target)?;
     value.get(offset..offset + target.len())
 }
@@ -1019,7 +1019,7 @@ fn killer_targets_host_interpreter(name: &str, args: &[String]) -> bool {
         "taskkill" => {
             for pair in args.windows(2) {
                 let option = pair[0].to_ascii_lowercase();
-                let option = option.trim_start_matches(|ch| ch == '/' || ch == '-');
+                let option = option.trim_start_matches(['/', '-']);
                 let value = pair[1].as_str();
                 if option == "im" && is_interpreter_image(value, false) {
                     return true;
@@ -1096,7 +1096,7 @@ fn contains_host_interpreter_kill(text: &str) -> bool {
         .any(|verb| find_ci_word(&normalized, verb).is_some());
     for segment in iter_command_segments(&normalized) {
         let joined = segment.join(" ");
-        let stripped = joined.replace('[', " ").replace(']', " ").replace(',', " ");
+        let stripped = joined.replace(['[', ']', ','], " ");
         let variants: Vec<Vec<String>> = if stripped == joined {
             vec![segment]
         } else {
@@ -1268,9 +1268,7 @@ fn parse_heredoc_operator(command: &str, index: usize) -> Option<(usize, String,
             return None;
         }
         if byte == b'\\' {
-            let Some(next) = bytes.get(cursor + 1) else {
-                return None;
-            };
+            let next = bytes.get(cursor + 1)?;
             if matches!(*next, b'\r' | b'\n') {
                 return None;
             }
@@ -1418,10 +1416,7 @@ fn find_heredoc_close(
         if candidate == delimiter {
             return Some(after);
         }
-        match newline {
-            Some(index) => cursor = index + 1,
-            None => return None,
-        }
+        cursor = newline? + 1;
     }
 }
 
@@ -1533,7 +1528,7 @@ fn strip_value_only_wrappers(mut rest: &str) -> &str {
                         continue;
                     }
                     let numeric = word
-                        .trim_end_matches(|ch: char| matches!(ch, 's' | 'm' | 'h' | 'd'))
+                        .trim_end_matches(['s', 'm', 'h', 'd'])
                         .parse::<f64>();
                     if numeric.is_ok() && !word.is_empty() {
                         rest = cursor[word.len()..].trim_start();
@@ -1622,7 +1617,7 @@ fn feeds_only_inert_owner(
         .iter()
         .filter(|(index, _)| *index < opener)
         .map(|(index, operator)| index + operator.len())
-        .last()
+        .next_back()
         .unwrap_or(start);
     let after: Vec<&(usize, String)> = unit
         .operators
@@ -2284,9 +2279,6 @@ fn sanitize_remote_script_text(
         .map(|value| limits.max_referenced_script_bytes.min(value))
         .unwrap_or(limits.max_referenced_script_bytes);
     if text.len() > byte_limit {
-        return (None, true);
-    }
-    if text.as_bytes().len() > byte_limit {
         return (None, true);
     }
     (Some(text), false)
@@ -3011,7 +3003,7 @@ pub fn contains_gateway_lifecycle_command(text: &str, profile: Option<&str>) -> 
         if contains_gateway_pattern(&joined) {
             return true;
         }
-        let stripped = joined.replace('[', " ").replace(']', " ").replace(',', " ");
+        let stripped = joined.replace(['[', ']', ','], " ");
         if stripped != joined && contains_gateway_pattern(&stripped) {
             return true;
         }
@@ -3032,7 +3024,7 @@ pub fn first_gateway_lifecycle_match(text: &str) -> Option<String> {
         let joined = segment.join(" ");
         for candidate in [
             joined.clone(),
-            joined.replace('[', " ").replace(']', " ").replace(',', " "),
+            joined.replace(['[', ']', ','], " "),
         ] {
             if let Some(found) = match_gateway_pattern(&candidate) {
                 return Some(found);
@@ -3153,7 +3145,7 @@ pub fn check_gateway_lifecycle_with_limits(
             Some(PathBuf::from(script))
         } else {
             hermes_home
-                .or_else(|| fallback_home.as_deref())
+                .or(fallback_home.as_deref())
                 .map(|home| home.join("scripts").join(script))
         };
         if let Some(path) = resolved.as_ref() {
