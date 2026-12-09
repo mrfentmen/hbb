@@ -62,13 +62,13 @@ fn explicit_file_override_wins_over_profile_home() {
 #[test]
 fn profile_home_is_resolved_per_store_and_per_call() {
     let tmp = tempfile::tempdir().unwrap();
-    let profile_a = Suggestions::new(tmp.path().join("profile-a"));
+    let profile_a = tmp.path().join("profile-a");
     let profile_b = Suggestions::new(tmp.path().join("profile-b"));
 
     assert!(add(&profile_b, "profile-b", "Test", "catalog", "0 9 * * *").is_some());
 
     assert!(cron_file(&tmp.path().join("profile-b")).exists());
-    assert!(!cron_file(&tmp.path().join("profile-a")).exists());
+    assert!(!cron_file(&profile_a).exists());
 }
 
 #[test]
@@ -172,7 +172,7 @@ fn accept_creates_job_and_marks_accepted() {
     let job = store
         .accept_suggestion("1", Some(origin.as_object().unwrap()), |passed_spec| {
             seen = Some(passed_spec.clone());
-            Ok(json!({"id": "job123", "name": passed_spec["name"].clone()}))
+            Ok::<Value, String>(json!({"id": "job123", "name": passed_spec["name"].clone()}))
         })
         .unwrap()
         .unwrap();
