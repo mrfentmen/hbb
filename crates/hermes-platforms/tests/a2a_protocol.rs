@@ -318,7 +318,7 @@ fn task_store_completion_is_idempotent_and_scoped() {
 fn watchers_resolve_immediately_or_on_completion() {
     let store = TaskStore::new();
     store.create("t1", "c1", "p", "", "", "");
-    let (tx, rx) = mpsc::channel();
+    let (tx, rx) = mpsc::channel::<hermes_platforms::a2a_protocol::TaskWatch>();
     let waiter = thread::spawn(move || rx.recv().unwrap().wait());
     let watch = store.watch("t1", "", "").unwrap();
     assert!(!watch.is_done());
