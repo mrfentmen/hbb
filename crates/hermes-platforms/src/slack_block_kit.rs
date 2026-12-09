@@ -187,7 +187,7 @@ fn fence_match(line: &str) -> Option<String> {
     if count < 3 {
         return None;
     }
-    Some(std::iter::repeat(ch).take(count).collect())
+    Some(std::iter::repeat_n(ch, count).collect())
 }
 
 /// `^\s{0,3}>\s?(.*)$` — returns the quote content.
@@ -495,10 +495,9 @@ fn mention_element(body: &str) -> Option<Value> {
         Some(json!({"type": "channel", "channel_id": id}))
     } else if let Some(id) = body.strip_prefix("!subteam^") {
         Some(json!({"type": "usergroup", "usergroup_id": id}))
-    } else if let Some(range) = body.strip_prefix('!') {
-        Some(json!({"type": "broadcast", "range": range}))
     } else {
-        None
+        body.strip_prefix('!')
+            .map(|range| json!({"type": "broadcast", "range": range}))
     }
 }
 
