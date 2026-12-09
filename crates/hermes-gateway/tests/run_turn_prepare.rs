@@ -10,7 +10,7 @@
 //! managed-OAuth guards, model recovery, session-open flags, and turn owner
 //! identity. Provider/config lookups are injected seams.
 
-use serde_json::{json, Map, Value};
+use serde_json::{json, Value};
 
 use hermes_gateway::run_turn_prepare::{
     deep_merge_request_overrides, default_model_if_unset, recover_model, resolve_channel_runtime,
@@ -159,7 +159,7 @@ fn channel_provider_adopts_its_bundled_model_only_when_none_was_chosen() {
         }),
         Some("global".to_owned()),
         base.clone(),
-        |_, _| explicit,
+        |_, _| explicit.clone(),
     );
     assert_eq!(model.as_deref(), Some("chosen"));
     assert!(!runtime.contains_key("model"));
@@ -201,7 +201,7 @@ fn fast_mode_overrides_merge_under_provider_overrides() {
         "request_overrides": {"extra_body": {"enable_thinking": true}},
     }));
     let route = resolve_turn_agent_config("main", &runtime, Some("priority"), |_, _, _, tier| {
-        assert_eq!(tier, "priority");
+        assert_eq!(tier, Some("priority"));
         Some(runtime_map(json!({"service_tier": "priority"})))
     });
     assert_eq!(
