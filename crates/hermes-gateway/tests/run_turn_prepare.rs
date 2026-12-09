@@ -251,7 +251,10 @@ fn model_recovery_reuses_last_known_good_or_remembers_a_new_one() {
         session_last: None,
         star_last: Some("global-model".to_owned()),
     };
-    assert_eq!(recover_model(None, &star_only, true).model.as_deref(), Some("global-model"));
+    assert_eq!(
+        recover_model(None, &star_only, true).model.as_deref(),
+        Some("global-model")
+    );
     // Python truthiness: a non-empty (even whitespace) model is remembered,
     // not replaced by the last-known-good value.
     let whitespace = recover_model(Some("  ".to_owned()), &star_only, true);
