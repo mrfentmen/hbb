@@ -113,30 +113,32 @@ pub fn plan_platform_changes(
         .collect();
     let gone: Vec<&String> = built
         .keys()
-        .filter(|platform| !wanted.contains_key(*platform))
+        .filter(|platform| !wanted.contains_key(platform.as_str()))
         .collect();
     PlatformPlan {
         start: wanted
             .keys()
             .filter(|platform| {
-                !built.contains_key(*platform)
-                    || (changed.contains(*platform) && !live.contains(*platform))
+                !built.contains_key(platform.as_str())
+                    || (changed.contains(platform.as_str()) && !live.contains(platform.as_str()))
             })
             .cloned()
             .collect(),
         restart: wanted
             .keys()
-            .filter(|platform| changed.contains(*platform) && live.contains(*platform))
+            .filter(|platform| {
+                changed.contains(platform.as_str()) && live.contains(platform.as_str())
+            })
             .cloned()
             .collect(),
         stop: gone
             .iter()
-            .filter(|platform| live.contains(*platform))
+            .filter(|platform| live.contains(platform.as_str()))
             .map(|platform| (*platform).clone())
             .collect(),
         forget: gone
             .iter()
-            .filter(|platform| !live.contains(*platform))
+            .filter(|platform| !live.contains(platform.as_str()))
             .map(|platform| (*platform).clone())
             .collect(),
     }
