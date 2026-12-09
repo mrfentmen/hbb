@@ -328,7 +328,8 @@ fn cron_script_entry_point_reads_scripts_and_python_sources() {
     let restart = scripts.join("restart.sh");
     write(&restart, "#!/usr/bin/env bash\nhermes gateway restart\n");
     assert!(
-        check_gateway_lifecycle(Some("clean prompt"), Some("restart.sh"), Some(&home), None).is_err()
+        check_gateway_lifecycle(Some("clean prompt"), Some("restart.sh"), Some(&home), None)
+            .is_err()
     );
 
     let digest = scripts.join("digest.py");
@@ -336,11 +337,15 @@ fn cron_script_entry_point_reads_scripts_and_python_sources() {
         &digest,
         "from pathlib import Path\nENV = Path.home() / '.hermes' / '.env'\nprint('ok')\n",
     );
-    assert!(check_gateway_lifecycle(Some("clean prompt"), Some("digest.py"), Some(&home), None).is_ok());
+    assert!(
+        check_gateway_lifecycle(Some("clean prompt"), Some("digest.py"), Some(&home), None).is_ok()
+    );
 
     let evil = scripts.join("evil.py");
     write(&evil, "import os\nos.system(\"hermes gateway restart\")\n");
-    assert!(check_gateway_lifecycle(Some("clean prompt"), Some("evil.py"), Some(&home), None).is_err());
+    assert!(
+        check_gateway_lifecycle(Some("clean prompt"), Some("evil.py"), Some(&home), None).is_err()
+    );
 
     let prompt =
         "sqlite3 db \"SELECT msg FROM log WHERE msg LIKE '%systemctl restart hermes-gateway%'\"";
