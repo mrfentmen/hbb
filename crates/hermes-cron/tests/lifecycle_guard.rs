@@ -7,8 +7,8 @@
 
 use std::cell::RefCell;
 use std::fs;
-use std::rc::Rc;
 use std::path::Path;
+use std::rc::Rc;
 
 use hermes_cron::lifecycle_guard::{
     check_gateway_lifecycle, contains_gateway_lifecycle_command,
