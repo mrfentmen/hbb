@@ -75,15 +75,11 @@ fn normalize_input(input: &str) -> String {
             pending += 1;
             continue;
         }
-        for _ in 0..pending.min(2) {
-            out.push('\n');
-        }
+        out.resize(out.len() + pending.min(2), '\n');
         pending = 0;
         out.push(c);
     }
-    for _ in 0..pending.min(2) {
-        out.push('\n');
-    }
+    out.resize(out.len() + pending.min(2), '\n');
     out.into_iter().collect::<String>().trim().to_string()
 }
 
@@ -341,10 +337,9 @@ fn is_apostrophe(row: &[char], start: usize, end: usize) -> bool {
         return false;
     }
     let rest = &row[end..];
-    let tail_free = |count: usize| {
-        rest.get(count)
-            .copied()
-            .map_or(true, |c| !c.is_ascii_alphabetic())
+    let tail_free = |count: usize| match rest.get(count).copied() {
+        None => true,
+        Some(c) => !c.is_ascii_alphabetic(),
     };
     let pair = rest.len() >= 2
         && matches!(
@@ -950,9 +945,12 @@ fn strike_through(chars: &[char], gs: usize, ge: usize) -> Vec<Match> {
     match_double(chars, gs, ge, '~')
 }
 
+type InlineFinder = fn(&[char], usize, usize) -> Vec<Match>;
+type InlinePattern = (&'static str, InlineFinder);
+
 /// `_INLINE_PATTERNS`, in upstream precedence order: first match wins, spans
 /// never nest.
-const INLINE_PATTERNS: [(&str, fn(&[char], usize, usize) -> Vec<Match>); 6] = [
+const INLINE_PATTERNS: [InlinePattern; 6] = [
     (MONOSPACE, match_inline_code),
     (BOLD, bold_star),
     (BOLD, bold_underscore),
