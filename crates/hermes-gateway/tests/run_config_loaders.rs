@@ -22,7 +22,10 @@ use serde_json::json;
 #[test]
 fn config_strings_use_trimmed_env_then_config() {
     let config = json!({"display": {"busy_input_mode": "  queue  ", "busy_text_mode": null}});
-    assert_eq!(cfg_str(Some(&config), "display", "busy_input_mode"), "queue");
+    assert_eq!(
+        cfg_str(Some(&config), "display", "busy_input_mode"),
+        "queue"
+    );
     assert_eq!(cfg_str(Some(&config), "display", "busy_text_mode"), "");
     assert_eq!(cfg_str(Some(&config), "missing", "key"), "");
     assert_eq!(cfg_str(None, "display", "key"), "");
@@ -100,9 +103,19 @@ fn room_policy_reads_every_platform_block_layout() {
 #[test]
 fn silence_exemptions_and_shared_chat_warning_suppression() {
     let result = json!({"final_response": "NO_REPLY"});
-    assert!(silence_allowed(Some("internal_notification"), None, None, None));
+    assert!(silence_allowed(
+        Some("internal_notification"),
+        None,
+        None,
+        None
+    ));
     assert!(silence_allowed(Some("user"), Some(false), None, None));
-    assert!(!silence_allowed(Some("user"), Some(true), None, Some(&result)));
+    assert!(!silence_allowed(
+        Some("user"),
+        Some(true),
+        None,
+        Some(&result)
+    ));
     assert!(silence_allowed(
         Some("user"),
         Some(true),
@@ -146,19 +159,35 @@ fn silence_exemptions_and_shared_chat_warning_suppression() {
 fn busy_modes_follow_the_profile_matrix() {
     let fallback = ("interrupt", "interrupt");
     assert_eq!(
-        busy_modes_from_config(Some(&json!({"display": {"busy_input_mode": "queue"}})), fallback.0, fallback.1),
+        busy_modes_from_config(
+            Some(&json!({"display": {"busy_input_mode": "queue"}})),
+            fallback.0,
+            fallback.1
+        ),
         ("queue".to_owned(), "queue".to_owned())
     );
     assert_eq!(
-        busy_modes_from_config(Some(&json!({"display": {"busy_input_mode": "steer"}})), fallback.0, fallback.1),
+        busy_modes_from_config(
+            Some(&json!({"display": {"busy_input_mode": "steer"}})),
+            fallback.0,
+            fallback.1
+        ),
         ("steer".to_owned(), "interrupt".to_owned())
     );
     assert_eq!(
-        busy_modes_from_config(Some(&json!({"display": {"busy_input_mode": "interrupt"}})), fallback.0, fallback.1),
+        busy_modes_from_config(
+            Some(&json!({"display": {"busy_input_mode": "interrupt"}})),
+            fallback.0,
+            fallback.1
+        ),
         ("interrupt".to_owned(), "interrupt".to_owned())
     );
     assert_eq!(
-        busy_modes_from_config(Some(&json!({"display": {"busy_text_mode": "queue"}})), fallback.0, fallback.1),
+        busy_modes_from_config(
+            Some(&json!({"display": {"busy_text_mode": "queue"}})),
+            fallback.0,
+            fallback.1
+        ),
         ("interrupt".to_owned(), "queue".to_owned())
     );
 }
@@ -172,7 +201,11 @@ fn busy_mode_loaders_apply_env_then_config_then_legacy() {
     assert_eq!(load_busy_text_mode(None, None, "steer"), "interrupt");
     assert_eq!(load_busy_text_mode(None, None, "queue"), "queue");
     assert_eq!(
-        load_busy_text_mode(None, Some(&json!({"display": {"busy_text_mode": "queue"}})), "steer"),
+        load_busy_text_mode(
+            None,
+            Some(&json!({"display": {"busy_text_mode": "queue"}})),
+            "steer"
+        ),
         "queue"
     );
 }
@@ -196,7 +229,11 @@ fn busy_text_timing_rejects_bad_values_with_key_warnings() {
 #[test]
 fn human_delay_bounds_are_validated_with_a_warning_naming_the_key() {
     let cases = [
-        (json!({"human_delay": {"mode": "off", "min_ms": -5}}), None, ""),
+        (
+            json!({"human_delay": {"mode": "off", "min_ms": -5}}),
+            None,
+            "",
+        ),
         (
             json!({"human_delay": {"mode": "natural", "min_ms": "oops", "max_ms": "bad"}}),
             Some(DEFAULT_HUMAN_DELAY_RANGE_MS),
@@ -253,15 +290,24 @@ fn background_notification_mode_defaults_on_unknown_values() {
     let warnings: RefCell<Vec<String>> = RefCell::new(Vec::new());
     let warn = |message: &str| warnings.borrow_mut().push(message.to_owned());
     let config = json!({"display": {"background_process_notifications": "error"}});
-    assert_eq!(background_notifications_mode(None, Some(&config), &warn), "error");
+    assert_eq!(
+        background_notifications_mode(None, Some(&config), &warn),
+        "error"
+    );
     let bogus = json!({"display": {"background_process_notifications": "bogus"}});
-    assert_eq!(background_notifications_mode(None, Some(&bogus), &warn), "concise");
+    assert_eq!(
+        background_notifications_mode(None, Some(&bogus), &warn),
+        "concise"
+    );
     assert_eq!(
         background_notifications_mode(Some("all"), Some(&bogus), &warn),
         "all"
     );
     let off = json!({"display": {"background_process_notifications": false}});
-    assert_eq!(background_notifications_mode(None, Some(&off), &warn), "off");
+    assert_eq!(
+        background_notifications_mode(None, Some(&off), &warn),
+        "off"
+    );
     assert!(warnings.borrow()[0].contains("background_process_notifications"));
     assert_eq!(background_notifications_mode(None, None, &warn), "concise");
 }

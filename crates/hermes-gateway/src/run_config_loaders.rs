@@ -381,10 +381,12 @@ pub fn human_delay_from_config(config: Option<&Value>, warn: &dyn Fn(&str)) -> O
                 bounds.push(value);
             }
         }
-        lo, hi = (bounds[0], bounds[1]);
+        lo = bounds[0];
+        hi = bounds[1];
         if lo > hi {
             warn(&format!("human_delay.min_ms={lo} exceeds human_delay.max_ms={hi}; using natural range"));
-            lo, hi = DEFAULT_HUMAN_DELAY_RANGE_MS;
+            lo = DEFAULT_HUMAN_DELAY_RANGE_MS.0;
+            hi = DEFAULT_HUMAN_DELAY_RANGE_MS.1;
         }
     }
     Some((lo, hi))
