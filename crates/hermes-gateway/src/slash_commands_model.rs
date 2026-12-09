@@ -63,7 +63,8 @@ const MODEL_RESET_DONE: &str =
 const MODEL_RESET_NONE: &str =
     "No session model override is active — already using `{model}` (the channel/global default).";
 const MODEL_NEXT_TURN_ONLY: &str = "    (next turn only — restores after one response)";
-const MODEL_SWITCH_CANCELLED: &str = "🟡 Model switch cancelled. Current model unchanged ({model}).";
+const MODEL_SWITCH_CANCELLED: &str =
+    "🟡 Model switch cancelled. Current model unchanged ({model}).";
 const MODEL_ERR_ONCE_LOCAL: &str =
     "`--once` is not available in this session; use `/model <name>` and switch back after the turn.";
 const MODEL_LOCAL_NEXT_TURN: &str = "Applies from your next message.";
@@ -82,7 +83,8 @@ const REASONING_RESET_GLOBAL_UNSUPPORTED: &str =
 const REASONING_RESET_DONE: &str =
     "🧠 ✓ Session reasoning override cleared; falling back to global config.";
 const REASONING_UNKNOWN_ARG: &str = "⚠️ Unknown argument: `{arg}`\n\n**Valid levels:** none, minimal, low, medium, high, xhigh, max, ultra\n**Display:** show, hide\n**Persist:** add `--global` to save beyond this session";
-const REASONING_SET_GLOBAL: &str = "🧠 ✓ Reasoning effort set to `{effort}` (saved to config)\n_(takes effect on next message)_";
+const REASONING_SET_GLOBAL: &str =
+    "🧠 ✓ Reasoning effort set to `{effort}` (saved to config)\n_(takes effect on next message)_";
 const REASONING_SET_GLOBAL_FAILED: &str = "🧠 ✓ Reasoning effort set to `{effort}` (session only — config save failed)\n_(takes effect on next message)_";
 const REASONING_SET_SESSION: &str = "🧠 ✓ Reasoning effort set to `{effort}` (session only — add `--global` to persist)\n_(takes effect on next message)_";
 
@@ -90,7 +92,8 @@ const FAST_NOT_SUPPORTED: &str =
     "⚡ /fast is only available for OpenAI models that support Priority Processing.";
 const FAST_STATUS: &str = "⚡ Priority Processing\n\nCurrent mode: `{mode}`\n\n_Usage:_ `/fast <normal|fast|auto|cold|ultrafast|status>`";
 const FAST_UNKNOWN_ARG: &str = "⚠️ Unknown argument: `{arg}`\n\n**Valid options:** normal, fast, auto, cold, ultrafast, status";
-const FAST_SAVED: &str = "⚡ ✓ Priority Processing: **{label}** (saved to config)\n_(takes effect on next message)_";
+const FAST_SAVED: &str =
+    "⚡ ✓ Priority Processing: **{label}** (saved to config)\n_(takes effect on next message)_";
 const FAST_SESSION_ONLY: &str = "⚡ ✓ Priority Processing: **{label}** (this session only)";
 const FAST_LABEL_FAST: &str = "FAST";
 const FAST_LABEL_NORMAL: &str = "NORMAL";
@@ -106,7 +109,8 @@ const PERSONALITY_USAGE: &str = "\nUsage: `/personality <name>`";
 const PERSONALITY_SAVE_FAILED: &str = "⚠️ Failed to save personality change: {error}";
 const PERSONALITY_CLEARED: &str =
     "🎭 Personality cleared — using base agent behavior.\n_(takes effect on next message)_";
-const PERSONALITY_SET_TO: &str = "🎭 Personality set to **{name}**\n_(takes effect on next message)_";
+const PERSONALITY_SET_TO: &str =
+    "🎭 Personality set to **{name}**\n_(takes effect on next message)_";
 const PERSONALITY_UNKNOWN: &str = "Unknown personality: `{name}`\n\nAvailable: {available}";
 const PERSONALITY_ERR_CONFIG_WRITE: &str = "config write failed";
 
@@ -157,7 +161,8 @@ pub fn base_url_host_matches(base_url: &str, host: &str) -> bool {
 
 fn strip_vendor_prefix(model: &str) -> String {
     let raw = model.trim().to_lowercase();
-    raw.split_once('/').map_or(raw.clone(), |(_, tail)| tail.to_string())
+    raw.split_once('/')
+        .map_or(raw.clone(), |(_, tail)| tail.to_string())
 }
 
 fn is_grok_46_family(model: &str) -> bool {
@@ -168,7 +173,11 @@ fn is_grok_46_family(model: &str) -> bool {
 
 fn strip_codex_context_variant_suffix(model: &str) -> String {
     if let Some(base) = model.strip_suffix("-900k") {
-        let stripped = strip_vendor_prefix(base).split(':').next().unwrap_or("").to_string();
+        let stripped = strip_vendor_prefix(base)
+            .split(':')
+            .next()
+            .unwrap_or("")
+            .to_string();
         let codex_bases = [
             "gpt-5.6-sol",
             "gpt-6-astra",
@@ -195,7 +204,11 @@ fn is_anthropic_fast_model(model: &str) -> bool {
     let chars: Vec<char> = name.chars().collect();
     let mut i = 0;
     while i < chars.len() {
-        if i + 2 < chars.len() && chars[i].is_ascii_digit() && chars[i + 1] == '.' && chars[i + 2].is_ascii_digit() {
+        if i + 2 < chars.len()
+            && chars[i].is_ascii_digit()
+            && chars[i + 1] == '.'
+            && chars[i + 2].is_ascii_digit()
+        {
             dotted.push(chars[i]);
             dotted.push('-');
             dotted.push(chars[i + 2]);
@@ -205,26 +218,41 @@ fn is_anthropic_fast_model(model: &str) -> bool {
             i += 1;
         }
     }
-    if dotted.len() > 8 && dotted[dotted.len() - 8..].chars().all(|c| c.is_ascii_digit()) {
+    if dotted.len() > 8
+        && dotted[dotted.len() - 8..]
+            .chars()
+            .all(|c| c.is_ascii_digit())
+    {
         dotted.truncate(dotted.len() - 9);
     }
     matches!(
         dotted.as_str(),
-        "claude-opus-4-8" | "claude-opus-5" | "claude-opus-5-5" | "claude-fable-5-2" | "claude-mythos-5-2"
+        "claude-opus-4-8"
+            | "claude-opus-5"
+            | "claude-opus-5-5"
+            | "claude-fable-5-2"
+            | "claude-mythos-5-2"
     )
 }
 
 fn is_openai_fast_model(model: &str) -> bool {
     let base = strip_vendor_prefix(model);
     let base = base.split(':').next().unwrap_or("");
-    !base.is_empty() && !base.contains("codex") && ["gpt-", "o1", "o3", "o4"].iter().any(|p| base.starts_with(p))
+    !base.is_empty()
+        && !base.contains("codex")
+        && ["gpt-", "o1", "o3", "o4"]
+            .iter()
+            .any(|p| base.starts_with(p))
 }
 
 fn model_supports_ultrafast(model: &str) -> bool {
     let base = strip_codex_context_variant_suffix(model);
     let base = strip_vendor_prefix(&base);
     let base = base.split(':').next().unwrap_or("");
-    matches!(base, "gpt-6-astra" | "gpt-6.1-sol" | "gpt-6.2-astra" | "gpt-6.2-sol")
+    matches!(
+        base,
+        "gpt-6-astra" | "gpt-6.1-sol" | "gpt-6.2-astra" | "gpt-6.2-sol"
+    )
 }
 
 fn openai_fast_region_allows(base_url: &str, model: &str, tier: Option<&str>) -> bool {
@@ -246,7 +274,12 @@ fn openai_fast_region_allows(base_url: &str, model: &str, tier: Option<&str>) ->
     true
 }
 
-fn fast_mode_route_supported(model: &str, provider: Option<&str>, base_url: &str, tier: Option<&str>) -> bool {
+fn fast_mode_route_supported(
+    model: &str,
+    provider: Option<&str>,
+    base_url: &str,
+    tier: Option<&str>,
+) -> bool {
     let allowed: &[&str] = if is_anthropic_fast_model(model) {
         &["anthropic"]
     } else if is_grok_46_family(model) {
@@ -287,7 +320,8 @@ pub fn fast_route_supports(model: &str, runtime: &RouteRuntime, tier: Option<&st
     if normalize_provider(runtime.provider.as_deref()) == "bedrock" {
         return model == "openai.gpt-6.1-sol"
             && tier == Some("ultrafast")
-            && runtime.base_url.trim_end_matches('/') == "https://bedrock-mantle.us-east-1.api.aws/openai/v1";
+            && runtime.base_url.trim_end_matches('/')
+                == "https://bedrock-mantle.us-east-1.api.aws/openai/v1";
     }
     if !model_supports_fast_mode(model, runtime.provider.as_deref(), &runtime.base_url) {
         return false;
@@ -406,7 +440,10 @@ pub fn effort_display_label(effort: &str, supported: &[&str]) -> String {
         .iter()
         .map(|s| s.as_str())
         .collect();
-    let clamped = if normalized.is_empty() || normalized.contains(&requested.as_str()) || !ladder.contains(&requested.as_str()) {
+    let clamped = if normalized.is_empty()
+        || normalized.contains(&requested.as_str())
+        || !ladder.contains(&requested.as_str())
+    {
         requested.clone()
     } else {
         let idx = ladder.iter().position(|l| *l == requested).unwrap();
@@ -516,7 +553,11 @@ fn atomic_write_yaml(path: &Path, value: &Value) -> bool {
             p.set_extension(format!("hbb-tmp-{}-{attempt}", std::process::id()));
             p
         };
-        match OpenOptions::new().write(true).create_new(true).open(&candidate) {
+        match OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&candidate)
+        {
             Ok(f) => {
                 temp = candidate;
                 file = Some(f);
@@ -621,7 +662,9 @@ pub fn parse_codex_runtime_args(arg: &str) -> Result<Option<String>, String> {
 /// PARITY: `hermes_cli.codex_runtime_switch.set_runtime` (89–98).
 pub fn set_runtime(config: &mut Value, new_value: &str) -> Result<String, String> {
     if new_value != "auto" && new_value != "codex_app_server" {
-        return Err(format!("invalid runtime '{new_value}'; must be one of ('auto', 'codex_app_server')"));
+        return Err(format!(
+            "invalid runtime '{new_value}'; must be one of ('auto', 'codex_app_server')"
+        ));
     }
     let old = get_current_runtime(config);
     if !matches!(config, Value::Mapping(_)) {
@@ -664,7 +707,10 @@ impl ModelSwitchRequest {
     }
 
     pub fn error_messages(&self) -> Vec<String> {
-        self.errors.iter().map(|code| model_switch_error_text(code).to_string()).collect()
+        self.errors
+            .iter()
+            .map(|code| model_switch_error_text(code).to_string())
+            .collect()
     }
 }
 
@@ -682,7 +728,14 @@ fn normalize_flag_dashes(raw: &str) -> String {
     // Telegram/iOS turn `--` into en/em dashes before a flag keyword.
     let mut out = String::with_capacity(raw.len());
     let chars: Vec<char> = raw.chars().collect();
-    let keywords = ["provider", "reasoning", "global", "session", "refresh", "once"];
+    let keywords = [
+        "provider",
+        "reasoning",
+        "global",
+        "session",
+        "refresh",
+        "once",
+    ];
     let mut i = 0;
     while i < chars.len() {
         if ['\u{2012}', '\u{2013}', '\u{2014}', '\u{2015}'].contains(&chars[i]) {
@@ -803,8 +856,12 @@ pub fn resolve_persist_behavior(
         // A flat-string `model` is a configured default.
         return false;
     }
-    let default = mapping_get(model_cfg, "default").map(scalar_text).unwrap_or_default();
-    let provider = mapping_get(model_cfg, "provider").map(scalar_text).unwrap_or_default();
+    let default = mapping_get(model_cfg, "default")
+        .map(scalar_text)
+        .unwrap_or_default();
+    let provider = mapping_get(model_cfg, "provider")
+        .map(scalar_text)
+        .unwrap_or_default();
     if default.is_empty() && provider.is_empty() {
         return true;
     }
@@ -821,7 +878,11 @@ pub fn resolve_persist_behavior(
 pub fn format_model_for_display(model: &str) -> String {
     for prefix in ["rid:", "sprt_", "lsprt_", "palantir:"] {
         if let Some(rest) = model.strip_prefix(prefix) {
-            return if rest.is_empty() { model.to_string() } else { rest.to_string() };
+            return if rest.is_empty() {
+                model.to_string()
+            } else {
+                rest.to_string()
+            };
         }
     }
     model.to_string()
@@ -906,7 +967,11 @@ impl fmt::Debug for ModelSwitchContext {
 }
 
 impl ModelSwitchContext {
-    pub fn new(session_key: impl Into<String>, config_path: impl Into<PathBuf>, persist_global: bool) -> Self {
+    pub fn new(
+        session_key: impl Into<String>,
+        config_path: impl Into<PathBuf>,
+        persist_global: bool,
+    ) -> Self {
         Self {
             session_key: session_key.into(),
             config_path: config_path.into(),
@@ -928,18 +993,31 @@ impl ModelSwitchContext {
         let cfg = read_raw_config(&self.config_path);
         if let Some(model_cfg) = mapping_get(&cfg, "model") {
             if let Some(Value::Mapping(_)) = model_cfg {
-                self.current_model = mapping_get(model_cfg, "default").map(scalar_text).unwrap_or_default();
-                let provider = mapping_get(model_cfg, "provider").map(scalar_text).unwrap_or_default();
+                self.current_model = mapping_get(model_cfg, "default")
+                    .map(scalar_text)
+                    .unwrap_or_default();
+                let provider = mapping_get(model_cfg, "provider")
+                    .map(scalar_text)
+                    .unwrap_or_default();
                 if !provider.is_empty() {
                     self.current_provider = provider.clone();
                 }
-                self.route_provider = mapping_get(model_cfg, "provider").map(scalar_text).filter(|s| !s.is_empty());
-                self.current_base_url = mapping_get(model_cfg, "base_url").map(scalar_text).unwrap_or_default();
+                self.route_provider = mapping_get(model_cfg, "provider")
+                    .map(scalar_text)
+                    .filter(|s| !s.is_empty());
+                self.current_base_url = mapping_get(model_cfg, "base_url")
+                    .map(scalar_text)
+                    .unwrap_or_default();
             }
         }
-        if let Some(excl) = mapping_get(&cfg, "model_catalog").and_then(|m| mapping_get(m, "excluded_providers")) {
+        if let Some(excl) =
+            mapping_get(&cfg, "model_catalog").and_then(|m| mapping_get(m, "excluded_providers"))
+        {
             if let Value::Sequence(seq) = excl {
-                self.excluded_provs = seq.iter().filter_map(|v| Some(scalar_text(Some(v)))).collect();
+                self.excluded_provs = seq
+                    .iter()
+                    .filter_map(|v| Some(scalar_text(Some(v))))
+                    .collect();
             }
         }
     }
@@ -1061,14 +1139,22 @@ pub struct ProviderListing {
 pub fn model_provider_listing_lines(providers: &[ProviderListing]) -> Vec<String> {
     let mut lines = Vec::new();
     for provider in providers {
-        let tag = if provider.is_current { MODEL_CURRENT_TAG } else { "" };
+        let tag = if provider.is_current {
+            MODEL_CURRENT_TAG
+        } else {
+            ""
+        };
         lines.push(format!(
             "**{}** `--provider {}`{tag}:",
             provider.name, provider.slug
         ));
         if !provider.models.is_empty() {
             let shown = &provider.models[..provider.models.len().min(5)];
-            let model_strs = shown.iter().map(|m| format!("`{m}`")).collect::<Vec<_>>().join(", ");
+            let model_strs = shown
+                .iter()
+                .map(|m| format!("`{m}`"))
+                .collect::<Vec<_>>()
+                .join(", ");
             let hidden = provider.total_models.saturating_sub(shown.len());
             let extra = if hidden > 0 {
                 fill(MODEL_MORE_MODELS_SUFFIX, &[("count", &hidden.to_string())])
@@ -1156,13 +1242,20 @@ pub fn usage_limit_next_steps(limit: &JsonValue, model_command: &str) -> String 
     let suggestions: Vec<&JsonValue> = limit
         .get("suggestions")
         .and_then(|v| v.as_array())
-        .map(|a| a.iter().filter(|s| s.get("model").and_then(|v| v.as_str()).is_some()).collect())
+        .map(|a| {
+            a.iter()
+                .filter(|s| s.get("model").and_then(|v| v.as_str()).is_some())
+                .collect()
+        })
         .unwrap_or_default();
     let mut parts = Vec::new();
     if let Some(first) = suggestions.first() {
         let model = first.get("model").and_then(|v| v.as_str()).unwrap_or("");
         let label = first.get("label").and_then(|v| v.as_str()).unwrap_or(model);
-        let note = first.get("note").and_then(|v| v.as_str()).unwrap_or("included");
+        let note = first
+            .get("note")
+            .and_then(|v| v.as_str())
+            .unwrap_or("included");
         parts.push(format!(
             "Switch to {} ({}) with {}",
             label, note, model_command
@@ -1171,10 +1264,15 @@ pub fn usage_limit_next_steps(limit: &JsonValue, model_command: &str) -> String 
         parts.push(format!("Pick another model with {model_command}"));
     }
     let credits = limit.get("credits").and_then(|v| v.as_object());
-    if let Some(action) = credits.and_then(|c| c.get("action")).and_then(|v| v.as_str()) {
+    if let Some(action) = credits
+        .and_then(|c| c.get("action"))
+        .and_then(|v| v.as_str())
+    {
         let part = match action {
             "use_credits" => "turn on Keep going in the Portal to use credits".to_string(),
-            "add_credits_and_keep_going" => "add credits and turn on Keep going in the Portal".to_string(),
+            "add_credits_and_keep_going" => {
+                "add credits and turn on Keep going in the Portal".to_string()
+            }
             _ => "add credits in the Portal".to_string(),
         };
         parts.push(part);
@@ -1256,10 +1354,20 @@ fn available_personalities(config: &Value) -> Vec<(String, String)> {
                 }
                 let text = match definition {
                     Value::Mapping(_) => {
-                        let system = mapping_get(definition, "system_prompt").map(scalar_text).unwrap_or_default();
-                        let tone = mapping_get(definition, "tone").map(scalar_text).unwrap_or_default();
-                        let style = mapping_get(definition, "style").map(scalar_text).unwrap_or_default();
-                        [system, tone, style].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join("\n")
+                        let system = mapping_get(definition, "system_prompt")
+                            .map(scalar_text)
+                            .unwrap_or_default();
+                        let tone = mapping_get(definition, "tone")
+                            .map(scalar_text)
+                            .unwrap_or_default();
+                        let style = mapping_get(definition, "style")
+                            .map(scalar_text)
+                            .unwrap_or_default();
+                        [system, tone, style]
+                            .into_iter()
+                            .filter(|s| !s.is_empty())
+                            .collect::<Vec<_>>()
+                            .join("\n")
                     }
                     Value::Sequence(seq) => seq
                         .iter()
@@ -1368,10 +1476,16 @@ impl ModelCommands {
     }
 
     pub fn pending_note(&self, session_key: &str) -> Option<&str> {
-        self.pending_model_notes.get(session_key).map(String::as_str)
+        self.pending_model_notes
+            .get(session_key)
+            .map(String::as_str)
     }
 
-    pub fn set_session_override(&mut self, session_key: &str, override_value: Option<SessionOverride>) {
+    pub fn set_session_override(
+        &mut self,
+        session_key: &str,
+        override_value: Option<SessionOverride>,
+    ) {
         match override_value {
             Some(value) => {
                 self.model_overrides.insert(session_key.to_string(), value);
@@ -1506,7 +1620,12 @@ impl ModelCommands {
             .and_then(|s| s.reasoning_override.clone())
             .or_else(|| self.resolve_session_reasoning_config(&effective_model));
         if !args.is_empty() {
-            return self.apply_reasoning_selection(session_key, platform_key, &args, persist_global);
+            return self.apply_reasoning_selection(
+                session_key,
+                platform_key,
+                &args,
+                persist_global,
+            );
         }
         let supported = route.supported_slice();
         let (level, effort) = match &self.reasoning_config {
@@ -1568,7 +1687,12 @@ impl ModelCommands {
     // --------------------------- /fast ---------------------------
 
     /// PARITY: `_apply_fast_selection` (1085–1105).
-    pub fn apply_fast_selection(&mut self, session_key: &str, value: &str, persist: bool) -> String {
+    pub fn apply_fast_selection(
+        &mut self,
+        session_key: &str,
+        value: &str,
+        persist: bool,
+    ) -> String {
         let selection = match fast_selection(value) {
             Some(s) => s,
             None => return fill(FAST_UNKNOWN_ARG, &[("arg", value)]),
@@ -1602,7 +1726,8 @@ impl ModelCommands {
         runtime: &RouteRuntime,
         effective_model: &str,
     ) -> String {
-        let (raw_args, persist_global) = parse_reasoning_command_args(&raw_args.trim().to_lowercase());
+        let (raw_args, persist_global) =
+            parse_reasoning_command_args(&raw_args.trim().to_lowercase());
         let args = fast_arg_alias(&raw_args);
         let configured_tier = {
             let cfg = read_raw_config(&self.config_path);
@@ -1649,8 +1774,8 @@ impl ModelCommands {
             Err(errors) => return format!("❌ {errors}"),
         };
         let current = get_current_runtime(&config);
-        let reapplying_enable = new_value.as_deref() == Some("codex_app_server")
-            && current == "codex_app_server";
+        let reapplying_enable =
+            new_value.as_deref() == Some("codex_app_server") && current == "codex_app_server";
         let success = match &new_value {
             None => true,
             Some(value) if value.as_str() == current.as_str() && !reapplying_enable => true,
@@ -1659,9 +1784,7 @@ impl ModelCommands {
                     return "✗ Cannot enable codex_app_server runtime: codex CLI not available\nInstall with: npm i -g @openai/codex".to_string();
                 }
                 match set_runtime(&mut config, value) {
-                    Ok(_) => {
-                        atomic_write_yaml(&self.config_path, &config)
-                    }
+                    Ok(_) => atomic_write_yaml(&self.config_path, &config),
                     Err(_) => false,
                 }
             }
@@ -1675,9 +1798,7 @@ impl ModelCommands {
                     Some(ver) => format!("OK {ver}"),
                     None => "not available — install with `npm i -g @openai/codex`".to_string(),
                 };
-                format!(
-                    "openai_runtime: {current}\ncodex CLI: {cli}"
-                )
+                format!("openai_runtime: {current}\ncodex CLI: {cli}")
             }
             Some(value) if value.as_str() == current.as_str() && !reapplying_enable => {
                 format!("openai_runtime already set to {current}")
@@ -1699,7 +1820,9 @@ impl ModelCommands {
                         "Effective on next session — current cached agent keeps the prior runtime to preserve prompt cache.".to_string(),
                     );
                 } else {
-                    lines.push("OpenAI/Codex turns will use the default Hermes runtime.".to_string());
+                    lines.push(
+                        "OpenAI/Codex turns will use the default Hermes runtime.".to_string(),
+                    );
                     lines.push("Effective on next session.".to_string());
                 }
                 lines.join("\n")
@@ -1772,7 +1895,10 @@ impl ModelCommands {
     // --------------------------- /model ---------------------------
 
     /// PARITY: `_channel_default_route` (678–689) on already-resolved data.
-    pub fn channel_default_route(channel: Option<&SessionOverride>, config: &Value) -> (String, String) {
+    pub fn channel_default_route(
+        channel: Option<&SessionOverride>,
+        config: &Value,
+    ) -> (String, String) {
         if let Some(channel) = channel {
             if !channel.model.is_empty() {
                 return (channel.model.clone(), channel.provider.clone());
@@ -1984,19 +2110,12 @@ impl ModelCommands {
     ) -> String {
         let one_turn = if picker { false } else { ctx.one_turn };
         if one_turn && local_authority {
-            return fill(
-                MODEL_ERROR_PREFIX,
-                &[("error", MODEL_ERR_ONCE_LOCAL)],
-            );
+            return fill(MODEL_ERROR_PREFIX, &[("error", MODEL_ERR_ONCE_LOCAL)]);
         }
-        let global_error = self.record_model_switch(result, ctx, one_turn, picker, has_channel_override);
-        let mut reply = self.model_switch_confirmation(
-            result,
-            ctx,
-            one_turn,
-            picker,
-            global_error.as_deref(),
-        );
+        let global_error =
+            self.record_model_switch(result, ctx, one_turn, picker, has_channel_override);
+        let mut reply =
+            self.model_switch_confirmation(result, ctx, one_turn, picker, global_error.as_deref());
         let effort = ctx.reasoning_effort.trim().to_lowercase();
         if !effort.is_empty() && !one_turn && !picker {
             let platform_key = "telegram";
@@ -2030,7 +2149,10 @@ impl ModelCommands {
             default_model
         };
         match previous {
-            None => fill(MODEL_RESET_NONE, &[("model", &format_model_for_display(shown))]),
+            None => fill(
+                MODEL_RESET_NONE,
+                &[("model", &format_model_for_display(shown))],
+            ),
             Some(prev) => {
                 let from = format_model_for_display(&prev.model);
                 let to = format_model_for_display(shown);
@@ -2070,12 +2192,14 @@ impl ModelCommands {
             request.is_once,
             &request.explicit_provider,
         );
-        let mut ctx = ModelSwitchContext::new(session_key, self.config_path.clone(), persist_global);
+        let mut ctx =
+            ModelSwitchContext::new(session_key, self.config_path.clone(), persist_global);
         ctx.one_turn = request.is_once;
         ctx.reasoning_effort = request.reasoning_effort.clone();
         ctx.read_config();
         if request.is_reset() {
-            let (default_model, default_provider) = Self::channel_default_route(channel_model, &config);
+            let (default_model, default_provider) =
+                Self::channel_default_route(channel_model, &config);
             return self.model_reset_reply(session_key, &default_model, &default_provider);
         }
         // Precedence: channel_overrides, then this session's override.
@@ -2167,10 +2291,22 @@ pub fn override_to_wire(value: &SessionOverride) -> JsonValue {
     JsonValue::Object(
         [
             ("model".to_string(), JsonValue::String(value.model.clone())),
-            ("provider".to_string(), JsonValue::String(value.provider.clone())),
-            ("base_url".to_string(), JsonValue::String(value.base_url.clone())),
-            ("api_mode".to_string(), JsonValue::String(value.api_mode.clone())),
-            ("owns_credentials".to_string(), JsonValue::Bool(value.owns_credentials)),
+            (
+                "provider".to_string(),
+                JsonValue::String(value.provider.clone()),
+            ),
+            (
+                "base_url".to_string(),
+                JsonValue::String(value.base_url.clone()),
+            ),
+            (
+                "api_mode".to_string(),
+                JsonValue::String(value.api_mode.clone()),
+            ),
+            (
+                "owns_credentials".to_string(),
+                JsonValue::Bool(value.owns_credentials),
+            ),
         ]
         .into_iter()
         .collect(),
