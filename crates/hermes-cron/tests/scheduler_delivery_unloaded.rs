@@ -75,11 +75,7 @@ fn unloaded_home_error_names_the_install_or_the_generic_remedy() {
 #[test]
 fn note_unloaded_homes_appends_each_distinct_error_once() {
     let mut skipped = vec!["existing".to_owned()];
-    note_unloaded_homes(
-        ["yuanbao", "yuanbao", "mystery"],
-        Some(&mut skipped),
-        &hint,
-    );
+    note_unloaded_homes(["yuanbao", "yuanbao", "mystery"], Some(&mut skipped), &hint);
     assert_eq!(skipped.len(), 3);
     assert_eq!(skipped[0], "existing");
     assert!(skipped[1].contains("yuanbao home channel skipped"));
@@ -182,9 +178,8 @@ fn moved_platform_ref_propagates_parser_and_validator_errors() {
         error: Some("Invalid target 'chat:thread' on yuanbao".to_owned()),
     };
     let unclaimed = |_key: &str, _reference: &str| None;
-    let reject = |_key: &str, _reference: &str, _chat: &str, _thread: Option<&str>| {
-        validator_error.clone()
-    };
+    let reject =
+        |_key: &str, _reference: &str, _chat: &str, _thread: Option<&str>| validator_error.clone();
     assert_eq!(
         moved_platform_ref("yuanbao", "chat:thread", &unclaimed, &reject),
         validator_error
