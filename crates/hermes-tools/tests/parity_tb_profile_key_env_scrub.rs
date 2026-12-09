@@ -167,9 +167,9 @@ fn unparsable_config_and_passthrough_cannot_reopen_the_leak() {
     let blocked = BTreeSet::from(["THETA_PROXY_KEY".to_owned()]);
     let mut env = BTreeMap::new();
     env.insert("THETA_PROXY_KEY".to_owned(), SECRET.to_owned());
-    assert!(scrub(&env, &blocked).get("THETA_PROXY_KEY").is_none());
+    assert!(!scrub(&env, &blocked).contains_key("THETA_PROXY_KEY"));
     let passthrough = BTreeSet::from(["THETA_PROXY_KEY".to_owned()]);
-    assert!(scrub(&env, &passthrough).get("THETA_PROXY_KEY").is_none());
+    assert!(!scrub(&env, &passthrough).contains_key("THETA_PROXY_KEY"));
 }
 
 #[test]
@@ -181,5 +181,5 @@ fn expanded_key_env_pointer_is_followed() {
     env.insert("CORP_LLM_TOKEN".to_owned(), SECRET.to_owned());
     let blocked = resolve_pointers(&names, &env);
     assert!(blocked.contains("CORP_LLM_TOKEN"));
-    assert!(scrub(&env, &blocked).get("CORP_LLM_TOKEN").is_none());
+    assert!(!scrub(&env, &blocked).contains_key("CORP_LLM_TOKEN"));
 }

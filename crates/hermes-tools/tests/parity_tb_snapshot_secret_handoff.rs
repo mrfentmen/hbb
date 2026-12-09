@@ -64,7 +64,7 @@ fn readonly_and_array_secrets_keep_their_shape_in_memory() {
         next.get("API_TOKEN"),
         Some(&"SYNTH one|SYNTH two".to_owned())
     );
-    assert!(next.get("ODD_CUSTOM_NAME").is_some());
+    assert!(next.contains_key("ODD_CUSTOM_NAME"));
     assert!(!snapshot_text(&next).contains(SECRET_MARKER));
 }
 
@@ -75,7 +75,7 @@ fn secrets_carry_to_the_next_command_and_unset_removes_them() {
     env.insert("MULTI_TOKEN".to_owned(), "SYNTH-l1\nSYNTH-l2".to_owned());
     env.insert("KEEP_ME".to_owned(), "ordinary".to_owned());
     let next = carry(&env, &[("CAROL_CLIENT_SECRET", "unset")]);
-    assert!(next.get("CAROL_CLIENT_SECRET").is_none());
+    assert!(!next.contains_key("CAROL_CLIENT_SECRET"));
     assert_eq!(next.get("MULTI_TOKEN"), env.get("MULTI_TOKEN"));
     assert_eq!(next.get("KEEP_ME"), Some(&"ordinary".to_owned()));
 }
