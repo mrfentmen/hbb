@@ -172,7 +172,10 @@ fn operator_text_survives_restart_and_returns_when_the_indicator_is_off() {
     set_status_indicator(&mut second, &bot, true);
     set_status_indicator(&mut second, &bot, false);
     assert_eq!(bot.text(), "Offline");
-    assert_eq!(captures(dir.path())["4242"]["original"], "Plans trips and books trains");
+    assert_eq!(
+        captures(dir.path())["4242"]["original"],
+        "Plans trips and books trains"
+    );
 
     let mut off = StatusIndicator::new(dir.path(), false);
     set_status_indicator(&mut off, &bot, true);
@@ -223,7 +226,10 @@ fn a_failed_capture_writes_no_status_and_labels_are_capped_and_remembered() {
     set_status_indicator(&mut long, &bot, true);
     let expected = long_label.chars().take(DESCRIPTION_CAP).collect::<String>();
     assert_eq!(bot.text(), expected);
-    assert_eq!(captures(dir.path())["4242"]["original"], "Plans trips and books trains");
+    assert_eq!(
+        captures(dir.path())["4242"]["original"],
+        "Plans trips and books trains"
+    );
 
     // Renamed labels: the old Hermes text is still in the saved `written` list, so it is ours.
     let mut renamed = StatusIndicator::new(dir.path(), true);
