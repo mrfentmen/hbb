@@ -69,3 +69,4 @@ pub mod telegram;
 pub mod telegram_chunking;
 pub mod telegram_media_retry;
 pub mod telegram_topic_transfer;
+pub mod whatsapp_cloud_setup_wizard;
