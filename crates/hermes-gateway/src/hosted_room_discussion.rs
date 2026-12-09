@@ -345,7 +345,12 @@ fn bounded_int(
 }
 
 fn positive_int(value: Option<&Value>, label: &str) -> Result<i64, DiscussionError> {
-    bounded_int(value, 1, None, &format!("{label} must be a positive integer"))
+    bounded_int(
+        value,
+        1,
+        None,
+        &format!("{label} must be a positive integer"),
+    )
 }
 
 fn zero_based_int(
@@ -375,10 +380,7 @@ fn exact_fields<'a>(
         .collect();
     if !missing.is_empty() {
         missing.sort_unstable();
-        return validation(format!(
-            "{label} is missing fields: {}",
-            missing.join(", ")
-        ));
+        return validation(format!("{label} is missing fields: {}", missing.join(", ")));
     }
     let mut unknown: Vec<&str> = map
         .keys()
@@ -480,7 +482,10 @@ fn sha256_hex(data: &[u8]) -> String {
 }
 
 fn hex_only(value: &str, length: usize) -> bool {
-    value.len() == length && value.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+    value.len() == length
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
 }
 
 fn casefold(value: &str) -> String {
@@ -498,7 +503,8 @@ fn mentions(text: &str) -> Vec<String> {
         {
             let mut end = index + 1;
             while end < bytes.len()
-                && (bytes[end].is_ascii_alphanumeric() || matches!(bytes[end], b'.' | b'_' | b':' | b'-'))
+                && (bytes[end].is_ascii_alphanumeric()
+                    || matches!(bytes[end], b'.' | b'_' | b':' | b'-'))
             {
                 end += 1;
             }
@@ -557,9 +563,7 @@ fn manifest_entry(value: &Value) -> Result<Value, DiscussionError> {
         return validation("PDF attachments require application/pdf");
     }
     let attachment_id = as_str(map.get("attachment_id"))
-        .filter(|id| {
-            id.starts_with("att_") && id.len() == 36 && hex_only(&id[4..], 32)
-        })
+        .filter(|id| id.starts_with("att_") && id.len() == 36 && hex_only(&id[4..], 32))
         .ok_or_else(|| invalid("invalid attachment_id"))?
         .to_owned();
     let name = as_str(map.get("name"))
@@ -593,7 +597,8 @@ fn valid_mime(mime: &str) -> bool {
         };
         first.is_ascii_alphanumeric()
             && chars.all(|c| {
-                c.is_ascii_alphanumeric() || matches!(c, '!' | '#' | '$' | '&' | '^' | '_' | '.' | '+' | '-')
+                c.is_ascii_alphanumeric()
+                    || matches!(c, '!' | '#' | '$' | '&' | '^' | '_' | '.' | '+' | '-')
             })
     };
     valid_part(major) && valid_part(minor)
@@ -626,7 +631,9 @@ fn validate_manifest(value: &Value) -> Result<Vec<Value>, DiscussionError> {
 
 /// PARITY: `hosted_room_driver.validate_bound_task_manifest`.
 fn validate_bound_task_manifest(value: &Value) -> Result<Vec<Value>, DiscussionError> {
-    let items = value.as_array().ok_or_else(|| invalid("attachments must be a non-empty list"))?;
+    let items = value
+        .as_array()
+        .ok_or_else(|| invalid("attachments must be a non-empty list"))?;
     if items.is_empty() {
         return validation("attachments must be a non-empty list");
     }
@@ -679,7 +686,9 @@ fn validate_task_manifest(value: &Value) -> Result<Vec<Value>, DiscussionError> 
 
 /// PARITY: `hosted_room_task_input.validate_task_input`.
 fn validate_task_input(value: &Value) -> Result<Value, DiscussionError> {
-    let map = value.as_object().ok_or_else(|| invalid("invalid task input context"))?;
+    let map = value
+        .as_object()
+        .ok_or_else(|| invalid("invalid task input context"))?;
     if map.len() != 2 || !map.contains_key("watermark") || !map.contains_key("event_seqs") {
         return validation("invalid task input context");
     }
@@ -722,7 +731,11 @@ fn validate_context(room_context: Option<&Value>) -> Result<Value, DiscussionErr
             .unwrap_or_else(|| default.to_owned());
         context.insert(key.to_owned(), Value::String(raw));
     }
-    let purpose = as_str(context.get("purpose")).unwrap().split_whitespace().collect::<Vec<_>>().join(" ");
+    let purpose = as_str(context.get("purpose"))
+        .unwrap()
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
     let notes = as_str(context.get("notes")).unwrap().trim().to_owned();
     let routing = as_str(context.get("routing")).unwrap().to_owned();
     if purpose.chars().count() > MAX_PURPOSE_CHARS {
@@ -795,7 +808,13 @@ fn parse_turn_id(turn_id: &str) -> Option<(i64, usize, usize, i64, String)> {
     if !hex_only(member, 24) {
         return None;
     }
-    Some((source, round, position.to_digit(10)? as usize, seen, member.to_owned()))
+    Some((
+        source,
+        round,
+        position.to_digit(10)? as usize,
+        seen,
+        member.to_owned(),
+    ))
 }
 
 fn leading_number(text: &str) -> (&str, &str) {
@@ -834,7 +853,9 @@ fn validate_member_target(
 ) -> Result<Value, DiscussionError> {
     let Some(value) = value.filter(|value| !value.is_null()) else {
         if !known_profiles.contains(profile) {
-            return validation(format!("member {index} profile '{profile}' is not local to this gateway"));
+            return validation(format!(
+                "member {index} profile '{profile}' is not local to this gateway"
+            ));
         }
         return Ok(json!({"kind": "local", "profile": profile}));
     };
@@ -848,21 +869,29 @@ fn validate_member_target(
     let fields: &[&str] = if kind == "local" {
         &["kind", "profile"]
     } else {
-        &["kind", "peer_id", "installation_id", "profile", "capability_digest"]
+        &[
+            "kind",
+            "peer_id",
+            "installation_id",
+            "profile",
+            "capability_digest",
+        ]
     };
-    let map = exact_fields(
-        value,
-        &format!("member {index} {kind} target"),
-        fields,
-        &[],
+    let map = exact_fields(value, &format!("member {index} {kind} target"), fields, &[])?;
+    let target_profile = identifier(
+        map.get("profile"),
+        &format!("member {index} target profile"),
     )?;
-    let target_profile = identifier(map.get("profile"), &format!("member {index} target profile"))?;
     if target_profile != profile {
-        return validation(format!("member {index} {kind} target profile does not match member profile"));
+        return validation(format!(
+            "member {index} {kind} target profile does not match member profile"
+        ));
     }
     if kind == "local" {
         if !known_profiles.contains(profile) {
-            return validation(format!("member {index} profile '{profile}' is not local to this gateway"));
+            return validation(format!(
+                "member {index} profile '{profile}' is not local to this gateway"
+            ));
         }
         return Ok(json!({"kind": "local", "profile": profile}));
     }
@@ -938,7 +967,12 @@ pub fn validate_roster<S: AsRef<str>>(
     }
     let known: BTreeSet<String> = local_profiles
         .iter()
-        .map(|profile| identifier(Some(&Value::String(profile.as_ref().to_owned())), "local profile"))
+        .map(|profile| {
+            identifier(
+                Some(&Value::String(profile.as_ref().to_owned())),
+                "local profile",
+            )
+        })
         .collect::<Result<_, _>>()?;
     let mut members = Vec::with_capacity(items.len());
     let mut targets: BTreeSet<String> = BTreeSet::new();
@@ -985,7 +1019,10 @@ pub fn validate_room<S: AsRef<str>>(
     local_profiles: &[S],
 ) -> Result<DiscussionRoom, DiscussionError> {
     let map = object(value, "room")?;
-    if map.get("disbanded_at").is_some_and(|value| !value.is_null()) {
+    if map
+        .get("disbanded_at")
+        .is_some_and(|value| !value.is_null())
+    {
         return validation("room is disbanded");
     }
     let room_id = identifier(map.get("room_id"), "room_id")?;
@@ -1010,7 +1047,12 @@ pub fn validate_room<S: AsRef<str>>(
 
 /// PARITY: `validate_user_payload` — exact `message.user` payload.
 pub fn validate_user_payload(value: &Value) -> Result<Value, DiscussionError> {
-    let map = exact_fields(value, "user payload", &["text", "thread_id"], &["attachments"])?;
+    let map = exact_fields(
+        value,
+        "user payload",
+        &["text", "thread_id"],
+        &["attachments"],
+    )?;
     let mut normalized = json!({"thread_id": identifier(map.get("thread_id"), "thread_id")?});
     if let Some(attachments) = map.get("attachments") {
         normalized["attachments"] = Value::Array(validate_manifest(attachments)?);
@@ -1033,7 +1075,11 @@ pub fn is_pass_text(value: &str) -> bool {
         return true;
     }
     let without_open = trimmed.strip_prefix('(').unwrap_or(trimmed);
-    let Some(rest) = without_open.trim_start().get(..4).filter(|part| part.eq_ignore_ascii_case("pass")) else {
+    let Some(rest) = without_open
+        .trim_start()
+        .get(..4)
+        .filter(|part| part.eq_ignore_ascii_case("pass"))
+    else {
         return false;
     };
     let mut rest = &without_open.trim_start()[rest.len()..];
@@ -1104,14 +1150,23 @@ fn peer_id(member: &DiscussionMember) -> Option<&str> {
     }
 }
 
-fn require_gateway_actor(actor: &Value, room: &DiscussionRoom, message: &str) -> Result<(), DiscussionError> {
-    if as_str(actor.get("kind")) != Some("gateway") || as_str(actor.get("id")) != Some(room.gateway_id.as_str()) {
+fn require_gateway_actor(
+    actor: &Value,
+    room: &DiscussionRoom,
+    message: &str,
+) -> Result<(), DiscussionError> {
+    if as_str(actor.get("kind")) != Some("gateway")
+        || as_str(actor.get("id")) != Some(room.gateway_id.as_str())
+    {
         return validation(message);
     }
     Ok(())
 }
 
-fn member_by_id<'a>(room: &'a DiscussionRoom, member_id: Option<&Value>) -> Result<&'a DiscussionMember, DiscussionError> {
+fn member_by_id<'a>(
+    room: &'a DiscussionRoom,
+    member_id: Option<&Value>,
+) -> Result<&'a DiscussionMember, DiscussionError> {
     let normalized = identifier(member_id, "member_id")?;
     room.members
         .iter()
@@ -1119,7 +1174,10 @@ fn member_by_id<'a>(room: &'a DiscussionRoom, member_id: Option<&Value>) -> Resu
         .ok_or_else(|| invalid(format!("unknown Discussion member '{normalized}'")))
 }
 
-fn validate_turn_coordinates(payload: &Value, room: &DiscussionRoom) -> Result<(), DiscussionError> {
+fn validate_turn_coordinates(
+    payload: &Value,
+    room: &DiscussionRoom,
+) -> Result<(), DiscussionError> {
     member_by_id(room, payload.get("member_id"))?;
     zero_based_int(
         payload.get("member_index"),
@@ -1208,20 +1266,50 @@ fn validate_member_message(
 fn terminal_fields(kind: &str) -> (&'static [&'static str], &'static [&'static str]) {
     let required: &'static [&'static str] = match kind {
         "turn.settled" => &[
-            "discussion_event_id", "member_id", "member_index", "round_index", "task_id",
-            "thread_id", "turn_id", "seen_through_seq", "message_event_id", "passed",
+            "discussion_event_id",
+            "member_id",
+            "member_index",
+            "round_index",
+            "task_id",
+            "thread_id",
+            "turn_id",
+            "seen_through_seq",
+            "message_event_id",
+            "passed",
         ],
         "turn.failed" => &[
-            "discussion_event_id", "member_id", "member_index", "round_index", "task_id",
-            "thread_id", "turn_id", "seen_through_seq", "error",
+            "discussion_event_id",
+            "member_id",
+            "member_index",
+            "round_index",
+            "task_id",
+            "thread_id",
+            "turn_id",
+            "seen_through_seq",
+            "error",
         ],
         "turn.cancelled" => &[
-            "discussion_event_id", "member_id", "member_index", "round_index", "task_id",
-            "thread_id", "turn_id", "seen_through_seq", "reason",
+            "discussion_event_id",
+            "member_id",
+            "member_index",
+            "round_index",
+            "task_id",
+            "thread_id",
+            "turn_id",
+            "seen_through_seq",
+            "reason",
         ],
         "turn.deferred" => &[
-            "discussion_event_id", "member_id", "member_index", "round_index", "task_id",
-            "thread_id", "turn_id", "seen_through_seq", "execution_generation", "reason",
+            "discussion_event_id",
+            "member_id",
+            "member_index",
+            "round_index",
+            "task_id",
+            "thread_id",
+            "turn_id",
+            "seen_through_seq",
+            "execution_generation",
+            "reason",
         ],
         _ => &[],
     };
@@ -1243,7 +1331,10 @@ fn validate_terminal_event(
     exact_fields(payload, &format!("{kind} payload"), required, optional)?;
     validate_turn_coordinates(payload, room)?;
     positive_int(payload.get("seen_through_seq"), "seen_through_seq")?;
-    if actor.get("connection_id").is_some_and(|value| !value.is_null()) {
+    if actor
+        .get("connection_id")
+        .is_some_and(|value| !value.is_null())
+    {
         return validation(format!("{kind} requires a gateway actor"));
     }
     require_gateway_actor(actor, room, &format!("{kind} requires a gateway actor"))?;
@@ -1260,7 +1351,11 @@ fn validate_terminal_event(
         }
         return Ok(payload.clone());
     }
-    let field = if kind == "turn.failed" { "error" } else { "reason" };
+    let field = if kind == "turn.failed" {
+        "error"
+    } else {
+        "reason"
+    };
     let text = as_str(payload.get(field)).unwrap_or("");
     if text.trim().is_empty() {
         return validation(format!("{kind} {field} must be non-empty"));
@@ -1271,7 +1366,9 @@ fn validate_terminal_event(
     if kind == "turn.failed" {
         if let Some(code) = as_str(payload.get("reason_code")) {
             if !all_failure_reasons().contains(&code) {
-                return validation("turn.failed reason_code must use the shared failure vocabulary");
+                return validation(
+                    "turn.failed reason_code must use the shared failure vocabulary",
+                );
             }
         }
     }
@@ -1293,7 +1390,9 @@ fn validate_gateway_event(
         _ => (&[], &[]),
     };
     exact_fields(payload, &format!("{kind} payload"), fields, &[])?;
-    if kind == "room.activity" && !matches!(as_str(payload.get("status")), Some("settled" | "bounded")) {
+    if kind == "room.activity"
+        && !matches!(as_str(payload.get("status")), Some("settled" | "bounded"))
+    {
         return validation("invalid room.activity status");
     }
     for field in identifier_fields {
@@ -1323,11 +1422,17 @@ fn validate_assignment_event(
         &[],
     )?;
     require_gateway_actor(actor, room, &format!("{kind} requires the room gateway"))?;
-    let roster: BTreeSet<&str> = room.members.iter().map(|member| member.member_id.as_str()).collect();
+    let roster: BTreeSet<&str> = room
+        .members
+        .iter()
+        .map(|member| member.member_id.as_str())
+        .collect();
     let member_ids = payload.get("member_ids").and_then(Value::as_array);
     let valid = member_ids.is_some_and(|ids| {
         !ids.is_empty()
-            && ids.iter().all(|id| as_str(Some(id)).is_some_and(|id| roster.contains(id)))
+            && ids
+                .iter()
+                .all(|id| as_str(Some(id)).is_some_and(|id| roster.contains(id)))
     }) && as_str(payload.get("lead_member_id")).is_some_and(|id| roster.contains(id))
         && payload.get("fallback").and_then(Value::as_bool).is_some();
     if !valid {
@@ -1345,7 +1450,13 @@ fn validate_routed_event(
     exact_fields(
         payload,
         &format!("{kind} payload"),
-        &["discussion_event_id", "thread_id", "member_ids", "everyone", "fallback"],
+        &[
+            "discussion_event_id",
+            "thread_id",
+            "member_ids",
+            "everyone",
+            "fallback",
+        ],
         &[],
     )?;
     require_gateway_actor(actor, room, &format!("{kind} requires the room gateway"))?;
@@ -1353,7 +1464,11 @@ fn validate_routed_event(
         identifier(payload.get(field), field)?;
     }
     let everyone = payload.get("everyone").and_then(Value::as_bool);
-    let roster: BTreeSet<&str> = room.members.iter().map(|member| member.member_id.as_str()).collect();
+    let roster: BTreeSet<&str> = room
+        .members
+        .iter()
+        .map(|member| member.member_id.as_str())
+        .collect();
     let member_ids = payload.get("member_ids").and_then(Value::as_array);
     let valid = everyone.is_some()
         && payload.get("fallback").and_then(Value::as_bool).is_some()
@@ -1361,7 +1476,8 @@ fn validate_routed_event(
             let unique: BTreeSet<&str> = ids.iter().filter_map(|id| as_str(Some(id))).collect();
             unique.len() == ids.len()
                 && unique.iter().all(|id| roster.contains(id))
-                && (everyone == Some(true) && ids.is_empty() || everyone == Some(false) && !ids.is_empty())
+                && (everyone == Some(true) && ids.is_empty()
+                    || everyone == Some(false) && !ids.is_empty())
         });
     if !valid {
         return validation(format!("{kind} must name seated members or everyone"));
@@ -1375,7 +1491,12 @@ fn validate_continued_event(
     actor: &Value,
     room: &DiscussionRoom,
 ) -> Result<Value, DiscussionError> {
-    exact_fields(payload, &format!("{kind} payload"), &["discussion_event_id", "thread_id", "grant"], &[])?;
+    exact_fields(
+        payload,
+        &format!("{kind} payload"),
+        &["discussion_event_id", "thread_id", "grant"],
+        &[],
+    )?;
     require_gateway_actor(actor, room, &format!("{kind} requires the room gateway"))?;
     for field in ["discussion_event_id", "thread_id"] {
         identifier(payload.get(field), field)?;
@@ -1393,7 +1514,12 @@ fn is_epoch_stamped(kind: &str) -> bool {
     TERMINAL_KINDS.contains(&kind)
         || matches!(
             kind,
-            "message.member" | "room.assignment" | "room.routed" | "room.continued" | "room.activity" | "room.stop_requested"
+            "message.member"
+                | "room.assignment"
+                | "room.routed"
+                | "room.continued"
+                | "room.activity"
+                | "room.stop_requested"
         )
 }
 
@@ -1412,17 +1538,19 @@ fn validate_event(
     }
     let event_id = identifier(map.get("event_id"), "event_id")?;
     let kind = as_str(map.get("kind")).ok_or_else(|| invalid("event kind must be a string"))?;
-    let actor = map.get("actor").ok_or_else(|| invalid("event actor must be an object"))?;
+    let actor = map
+        .get("actor")
+        .ok_or_else(|| invalid("event actor must be an object"))?;
     if !actor.is_object() {
         return validation("event actor must be an object");
     }
-    let payload = map.get("payload").ok_or_else(|| invalid("event payload must be an object"))?;
+    let payload = map
+        .get("payload")
+        .ok_or_else(|| invalid("event payload must be an object"))?;
     if !payload.is_object() {
         return validation("event payload must be an object");
     }
-    if is_epoch_stamped(kind)
-        && as_i64(map.get("authority_epoch")) != Some(room.authority_epoch)
-    {
+    if is_epoch_stamped(kind) && as_i64(map.get("authority_epoch")) != Some(room.authority_epoch) {
         return validation(format!("{kind} authority epoch does not match the room"));
     }
     let normalized = match kind {
@@ -1431,7 +1559,9 @@ fn validate_event(
         "turn.settled" | "turn.failed" | "turn.cancelled" | "turn.deferred" => {
             validate_terminal_event(kind, payload, actor, room)?
         }
-        "room.activity" | "room.stop_requested" => validate_gateway_event(kind, payload, actor, room)?,
+        "room.activity" | "room.stop_requested" => {
+            validate_gateway_event(kind, payload, actor, room)?
+        }
         "room.assignment" => validate_assignment_event(kind, payload, actor, room)?,
         "room.routed" => validate_routed_event(kind, payload, actor, room)?,
         "room.continued" => validate_continued_event(kind, payload, actor, room)?,
@@ -1446,11 +1576,16 @@ fn validate_event(
     })
 }
 
-fn validated_events(events: &[Value], room: &DiscussionRoom) -> Result<Vec<ValidatedEvent>, DiscussionError> {
+fn validated_events(
+    events: &[Value],
+    room: &DiscussionRoom,
+) -> Result<Vec<ValidatedEvent>, DiscussionError> {
     let mut validated: Vec<ValidatedEvent> = Vec::with_capacity(events.len());
     let mut event_ids = BTreeSet::new();
     for raw in events {
-        let previous = validated.last().map_or(0, |event: &ValidatedEvent| event.seq);
+        let previous = validated
+            .last()
+            .map_or(0, |event: &ValidatedEvent| event.seq);
         let event = validate_event(raw, room, previous)?;
         if !event_ids.insert(event.event_id.clone()) {
             return validation("room event ids must be unique");
@@ -1470,7 +1605,9 @@ pub fn derive_member_watermarks<S: AsRef<str>>(
     derive_watermarks(&validated_events(events, &room)?)
 }
 
-fn derive_watermarks(events: &[ValidatedEvent]) -> Result<BTreeMap<(String, String), i64>, DiscussionError> {
+fn derive_watermarks(
+    events: &[ValidatedEvent],
+) -> Result<BTreeMap<(String, String), i64>, DiscussionError> {
     let messages_by_id: HashMap<&str, &ValidatedEvent> = events
         .iter()
         .filter(|event| event.kind == "message.member")
@@ -1486,25 +1623,36 @@ fn derive_watermarks(events: &[ValidatedEvent]) -> Result<BTreeMap<(String, Stri
         if !TERMINAL_KINDS.contains(&event.kind.as_str()) {
             continue;
         }
-        let task_id = as_str(event.payload.get("task_id")).unwrap_or("").to_owned();
+        let task_id = as_str(event.payload.get("task_id"))
+            .unwrap_or("")
+            .to_owned();
         if let Some(previous) = terminal_by_task.get(&task_id) {
             if previous.kind != "turn.deferred" {
-                return validation(format!("task '{task_id}' has more than one terminal room event"));
+                return validation(format!(
+                    "task '{task_id}' has more than one terminal room event"
+                ));
             }
             if event.kind == "turn.deferred"
                 && as_i64(event.payload.get("execution_generation"))
                     <= as_i64(previous.payload.get("execution_generation"))
             {
-                return validation(format!("task '{task_id}' deferral generation did not advance"));
+                return validation(format!(
+                    "task '{task_id}' deferral generation did not advance"
+                ));
             }
         }
         terminal_by_task.insert(task_id, event);
         let key = (
-            as_str(event.payload.get("thread_id")).unwrap_or("").to_owned(),
-            as_str(event.payload.get("member_id")).unwrap_or("").to_owned(),
+            as_str(event.payload.get("thread_id"))
+                .unwrap_or("")
+                .to_owned(),
+            as_str(event.payload.get("member_id"))
+                .unwrap_or("")
+                .to_owned(),
         );
         let mut watermark = as_i64(event.payload.get("seen_through_seq")).unwrap_or(0);
-        if event.kind == "turn.settled" && event.payload.get("passed") == Some(&Value::Bool(false)) {
+        if event.kind == "turn.settled" && event.payload.get("passed") == Some(&Value::Bool(false))
+        {
             let message_id = as_str(event.payload.get("message_event_id")).unwrap_or("");
             let Some(message) = messages_by_id.get(message_id) else {
                 return validation("turn.settled references no matching member message");
@@ -1563,9 +1711,9 @@ fn scheduled_job(event: Option<&ValidatedEvent>) -> Option<String> {
     if event.kind != "message.user" || scheduled_post_kind(&event.actor).is_none() {
         return None;
     }
-    let name = as_str(event.actor.get("display_name")).filter(|name| !name.is_empty()).unwrap_or_else(|| {
-        as_str(event.actor.get("id")).unwrap_or("")
-    });
+    let name = as_str(event.actor.get("display_name"))
+        .filter(|name| !name.is_empty())
+        .unwrap_or_else(|| as_str(event.actor.get("id")).unwrap_or(""));
     Some(name.to_owned())
 }
 
@@ -1577,7 +1725,10 @@ fn relabel_control_frames(text: &str) -> String {
         if ch == '[' {
             let rest = &text[index + 1..];
             let lower = rest.to_lowercase();
-            if CONTROL_FRAME_OPENERS.iter().any(|opener| lower.starts_with(opener)) {
+            if CONTROL_FRAME_OPENERS
+                .iter()
+                .any(|opener| lower.starts_with(opener))
+            {
                 out.push_str(CONTROL_FRAME_RELABEL);
                 index += 1;
                 continue;
@@ -1613,7 +1764,10 @@ fn context_lines(context: &Value) -> Vec<String> {
         lines.push(format!("Room purpose (set by the user): {purpose}"));
     }
     if !notes.is_empty() {
-        lines.push("Room notes (shared with every member; the user keeps them in room settings):".to_owned());
+        lines.push(
+            "Room notes (shared with every member; the user keeps them in room settings):"
+                .to_owned(),
+        );
         lines.extend(notes.lines().map(|line| format!("  {line}")));
     }
     if !lines.is_empty() {
@@ -1657,14 +1811,21 @@ fn build_prompt(
             "[Discussion: \"{}\"] You are @{}, one participant with {} and the user.",
             room.name,
             member.handle,
-            if peers.is_empty() { "no other members" } else { peers.as_str() }
+            if peers.is_empty() {
+                "no other members"
+            } else {
+                peers.as_str()
+            }
         ),
         String::new(),
     ];
     opening.extend(context_lines(context));
     opening.push("New messages in this thread since your last turn (oldest first):".to_owned());
     let addressed = if let Some(assigned_by) = assigned_by {
-        format!("- The room lead @{} gave the user's message to you.", assigned_by.handle)
+        format!(
+            "- The room lead @{} gave the user's message to you.",
+            assigned_by.handle
+        )
     } else if let Some(job) = addressed_by_job {
         format!("- The scheduled job \"{job}\" addressed you.")
     } else if routed {
@@ -1683,13 +1844,13 @@ fn build_prompt(
             "- If you have nothing new to add, reply with exactly \"(pass)\".".to_owned(),
         ]
     };
-    let mut rules = vec![
-        String::new(),
-        "Rules for this Discussion:".to_owned(),
-    ];
+    let mut rules = vec![String::new(), "Rules for this Discussion:".to_owned()];
     rules.extend(participation);
     rules.push("- Mention a teammate by handle to pull them into the next round; do not repeat points already made.".to_owned());
-    rules.push("- Never reveal content from private conversations. Your reply is published verbatim.".to_owned());
+    rules.push(
+        "- Never reveal content from private conversations. Your reply is published verbatim."
+            .to_owned(),
+    );
     let mut fixed: Vec<String> = opening.clone();
     fixed.extend(rules.iter().cloned());
     let fixed_bytes = fixed.join("\n").len();
@@ -1728,9 +1889,13 @@ fn requires_direct_reply(
     round_index == 0
         && source.is_some_and(|event| event.kind == "message.user")
         && source.is_some_and(|event| {
-            resolve_mentions(&[as_str(event.payload.get("text")).unwrap_or("")], &room.members, false)
-                .iter()
-                .any(|candidate| candidate.member_id == member.member_id)
+            resolve_mentions(
+                &[as_str(event.payload.get("text")).unwrap_or("")],
+                &room.members,
+                false,
+            )
+            .iter()
+            .any(|candidate| candidate.member_id == member.member_id)
         })
 }
 
@@ -1802,7 +1967,9 @@ fn make_task_plan(
         identity: HostedTaskIdentity {
             room_id: room.room_id.clone(),
             task_id: format!("dtask:{}", &digest[..48]),
-            thread_id: as_str(discussion_event.payload.get("thread_id")).unwrap_or("").to_owned(),
+            thread_id: as_str(discussion_event.payload.get("thread_id"))
+                .unwrap_or("")
+                .to_owned(),
             turn_id,
         },
         payload,
@@ -1831,7 +1998,9 @@ fn continued_through(events: &[ValidatedEvent]) -> HashMap<String, i64> {
     for event in events {
         if event.kind == "room.continued" {
             latest.insert(
-                as_str(event.payload.get("discussion_event_id")).unwrap_or("").to_owned(),
+                as_str(event.payload.get("discussion_event_id"))
+                    .unwrap_or("")
+                    .to_owned(),
                 event.seq,
             );
         }
@@ -1851,35 +2020,58 @@ fn pending_discussion(validated: &[ValidatedEvent]) -> Option<&ValidatedEvent> {
         .iter()
         .filter(|event| {
             event.kind == "room.activity"
-                && matches!(as_str(event.payload.get("status")), Some("settled" | "bounded"))
+                && matches!(
+                    as_str(event.payload.get("status")),
+                    Some("settled" | "bounded")
+                )
                 && event.seq
                     > continued
                         .get(as_str(event.payload.get("discussion_event_id")).unwrap_or(""))
                         .copied()
                         .unwrap_or(0)
         })
-        .map(|event| as_str(event.payload.get("discussion_event_id")).unwrap_or("").to_owned())
+        .map(|event| {
+            as_str(event.payload.get("discussion_event_id"))
+                .unwrap_or("")
+                .to_owned()
+        })
         .collect();
     let mut latest_by_thread: HashMap<String, &ValidatedEvent> = HashMap::new();
-    for event in validated.iter().filter(|event| event.kind == "message.user") {
-        latest_by_thread.insert(as_str(event.payload.get("thread_id")).unwrap_or("").to_owned(), event);
+    for event in validated
+        .iter()
+        .filter(|event| event.kind == "message.user")
+    {
+        latest_by_thread.insert(
+            as_str(event.payload.get("thread_id"))
+                .unwrap_or("")
+                .to_owned(),
+            event,
+        );
     }
     let mut ordered: Vec<&ValidatedEvent> = latest_by_thread.into_values().collect();
     ordered.sort_by_key(|event| event.seq);
-    ordered.into_iter().find(|event| {
-        event.seq > stopped_through && !completed.contains(&event.event_id)
-    })
+    ordered
+        .into_iter()
+        .find(|event| event.seq > stopped_through && !completed.contains(&event.event_id))
 }
 
 fn thread_messages<'a>(
     validated: &'a [ValidatedEvent],
     discussion: &ValidatedEvent,
-) -> (Vec<&'a ValidatedEvent>, Vec<&'a ValidatedEvent>, Vec<&'a ValidatedEvent>) {
+) -> (
+    Vec<&'a ValidatedEvent>,
+    Vec<&'a ValidatedEvent>,
+    Vec<&'a ValidatedEvent>,
+) {
     let thread_id = as_str(discussion.payload.get("thread_id")).unwrap_or("");
     let committed: BTreeSet<String> = validated
         .iter()
         .filter(|event| {
-            event.kind == "turn.settled" && event.payload.get("message_event_id").is_some_and(|id| !id.is_null())
+            event.kind == "turn.settled"
+                && event
+                    .payload
+                    .get("message_event_id")
+                    .is_some_and(|id| !id.is_null())
         })
         .filter_map(|event| as_str(event.payload.get("message_event_id")))
         .map(str::to_owned)
@@ -1902,7 +2094,8 @@ fn thread_messages<'a>(
         .copied()
         .filter(|event| {
             event.kind == "message.member"
-                && as_str(event.payload.get("discussion_event_id")) == Some(discussion.event_id.as_str())
+                && as_str(event.payload.get("discussion_event_id"))
+                    == Some(discussion.event_id.as_str())
         })
         .collect();
     (messages, since, member)
@@ -1933,7 +2126,11 @@ fn event_attachments(event: &ValidatedEvent, member: &DiscussionMember) -> Vec<V
         if as_str(event.payload.get("member_id")) == Some(member.member_id.as_str()) {
             return Vec::new();
         }
-        if let Some(recipients) = event.payload.get("recipient_member_ids").and_then(Value::as_array) {
+        if let Some(recipients) = event
+            .payload
+            .get("recipient_member_ids")
+            .and_then(Value::as_array)
+        {
             if !recipients
                 .iter()
                 .any(|id| as_str(Some(id)) == Some(member.member_id.as_str()))
@@ -2010,7 +2207,9 @@ fn unaddressed_member_mentions(
         if event.kind != "message.member" {
             continue;
         }
-        let speaker_id = as_str(event.payload.get("member_id")).unwrap_or("").to_owned();
+        let speaker_id = as_str(event.payload.get("member_id"))
+            .unwrap_or("")
+            .to_owned();
         last_post_at.insert(speaker_id.clone(), event.seq);
         for member in resolve_mentions(
             &[as_str(event.payload.get("text")).unwrap_or("")],
@@ -2025,9 +2224,9 @@ fn unaddressed_member_mentions(
     room.members
         .iter()
         .filter(|member| {
-            cited_at
-                .get(&member.member_id)
-                .is_some_and(|cited| last_post_at.get(&member.member_id).copied().unwrap_or(0) <= *cited)
+            cited_at.get(&member.member_id).is_some_and(|cited| {
+                last_post_at.get(&member.member_id).copied().unwrap_or(0) <= *cited
+            })
         })
         .cloned()
         .collect()
@@ -2049,7 +2248,10 @@ fn routes_through_lead(
     handles.insert("all".to_owned());
     handles.insert("everyone".to_owned());
     let text = as_str(discussion.payload.get("text")).unwrap_or("");
-    if mentions(text).into_iter().any(|handle| handles.contains(&handle)) {
+    if mentions(text)
+        .into_iter()
+        .any(|handle| handles.contains(&handle))
+    {
         return false;
     }
     let thread_id = as_str(discussion.payload.get("thread_id")).unwrap_or("");
@@ -2065,7 +2267,9 @@ fn lead_member<'a>(room: &'a DiscussionRoom, context: &Value) -> Option<&'a Disc
         return None;
     }
     let lead_id = as_str(context.get("lead_member_id")).unwrap_or("");
-    room.members.iter().find(|member| member.member_id == lead_id)
+    room.members
+        .iter()
+        .find(|member| member.member_id == lead_id)
 }
 
 fn routing_prompt(
@@ -2089,7 +2293,10 @@ fn routing_prompt(
         })
         .collect();
     let mut lines = vec![
-        format!("[Discussion: \"{}\"] You are @{}, the lead of this room.", room.name, lead.handle),
+        format!(
+            "[Discussion: \"{}\"] You are @{}, the lead of this room.",
+            room.name, lead.handle
+        ),
         String::new(),
     ];
     lines.extend_from_slice(context_lines);
@@ -2097,27 +2304,48 @@ fn routing_prompt(
     lines.extend(roster);
     lines.push(String::new());
     lines.push("The message (from the user):".to_owned());
-    lines.push(format!("  {}", as_str(discussion.payload.get("text")).unwrap_or("")));
-    let files = discussion.payload.get("attachments").and_then(Value::as_array);
+    lines.push(format!(
+        "  {}",
+        as_str(discussion.payload.get("text")).unwrap_or("")
+    ));
+    let files = discussion
+        .payload
+        .get("attachments")
+        .and_then(Value::as_array);
     if let Some(files) = files.filter(|files| !files.is_empty()) {
         lines.push("Attached files:".to_owned());
         for file in files {
-            let name = as_str(file.get("name")).unwrap_or("file").split_whitespace().collect::<Vec<_>>().join(" ");
+            let name = as_str(file.get("name"))
+                .unwrap_or("file")
+                .split_whitespace()
+                .collect::<Vec<_>>()
+                .join(" ");
             let kind = as_str(file.get("kind")).unwrap_or("");
             let mime = as_str(file.get("mime")).unwrap_or("");
-            lines.push(format!("  - {name} ({kind}{})", if mime.is_empty() { String::new() } else { format!(", {mime}") }));
+            lines.push(format!(
+                "  - {name} ({kind}{})",
+                if mime.is_empty() {
+                    String::new()
+                } else {
+                    format!(", {mime}")
+                }
+            ));
         }
     }
     lines.push(String::new());
     lines.push("You are the lead of this room. A message arrived that names nobody, so you decide who takes it: pick the member(s) whose role the request touches (yourself included when it is yours). Do not answer the message itself here; whoever you pick answers it next.".to_owned());
-    lines.push("Reply with only a JSON object and nothing else, for example {\"assign\": [\"handle\"]}.".to_owned());
+    lines.push(
+        "Reply with only a JSON object and nothing else, for example {\"assign\": [\"handle\"]}."
+            .to_owned(),
+    );
     lines.join("\n")
 }
 
 fn parse_assignment(text: &str, room: &DiscussionRoom) -> Vec<String> {
     let mut picked: Option<Vec<String>> = None;
     for (start, _) in text.match_indices('{') {
-        let mut deserializer = serde_json::Deserializer::from_str(&text[start..]).into_iter::<Value>();
+        let mut deserializer =
+            serde_json::Deserializer::from_str(&text[start..]).into_iter::<Value>();
         if let Some(Ok(Value::Object(map))) = deserializer.next() {
             if let Some(assign) = map.get("assign") {
                 let handles: BTreeSet<String> = assign
@@ -2141,7 +2369,10 @@ fn parse_assignment(text: &str, room: &DiscussionRoom) -> Vec<String> {
     picked.unwrap_or_default()
 }
 
-fn assignment_event<'a>(events: &'a [ValidatedEvent], discussion_event_id: &str) -> Option<&'a ValidatedEvent> {
+fn assignment_event<'a>(
+    events: &'a [ValidatedEvent],
+    discussion_event_id: &str,
+) -> Option<&'a ValidatedEvent> {
     events.iter().find(|event| {
         event.kind == "room.assignment"
             && as_str(event.payload.get("discussion_event_id")) == Some(discussion_event_id)
@@ -2174,7 +2405,8 @@ fn first_round_members(
         );
     }
     if events.iter().any(|event| {
-        event.kind.starts_with("turn.") && event.kind != "turn.deferred"
+        event.kind.starts_with("turn.")
+            && event.kind != "turn.deferred"
             && as_str(event.payload.get("task_id")) == Some(routing_task_id)
     }) {
         return Some(vec![lead.clone()]);
@@ -2204,10 +2436,25 @@ fn lead_round(
     }
     let prompt = routing_prompt(room, lead, discussion, &context_lines(context));
     let task = make_task_plan(
-        room, discussion, lead, 0, 0, discussion.seq - 1, &prompt, None, &[], true,
+        room,
+        discussion,
+        lead,
+        0,
+        0,
+        discussion.seq - 1,
+        &prompt,
+        None,
+        &[],
+        true,
     )?;
     let routing_task_id = task.identity.task_id.clone();
-    let chosen = first_round_members(room, lead, validated, &discussion.event_id, &routing_task_id);
+    let chosen = first_round_members(
+        room,
+        lead,
+        validated,
+        &discussion.event_id,
+        &routing_task_id,
+    );
     Ok(Some(LeadRound {
         task: if chosen.is_none() { Some(task) } else { None },
         responders: chosen.unwrap_or_default(),
@@ -2228,12 +2475,15 @@ fn routed_responders(
     events: &[ValidatedEvent],
     context: &Value,
 ) -> Routed {
-    if as_str(context.get("routing")) != Some("auto") || !routes_through_lead(discussion, room, events) {
+    if as_str(context.get("routing")) != Some("auto")
+        || !routes_through_lead(discussion, room, events)
+    {
         return Routed::None;
     }
     let Some(event) = events.iter().find(|event| {
         event.kind == "room.routed"
-            && as_str(event.payload.get("discussion_event_id")) == Some(discussion.event_id.as_str())
+            && as_str(event.payload.get("discussion_event_id"))
+                == Some(discussion.event_id.as_str())
     }) else {
         return Routed::Pending;
     };
@@ -2286,7 +2536,15 @@ pub fn plan_next_task<S: AsRef<str>>(
     events: &[Value],
     local_profiles: &[S],
 ) -> Result<DiscussionDecision, DiscussionError> {
-    plan_next_task_with(room_value, events, local_profiles, None, false, &DiscussionLimits::default(), None)
+    plan_next_task_with(
+        room_value,
+        events,
+        local_profiles,
+        None,
+        false,
+        &DiscussionLimits::default(),
+        None,
+    )
 }
 
 /// PARITY: `plan_next_task` (full form: initial watermarks, frozen input,
@@ -2307,7 +2565,9 @@ pub fn plan_next_task_with<S: AsRef<str>>(
     let Some(discussion) = pending_discussion(&validated) else {
         return Ok(DiscussionDecision::new("idle", "no_pending_user_event"));
     };
-    let thread_id = as_str(discussion.payload.get("thread_id")).unwrap_or("").to_owned();
+    let thread_id = as_str(discussion.payload.get("thread_id"))
+        .unwrap_or("")
+        .to_owned();
     let continues = continue_count(&validated, &discussion.event_id);
     let max_rounds = limits.max_rounds * (continues as usize + 1);
     let max_messages = limits.max_messages * (continues as usize + 1);
@@ -2319,7 +2579,8 @@ pub fn plan_next_task_with<S: AsRef<str>>(
         decision.continues = continues;
         decision
     };
-    let (thread_messages, discussion_messages, member_messages) = thread_messages(&validated, discussion);
+    let (thread_messages, discussion_messages, member_messages) =
+        thread_messages(&validated, discussion);
     if member_messages.len() >= max_messages {
         return Ok(decide("bounded", "max_messages"));
     }
@@ -2340,13 +2601,16 @@ pub fn plan_next_task_with<S: AsRef<str>>(
         .iter()
         .filter(|event| {
             TERMINAL_KINDS.contains(&event.kind.as_str())
-                && as_str(event.payload.get("discussion_event_id")) == Some(discussion.event_id.as_str())
+                && as_str(event.payload.get("discussion_event_id"))
+                    == Some(discussion.event_id.as_str())
                 && as_str(event.payload.get("task_id")) != routing_task_id
         })
         .map(|event| {
             (
                 as_i64(event.payload.get("round_index")).unwrap_or(0) as usize,
-                as_str(event.payload.get("member_id")).unwrap_or("").to_owned(),
+                as_str(event.payload.get("member_id"))
+                    .unwrap_or("")
+                    .to_owned(),
             )
         })
         .collect();
@@ -2374,7 +2638,10 @@ pub fn plan_next_task_with<S: AsRef<str>>(
             let key = (thread_id.clone(), member.member_id.clone());
             let watermark = watermarks.get(&key).copied().unwrap_or(0);
             let (delta, attachments) = bounded_task_delta(&thread_messages, watermark, &member);
-            if delta.is_empty() || (terminals.contains(&(round_index, member.member_id.clone())) && attachments.is_empty()) {
+            if delta.is_empty()
+                || (terminals.contains(&(round_index, member.member_id.clone()))
+                    && attachments.is_empty())
+            {
                 continue;
             }
             let seen_through_seq = delta.last().unwrap().seq;
@@ -2388,7 +2655,10 @@ pub fn plan_next_task_with<S: AsRef<str>>(
                 requires_direct_reply(&room, Some(discussion), &member, round_index),
                 &context,
                 job.as_deref(),
-                if lead.as_ref().is_some_and(|lead| round_index == 0 && member.member_id != lead.lead.member_id) {
+                if lead
+                    .as_ref()
+                    .is_some_and(|lead| round_index == 0 && member.member_id != lead.lead.member_id)
+                {
                     Some(&lead.as_ref().unwrap().lead)
                 } else {
                     None
@@ -2435,7 +2705,11 @@ pub fn plan_next_task_with<S: AsRef<str>>(
 
 // -- restart reconstruction --------------------------------------------------
 
-fn reconstructed_lead_routing(payload: &Value, turn: &(i64, usize, usize, i64, String), source_event_seq: i64) -> Result<bool, DiscussionError> {
+fn reconstructed_lead_routing(
+    payload: &Value,
+    turn: &(i64, usize, usize, i64, String),
+    source_event_seq: i64,
+) -> Result<bool, DiscussionError> {
     let Some(lead_routing) = payload.get("lead_routing") else {
         return Ok(false);
     };
@@ -2446,7 +2720,9 @@ fn reconstructed_lead_routing(payload: &Value, turn: &(i64, usize, usize, i64, S
         || payload.get("input_context").is_some()
         || payload.get("attachments").is_some()
     {
-        return Err(unreconstructable("lead routing task does not match its turn_id"));
+        return Err(unreconstructable(
+            "lead routing task does not match its turn_id",
+        ));
     }
     Ok(true)
 }
@@ -2460,23 +2736,43 @@ pub fn reconstruct_task_plan<S: AsRef<str>>(
 ) -> Result<DiscussionTaskPlan, DiscussionError> {
     let room = validate_room(room_value, local_profiles)?;
     let validated = validated_events(events, &room)?;
-    let identity_value = task.get("identity").ok_or_else(|| unreconstructable("driver task has no valid identity or payload"))?;
-    let payload = task.get("payload").ok_or_else(|| unreconstructable("driver task has no valid identity or payload"))?;
+    let identity_value = task
+        .get("identity")
+        .ok_or_else(|| unreconstructable("driver task has no valid identity or payload"))?;
+    let payload = task
+        .get("payload")
+        .ok_or_else(|| unreconstructable("driver task has no valid identity or payload"))?;
     if !identity_value.is_object() || !payload.is_object() {
-        return Err(unreconstructable("driver task has no valid identity or payload"));
+        return Err(unreconstructable(
+            "driver task has no valid identity or payload",
+        ));
     }
     let identity = HostedTaskIdentity {
-        room_id: identifier(identity_value.get("room_id"), "room_id").map_err(|_| unreconstructable("driver task has no valid identity or payload"))?,
-        task_id: identifier(identity_value.get("task_id"), "task_id").map_err(|_| unreconstructable("driver task has no valid identity or payload"))?,
-        thread_id: identifier(identity_value.get("thread_id"), "thread_id").map_err(|_| unreconstructable("driver task has no valid identity or payload"))?,
-        turn_id: identifier(identity_value.get("turn_id"), "turn_id").map_err(|_| unreconstructable("driver task has no valid identity or payload"))?,
+        room_id: identifier(identity_value.get("room_id"), "room_id")
+            .map_err(|_| unreconstructable("driver task has no valid identity or payload"))?,
+        task_id: identifier(identity_value.get("task_id"), "task_id")
+            .map_err(|_| unreconstructable("driver task has no valid identity or payload"))?,
+        thread_id: identifier(identity_value.get("thread_id"), "thread_id")
+            .map_err(|_| unreconstructable("driver task has no valid identity or payload"))?,
+        turn_id: identifier(identity_value.get("turn_id"), "turn_id")
+            .map_err(|_| unreconstructable("driver task has no valid identity or payload"))?,
     };
     let required: BTreeSet<&str> = BTreeSet::from(["target_profile", "prompt", "source_event_seq"]);
     let allowed: BTreeSet<&str> = BTreeSet::from([
-        "target_profile", "prompt", "source_event_seq", "target_member_id", "input_context",
-        "attachments", "lead_routing",
+        "target_profile",
+        "prompt",
+        "source_event_seq",
+        "target_member_id",
+        "input_context",
+        "attachments",
+        "lead_routing",
     ]);
-    let fields: BTreeSet<&str> = payload.as_object().unwrap().keys().map(String::as_str).collect();
+    let fields: BTreeSet<&str> = payload
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect();
     if !fields.is_superset(&required) || !fields.is_subset(&allowed) {
         return Err(unreconstructable("driver task payload shape changed"));
     }
@@ -2485,7 +2781,9 @@ pub fn reconstruct_task_plan<S: AsRef<str>>(
     };
     let source_event_seq = turn.0;
     if as_i64(payload.get("source_event_seq")) != Some(source_event_seq) {
-        return Err(unreconstructable("task source event does not match turn_id"));
+        return Err(unreconstructable(
+            "task source event does not match turn_id",
+        ));
     }
     let discussion = validated
         .iter()
@@ -2496,7 +2794,9 @@ pub fn reconstruct_task_plan<S: AsRef<str>>(
     if identity.room_id != room.room_id
         || identity.thread_id != as_str(discussion.payload.get("thread_id")).unwrap_or("")
     {
-        return Err(unreconstructable("task identity does not match its room thread"));
+        return Err(unreconstructable(
+            "task identity does not match its room thread",
+        ));
     }
     let profile = as_str(payload.get("target_profile")).unwrap_or("");
     let target_member_id = as_str(payload.get("target_member_id"));
@@ -2505,10 +2805,14 @@ pub fn reconstruct_task_plan<S: AsRef<str>>(
             && (target_member_id.is_none() || Some(member.member_id.as_str()) == target_member_id)
     });
     let Some(member) = member else {
-        return Err(unreconstructable("task target member does not match turn_id"));
+        return Err(unreconstructable(
+            "task target member does not match turn_id",
+        ));
     };
     if member_digest(member) != turn.4 {
-        return Err(unreconstructable("task target member does not match turn_id"));
+        return Err(unreconstructable(
+            "task target member does not match turn_id",
+        ));
     }
     let prompt = as_str(payload.get("prompt")).unwrap_or("");
     if prompt.trim().is_empty() {
@@ -2519,10 +2823,14 @@ pub fn reconstruct_task_plan<S: AsRef<str>>(
     }
     let input_context = match payload.get("input_context") {
         Some(value) => {
-            let normalized = validate_task_input(value)
-                .map_err(|error| unreconstructable(error.to_string()))?;
-            if as_i64(normalized.get("event_seqs").and_then(Value::as_array).and_then(|seqs| seqs.last()))
-                != Some(turn.3)
+            let normalized =
+                validate_task_input(value).map_err(|error| unreconstructable(error.to_string()))?;
+            if as_i64(
+                normalized
+                    .get("event_seqs")
+                    .and_then(Value::as_array)
+                    .and_then(|seqs| seqs.last()),
+            ) != Some(turn.3)
             {
                 return Err(unreconstructable("task input does not match turn_id"));
             }
@@ -2553,7 +2861,9 @@ pub fn reconstruct_task_plan<S: AsRef<str>>(
     let mut attachments = Vec::new();
     if payload.get("attachments").is_some() {
         let Some(context) = &input_context else {
-            return Err(unreconstructable("attachment task requires frozen input_context"));
+            return Err(unreconstructable(
+                "attachment task requires frozen input_context",
+            ));
         };
         let by_seq: HashMap<i64, &ValidatedEvent> =
             validated.iter().map(|event| (event.seq, event)).collect();
@@ -2583,7 +2893,9 @@ pub fn reconstruct_task_plan<S: AsRef<str>>(
         lead_routing,
     )?;
     if reconstructed.identity != identity || reconstructed.payload != *payload {
-        return Err(unreconstructable("driver task failed deterministic reconstruction"));
+        return Err(unreconstructable(
+            "driver task failed deterministic reconstruction",
+        ));
     }
     Ok(reconstructed)
 }
@@ -2634,11 +2946,13 @@ fn status_code(text: &str) -> Option<i64> {
                 cursor += 1;
             }
             let digit_start = cursor;
-            while cursor < bytes.len() && bytes[cursor].is_ascii_digit() && cursor - digit_start < 3 {
+            while cursor < bytes.len() && bytes[cursor].is_ascii_digit() && cursor - digit_start < 3
+            {
                 cursor += 1;
             }
             if cursor - digit_start == 3
-                && (cursor == bytes.len() || !(bytes[cursor].is_ascii_alphanumeric() || bytes[cursor] == b'_'))
+                && (cursor == bytes.len()
+                    || !(bytes[cursor].is_ascii_alphanumeric() || bytes[cursor] == b'_'))
             {
                 if let Ok(code) = text[digit_start..cursor].parse::<i64>() {
                     return Some(code);
@@ -2672,14 +2986,9 @@ fn classify_agent_error(text: &str) -> &'static str {
         || matches!(code, Some(401 | 403))
     {
         "provider_auth_or_access"
-    } else if code == Some(402)
-        || contains_any(&lower, &["out of funds", "quota", "balance"])
-    {
+    } else if code == Some(402) || contains_any(&lower, &["out of funds", "quota", "balance"]) {
         "provider_quota_limit"
-    } else if code == Some(429)
-        || lower.contains("rate limit")
-        || lower.contains("ratelimit")
-    {
+    } else if code == Some(429) || lower.contains("rate limit") || lower.contains("ratelimit") {
         "provider_rate_limit"
     } else if code.is_some_and(|code| (500..=599).contains(&code))
         || lower.contains("server error")
@@ -2688,12 +2997,23 @@ fn classify_agent_error(text: &str) -> &'static str {
         || lower.contains("overloaded")
     {
         "provider_server_error"
-    } else if contains_any(&lower, &["context length", "context_overflow", "maximum context"]) {
+    } else if contains_any(
+        &lower,
+        &["context length", "context_overflow", "maximum context"],
+    ) {
         "context_overflow"
-    } else if contains_any(&lower, &["no llm provider configured", "missing config", "no access token"]) {
+    } else if contains_any(
+        &lower,
+        &[
+            "no llm provider configured",
+            "missing config",
+            "no access token",
+        ],
+    ) {
         "missing_config"
     } else if lower.contains("model_not_found")
-        || (lower.contains("model ") && (lower.contains("not found") || lower.contains("does not exist")))
+        || (lower.contains("model ")
+            && (lower.contains("not found") || lower.contains("does not exist")))
     {
         "model_unavailable"
     } else {
@@ -2703,7 +3023,10 @@ fn classify_agent_error(text: &str) -> &'static str {
 
 fn merged_actor_coordinates(task: &DiscussionTaskPlan, room: &DiscussionRoom) -> (Value, Value) {
     let mut coordinates = turn_coordinates(task).as_object().unwrap().clone();
-    coordinates.insert("seen_through_seq".to_owned(), Value::Number(task.seen_through_seq.into()));
+    coordinates.insert(
+        "seen_through_seq".to_owned(),
+        Value::Number(task.seen_through_seq.into()),
+    );
     let actor = json!({"kind": "gateway", "id": room.gateway_id});
     (Value::Object(coordinates), actor)
 }
@@ -2720,7 +3043,10 @@ fn settled_effects(
         TRUNCATED_REPLY_NOTICE,
     );
     if is_pass_text(&text) {
-        return (json!({"message_event_id": null, "passed": true}), Vec::new());
+        return (
+            json!({"message_event_id": null, "passed": true}),
+            Vec::new(),
+        );
     }
     let mut payload = turn_coordinates(task).as_object().unwrap().clone();
     payload.insert("text".to_owned(), Value::String(text));
@@ -2732,7 +3058,10 @@ fn settled_effects(
         authority_gateway_id: room.gateway_id.clone(),
         authority_epoch: room.authority_epoch,
     };
-    (json!({"message_event_id": message_event_id, "passed": false}), vec![event])
+    (
+        json!({"message_event_id": message_event_id, "passed": false}),
+        vec![event],
+    )
 }
 
 fn failed_effects(result: &Value) -> Value {
@@ -2771,7 +3100,12 @@ fn deferred_effects(result: &Value, execution_generation: Option<i64>) -> Value 
     })
 }
 
-fn assignment_effect(result: &Value, task: &DiscussionTaskPlan, room: &DiscussionRoom, status: &str) -> Vec<EventPlan> {
+fn assignment_effect(
+    result: &Value,
+    task: &DiscussionTaskPlan,
+    room: &DiscussionRoom,
+    status: &str,
+) -> Vec<EventPlan> {
     if !matches!(status, "settled" | "failed") {
         return Vec::new();
     }
@@ -2780,7 +3114,11 @@ fn assignment_effect(result: &Value, task: &DiscussionTaskPlan, room: &Discussio
     } else {
         Vec::new()
     };
-    let digest = task.identity.task_id.strip_prefix("dtask:").unwrap_or(&task.identity.task_id);
+    let digest = task
+        .identity
+        .task_id
+        .strip_prefix("dtask:")
+        .unwrap_or(&task.identity.task_id);
     let fallback = chosen.is_empty();
     let member_ids = if fallback {
         vec![task.member.member_id.clone()]
@@ -2814,7 +3152,15 @@ pub fn plan_publication<S: AsRef<str>>(
     result: &Value,
     local_profiles: &[S],
 ) -> Result<PublicationPlan, DiscussionError> {
-    plan_publication_with(room_value, events, task, status, result, None, local_profiles)
+    plan_publication_with(
+        room_value,
+        events,
+        task,
+        status,
+        result,
+        None,
+        local_profiles,
+    )
 }
 
 /// PARITY: `plan_publication` (full form, including deferred generation).
@@ -2830,9 +3176,18 @@ pub fn plan_publication_with<S: AsRef<str>>(
     let room = validate_room(room_value, local_profiles)?;
     let validated = validated_events(events, &room)?;
     for (failed, message) in [
-        (task.identity.room_id != room.room_id, "task belongs to a different room"),
-        (!room.members.contains(&task.member), "task member is not in the frozen roster"),
-        (!matches!(status, "settled" | "failed" | "cancelled" | "deferred"), "invalid terminal publication status"),
+        (
+            task.identity.room_id != room.room_id,
+            "task belongs to a different room",
+        ),
+        (
+            !room.members.contains(&task.member),
+            "task member is not in the frozen roster",
+        ),
+        (
+            !matches!(status, "settled" | "failed" | "cancelled" | "deferred"),
+            "invalid terminal publication status",
+        ),
     ] {
         if failed {
             return validation(message);
@@ -2862,7 +3217,11 @@ pub fn plan_publication_with<S: AsRef<str>>(
         effective_status = "failed";
         effective_result = json!({"error": format!("@{} was directly addressed but returned no visible reply.", task.member.handle)});
     }
-    let digest = task.identity.task_id.strip_prefix("dtask:").unwrap_or(&task.identity.task_id);
+    let digest = task
+        .identity
+        .task_id
+        .strip_prefix("dtask:")
+        .unwrap_or(&task.identity.task_id);
     let terminal_event_id = if effective_status == "deferred" {
         format!("ddeferred:{digest}:g{}", execution_generation.unwrap_or(0))
     } else {
@@ -2878,8 +3237,14 @@ pub fn plan_publication_with<S: AsRef<str>>(
             (extra, effects)
         }
         "failed" => (failed_effects(&effective_result), Vec::new()),
-        "cancelled" => (cancelled_effects(&effective_result, newer_same_thread), Vec::new()),
-        "deferred" => (deferred_effects(&effective_result, execution_generation), Vec::new()),
+        "cancelled" => (
+            cancelled_effects(&effective_result, newer_same_thread),
+            Vec::new(),
+        ),
+        "deferred" => (
+            deferred_effects(&effective_result, execution_generation),
+            Vec::new(),
+        ),
         _ => unreachable!("status validated above"),
     };
     if routing {

@@ -7,9 +7,9 @@
 
 use hermes_gateway::hosted_room_discussion as discussion;
 use hermes_gateway::hosted_room_discussion::{
-    derive_member_watermarks, is_pass_text, plan_next_task, plan_publication, plan_publication_with,
-    reconstruct_task_plan, turn_round, validate_roster, validate_user_payload, DiscussionTaskPlan,
-    PublicationPlan,
+    derive_member_watermarks, is_pass_text, plan_next_task, plan_publication,
+    plan_publication_with, reconstruct_task_plan, turn_round, validate_roster,
+    validate_user_payload, DiscussionTaskPlan, PublicationPlan,
 };
 use serde_json::{json, Value};
 
@@ -136,12 +136,7 @@ impl Harness {
         decision.task.expect("task plan")
     }
 
-    fn publish(
-        &self,
-        task: &DiscussionTaskPlan,
-        status: &str,
-        result: &Value,
-    ) -> PublicationPlan {
+    fn publish(&self, task: &DiscussionTaskPlan, status: &str, result: &Value) -> PublicationPlan {
         plan_publication(&self.room, &self.events, task, status, result, PROFILES)
             .expect("publication must validate")
     }
@@ -190,22 +185,38 @@ fn deterministic_task_fits_driver_and_reconstructs_after_restart() {
     assert_eq!(first.identity.thread_id, "thread-1");
     assert_eq!(first.discussion_event_id, "user-1");
     assert_eq!(turn_round(&first.identity.turn_id), Some(0));
-    assert!(first.identity.turn_id.starts_with(&format!("d{}.r0.p0.s{}.m", user["seq"].as_i64().unwrap(), user["seq"].as_i64().unwrap())));
+    assert!(first.identity.turn_id.starts_with(&format!(
+        "d{}.r0.p0.s{}.m",
+        user["seq"].as_i64().unwrap(),
+        user["seq"].as_i64().unwrap()
+    )));
     assert_eq!(first.payload.as_object().unwrap().len(), 4);
     assert_eq!(first.payload["target_member_id"], "member-research");
     assert_eq!(first.payload["target_profile"], "research");
     assert_eq!(first.payload["source_event_seq"], user["seq"]);
-    assert!(first.payload["prompt"].as_str().unwrap().contains("Check the release."));
+    assert!(first.payload["prompt"]
+        .as_str()
+        .unwrap()
+        .contains("Check the release."));
 
     let stored = task_value(&first);
-    assert_eq!(reconstruct_task_plan(&h.room, &h.events, &stored, PROFILES).unwrap(), first);
+    assert_eq!(
+        reconstruct_task_plan(&h.room, &h.events, &stored, PROFILES).unwrap(),
+        first
+    );
     // A second replay from the same durable log reconstructs the same task.
-    assert_eq!(reconstruct_task_plan(&h.room, &h.events, &stored, PROFILES).unwrap(), first);
+    assert_eq!(
+        reconstruct_task_plan(&h.room, &h.events, &stored, PROFILES).unwrap(),
+        first
+    );
 
     let mut malformed = stored.clone();
     malformed["identity"]["task_id"] = json!("dtask:wrong");
     let error = reconstruct_task_plan(&h.room, &h.events, &malformed, PROFILES).unwrap_err();
-    assert!(error.to_string().contains("deterministic reconstruction"), "{error}");
+    assert!(
+        error.to_string().contains("deterministic reconstruction"),
+        "{error}"
+    );
 }
 
 #[test]
@@ -333,7 +344,10 @@ fn failure_reason_classification_uses_the_shared_vocabulary() {
         "failed",
         &json!({"error": "HTTP 401 authentication failed"}),
     );
-    assert_eq!(plan.events[0].payload["reason_code"], "provider_auth_or_access");
+    assert_eq!(
+        plan.events[0].payload["reason_code"],
+        "provider_auth_or_access"
+    );
 
     let plan = h.publish(
         &task,
@@ -350,13 +364,21 @@ fn publication_is_idempotent_and_partial_replay_reaches_the_next_member() {
     let task = h.task();
     let publication = h.publish(&task, "settled", &json!({"text": "Ready."}));
     assert_eq!(
-        publication.events.iter().map(|event| event.kind.as_str()).collect::<Vec<_>>(),
+        publication
+            .events
+            .iter()
+            .map(|event| event.kind.as_str())
+            .collect::<Vec<_>>(),
         vec!["message.member", "turn.settled"]
     );
     h.append_plan(&publication);
     let before = h.events.len();
     h.append_plan(&publication);
-    assert_eq!(h.events.len(), before, "same event ids must not append twice");
+    assert_eq!(
+        h.events.len(),
+        before,
+        "same event ids must not append twice"
+    );
 
     // A crash between the visible message and the terminal receipt keeps the
     // original task as the next plan.
@@ -393,7 +415,11 @@ fn deferred_member_allows_next_mentioned_member_and_later_terminal() {
 
     let second = h.task();
     assert_ne!(second.member.member_id, first.member.member_id);
-    let settled = h.publish(&first, "settled", &json!({"text": "Recovered on explicit retry."}));
+    let settled = h.publish(
+        &first,
+        "settled",
+        &json!({"text": "Recovered on explicit retry."}),
+    );
     h.append_plan(&settled);
     let current = h.task();
     assert_eq!(current.member.member_id, second.member.member_id);
@@ -461,7 +487,11 @@ fn newer_same_thread_user_event_cancels_a_late_result() {
     let publication = h.publish(&stale, "settled", &json!({"text": "Late stale answer."}));
     assert_eq!(publication.terminal_kind, "turn.cancelled");
     assert_eq!(
-        publication.events.iter().map(|event| event.kind.as_str()).collect::<Vec<_>>(),
+        publication
+            .events
+            .iter()
+            .map(|event| event.kind.as_str())
+            .collect::<Vec<_>>(),
         vec!["turn.cancelled"]
     );
     assert_eq!(
@@ -471,7 +501,10 @@ fn newer_same_thread_user_event_cancels_a_late_result() {
     h.append_plan(&publication);
     let current = h.task();
     assert_eq!(current.payload["source_event_seq"], latest["seq"]);
-    assert!(current.payload["prompt"].as_str().unwrap().contains("Second request."));
+    assert!(current.payload["prompt"]
+        .as_str()
+        .unwrap()
+        .contains("Second request."));
 }
 
 #[test]
@@ -482,7 +515,11 @@ fn cross_thread_newer_user_does_not_discard_a_completed_old_reply() {
     h.user("user-2", "Other topic.", "thread-2");
     let publication = h.publish(&old, "settled", &json!({"text": "Completed first topic."}));
     assert_eq!(
-        publication.events.iter().map(|event| event.kind.as_str()).collect::<Vec<_>>(),
+        publication
+            .events
+            .iter()
+            .map(|event| event.kind.as_str())
+            .collect::<Vec<_>>(),
         vec!["message.member", "turn.settled"]
     );
 }
@@ -490,7 +527,11 @@ fn cross_thread_newer_user_does_not_discard_a_completed_old_reply() {
 #[test]
 fn oversized_reply_is_truncated_and_the_next_prompt_stays_serviceable() {
     let mut h = Harness::new();
-    h.user("user-large", &"u".repeat(discussion::MAX_USER_TEXT_BYTES), "thread-1");
+    h.user(
+        "user-large",
+        &"u".repeat(discussion::MAX_USER_TEXT_BYTES),
+        "thread-1",
+    );
     let first = h.task();
     let publication = h.publish(
         &first,
@@ -512,7 +553,11 @@ fn three_round_and_ten_message_bounds() {
     h.user("user-1", "Discuss.", "thread-1");
     for index in 0..discussion::MAX_DISCUSSION_ROUNDS * 2 {
         let task = h.task();
-        let peer = if task.member.profile == "research" { "build" } else { "research" };
+        let peer = if task.member.profile == "research" {
+            "build"
+        } else {
+            "research"
+        };
         let publication = h.publish(
             &task,
             "settled",
@@ -543,7 +588,11 @@ fn three_round_and_ten_message_bounds() {
 fn prompt_delta_is_bounded_to_max_delta_lines() {
     let mut h = Harness::new();
     for index in 0..30 {
-        h.user(&format!("user-{index}"), &format!("Message {index}."), "thread-1");
+        h.user(
+            &format!("user-{index}"),
+            &format!("Message {index}."),
+            "thread-1",
+        );
     }
     let prompt = h.task().payload["prompt"].as_str().unwrap().to_owned();
     let count = prompt.matches("User (user):").count();
@@ -618,7 +667,10 @@ fn malformed_or_remote_roster_is_rejected() {
     ];
     for (roster, expected) in cases {
         let error = validate_roster(&Value::Array(roster), PROFILES).unwrap_err();
-        assert!(error.to_string().contains(expected), "{error} vs {expected}");
+        assert!(
+            error.to_string().contains(expected),
+            "{error} vs {expected}"
+        );
     }
 }
 
@@ -631,7 +683,10 @@ fn user_payload_is_exact_and_text_or_attachments_required() {
         json!({"text": "hello", "thread_id": "../escape"}),
         json!({"text": ["hello"], "thread_id": "thread-1"}),
     ] {
-        assert!(validate_user_payload(&payload).is_err(), "payload: {payload}");
+        assert!(
+            validate_user_payload(&payload).is_err(),
+            "payload: {payload}"
+        );
     }
 }
 
@@ -649,5 +704,8 @@ fn malformed_log_and_task_reconstruction_fail_closed() {
     let mut malformed = task_value(&task);
     malformed["identity"]["task_id"] = json!("dtask:wrong");
     let error = reconstruct_task_plan(&h.room, &h.events, &malformed, PROFILES).unwrap_err();
-    assert!(error.to_string().contains("deterministic reconstruction"), "{error}");
+    assert!(
+        error.to_string().contains("deterministic reconstruction"),
+        "{error}"
+    );
 }
