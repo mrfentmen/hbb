@@ -25,8 +25,8 @@ fn one_poll_generation_records_stable_progress_keys() {
 #[test]
 fn failed_polls_are_dead_lettered_with_their_reason() {
     let mut dead = DeadLetter::new();
-    dead.push("getUpdates timeout", "network error".into());
-    dead.push("getUpdates 409", "conflict".into());
+    dead.push("getUpdates timeout".to_string(), "network error".into());
+    dead.push("getUpdates 409".to_string(), "conflict".into());
     assert_eq!(dead.len(), 2);
     let drained = dead.take_all();
     assert_eq!(
