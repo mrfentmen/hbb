@@ -200,7 +200,8 @@ fn concurrent_acquires_serialize_and_second_waits_for_a_full_refill() {
         let results = Arc::clone(&results);
         let finished = Arc::clone(&finished);
         thread::spawn(move || {
-            if let Some((lock, cv)) = gate {
+            if let Some(gate) = gate {
+                let (lock, cv) = &*gate;
                 let mut released = lock.lock().unwrap();
                 while !*released {
                     released = cv.wait(released).unwrap();
