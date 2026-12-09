@@ -261,7 +261,10 @@ fn spawning_stop_latches_generation_and_reason() {
         (7, "shutdown".to_owned())
     );
     assert_eq!(authority.pending_stops["s2"], 8);
-    assert!(!authority.pending_stop_causes.contains_key("s2"));
+    assert_eq!(
+        authority.pending_stop_causes["s2"],
+        (8, "shutdown".to_owned())
+    );
     assert!(!authority.pending_stops.contains_key("s3"));
 }
 
