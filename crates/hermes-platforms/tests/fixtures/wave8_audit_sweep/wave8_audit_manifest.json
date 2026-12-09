@@ -24,6 +24,7 @@
         "security.rs",
         "slack.rs",
         "slack_image_batch.rs",
+        "slack_slash_payload.rs",
         "telegram.rs",
         "telegram_chunking.rs",
         "telegram_media_retry.rs",
