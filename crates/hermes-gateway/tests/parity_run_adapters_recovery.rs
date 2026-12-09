@@ -326,13 +326,13 @@ fn staging_refuses_live_claims_defers_wave_conflicts_and_stages_free_adapters() 
     };
     let mut claimed = HashMap::new();
     claimed.insert("token-a".to_owned(), "owner".to_owned());
-    let ledger = ClaimLedger::default();
+    let mut ledger = ClaimLedger::default();
     let mut batch = SecondaryConnectBatch::default();
     assert_eq!(
         stage_or_defer_adapter(
             &candidate,
             &claimed,
-            &ledger,
+            &mut ledger,
             &mut batch,
             true,
             &HashMap::new()
@@ -360,7 +360,7 @@ fn staging_refuses_live_claims_defers_wave_conflicts_and_stages_free_adapters() 
         stage_or_defer_adapter(
             &sibling,
             &HashMap::new(),
-            &provisional,
+            &mut provisional,
             &mut batch,
             true,
             &HashMap::new(),
@@ -374,7 +374,7 @@ fn staging_refuses_live_claims_defers_wave_conflicts_and_stages_free_adapters() 
         stage_or_defer_adapter(
             &candidate,
             &HashMap::new(),
-            &ledger,
+            &mut ledger,
             &mut batch,
             true,
             &HashMap::new(),

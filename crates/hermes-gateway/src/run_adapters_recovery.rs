@@ -465,7 +465,7 @@ pub enum StageDecision {
 pub fn stage_or_defer_adapter(
     candidate: &StagedAdapter,
     claimed: &HashMap<String, String>,
-    ledger: &ClaimLedger,
+    ledger: &mut ClaimLedger,
     batch: &mut SecondaryConnectBatch,
     running: bool,
     live: &HashMap<String, String>,
