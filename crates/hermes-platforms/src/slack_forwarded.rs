@@ -128,7 +128,11 @@ pub fn elide(text: &str, limit: usize) -> String {
 /// Compact text marker for one Slack file; a hostile filename cannot fake context structure.
 pub fn slack_file_marker(file: &Value) -> String {
     let name = sanitize(&first_text(file, &["name", "title", "id"]));
-    let name = if name.is_empty() { "file".to_string() } else { name };
+    let name = if name.is_empty() {
+        "file".to_string()
+    } else {
+        name
+    };
     let mimetype = str_or_empty(file.get("mimetype"));
     for kind in ["image", "video", "audio"] {
         if mimetype.starts_with(&format!("{kind}/")) {
@@ -239,7 +243,9 @@ fn forward_blocks(att: &Value) -> Vec<&Value> {
 fn block_text<F: Fn(&[Value]) -> String + ?Sized>(block: &Value, render_blocks: &F) -> String {
     let kind = str_or_empty(block.get("type"));
     if !matches!(kind.as_str(), "section" | "header" | "context") {
-        return render_blocks(std::slice::from_ref(block)).trim().to_string();
+        return render_blocks(std::slice::from_ref(block))
+            .trim()
+            .to_string();
     }
     let mut items: Vec<&Value> = Vec::new();
     if let Some(text) = block.get("text") {
@@ -328,8 +334,16 @@ pub fn forward_section<F: Fn(&[Value]) -> String + ?Sized>(
     } else {
         String::new()
     };
-    let kind = if is_forward(att) { "Forwarded" } else { "Linked" };
-    let from = if who.is_empty() { String::new() } else { format!(" from {who}") };
+    let kind = if is_forward(att) {
+        "Forwarded"
+    } else {
+        "Linked"
+    };
+    let from = if who.is_empty() {
+        String::new()
+    } else {
+        format!(" from {who}")
+    };
     let header = format!("{kind} Slack message{from}{where_}");
     let link = inline(att.get("from_url"));
     let body = match body {
@@ -339,7 +353,11 @@ pub fn forward_section<F: Fn(&[Value]) -> String + ?Sized>(
     let files = file_line(att);
 
     if body.is_empty() && files.is_empty() {
-        let suffix = if link.is_empty() { String::new() } else { format!(": {link}") };
+        let suffix = if link.is_empty() {
+            String::new()
+        } else {
+            format!(": {link}")
+        };
         return format!("[{header} is present but its content is not available{suffix}]");
     }
 

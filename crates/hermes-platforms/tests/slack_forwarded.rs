@@ -187,7 +187,10 @@ fn text_entities_and_fallback_are_used_when_blocks_are_absent() {
     over.insert("message_blocks".to_string(), Value::Null);
     over.insert("text".to_string(), json!(""));
     let body = forward_body(&share(over), &render_slack_blocks);
-    assert_eq!(body, format!("[November 4th, 2026 6:07 PM] scout: {CI_BODY}"));
+    assert_eq!(
+        body,
+        format!("[November 4th, 2026 6:07 PM] scout: {CI_BODY}")
+    );
 }
 
 #[test]
@@ -243,7 +246,12 @@ fn file_markers_are_sanitized_and_file_only_forwards_are_not_unavailable() {
         "is_share": true, "author_name": "Scout", "from_url": PERMALINK,
         "files": [{"id": "F0IMG", "name": "graph.png", "mimetype": "image/png"}]
     });
-    let section = forward_section(&file_only, &render_slack_blocks, SLACK_FORWARDS_MAX_CHARS, None);
+    let section = forward_section(
+        &file_only,
+        &render_slack_blocks,
+        SLACK_FORWARDS_MAX_CHARS,
+        None,
+    );
     assert!(section.contains("[image: graph.png] (not downloadable)"));
     assert!(!section.contains("not available"));
     assert!(!section.contains("\n\n"));
