@@ -9,12 +9,12 @@ use std::time::Duration;
 
 use hermes_gateway::run_busy::{
     active_session_rejection, approval_input_words, busy_slash_route, busy_steer_ack_enabled,
-    chat_scoped_run_keys, command_handler_table, destructive_optout_note, is_goal_continuation_event,
-    is_stale_restart_redelivery, plaintext_approval_words, promote_queued_event,
-    queue_during_drain_enabled, queue_depth, rescue_orphaned_overflow,
-    route_plaintext_approval, run_confirmed_destructive_slash, same_chat_key_slots,
-    same_chat_runs, sibling_thread_run_keys, stale_without_marker, strip_slot, tail_has_slot,
-    BusyCommand, BusySlashRoute, RestartDecision, RestartMarker, SourceRef,
+    chat_scoped_run_keys, command_handler_table, destructive_optout_note,
+    is_goal_continuation_event, is_stale_restart_redelivery, plaintext_approval_words,
+    promote_queued_event, queue_depth, queue_during_drain_enabled, rescue_orphaned_overflow,
+    route_plaintext_approval, run_confirmed_destructive_slash, same_chat_key_slots, same_chat_runs,
+    sibling_thread_run_keys, stale_without_marker, strip_slot, tail_has_slot, BusyCommand,
+    BusySlashRoute, RestartDecision, RestartMarker, SourceRef,
 };
 
 fn source(thread: Option<&str>, chat_type: &str) -> SourceRef {
@@ -116,12 +116,23 @@ fn approval_words_are_deduplicated_and_gated() {
     );
     assert_eq!(
         words,
-        vec!["yes".to_owned(), "y".to_owned(), "approve".to_owned(), "tak".to_owned()]
+        vec![
+            "yes".to_owned(),
+            "y".to_owned(),
+            "approve".to_owned(),
+            "tak".to_owned()
+        ]
     );
 
     let table = plaintext_approval_words(|_key| vec!["yes".to_owned(), "tak".to_owned()]);
-    assert_eq!(table.get("👍"), Some(&("approve".to_owned(), String::new())));
-    assert_eq!(table.get("tak"), Some(&("approve".to_owned(), String::new())));
+    assert_eq!(
+        table.get("👍"),
+        Some(&("approve".to_owned(), String::new()))
+    );
+    assert_eq!(
+        table.get("tak"),
+        Some(&("approve".to_owned(), String::new()))
+    );
     assert_eq!(
         table.get("always"),
         Some(&("approve".to_owned(), "always".to_owned()))
@@ -140,7 +151,9 @@ fn busy_mode_and_slot_demotion_decisions() {
     assert!(queue_during_drain_enabled(true, "steer"));
     assert!(!queue_during_drain_enabled(true, "interrupt"));
     assert!(!queue_during_drain_enabled(false, "queue"));
-    assert!(is_goal_continuation_event("[Continuing toward your standing goal]\nGoal: ship"));
+    assert!(is_goal_continuation_event(
+        "[Continuing toward your standing goal]\nGoal: ship"
+    ));
     assert!(!is_goal_continuation_event("a real /queue follow-up"));
 
     assert!(active_session_rejection(Some(2), false, 2));
@@ -241,22 +254,43 @@ fn restart_redelivery_is_scoped_and_one_shot() {
         requested_at: Some(Duration::from_secs(1_700_000_000)),
     };
     assert_eq!(
-        is_stale_restart_redelivery("telegram", Some(100), Some("beta"), Some(&marker), true, now),
+        is_stale_restart_redelivery(
+            "telegram",
+            Some(100),
+            Some("beta"),
+            Some(&marker),
+            true,
+            now
+        ),
         RestartDecision {
             stale: false,
             consume_boot_signal: false
         }
     );
     assert_eq!(
-        is_stale_restart_redelivery("telegram", Some(900), Some("alpha"), Some(&marker), true, now),
+        is_stale_restart_redelivery(
+            "telegram",
+            Some(900),
+            Some("alpha"),
+            Some(&marker),
+            true,
+            now
+        ),
         RestartDecision {
             stale: true,
             consume_boot_signal: true
         }
     );
     assert!(
-        !is_stale_restart_redelivery("telegram", Some(901), Some("alpha"), Some(&marker), false, now)
-            .stale,
+        !is_stale_restart_redelivery(
+            "telegram",
+            Some(901),
+            Some("alpha"),
+            Some(&marker),
+            false,
+            now
+        )
+        .stale,
         "a fresh update id is never a redelivery"
     );
     assert_eq!(
@@ -272,8 +306,14 @@ fn restart_redelivery_is_scoped_and_one_shot() {
 #[test]
 fn fifo_helpers_preserve_arrival_order() {
     let mut overflow = VecDeque::from(["b".to_owned(), "c".to_owned()]);
-    assert_eq!(promote_queued_event(&mut overflow, None), Some("b".to_owned()));
-    assert_eq!(promote_queued_event(&mut overflow, Some("a".to_owned())), Some("a".to_owned()));
+    assert_eq!(
+        promote_queued_event(&mut overflow, None),
+        Some("b".to_owned())
+    );
+    assert_eq!(
+        promote_queued_event(&mut overflow, Some("a".to_owned())),
+        Some("a".to_owned())
+    );
     assert_eq!(queue_depth(&overflow, true), 2);
 
     let mut overflow = VecDeque::from(["a".to_owned(), "b".to_owned(), "c".to_owned()]);
