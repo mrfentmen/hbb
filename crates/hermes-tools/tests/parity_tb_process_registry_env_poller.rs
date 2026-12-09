@@ -82,13 +82,13 @@ fn split_utf8_prefix_is_held_back() {
     for n in 1..=full.len() {
         let prefix = &full[..n];
         let complete = std::str::from_utf8(prefix).is_ok();
-        let mut size = 0usize;
-        while size < n && std::str::from_utf8(&prefix[..=size]).is_ok() {
-            size += 1;
-        }
-        if complete {
-            size = n;
-        }
+        // A prefix ending mid-character is invalid while a longer one that
+        // completes the character is valid, so search from the full length.
+        let size = (1..=n)
+            .rev()
+            .find(|&k| std::str::from_utf8(&prefix[..k]).is_ok())
+            .unwrap_or(0);
+        assert_eq!(complete, size == n);
         let held_back = n - size;
         assert!(std::str::from_utf8(&prefix[..size]).is_ok());
         assert!(
