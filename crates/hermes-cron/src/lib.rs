@@ -29,6 +29,7 @@
 pub mod cron_expr;
 pub mod delivery_origin;
 pub mod error;
+pub mod fire_claim_loss;
 pub mod grace;
 pub mod history;
 pub mod job_args;
