@@ -2221,8 +2221,8 @@ fn task_692_reconcile_all_rollups_across_the_lanes_700_tasks() {
         .collect();
     assert_eq!(
         tests_claimed.len(),
-        56,
-        "task 692: rollup_v34's evidence-file table drifted (62 entries incl. \
+        57,
+        "task 692: rollup_v34's evidence-file table drifted (63 entries incl. \
          the 6 src pins)"
     );
     assert_eq!(
