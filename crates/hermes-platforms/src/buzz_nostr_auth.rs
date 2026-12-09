@@ -136,7 +136,8 @@ impl U256 {
         } else {
             // `wrapping_sub` adds 2^256; subtract `2^256 - modulus` to leave
             // `self - other + modulus`, the representative inside [0, m).
-            self.wrapping_sub(other).wrapping_sub(Self::neg_mod(modulus))
+            self.wrapping_sub(other)
+                .wrapping_sub(Self::neg_mod(modulus))
         }
     }
 
@@ -348,7 +349,8 @@ fn double_point(point: Jacobian, field: U256) -> Option<Jacobian> {
     let yy = point.y.mul_mod(point.y, field);
     let s = U256::from_u64(4)
         .mul_mod(point.x.mul_mod(yy, field), field);
-    let m = U256::from_u64(3).mul_mod(point.x.mul_mod(point.x, field), field);
+    let m = U256::from_u64(3)
+        .mul_mod(point.x.mul_mod(point.x, field), field);
     let x3 = m.mul_mod(m, field).sub_mod(s.double_mod(field), field);
     let yyyy = yy.mul_mod(yy, field);
     let y3 = m
@@ -439,7 +441,8 @@ fn random_aux() -> Result<[u8; 32], String> {
 /// The x-only public key as lowercase hex for a Nostr private key.
 pub fn public_key_hex(private_key: &str) -> Result<String, String> {
     let key = U256::from_bytes_be(decode_private_key(private_key)?);
-    let (x, _) = scalar_multiply(key, generator()).ok_or("invalid private key")?;
+    let (x, _) =
+        scalar_multiply(key, generator()).ok_or("invalid private key")?;
     Ok(hex_encode(&x.to_bytes_be()))
 }
 
@@ -453,7 +456,8 @@ pub fn schnorr_sign(
         return Err("BIP-340 signs a 32-byte message".into());
     }
     let secret = U256::from_bytes_be(decode_private_key(private_key)?);
-    let (public_x, public_y) = scalar_multiply(secret, generator()).ok_or("invalid private key")?;
+    let (public_x, public_y) =
+        scalar_multiply(secret, generator()).ok_or("invalid private key")?;
     let public_x_bytes = public_x.to_bytes_be();
     let adjusted_secret = if public_y.is_even() {
         secret
@@ -480,7 +484,8 @@ pub fn schnorr_sign(
     if nonce.is_zero() {
         return Err("BIP-340 produced a zero nonce".into());
     }
-    let (nonce_x, nonce_y) = scalar_multiply(nonce, generator()).ok_or("invalid nonce point")?;
+    let (nonce_x, nonce_y) =
+        scalar_multiply(nonce, generator()).ok_or("invalid nonce point")?;
     let nonce_x_bytes = nonce_x.to_bytes_be();
     let adjusted_nonce = if nonce_y.is_even() {
         nonce
@@ -547,8 +552,8 @@ pub fn canonical_event_json(pubkey: &str, created_at: i64, tags: &[Vec<String>])
 
 /// Validate a NIP-OA owner-attestation tag (JSON text) to `["auth", a, b, c]`.
 pub fn parse_auth_tag(raw: &str) -> Result<Vec<String>, String> {
-    let values: Vec<serde_json::Value> =
-        serde_json::from_str(raw).map_err(|_| "BUZZ_AUTH_TAG is not valid JSON")?;
+    let values: Vec<serde_json::Value> = serde_json::from_str(raw)
+        .map_err(|_| "BUZZ_AUTH_TAG is not valid JSON")?;
     if values.len() != 4
         || values[0] != serde_json::Value::String("auth".into())
         || !values.iter().all(serde_json::Value::is_string)
