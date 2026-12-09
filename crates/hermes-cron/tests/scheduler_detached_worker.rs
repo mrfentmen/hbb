@@ -49,7 +49,7 @@ impl FakeFuture {
         self.done.set(true);
         let callbacks = std::mem::take(&mut *self.callbacks.borrow_mut());
         for callback in callbacks {
-            let _ = catch_unwind(AssertUnwindSafe(|| callback()));
+            let _ = catch_unwind(AssertUnwindSafe(callback));
         }
     }
 }
