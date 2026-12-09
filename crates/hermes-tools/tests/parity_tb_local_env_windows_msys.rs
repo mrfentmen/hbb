@@ -53,10 +53,7 @@ fn wrap_command_with_cwd(command: &str, cwd: &str, is_windows: bool) -> String {
     format!("builtin cd -- {path} 2>/dev/null || builtin cd -- /\n{command}")
 }
 
-fn subprocess_msys_no_pathconv<'a>(
-    is_windows: bool,
-    user_override: Option<&'a str>,
-) -> Option<&'a str> {
+fn subprocess_msys_no_pathconv(is_windows: bool, user_override: Option<&str>) -> Option<&str> {
     if !is_windows {
         return None;
     }

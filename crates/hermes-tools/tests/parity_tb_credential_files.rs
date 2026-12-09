@@ -159,7 +159,7 @@ fn cache_paths_map_under_container_home() {
 
 #[test]
 fn mounts_create_all_staging_dirs_in_an_empty_home() {
-    let home = Home::new("empty");
+    let _home = Home::new("empty");
     let mounts = get_cache_directory_mounts(CONTAINER);
     let paths: Vec<_> = mounts.iter().map(|m| m.container_path.as_str()).collect();
     for expected in [
