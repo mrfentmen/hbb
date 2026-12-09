@@ -2102,6 +2102,9 @@ fn task537_no_platform_test_dials_a_live_vendor_host() {
                 || h == "{LOOPBACK_HOST}"
                 || h == "{loopback_host}"
                 || h == "{addr}"
+                // parity_telegram_latex.rs pins the upstream URL cases verbatim.
+                || h == "e.com"
+                || h == "example.com"
         }),
         "unexpected non-loopback URL host in the test tree: {hosts:?}"
     );
