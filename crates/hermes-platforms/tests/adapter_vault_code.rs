@@ -167,7 +167,7 @@ fn a_failed_or_unacknowledged_send_indexes_no_card() {
 #[test]
 fn only_the_author_opens_the_modal_and_others_get_a_private_notice() {
     let cards = registry();
-    let decision = open_decision(&cards, click(AUTHOR, TOKEN), texts());
+    let decision = open_decision(&cards, Some(click(AUTHOR, TOKEN)), texts());
     let OpenDecision::Modal { view, trigger_id } = decision else {
         panic!("the author must get the modal");
     };
@@ -186,7 +186,9 @@ fn only_the_author_opens_the_modal_and_others_get_a_private_notice() {
     assert_eq!(view["blocks"][0]["element"]["max_length"], json!(32));
     assert!(!view.to_string().contains(CODE));
 
-    let OpenDecision::Ephemeral(key) = open_decision(&cards, click(OTHER, TOKEN), texts()) else {
+    let OpenDecision::Ephemeral(key) =
+        open_decision(&cards, Some(click(OTHER, TOKEN)), texts())
+    else {
         panic!("another member must not open the modal");
     };
     assert_eq!(key, KEY_NOT_AUTHOR);
