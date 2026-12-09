@@ -2160,6 +2160,10 @@ fn task487_no_platform_test_touches_the_live_network_host_allowlist() {
         "{LOOPBACK_HOST}",
         "{loopback_host}",
         "{addr}",
+        // parity_telegram_latex.rs pins the upstream test_telegram_latex URL
+        // cases verbatim; the scanner compares those strings, never dials them.
+        "e.com",
+        "example.com",
     ];
     assert!(
         all_hosts

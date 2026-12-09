@@ -1858,8 +1858,8 @@ fn task_691_v65_v68_wave8_evidence_rollup_and_fixture_inventory() {
     let batch_tests = list_rs(&batch_dir().join("tests"));
     assert_eq!(
         platform_tests.len(),
-        34,
-        "task 691: expected the full platforms test tree (33 evidence files \
+        35,
+        "task 691: expected the full platforms test tree (34 evidence files \
          + this rollup); found {} — a file moved; re-pin",
         platform_tests.len()
     );
@@ -2221,9 +2221,9 @@ fn task_692_reconcile_all_rollups_across_the_lanes_700_tasks() {
         .collect();
     assert_eq!(
         tests_claimed.len(),
-        55,
-        "task 692: rollup_v34's evidence-file table drifted (61 entries incl. \
-         the 6 src pins)"
+        56,
+        "task 692: rollup_v34's evidence-file table drifted (63 entries incl. \
+         the 7 src pins)"
     );
     assert_eq!(
         src_claimed,
@@ -2232,10 +2232,11 @@ fn task_692_reconcile_all_rollups_across_the_lanes_700_tasks() {
             "src/lib.rs".to_string(),
             "src/runner.rs".to_string(),
             "src/telegram.rs".to_string(),
+            "src/telegram_latex.rs".to_string(),
             "src/telegram_media_retry.rs".to_string(),
             "src/trajectories.rs".to_string(),
         ],
-        "task 692: rollup_v34's six src pins moved"
+        "task 692: rollup_v34's seven src pins moved"
     );
     for key in [
         "rollup_v54",
@@ -2315,7 +2316,7 @@ fn task_692_reconcile_all_rollups_across_the_lanes_700_tasks() {
         "count, 66,",
         "last, \"V69\",",
         "691–700",
-        "55,",
+        "56,",
         "one row per shipped wave V0–V69",
         "the last wave is V69",
         "the window ends at task 700",
@@ -2340,7 +2341,7 @@ fn task_692_reconcile_all_rollups_across_the_lanes_700_tasks() {
         "last, \"V69\",",
         "691–700",
         "tests_claimed.len()",
-        "55,",
+        "56,",
     ] {
         assert!(
             block64.contains(snapshot),
@@ -2755,8 +2756,8 @@ fn task_694_no_test_double_audit_for_all_production_code() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        37,
-        "task 694: expected the full production trees (platforms 34 + batch 3); \
+        38,
+        "task 694: expected the full production trees (platforms 35 + batch 3); \
          found {} — a source file moved; re-pin",
         sources.len()
     );
@@ -3139,8 +3140,8 @@ fn task_696_no_adapter_claims_support_without_a_real_caller() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        37,
-        "task 696: the production trees must be the pinned 37 files, found {}",
+        38,
+        "task 696: the production trees must be the pinned 38 files, found {}",
         sources.len()
     );
     for path in &sources {
@@ -3328,8 +3329,8 @@ fn task_697_no_platform_test_uses_live_credentials() {
     files.dedup();
     assert_eq!(
         files.len(),
-        36,
-        "task 697: expected the full platform test tree (34, this rollup \
+        37,
+        "task 697: expected the full platform test tree (35, this rollup \
          included) plus the two batch wave-8 files; found {} — re-pin",
         files.len()
     );
@@ -3371,6 +3372,10 @@ fn task_697_no_platform_test_uses_live_credentials() {
         // main's telegram_v4 pins its loopback serve seam via a format!
         // placeholder — the extractor reads the literal {addr} as a host.
         ("telegram_v4.rs", "{addr}"),
+        // parity_telegram_latex.rs pins the upstream test_telegram_latex URL
+        // cases verbatim: string inputs to the scanner, never client targets.
+        ("parity_telegram_latex.rs", "e.com"),
+        ("parity_telegram_latex.rs", "example.com"),
     ];
 
     // (3) Per-file checks.
@@ -3671,11 +3676,11 @@ const COMPLETION_REPORT: &[(&str, &str)] = &[
     ("packages shipped", "2 (hermes-batch, hermes-platforms)"),
     (
         "evidence test files",
-        "55 (54 claimed by rollup_v34's table + this rollup)",
+        "56 (55 claimed by rollup_v34's table + this rollup)",
     ),
     (
         "test-file tests",
-        "674 (664 across the 54 claimed files + this file's 10)",
+        "677 (667 across the 55 claimed files + this file's 10)",
     ),
     ("production src unit tests", "101 (both crates' src trees)"),
     ("fixture files", "34 (19 platforms + 15 batch, all scanned)"),
@@ -3738,8 +3743,8 @@ fn task_700_lane_completion_report_published() {
     let batch_tests = list_rs(&batch_dir().join("tests"));
     let test_files = platform_tests.len() + batch_tests.len();
     assert_eq!(
-        test_files, 55,
-        "task 700: the test-file count moved (54 claimed + this rollup) — re-pin"
+        test_files, 56,
+        "task 700: the test-file count moved (55 claimed + this rollup) — re-pin"
     );
     let mut test_fns = 0usize;
     for path in platform_tests.iter().chain(batch_tests.iter()) {
@@ -3748,8 +3753,8 @@ fn task_700_lane_completion_report_published() {
         test_fns += test_attr_count(&text);
     }
     assert_eq!(
-        test_fns, 674,
-        "task 700: the test-file test count moved (664 across the 54 claimed \
+        test_fns, 677,
+        "task 700: the test-file test count moved (667 across the 55 claimed \
          files + this file's 10) — re-pin"
     );
     let mut src_fns = 0usize;
