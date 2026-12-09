@@ -159,15 +159,21 @@ fn resume_may_cross_topics_of_one_private_chat_but_not_other_chats() {
 #[test]
 fn dm_origin_falls_back_to_the_participant_and_fails_closed() {
     let current = source("signal", "", "dm", "", "");
-    let mut origin = source("signal", "", "dm", "", "u1");
-    assert!(same_dm_origin(&current, &origin));
-    origin.user_id_alt = "u-alt".to_owned();
+    let origin = source("signal", "", "dm", "", "u1");
+    // No chat_id and no participant: the fallback fails closed.
     assert!(!same_dm_origin(&current, &origin));
-    let mut current_alt = current.clone();
-    current_alt.user_id_alt = "u-alt".to_owned();
-    assert!(same_dm_origin(&current_alt, &origin));
+    let alt_origin = SessionSource {
+        user_id_alt: "u-alt".to_owned(),
+        ..origin.clone()
+    };
+    let current_alt = SessionSource {
+        user_id_alt: "u-alt".to_owned(),
+        ..current.clone()
+    };
+    assert!(same_dm_origin(&current_alt, &alt_origin));
+    assert!(!same_dm_origin(&current_alt, &origin));
     let with_chat = source(TELEGRAM, "c1", "dm", "", "u1");
-    assert!(same_dm_origin(&with_chat, &origin));
+    assert!(same_dm_origin(&with_chat, &alt_origin));
 }
 
 #[test]
@@ -218,13 +224,13 @@ fn persisted_rows_prove_owner_and_fail_closed_on_legacy_or_alt_keys() {
     own.source.clear();
     assert!(!persisted_row_proves_owner(&caller, &own, isolation));
 
-    let mut alt_caller = caller.clone();
+    // A chat_id-less DM is keyed purely on the participant; an alt-keyed
+    // caller is not proven by the legacy user_id column.
+    let mut alt_caller = source("signal", "", "dm", "", "u1");
     alt_caller.user_id_alt = "u-alt".to_owned();
-    assert!(!persisted_row_proves_owner(
-        &alt_caller,
-        &row("s1", "u1", "c1"),
-        isolation
-    ));
+    let mut alt_row = row("s1", "u1", "");
+    alt_row.source = "signal".to_owned();
+    assert!(!persisted_row_proves_owner(&alt_caller, &alt_row, isolation));
 
     let mut group = source(TELEGRAM, "c1", "group", "", "u1");
     group.shared_session = true;
