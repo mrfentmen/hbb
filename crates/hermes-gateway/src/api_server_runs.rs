@@ -205,8 +205,8 @@ pub fn idempotency_conflict() -> ApiError {
 /// PARITY: the `Idempotency-Key` header validation in `_handle_runs`.
 pub fn validate_idempotency_key(key: &str) -> Result<(), ApiError> {
     // An empty header is unkeyed (upstream strips it), not an invalid key.
-    let visible = key.chars().count() <= 255
-        && key.chars().all(|c| ('\u{21}'..='\u{7e}').contains(&c));
+    let visible =
+        key.chars().count() <= 255 && key.chars().all(|c| ('\u{21}'..='\u{7e}').contains(&c));
     if visible {
         Ok(())
     } else {
@@ -507,7 +507,11 @@ impl RunStream {
 
 /// PARITY: `_run_idempotency_scope` for the non-room path. Never stores a key.
 pub fn idempotency_scope(profile: &str, api_key: &str) -> String {
-    let profile = if profile.is_empty() { "default" } else { profile };
+    let profile = if profile.is_empty() {
+        "default"
+    } else {
+        profile
+    };
     let key = if api_key.is_empty() {
         "unauthenticated-test-listener"
     } else {
@@ -575,7 +579,11 @@ fn canonical_json(value: &Value) -> String {
         Value::String(s) => serde_json::to_string(s).unwrap_or_default(),
         Value::Array(items) => format!(
             "[{}]",
-            items.iter().map(canonical_json).collect::<Vec<_>>().join(",")
+            items
+                .iter()
+                .map(canonical_json)
+                .collect::<Vec<_>>()
+                .join(",")
         ),
         Value::Object(map) => {
             let mut keys: Vec<&String> = map.keys().collect();
@@ -693,8 +701,7 @@ pub fn resolve_conversation_history(
     if history.is_empty() {
         if let Some(response_id) = previous_response_id.as_deref() {
             if let Some(record) = stored(response_id) {
-                if let Some(entries) =
-                    record.get("conversation_history").and_then(Value::as_array)
+                if let Some(entries) = record.get("conversation_history").and_then(Value::as_array)
                 {
                     history.extend(entries.iter().cloned());
                 }
@@ -1032,7 +1039,11 @@ impl RunState {
     pub fn sweep_orphaned_runs_once(&mut self, now: f64) {
         let stream_ids: Vec<String> = self.run_streams_created.keys().cloned().collect();
         for run_id in stream_ids {
-            let created = self.run_streams_created.get(&run_id).copied().unwrap_or(0.0);
+            let created = self
+                .run_streams_created
+                .get(&run_id)
+                .copied()
+                .unwrap_or(0.0);
             let subscribed = self
                 .run_streams
                 .get(&run_id)
@@ -1055,10 +1066,7 @@ impl RunState {
             if ["completed", "failed", "cancelled"].contains(&name.as_str())
                 && now - updated > RUN_STATUS_TTL
             {
-                self.forget_from(
-                    &run_id,
-                    &[RunTable::Statuses, RunTable::IdempotencyIds],
-                );
+                self.forget_from(&run_id, &[RunTable::Statuses, RunTable::IdempotencyIds]);
             }
         }
     }
@@ -1114,7 +1122,10 @@ pub fn validate_approval_request(
         ),
         (
             !allowed.contains(&choice.as_str()),
-            format!("Invalid approval choice; expected one of: {}", allowed.join(", ")),
+            format!(
+                "Invalid approval choice; expected one of: {}",
+                allowed.join(", ")
+            ),
             "invalid_approval_choice",
             400,
         ),
@@ -1275,7 +1286,9 @@ pub fn sse_payload(seq: u64, item: &StreamItem) -> Option<Value> {
     match item {
         StreamItem::Event(payload) => {
             let mut payload = payload.clone();
-            payload.as_object_mut()?.insert("seq".to_owned(), json!(seq));
+            payload
+                .as_object_mut()?
+                .insert("seq".to_owned(), json!(seq));
             Some(payload)
         }
         StreamItem::Terminal | StreamItem::Overflow => None,

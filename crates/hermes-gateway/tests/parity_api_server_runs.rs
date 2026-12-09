@@ -101,11 +101,11 @@ fn tool_preview_is_redacted_before_bounded_truncation() {
         json!({
             "exit_code": 2,
             "error": "BLOCKED: approval required",
-            "token": "sk-abcdefghijklmnopqrstuvwxyz",
+            "token": "tok-abcdefghijklmnopqrstuvwxyz",
             "output": "x".repeat(600),
         }),
     );
-    let redact = |text: &str| text.replace("sk-abcdefghijklmnopqrstuvwxyz", "[redacted]");
+    let redact = |text: &str| text.replace("tok-abcdefghijklmnopqrstuvwxyz", "[redacted]");
     let event = event_callback_event(
         "run_tool",
         "tool.completed",
@@ -129,7 +129,10 @@ fn tool_preview_is_redacted_before_bounded_truncation() {
     let truncated = tool_completed_preview(&json!(unicode), &|text| text.to_owned());
     assert_eq!(truncated.chars().count(), 500);
     assert!(truncated.ends_with("..."));
-    assert_eq!(tool_completed_preview(&Value::Null, &|text| text.to_owned()), "");
+    assert_eq!(
+        tool_completed_preview(&Value::Null, &|text| text.to_owned()),
+        ""
+    );
 
     let started = event_callback_event(
         "run_tool",
@@ -147,13 +150,13 @@ fn tool_preview_is_redacted_before_bounded_truncation() {
     assert!(event_callback_event("run_tool", "_thinking", None, None, &kwargs, &redact).is_none());
 
     let mut subagent = Map::new();
-    subagent.insert("goal".to_owned(), json!("sk-abcdefghijklmnopqrstuvwxyz"));
+    subagent.insert("goal".to_owned(), json!("tok-abcdefghijklmnopqrstuvwxyz"));
     subagent.insert("task_count".to_owned(), json!(2));
     let event = event_callback_event(
         "run_tool",
         "subagent.start",
         None,
-        Some("sk-abcdefghijklmnopqrstuvwxyz"),
+        Some("tok-abcdefghijklmnopqrstuvwxyz"),
         &subagent,
         &redact,
     )
@@ -167,7 +170,9 @@ fn tool_preview_is_redacted_before_bounded_truncation() {
 fn run_stream_fans_out_replays_and_seals_once() {
     let mut stream = RunStream::new();
     for index in 0..3 {
-        stream.put_nowait(Some(json!({"event": "message.delta", "delta": format!("d{index}")})));
+        stream.put_nowait(Some(
+            json!({"event": "message.delta", "delta": format!("d{index}")}),
+        ));
     }
     let (first, replay) = stream.attach(-1);
     assert_eq!(stream.subscribers.len(), 1);
@@ -177,7 +182,10 @@ fn run_stream_fans_out_replays_and_seals_once() {
     assert_eq!(replay.len(), 2);
     assert_eq!(stream.subscribers.len(), 2);
 
-    assert_eq!(stream.put_nowait(Some(json!({"event": "run.steered"}))), Some(3));
+    assert_eq!(
+        stream.put_nowait(Some(json!({"event": "run.steered"}))),
+        Some(3)
+    );
     let first_items = stream.drain(first);
     let second_items = stream.drain(second);
     assert_eq!(first_items.len(), 4);
@@ -226,7 +234,10 @@ fn idempotency_scope_and_fingerprint_do_not_leak_keys_or_session_changes() {
         idempotency_scope("", ""),
         idempotency_scope("default", "unauthenticated-test-listener")
     );
-    assert_ne!(idempotency_scope("victim", "key-a"), idempotency_scope("attacker", "key-a"));
+    assert_ne!(
+        idempotency_scope("victim", "key-a"),
+        idempotency_scope("attacker", "key-a")
+    );
 
     let (scope, fingerprint) = run_idempotency_identity(
         &json!({"b": 2, "a": 1}),
@@ -256,11 +267,17 @@ fn idempotency_scope_and_fingerprint_do_not_leak_keys_or_session_changes() {
     assert!(validate_idempotency_key("retry-1").is_ok());
     assert!(validate_idempotency_key("").is_ok());
     assert_eq!(
-        validate_idempotency_key("bad key").unwrap_err().code.as_deref(),
+        validate_idempotency_key("bad key")
+            .unwrap_err()
+            .code
+            .as_deref(),
         Some("invalid_idempotency_key")
     );
     assert_eq!(idempotency_conflict().status, 409);
-    assert_eq!(accepted_response("run_1", "started", true)["replayed"], json!(true));
+    assert_eq!(
+        accepted_response("run_1", "started", true)["replayed"],
+        json!(true)
+    );
 }
 
 #[test]
@@ -273,7 +290,10 @@ fn room_auth_decisions_use_the_right_permission_and_retention_horizon() {
         room_permission_for("POST", "/v1/runs/run_1/resolve-unknown"),
         "stop"
     );
-    assert_eq!(room_permission_for("POST", "/v1/runs/run_1/approval"), "approve");
+    assert_eq!(
+        room_permission_for("POST", "/v1/runs/run_1/approval"),
+        "approve"
+    );
     assert_eq!(room_permission_for("GET", "/v1/runs/run_1"), "status");
     assert_eq!(room_permission_for("POST", "/v1/runs"), "dispatch");
 
@@ -310,7 +330,8 @@ fn user_message_and_conversation_history_follow_the_documented_precedence() {
     assert_eq!(run_user_message(Some(&json!("hello"))).unwrap(), "hello");
     assert_eq!(
         run_user_message(Some(&json!([{"role": "user", "content": "ignored"},
-                                      {"role": "user", "content": "last"}]))).unwrap(),
+                                      {"role": "user", "content": "last"}])))
+        .unwrap(),
         "last"
     );
     assert_eq!(
@@ -359,8 +380,14 @@ fn user_message_and_conversation_history_follow_the_documented_precedence() {
         },
     )
     .unwrap();
-    assert_eq!(resolution.history, vec![json!({"role": "user", "content": "stored"})]);
-    assert_eq!(resolution.stored_session_id.as_deref(), Some("stored-session"));
+    assert_eq!(
+        resolution.history,
+        vec![json!({"role": "user", "content": "stored"})]
+    );
+    assert_eq!(
+        resolution.stored_session_id.as_deref(),
+        Some("stored-session")
+    );
     assert_eq!(resolution.instructions, Some(json!("stored instructions")));
 
     let flattened = json!({"input": [
@@ -412,14 +439,26 @@ fn status_updates_distinguish_shutdown_from_terminal_and_persist_only_changes() 
     assert_eq!(body["created_at"], json!(10.0));
     assert_eq!(body["updated_at"], json!(10.0));
 
-    let (running, should_persist) =
-        set_run_status(Some(&body), "run_1", "running", Map::new(), Some(12.0), 11.0);
+    let (running, should_persist) = set_run_status(
+        Some(&body),
+        "run_1",
+        "running",
+        Map::new(),
+        Some(12.0),
+        11.0,
+    );
     assert!(should_persist);
     assert_eq!(running["created_at"], json!(10.0));
     assert_eq!(running["shutdown_requested_at"], json!(12.0));
 
-    let (unchanged, should_persist) =
-        set_run_status(Some(&running), "run_1", "running", Map::new(), Some(12.0), 13.0);
+    let (unchanged, should_persist) = set_run_status(
+        Some(&running),
+        "run_1",
+        "running",
+        Map::new(),
+        Some(12.0),
+        13.0,
+    );
     assert!(!should_persist);
     assert_eq!(unchanged["updated_at"], json!(13.0));
 
@@ -445,8 +484,14 @@ fn status_updates_distinguish_shutdown_from_terminal_and_persist_only_changes() 
         15.0,
     );
     assert!(waiting.contains_key("approval"));
-    let (after, _) =
-        set_run_status(Some(&waiting), "run_1", "running", Map::new(), Some(12.0), 16.0);
+    let (after, _) = set_run_status(
+        Some(&waiting),
+        "run_1",
+        "running",
+        Map::new(),
+        Some(12.0),
+        16.0,
+    );
     assert!(!after.contains_key("approval"));
 }
 
@@ -474,7 +519,10 @@ fn shutdown_marker_and_orphan_sweep_respect_live_control_state() {
     state.mark_shutdown_interrupted_runs(["run_x"], 2.0);
     let interrupted = &state.run_statuses["run_x"];
     assert_eq!(interrupted["status"], json!("interrupted"));
-    assert_eq!(interrupted["error"], json!("Gateway shutdown interrupted the run."));
+    assert_eq!(
+        interrupted["error"],
+        json!("Gateway shutdown interrupted the run.")
+    );
     assert_eq!(interrupted["last_event"], json!("run.interrupted"));
     assert!(state.shutdown_interrupted_run_ids.contains("run_x"));
 
@@ -484,7 +532,9 @@ fn shutdown_marker_and_orphan_sweep_respect_live_control_state() {
     state.run_streams_created.insert("run_old".to_owned(), 1.0);
     state.active_run_tasks.insert("run_old".to_owned());
     state.active_run_agents.insert("run_old".to_owned());
-    state.run_approval_sessions.insert("run_old".to_owned(), "run_old".to_owned());
+    state
+        .run_approval_sessions
+        .insert("run_old".to_owned(), "run_old".to_owned());
     state.sweep_orphaned_runs_once(RUN_STREAM_TTL + 2.0);
     assert!(!state.run_streams.contains_key("run_old"));
     assert!(!state.run_streams_created.contains_key("run_old"));
@@ -497,7 +547,9 @@ fn shutdown_marker_and_orphan_sweep_respect_live_control_state() {
         map(json!({"status": "completed", "updated_at": 1.0})),
     );
     state.run_idempotency_ids.insert("run_stale".to_owned());
-    state.run_owners.insert("run_stale".to_owned(), "scope".to_owned());
+    state
+        .run_owners
+        .insert("run_stale".to_owned(), "scope".to_owned());
     state.sweep_orphaned_runs_once(RUN_STATUS_TTL + 2.0);
     assert!(!state.run_statuses.contains_key("run_stale"));
     assert!(!state.run_idempotency_ids.contains("run_stale"));
@@ -528,8 +580,8 @@ fn approval_validation_is_scoped_to_one_exact_request() {
     assert_eq!(canonical_approval_choice(Some(&json!("ALLOW"))), "once");
     assert_eq!(canonical_approval_choice(Some(&json!(7))), "");
 
-    let missing = validate_approval_request(&json!({"choice": "once"}), true, "run_1", true)
-        .unwrap_err();
+    let missing =
+        validate_approval_request(&json!({"choice": "once"}), true, "run_1", true).unwrap_err();
     assert_eq!(missing.code.as_deref(), Some("approval_request_required"));
     let stale = validate_approval_request(
         &json!({"choice": "once", "request_id": "approval-A"}),
@@ -600,12 +652,21 @@ fn steer_and_stop_decisions_preserve_the_status_gate() {
         validate_steer("run_1", "running", true, &payload, &normalize).unwrap(),
         "tighten the ending"
     );
-    assert_eq!(steer_input(&json!({"message": "other"})), Some(&json!("other")));
     assert_eq!(
-        validate_steer("run_1", "running", true, &json!({"input": "  "}), &normalize)
-            .unwrap_err()
-            .code
-            .as_deref(),
+        steer_input(&json!({"message": "other"})),
+        Some(&json!("other"))
+    );
+    assert_eq!(
+        validate_steer(
+            "run_1",
+            "running",
+            true,
+            &json!({"input": "  "}),
+            &normalize
+        )
+        .unwrap_err()
+        .code
+        .as_deref(),
         Some("invalid_steer_input")
     );
     assert_eq!(
@@ -623,7 +684,10 @@ fn steer_and_stop_decisions_preserve_the_status_gate() {
     );
 
     assert_eq!(stop_decision("stopping", true), StopDecision::Stopping);
-    assert_eq!(stop_decision("completed", true), StopDecision::CurrentStatus);
+    assert_eq!(
+        stop_decision("completed", true),
+        StopDecision::CurrentStatus
+    );
     assert_eq!(stop_decision("running", false), StopDecision::NotActive);
 }
 
@@ -649,7 +713,10 @@ fn sse_framing_reconnect_and_run_metadata_match_the_wire() {
     assert_eq!(truncation["event"], json!("replay.truncated"));
     assert_eq!(truncation["oldest_retained_seq"], json!(4));
     assert_eq!(truncation["requested_seq"], json!(1));
-    assert_eq!(sse_payload(9, &StreamItem::Event(truncation)).unwrap()["seq"], json!(9));
+    assert_eq!(
+        sse_payload(9, &StreamItem::Event(truncation)).unwrap()["seq"],
+        json!(9)
+    );
 
     let usage = run_usage(&map(json!({
         "session_prompt_tokens": 100,
