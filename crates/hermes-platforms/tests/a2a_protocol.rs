@@ -3,15 +3,15 @@
 //! `test_a2a_phase23.py`. All URLs are loopback or assembled; no network is used.
 
 use hermes_platforms::a2a_protocol::{
-    artifact_update, build_agent_card, build_task, extract_context_id, extract_message_id,
-    extract_text, is_terminal, jsonrpc_error, jsonrpc_result, list_conversations, load_conversation,
-    logged_input, max_pingpong_turns, message_context_id, new_context_id, new_task_id, now_iso,
-    persist_message, send_message_response, skills_from_toolsets, sse_data, sse_done, status_update,
-    stream_task, text_message, text_part, unwrap_send_message_response, conversation_path,
-    AgentCardParams, Metrics, RateLimiter, TaskStore, Toolsets, TurnTracker, ERR_METHOD_NOT_FOUND,
-    ERR_RATE_LIMITED, ERR_TASK_NOT_CANCELABLE, ERR_TASK_NOT_FOUND, ERR_UNAUTHORIZED,
-    ERR_UNTRUSTED_PEER,
-    HARD_MAX_PINGPONG, INPUT_REQUIRED_MARKER, ROLE_AGENT, ROLE_USER, STATE_COMPLETED, STATE_FAILED,
+    artifact_update, build_agent_card, build_task, conversation_path, extract_context_id,
+    extract_message_id, extract_text, is_terminal, jsonrpc_error, jsonrpc_result,
+    list_conversations, load_conversation, logged_input, max_pingpong_turns, message_context_id,
+    new_context_id, new_task_id, now_iso, persist_message, send_message_response,
+    skills_from_toolsets, sse_data, sse_done, status_update, stream_task, text_message, text_part,
+    unwrap_send_message_response, AgentCardParams, Metrics, RateLimiter, TaskStore, Toolsets,
+    TurnTracker, ERR_METHOD_NOT_FOUND, ERR_RATE_LIMITED, ERR_TASK_NOT_CANCELABLE,
+    ERR_TASK_NOT_FOUND, ERR_UNAUTHORIZED, ERR_UNTRUSTED_PEER, HARD_MAX_PINGPONG,
+    INPUT_REQUIRED_MARKER, ROLE_AGENT, ROLE_USER, STATE_COMPLETED, STATE_FAILED,
     STATE_INPUT_REQUIRED, STATE_SUBMITTED, STATE_WORKING,
 };
 use serde_json::{json, Value};
@@ -53,17 +53,14 @@ fn valid_iso(ts: &str) -> bool {
     bytes.len() == 24
         && bytes[19] == b'.'
         && bytes[23] == b'Z'
-        && bytes
-            .iter()
-            .enumerate()
-            .all(|(i, b)| match i {
-                4 | 7 => *b == b'-',
-                10 => *b == b'T',
-                13 | 16 => *b == b':',
-                19 => *b == b'.',
-                23 => *b == b'Z',
-                _ => b.is_ascii_digit(),
-            })
+        && bytes.iter().enumerate().all(|(i, b)| match i {
+            4 | 7 => *b == b'-',
+            10 => *b == b'T',
+            13 | 16 => *b == b':',
+            19 => *b == b'.',
+            23 => *b == b'Z',
+            _ => b.is_ascii_digit(),
+        })
 }
 
 #[test]
@@ -123,8 +120,10 @@ fn jsonrpc_and_oneof_shapes_match_v10() {
     assert_eq!(err["error"]["code"], -32601);
     assert_eq!(ERR_TASK_NOT_FOUND, -32001);
     assert_eq!(ERR_TASK_NOT_CANCELABLE, -32002);
-    assert!(HashSet::from([ERR_UNAUTHORIZED, ERR_RATE_LIMITED, ERR_UNTRUSTED_PEER])
-        .is_disjoint(&HashSet::from([-32001, -32002, -32003])));
+    assert!(
+        HashSet::from([ERR_UNAUTHORIZED, ERR_RATE_LIMITED, ERR_UNTRUSTED_PEER])
+            .is_disjoint(&HashSet::from([-32001, -32002, -32003]))
+    );
 
     let task = json!({"id": "t", "status": {"state": STATE_SUBMITTED}});
     let response = send_message_response(&task);
@@ -135,7 +134,10 @@ fn jsonrpc_and_oneof_shapes_match_v10() {
         unwrap_send_message_response(&json!({"message": {"role": "x"}})),
         json!({"role": "x"})
     );
-    assert_eq!(unwrap_send_message_response(&json!({"raw": 1})), json!({"raw": 1}));
+    assert_eq!(
+        unwrap_send_message_response(&json!({"raw": 1})),
+        json!({"raw": 1})
+    );
     assert_eq!(stream_task(&task), json!({"task": task}));
 }
 
@@ -164,7 +166,10 @@ fn parts_and_extract_text_tolerate_legacy_peers() {
         extract_text(&json!({"parts": [{"kind": "text", "text": "legacy 0.3"}]})),
         "legacy 0.3"
     );
-    assert_eq!(extract_text(&json!({"parts": [{"type": "text", "text": "pre-0.3"}]})), "pre-0.3");
+    assert_eq!(
+        extract_text(&json!({"parts": [{"type": "text", "text": "pre-0.3"}]})),
+        "pre-0.3"
+    );
 
     let rendered = extract_text(&json!({"parts": [
         {"url": "http://127.0.0.1:9/doc.pdf", "mediaType": "application/pdf", "filename": "doc.pdf"},
@@ -187,8 +192,14 @@ fn parts_and_extract_text_tolerate_legacy_peers() {
     ]}));
     assert!(raw.contains("hello.txt") && raw.contains("base64-encoded"));
 
-    assert_eq!(extract_message_id(&json!({"message": {"messageId": "m1"}})), "m1");
-    assert_eq!(extract_context_id(&json!({"message": {"contextId": "ctx-in-msg"}})), "ctx-in-msg");
+    assert_eq!(
+        extract_message_id(&json!({"message": {"messageId": "m1"}})),
+        "m1"
+    );
+    assert_eq!(
+        extract_context_id(&json!({"message": {"contextId": "ctx-in-msg"}})),
+        "ctx-in-msg"
+    );
     assert_eq!(
         extract_context_id(&json!({"contextId": "ctx-top", "message": {"role": "ROLE_USER"}})),
         "ctx-top"
@@ -218,11 +229,20 @@ fn task_shapes_timestamps_and_stream_events_match_upstream() {
     assert!(update["statusUpdate"].get("kind").is_none());
     assert!(update["statusUpdate"].get("final").is_none());
     let asking = status_update("t", "c", STATE_INPUT_REQUIRED, "which one?");
-    assert_eq!(asking["statusUpdate"]["status"]["message"]["role"], ROLE_AGENT);
-    assert_eq!(extract_text(&asking["statusUpdate"]["status"]["message"]), "which one?");
+    assert_eq!(
+        asking["statusUpdate"]["status"]["message"]["role"],
+        ROLE_AGENT
+    );
+    assert_eq!(
+        extract_text(&asking["statusUpdate"]["status"]["message"]),
+        "which one?"
+    );
 
     let artifact = artifact_update("task-1", "ctx-1", "the result");
-    assert_eq!(artifact["artifactUpdate"]["artifact"]["parts"][0], text_part("the result"));
+    assert_eq!(
+        artifact["artifactUpdate"]["artifact"]["parts"][0],
+        text_part("the result")
+    );
     assert!(artifact["artifactUpdate"].get("kind").is_none());
     assert!(artifact["artifactUpdate"].get("final").is_none());
 
@@ -331,13 +351,17 @@ fn task_listing_and_push_config_follow_upstream_order() {
     assert_eq!(ids, ["t3", "t2"]);
     assert_eq!(page.total, Some(2));
 
-    let cfg = store.set_push_config("t1", "http://127.0.0.1:9/hook", "", "").unwrap();
+    let cfg = store
+        .set_push_config("t1", "http://127.0.0.1:9/hook", "", "")
+        .unwrap();
     assert!(cfg["configId"].as_str().unwrap().starts_with("cfg-"));
     assert!(cfg["createdAt"].as_str().unwrap().ends_with('Z'));
     assert_eq!(store.list_push_configs("t1", "", "").len(), 1);
     assert_eq!(store.pop_push_url("t1"), "http://127.0.0.1:9/hook");
     assert_eq!(store.pop_push_url("t1"), "");
-    assert!(store.set_push_config("ghost", "http://127.0.0.1:9/", "", "").is_none());
+    assert!(store
+        .set_push_config("ghost", "http://127.0.0.1:9/", "", "")
+        .is_none());
 }
 
 #[test]
@@ -347,10 +371,15 @@ fn orphan_sweep_fails_only_stale_non_terminal_tasks() {
     store.create("t-new", "c1", "p", "", "", "");
     let now = store.get("t-old", "", "").unwrap().created_at + 600.0;
     let excluded = HashSet::from(["t-new".to_string()]);
-    assert_eq!(store.fail_orphans_with_now(300.0, now, &excluded), ["t-old"]);
+    assert_eq!(
+        store.fail_orphans_with_now(300.0, now, &excluded),
+        ["t-old"]
+    );
     assert_eq!(store.get("t-old", "", "").unwrap().state, STATE_FAILED);
     assert_eq!(store.get("t-new", "", "").unwrap().state, STATE_SUBMITTED);
-    assert!(store.fail_orphans_with_now(300.0, now, &excluded).is_empty());
+    assert!(store
+        .fail_orphans_with_now(300.0, now, &excluded)
+        .is_empty());
 }
 
 #[test]

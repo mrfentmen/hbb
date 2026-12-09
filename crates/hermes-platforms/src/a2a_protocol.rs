@@ -99,7 +99,9 @@ fn random_uuid_hex() -> String {
 
 /// A2A v1.0 UTC timestamp with millisecond precision.
 pub fn now_iso() -> String {
-    let duration = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default();
+    let duration = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default();
     format!(
         "{}.{:03}Z",
         civil_timestamp(duration.as_secs() as i64),
@@ -160,10 +162,10 @@ pub fn build_agent_card(params: AgentCardParams<'_>) -> Value {
         "protocolVersion": PROTOCOL_VERSION,
     });
     if !params.tenant.is_empty() {
-        iface
-            .as_object_mut()
-            .expect("card interface")
-            .insert("tenant".to_string(), Value::String(params.tenant.to_string()));
+        iface.as_object_mut().expect("card interface").insert(
+            "tenant".to_string(),
+            Value::String(params.tenant.to_string()),
+        );
     }
     let org = if params.provider_org.is_empty() {
         "Hermes Agent"
@@ -308,9 +310,10 @@ pub fn text_message(role: &str, text: &str, context_id: &str) -> Value {
         "messageId": random_uuid_hex(),
     });
     if !context_id.is_empty() {
-        msg.as_object_mut()
-            .expect("message object")
-            .insert("contextId".to_string(), Value::String(context_id.to_string()));
+        msg.as_object_mut().expect("message object").insert(
+            "contextId".to_string(),
+            Value::String(context_id.to_string()),
+        );
     }
     msg
 }
@@ -363,7 +366,9 @@ fn as_nonempty_str(value: Option<&Value>) -> &str {
 /// v0.3 (`kind`) and pre-0.3 (`type`) Parts all carry `text`; file/data Parts
 /// render as a note or their JSON.
 pub fn extract_text(message_or_params: &Value) -> String {
-    let msg = message_or_params.get("message").unwrap_or(message_or_params);
+    let msg = message_or_params
+        .get("message")
+        .unwrap_or(message_or_params);
     let Some(parts) = msg.get("parts").and_then(Value::as_array) else {
         return String::new();
     };
@@ -542,7 +547,10 @@ impl RateLimiter {
         let limit = limit.max(1) as usize;
         let now = unix_seconds();
         let bucket = buckets.entry(identity.to_string()).or_default();
-        while bucket.front().is_some_and(|first| now - *first > RATE_WINDOW) {
+        while bucket
+            .front()
+            .is_some_and(|first| now - *first > RATE_WINDOW)
+        {
             bucket.pop_front();
         }
         if bucket.len() >= limit {
@@ -680,11 +688,7 @@ pub struct TaskWatch {
 
 impl TaskWatch {
     pub fn is_done(&self) -> bool {
-        self.pair
-            .0
-            .lock()
-            .expect("watch lock")
-            .is_some()
+        self.pair.0.lock().expect("watch lock").is_some()
     }
 
     pub fn wait(&self) -> (String, String) {
@@ -782,9 +786,8 @@ impl TaskStore {
         agent_slug: &str,
         tenant: &str,
     ) -> Option<usize> {
-        Self::position(inner, task_id).filter(|pos| {
-            Self::in_scope(&inner.tasks[*pos], agent_slug, tenant)
-        })
+        Self::position(inner, task_id)
+            .filter(|pos| Self::in_scope(&inner.tasks[*pos], agent_slug, tenant))
     }
 
     pub fn set_push_config(
@@ -821,9 +824,7 @@ impl TaskStore {
         let inner = self.inner.lock().expect("task store lock");
         let pos = Self::scoped_position(&inner, task_id, agent_slug, tenant)?;
         let rec = &inner.tasks[pos];
-        if rec.push_url.is_empty()
-            || (!config_id.is_empty() && rec.push_config_id != config_id)
-        {
+        if rec.push_url.is_empty() || (!config_id.is_empty() && rec.push_config_id != config_id) {
             return None;
         }
         Some(Self::push_config_view(rec))
@@ -903,8 +904,10 @@ impl TaskStore {
         let pos = Self::scoped_position(&inner, task_id, agent_slug, tenant)?;
         let pair: WatchPair = Arc::new((Mutex::new(None), Condvar::new()));
         if is_terminal(&inner.tasks[pos].state) {
-            *pair.0.lock().expect("watch lock") =
-                Some((inner.tasks[pos].state.clone(), inner.tasks[pos].reply.clone()));
+            *pair.0.lock().expect("watch lock") = Some((
+                inner.tasks[pos].state.clone(),
+                inner.tasks[pos].reply.clone(),
+            ));
         } else {
             inner
                 .watchers
@@ -939,11 +942,7 @@ impl TaskStore {
             .cloned()
             .collect();
         let total = records.len();
-        let page: Vec<TaskRecord> = records
-            .into_iter()
-            .skip(offset)
-            .take(page_size)
-            .collect();
+        let page: Vec<TaskRecord> = records.into_iter().skip(offset).take(page_size).collect();
         let next_offset = if offset + page_size < total {
             offset + page_size
         } else {
@@ -957,11 +956,7 @@ impl TaskStore {
     }
 
     /// Fails non-terminal tasks older than `timeout_seconds`, excluding pinned ids.
-    pub fn fail_orphans(
-        &self,
-        timeout_seconds: f64,
-        exclude: &HashSet<String>,
-    ) -> Vec<String> {
+    pub fn fail_orphans(&self, timeout_seconds: f64, exclude: &HashSet<String>) -> Vec<String> {
         self.fail_orphans_with_now(timeout_seconds, unix_seconds(), exclude)
     }
 
