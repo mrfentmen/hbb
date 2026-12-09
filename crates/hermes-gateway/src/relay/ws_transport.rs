@@ -188,9 +188,13 @@ impl CapabilityDescriptor {
                 })
                 .unwrap_or_default()
         };
-        let boolean = |key: &str| -> bool { raw.get(key).and_then(Value::as_bool).unwrap_or(false) };
+        let boolean =
+            |key: &str| -> bool { raw.get(key).and_then(Value::as_bool).unwrap_or(false) };
         let text = |key: &str| -> String {
-            raw.get(key).and_then(Value::as_str).unwrap_or("").to_owned()
+            raw.get(key)
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_owned()
         };
         let mut max_message_length = number("max_message_length");
         if max_message_length <= 0 {
@@ -254,7 +258,12 @@ pub fn close_reason_of(error: &CloseError) -> Option<&str> {
         .rcvd
         .as_ref()
         .and_then(|frame| frame.reason.as_deref())
-        .or_else(|| error.sent.as_ref().and_then(|frame| frame.reason.as_deref()))
+        .or_else(|| {
+            error
+                .sent
+                .as_ref()
+                .and_then(|frame| frame.reason.as_deref())
+        })
         .or(error.reason.as_deref())
 }
 
@@ -287,7 +296,9 @@ pub fn env_disconnect_budget_s() -> f64 {
 /// Effective drain grace: clamped to the remaining budget minus three
 /// sequential teardown awaits and a 0.5s margin.
 pub fn disconnect_drain_grace_s(budget_s: Option<f64>) -> f64 {
-    let budget = budget_s.map(|v| v.max(0.0)).unwrap_or_else(env_disconnect_budget_s);
+    let budget = budget_s
+        .map(|v| v.max(0.0))
+        .unwrap_or_else(env_disconnect_budget_s);
     let reserved = 3.0 * TEARDOWN_AWAIT_TIMEOUT_S + 0.5;
     DISCONNECT_DRAIN_GRACE_S.min(budget - reserved).max(0.0)
 }
@@ -371,7 +382,9 @@ pub fn render_relay_context(context: Option<&Value>) -> Option<String> {
         };
         let source = object.get("source").and_then(Value::as_object);
         let author = source
-            .and_then(|src| json_string(src.get("user_name")).or_else(|| json_string(src.get("user_id"))))
+            .and_then(|src| {
+                json_string(src.get("user_name")).or_else(|| json_string(src.get("user_id")))
+            })
             .unwrap_or_default();
         lines.push(if author.is_empty() {
             text
@@ -461,13 +474,33 @@ pub fn normalize_slack_parent_command(
 }
 
 /// `_event_from_wire`: rebuild a MessageEvent from a normalized inbound payload.
-pub fn event_from_wire(raw: &Map<String, Value>, slack_commands: &BTreeMap<String, String>) -> MessageEvent {
+pub fn event_from_wire(
+    raw: &Map<String, Value>,
+    slack_commands: &BTreeMap<String, String>,
+) -> MessageEvent {
     let source_raw = raw.get("source").and_then(Value::as_object);
-    let get = |key: &str| -> Option<String> { source_raw.and_then(|src| json_string(src.get(key))) };
+    let get =
+        |key: &str| -> Option<String> { source_raw.and_then(|src| json_string(src.get(key))) };
     let platform = get("platform").unwrap_or_else(|| "relay".to_owned());
     let known_platforms = [
-        "relay", "telegram", "discord", "slack", "whatsapp", "signal", "matrix", "irc", "qqbot",
-        "feishu", "dingtalk", "wecom", "api_server", "web", "inbox", "ntfy", "raft", "a2a",
+        "relay",
+        "telegram",
+        "discord",
+        "slack",
+        "whatsapp",
+        "signal",
+        "matrix",
+        "irc",
+        "qqbot",
+        "feishu",
+        "dingtalk",
+        "wecom",
+        "api_server",
+        "web",
+        "inbox",
+        "ntfy",
+        "raft",
+        "a2a",
     ];
     let platform = if known_platforms.contains(&platform.as_str()) {
         platform
@@ -499,9 +532,16 @@ pub fn event_from_wire(raw: &Map<String, Value>, slack_commands: &BTreeMap<Strin
         prospective_thread_id: get("prospective_thread_id"),
         delivered_via_upstream_relay: true,
     };
-    let raw_type = raw.get("message_type").and_then(Value::as_str).unwrap_or("text");
+    let raw_type = raw
+        .get("message_type")
+        .and_then(Value::as_str)
+        .unwrap_or("text");
     let mut message_type = MessageType::from_wire(raw_type);
-    let mut text = raw.get("text").and_then(Value::as_str).unwrap_or("").to_owned();
+    let mut text = raw
+        .get("text")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .to_owned();
     if platform == "slack" {
         (text, message_type) = normalize_slack_parent_command(&text, message_type, slack_commands);
     }
@@ -510,8 +550,7 @@ pub fn event_from_wire(raw: &Map<String, Value>, slack_commands: &BTreeMap<Strin
         .get("media_urls")
         .and_then(Value::as_array)
         .map(|urls| {
-            urls
-                .iter()
+            urls.iter()
                 .filter_map(Value::as_str)
                 .map(str::to_owned)
                 .collect()
@@ -533,7 +572,10 @@ pub fn event_from_wire(raw: &Map<String, Value>, slack_commands: &BTreeMap<Strin
         media_filenames: media_filenames_from_wire(raw),
         media_urls,
         channel_context: render_relay_context(raw.get("context")),
-        prompt_response: raw.get("prompt_response").and_then(Value::as_object).cloned(),
+        prompt_response: raw
+            .get("prompt_response")
+            .and_then(Value::as_object)
+            .cloned(),
     }
 }
 
@@ -863,7 +905,10 @@ impl RelayTransportState {
         if self.pending.remove(&request_id).is_none() {
             return None;
         }
-        Some((request_id, frame.get("result").cloned().unwrap_or_else(|| json!({}))))
+        Some((
+            request_id,
+            frame.get("result").cloned().unwrap_or_else(|| json!({})),
+        ))
     }
 
     fn settle_pending(&mut self, error: &str, ambiguous_ops: bool) -> Vec<OutboundResult> {
@@ -948,7 +993,10 @@ impl RelayTransportState {
             }
             Some("inbound") => {
                 let event = event_from_wire(
-                    frame.get("event").and_then(Value::as_object).unwrap_or(&Map::new()),
+                    frame
+                        .get("event")
+                        .and_then(Value::as_object)
+                        .unwrap_or(&Map::new()),
                     &self.slack_commands,
                 );
                 let buffer_id = json_string(frame.get("bufferId"));
@@ -971,7 +1019,10 @@ impl RelayTransportState {
             ),
             Some("passthrough_forward") => FrameAction::PassthroughForward(
                 passthrough_from_wire(
-                    frame.get("forward").and_then(Value::as_object).unwrap_or(&Map::new()),
+                    frame
+                        .get("forward")
+                        .and_then(Value::as_object)
+                        .unwrap_or(&Map::new()),
                 ),
                 json_string(frame.get("bufferId")),
             ),

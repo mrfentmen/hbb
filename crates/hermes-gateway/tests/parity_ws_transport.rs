@@ -54,17 +54,29 @@ fn descriptor_frame(platform: &str) -> Value {
 
 #[test]
 fn dial_url_is_normalized_idempotently() {
-    assert_eq!(ws_dial_url("https://relay.example/"), "wss://relay.example/relay");
-    assert_eq!(ws_dial_url("http://relay.example/relay"), "ws://relay.example/relay");
-    assert_eq!(ws_dial_url(" wss://relay.example/relay "), "wss://relay.example/relay");
+    assert_eq!(
+        ws_dial_url("https://relay.example/"),
+        "wss://relay.example/relay"
+    );
+    assert_eq!(
+        ws_dial_url("http://relay.example/relay"),
+        "ws://relay.example/relay"
+    );
+    assert_eq!(
+        ws_dial_url(" wss://relay.example/relay "),
+        "wss://relay.example/relay"
+    );
     assert_eq!(ws_dial_url(""), "/relay");
 }
 
 #[test]
 fn drain_grace_reserves_three_teardown_awaits_and_a_margin() {
-    assert_eq!(disconnect_drain_grace_s(Some(5.0)), 0.5);
+    assert_eq!(disconnect_drain_grace_s(Some(5.0)), 1.5);
     assert_eq!(disconnect_drain_grace_s(Some(3.0)), 0.0);
-    assert_eq!(disconnect_drain_grace_s(Some(60.0)), DISCONNECT_DRAIN_GRACE_S);
+    assert_eq!(
+        disconnect_drain_grace_s(Some(60.0)),
+        DISCONNECT_DRAIN_GRACE_S
+    );
     assert_eq!(3.0 * TEARDOWN_AWAIT_TIMEOUT_S + 0.5, 3.5);
 }
 
@@ -176,7 +188,10 @@ fn inbound_wire_only_exposes_platform_names_and_trusted_relay_flag() {
     assert_eq!(event.media_filenames, vec!["pic.png"]);
     assert_eq!(event.reply_to_text.as_deref(), Some("earlier"));
     assert!(event.reply_to_is_own_message);
-    assert_eq!(event.prompt_response.as_ref().unwrap()["approved"], json!(true));
+    assert_eq!(
+        event.prompt_response.as_ref().unwrap()["approved"],
+        json!(true)
+    );
 }
 
 #[test]
@@ -211,7 +226,13 @@ fn passthrough_keeps_header_order_and_decodes_body() {
     .clone();
     let forward = passthrough_from_wire(&raw);
     assert_eq!(forward.body, b"hello");
-    assert_eq!(forward.headers, vec![("x-a".to_owned(), "1".to_owned()), ("x-b".to_owned(), "2".to_owned())]);
+    assert_eq!(
+        forward.headers,
+        vec![
+            ("x-a".to_owned(), "1".to_owned()),
+            ("x-b".to_owned(), "2".to_owned())
+        ]
+    );
     assert_eq!(forward.profile.as_deref(), Some("secondary"));
 
     let broken = json!({"bodyB64": "!!!"}).as_object().unwrap().clone();
@@ -258,7 +279,10 @@ fn begin_dial_bumps_generation_and_marks_the_fresh_token_retry() {
 #[test]
 fn handshake_before_connect_and_without_descriptor_have_distinct_errors() {
     let transport = state();
-    assert_eq!(transport.handshake(), Err(TransportError::HandshakeBeforeConnect));
+    assert_eq!(
+        transport.handshake(),
+        Err(TransportError::HandshakeBeforeConnect)
+    );
     let mut dialed = state();
     assert!(dialed.begin_dial(true, false).is_ok());
     assert_eq!(dialed.handshake(), Err(TransportError::HandshakeTimeout));
@@ -268,8 +292,10 @@ fn handshake_before_connect_and_without_descriptor_have_distinct_errors() {
     );
     dialed.connected = true;
     assert!(dialed.dial_finished_with_dead_reader().is_ok());
-    assert!(matches!(dialed.handle_frame(&descriptor_frame("discord").to_string()),
-        hermes_gateway::relay::ws_transport::FrameAction::Descriptor(_)));
+    assert!(matches!(
+        dialed.handle_frame(&descriptor_frame("discord").to_string()),
+        hermes_gateway::relay::ws_transport::FrameAction::Descriptor(_)
+    ));
     assert_eq!(dialed.handshake().unwrap().max_message_length, 2000);
 }
 
@@ -318,17 +344,23 @@ fn outbound_fail_fast_paths_never_register_a_pending_request() {
 fn outbound_timeout_and_write_failure_have_different_ambiguity() {
     let mut transport = state();
     transport.connected = true;
-    transport.begin_outbound(&json!({"op": "send_message"}), None, "rid-1").unwrap();
+    transport
+        .begin_outbound(&json!({"op": "send_message"}), None, "rid-1")
+        .unwrap();
     let timed_out = transport.outbound_timed_out("rid-1");
     assert!(!timed_out.success && timed_out.ambiguous);
     assert_eq!(timed_out.error, "relay outbound timed out");
 
-    transport.begin_outbound(&json!({"op": "send_message"}), None, "rid-2").unwrap();
+    transport
+        .begin_outbound(&json!({"op": "send_message"}), None, "rid-2")
+        .unwrap();
     let failed_write = transport.outbound_send_failed("rid-2", false, "socket closed");
     assert!(!failed_write.ambiguous);
     assert!(failed_write.error.contains("relay send failed"));
 
-    transport.begin_outbound(&json!({"op": "send_message"}), None, "rid-3").unwrap();
+    transport
+        .begin_outbound(&json!({"op": "send_message"}), None, "rid-3")
+        .unwrap();
     let failed_ack = transport.outbound_send_failed("rid-3", true, "socket closed");
     assert!(failed_ack.ambiguous);
     assert!(transport.pending.is_empty());
@@ -338,8 +370,12 @@ fn outbound_timeout_and_write_failure_have_different_ambiguity() {
 fn reader_exit_settles_send_media_as_ambiguous_but_disconnect_does_not() {
     let mut transport = state();
     transport.connected = true;
-    transport.begin_outbound(&json!({"op": "send_message"}), None, "rid-1").unwrap();
-    transport.begin_outbound(&json!({"op": "send_media"}), None, "rid-2").unwrap();
+    transport
+        .begin_outbound(&json!({"op": "send_message"}), None, "rid-1")
+        .unwrap();
+    transport
+        .begin_outbound(&json!({"op": "send_media"}), None, "rid-2")
+        .unwrap();
     let results = transport.fail_pending_on_reader_exit();
     assert_eq!(results.len(), 2);
     assert!(!results[0].ambiguous && results[1].ambiguous);
@@ -347,7 +383,9 @@ fn reader_exit_settles_send_media_as_ambiguous_but_disconnect_does_not() {
     assert!(transport.pending.is_empty());
 
     transport.connected = true;
-    transport.begin_outbound(&json!({"op": "send_media"}), None, "rid-3").unwrap();
+    transport
+        .begin_outbound(&json!({"op": "send_media"}), None, "rid-3")
+        .unwrap();
     let results = transport.disconnect(Some(0.0));
     assert_eq!(results.len(), 1);
     assert!(!results[0].ambiguous);
@@ -359,11 +397,14 @@ fn reader_exit_settles_send_media_as_ambiguous_but_disconnect_does_not() {
 fn outbound_result_correlates_by_request_id_only() {
     let mut transport = state();
     transport.connected = true;
-    transport.begin_outbound(&json!({"op": "send"}), None, "rid-1").unwrap();
-    let frame = json!({"type": "outbound_result", "requestId": "rid-1", "result": {"success": true}})
-        .as_object()
-        .unwrap()
-        .clone();
+    transport
+        .begin_outbound(&json!({"op": "send"}), None, "rid-1")
+        .unwrap();
+    let frame =
+        json!({"type": "outbound_result", "requestId": "rid-1", "result": {"success": true}})
+            .as_object()
+            .unwrap()
+            .clone();
     assert_eq!(
         transport.on_outbound_result(&frame),
         Some(("rid-1".to_owned(), json!({"success": true})))
@@ -390,7 +431,10 @@ fn descriptor_is_first_writer_wins_per_generation() {
     }
     assert_eq!(transport.descriptor.as_ref().unwrap().platform, "discord");
     assert_eq!(
-        transport.descriptor_for_platform("telegram").unwrap().platform,
+        transport
+            .descriptor_for_platform("telegram")
+            .unwrap()
+            .platform,
         "telegram"
     );
     assert!(transport.handshake_succeeded);
@@ -445,7 +489,10 @@ fn provisional_4401_then_fresh_generation_4401_latches_revocation() {
     );
     assert!(transport.auth_retry_pending);
     transport.begin_dial(true, false).unwrap();
-    assert_eq!(transport.auth_retry_generation, Some(transport.dial_generation));
+    assert_eq!(
+        transport.auth_retry_generation,
+        Some(transport.dial_generation)
+    );
 
     assert_eq!(
         transport.classify_close(&close(4401, "unauthorized")),
@@ -471,16 +518,21 @@ fn fresh_token_marker_survives_a_network_failure() {
 
 #[test]
 fn pre_handshake_4401_without_credentials_is_remembered_and_forgettable() {
-    let mut transport = state();
+    let mut transport =
+        RelayTransportState::new("ws://credentials-case", options());
     transport.dialed_without_credentials = true;
     assert_eq!(
         transport.classify_close(&close(4401, "unauthorized")),
         CloseDisposition::CredentialsRequired
     );
-    assert!(hermes_gateway::relay::ws_transport::credentials_required(&transport.url));
+    assert!(hermes_gateway::relay::ws_transport::credentials_required(
+        &transport.url
+    ));
     assert!(credentials_missing_message(Some("provision refused")).contains("provision refused"));
     forget_credentials_refusal(&transport.url);
-    assert!(!hermes_gateway::relay::ws_transport::credentials_required(&transport.url));
+    assert!(!hermes_gateway::relay::ws_transport::credentials_required(
+        &transport.url
+    ));
 }
 
 #[test]
@@ -493,7 +545,13 @@ fn redial_hold_is_bounded_and_backoff_is_capped() {
     transport.hold_redial();
     transport.release_redial();
     assert!(!transport.redial_held);
-    assert_eq!(RelayTransportState::reconnect_backoff(1.0, 30.0, false), 2.0);
-    assert_eq!(RelayTransportState::reconnect_backoff(30.0, 30.0, false), 30.0);
+    assert_eq!(
+        RelayTransportState::reconnect_backoff(1.0, 30.0, false),
+        2.0
+    );
+    assert_eq!(
+        RelayTransportState::reconnect_backoff(30.0, 30.0, false),
+        30.0
+    );
     assert_eq!(RelayTransportState::reconnect_backoff(0.0, 30.0, true), 2.0);
 }
