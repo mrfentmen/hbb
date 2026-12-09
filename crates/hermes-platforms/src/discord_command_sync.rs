@@ -250,7 +250,7 @@ where
     F: FnOnce(&mut SyncCalls<S, D, U, C>) -> Result<T, String>,
 {
     if *count > 0 {
-        (calls.sleep)();
+        (&mut calls.sleep)();
     }
     let result = operation(calls);
     *count += 1;
@@ -298,7 +298,7 @@ where
             continue;
         };
         mutate(calls, &mut mutation_count, |host| {
-            (host.delete)(application_id, command_id(&current))
+            (&mut host.delete)(application_id, command_id(&current))
         })?;
         summary.deleted += 1;
     }
@@ -306,7 +306,7 @@ where
     for (key, desired) in desired_by_key {
         let Some(current) = existing_by_key.remove(&key) else {
             mutate(calls, &mut mutation_count, |host| {
-                (host.upsert)(application_id, &desired)
+                (&mut host.upsert)(application_id, &desired)
             })?;
             summary.created += 1;
             continue;
@@ -329,13 +329,13 @@ where
         }
         if merged != desired_payload {
             mutate(calls, &mut mutation_count, |host| {
-                (host.upsert)(application_id, &desired)
+                (&mut host.upsert)(application_id, &desired)
             })?;
             summary.recreated += 1;
             continue;
         }
         mutate(calls, &mut mutation_count, |host| {
-            (host.edit)(application_id, command_id(&current), &desired)
+            (&mut host.edit)(application_id, command_id(&current), &desired)
         })?;
         summary.updated += 1;
     }
