@@ -107,5 +107,9 @@ fn posix_first_token(command: &str) -> Option<String> {
             }
         }
     }
-    if any { Some(token) } else { None }
+    if any {
+        Some(token)
+    } else {
+        None
+    }
 }
