@@ -260,7 +260,7 @@ fn decode_nsec(value: &str) -> Result<[u8; 32], String> {
         bits += 5;
         while bits >= 8 {
             bits -= 8;
-            decoded.push((accumulator >> bits) as u8 & 0xFF);
+            decoded.push((accumulator >> bits) as u8);
         }
     }
     if bits != 0 && accumulator & ((1u64 << bits) - 1) != 0 {
@@ -275,7 +275,7 @@ fn decode_nsec(value: &str) -> Result<[u8; 32], String> {
 }
 
 fn hex_decode(value: &str) -> Result<Vec<u8>, String> {
-    if value.len() % 2 != 0 {
+    if !value.len().is_multiple_of(2) {
         return Err("private key must be 64 hex characters or nsec".into());
     }
     let mut out = Vec::with_capacity(value.len() / 2);
