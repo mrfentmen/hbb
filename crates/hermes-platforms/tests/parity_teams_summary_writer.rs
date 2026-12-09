@@ -116,7 +116,7 @@ fn graph_client_factory_receives_the_resolved_access_token() {
 fn graph_delivery_posts_html_to_the_quoted_channel_path() {
     let client = FakeGraph::new(json!({
         "id": "msg-123",
-        "webUrl": "https://teams.example/messages/123"
+        "webUrl": "http://127.0.0.1:8081/messages/123"
     }));
     let writer = TeamsSummaryWriter::new().with_graph_client(Box::new(client.clone()));
     let cfg = config(json!({
@@ -131,7 +131,7 @@ fn graph_delivery_posts_html_to_the_quoted_channel_path() {
 
     assert_eq!(result["target_type"], "channel");
     assert_eq!(result["message_id"], "msg-123");
-    assert_eq!(result["web_url"], "https://teams.example/messages/123");
+    assert_eq!(result["web_url"], "http://127.0.0.1:8081/messages/123");
     let calls = client.calls.borrow();
     assert_eq!(calls.len(), 1);
     assert_eq!(calls[0].0, "/teams/team-1/channels/channel-1/messages");
@@ -167,7 +167,7 @@ fn webhook_delivery_posts_rendered_markdown() {
     let writer = TeamsSummaryWriter::new().with_webhook_transport(Box::new(transport.clone()));
     let cfg = config(json!({
         "delivery_mode": "incoming_webhook",
-        "incoming_webhook_url": "https://teams.example/hook"
+        "incoming_webhook_url": "http://127.0.0.1:8081/hook"
     }));
 
     let result = writer
@@ -179,7 +179,7 @@ fn webhook_delivery_posts_rendered_markdown() {
     assert_eq!(result["delivered"], true);
     let calls = transport.calls.borrow();
     assert_eq!(calls.len(), 1);
-    assert_eq!(calls[0].0, "https://teams.example/hook");
+    assert_eq!(calls[0].0, "http://127.0.0.1:8081/hook");
     let text = calls[0].1["text"].as_str().unwrap();
     assert!(
         text.starts_with("**Weekly Sync**\n\nSummary: Discussed launch readiness."),
@@ -244,7 +244,7 @@ fn delivery_mode_is_inferred_and_graph_ids_are_url_quoted() {
         .with_webhook_transport(Box::new(transport.clone()))
         .with_graph_client(Box::new(graph.clone()));
 
-    let webhook = config(json!({"incoming_webhook_url": "https://teams.example/hook"}));
+    let webhook = config(json!({"incoming_webhook_url": "http://127.0.0.1:8081/hook"}));
     let result = writer
         .write_summary(&payload(), Some(&webhook), None)
         .unwrap();
@@ -273,7 +273,7 @@ fn explicit_config_wins_over_platform_config_and_env_fallback_keys_are_callers_j
     let platform = PlatformConfig {
         extra: config(json!({
             "delivery_mode": "incoming_webhook",
-            "incoming_webhook_url": "https://teams.example/extra"
+            "incoming_webhook_url": "http://127.0.0.1:8081/extra"
         })),
         token: "platform-token".to_string(),
         home_channel_chat_id: Some("home-channel".to_string()),
@@ -292,13 +292,17 @@ fn explicit_config_wins_over_platform_config_and_env_fallback_keys_are_callers_j
 
     let extra_only = writer.write_summary(&payload(), None, None).unwrap();
     assert_eq!(extra_only["delivery_mode"], "incoming_webhook");
-    assert_eq!(webhook.calls.borrow()[0].0, "https://teams.example/extra");
+    assert_eq!(webhook.calls.borrow()[0].0, "http://127.0.0.1:8081/extra");
 
-    let explicit = config(json!({"delivery_mode": "graph", "access_token": "override"}));
+    let explicit = config(json!({
+        "delivery_mode": "graph",
+        "chat_id": "chat-1",
+        "access_token": "override"
+    }));
     writer
         .write_summary(&payload(), Some(&explicit), None)
         .unwrap();
-    let inherited = config(json!({"delivery_mode": "graph"}));
+    let inherited = config(json!({"delivery_mode": "graph", "chat_id": "chat-1"}));
     writer
         .write_summary(&payload(), Some(&inherited), None)
         .unwrap();
