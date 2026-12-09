@@ -819,8 +819,7 @@ pub mod telegram_addressing {
             None => true,
             Some(ch) if is_dash(ch) => rest[at..]
                 .chars()
-                .skip_while(|c| is_dash(*c))
-                .next()
+                .find(|c| !is_dash(*c))
                 .is_some_and(is_word),
             _ => false,
         };
