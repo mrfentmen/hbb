@@ -33,6 +33,7 @@
 pub mod cron_expr;
 pub mod delivery_origin;
 pub mod error;
+pub mod execution_identity;
 pub mod grace;
 pub mod history;
 pub mod incidents;
