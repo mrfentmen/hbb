@@ -328,7 +328,7 @@ fn identifiers_strip_and_reject_exact_shape() {
     );
     assert_eq!(event_id("").unwrap_err().to_string(), "invalid event_id");
     assert_eq!(
-        validate_room_name("x").unwrap_err().to_string(),
+        validate_room_name("   ").unwrap_err().to_string(),
         "invalid room name"
     );
     assert_eq!(
