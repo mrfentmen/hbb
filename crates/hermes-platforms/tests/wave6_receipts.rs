@@ -1929,6 +1929,9 @@ fn task577_no_receipts_test_touches_the_live_network() {
             h == "127.0.0.1"
                 || h == "github.com"
                 || h == "raft.build"
+                // Matrix adapter_html parity literals, never client targets.
+                || h == "example.com"
+                || h == "e.com"
                 || h == "host"
                 || h == "{LOOPBACK_HOST}"
                 || h == "{loopback_host}"

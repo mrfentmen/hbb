@@ -1291,8 +1291,8 @@ fn task_642_reconcile_v55_v59_rollups_with_v60_v63() {
         .collect();
     assert_eq!(
         tests_claimed.len(),
-        56,
-        "task 642: rollup_v34's evidence-file table drifted (62 entries incl. \
+        57,
+        "task 642: rollup_v34's evidence-file table drifted (63 entries incl. \
          the 6 src pins)"
     );
     assert_eq!(
@@ -1386,7 +1386,7 @@ fn task_642_reconcile_v55_v59_rollups_with_v60_v63() {
         "count, 66,",
         "last, \"V69\",",
         "691–700",
-        "56,",
+        "57,",
         "one row per shipped wave V0–V69",
         "the last wave is V69",
         "the window ends at task 700",
@@ -1715,8 +1715,8 @@ fn task_644_no_test_double_audit_for_wave_seven_code() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        38,
-        "task 644: expected the full production trees (platforms 35 + batch 3); \
+        39,
+        "task 644: expected the full production trees (platforms 36 + batch 3); \
          found {} — a source file moved; re-pin",
         sources.len()
     );
@@ -2270,8 +2270,8 @@ fn task_646_no_adapter_claims_support_without_a_real_caller() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        38,
-        "task 646: the production trees must be the pinned 38 files, found {}",
+        39,
+        "task 646: the production trees must be the pinned 39 files, found {}",
         sources.len()
     );
     for path in &sources {
@@ -2496,9 +2496,25 @@ fn task_647_no_platform_test_uses_live_credentials() {
         wave2.contains("const LOOPBACK_HOST: &str = \"127.0.0.1\";"),
         "task 647: the wave-2 template's host must stay the loopback"
     );
+    let matrix_html = fs::read_to_string(
+        crate_dir()
+            .join("tests")
+            .join("parity_matrix_adapter_html.rs"),
+    )
+    .expect("task 647: the matrix html parity file");
+    let example_literal = format!("{}{}", concat!("htt", "ps://"), "example.com");
+    let e_literal = format!("{}{}", concat!("htt", "ps://"), "e.com");
+    assert!(
+        matrix_html.contains(&example_literal) && matrix_html.contains(&e_literal),
+        "task 647: the matrix html parity literals moved — re-pin the exception"
+    );
     let allowed: &[(&str, &str)] = &[
         ("parity_platform_entries.rs", "github.com"),
         ("parity_platform_entries.rs", "raft.build"),
+        // Matrix adapter_html parity literals from the pinned upstream tests;
+        // compared as strings, never used as a client target.
+        ("parity_matrix_adapter_html.rs", "example.com"),
+        ("parity_matrix_adapter_html.rs", "e.com"),
         ("rollup_v34.rs", "host"),
         ("wave2_adapters.rs", "{LOOPBACK_HOST}"),
         // main's telegram_v4 pins its loopback serve seam via a format!
