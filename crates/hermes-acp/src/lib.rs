@@ -10,6 +10,8 @@ use thiserror::Error;
 pub mod gateway_media;
 pub mod gateway_reply;
 pub mod catalog;
+pub mod content;
+pub mod edit_approval;
 pub mod elicitation;
 pub mod modes;
 pub mod permissions;
