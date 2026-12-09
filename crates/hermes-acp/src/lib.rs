@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use thiserror::Error;
 
+pub mod gateway_media;
 pub mod modes;
 pub mod server;
 pub mod types;
