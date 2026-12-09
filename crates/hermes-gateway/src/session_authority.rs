@@ -352,7 +352,11 @@ impl SessionAuthority {
     ) -> AdoptDecision {
         self.adopted
             .insert(session_id.to_owned(), (generation, agent));
-        let delivered = self.delivered_stops.remove(session_id) != Some(generation);
+        let delivered = self
+            .delivered_stops
+            .remove(session_id)
+            .unwrap_or(generation)
+            != generation;
         let latch = self.pending_stops.get(session_id) == Some(&generation);
         if latch {
             self.pending_stops.remove(session_id);

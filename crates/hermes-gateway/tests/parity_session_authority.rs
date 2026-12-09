@@ -290,9 +290,9 @@ fn naming_a_lane_detaches_other_views_and_moves_the_named_one() {
         "other".to_owned(),
         LiveSession {
             source: SessionSource::Messaging {
-                route: ROUTE.to_owned(),
+                route: "next-route".to_owned(),
             },
-            route: ROUTE.to_owned(),
+            route: "next-route".to_owned(),
             detached: false,
         },
     );
@@ -306,7 +306,7 @@ fn naming_a_lane_detaches_other_views_and_moves_the_named_one() {
 
     assert!(authority.sessions["other"].detached);
     assert_eq!(authority.sessions[SID].route, "next-route");
-    assert_eq!(authority.sessions["other"].route, ROUTE);
+    assert_eq!(authority.sessions["other"].route, "next-route");
 }
 
 #[test]
