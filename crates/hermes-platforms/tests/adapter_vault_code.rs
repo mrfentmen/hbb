@@ -335,3 +335,5 @@ fn the_store_trims_oldest_requests_and_team_matching_is_optional() {
     assert!(author_matches(card, AUTHOR, "")); // a caller without a team still matches
     assert!(!author_matches(card, OTHER, TEAM));
 }
+
+// Host-owned timers are verified through the store API, not by sleeping in tests.
