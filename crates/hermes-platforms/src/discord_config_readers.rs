@@ -130,9 +130,7 @@ fn coerce_id_list(raw: &Value) -> BTreeSet<String> {
 ///
 /// Default OFF (user-scope buttons). On with no admins → `(true, empty)` (fail closed).
 /// PARITY: `_resolve_exec_approval_admin_gate` (lines 60–75).
-pub fn resolve_exec_approval_admin_gate(
-    config_extra: Option<&Value>,
-) -> (bool, BTreeSet<String>) {
+pub fn resolve_exec_approval_admin_gate(config_extra: Option<&Value>) -> (bool, BTreeSet<String>) {
     let Some(extra) = config_extra.and_then(Value::as_object) else {
         return (false, BTreeSet::new());
     };

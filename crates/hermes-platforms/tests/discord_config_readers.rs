@@ -38,7 +38,10 @@ fn timeout_malformed_value_falls_back_to_default() {
 
 #[test]
 fn timeout_missing_or_empty_falls_back_to_default() {
-    assert_eq!(read_discord_prompt_timeout(None), DISCORD_PROMPT_TIMEOUT_DEFAULT);
+    assert_eq!(
+        read_discord_prompt_timeout(None),
+        DISCORD_PROMPT_TIMEOUT_DEFAULT
+    );
     assert_eq!(
         read_discord_prompt_timeout(Some(&json!({}))),
         DISCORD_PROMPT_TIMEOUT_DEFAULT
@@ -62,7 +65,10 @@ fn timeout_missing_or_empty_falls_back_to_default() {
 #[test]
 fn timeout_clamped_to_minimum() {
     let cfg = json!({"approvals": {"discord_prompt_timeout": 5}});
-    assert_eq!(read_discord_prompt_timeout(Some(&cfg)), DISCORD_PROMPT_TIMEOUT_MIN);
+    assert_eq!(
+        read_discord_prompt_timeout(Some(&cfg)),
+        DISCORD_PROMPT_TIMEOUT_MIN
+    );
     let negative = json!({"approvals": {"discord_prompt_timeout": -1}});
     assert_eq!(
         read_discord_prompt_timeout(Some(&negative)),
@@ -233,7 +239,10 @@ fn readers_are_reexported_from_the_discord_adapter_module() {
         "discord": {"dm_role_auth_guild": 42},
         "approvals": {"discord_prompt_timeout": 600}
     });
-    assert_eq!(hermes_platforms::discord::read_dm_role_auth_guild(Some(&cfg)), Some(42));
+    assert_eq!(
+        hermes_platforms::discord::read_dm_role_auth_guild(Some(&cfg)),
+        Some(42)
+    );
     assert_eq!(
         hermes_platforms::discord::read_discord_prompt_timeout(Some(&cfg)),
         600
