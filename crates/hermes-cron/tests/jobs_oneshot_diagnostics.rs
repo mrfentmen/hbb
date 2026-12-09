@@ -31,7 +31,7 @@ fn writes(writer: &RecordingWriter) -> Vec<(String, String)> {
     writer.writes.borrow().clone()
 }
 
-fn full_job() -> DiagnosticsJob<'_> {
+fn full_job() -> DiagnosticsJob<'static> {
     DiagnosticsJob {
         id: "j1",
         name: Some("Brief"),
