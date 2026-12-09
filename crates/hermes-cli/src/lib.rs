@@ -6,28 +6,53 @@
 
 pub mod backend_migration_marker;
 pub mod build_info;
+pub mod cli_backup_command;
+pub mod cli_commands_worktree;
+pub mod cli_reload_command;
 pub mod cli_output;
+pub mod cli_tui_wrap;
+pub mod cli_undo_hint;
 pub mod colors;
 pub mod config_defaults_auxiliary;
+pub mod config_defaults_voice;
 pub mod config_issues;
+pub mod config_secret_display;
+pub mod config_key_notices;
 pub mod config_turn_limit;
 pub mod dashboard_auth;
 pub mod default_soul;
+pub mod fs_utils;
+pub mod gateway_migrate_backends_timeouts;
+pub mod gateway_replay_gap;
+pub mod gateway_host_record;
 pub mod git_revision;
 pub mod input_sanitize;
 pub mod lifecycle;
 pub mod main_query_file;
+pub mod model_setup;
+pub mod models_process_fingerprint;
 pub mod model_search;
+pub mod npm_engine;
+pub mod old_updater;
+pub mod plugin_compat;
+pub mod plugin_host_http_auth;
 pub mod plugin_install_phase;
 pub mod relay_plugin_cutover;
 pub mod secret_prompt;
+pub mod subcommand_specs;
+pub mod sessions_owner;
+pub mod shared_profile_warning;
 pub mod setup_hidden_env;
+pub mod sizefmt;
 pub mod sqlite_util;
 pub mod timefmt;
 pub mod timeouts;
 pub mod toolset_scope;
 pub mod toolset_validation;
 pub mod url_utils;
+pub mod update_cmd_common;
+pub mod web_server_session_token;
+pub mod web_server_static_assets;
 pub mod utf8;
 
 pub use backend_migration_marker::{backend_retired_by_migration, MANIFEST_NAME};
@@ -43,6 +68,7 @@ pub use relay_plugin_cutover::{
     LEGACY_RELAY_PLUGIN_KEYS, RELAY_PLUGINS_CONFIG_ENV,
 };
 pub use toolset_scope::toolset_allowed_for_platform;
+pub use sizefmt::{format_bytes, BytesInput};
 pub use url_utils::format_url_host;
 
 /// PARITY: `hermes_cli.__version__` (upstream `hermes_cli/__init__.py` line 17),
