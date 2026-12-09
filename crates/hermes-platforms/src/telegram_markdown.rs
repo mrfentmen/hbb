@@ -688,7 +688,7 @@ fn inline_regions(x: &[char], lo: usize, hi: usize, html: bool) -> Vec<(usize, u
             let ends = closes.get(&name).cloned().unwrap_or_default();
             let j = bisect_left(&ends, open_end);
             if j < ends.len() {
-                let end = find_char(x, '>', ends[j], ends[j], hi)
+                let end = find_char(x, '>', ends[j], x.len())
                     .map(|p| p + 1)
                     .unwrap_or(hi);
                 regions.push((start, end));
@@ -1370,7 +1370,7 @@ fn rich_dollar_spans(x: &[char]) -> Vec<(usize, usize, bool)> {
             i += 1;
             continue;
         }
-        let mut j = digits_and_dots(x, i + 1);
+        let j = digits_and_dots(x, i + 1);
         // Digit-led formula with an operator or TeX command.
         if j < x.len() && (operator(x[j]) || tex_command(x, j).is_some()) {
             let mut k = j;
@@ -2093,11 +2093,12 @@ fn domain_char(c: char) -> bool {
 
 /// A link target Telegram can actually open: a scheme URL or a bare domain.
 pub fn link_target_renders(target: &str) -> bool {
-    let target = trim(&t(target));
+    let target_chars = t(target);
+    let target = trim(&target_chars);
     if target.is_empty() {
         return false;
     }
-    let mut i = 0;
+    let mut i;
     if target[0].is_ascii_alphabetic() {
         i = 1;
         while i < target.len() && scheme_char(target[i]) {
@@ -2212,7 +2213,6 @@ fn url_end(url: &[char]) -> usize {
         if ch == ')' && unclosed > 0 {
             unclosed -= 1;
         } else if ch == '(' {
-            unclosed += 1;
             break;
         } else if !matches!(ch, '.' | ',' | ';' | ':' | '!' | '?' | '\'' | '"') {
             break;
@@ -2234,9 +2234,9 @@ fn prose_follows(url: &[char], end: usize) -> bool {
     }
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 enum Mark {
-    Str(&'static str),
+    Str(String),
     Star(usize),
 }
 
@@ -2282,7 +2282,7 @@ impl UrlScan {
         let mut pos = 0;
         for &(a, b) in urls {
             self.prose(pos, a);
-            self.url(a, b);
+            self.url((a, b));
             pos = b;
         }
         self.prose(pos, self.text.len());
@@ -2292,8 +2292,8 @@ impl UrlScan {
     }
 
     fn opener_token(&self, idx: usize) -> Option<usize> {
-        match self.openers[idx].mark {
-            Mark::Star(n) => Some(n),
+        match &self.openers[idx].mark {
+            Mark::Star(n) => Some(*n),
             Mark::Str(_) => None,
         }
     }
@@ -2472,7 +2472,7 @@ impl UrlScan {
             self.by_mark.insert(mark.to_string(), same);
             let opener = self.openers.len();
             self.openers.push(Opener {
-                mark: Mark::Str(mark),
+                mark: Mark::Str(mark.to_string()),
                 alive: true,
                 close: None,
                 spent: false,
@@ -2575,7 +2575,7 @@ impl UrlScan {
                 let nxt = live.get(reach).copied();
                 let matches: Vec<usize> = nxt
                     .into_iter()
-                    .filter(|&o| match self.openers[o].mark {
+                    .filter(|&o| match &self.openers[o].mark {
                         Mark::Str(m) => {
                             let mm = t(m);
                             run[pos..].starts_with(&mm[..])
@@ -2611,10 +2611,11 @@ impl UrlScan {
         }
         if ok {
             for &opener in &taken {
-                self.openers[opener].spent = match self.openers[opener].mark {
+                let spent = match &self.openers[opener].mark {
                     Mark::Str(_) => true,
-                    Mark::Star(n) => self.stars.delim(n).remaining == 0,
+                    Mark::Star(n) => self.stars.delim(*n).remaining == 0,
                 };
+                self.openers[opener].spent = spent;
             }
         }
         self.stars.rollback(&mut journal);
