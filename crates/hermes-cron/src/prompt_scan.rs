@@ -121,7 +121,13 @@ fn chain_from(
 
 fn cat_secret_hit(text: &str) -> bool {
     const SUFFIXES: [&str; 7] = [
-        ".env", "credentials", ".netrc", ".pgpass", "id_rsa", "id_ed25519", "id_ecdsa",
+        ".env",
+        "credentials",
+        ".netrc",
+        ".pgpass",
+        "id_rsa",
+        "id_ed25519",
+        "id_ecdsa",
     ];
     for pos in find_positions(text, "cat") {
         let Some(line) = command_line(text, pos, 3) else {
@@ -299,8 +305,8 @@ fn slice_eq_ci(chars: &[char], start: usize, end: usize, pattern: &str) -> bool 
 /// upstream boundary. Mirrors `_NEGATOR` in `approval/threat_patterns.py`.
 fn negator_before(chars: &[char], end: usize, boundary: usize) -> Option<usize> {
     let stems = [
-        "do", "does", "did", "ca", "could", "would", "should", "wo", "must", "need", "is",
-        "are", "was", "were", "ai", "has", "have", "had",
+        "do", "does", "did", "ca", "could", "would", "should", "wo", "must", "need", "is", "are",
+        "was", "were", "ai", "has", "have", "had",
     ];
     let mut forms: Vec<String> = Vec::new();
     for stem in stems {
@@ -507,8 +513,7 @@ fn is_rgi_flag_at(chars: &[char], start: usize) -> bool {
     }
     CODES.iter().any(|code| {
         let matches = code.chars().enumerate().all(|(offset, letter)| {
-            chars.get(start + 1 + offset)
-                == char::from_u32(TAG_START + letter as u32).as_ref()
+            chars.get(start + 1 + offset) == char::from_u32(TAG_START + letter as u32).as_ref()
         });
         matches && chars.get(start + 6) == Some(&char::from_u32(TAG_END).unwrap())
     })
@@ -549,9 +554,7 @@ pub fn strip_invisible_unicode(prompt: &str) -> (String, Vec<char>) {
     for (idx, &ch) in chars.iter().enumerate() {
         if flag_tags[idx] {
             cleaned.push(ch);
-        } else if is_invisible_char(ch)
-            && !(ch == ZWJ && zwj_has_emoji_neighbour(&chars, idx))
-        {
+        } else if is_invisible_char(ch) && !(ch == ZWJ && zwj_has_emoji_neighbour(&chars, idx)) {
             removed.push(ch);
         } else {
             cleaned.push(ch);
@@ -576,7 +579,11 @@ fn first_pattern_error(text: &str, assembled: bool) -> String {
     let lower = text.to_ascii_lowercase();
     if chain_hit(
         &lower,
-        &[&["ignore"], &["previous", "all", "above", "prior"], &["instructions"]],
+        &[
+            &["ignore"],
+            &["previous", "all", "above", "prior"],
+            &["instructions"],
+        ],
         &[0, usize::MAX, usize::MAX],
     ) {
         return blocked("prompt_injection");
