@@ -38,6 +38,7 @@ pub mod history;
 pub mod incidents;
 pub mod job_args;
 pub mod jobs_tristate;
+pub mod lifecycle_guard;
 pub mod next_fire;
 pub mod parse;
 pub mod record;
@@ -62,6 +63,14 @@ pub use incidents::{
     INCIDENT_STATES, MAX_ERROR_CHARS,
 };
 pub use jobs_tristate::{normalize_catch_up, normalize_wrap_response};
+pub use lifecycle_guard::{
+    check_gateway_lifecycle, check_gateway_lifecycle_with_limits,
+    contains_gateway_lifecycle_command, contains_gateway_lifecycle_command_or_referenced_script,
+    first_gateway_lifecycle_match, lifecycle_scan_root_within_budget,
+    lifecycle_scan_root_within_budget_with_limits, scan_gateway_lifecycle,
+    scan_gateway_lifecycle_with_limits, GatewayLifecycleBlocked, ScanLimits,
+    HOST_INTERPRETER_KILL_REJECTION, MAX_REFERENCED_SCRIPT_BYTES,
+};
 pub use next_fire::{compute_next_run, schedule_cadence_seconds, ONESHOT_GRACE_SECONDS};
 pub use parse::{natural_to_cron, parse_clock, parse_duration, parse_schedule, ClockTime};
 pub use record::{JobRecord, Repeat};
