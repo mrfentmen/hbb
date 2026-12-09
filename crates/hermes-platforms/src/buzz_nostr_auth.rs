@@ -403,7 +403,7 @@ fn affine_from_jacobian(point: Jacobian, field: U256, exponent: U256) -> Option<
     if point.z.is_zero() {
         return None;
     }
-    let z_inv = point.z.pow_mod(exponent, field);
+    let z_inv = U256::pow_mod(point.z, exponent, field);
     let z2_inv = z_inv.mul_mod(z_inv, field);
     let z3_inv = z2_inv.mul_mod(z_inv, field);
     Some((
