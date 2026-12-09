@@ -790,6 +790,14 @@
   "terminal_backends.workspace_paths": {
     "status": "done"
   },
+  "tests.e2e.core.platforms.test_telegram_ingress_shapes": {
+    "retarget_note": "closed 2026-12-09 closure batch 1: covered by crates/hermes-platforms/tests/telegram_ingress.rs @ a6d60ed (7 Rust tests vs 1 upstream fn test_contact_card_reaches_model_and_stop_drops_buffered_photo); checks deferred to CI",
+    "status": "done"
+  },
+  "tests.gateway.test_telegram_contact_observe": {
+    "retarget_note": "closed 2026-12-09 closure batch 1: covered by same telegram_ingress.rs @ a6d60ed (contact render Ada Lovelace/+15550001234 + Observe-branch gate match test_observed_contact_card_is_saved_with_its_rendered_contents); checks deferred to CI",
+    "status": "done"
+  },
   "tools.__init__": {
     "status": "done"
   },
@@ -827,9 +835,6 @@
   },
   "tools.computer_use.schema": {
     "retarget_note": "re-certified autonomous: docstring-only drift; suites green",
-    "status": "done"
-  },
-  "tools.connectors.gateway.errors": {
     "status": "done"
   },
   "tools.connectors.portal.errors": {
