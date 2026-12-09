@@ -73,7 +73,7 @@ pub fn status_hint_key(status_code: u16) -> Option<&'static str> {
 
 /// The bundled-English subset of `t()` used by this module. An unknown key falls back to the bare
 /// key, matching `agent/i18n.py::t` when no locale layer supplies it.
-pub fn translate(key: &str) -> &'static str {
+pub fn translate(key: &str) -> &str {
     match key {
         "gateway.errors.hint_auth" =>
             " Your sign-in to the AI model service has expired or the API key is wrong. Use /login here, or run `{relogin}` on the host.",
@@ -925,11 +925,11 @@ pub struct ShapeContext<'a> {
     pub queued_terminal_is_bot: Option<bool>,
 }
 
-/// The source as the shaping decisions see it.
+/// The source as the shaping decisions see it. `chat_id` is only a log field upstream; the log
+/// records belong to the owning runner, so it is not carried into this pure layer.
 #[derive(Debug, Clone, Copy)]
 pub struct ShapeSource {
     pub platform: Platform,
-    pub chat_id: Option<&str>,
     pub is_bot: bool,
 }
 
