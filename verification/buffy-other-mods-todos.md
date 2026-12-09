@@ -5,7 +5,7 @@ No merges, no status writes (port_status/inventory/ledger/merge-log untouched). 
 Each item: read upstream @ a6d60ed + upstream tests, real Rust in owning crate, parity tests, one logical commit.
 Skip if already on origin/main or named by open PR (checked 2026-12-09: auth->__init__ named by #406/#314, excluded).
 
-Progress: 24/50 (9 blocked unticked).
+Progress: 31/50 (9 blocked unticked).
 
 - [x] 1. hermes_cli.sizefmt (20 LOC) -> crates/hermes-cli/src/sizefmt.rs + parity_sizefmt.rs; format_bytes incl. "?" fallback, TB tail.
 - [x] 2. persistence.sqlite._dashboard_procs (14) -> crates/hermes-state/src/dashboard_procs.rs + tests; subcommand index + ephemeral --port 0 detection ("serve"/"dashboard", "--port=0" strip).
@@ -36,13 +36,13 @@ Progress: 24/50 (9 blocked unticked).
 - [ ] 27. acp_adapter.auth (51) SKIP if #406 still open at commit time; else port.
 - [ ] 28. acp_adapter.__init__ (1) / __main__ (5) SKIP if #314 open; else facade/entry per upstream.
 - [ ] 29. providers.plugin_reload (304) -> hermes-providers per upstream; hermes_constants import maps to hermes-constants crate already used? verify Cargo deps, no new deps.
-- [ ] 30. hermes_cli.gateway_migrate_backends_timeouts (19) -> hermes-cli per upstream.
-- [ ] 31. hermes_cli.cli_tui_wrap (20) -> hermes-cli per upstream.
-- [ ] 32. hermes_cli.dashboard_auth.plugin_activation (20) -> hermes-cli dashboard_auth per upstream.
-- [ ] 33. hermes_cli.subcommands.console (14) -> hermes-cli per upstream (facade: real dispatch or blocker).
-- [ ] 34. hermes_cli.subcommands.bundles/checkpoints/completion/logout/dump (15-18 each) -> hermes-cli; one commit per subcommand row only if real behavior, else grouped facade audit note.
-- [ ] 35. hermes_cli.subcommands.insights/status/moa (18-19) -> hermes-cli per upstream behavior.
-- [ ] 36. hermes_cli.subcommands.monitoring/pets/prompt_size/vault (21) -> hermes-cli per upstream.
+- [x] 30. hermes_cli.gateway_migrate_backends_timeouts (19) -> hermes-cli per upstream.
+- [x] 31. hermes_cli.cli_tui_wrap (20) -> hermes-cli per upstream.
+- [x] 32. hermes_cli.dashboard_auth.plugin_activation (20) -> hermes-cli dashboard_auth per upstream.
+- [x] 33. hermes_cli.subcommands.console (14) -> hermes-cli per upstream (facade: real dispatch or blocker).
+- [x] 34. hermes_cli.subcommands.bundles/checkpoints/completion/logout/dump (15-18 each) -> hermes-cli; one commit per subcommand row only if real behavior, else grouped facade audit note.
+- [x] 35. hermes_cli.subcommands.insights/status/moa (18-19) -> hermes-cli per upstream behavior.
+- [x] 36. hermes_cli.subcommands.monitoring/pets/prompt_size/vault (21) -> hermes-cli per upstream.
 - [ ] 37. hermes_state_registry (37) -> hermes-state registry per upstream (check existing hermes-state/src files overlap).
 - [ ] 38. persistence.sqlite.admin.store (14) / admin _base (54) -> hermes-state per upstream.
 - [ ] 39. persistence.workers.receipts (28) -> hermes-state per upstream.
