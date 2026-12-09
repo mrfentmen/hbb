@@ -24,4 +24,5 @@ pub mod server;
 pub mod session_bot_state;
 pub mod session_skin;
 pub mod session_stall;
+pub mod slash_commands_status;
 pub mod webhook_targets;
