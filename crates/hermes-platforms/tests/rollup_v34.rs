@@ -333,6 +333,11 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/telegram_ingress.rs",
     ),
     (
+        "telegram_chunking",
+        "hermes-platforms",
+        "tests/telegram_chunking.rs",
+    ),
+    (
         "durability",
         "hermes-batch",
         "tests/hardening_durability.rs",
