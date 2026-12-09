@@ -271,6 +271,16 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/parity_platform_entries.rs",
     ),
     (
+        "matrix_session_proxy_src",
+        "hermes-platforms",
+        "src/matrix_session_proxy.rs",
+    ),
+    (
+        "matrix_session_proxy",
+        "hermes-platforms",
+        "tests/matrix_session_proxy_parity.rs",
+    ),
+    (
         "parity_slack",
         "hermes-platforms",
         "tests/parity_slack_entry.rs",
@@ -560,7 +570,11 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "71–80",
         "additional platforms",
         "parity",
-        &["parity_entries"],
+        &[
+            "parity_entries",
+            "matrix_session_proxy_src",
+            "matrix_session_proxy",
+        ],
     ),
     (
         "V8",

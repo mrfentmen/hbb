@@ -20,6 +20,7 @@
         "discord.rs",
         "lib.rs",
         "matrix.rs",
+        "matrix_session_proxy.rs",
         "metrics.rs",
         "security.rs",
         "slack.rs",
