@@ -26,6 +26,7 @@
 //! - zero/negative interval durations are rejected at parse (upstream does
 //!   not check; a zero interval can never fire).
 
+pub mod classify_items;
 pub mod cron_expr;
 pub mod delivery_origin;
 pub mod error;
