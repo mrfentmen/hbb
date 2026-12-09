@@ -41,22 +41,24 @@ fn telegram_retry_policy_defaults_are_bounded() {
             max_delay_secs: 5,
         }
     );
-    let adapter = TelegramAdapter::with_base_url("token", "http://127.0.0.1:9")
-        .with_retry_policy(TgRetryPolicy {
+    let adapter = TelegramAdapter::with_base_url("token", "http://127.0.0.1:9").with_retry_policy(
+        TgRetryPolicy {
             max_attempts: 1,
             max_delay_secs: 0,
-        });
+        },
+    );
     assert_eq!(adapter.name(), "telegram");
 }
 
 #[test]
 fn dead_poll_host_is_a_typed_transport_error_without_token_leak() {
     let token = "bot123456789:dead-poll-token";
-    let adapter = TelegramAdapter::with_base_url(token, "http://127.0.0.1:9")
-        .with_retry_policy(TgRetryPolicy {
+    let adapter = TelegramAdapter::with_base_url(token, "http://127.0.0.1:9").with_retry_policy(
+        TgRetryPolicy {
             max_attempts: 1,
             max_delay_secs: 0,
-        });
+        },
+    );
     let err = adapter.get_me().expect_err("no Bot API at 127.0.0.1:9");
     assert!(matches!(err, PlatformError::Transport(_)), "{err:?}");
     assert!(!err.to_string().contains(token), "{err}");

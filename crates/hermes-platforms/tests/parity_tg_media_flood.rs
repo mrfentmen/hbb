@@ -22,7 +22,10 @@ fn flood_refused_upload_is_never_resent() {
     let error = send_media_retrying(
         || {
             calls += 1;
-            Err::<i64, _>(MediaSendError::new(SendErrorKind::Flood, "Flood control exceeded: 429"))
+            Err::<i64, _>(MediaSendError::new(
+                SendErrorKind::Flood,
+                "Flood control exceeded: 429",
+            ))
         },
         None::<fn()>,
         "native document",
@@ -32,7 +35,10 @@ fn flood_refused_upload_is_never_resent() {
 
     assert_eq!(calls, 1);
     assert!(!request_may_have_delivered(&error));
-    assert_eq!(unconfirmed_media_result(&error, "native document", false), None);
+    assert_eq!(
+        unconfirmed_media_result(&error, "native document", false),
+        None
+    );
 }
 
 #[test]

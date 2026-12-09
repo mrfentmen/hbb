@@ -7,8 +7,8 @@
 //! keeps it. Checks deferred to CI (RULES §0.1).
 
 use hermes_platforms::adapter::{MessageRef, OutboundMessage, ReplyRef};
-use hermes_platforms::telegram::telegram_dm_topic_send::dead_topic_retry_kwargs;
 use hermes_platforms::telegram::parse_webhook_update;
+use hermes_platforms::telegram::telegram_dm_topic_send::dead_topic_retry_kwargs;
 use serde_json::{json, Value};
 
 fn kwargs(pairs: &[(&str, Value)]) -> Vec<(String, Value)> {
@@ -50,13 +50,7 @@ fn reply_to_bot_message_is_normalized_as_an_anchor() {
     )
     .unwrap()
     .unwrap();
-    let anchor = msg
-        .reply
-        .as_ref()
-        .unwrap()
-        .reply_to
-        .as_ref()
-        .unwrap();
+    let anchor = msg.reply.as_ref().unwrap().reply_to.as_ref().unwrap();
     assert_eq!(anchor.message_id, "999");
     assert_eq!(anchor.chat, "-100123");
 }

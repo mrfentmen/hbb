@@ -6,10 +6,10 @@
 //! deduplicate to one idempotency key. Checks deferred to CI (RULES §0.1).
 
 use hermes_platforms::security::idempotency_key;
+use hermes_platforms::telegram::parse_webhook_update;
 use hermes_platforms::telegram::telegram_dm_topic_send::{
     dead_topic_may_reroute, dead_topic_retry_kwargs,
 };
-use hermes_platforms::telegram::parse_webhook_update;
 use serde_json::{json, Value};
 
 fn kwargs(pairs: &[(&str, Value)]) -> Vec<(String, Value)> {

@@ -11,8 +11,8 @@ use std::time::Duration;
 
 use hermes_platforms::telegram::telegram_dm_topic_send::{dead_topic_may_reroute, topic_gone};
 use hermes_platforms::telegram_media_retry::{
-    request_may_have_delivered, same_request_backoff, send_media_retrying, unconfirmed_media_result,
-    MediaSendError, SendErrorKind, SAME_REQUEST_ATTEMPTS,
+    request_may_have_delivered, same_request_backoff, send_media_retrying,
+    unconfirmed_media_result, MediaSendError, SendErrorKind, SAME_REQUEST_ATTEMPTS,
 };
 
 #[derive(Debug)]
@@ -51,7 +51,10 @@ fn conflict_failure_is_never_resent() {
 #[test]
 fn topic_conflict_error_is_not_a_dead_topic_signal() {
     assert!(topic_gone("123", "thread not found"));
-    assert!(!topic_gone("123", "Conflict: terminated by other getUpdates request"));
+    assert!(!topic_gone(
+        "123",
+        "Conflict: terminated by other getUpdates request"
+    ));
     assert!(!dead_topic_may_reroute(
         "123",
         Some(&serde_json::json!({"telegram_dm_topic_created_for_send": true}))
@@ -65,7 +68,10 @@ fn bounded_retry_ladder_repeats_only_proven_unsent_requests() {
             SendErrorKind::Unsent,
             "httpx.ConnectError: all connection attempts failed",
         )),
-        Err(MediaSendError::new(SendErrorKind::ServerError, "Bad Gateway")),
+        Err(MediaSendError::new(
+            SendErrorKind::ServerError,
+            "Bad Gateway",
+        )),
         Ok(783),
     ]);
     let resets = Cell::new(0);

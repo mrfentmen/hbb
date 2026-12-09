@@ -32,13 +32,19 @@ fn heartbeat_text_survives_inbound_normalization() {
 #[test]
 fn auxiliary_status_noise_is_dropped_not_queued_as_a_turn() {
     let mut dead = DeadLetter::new();
-    for status in ["status: compaction complete", "status: retry 1/3", "heartbeat ok"] {
+    for status in [
+        "status: compaction complete",
+        "status: retry 1/3",
+        "heartbeat ok",
+    ] {
         dead.push(status, "auxiliary status".into());
     }
     assert_eq!(dead.len(), 3);
     let drained = dead.take_all();
     assert_eq!(drained[0].0, "status: compaction complete");
-    assert!(drained.iter().all(|(_, reason)| reason == "auxiliary status"));
+    assert!(drained
+        .iter()
+        .all(|(_, reason)| reason == "auxiliary status"));
     assert!(dead.is_empty());
 }
 

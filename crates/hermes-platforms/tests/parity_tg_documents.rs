@@ -32,7 +32,10 @@ fn document_message_keeps_file_id_and_caption() {
 fn video_and_animation_are_normalized_as_video() {
     for (wire, id) in [
         (r#""video":{"file_id":"video-mp4"}"#, "video-mp4"),
-        (r#""animation":{"file_id":"animation-gif"}"#, "animation-gif"),
+        (
+            r#""animation":{"file_id":"animation-gif"}"#,
+            "animation-gif",
+        ),
     ] {
         let body = format!(
             r#"{{"update_id":2,"message":{{"message_id":102,"from":{{"id":12345}},

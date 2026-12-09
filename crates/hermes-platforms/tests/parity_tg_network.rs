@@ -21,7 +21,10 @@ fn credentials_are_loaded_verbatim_without_a_network_call() {
     });
     let credentials = load_credentials(&cfg, "telegram").unwrap().unwrap();
     assert_eq!(credentials.token, "123456789:fallback-token");
-    assert_eq!(credentials.signing_secret.as_deref(), Some("webhook-secret"));
+    assert_eq!(
+        credentials.signing_secret.as_deref(),
+        Some("webhook-secret")
+    );
 }
 
 #[test]
@@ -38,11 +41,12 @@ fn missing_and_empty_tokens_fail_closed_without_echoing_a_token() {
 
 #[test]
 fn overridden_base_url_keeps_the_adapter_contract_and_bounded_retry() {
-    let adapter = TelegramAdapter::with_base_url("token", "http://127.0.0.1:9")
-        .with_retry_policy(RetryPolicy {
+    let adapter = TelegramAdapter::with_base_url("token", "http://127.0.0.1:9").with_retry_policy(
+        RetryPolicy {
             max_attempts: 1,
             max_delay_secs: 0,
-        });
+        },
+    );
     assert_eq!(adapter.name(), "telegram");
 
     let err = adapter.get_me().unwrap_err();

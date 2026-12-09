@@ -32,7 +32,10 @@ fn failed_polls_are_dead_lettered_with_their_reason() {
     assert_eq!(
         drained,
         vec![
-            ("getUpdates timeout".to_string(), "network error".to_string()),
+            (
+                "getUpdates timeout".to_string(),
+                "network error".to_string()
+            ),
             ("getUpdates 409".to_string(), "conflict".to_string()),
         ]
     );

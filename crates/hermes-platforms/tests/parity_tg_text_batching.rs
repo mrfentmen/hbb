@@ -7,9 +7,7 @@
 //! Checks deferred to CI (agent execution disabled, RULES §0.1).
 
 use hermes_platforms::adapter::PlatformError;
-use hermes_platforms::security::{
-    check_message_size, idempotency_key, MAX_INBOUND_MESSAGE_BYTES,
-};
+use hermes_platforms::security::{check_message_size, idempotency_key, MAX_INBOUND_MESSAGE_BYTES};
 use hermes_platforms::telegram::parse_webhook_update;
 
 fn update(update_id: u64, message_id: u64, text: &str) -> String {

@@ -7,8 +7,8 @@
 //! Checks deferred to CI (agent execution disabled, RULES §0.1).
 
 use hermes_platforms::telegram_topic_transfer::{
-    apply_root_dm_topic_transfer, apply_topic_prompt_inputs, MessageEvent, Source,
-    TopicTransfer, TopicTransferAdapter,
+    apply_root_dm_topic_transfer, apply_topic_prompt_inputs, MessageEvent, Source, TopicTransfer,
+    TopicTransferAdapter,
 };
 use serde_json::json;
 
@@ -34,9 +34,7 @@ fn opt_in_transfer_opens_a_topic_and_clears_the_root_anchor() {
             created: true,
         }))
     }));
-    adapter
-        .dm_topics
-        .push(("208214988:Research".into(), 17585));
+    adapter.dm_topics.push(("208214988:Research".into(), 17585));
     adapter.dm_topics_config.push(json!({
         "chat_id": "208214988",
         "topics": [{"name": "Research", "skill": "deep-research"}],
