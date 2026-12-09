@@ -21,6 +21,7 @@ pub mod ids;
 pub mod locks;
 pub mod meta;
 pub mod portability;
+pub mod path_safety;
 pub mod prune;
 pub mod reactions;
 pub mod rewrite;
