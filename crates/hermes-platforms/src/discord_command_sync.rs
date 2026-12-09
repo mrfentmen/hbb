@@ -256,23 +256,13 @@ pub trait CommandHttp {
 }
 
 /// The adapter state the sync reads: tree commands' `to_dict` payloads, app id, and HTTP seam.
+#[derive(Default)]
 pub struct SyncClient {
     pub tree_commands: Vec<Value>,
     pub application_id: Option<String>,
     pub http: Option<Box<dyn CommandHttp>>,
     /// Upstream `await _sleep_between_command_sync_mutations()` before every mutation after the first.
     pub sleep_between_mutations: Option<Box<dyn FnMut()>>,
-}
-
-impl Default for SyncClient {
-    fn default() -> Self {
-        Self {
-            tree_commands: Vec::new(),
-            application_id: None,
-            http: None,
-            sleep_between_mutations: None,
-        }
-    }
 }
 
 /// Per-command mutation counts from one sync run.
