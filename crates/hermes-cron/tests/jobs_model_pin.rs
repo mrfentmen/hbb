@@ -39,7 +39,10 @@ fn main_model_pin_uses_default_model_and_lowercases_the_provider() {
 
 #[test]
 fn model_key_is_the_fallback_and_default_wins_when_both_are_set() {
-    let fallback = sources(json!({"model": {"model": "  older-key  "}}), Some("openrouter"));
+    let fallback = sources(
+        json!({"model": {"model": "  older-key  "}}),
+        Some("openrouter"),
+    );
     assert_eq!(
         main_model_pin(&fallback).unwrap().1.as_deref(),
         Some("older-key")
@@ -116,7 +119,10 @@ fn custom_route_replays_a_requested_name_no_config_entry_claims() {
     deps.named_custom_exists = Arc::new(|name| name != "llamacpp");
     deps.canonical_identity = Arc::new(|_| Some("custom:omniroute".to_owned()));
 
-    assert_eq!(main_model_pin(&deps).unwrap().0.as_deref(), Some("llamacpp"));
+    assert_eq!(
+        main_model_pin(&deps).unwrap().0.as_deref(),
+        Some("llamacpp")
+    );
 }
 
 #[test]
