@@ -57,6 +57,7 @@ pub use security::{
     RetryPolicy, MAX_INBOUND_MESSAGE_BYTES, MAX_OUTBOUND_MESSAGE_BYTES,
 };
 pub use slack::SlackAdapter;
+pub mod a2a_protocol;
 pub mod adapter;
 pub mod discord;
 pub mod matrix;

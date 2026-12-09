@@ -280,6 +280,7 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "hermes-platforms",
         "tests/slack_image_batch.rs",
     ),
+    ("a2a_protocol", "hermes-platforms", "tests/a2a_protocol.rs"),
     (
         "semantics",
         "hermes-platforms",
@@ -560,7 +561,7 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "71–80",
         "additional platforms",
         "parity",
-        &["parity_entries"],
+        &["parity_entries", "a2a_protocol"],
     ),
     (
         "V8",
