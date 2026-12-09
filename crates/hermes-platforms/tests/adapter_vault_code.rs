@@ -54,7 +54,7 @@ fn registry() -> VaultCodeRequests {
     cards
 }
 
-fn click(user_id: &str, token: &str) -> Interaction<'_> {
+fn click<'a>(user_id: &'a str, token: &'a str) -> Interaction<'a> {
     Interaction {
         team_id: TEAM,
         token,
