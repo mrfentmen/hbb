@@ -212,8 +212,14 @@ fn grace_extension_bounds_are_inclusive() {
     stamp(tmp.path(), since, late_last);
     let extension_floor = late_last - MAX_EXTENSION_SECONDS;
     let late_upper = late_last + TICK_SLACK_SECONDS;
-    assert_eq!(grace_starts_at(tmp.path(), extension_floor - 0.1, 120.0), extension_floor - 0.1);
-    assert_eq!(grace_starts_at(tmp.path(), extension_floor, 120.0), late_upper);
+    assert_eq!(
+        grace_starts_at(tmp.path(), extension_floor - 0.1, 120.0),
+        extension_floor - 0.1
+    );
+    assert_eq!(
+        grace_starts_at(tmp.path(), extension_floor, 120.0),
+        late_upper
+    );
 
     let empty = tempfile::tempdir().unwrap();
     assert_eq!(grace_starts_at(empty.path(), 2500.0, 120.0), 2500.0);
