@@ -7,6 +7,7 @@
 
 use std::cell::RefCell;
 use std::fs;
+use std::rc::Rc;
 use std::path::Path;
 
 use hermes_cron::lifecycle_guard::{
@@ -432,10 +433,13 @@ fn path_budget_and_remote_read_budget_fail_closed() {
         scan_gateway_lifecycle_with_limits(&paths.join(" && "), None, None, None, None, limits).0
     );
 
-    let reads = RefCell::new(Vec::<String>::new());
-    let reader = |path: &str| -> Option<String> {
-        reads.borrow_mut().push(path.to_owned());
-        Some("echo ok\n".to_owned())
+    let reads = Rc::new(RefCell::new(Vec::<String>::new()));
+    let reader = {
+        let reads = Rc::clone(&reads);
+        move |path: &str| -> Option<String> {
+            reads.borrow_mut().push(path.to_owned());
+            Some("echo ok\n".to_owned())
+        }
     };
     let remote_limits = ScanLimits {
         max_remote_reads: 1,
