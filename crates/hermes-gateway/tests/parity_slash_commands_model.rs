@@ -253,7 +253,7 @@ fn scalar_value(root: &serde_yaml::Value, path: &[&str]) -> String {
     for key in path {
         node = node
             .as_mapping()
-            .and_then(|m| m.get(&serde_yaml::Value::String((*key).to_string())))
+            .and_then(|m| m.get(serde_yaml::Value::String((*key).to_string())))
             .unwrap();
     }
     match node {
