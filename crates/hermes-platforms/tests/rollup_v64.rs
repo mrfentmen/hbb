@@ -1291,8 +1291,8 @@ fn task_642_reconcile_v55_v59_rollups_with_v60_v63() {
         .collect();
     assert_eq!(
         tests_claimed.len(),
-        55,
-        "task 642: rollup_v34's evidence-file table drifted (61 entries incl. \
+        56,
+        "task 642: rollup_v34's evidence-file table drifted (62 entries incl. \
          the 6 src pins)"
     );
     assert_eq!(
@@ -1715,8 +1715,8 @@ fn task_644_no_test_double_audit_for_wave_seven_code() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        37,
-        "task 644: expected the full production trees (platforms 34 + batch 3); \
+        38,
+        "task 644: expected the full production trees (platforms 35 + batch 3); \
          found {} — a source file moved; re-pin",
         sources.len()
     );
@@ -2270,8 +2270,8 @@ fn task_646_no_adapter_claims_support_without_a_real_caller() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        37,
-        "task 646: the production trees must be the pinned 37 files, found {}",
+        38,
+        "task 646: the production trees must be the pinned 38 files, found {}",
         sources.len()
     );
     for path in &sources {

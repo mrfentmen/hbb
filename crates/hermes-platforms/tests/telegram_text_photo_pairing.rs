@@ -301,6 +301,7 @@ fn a_claim_cannot_take_a_non_text_or_already_populated_batch() {
     pairing.queue_text("k", with_media);
     assert!(!pairing.claim_pending_text(&photo_msg(16, "1"), &media_event("1", None), key));
 
+    pairing.queue_text("k", text_event("1", "text"));
     let msg = photo_msg(17, "1");
     let handler = pairing.track_media_handler(&msg);
     assert!(pairing.claim_pending_text(&msg, &media_event("1", None), key));
@@ -346,6 +347,7 @@ fn absorbed_comment_joins_the_caption_with_the_command_first() {
 
     let msg = photo_msg(19, "1");
     let mut photo = media_event("1", Some("10"));
+    photo.text = "/goal summarize".into(); // a photo's caption is its event text
     photo.caption_text = Some("/goal summarize".into());
     let handler = pairing.track_media_handler(&msg);
     assert!(pairing.claim_pending_text(&msg, &photo, key));
@@ -422,10 +424,11 @@ fn caption_ordering_and_dedupe_match_upstream() {
 fn image_documents_and_media_attachment_shape_match_upstream() {
     for ext in IMAGE_EXTENSIONS {
         let name = format!("chart{ext}");
-        assert!(is_image_document(&Document {
+        let doc = Document {
             file_name: Some(name.to_ascii_uppercase()),
             mime_type: None,
-        }));
+        };
+        assert!(is_image_document(&doc), "extension {ext}");
     }
     assert!(is_image_document(&Document {
         file_name: Some("notes.txt".into()),

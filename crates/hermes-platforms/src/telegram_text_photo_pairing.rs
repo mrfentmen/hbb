@@ -40,9 +40,10 @@ pub fn is_image_document(doc: &Document) -> bool {
         .filter(|(stem, _)| !stem.is_empty() && *stem != ".")
         .map(|(_, ext)| ext)
         .unwrap_or("");
+    let ext = ext.to_ascii_lowercase();
     IMAGE_EXTENSIONS
         .iter()
-        .any(|image| image.eq_ignore_ascii_case(ext))
+        .any(|image| ext.as_str() == *image)
         || doc
             .mime_type
             .as_deref()
