@@ -237,7 +237,9 @@ pub fn record_serves_profile(record: &Value, home: Option<&Path>, scope: &Profil
         return false;
     };
     match profile_label_for_home(target, &scope.default_homes) {
-        Some(label) => served.iter().any(|value| value.as_str() == Some(label.as_str())),
+        Some(label) => served
+            .iter()
+            .any(|value| value.as_str() == Some(label.as_str())),
         None => false,
     }
 }
@@ -338,7 +340,11 @@ pub fn run_is_scheduler_owned(session: &CronRunSession, inflight: Option<&Execut
     let Some(inflight) = inflight.filter(|_| session.ended_at.is_none()) else {
         return false;
     };
-    if let Some(id) = session.cron_execution_id.as_deref().filter(|id| !id.is_empty()) {
+    if let Some(id) = session
+        .cron_execution_id
+        .as_deref()
+        .filter(|id| !id.is_empty())
+    {
         return id == inflight.id;
     }
     let Some(started) = session.started_at else {
@@ -376,8 +382,7 @@ pub fn cron_run_scheduler_owned(
 /// `is_active` on the runs list: a 300 s activity window, not ownership.
 pub fn run_is_active(session: &CronRunSession, now: f64) -> bool {
     session.ended_at.is_none()
-        && now - session.last_active.or(session.started_at).unwrap_or(0.0)
-            < ACTIVITY_WINDOW_SECONDS
+        && now - session.last_active.or(session.started_at).unwrap_or(0.0) < ACTIVITY_WINDOW_SECONDS
 }
 
 /// `persistence/authority/bindings.py::legacy_cron_run_job`: the job id named
