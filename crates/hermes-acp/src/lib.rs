@@ -9,7 +9,11 @@ use thiserror::Error;
 
 pub mod gateway_media;
 pub mod gateway_reply;
+pub mod catalog;
+pub mod elicitation;
 pub mod modes;
+pub mod permissions;
+pub mod provenance;
 pub mod server;
 pub mod types;
 
