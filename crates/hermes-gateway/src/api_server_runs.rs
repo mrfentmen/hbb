@@ -298,10 +298,7 @@ pub fn tool_completed_preview(result: &Value, redact: &dyn Fn(&str) -> String) -
 }
 
 fn call_id(kwargs: &Map<String, Value>) -> Option<Value> {
-    kwargs
-        .get("tool_call_id")
-        .filter(|v| truthy(v))
-        .cloned()
+    kwargs.get("tool_call_id").filter(|v| truthy(v)).cloned()
 }
 
 fn insert_call_id(fields: &mut Map<String, Value>, kwargs: &Map<String, Value>) {
