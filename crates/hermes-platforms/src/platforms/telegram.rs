@@ -406,7 +406,8 @@ pub mod telegram_addressing {
 
     fn py_truthy(value: Option<&Value>) -> bool {
         match value {
-            None | Some(Value::Null) | Some(Value::Bool(false)) => false,
+            None | Some(Value::Null) => false,
+            Some(Value::Bool(truth)) => *truth,
             Some(Value::String(s)) => !s.is_empty(),
             Some(Value::Array(items)) => !items.is_empty(),
             Some(Value::Object(map)) => !map.is_empty(),
@@ -595,7 +596,7 @@ pub mod telegram_addressing {
                     {
                         handle_end += 1;
                     }
-                    if handle_end > end + 1 && handle_end - end - 1 >= 2 {
+                    if handle_end - end > 2 {
                         end = handle_end;
                     }
                 }
