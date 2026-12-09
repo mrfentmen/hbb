@@ -816,10 +816,12 @@ version = "0.1.0"
 dependencies = [
  "aes-gcm",
  "base64",
+ "chrono",
  "hermes-cli",
  "hermes-constants",
  "hermes-state",
  "hermes-time",
+ "hermes-utils",
  "libc",
  "log",
  "once_cell",
@@ -827,6 +829,7 @@ dependencies = [
  "rusqlite",
  "serde_json",
  "serde_yaml",
+ "sha2",
  "tempfile",
 ]
 
