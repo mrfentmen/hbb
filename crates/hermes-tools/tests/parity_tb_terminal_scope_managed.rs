@@ -127,7 +127,10 @@ fn managed_docker_env_merges_per_key() {
 
 #[test]
 fn docker_image_is_pinned_and_null_values_pin_nothing() {
-    let managed = Terminal { docker_image: Some("lab/image:1".to_owned()), ..Terminal::default() };
+    let managed = Terminal {
+        docker_image: Some("lab/image:1".to_owned()),
+        ..Terminal::default()
+    };
     let scope = build(&managed, &Terminal::default(), &[], true, &[]).unwrap();
     assert_eq!(
         scope.get("TERMINAL_DOCKER_IMAGE"),
@@ -137,7 +140,10 @@ fn docker_image_is_pinned_and_null_values_pin_nothing() {
         scope.get("TERMINAL_DOCKER_IMAGE_PINNED"),
         Some(&"1".to_owned())
     );
-    let null = Terminal { backend: Some(String::new()), ..Terminal::default() };
+    let null = Terminal {
+        backend: Some(String::new()),
+        ..Terminal::default()
+    };
     let profile = terminal("docker", 30);
     let scope = build(&null, &profile, &[], true, &[]).unwrap();
     assert_eq!(scope.get("TERMINAL_ENV"), Some(&"docker".to_owned()));
@@ -161,7 +167,10 @@ fn unreadable_dotenv_is_safe_only_under_a_pinned_backend() {
     assert_eq!(scope.get("TERMINAL_TIMEOUT"), Some(&"42".to_owned()));
 
     for backend in [None, Some("".to_owned()), Some("   ".to_owned())] {
-        let unpinned = Terminal { backend, ..Terminal::default() };
+        let unpinned = Terminal {
+            backend,
+            ..Terminal::default()
+        };
         assert!(build(&unpinned, &profile, &dotenv, false, &[]).is_err());
     }
 }
