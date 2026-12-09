@@ -294,9 +294,7 @@ pub mod adapter_component_auth {
 
     /// Upstream's truthy spelling after `.strip().lower()`.
     fn allow_all(raw: Option<String>) -> bool {
-        raw.is_some_and(|v| {
-            matches!(v.trim().to_ascii_lowercase().as_str(), "true" | "1" | "yes")
-        })
+        raw.is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "true" | "1" | "yes"))
     }
 
     /// `_component_check_auth`: user-or-role OR authorization for component button clicks.
@@ -407,6 +405,8 @@ pub mod adapter_component_auth {
         } else {
             return None;
         };
-        requester.filter(|name| !name.is_empty()).map(|name| (r.text)(&name))
+        requester
+            .filter(|name| !name.is_empty())
+            .map(|name| (r.text)(&name))
     }
 }

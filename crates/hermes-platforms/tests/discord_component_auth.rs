@@ -366,9 +366,7 @@ fn opener_refusal_ignores_other_views_and_empty_requesters() {
         ..other.clone()
     };
     let r = RefusalResolvers {
-        picker: &|_cb: &Value, _a: &str, _e: &Value| -> Option<String> {
-            Some(String::new())
-        },
+        picker: &|_cb: &Value, _a: &str, _e: &Value| -> Option<String> { Some(String::new()) },
         update_prompt: &|_a: &str, _e: &Value| -> Option<String> { None },
         text: &|_name: &str| -> String { panic!("empty requester must not be localized") },
     };
