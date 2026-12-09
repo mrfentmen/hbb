@@ -14,8 +14,9 @@ use hermes_gateway::api_server_runs::{
     room_retention_until, room_run_scope, run_event, run_idempotency_identity, run_not_active,
     run_not_found, run_usage, run_user_message, served_runtime, set_run_status, sse_frame,
     sse_payload, steer_input, steer_refused, stop_decision, terminal_run_status,
-    tool_completed_preview, validate_approval_request, validate_authority_room_choice,
-    validate_idempotency_key, validate_steer, ApiError, ApprovalRequest, RunState, RunStream,
+    tool_completed_preview, uses_room_run_auth, validate_approval_request,
+    validate_authority_room_choice, validate_idempotency_key, validate_steer, ApiError,
+    ApprovalRequest, RunState, RunStream,
     StopDecision, StreamItem, RUN_STATUS_TTL, RUN_STREAM_SUBSCRIBER_QUEUE_LIMIT, RUN_STREAM_TTL,
 };
 
