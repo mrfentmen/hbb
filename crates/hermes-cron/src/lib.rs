@@ -46,6 +46,7 @@ pub mod next_fire;
 pub mod notepad;
 pub mod parse;
 pub mod prompt_scan;
+pub mod quota_hold;
 pub mod record;
 pub mod schedule;
 pub mod scheduler_bookkeeping;
