@@ -12,7 +12,7 @@ use hermes_platforms::telegram_topic_transfer::{
 };
 use serde_json::json;
 
-fn event(text: &str) -> MessageEvent {
+fn new_event(text: &str) -> MessageEvent {
     MessageEvent {
         text: text.into(),
         source: Some(Source {
@@ -52,7 +52,7 @@ fn adapter(thread_id: i64) -> TopicTransferAdapter {
 #[test]
 fn resume_in_a_topic_rebinds_source_and_keeps_its_message_id() {
     let mut adapter = adapter(17585);
-    let mut event = event("resume sess-topic");
+    let mut event = new_event("resume sess-topic");
     apply_root_dm_topic_transfer(&mut adapter, &mut event);
 
     let source = event.source.as_ref().unwrap();
@@ -68,7 +68,7 @@ fn resume_in_a_topic_rebinds_source_and_keeps_its_message_id() {
 fn a_session_bound_to_another_topic_is_refused_before_switching() {
     let mut adapter = adapter(17585);
     adapter.authorization_check = Some(Box::new(|_, _, _| false));
-    let mut event = event("resume other-session");
+    let mut event = new_event("resume other-session");
     let before = event.clone();
     apply_root_dm_topic_transfer(&mut adapter, &mut event);
     assert_eq!(event, before);
@@ -77,7 +77,7 @@ fn a_session_bound_to_another_topic_is_refused_before_switching() {
 #[test]
 fn root_activation_without_a_transfer_creates_no_extra_topic() {
     let mut adapter = TopicTransferAdapter::default();
-    let mut event = event("resume");
+    let mut event = new_event("resume");
     let before = event.clone();
     apply_root_dm_topic_transfer(&mut adapter, &mut event);
     assert_eq!(event, before);
@@ -86,7 +86,7 @@ fn root_activation_without_a_transfer_creates_no_extra_topic() {
 #[test]
 fn recovery_reapplies_inputs_only_after_a_thread_change() {
     let adapter = adapter(17585);
-    let mut event = event("resume");
+    let mut event = new_event("resume");
     if let Some(source) = event.source.as_mut() {
         source.thread_id = Some("17585".into());
     }
@@ -95,7 +95,7 @@ fn recovery_reapplies_inputs_only_after_a_thread_change() {
     assert_eq!(event.source, before);
     assert_eq!(event.channel_prompt, None);
 
-    let mut event = event("resume");
+    let mut event = new_event("resume");
     apply_topic_recovery_with_inputs(&adapter, &mut event, |event| {
         if let Some(source) = event.source.as_mut() {
             source.thread_id = Some("17585".into());
