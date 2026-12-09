@@ -23,7 +23,7 @@ fn u16_slice(text: &str, style: &str) -> String {
     let start: usize = parts.next().unwrap().parse().unwrap();
     let length: usize = parts.next().unwrap().parse().unwrap();
     let units: Vec<u16> = text.encode_utf16().collect();
-    String::from_utf16_lossy(&units[start * 2..(start + length) * 2])
+    String::from_utf16_lossy(&units[start..start + length])
 }
 
 fn test_display_width(s: &str) -> usize {
