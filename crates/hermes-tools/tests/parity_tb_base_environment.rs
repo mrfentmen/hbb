@@ -35,7 +35,7 @@ impl BoundedCollector {
             let remaining = head_limit - self.head.chars().count();
             self.head.extend(chunk.chars().take(remaining));
         }
-        self.tail.extend(chunk.chars());
+        self.tail.push_str(chunk);
         let tail_len = self.tail.chars().count();
         if tail_len > tail_limit {
             let drop = tail_len - tail_limit;
