@@ -383,7 +383,7 @@ fn add_points(left: Option<Jacobian>, right: Option<Jacobian>, field: U256) -> O
     let r = s2.sub_mod(s1, field);
     let hh = h.mul_mod(h, field);
     let hhh = hh.mul_mod(h, field);
-    let v = p.x.mul_mod(hh, field);
+    let v = u1.mul_mod(hh, field);
     let x3 = r
         .mul_mod(r, field)
         .sub_mod(hhh, field)
