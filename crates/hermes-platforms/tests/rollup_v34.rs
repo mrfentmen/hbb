@@ -380,6 +380,11 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "hermes-platforms",
         "tests/hardening_semantics.rs",
     ),
+    (
+        "slack_slash_payload",
+        "hermes-platforms",
+        "tests/slack_slash_payload.rs",
+    ),
     ("wave2_batch", "hermes-batch", "tests/wave2_batch.rs"),
     (
         "wave2_trajectory",
@@ -630,7 +635,7 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "171–180",
         "platform semantics",
         "integration",
-        &["semantics_v17"],
+        &["semantics_v17", "slack_slash_payload"],
     ),
     (
         "V18",
