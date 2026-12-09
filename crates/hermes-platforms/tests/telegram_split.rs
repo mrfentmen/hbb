@@ -9,7 +9,7 @@ use std::rc::Rc;
 
 use hermes_platforms::telegram_split::{
     build_reply_document, quotable_text, reply_message_count, send_reply_document,
-    split_reply_anchor, strip_mdv2, utf16_len, DocumentSend, Metadata,
+    split_reply_anchor, strip_mdv2, utf16_len, DocumentSend, Metadata, ReplyFile,
     DEFERRED_REUPLOAD_FLOOD_STAGE, REPLY_FILE_MAX_BYTES,
 };
 
@@ -132,11 +132,14 @@ fn reply_document_upload_shape_and_upload_failure() {
     };
     let seen = Rc::new(RefCell::new(Vec::new()));
     let sink = Rc::clone(&seen);
+    let file = ReplyFile {
+        handle: "handle-1".into(),
+        path: "/tmp/replies/long-reply.md".into(),
+        file_name: None,
+        caption: Some("caption".into()),
+    };
     let result = send_reply_document(
-        "handle-1",
-        "/tmp/replies/long-reply.md",
-        None,
-        Some("caption"),
+        &file,
         "100",
         Some("9"),
         Some(&metadata),
@@ -163,11 +166,14 @@ fn reply_document_upload_shape_and_upload_failure() {
     assert_eq!(request.document.caption.as_deref(), Some("caption"));
     drop(requests);
 
+    let failure_file = ReplyFile {
+        handle: "handle-2".into(),
+        path: "/tmp/replies/long-reply.md".into(),
+        file_name: None,
+        caption: None,
+    };
     let failed = send_reply_document(
-        "handle-2",
-        "/tmp/replies/long-reply.md",
-        None,
-        None,
+        &failure_file,
         "100",
         None,
         None,
@@ -182,11 +188,14 @@ fn reply_document_upload_shape_and_upload_failure() {
 #[test]
 fn late_flood_stage_never_reuploads_a_delivered_reply() {
     let calls = Cell::new(0);
+    let file = ReplyFile {
+        handle: "handle-1".into(),
+        path: "/tmp/replies/long-reply.md".into(),
+        file_name: None,
+        caption: None,
+    };
     let result = send_reply_document(
-        "handle-1",
-        "/tmp/replies/long-reply.md",
-        None,
-        None,
+        &file,
         "100",
         None,
         None,

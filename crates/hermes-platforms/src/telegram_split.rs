@@ -121,6 +121,15 @@ pub fn build_reply_document(
     }
 }
 
+/// The long reply file and the upload handle the caller supplies to `send_reply_document`.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ReplyFile {
+    pub handle: String,
+    pub path: String,
+    pub file_name: Option<String>,
+    pub caption: Option<String>,
+}
+
 /// The local-file upload request a reply document makes. The caller performs the real send and
 /// its inline flood retry; this module only owns the request shape and the failed-result policy.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -138,10 +147,7 @@ pub struct DocumentSend {
 /// `sendDocument` for a long reply file, as a failed result rather than a text notice. A deferred
 /// re-upload at a late flood stage does nothing because the messages fallback already delivered it.
 pub fn send_reply_document<S>(
-    handle: &str,
-    file_path: &str,
-    file_name: Option<&str>,
-    caption: Option<&str>,
+    file: &ReplyFile,
     chat_id: &str,
     reply_to: Option<&str>,
     metadata: Option<&Metadata>,
@@ -160,13 +166,19 @@ where
     }
     let request = DocumentSend {
         kind: "File",
-        path: file_path.to_string(),
+        path: file.path.clone(),
         chat_id: chat_id.to_string(),
         reply_to: reply_to.map(str::to_string),
         metadata: metadata.cloned(),
         field: "document",
-        document: build_reply_document(handle, file_path, file_name, caption, caption_1024),
-        source: file_path.to_string(),
+        document: build_reply_document(
+            &file.handle,
+            &file.path,
+            file.file_name.as_deref(),
+            file.caption.as_deref(),
+            caption_1024,
+        ),
+        source: file.path.clone(),
     };
     match send_local_file(request) {
         Ok(()) => SendResult {
