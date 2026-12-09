@@ -213,7 +213,9 @@ fn render_text_keeps_upstream_block_shape() {
     let mut scores = BTreeMap::new();
     scores.insert(
         0usize,
-        Value::Object(map(json!({"score": 8, "reason": "why", "url": "https://ignored"}))),
+        Value::Object(map(
+            json!({"score": 8, "reason": "why", "url": "https://ignored"}),
+        )),
     );
     let rows = hermes_cron::classify_items::surfaced(&items, &scores, 7);
     assert_eq!(render_text(&rows), "## [8/10] Fallback\n_why_");
