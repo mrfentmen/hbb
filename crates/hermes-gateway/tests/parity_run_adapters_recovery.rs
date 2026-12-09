@@ -122,7 +122,7 @@ fn staged_wave_keys_defers_a_sibling_whatsapp() {
 
 #[test]
 fn connect_batch_stages_defers_and_rolls_back_claims() {
-    let item = |id, platform, claim| StagedAdapter {
+    let item = |id: u64, platform: &str, claim: &str| StagedAdapter {
         profile_name: "reviewer".into(),
         platform: platform.into(),
         adapter_id: id,
@@ -298,7 +298,7 @@ fn holds_are_owner_scoped_and_a_newer_owner_keeps_the_claim() {
 
     ledger.hold("reviewer", "irc", 3, vec!["token-a".into()]);
     ledger.release("reviewer", "irc", 3);
-    ledger.hold_teardown("other", "reviewer", "irc", 9, vec!["token-a".into()]);
+    ledger.hold_teardown(9, "reviewer", "irc", vec!["token-a".into()]);
     assert_eq!(
         ledger
             .held_claim_owners(Some(("reviewer", "irc")))
