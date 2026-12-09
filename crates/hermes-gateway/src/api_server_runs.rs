@@ -301,7 +301,7 @@ fn call_id(kwargs: &Map<String, Value>) -> Option<Value> {
     kwargs
         .get("tool_call_id")
         .filter(|v| truthy(v))
-        .map(|v| v.clone())
+        .cloned()
 }
 
 fn insert_call_id(fields: &mut Map<String, Value>, kwargs: &Map<String, Value>) {
