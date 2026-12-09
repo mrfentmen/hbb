@@ -105,7 +105,9 @@ pub fn transform_macos_open_command(command: Option<&str>, system: Option<&str>)
         return command.map(str::to_string);
     }
     let command = command?;
-    let tokens = shlex_split(command)?;
+    let Some(tokens) = shlex_split(command) else {
+        return Some(command.to_string());
+    };
     if tokens.first().map(String::as_str) != Some("open") {
         return Some(command.to_string());
     }
