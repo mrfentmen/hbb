@@ -273,7 +273,7 @@ fn placeholders(template: &str, what: &str) -> Result<Vec<String>, CronError> {
             }
             let inner: String = chars[start..end].iter().collect();
             let field: String = inner
-                .split(|c| c == '!' || c == ':')
+                .split(['!', ':'])
                 .next()
                 .unwrap_or_default()
                 .to_owned();
@@ -382,7 +382,7 @@ fn render(template: &str, slots: &[BlueprintSlot]) -> Result<String, CronError> 
             }
             let inner: String = chars[start..end].iter().collect();
             let field: String = inner
-                .split(|c| c == '!' || c == ':')
+                .split(['!', ':'])
                 .next()
                 .unwrap_or_default()
                 .to_owned();
