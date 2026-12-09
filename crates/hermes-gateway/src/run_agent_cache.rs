@@ -91,7 +91,7 @@ impl CacheEntry {
 }
 
 fn fnv16(input: &str) -> String {
-    let mut hash = 0xcbf29ce4_8422_325u64;
+    let mut hash = 0x0cbf_29ce_4842_2325u64;
     for byte in input.as_bytes() {
         hash ^= u64::from(*byte);
         hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
@@ -109,6 +109,7 @@ fn canonical_map(values: &BTreeMap<String, String>) -> String {
 
 /// The fields of `_agent_config_signature` (`:102-142`). `api_key` is
 /// fingerprinted in full: shared JWT prefixes must not collide.
+#[derive(Default)]
 pub struct SignatureInput<'a> {
     pub model: &'a str,
     pub api_key: &'a str,
@@ -123,26 +124,6 @@ pub struct SignatureInput<'a> {
     pub user_id: &'a str,
     pub user_id_alt: &'a str,
     pub skip_context_files: bool,
-}
-
-impl Default for SignatureInput<'_> {
-    fn default() -> Self {
-        Self {
-            model: "",
-            api_key: "",
-            base_url: "",
-            provider: "",
-            requested_provider: "",
-            api_mode: "",
-            capabilities: BTreeMap::new(),
-            enabled_toolsets: Vec::new(),
-            ephemeral_prompt: "",
-            cache_keys: BTreeMap::new(),
-            user_id: "",
-            user_id_alt: "",
-            skip_context_files: false,
-        }
-    }
 }
 
 /// `_agent_config_signature`: a stable 16-hex key derived from agent config.
