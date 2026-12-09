@@ -118,6 +118,7 @@ fn snapshot_deletion_succeeds_even_without_a_store_lock() {
 #[test]
 fn cleanup_drops_the_handle_even_if_worker_stop_fails() {
     let mut sandbox = Some("sandbox-handle");
+    assert_eq!(sandbox, Some("sandbox-handle"));
     let stop = || -> Result<(), ()> { Err(()) };
     let _ = stop();
     sandbox = None;
