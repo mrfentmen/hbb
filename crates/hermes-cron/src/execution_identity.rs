@@ -41,7 +41,7 @@ struct BoundExecution {
 }
 
 thread_local! {
-    static CURRENT: RefCell<Option<BoundExecution>> = RefCell::new(None);
+    static CURRENT: RefCell<Option<BoundExecution>> = const { RefCell::new(None) };
 }
 
 /// Restores the binding that was active before `enter_cron_execution`.
