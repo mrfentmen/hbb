@@ -195,10 +195,7 @@ fn a_stale_tap_in_a_forum_topic_posts_the_note_in_that_topic() {
 
     answer_or_note(&adapter, &in_topic, "Picker expired").unwrap();
 
-    assert_eq!(
-        adapter.calls.borrow()[0].thread_id.as_deref(),
-        Some("77")
-    );
+    assert_eq!(adapter.calls.borrow()[0].thread_id.as_deref(), Some("77"));
 
     for query in [
         Query::new(Some(STALE), Some("77"), false),
