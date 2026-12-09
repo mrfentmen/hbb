@@ -155,7 +155,9 @@ fn text(name: &str, value: &str) -> Result<String, CronError> {
 
 fn strings(name: &str, values: &[String]) -> Result<Vec<String>, CronError> {
     if values.iter().any(|value| value.trim().is_empty()) {
-        return Err(invalid(format!("{name} must be a list of non-empty strings")));
+        return Err(invalid(format!(
+            "{name} must be a list of non-empty strings"
+        )));
     }
     Ok(values.to_vec())
 }
@@ -211,7 +213,9 @@ fn slot_from_map(raw: &Map<String, Value>) -> Result<BlueprintSlot, CronError> {
     let slot_type = raw.get("type").and_then(Value::as_str).unwrap_or_default();
     let label = raw.get("label").and_then(Value::as_str).unwrap_or_default();
     if name.is_empty() || slot_type.is_empty() || label.is_empty() {
-        return Err(invalid(format!("slot {name:?}: missing name, type, or label")));
+        return Err(invalid(format!(
+            "slot {name:?}: missing name, type, or label"
+        )));
     }
     let options = match raw.get("options") {
         None | Some(Value::Null) => Vec::new(),
@@ -228,16 +232,16 @@ fn slot_from_map(raw: &Map<String, Value>) -> Result<BlueprintSlot, CronError> {
         label: label.to_owned(),
         default: raw.get("default").cloned(),
         options,
-        optional: raw.get("optional").and_then(Value::as_bool).unwrap_or(false),
+        optional: raw
+            .get("optional")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
         help: raw
             .get("help")
             .and_then(Value::as_str)
             .unwrap_or_default()
             .to_owned(),
-        strict: raw
-            .get("strict")
-            .and_then(Value::as_bool)
-            .unwrap_or(true),
+        strict: raw.get("strict").and_then(Value::as_bool).unwrap_or(true),
     })
 }
 
@@ -311,9 +315,7 @@ fn time_default(slots: &[BlueprintSlot]) -> Result<(String, String), CronError> 
         && hours.len() <= 2
         && minutes.len() == 2)
     {
-        return Err(invalid(format!(
-            "invalid time {value:?} — use HH:MM (24h)"
-        )));
+        return Err(invalid(format!("invalid time {value:?} — use HH:MM (24h)")));
     }
     Ok((
         hours.parse::<u32>().unwrap_or(0).to_string(),

@@ -41,7 +41,10 @@ fn standup() -> BlueprintInput<'static> {
             }))),
         ],
         tags: vec!["work".to_owned()],
-        ..input("{minute} {hour} * * 1-5", "Summarize yesterday's commits for {repo}.")
+        ..input(
+            "{minute} {hour} * * 1-5",
+            "Summarize yesterday's commits for {repo}.",
+        )
     }
 }
 
@@ -76,7 +79,10 @@ fn valid_plugin_blueprint_is_namespaced_and_validated() {
 #[test]
 fn plugin_cannot_shadow_builtin_and_bad_keys_are_rejected() {
     let blueprint = build_plugin_blueprint("teamtools", "morning-brief", standup()).unwrap();
-    assert_eq!(blueprint.key, "teamtools:morning-brief", "namespace is mandatory");
+    assert_eq!(
+        blueprint.key, "teamtools:morning-brief",
+        "namespace is mandatory"
+    );
     assert_ne!(blueprint.key, "morning-brief");
 
     rejects("teamtools", "other:spoof", standup(), "invalid key");
@@ -86,9 +92,24 @@ fn plugin_cannot_shadow_builtin_and_bad_keys_are_rejected() {
 
 #[test]
 fn malformed_blueprints_fail_at_registration() {
-    rejects("teamtools", "bad", input("0 9 * * *", "hello {nobody}"), "nobody");
-    rejects("teamtools", "bad", input("0 9 * * *", ""), "prompt_template");
-    rejects("teamtools", "bad", input("not a schedule", "hi"), "schedule");
+    rejects(
+        "teamtools",
+        "bad",
+        input("0 9 * * *", "hello {nobody}"),
+        "nobody",
+    );
+    rejects(
+        "teamtools",
+        "bad",
+        input("0 9 * * *", ""),
+        "prompt_template",
+    );
+    rejects(
+        "teamtools",
+        "bad",
+        input("not a schedule", "hi"),
+        "schedule",
+    );
     rejects(
         "teamtools",
         "bad",
