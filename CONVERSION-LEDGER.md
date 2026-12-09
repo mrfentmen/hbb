@@ -1,7 +1,7 @@
 # Hermes Agent → Hermes Agent Rust Conversion Ledger
 
-**Current strict completion: 0.71% of all tracked upstream modules (128/18093).**
-Production-only strict completion: **2.01%** (128/6383 production modules).
+**Current strict completion: 0.71% of all tracked upstream modules (129/18093).**
+Production-only strict completion: **1.99%** (127/6383 production modules).
 
 > This file is generated from `tools/inventory.json`; update the source ledger in `tools/port_status.json`, regenerate the inventory, then run `cargo run -q -p xtask -- ledger`. Only `done` counts toward the percentage. `partial` is intentionally zero credit until its stated parity seams are closed. AGENTS: generated-only — query JSON summaries per AGENTS.md §2; never read this file whole.
 
@@ -9,8 +9,8 @@ Production-only strict completion: **2.01%** (128/6383 production modules).
 
 | Scope | Done | Partial | Missing | Strict completion | Lines |
 |---|---:|---:|---:|---:|---:|
-| All tracked modules | 128 | 105 | 17860 | 0.71% | 8,906/4,158,815 done LOC |
-| Production modules | 128 | 105 | 6150 | 2.01% | 8,906/1,791,438 done LOC |
+| All tracked modules | 129 | 105 | 17859 | 0.71% | 8,822/4,158,815 done LOC |
+| Production modules | 127 | 105 | 6151 | 1.99% | 8,729/1,791,438 done LOC |
 
 Inventory source: `/Users/test/Desktop/hermes but better/.upstream-pin/a6d60ed` at `2026-12-05T09:57:05`.
 
@@ -5766,7 +5766,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `tests.e2e.core.platforms.test_telegram_db_handle_blip_persists_turns` | oracle/test | oracle | 87 | ⬜ missing | Read the upstream test; add the matching Rust parity coverage and evidence. |
 | `tests.e2e.core.platforms.test_telegram_exhausted_request_replayed` | oracle/test | oracle | 85 | ⬜ missing | Read the upstream test; add the matching Rust parity coverage and evidence. |
 | `tests.e2e.core.platforms.test_telegram_group_observe` | oracle/test | oracle | 119 | ⬜ missing | Read the upstream test; add the matching Rust parity coverage and evidence. |
-| `tests.e2e.core.platforms.test_telegram_ingress_shapes` | oracle/test | oracle | 69 | ⬜ missing | Read the upstream test; add the matching Rust parity coverage and evidence. |
+| `tests.e2e.core.platforms.test_telegram_ingress_shapes` | oracle/test | oracle | 69 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `tests.e2e.core.platforms.test_telegram_quote_reply_keeps_text` | oracle/test | oracle | 52 | ⬜ missing | Read the upstream test; add the matching Rust parity coverage and evidence. |
 | `tests.e2e.core.platforms.test_telegram_request_pool_lifecycle` | oracle/test | oracle | 494 | ⬜ missing | Read the upstream test; add the matching Rust parity coverage and evidence. |
 | `tests.e2e.core.platforms.test_telegram_reset_drops_buffered_media` | oracle/test | oracle | 102 | ⬜ missing | Read the upstream test; add the matching Rust parity coverage and evidence. |
@@ -7972,7 +7972,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `tests.gateway.test_telegram_conflict` | oracle/test | P4 | 802 | ⬜ missing | Read the upstream test; add the matching Rust parity coverage and evidence. |
 | `tests.gateway.test_telegram_conflict_reconnect` | oracle/test | P4 | 97 | ⬜ missing | Read the upstream test; add the matching Rust parity coverage and evidence. |
 | `tests.gateway.test_telegram_connect` | oracle/test | P4 | 29 | ⬜ missing | Read the upstream test; add the matching Rust parity coverage and evidence. |
-| `tests.gateway.test_telegram_contact_observe` | oracle/test | P4 | 24 | ⬜ missing | Read the upstream test; add the matching Rust parity coverage and evidence. |
+| `tests.gateway.test_telegram_contact_observe` | oracle/test | P4 | 24 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `tests.gateway.test_telegram_dice` | oracle/test | P4 | 39 | ⬜ missing | Read the upstream test; add the matching Rust parity coverage and evidence. |
 | `tests.gateway.test_telegram_dm_threads_shared` | oracle/test | P4 | 60 | ⬜ missing | Read the upstream test; add the matching Rust parity coverage and evidence. |
 | `tests.gateway.test_telegram_dm_threads_shared_review` | oracle/test | P4 | 84 | ⬜ missing | Read the upstream test; add the matching Rust parity coverage and evidence. |
@@ -13048,7 +13048,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `tools.connectors.gateway.bridge` | production | P2 | 252 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `tools.connectors.gateway.client` | production | P2 | 559 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `tools.connectors.gateway.config` | production | P2 | 169 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `tools.connectors.gateway.errors` | production | P2 | 177 | ✅ done | Maintain parity evidence; no remaining task in this row. |
+| `tools.connectors.gateway.errors` | production | P2 | 177 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `tools.connectors.gateway.files` | production | P2 | 325 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `tools.connectors.gateway.merge` | production | P2 | 223 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `tools.connectors.gateway.names` | production | P2 | 61 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
