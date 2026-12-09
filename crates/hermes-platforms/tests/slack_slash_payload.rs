@@ -14,7 +14,10 @@ fn text(command: &Value) -> String {
 
 #[test]
 fn native_slash_keeps_the_raw_argument_payload_verbatim() {
-    assert_eq!(text(&json!({"command": "/reasoning", "text": "xhigh"})), "/reasoning xhigh");
+    assert_eq!(
+        text(&json!({"command": "/reasoning", "text": "xhigh"})),
+        "/reasoning xhigh"
+    );
     let spaces = text(&json!({"command": "/foo", "text": "  spaced  "}));
     assert_eq!(spaces, "/foo   spaced  ");
 }
@@ -35,12 +38,18 @@ fn missing_command_falls_back_to_the_legacy_text_path() {
 fn legacy_hermes_parent_maps_a_known_subcommand() {
     let payload = json!({"command": "/hermes", "text": "btw run the tests"});
     assert_eq!(text(&payload), "/btw run the tests");
-    assert_eq!(text(&json!({"command": "/hermes", "text": "model gpt-5"})), "/model gpt-5");
+    assert_eq!(
+        text(&json!({"command": "/hermes", "text": "model gpt-5"})),
+        "/model gpt-5"
+    );
 }
 
 #[test]
 fn legacy_compact_maps_to_compress() {
-    assert_eq!(text(&json!({"command": "/hermes", "text": "compact"})), "/compress");
+    assert_eq!(
+        text(&json!({"command": "/hermes", "text": "compact"})),
+        "/compress"
+    );
     assert_eq!(
         text(&json!({"command": "/hermes", "text": "compact here 3"})),
         "/compress here 3"
@@ -69,13 +78,19 @@ fn free_form_text_after_hermes_stays_a_question() {
         text(&json!({"command": "/hermes", "text": "please explain billing"})),
         "please explain billing"
     );
-    assert_eq!(text(&json!({"command": "/hermes", "text": "  hello   "})), "hello");
+    assert_eq!(
+        text(&json!({"command": "/hermes", "text": "  hello   "})),
+        "hello"
+    );
 }
 
 #[test]
 fn thread_id_reads_top_level_and_nested_payloads() {
     let cases = [
-        (json!({"thread_ts": "1111111111.000001"}), "1111111111.000001"),
+        (
+            json!({"thread_ts": "1111111111.000001"}),
+            "1111111111.000001",
+        ),
         (
             json!({"message": {"thread_ts": "2222222222.000001"}}),
             "2222222222.000001",
@@ -84,7 +99,10 @@ fn thread_id_reads_top_level_and_nested_payloads() {
             json!({"container": {"thread_ts": "3333333333.000001"}}),
             "3333333333.000001",
         ),
-        (json!({"message_ts": "4444444444.000001"}), "4444444444.000001"),
+        (
+            json!({"message_ts": "4444444444.000001"}),
+            "4444444444.000001",
+        ),
         (
             json!({"container": {"message_ts": "5555555555.000001"}}),
             "5555555555.000001",
@@ -98,7 +116,11 @@ fn thread_id_reads_top_level_and_nested_payloads() {
         ),
     ];
     for (payload, expected) in cases {
-        assert_eq!(slash_thread_id(&payload).as_deref(), Some(expected), "{payload}");
+        assert_eq!(
+            slash_thread_id(&payload).as_deref(),
+            Some(expected),
+            "{payload}"
+        );
     }
 }
 
@@ -120,5 +142,8 @@ fn falsy_timestamps_are_skipped_and_non_dicts_are_ignored() {
         "container": {"thread_ts": 0, "message_ts": "real-message"},
     });
     assert_eq!(slash_thread_id(&payload).as_deref(), Some("real-message"));
-    assert_eq!(slash_thread_id(&json!({"thread_ts": "", "message_ts": ""})), None);
+    assert_eq!(
+        slash_thread_id(&json!({"thread_ts": "", "message_ts": ""})),
+        None
+    );
 }

@@ -204,7 +204,10 @@ pub fn slash_command_text(command: &Value) -> String {
     let legacy_text = raw_text.trim();
     let first_word = legacy_text.split_whitespace().next().unwrap_or("");
     if is_subcommand(first_word) {
-        let rest: String = legacy_text.chars().skip(first_word.chars().count()).collect();
+        let rest: String = legacy_text
+            .chars()
+            .skip(first_word.chars().count())
+            .collect();
         let rest = rest.trim();
         let mapped = if first_word == "compact" {
             "/compress".to_string()
