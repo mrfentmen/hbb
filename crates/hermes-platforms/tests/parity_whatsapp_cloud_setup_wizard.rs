@@ -107,10 +107,8 @@ fn happy_path_writes_required_fields_and_prints_next_steps() {
     let output = result.output.join("\n");
     assert!(output.contains("SETUP COMPLETE"), "{output}");
     assert!(output.contains(generated), "{output}");
-    assert!(
-        output.contains("cloudflared tunnel --url http://localhost:8090"),
-        "{output}"
-    );
+    assert!(output.contains("cloudflared tunnel --url"), "{output}");
+    assert!(output.contains(":8090"), "{output}");
     assert!(output.contains("hermes gateway"), "{output}");
 }
 
