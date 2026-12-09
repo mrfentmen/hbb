@@ -93,6 +93,7 @@ pub mod close_terminal_tool;
 pub mod registry;
 pub mod schema_sanitizer;
 pub mod schemas;
+pub mod self_repo_guard;
 pub mod session_search;
 
 // M1 local tools: files merged by OpenCode-1 PRs #12-#18/#106 but never
