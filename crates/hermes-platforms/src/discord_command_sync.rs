@@ -231,7 +231,10 @@ pub struct SyncCalls<S, D, U, C> {
 }
 
 fn command_key(payload: &Value) -> (i64, String) {
-    (py_int(payload.get("type"), 1), py_string(payload.get("name")).to_lowercase())
+    (
+        py_int(payload.get("type"), 1),
+        py_string(payload.get("name")).to_lowercase(),
+    )
 }
 
 fn command_id(payload: &Value) -> u64 {

@@ -94,15 +94,12 @@ fn patchable_payload_excludes_install_and_context_metadata() {
 #[test]
 fn permissions_normalize_to_string_or_none() {
     assert_eq!(normalize_permissions(None), None);
-    assert_eq!(normalize_permissions(Some(&Value::Null)), Some("None".into()));
     assert_eq!(
-        normalize_permissions(Some(&json!("8"))),
-        Some("8".into())
+        normalize_permissions(Some(&Value::Null)),
+        Some("None".into())
     );
-    assert_eq!(
-        normalize_permissions(Some(&json!(8))),
-        Some("8".into())
-    );
+    assert_eq!(normalize_permissions(Some(&json!("8"))), Some("8".into()));
+    assert_eq!(normalize_permissions(Some(&json!(8))), Some("8".into()));
     assert_eq!(
         normalize_permissions(Some(&json!(true))),
         Some("True".into())
@@ -245,9 +242,13 @@ fn a_recreated_command_is_upserted_without_a_delete() {
             Ok(())
         },
     };
-    let summary =
-        safe_sync_slash_commands(999, vec![desired.clone()], vec![registry(21, stale)], &mut calls)
-            .unwrap();
+    let summary = safe_sync_slash_commands(
+        999,
+        vec![desired.clone()],
+        vec![registry(21, stale)],
+        &mut calls,
+    )
+    .unwrap();
 
     assert_eq!(summary.recreated, 1);
     assert_eq!(summary.total, 1);
@@ -332,9 +333,13 @@ fn differing_managed_install_flags_recreate_the_command() {
         },
         edit: |_: u64, _: u64, _: &Value| Ok(()),
     };
-    let summary =
-        safe_sync_slash_commands(999, vec![desired.clone()], vec![registry(42, live)], &mut calls)
-            .unwrap();
+    let summary = safe_sync_slash_commands(
+        999,
+        vec![desired.clone()],
+        vec![registry(42, live)],
+        &mut calls,
+    )
+    .unwrap();
     assert_eq!(summary.recreated, 1);
     assert!(deleted.borrow().is_empty());
     assert_eq!(*upserted.borrow(), vec![desired]);
@@ -343,15 +348,20 @@ fn differing_managed_install_flags_recreate_the_command() {
 #[test]
 fn a_missing_application_id_fails_before_any_diff() {
     let mut calls = no_calls();
-    let error = safe_sync_slash_commands(0, vec![command("a", "A")], vec![], &mut calls)
-        .unwrap_err();
+    let error =
+        safe_sync_slash_commands(0, vec![command("a", "A")], vec![], &mut calls).unwrap_err();
     assert_eq!(
         error,
         "Discord application ID is unavailable for slash command sync"
     );
 }
 
-type TestCalls = SyncCalls<fn(), Box<dyn FnMut(u64, u64) -> Result<(), String>>, Box<dyn FnMut(u64, &Value) -> Result<(), String>>, Box<dyn FnMut(u64, u64, &Value) -> Result<(), String>>>;
+type TestCalls = SyncCalls<
+    fn(),
+    Box<dyn FnMut(u64, u64) -> Result<(), String>>,
+    Box<dyn FnMut(u64, &Value) -> Result<(), String>>,
+    Box<dyn FnMut(u64, u64, &Value) -> Result<(), String>>,
+>;
 
 fn no_calls() -> TestCalls {
     SyncCalls {
