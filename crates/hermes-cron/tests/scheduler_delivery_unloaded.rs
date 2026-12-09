@@ -14,6 +14,7 @@ use hermes_cron::scheduler_delivery_unloaded::{
 use serde_json::json;
 
 const YUANBAO_HINT: &str = ". Yuanbao moved out of core into the 'yuanbao' plugin: install it with `hermes plugins install yuanbao`";
+const DINGTALK_HINT: &str = ". DingTalk moved out of core into the 'dingtalk' plugin: install it with `hermes plugins install dingtalk`";
 
 fn hint(platform: &str) -> String {
     if platform == "yuanbao" {
@@ -90,7 +91,11 @@ fn moved_platform_hint_is_normalized_and_registry_gated() {
     let calls: RefCell<Vec<String>> = RefCell::new(Vec::new());
     let recording_hint = |name: &str| {
         calls.borrow_mut().push(name.to_owned());
-        hint(name)
+        if name == "dingtalk" {
+            DINGTALK_HINT.to_owned()
+        } else {
+            String::new()
+        }
     };
 
     let missing = moved_platform_hint("  DingTalk ", &|_| false, &recording_hint);
