@@ -277,7 +277,8 @@ fn only_changed_commands_are_mutated() {
 
 #[test]
 fn non_patchable_differences_upsert_without_deleting() {
-    let desired = admin();
+    let mut desired = admin();
+    desired["dm_permission"] = json!(true);
     let mut current = admin();
     current["dm_permission"] = json!(false);
     let (mut client, log) = client(vec![desired.clone()], vec![registry_entry("42", current)]);
@@ -356,6 +357,7 @@ fn obsolete_commands_are_deleted_before_the_cap_is_filled_again() {
         safe_sync_slash_commands(&mut client).unwrap(),
         SyncSummary {
             total: 100,
+            unchanged: 99,
             created: 1,
             deleted: 1,
             ..SyncSummary::default()
