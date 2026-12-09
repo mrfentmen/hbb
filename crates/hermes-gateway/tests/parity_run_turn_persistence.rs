@@ -40,30 +40,39 @@ fn shape(result: serde_json::Value, source: ShapeSource, ctx: ShapeContext<'_>) 
 #[test]
 fn local_final_never_receives_the_platform_reasoning_block() {
     let result = json!({"last_reasoning": "private chain"});
-    let local = hmwa_prepend_reasoning(&result, "final answer", false, true, ReasoningStyle::Code);
-    let telegram =
-        hmwa_prepend_reasoning(&result, "final answer", false, true, ReasoningStyle::Code);
-    assert_eq!(local, "final answer");
-    assert!(telegram.contains("private chain"));
-    assert!(telegram.ends_with("final answer"));
-    assert!(telegram.starts_with("💭"));
-
     // The LOCAL gate is applied by the caller: a local viewer never asks for the block.
-    let local_shown = hermes_gateway::run_turn_persistence::show_reasoning_for_source(
+    let local_show = hermes_gateway::run_turn_persistence::show_reasoning_for_source(
         Platform::Local,
         false,
         Some(true),
         false,
     );
-    assert!(!local_shown);
-    assert!(
-        hermes_gateway::run_turn_persistence::show_reasoning_for_source(
-            Platform::Telegram,
-            false,
-            Some(true),
-            false,
-        )
+    let telegram_show = hermes_gateway::run_turn_persistence::show_reasoning_for_source(
+        Platform::Telegram,
+        false,
+        Some(true),
+        false,
     );
+    let local = hmwa_prepend_reasoning(
+        &result,
+        "final answer",
+        false,
+        local_show,
+        ReasoningStyle::Code,
+    );
+    let telegram = hmwa_prepend_reasoning(
+        &result,
+        "final answer",
+        false,
+        telegram_show,
+        ReasoningStyle::Code,
+    );
+    assert!(!local_show);
+    assert!(telegram_show);
+    assert_eq!(local, "final answer");
+    assert!(telegram.contains("private chain"));
+    assert!(telegram.ends_with("final answer"));
+    assert!(telegram.starts_with("💭"));
     assert!(
         !hermes_gateway::run_turn_persistence::show_reasoning_for_source(
             Platform::Mattermost,
@@ -155,10 +164,12 @@ fn silence_markers_are_exact_whole_responses() {
         assert!(is_intentional_silence_response(marker), "{marker}");
         assert!(is_intentional_silence_response(&format!("  {marker}  ")));
         assert!(is_intentional_silence_response(&format!("*{marker}*")));
-        assert!(is_intentional_silence_response(&format!(
-            "[\u{200b}{marker}]"
-        )));
     }
+    // Format characters and bracket padding are rendering artifacts of a bracketed marker only;
+    // a bare marker does not gain a bracketed form.
+    assert!(is_intentional_silence_response("[\u{200b}SILENT]"));
+    assert!(is_intentional_silence_response("[  SILENT  ]"));
+    assert!(!is_intentional_silence_response("[NO_REPLY]"));
     assert!(!is_intentional_silence_response(""));
     assert!(!is_intentional_silence_response("I said NO_REPLY earlier"));
     assert!(!is_intentional_silence_response("[SILENT] nothing new"));
