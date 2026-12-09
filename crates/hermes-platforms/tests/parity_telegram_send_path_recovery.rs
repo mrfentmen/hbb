@@ -44,7 +44,10 @@ fn recovery_edge_sweeps_once_for_the_adapters_own_identity() {
     assert!(!recovery.task_active());
 
     // Healthy polling is not another degraded -> healthy edge.
-    assert_eq!(recovery.sweep_pass(|_, _| panic!("no sweep is pending")), SweepPass::NoTask);
+    assert_eq!(
+        recovery.sweep_pass(|_, _| panic!("no sweep is pending")),
+        SweepPass::NoTask
+    );
 }
 
 #[test]
@@ -98,18 +101,27 @@ fn no_runner_degraded_or_stopped_adapters_do_not_sweep() {
     let mut no_runner = Recovery::new("telegram", None);
     no_runner.has_runner = false;
     assert!(!no_runner.schedule_sweep());
-    assert_eq!(no_runner.sweep_pass(|_, _| panic!("no runner seam")), SweepPass::NoTask);
+    assert_eq!(
+        no_runner.sweep_pass(|_, _| panic!("no runner seam")),
+        SweepPass::NoTask
+    );
 
     let mut degraded = Recovery::new("telegram", None);
     degraded.begin_degraded_generation();
     assert!(degraded.schedule_sweep());
-    assert_eq!(degraded.sweep_pass(|_, _| panic!("still degraded")), SweepPass::Skipped);
+    assert_eq!(
+        degraded.sweep_pass(|_, _| panic!("still degraded")),
+        SweepPass::Skipped
+    );
     assert_eq!(degraded.sweeps(), 0);
 
     let mut stopped = Recovery::new("telegram", None);
     stopped.running = false;
     assert!(stopped.schedule_sweep());
-    assert_eq!(stopped.sweep_pass(|_, _| panic!("not running")), SweepPass::Skipped);
+    assert_eq!(
+        stopped.sweep_pass(|_, _| panic!("not running")),
+        SweepPass::Skipped
+    );
     assert_eq!(stopped.sweeps(), 0);
 }
 
