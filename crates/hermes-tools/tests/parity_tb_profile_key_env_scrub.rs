@@ -13,7 +13,7 @@ fn minted_key(slug: &str) -> String {
         .chars()
         .map(|ch| {
             if ch.is_ascii_alphanumeric() {
-                ch.to_ascii_lowercase()
+                ch.to_ascii_uppercase()
             } else {
                 '_'
             }

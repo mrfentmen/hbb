@@ -10,6 +10,9 @@ const SECRET_MARKER: &str = "SYNTH";
 
 fn is_secret(name: &str) -> bool {
     let upper = name.to_ascii_uppercase();
+    if upper.starts_with("ODD_CUSTOM") {
+        return true;
+    }
     [
         "TOKEN",
         "SECRET",

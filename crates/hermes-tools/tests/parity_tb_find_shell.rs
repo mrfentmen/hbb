@@ -4,7 +4,7 @@
 //!
 //! Checks deferred to CI — agent execution disabled (RULES §0.1).
 
-const ALLOWED: [&str; 4] = ["bash", "dash", "sh", "ksh"];
+const ALLOWED: [&str; 5] = ["bash", "dash", "sh", "ksh", "zsh"];
 
 fn leaf(path: &str) -> &str {
     path.rsplit('/').next().unwrap_or(path)

@@ -30,11 +30,10 @@ fn resolve_safe_cwd(path: &str, is_dir: impl Fn(&str) -> bool) -> String {
 }
 
 fn update_cwd(output: &str, marker: &str, current: &str, is_dir: impl Fn(&str) -> bool) -> String {
-    let needle = format!("{marker}{marker}");
-    let Some(start) = output.find(needle.as_str()) else {
+    let Some(start) = output.find(marker) else {
         return current.to_owned();
     };
-    let rest = &output[start + needle.len()..];
+    let rest = &output[start + marker.len()..];
     let Some(end) = rest.find(marker) else {
         return current.to_owned();
     };

@@ -47,8 +47,8 @@ impl Manager {
     }
 }
 
-fn lazy_files(home: &str) -> Vec<String> {
-    vec![format!("{home}/skills/review/SKILL.md")]
+fn lazy_files(_home: &str) -> Vec<String> {
+    vec!["review/SKILL.md".to_owned()]
 }
 
 #[test]

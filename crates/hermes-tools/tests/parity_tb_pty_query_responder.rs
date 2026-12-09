@@ -31,6 +31,9 @@ fn classify(pending: &[u8], rows: u32, cols: u32) -> Verdict {
     }
     if pending.starts_with(b"\x1b[?") {
         let digits = &pending[3..];
+        if digits.is_empty() {
+            return Verdict::Wait;
+        }
         if digits.ends_with(b"$p") {
             let mode = &digits[..digits.len() - 2];
             if !mode.is_empty()

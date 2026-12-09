@@ -36,10 +36,10 @@ fn build_payload(command: &str, stdin_data: Option<&str>, password: Option<&str>
         };
     }
     let count = command.matches("sudo").count();
-    let lines = password.unwrap_or("").repeat(count);
+    let lines: Vec<String> = (0..count).map(|_| password.unwrap_or("").to_owned()).collect();
     Payload {
         command: askpass_command(command, count),
-        stdin: format!("{lines}\n{callers_stdin}"),
+        stdin: format!("{}\n{callers_stdin}", lines.join("\n")),
     }
 }
 
