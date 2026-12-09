@@ -151,7 +151,7 @@ pub fn send_media_via_adapter(
     request: &MediaSendRequest<'_>,
     job: &mut Map<String, Value>,
 ) -> Vec<String> {
-    let job_id = job.get("id").and_then(Value::as_str).unwrap_or("?");
+    let job_id = job.get("id").and_then(Value::as_str).unwrap_or("?").to_owned();
     let mut errors = Vec::new();
     for (raw_path, _) in request.media_files {
         if !request.filtered_paths.contains(raw_path) {
@@ -179,7 +179,7 @@ pub fn send_media_via_adapter(
             request.metadata,
         ) else {
             note_target_error(
-                job_id,
+                &job_id,
                 &format!("cannot send media {media_path}: gateway loop unavailable"),
                 &mut errors,
             );
@@ -190,7 +190,7 @@ pub fn send_media_via_adapter(
         } else if !result.success {
             let detail = result.error.unwrap_or_else(|| "unknown".to_owned());
             note_target_error(
-                job_id,
+                &job_id,
                 &format!("media send failed for {media_path}: {detail}"),
                 &mut errors,
             );
