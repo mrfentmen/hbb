@@ -34,6 +34,16 @@ fn sha256(data: &[u8]) -> [u8; 32] {
 #[test]
 fn schnorr_sign_matches_official_bip340_vector_zero() {
     let signature = schnorr_sign(&[0u8; 32], TEST_PRIVATE_KEY, Some([0u8; 32])).unwrap();
+    let key_one = format!("{}01", "00".repeat(31));
+    assert_eq!(
+        public_key_hex(&key_one).unwrap().to_uppercase(),
+        "79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798"
+    );
+    let key_two = format!("{}02", "00".repeat(31));
+    assert_eq!(
+        public_key_hex(&key_two).unwrap().to_uppercase(),
+        "C6047F9441ED7D6D3045406E95C07CD85C778E4B8CEF3CA7ABAC09B95C709EE5"
+    );
     assert_eq!(
         public_key_hex(TEST_PRIVATE_KEY).unwrap().to_uppercase(),
         "F9308A019258C31049344F85F89D5229B531C845836F99B08601F113BCE036F9"
