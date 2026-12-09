@@ -69,3 +69,6 @@ pub mod telegram;
 pub mod telegram_chunking;
 pub mod telegram_media_retry;
 pub mod telegram_topic_transfer;
+
+/// In-chat Google Chat `/setup-files` OAuth flow (`setup_files.py` port).
+pub use platforms::google_chat::setup_files as google_chat_setup_files;
