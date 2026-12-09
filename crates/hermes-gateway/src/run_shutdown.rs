@@ -344,7 +344,7 @@ pub fn should_emit_long_running_notification(
 }
 
 /// `_StopContext` (upstream lines 192-207) threaded through the stop phases.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct StopContext {
     pub deferred_count: i64,
     pub started_at: Option<f64>,
