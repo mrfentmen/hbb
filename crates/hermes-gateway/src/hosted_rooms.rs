@@ -1319,10 +1319,10 @@ pub fn append_event(
     let (actor, _) = validate_actor(&request.actor, &request.kind)?;
     request.actor = actor;
     request.authority_gateway_id = actor_id(&request.authority_gateway_id, "authority_gateway_id")?;
-    if request.actor["kind"] == json!("gateway") {
-        if request.actor["id"] != json!(request.authority_gateway_id) {
-            return Err(invalid("gateway actor.id must match authority_gateway_id"));
-        }
+    if request.actor["kind"] == json!("gateway")
+        && request.actor["id"] != json!(request.authority_gateway_id)
+    {
+        return Err(invalid("gateway actor.id must match authority_gateway_id"));
     }
     request.authority_epoch = require_positive_int(request.authority_epoch, "authority_epoch")?;
     if !request.payload.is_object() {
