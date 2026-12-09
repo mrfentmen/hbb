@@ -82,9 +82,9 @@ pub fn platform_build_print(
             }
         }
     }
-    let config = digest(&json_value([json_value(filtered), Value::Bool(registered)]));
+    let config = digest(&Value::Array(vec![filtered, Value::Bool(registered)]));
     let env = env.map(|values| {
-        let owned: BTreeMap<&String, &String> = values
+        let owned: BTreeMap<String, String> = values
             .iter()
             .filter(|(name, _)| {
                 owned_prefixes.iter().any(|prefix| name.starts_with(prefix))
@@ -92,8 +92,9 @@ pub fn platform_build_print(
                         name.as_str() == read.as_str() || name.starts_with(&format!("{read}_"))
                     })
             })
+            .map(|(name, value)| (name.clone(), value.clone()))
             .collect();
-        digest(&json_value(owned))
+        digest(&string_map(&owned))
     });
     BuildPrint { config, env }
 }
@@ -156,19 +157,19 @@ pub fn receipt(
     reasons: &BTreeMap<String, String>,
     installed: &[String],
 ) -> Value {
-    json_value(Map::from_iter([
+    Value::Object(Map::from_iter([
         ("applied".to_owned(), Value::Bool(true)),
         ("profile".to_owned(), Value::String(profile.to_owned())),
         (
             "changed".to_owned(),
             Value::Bool(!started.is_empty() || !restarted.is_empty() || !stopped.is_empty()),
         ),
-        ("started".to_owned(), json_value(started)),
-        ("restarted".to_owned(), json_value(restarted)),
-        ("stopped".to_owned(), json_value(stopped)),
-        ("platforms".to_owned(), json_value(states)),
-        ("reasons".to_owned(), json_value(reasons)),
-        ("installed".to_owned(), json_value(installed)),
+        ("started".to_owned(), string_array(started)),
+        ("restarted".to_owned(), string_array(restarted)),
+        ("stopped".to_owned(), string_array(stopped)),
+        ("platforms".to_owned(), string_map(states)),
+        ("reasons".to_owned(), string_map(reasons)),
+        ("installed".to_owned(), string_array(installed)),
     ]))
 }
 
@@ -194,7 +195,7 @@ pub fn unserved_receipt(profile: &str, stopped: &[String]) -> Value {
         );
         let mut sorted = stopped.to_vec();
         sorted.sort();
-        obj.insert("stopped".to_owned(), json_value(sorted));
+        obj.insert("stopped".to_owned(), string_array(&sorted));
     }
     answer
 }
@@ -311,7 +312,7 @@ impl PlatformChangeLedger {
         for field in CHANGE_LISTS {
             let names: Vec<String> = lists.get(field).cloned().unwrap_or_default();
             any_change |= !names.is_empty() && field != "installed";
-            answer.insert(field.to_owned(), json_value(names));
+            answer.insert(field.to_owned(), string_array(&names));
         }
         answer.insert("changed".to_owned(), Value::Bool(any_change));
         Some(Value::Object(answer))
@@ -353,12 +354,12 @@ pub fn resolve_home(
 
 /// The answer while a reconcile is still connecting (upstream verb timeout).
 pub fn pending_answer(plan: &PlatformPlan, installing: bool) -> Value {
-    json_value(Map::from_iter([
+    Value::Object(Map::from_iter([
         ("applied".to_owned(), Value::Bool(true)),
         ("pending".to_owned(), Value::Bool(true)),
-        ("starting".to_owned(), json_value(&plan.start)),
-        ("restarting".to_owned(), json_value(&plan.restart)),
-        ("stopping".to_owned(), json_value(&plan.stop)),
+        ("starting".to_owned(), string_set(&plan.start)),
+        ("restarting".to_owned(), string_set(&plan.restart)),
+        ("stopping".to_owned(), string_set(&plan.stop)),
         ("installing".to_owned(), Value::Bool(installing)),
     ]))
 }
@@ -370,8 +371,25 @@ fn home_key(path: &str) -> String {
     }
 }
 
-fn json_value<T: serde::Serialize>(value: T) -> Value {
-    serde_json::to_value(value).unwrap_or(Value::Null)
+fn string_array(values: &[String]) -> Value {
+    Value::Array(values.iter().cloned().map(Value::String).collect())
+}
+
+fn string_set(values: &BTreeSet<String>) -> Value {
+    Value::Array(values.iter().cloned().map(Value::String).collect())
+}
+
+fn string_map(values: &BTreeMap<String, String>) -> Value {
+    Value::Object(
+        values
+            .iter()
+            .map(|(name, value)| (name.clone(), Value::String(value.clone())))
+            .collect(),
+    )
+}
+
+fn json_string(text: &str) -> String {
+    serde_json::to_string(text).unwrap_or_else(|_| "\"\"".to_owned())
 }
 
 fn digest(material: &Value) -> String {
@@ -397,7 +415,7 @@ fn canonical_json(value: &Value) -> String {
         Value::Null => "null".to_owned(),
         Value::Bool(flag) => flag.to_string(),
         Value::Number(number) => number.to_string(),
-        Value::String(text) => json_value(text).to_string(),
+        Value::String(text) => json_string(text),
         Value::Array(items) => {
             let parts: Vec<String> = items.iter().map(canonical_json).collect();
             format!("[{}]", parts.join(","))
@@ -410,7 +428,7 @@ fn canonical_json(value: &Value) -> String {
                 .map(|key| {
                     format!(
                         "{}:{}",
-                        json_value(key).to_string(),
+                        json_string(key),
                         canonical_json(&map[*key])
                     )
                 })
