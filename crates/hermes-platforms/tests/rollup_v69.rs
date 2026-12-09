@@ -3671,7 +3671,7 @@ const COMPLETION_REPORT: &[(&str, &str)] = &[
     ("packages shipped", "2 (hermes-batch, hermes-platforms)"),
     (
         "evidence test files",
-        "58 (57 claimed by rollup_v34's table + this rollup)",
+        "57 (56 claimed by rollup_v34's table + this rollup)",
     ),
     (
         "test-file tests",
@@ -3738,8 +3738,8 @@ fn task_700_lane_completion_report_published() {
     let batch_tests = list_rs(&batch_dir().join("tests"));
     let test_files = platform_tests.len() + batch_tests.len();
     assert_eq!(
-        test_files, 58,
-        "task 700: the test-file count moved (57 claimed + this rollup) — re-pin"
+        test_files, 57,
+        "task 700: the test-file count moved (56 claimed + this rollup) — re-pin"
     );
     let mut test_fns = 0usize;
     for path in platform_tests.iter().chain(batch_tests.iter()) {
