@@ -701,6 +701,39 @@ impl TaskWatch {
     }
 }
 
+/// Filters for `TaskStore::list`; grouped so the upstream seven filter arguments
+/// do not become an eight-argument Rust function.
+#[derive(Debug, Clone)]
+pub struct ListFilter<'a> {
+    pub context_id: &'a str,
+    pub state: &'a str,
+    pub page_size: usize,
+    pub offset: usize,
+    pub agent_slug: &'a str,
+    pub tenant: &'a str,
+    pub with_total: bool,
+}
+
+impl Default for ListFilter<'_> {
+    fn default() -> Self {
+        Self {
+            context_id: "",
+            state: "",
+            page_size: 50,
+            offset: 0,
+            agent_slug: "",
+            tenant: "",
+            with_total: false,
+        }
+    }
+}
+
+impl ListFilter<'_> {
+    pub fn new() -> Self {
+        Self::default()
+    }
+}
+
 /// A page of tasks; `total` is `Some` only for `with_total` callers.
 #[derive(Debug, Clone)]
 pub struct TaskPage {
@@ -918,40 +951,35 @@ impl TaskStore {
         Some(TaskWatch { pair })
     }
 
-    pub fn list(
-        &self,
-        context_id: &str,
-        state: &str,
-        page_size: usize,
-        offset: usize,
-        agent_slug: &str,
-        tenant: &str,
-        with_total: bool,
-    ) -> TaskPage {
-        let page_size = page_size.clamp(1, 100);
+    pub fn list(&self, filter: &ListFilter<'_>) -> TaskPage {
+        let page_size = filter.page_size.clamp(1, 100);
         let inner = self.inner.lock().expect("task store lock");
         let records: Vec<TaskRecord> = inner
             .tasks
             .iter()
             .rev()
             .filter(|rec| {
-                Self::in_scope(*rec, agent_slug, tenant)
-                    && (context_id.is_empty() || rec.context_id == context_id)
-                    && (state.is_empty() || rec.state == state)
+                Self::in_scope(rec, filter.agent_slug, filter.tenant)
+                    && (filter.context_id.is_empty() || rec.context_id == filter.context_id)
+                    && (filter.state.is_empty() || rec.state == filter.state)
             })
             .cloned()
             .collect();
         let total = records.len();
-        let page: Vec<TaskRecord> = records.into_iter().skip(offset).take(page_size).collect();
-        let next_offset = if offset + page_size < total {
-            offset + page_size
+        let page: Vec<TaskRecord> = records
+            .into_iter()
+            .skip(filter.offset)
+            .take(page_size)
+            .collect();
+        let next_offset = if filter.offset + page_size < total {
+            filter.offset + page_size
         } else {
             0
         };
         TaskPage {
             records: page,
             next_offset,
-            total: with_total.then_some(total),
+            total: filter.with_total.then_some(total),
         }
     }
 

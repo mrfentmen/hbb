@@ -8,7 +8,8 @@ use hermes_platforms::a2a_protocol::{
     list_conversations, load_conversation, logged_input, max_pingpong_turns, message_context_id,
     new_context_id, new_task_id, now_iso, persist_message, send_message_response,
     skills_from_toolsets, sse_data, sse_done, status_update, stream_task, text_message, text_part,
-    unwrap_send_message_response, AgentCardParams, Metrics, RateLimiter, TaskStore, Toolsets,
+    unwrap_send_message_response, AgentCardParams, ListFilter, Metrics, RateLimiter, TaskStore,
+    Toolsets,
     TurnTracker, ERR_METHOD_NOT_FOUND, ERR_RATE_LIMITED, ERR_TASK_NOT_CANCELABLE,
     ERR_TASK_NOT_FOUND, ERR_UNAUTHORIZED, ERR_UNTRUSTED_PEER, HARD_MAX_PINGPONG,
     INPUT_REQUIRED_MARKER, ROLE_AGENT, ROLE_USER, STATE_COMPLETED, STATE_FAILED,
@@ -343,10 +344,17 @@ fn task_listing_and_push_config_follow_upstream_order() {
     store.create("t2", "c2", "p", "", "", "");
     store.create("t3", "c1", "p", "", "", "");
     store.complete("t1", STATE_COMPLETED, "");
-    let page = store.list("c1", "", 50, 0, "", "", false);
+    let page = store.list(&ListFilter {
+        context_id: "c1",
+        ..ListFilter::new()
+    });
     let ids: Vec<&str> = page.records.iter().map(|r| r.task_id.as_str()).collect();
     assert_eq!(ids, ["t3", "t1"]);
-    let page = store.list("", STATE_SUBMITTED, 50, 0, "", "", true);
+    let page = store.list(&ListFilter {
+        state: STATE_SUBMITTED,
+        with_total: true,
+        ..ListFilter::new()
+    });
     let ids: Vec<&str> = page.records.iter().map(|r| r.task_id.as_str()).collect();
     assert_eq!(ids, ["t3", "t2"]);
     assert_eq!(page.total, Some(2));
