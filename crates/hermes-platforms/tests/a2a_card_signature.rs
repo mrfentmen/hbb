@@ -25,11 +25,7 @@ fn card() -> Value {
 }
 
 fn signed(base: &Value, kid: &str, alg: &str, signature: &[u8]) -> Value {
-    let protected = b64url_encode(
-        json!({"alg": alg, "kid": kid})
-            .to_string()
-            .as_bytes(),
-    );
+    let protected = b64url_encode(json!({"alg": alg, "kid": kid}).to_string().as_bytes());
     let payload = b64url_encode(canonicalize(base).expect("card canonicalises"));
     let expected_input = format!("{protected}.{payload}");
     assert_eq!(
@@ -51,11 +47,14 @@ fn trusted(jwk: Value) -> BTreeMap<String, Value> {
 #[test]
 fn canonicalize_excludes_signatures_and_sorts_keys() {
     let mut signed = card();
-    signed
-        .as_object_mut()
-        .expect("card is an object")
-        .insert("signatures".into(), json!([{"protected": "x", "signature": "y"}]));
-    assert_eq!(canonicalize(&signed).unwrap(), canonicalize(&card()).unwrap());
+    signed.as_object_mut().expect("card is an object").insert(
+        "signatures".into(),
+        json!([{"protected": "x", "signature": "y"}]),
+    );
+    assert_eq!(
+        canonicalize(&signed).unwrap(),
+        canonicalize(&card()).unwrap()
+    );
     assert_eq!(
         String::from_utf8(canonicalize(&json!({"b": 1, "a": 2})).unwrap()).unwrap(),
         "{\"a\":2,\"b\":1}"
@@ -126,13 +125,16 @@ fn forged_signature_under_a_legitimate_kid_is_refused() {
     assert!(reason.contains("forged"), "{reason}");
 
     let genuine = signed(&base, "signer-1", "ES256", b"legit-signature");
-    assert!(verify_card_signatures(
-        Some(&genuine),
-        &anchors,
-        false,
-        |_alg: &str, _input: &[u8], signature: &[u8], _key: &Value| signature == b"legit-signature",
-    )
-    .0);
+    assert!(
+        verify_card_signatures(
+            Some(&genuine),
+            &anchors,
+            false,
+            |_alg: &str, _input: &[u8], signature: &[u8], _key: &Value| signature
+                == b"legit-signature",
+        )
+        .0
+    );
 }
 
 #[test]

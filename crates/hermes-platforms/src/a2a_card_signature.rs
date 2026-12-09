@@ -26,7 +26,10 @@ pub const ALLOWED_ALGS: &[&str] = &[
 const B64URL: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
 fn b64_value(byte: u8) -> Option<u8> {
-    B64URL.iter().position(|&candidate| candidate == byte).map(|index| index as u8)
+    B64URL
+        .iter()
+        .position(|&candidate| candidate == byte)
+        .map(|index| index as u8)
 }
 
 /// Decode unpadded or padded base64url; invalid characters or a 1-character tail are rejected.
@@ -153,7 +156,8 @@ where
         if require {
             return (
                 false,
-                "A2A_REQUIRE_CARD_SIGNATURE is set but no A2A_TRUSTED_SIGNERS are configured".into(),
+                "A2A_REQUIRE_CARD_SIGNATURE is set but no A2A_TRUSTED_SIGNERS are configured"
+                    .into(),
             );
         }
         if has_signatures {
@@ -258,10 +262,7 @@ where
 /// Parse `A2A_TRUSTED_SIGNERS` into `{kid: jwk}`: inline JWKS JSON or a path read by the host.
 /// Keys without a usable `kid` are kept under a synthetic handle and still tried. Anything
 /// unparseable returns an empty map so a misconfiguration fails inert.
-pub fn load_trusted_signers<F>(
-    raw: &str,
-    read_file: F,
-) -> BTreeMap<String, Value>
+pub fn load_trusted_signers<F>(raw: &str, read_file: F) -> BTreeMap<String, Value>
 where
     F: FnOnce(&str) -> Result<String, String>,
 {
@@ -295,9 +296,7 @@ where
 fn trusted_handle(jwk: &Value, index: usize) -> String {
     match jwk.get("kid") {
         Some(Value::String(kid)) if !kid.is_empty() => kid.clone(),
-        Some(Value::Number(number))
-            if number.as_f64().is_some_and(|value| value != 0.0) =>
-        {
+        Some(Value::Number(number)) if number.as_f64().is_some_and(|value| value != 0.0) => {
             number.to_string()
         }
         Some(Value::Bool(true)) => "True".into(),
