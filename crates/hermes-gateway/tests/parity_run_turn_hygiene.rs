@@ -9,16 +9,15 @@ use serde_json::{json, Value};
 
 use hermes_gateway::run_turn_hygiene::{
     adopt_transcript, after_wait_timeout, apply_result_outcome, bound_model_input_without_hygiene,
-    cancel_decision, codex_auto_mode, cooldown_for_failure, compression_messages,
-    compression_task_id, compression_thresholds, compression_made_progress, effective_ceiling,
-    hygiene_compaction_recovered, hygiene_wait_should_extend,
-    make_plan, next_wait_action, no_commit_reason, parse_config, read_hygiene_config,
-    recovery_after_adoption, resolve_settings, resolve_token_count, run_session_hygiene,
-    timeout_outcome, turn_hold_budget, turn_hold_outcome, unwind_outcome, wait_for_summary,
-    AdoptContext, AdoptSink, Adoption, AgentRuntime, Attempt, CompressionSignals,
-    DetachContext, FenceState, HygieneError, HygieneFlow, HygienePlan, HygieneSettings, HygieneWorker,
-    Notice, PollResult, SessionEntry, TokenSource, WaitAction, HYGIENE_COMPRESSION_TRIGGER,
-    HYGIENE_TURNHOLD_RETRY_SECONDS,
+    cancel_decision, codex_auto_mode, compression_made_progress, compression_messages,
+    compression_task_id, compression_thresholds, cooldown_for_failure, effective_ceiling,
+    hygiene_compaction_recovered, hygiene_wait_should_extend, make_plan, next_wait_action,
+    no_commit_reason, parse_config, read_hygiene_config, recovery_after_adoption, resolve_settings,
+    resolve_token_count, run_session_hygiene, timeout_outcome, turn_hold_budget, turn_hold_outcome,
+    unwind_outcome, wait_for_summary, AdoptContext, AdoptSink, Adoption, AgentRuntime, Attempt,
+    CompressionSignals, DetachContext, FenceState, HygieneError, HygieneFlow, HygienePlan,
+    HygieneSettings, HygieneWorker, Notice, PollResult, SessionEntry, TokenSource, WaitAction,
+    HYGIENE_COMPRESSION_TRIGGER, HYGIENE_TURNHOLD_RETRY_SECONDS,
 };
 
 fn close(left: f64, right: f64) -> bool {
@@ -145,16 +144,44 @@ fn plan_uses_real_tokens_and_skips_on_cooldown_or_in_flight() {
     assert_eq!(plan.approx_tokens, 900);
     assert_eq!(plan.warn_token_threshold, 950);
 
-    let under = make_plan(&settings, 1000, 4, (849, TokenSource::Estimated), None, false);
+    let under = make_plan(
+        &settings,
+        1000,
+        4,
+        (849, TokenSource::Estimated),
+        None,
+        false,
+    );
     assert!(!under.needs_compress);
 
     // Hard message count forces compression even with tiny token counts.
-    let forced = make_plan(&settings, 1_000_000, 12, (5, TokenSource::Estimated), None, false);
+    let forced = make_plan(
+        &settings,
+        1_000_000,
+        12,
+        (5, TokenSource::Estimated),
+        None,
+        false,
+    );
     assert!(forced.needs_compress);
 
-    let cooling = make_plan(&settings, 1000, 4, (900, TokenSource::Actual), Some(120.0), false);
+    let cooling = make_plan(
+        &settings,
+        1000,
+        4,
+        (900, TokenSource::Actual),
+        Some(120.0),
+        false,
+    );
     assert!(!cooling.needs_compress);
-    let expired = make_plan(&settings, 1000, 4, (900, TokenSource::Actual), Some(-1.0), false);
+    let expired = make_plan(
+        &settings,
+        1000,
+        4,
+        (900, TokenSource::Actual),
+        Some(-1.0),
+        false,
+    );
     assert!(expired.needs_compress);
     let in_flight = make_plan(&settings, 1000, 4, (900, TokenSource::Actual), None, true);
     assert!(!in_flight.needs_compress);
@@ -300,11 +327,26 @@ fn wait_for_summary_stops_at_the_turn_hold_and_at_a_cancelled_fence() {
 #[test]
 fn cancel_fence_decisions_and_cooldown_ladder_match_upstream() {
     let fence = FenceState::default();
-    assert_eq!(cancel_decision(&fence, None), hermes_gateway::run_turn_hygiene::CancelDecision::Retry);
-    assert_eq!(cancel_decision(&fence, Some(true)), hermes_gateway::run_turn_hygiene::CancelDecision::Cancelled);
-    assert_eq!(cancel_decision(&fence, Some(false)), hermes_gateway::run_turn_hygiene::CancelDecision::Adopt);
-    let committing = FenceState { commit_in_flight: true, ..fence };
-    assert_eq!(cancel_decision(&committing, Some(true)), hermes_gateway::run_turn_hygiene::CancelDecision::Adopt);
+    assert_eq!(
+        cancel_decision(&fence, None),
+        hermes_gateway::run_turn_hygiene::CancelDecision::Retry
+    );
+    assert_eq!(
+        cancel_decision(&fence, Some(true)),
+        hermes_gateway::run_turn_hygiene::CancelDecision::Cancelled
+    );
+    assert_eq!(
+        cancel_decision(&fence, Some(false)),
+        hermes_gateway::run_turn_hygiene::CancelDecision::Adopt
+    );
+    let committing = FenceState {
+        commit_in_flight: true,
+        ..fence
+    };
+    assert_eq!(
+        cancel_decision(&committing, Some(true)),
+        hermes_gateway::run_turn_hygiene::CancelDecision::Adopt
+    );
 
     assert!(close(cooldown_for_failure(0, 300.0), 300.0));
     assert!(close(cooldown_for_failure(1, 300.0), 300.0));
@@ -321,11 +363,19 @@ fn recovery_requires_a_real_rewrite_and_material_shrink() {
     assert!(!compression_made_progress(8, 8, 1000, 990));
     assert!(!compression_made_progress(8, 8, 0, 0));
 
-    assert!(hygiene_compaction_recovered(false, true, false, 8, 4, 1000, 1000));
-    assert!(hygiene_compaction_recovered(false, false, true, 8, 8, 1000, 900));
-    assert!(!hygiene_compaction_recovered(true, true, false, 8, 4, 1000, 1000));
+    assert!(hygiene_compaction_recovered(
+        false, true, false, 8, 4, 1000, 1000
+    ));
+    assert!(hygiene_compaction_recovered(
+        false, false, true, 8, 8, 1000, 900
+    ));
+    assert!(!hygiene_compaction_recovered(
+        true, true, false, 8, 4, 1000, 1000
+    ));
     // The no-op path reuses pre-compression counts: numbers alone are not recovery.
-    assert!(!hygiene_compaction_recovered(false, false, false, 8, 8, 1000, 1000));
+    assert!(!hygiene_compaction_recovered(
+        false, false, false, 8, 8, 1000, 1000
+    ));
 }
 
 #[test]
@@ -338,7 +388,10 @@ fn no_commit_reason_reads_per_attempt_signals_in_order() {
         skipped_due_to_lock: Some("held".to_string()),
         ..CompressionSignals::default()
     };
-    assert_eq!(no_commit_reason(&signals), "attempt skipped: compression lease held by another process");
+    assert_eq!(
+        no_commit_reason(&signals),
+        "attempt skipped: compression lease held by another process"
+    );
 
     let signals = CompressionSignals {
         attempt_recorded: true,
@@ -359,20 +412,29 @@ fn no_commit_reason_reads_per_attempt_signals_in_order() {
         summary_warning: Some("slow model".to_string()),
         ..CompressionSignals::default()
     };
-    assert_eq!(no_commit_reason(&signals), "attempt summary timed out: slow model");
+    assert_eq!(
+        no_commit_reason(&signals),
+        "attempt summary timed out: slow model"
+    );
 
     let signals = CompressionSignals {
         attempt_recorded: true,
         last_attempt_in_place: Some(false),
         ..CompressionSignals::default()
     };
-    assert_eq!(no_commit_reason(&signals), "no session_db on the hygiene agent");
+    assert_eq!(
+        no_commit_reason(&signals),
+        "no session_db on the hygiene agent"
+    );
 
     let signals = CompressionSignals {
         has_session_db: true,
         ..signals
     };
-    assert_eq!(no_commit_reason(&signals), "in-place commit did not complete");
+    assert_eq!(
+        no_commit_reason(&signals),
+        "in-place commit did not complete"
+    );
 }
 
 #[test]
@@ -608,7 +670,10 @@ fn apply_result_sets_cooldown_on_abort_and_reset_on_recovery() {
     let outcome = apply_result_outcome(&signals, &plan, &adoption, false, 300.0);
     assert_eq!(outcome.stamp, Some("AGENT_COMPRESSION_COOLDOWN"));
     assert_eq!(outcome.notice, Some(Notice::Abort));
-    assert_eq!(outcome.cooldown_reason.as_deref(), Some("aux model exploded"));
+    assert_eq!(
+        outcome.cooldown_reason.as_deref(),
+        Some("aux model exploded")
+    );
     assert!(!outcome.reset_streak);
 
     let healthy = CompressionSignals::default();
@@ -667,7 +732,10 @@ fn turn_hold_timeout_and_unwind_outcomes_stay_fail_closed() {
             total_exhausted: true
         })
     );
-    assert!(outcome.cooldown_reason.unwrap().contains("total ceiling exhausted"));
+    assert!(outcome
+        .cooldown_reason
+        .unwrap()
+        .contains("total ceiling exhausted"));
 
     let (outcome, _) = timeout_outcome(&FenceState::default(), false, -1.0, "sid-1");
     assert_eq!(outcome.cooldown_seconds, None);
@@ -799,7 +867,10 @@ fn turn_flow_bounds_every_miss_and_keeps_a_landed_summary_byte_identical() {
 
     // Four messages are the floor for hygiene at all.
     let short = TestFlow::new(settings.clone(), needy_plan(), runtime_with_api_key());
-    assert_eq!(run_session_hygiene(&short, "telegram", "tg:1", &history[..3], &entry), history[..3]);
+    assert_eq!(
+        run_session_hygiene(&short, "telegram", "tg:1", &history[..3], &entry),
+        history[..3]
+    );
     assert_eq!(short.calls.borrow().detach, 0);
 
     // Disabled compression is an identity below the hard limit, a payload cut above it.
@@ -807,14 +878,20 @@ fn turn_flow_bounds_every_miss_and_keeps_a_landed_summary_byte_identical() {
     disabled.compression_enabled = false;
     disabled.hard_msg_limit = 3;
     let flow = TestFlow::new(disabled, needy_plan(), runtime_with_api_key());
-    assert_eq!(run_session_hygiene(&flow, "telegram", "tg:1", &history, &entry).len(), 3);
+    assert_eq!(
+        run_session_hygiene(&flow, "telegram", "tg:1", &history, &entry).len(),
+        3
+    );
     assert_eq!(flow.calls.borrow().detach, 0);
 
     // No compression this turn still bounds the model payload.
     let mut plan = needy_plan();
     plan.needs_compress = false;
     let flow = TestFlow::new(settings.clone(), plan, runtime_with_api_key());
-    assert_eq!(run_session_hygiene(&flow, "telegram", "tg:1", &history, &entry).len(), 4);
+    assert_eq!(
+        run_session_hygiene(&flow, "telegram", "tg:1", &history, &entry).len(),
+        4
+    );
     assert_eq!(flow.calls.borrow().detach, 0);
 
     // A landed compression is published unchanged, even above the hard limit.
@@ -826,11 +903,17 @@ fn turn_flow_bounds_every_miss_and_keeps_a_landed_summary_byte_identical() {
     assert_eq!(flow.calls.borrow().detached_messages, 6);
 
     // Turn-hold expiry and timeouts leave the full transcript bound, not published.
-    for error in [HygieneError::TimedOut, HygieneError::TurnHoldExceeded("elapsed".to_string())] {
+    for error in [
+        HygieneError::TimedOut,
+        HygieneError::TurnHoldExceeded("elapsed".to_string()),
+    ] {
         let mut flow = TestFlow::new(settings.clone(), needy_plan(), runtime_with_api_key());
         flow.detach_error = Some(error);
         flow.publish = true;
-        assert_eq!(run_session_hygiene(&flow, "telegram", "tg:1", &history, &entry).len(), 4);
+        assert_eq!(
+            run_session_hygiene(&flow, "telegram", "tg:1", &history, &entry).len(),
+            4
+        );
         assert_eq!(flow.calls.borrow().detach, 1);
     }
 }
@@ -880,11 +963,15 @@ fn hygiene_submission_carries_the_trigger_and_live_session_task_id() {
     assert_eq!(compression_task_id(""), "default");
     assert_eq!(codex_auto_mode(None), "native");
     assert_eq!(
-        codex_auto_mode(Some(&json!({"compression": {"codex_app_server_auto": "hermes"}}))),
+        codex_auto_mode(Some(
+            &json!({"compression": {"codex_app_server_auto": "hermes"}})
+        )),
         "hermes"
     );
     assert_eq!(
-        codex_auto_mode(Some(&json!({"compression": {"codex_app_server_auto": "bogus"}}))),
+        codex_auto_mode(Some(
+            &json!({"compression": {"codex_app_server_auto": "bogus"}})
+        )),
         "native"
     );
 }

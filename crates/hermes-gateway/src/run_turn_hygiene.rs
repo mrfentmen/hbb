@@ -195,7 +195,15 @@ fn int_knob(data: &Map<String, Value>, key: &str, current: i64) -> i64 {
 
 fn float_knob(data: &Map<String, Value>, key: &str, current: f64, allow_zero: bool) -> f64 {
     match data.get(key).and_then(py_float) {
-        Some(parsed) if (if allow_zero { parsed >= 0.0 } else { parsed > 0.0 }) => parsed,
+        Some(parsed)
+            if (if allow_zero {
+                parsed >= 0.0
+            } else {
+                parsed > 0.0
+            }) =>
+        {
+            parsed
+        }
         _ => current,
     }
 }
@@ -231,14 +239,19 @@ pub fn read_hygiene_config(settings: &mut HygieneSettings, data: &Value) {
     let Some(comp) = data.get("compression").and_then(Value::as_object) else {
         return;
     };
-    settings.compression_enabled = comp
-        .get("enabled")
-        .map(config_enabled)
-        .unwrap_or(true);
+    settings.compression_enabled = comp.get("enabled").map(config_enabled).unwrap_or(true);
 
-    settings.hard_msg_limit = int_knob(comp, "hygiene_hard_message_limit", settings.hard_msg_limit as i64)
-        as usize;
-    settings.timeout_seconds = float_knob(comp, "hygiene_timeout_seconds", settings.timeout_seconds, false);
+    settings.hard_msg_limit = int_knob(
+        comp,
+        "hygiene_hard_message_limit",
+        settings.hard_msg_limit as i64,
+    ) as usize;
+    settings.timeout_seconds = float_knob(
+        comp,
+        "hygiene_timeout_seconds",
+        settings.timeout_seconds,
+        false,
+    );
     settings.total_ceiling_seconds = float_knob(
         comp,
         "hygiene_total_ceiling_seconds",
@@ -305,7 +318,11 @@ pub fn resolve_settings(
     {
         // A route change clears the pin; otherwise the custom-provider value
         // becomes the context length (the pin stays None).
-        settings.config_context_length = if clear_context_pin { None } else { custom_context };
+        settings.config_context_length = if clear_context_pin {
+            None
+        } else {
+            custom_context
+        };
     }
 
     settings
@@ -348,17 +365,16 @@ pub fn make_plan(
     let (compress_threshold, warn_threshold) =
         compression_thresholds(context_length, settings.threshold_pct);
     let (approx_tokens, _source) = tokens;
-    let mut needs = approx_tokens >= compress_threshold
-        || msg_count >= settings.hard_msg_limit;
+    let mut needs = approx_tokens >= compress_threshold || msg_count >= settings.hard_msg_limit;
 
     if needs && cooldown_remaining.is_some_and(|remaining| remaining > 0.0) {
-        log::info!(
-            "Session hygiene: skipping compression; previous failure cooldown active"
-        );
+        log::info!("Session hygiene: skipping compression; previous failure cooldown active");
         needs = false;
     }
     if needs && in_flight {
-        log::info!("Session hygiene: skipping compression; another compression is already in flight");
+        log::info!(
+            "Session hygiene: skipping compression; another compression is already in flight"
+        );
         needs = false;
     }
 
@@ -508,14 +524,7 @@ pub fn wait_for_summary<W: HygieneWorker>(
             PollResult::Pending => {
                 let now = worker.now();
                 let fence = worker.fence();
-                match after_wait_timeout(
-                    now,
-                    wait_started,
-                    &fence,
-                    settings,
-                    slice,
-                    idle_left,
-                ) {
+                match after_wait_timeout(now, wait_started, &fence, settings, slice, idle_left) {
                     WaitAction::Wait(_) => continue,
                     WaitAction::TurnHoldExceeded(waited) => {
                         return Err(HygieneError::TurnHoldExceeded(format!(
@@ -660,10 +669,7 @@ pub fn bound_model_input_without_hygiene(history: &[Value], limit: usize) -> Vec
     head_end = head_end.min(limit.saturating_sub(1));
     let mut tail_start = history.len() - (limit - head_end);
     while tail_start < history.len()
-        && history[tail_start]
-            .get("role")
-            .and_then(Value::as_str)
-            == Some("tool")
+        && history[tail_start].get("role").and_then(Value::as_str) == Some("tool")
     {
         tail_start += 1;
     }
@@ -757,15 +763,14 @@ pub fn adopt_transcript<S: AdoptSink>(
     let in_tokens = sink.estimate_tokens(&context.history);
     let out_tokens = sink.estimate_tokens(&compressed);
     if rotated && out_tokens > in_tokens {
-        log::warn!(
-            "Gateway hygiene compression would grow the transcript; keeping the original"
-        );
+        log::warn!("Gateway hygiene compression would grow the transcript; keeping the original");
         rotated = false;
         compressed = context.history.clone();
     }
 
     if rotated {
-        if !sink.persist_rotated_child(&entry.session_id, &context.signals.session_id, &compressed) {
+        if !sink.persist_rotated_child(&entry.session_id, &context.signals.session_id, &compressed)
+        {
             log::error!("Session hygiene: failed to persist the compressed transcript; keeping the live entry");
             rotated = false;
             in_place = false;
@@ -828,11 +833,7 @@ pub enum Notice {
 
 /// PARITY: the turn-hold handler (upstream lines 350-430). A watermark-fenced
 /// worker keeps commit admission; without the fence it must be cancelled.
-pub fn turn_hold_outcome(
-    fence: &FenceState,
-    adopted: bool,
-    session_id: &str,
-) -> ApplyOutcome {
+pub fn turn_hold_outcome(fence: &FenceState, adopted: bool, session_id: &str) -> ApplyOutcome {
     let keep_admission = fence.commit_watermark_fenced && !fence.is_cancelled;
     if keep_admission || adopted {
         return ApplyOutcome {
@@ -909,10 +910,7 @@ pub fn timeout_outcome(
 
 /// PARITY: the unwind handler (upstream lines 491-507): revoke commit
 /// admission before the host unwinds, and record a cooldown without a notice.
-pub fn unwind_outcome(
-    failure_cooldown_seconds: f64,
-    session_id: &str,
-) -> ApplyOutcome {
+pub fn unwind_outcome(failure_cooldown_seconds: f64, session_id: &str) -> ApplyOutcome {
     ApplyOutcome {
         reset_streak: false,
         cooldown_seconds: if failure_cooldown_seconds >= 0.0 {
@@ -956,7 +954,11 @@ pub fn apply_result_outcome(
             },
             cooldown_reason: Some(reason),
             stamp: Some("AGENT_COMPRESSION_COOLDOWN"),
-            notice: if fence_noop { None } else { Some(Notice::Abort) },
+            notice: if fence_noop {
+                None
+            } else {
+                Some(Notice::Abort)
+            },
         };
     }
 
@@ -1014,12 +1016,7 @@ pub trait HygieneFlow {
         history: &[Value],
         entry: &SessionEntry,
     ) -> HygienePlan;
-    fn runtime(
-        &self,
-        source: &str,
-        session_key: &str,
-        settings: &HygieneSettings,
-    ) -> AgentRuntime;
+    fn runtime(&self, source: &str, session_key: &str, settings: &HygieneSettings) -> AgentRuntime;
     fn codex_compaction(
         &self,
         settings: &HygieneSettings,
@@ -1064,7 +1061,11 @@ pub fn run_session_hygiene<F: HygieneFlow>(
     let runtime = flow.runtime(source, session_key, &settings);
     if runtime.api_mode.eq_ignore_ascii_case("codex_app_server") {
         flow.codex_compaction(&settings, &plan, history, &runtime);
-    } else if runtime.api_key.as_deref().is_some_and(|key| !key.is_empty()) {
+    } else if runtime
+        .api_key
+        .as_deref()
+        .is_some_and(|key| !key.is_empty())
+    {
         let messages = compression_messages(history);
         if messages.len() >= 4 {
             let context = DetachContext {
@@ -1080,10 +1081,14 @@ pub fn run_session_hygiene<F: HygieneFlow>(
             match flow.detached_attempt(&context, &mut attempt) {
                 Ok(()) => {}
                 Err(HygieneError::TurnHoldExceeded(_)) => {
-                    log::info!("Session hygiene turn-hold deferred; continuing without compression");
+                    log::info!(
+                        "Session hygiene turn-hold deferred; continuing without compression"
+                    );
                 }
                 Err(HygieneError::TimedOut) => {
-                    log::warn!("Session hygiene auto-compress failed; continuing without compression");
+                    log::warn!(
+                        "Session hygiene auto-compress failed; continuing without compression"
+                    );
                 }
             }
         }
