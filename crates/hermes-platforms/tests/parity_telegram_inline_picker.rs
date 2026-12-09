@@ -201,7 +201,13 @@ fn catalog_is_uncapped_and_includes_all_skills() {
 
     assert!(names.contains(&"help") && names.contains(&"plan"));
     assert!(names.contains(&"zzz_last_skill"));
-    assert_eq!(names.iter().filter(|name| name.starts_with("filler_")).count(), 70);
+    assert_eq!(
+        names
+            .iter()
+            .filter(|name| name.starts_with("filler_"))
+            .count(),
+        70
+    );
     let unique: HashSet<&str> = names.iter().copied().collect();
     assert_eq!(unique.len(), names.len());
 }
@@ -209,8 +215,15 @@ fn catalog_is_uncapped_and_includes_all_skills() {
 #[test]
 fn first_occurrence_wins_and_dynamic_names_are_sanitized() {
     let core = [("help", "Core help"), ("plan", "Core plan")];
-    let plugins = [("plan", "Plugin plan"), ("plugin_tools", "List plugin tools")];
-    let skills = [("help", "Skill help"), ("中文helper", "Dropped"), ("zzz-last", "Late")];
+    let plugins = [
+        ("plan", "Plugin plan"),
+        ("plugin_tools", "List plugin tools"),
+    ];
+    let skills = [
+        ("help", "Skill help"),
+        ("中文helper", "Dropped"),
+        ("zzz-last", "Late"),
+    ];
     let catalog = collect_inline_catalog(&core, &plugins, &skills);
     let names: Vec<&str> = catalog.iter().map(|item| item.name.as_str()).collect();
     assert_eq!(names, vec!["help", "plan", "plugin_tools", "zzz_last"]);
@@ -224,7 +237,10 @@ fn long_and_colliding_skill_names_are_clamped() {
     let long = "a".repeat(40);
     let catalog = collect_inline_catalog(&[(&reserved, "core")], &[], &[(&long, "skill")]);
     let names: Vec<&str> = catalog.iter().map(|item| item.name.as_str()).collect();
-    assert_eq!(names, vec![reserved.as_str(), "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0"]);
+    assert_eq!(
+        names,
+        vec![reserved.as_str(), "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0"]
+    );
 }
 
 #[test]
