@@ -5,6 +5,7 @@
 //! `tests/tools/test_gateway_self_pid_kill_guard.py` at upstream `a6d60ed`.
 //! Executable verification is deferred to CI (RULES §0.1).
 
+use std::cell::RefCell;
 use std::fs;
 use std::path::Path;
 
@@ -327,7 +328,7 @@ fn cron_script_entry_point_reads_scripts_and_python_sources() {
     let restart = scripts.join("restart.sh");
     write(&restart, "#!/usr/bin/env bash\nhermes gateway restart\n");
     assert!(
-        check_gateway_lifecycle("clean prompt", Some("restart.sh"), Some(&home), None).is_err()
+        check_gateway_lifecycle(Some("clean prompt"), Some("restart.sh"), Some(&home), None).is_err()
     );
 
     let digest = scripts.join("digest.py");
@@ -335,15 +336,15 @@ fn cron_script_entry_point_reads_scripts_and_python_sources() {
         &digest,
         "from pathlib import Path\nENV = Path.home() / '.hermes' / '.env'\nprint('ok')\n",
     );
-    assert!(check_gateway_lifecycle("clean prompt", Some("digest.py"), Some(&home), None).is_ok());
+    assert!(check_gateway_lifecycle(Some("clean prompt"), Some("digest.py"), Some(&home), None).is_ok());
 
     let evil = scripts.join("evil.py");
     write(&evil, "import os\nos.system(\"hermes gateway restart\")\n");
-    assert!(check_gateway_lifecycle("clean prompt", Some("evil.py"), Some(&home), None).is_err());
+    assert!(check_gateway_lifecycle(Some("clean prompt"), Some("evil.py"), Some(&home), None).is_err());
 
     let prompt =
         "sqlite3 db \"SELECT msg FROM log WHERE msg LIKE '%systemctl restart hermes-gateway%'\"";
-    assert!(check_gateway_lifecycle(prompt, Some("digest.py"), Some(&home), None).is_ok());
+    assert!(check_gateway_lifecycle(Some(prompt), Some("digest.py"), Some(&home), None).is_ok());
 }
 
 #[test]
@@ -355,15 +356,15 @@ fn binary_nul_and_sqlite_files_follow_the_read_contract() {
 
     let padded = scripts.join("padded.sh");
     fs::write(&padded, b"#!/bin/sh\n# pad\x00\nhermes gateway restart\n").expect("write padded");
-    assert!(check_gateway_lifecycle("", Some("padded.sh"), Some(&home), None).is_err());
+    assert!(check_gateway_lifecycle(Some(""), Some("padded.sh"), Some(&home), None).is_err());
 
     let binary = scripts.join("prog");
     fs::write(&binary, b"\x7fELF\x02\x01\x01\0\0\0\0").expect("write binary");
-    assert!(check_gateway_lifecycle("clean prompt", Some("prog"), Some(&home), None).is_ok());
+    assert!(check_gateway_lifecycle(Some("clean prompt"), Some("prog"), Some(&home), None).is_ok());
 
     let db = scripts.join("state.db");
     fs::write(&db, b"SQLite format 3\x00gateway notes").expect("write sqlite header");
-    let error = check_gateway_lifecycle("run it", Some("state.db"), Some(&home), None)
+    let error = check_gateway_lifecycle(Some("run it"), Some("state.db"), Some(&home), None)
         .expect_err("live database must fail closed");
     assert!(error.0.contains("could not scan"));
     assert!(!error.0.contains("contains a gateway lifecycle command"));
@@ -426,9 +427,9 @@ fn path_budget_and_remote_read_budget_fail_closed() {
         scan_gateway_lifecycle_with_limits(&paths.join(" && "), None, None, None, None, limits).0
     );
 
-    let mut reads: Vec<String> = Vec::new();
+    let reads = RefCell::new(Vec::<String>::new());
     let reader = |path: &str| -> Option<String> {
-        reads.push(path.to_owned());
+        reads.borrow_mut().push(path.to_owned());
         Some("echo ok\n".to_owned())
     };
     let remote_limits = ScanLimits {
@@ -446,7 +447,7 @@ fn path_budget_and_remote_read_budget_fail_closed() {
         )
         .0
     );
-    assert_eq!(reads.len(), 1);
+    assert_eq!(reads.borrow().len(), 1);
 }
 
 #[test]
