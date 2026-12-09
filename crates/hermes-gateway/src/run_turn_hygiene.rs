@@ -219,10 +219,8 @@ pub fn read_hygiene_config(settings: &mut HygieneSettings, data: &Value) {
             settings.model = nonempty_str(model_cfg.get("default"))
                 .or_else(|| nonempty_str(model_cfg.get("model")))
                 .unwrap_or_else(|| settings.model.clone());
-            if let Some(raw) = model_cfg.get("context_length") {
-                if let Some(parsed) = py_int(raw) {
-                    settings.config_context_length = Some(parsed);
-                }
+            if let Some(parsed) = model_cfg.get("context_length").and_then(py_int) {
+                settings.config_context_length = Some(parsed);
             }
             settings.provider = nonempty_str(model_cfg.get("provider"));
             settings.base_url = nonempty_str(model_cfg.get("base_url"));
@@ -393,7 +391,7 @@ pub fn hygiene_wait_should_extend(
 }
 
 /// The commit fence as the wait seam sees it.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct FenceState {
     pub is_cancelled: bool,
     pub commit_in_flight: bool,
@@ -402,20 +400,6 @@ pub struct FenceState {
     pub progress_observed: bool,
     pub commit_watermark_fenced: bool,
     pub seconds_since_progress: f64,
-}
-
-impl Default for FenceState {
-    fn default() -> Self {
-        Self {
-            is_cancelled: false,
-            commit_in_flight: false,
-            deadline_monotonic: None,
-            deadline_exceeded: false,
-            progress_observed: false,
-            commit_watermark_fenced: false,
-            seconds_since_progress: 0.0,
-        }
-    }
 }
 
 /// PARITY: the slice and timeout decisions inside
@@ -613,10 +597,12 @@ pub fn no_commit_reason(signals: &CompressionSignals) -> String {
     if signals.skipped_due_to_lock.is_some() {
         return "attempt skipped: compression lease held by another process".to_string();
     }
-    if let Some(blocked) = &signals.blocked_transient {
-        if !blocked.is_empty() {
-            return format!("attempt blocked: {blocked}");
-        }
+    if let Some(blocked) = signals
+        .blocked_transient
+        .as_deref()
+        .filter(|blocked| !blocked.is_empty())
+    {
+        return format!("attempt blocked: {blocked}");
     }
     if signals.last_attempt_in_place.is_none() {
         let detail = if signals.last_compression_timed_out {
