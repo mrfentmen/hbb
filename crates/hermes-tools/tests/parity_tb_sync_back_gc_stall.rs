@@ -81,9 +81,9 @@ fn registering_while_draining_does_not_deadlock() {
     }));
     let handled = scope.wait_for_finalizers();
     assert_eq!(handled, 1);
-    assert_eq!(rx.recv_timeout(Duration::from_secs(1)).unwrap(), 42);
     // The newly registered finalizer waits for the next drain, not this one.
     assert_eq!(scope.wait_for_finalizers(), 1);
+    assert_eq!(rx.recv_timeout(Duration::from_secs(1)).unwrap(), 42);
 }
 
 #[test]

@@ -86,9 +86,10 @@ fn extract_cwd(output: &str, marker: &str) -> (Option<String>, String) {
     let mut found = None;
     let mut kept = Vec::new();
     for line in output.split_inclusive('\n') {
-        if let Some(inner) = line.strip_prefix(marker) {
+        let trimmed = line.trim_end_matches('\n');
+        if let Some(inner) = trimmed.strip_prefix(marker) {
             if let Some(value) = inner.strip_suffix(marker) {
-                found = Some(value.trim_end_matches('\n').to_string());
+                found = Some(value.to_string());
                 continue;
             }
         }

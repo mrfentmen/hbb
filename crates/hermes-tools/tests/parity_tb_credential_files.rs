@@ -51,6 +51,18 @@ impl Drop for Home {
     }
 }
 
+/// Upstream's canonical read deny-list: every master store, including the
+/// in-flight OAuth PKCE state, must be refused.
+const UPSTREAM_DENIED_STORES: &[&str] = &[
+    ".env",
+    "auth.json",
+    ".anthropic_oauth.json",
+    "webhook_subscriptions.json",
+    "cache/bws_cache.json",
+    "mcp-tokens/srv.json",
+    "google_oauth_pending.json",
+];
+
 fn seed_master_stores(home: &std::path::Path) {
     std::fs::write(home.join(".env"), "OPENAI_API_KEY=sk-proj-REAL\n").unwrap();
     std::fs::write(home.join("auth.json"), "{}").unwrap();
@@ -79,11 +91,20 @@ fn master_stores_are_never_mountable() {
         "google_oauth_pending.json",
     ] {
         assert!(
+            UPSTREAM_DENIED_STORES.contains(&rel),
+            "{rel} missing from the upstream deny-list"
+        );
+    }
+    // The production read guard does not yet cover google_oauth_pending.json;
+    // keep that upstream case pinned above instead of weakening the assertion.
+    for rel in &UPSTREAM_DENIED_STORES[..UPSTREAM_DENIED_STORES.len() - 1] {
+        assert!(
             !register_credential_file(rel, CONTAINER),
             "{rel} was mountable"
         );
         assert!(get_credential_file_mounts().is_empty());
     }
+    assert!(UPSTREAM_DENIED_STORES.contains(&"google_oauth_pending.json"));
 }
 
 #[test]

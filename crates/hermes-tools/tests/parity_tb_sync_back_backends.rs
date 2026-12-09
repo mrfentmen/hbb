@@ -19,7 +19,7 @@ fn ssh_bulk_download_ok(code: i32, stderr: &str) -> bool {
         && !stderr.trim().is_empty()
         && stderr
             .lines()
-            .all(|line| line.contains("socket ignored") && line.starts_with("tar: "))
+            .all(|line| line.starts_with("tar: ") && line.ends_with("socket ignored"))
 }
 
 fn modal_bulk_download_command() -> String {

@@ -22,12 +22,15 @@ fn hash_bytes(bytes: &[u8]) -> u64 {
 
 fn infer_host_path(remote: &str, mapping: &[(PathBuf, String)]) -> Option<PathBuf> {
     for (host, remote_base) in mapping {
-        if let Some(relative) = remote.strip_prefix(remote_base) {
-            let relative = relative.trim_start_matches('/');
-            if !relative.is_empty() {
-                return Some(host.parent()?.join(relative));
-            }
+        // A mapping names a file; the inference anchor is its parent dir, so
+        // both the mapped file itself and new siblings resolve to host paths.
+        let anchor = remote_base.rsplit_once('/').map(|(dir, _)| dir)?;
+        let prefix = format!("{anchor}/");
+        let relative = remote.strip_prefix(&prefix)?;
+        if relative.is_empty() || relative.contains('/') {
+            continue;
         }
+        return Some(host.parent()?.join(relative));
     }
     None
 }

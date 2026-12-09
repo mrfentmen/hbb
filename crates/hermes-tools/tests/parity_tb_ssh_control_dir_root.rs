@@ -22,7 +22,11 @@ fn private_runtime_dir(path: &Path) -> bool {
 }
 
 fn select_control_dir(shared_root: &Path, xdg: Option<&Path>) -> PathBuf {
-    let per_user = shared_root.join(format!("hermes-ssh-{}", unsafe { libc::geteuid() }));
+    // Leave room for a 32-hex socket name, OpenSSH's 16-byte listener suffix,
+    // and the separators inside the 104-byte sun_path field.
+    const MAX_DIR_BYTES: usize = 48;
+    let uid = unsafe { libc::geteuid() };
+    let per_user = shared_root.join(format!("hermes-ssh-{uid}"));
     let mut candidates = Vec::new();
     if let Some(xdg) = xdg {
         if private_runtime_dir(xdg) {
@@ -31,6 +35,9 @@ fn select_control_dir(shared_root: &Path, xdg: Option<&Path>) -> PathBuf {
     }
     candidates.push(per_user);
     for candidate in candidates {
+        if candidate.as_os_str().len() > MAX_DIR_BYTES {
+            continue;
+        }
         match std::fs::symlink_metadata(&candidate) {
             Ok(meta) if meta.file_type().is_symlink() || !meta.is_dir() => continue,
             Ok(_) => {
@@ -51,9 +58,14 @@ fn select_control_dir(shared_root: &Path, xdg: Option<&Path>) -> PathBuf {
     }
     // Every predictable name was squatted: a fresh private directory belongs
     // to this instance alone and goes when the instance is collected.
+    let base = if shared_root.as_os_str().len() + 20 <= MAX_DIR_BYTES {
+        shared_root.to_path_buf()
+    } else {
+        std::env::temp_dir()
+    };
     let mut counter = 0u32;
     loop {
-        let fallback = shared_root.join(format!("hssh-{}-{}", std::process::id(), counter));
+        let fallback = base.join(format!("hssh-{}-{counter}", std::process::id()));
         counter += 1;
         if std::fs::create_dir(&fallback).is_ok() {
             let _ = std::fs::set_permissions(&fallback, std::fs::Permissions::from_mode(0o700));

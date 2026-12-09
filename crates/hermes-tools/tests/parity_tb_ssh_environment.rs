@@ -25,7 +25,9 @@ fn control_socket(
     port: u16,
     probe: Option<&str>,
 ) -> String {
-    const MAX_DIR: usize = 96;
+    // socket path = root + "/hermes-ssh" + "/<16 hex>.sock" (33 bytes);
+    // the 103-byte sun_path budget leaves 86 bytes after SSH's 17-byte suffix.
+    const MAX_DIR: usize = 53;
     let long = format!("{tmp_root}/hermes-ssh");
     let root = if long.len() <= MAX_DIR {
         tmp_root

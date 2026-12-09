@@ -12,7 +12,7 @@ enum Status {
 }
 
 fn parse_log_delta_reply(text: &str) -> Option<(usize, usize, Status)> {
-    let (header, delta) = text.split_once('\n')?;
+    let (header, _) = text.split_once('\n')?;
     let mut fields = header.split(' ');
     let size: usize = fields.next()?.parse().ok()?;
     let offset: usize = fields.next()?.parse().ok()?;
@@ -22,6 +22,9 @@ fn parse_log_delta_reply(text: &str) -> Option<(usize, usize, Status)> {
     }
     let status = if status == "run" {
         Status::Run
+    } else if status == "exit:" {
+        // No recorded code: the caller reports -1.
+        Status::Exit(-1)
     } else {
         let code = status.strip_prefix("exit:")?;
         if code.is_empty() || code.len() > 9 || !code.bytes().all(|b| b.is_ascii_digit()) {
@@ -29,9 +32,6 @@ fn parse_log_delta_reply(text: &str) -> Option<(usize, usize, Status)> {
         }
         Status::Exit(code.parse().ok()?)
     };
-    if delta.len() < size {
-        return None;
-    }
     Some((size, offset, status))
 }
 
@@ -85,9 +85,6 @@ fn split_utf8_prefix_is_held_back() {
         let mut size = 0usize;
         while size < n && std::str::from_utf8(&prefix[..=size]).is_ok() {
             size += 1;
-            if size == n {
-                break;
-            }
         }
         if complete {
             size = n;
