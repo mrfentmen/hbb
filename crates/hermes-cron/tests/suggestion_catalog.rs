@@ -42,12 +42,7 @@ fn catalog_has_the_four_curated_starter_automations() {
         assert_eq!(entry.job_spec["deliver"], json!("origin"));
         assert_eq!(entry.job_spec["name"], json!(entry.title));
         assert!(
-            entry.job_spec["prompt"]
-                .as_str()
-                .unwrap()
-                .trim()
-                .len()
-                > 40,
+            entry.job_spec["prompt"].as_str().unwrap().trim().len() > 40,
             "{} prompt must be self-contained",
             entry.key
         );
@@ -95,10 +90,13 @@ fn seeding_honors_key_filter_and_skips_records_the_store_refuses() {
         Some(&["catalog:daily-briefing", "catalog:weekly-review"]),
     );
 
-    assert_eq!(seen.borrow().as_slice(), &[
-        "catalog:daily-briefing".to_owned(),
-        "catalog:weekly-review".to_owned()
-    ]);
+    assert_eq!(
+        seen.borrow().as_slice(),
+        &[
+            "catalog:daily-briefing".to_owned(),
+            "catalog:weekly-review".to_owned()
+        ]
+    );
     assert_eq!(
         created,
         vec![json!({"dedup_key": "catalog:daily-briefing".to_owned()})]
@@ -128,7 +126,10 @@ fn the_spec_handed_to_the_store_is_a_copy() {
         created[0]["job_spec"]["name"],
         json!("changed by store".to_owned())
     );
-    assert_eq!(CATALOG[0].job_spec["name"], json!("Daily briefing".to_owned()));
+    assert_eq!(
+        CATALOG[0].job_spec["name"],
+        json!("Daily briefing".to_owned())
+    );
 }
 
 #[test]

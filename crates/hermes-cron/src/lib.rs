@@ -133,8 +133,8 @@ pub use skill_blueprints::{
     register_blueprint_suggestion, BlueprintError, BlueprintSpec,
 };
 pub use suggestion_catalog::{
-    classify_items_script_path, seed_catalog_suggestions, CatalogEntry, JobSpec,
-    SuggestionRequest, CATALOG,
+    classify_items_script_path, seed_catalog_suggestions, CatalogEntry, JobSpec, SuggestionRequest,
+    CATALOG,
 };
 pub use ticker::{
     advance_tick, fire_claim_is_stale, inactivity_limit, inactivity_timed_out,
