@@ -7,8 +7,8 @@
 use chrono::{DateTime, Utc};
 use hermes_cron::quota_hold::{
     clear_state, hold_active, hold_notice, hold_seconds_from_failure, is_rate_limited_auth_error,
-    plan_hold, window_end, AuthError, Failure, CODEX_RATE_LIMITED_CODE, HOLD_SLACK_SECONDS,
-    MODEL_RATE_LIMITED_CODE, SCHEDULE_EXPR_KEY, STATE_KEY,
+    is_recovery_fire, plan_hold, window_end, AuthError, Failure, CODEX_RATE_LIMITED_CODE,
+    HOLD_SLACK_SECONDS, MODEL_RATE_LIMITED_CODE, SCHEDULE_EXPR_KEY, STATE_KEY,
 };
 use serde_json::{json, Map, Value};
 
