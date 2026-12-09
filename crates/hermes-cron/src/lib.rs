@@ -41,6 +41,7 @@ pub mod jobs_tristate;
 pub mod lifecycle_guard;
 pub mod next_fire;
 pub mod parse;
+pub mod prompt_scan;
 pub mod record;
 pub mod schedule;
 pub mod scheduler_bookkeeping;
