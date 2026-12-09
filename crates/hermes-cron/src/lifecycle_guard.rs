@@ -995,12 +995,12 @@ fn killer_targets_host_interpreter(name: &str, args: &[String]) -> bool {
                 && args
                     .iter()
                     .any(|token| matches!(token.as_str(), "-f" | "--full"));
-            let mut operands = Vec::new();
+            let mut operands: Vec<&str> = Vec::new();
             let mut position = 0;
             while position < args.len() {
                 let token = args[position].as_str();
                 if token == "--" {
-                    operands.extend(args[position + 1..].iter());
+                    operands.extend(args[position + 1..].iter().map(String::as_str));
                     break;
                 }
                 if killer_value_option(name, token) {
@@ -1072,7 +1072,8 @@ fn segment_names_host_interpreter(tokens: &[String], killers: &[&str]) -> bool {
         candidates.push(index);
     }
     for (index, token) in tokens.iter().enumerate() {
-        let name = strip_exe(&executable_name(token).to_ascii_lowercase());
+        let lowered = executable_name(token).to_ascii_lowercase();
+        let name = strip_exe(&lowered);
         if killers.iter().any(|killer| eq_ci(name, killer)) {
             candidates.push(index);
         }
@@ -3147,7 +3148,7 @@ pub fn check_gateway_lifecycle_with_limits(
     let mut refusal = None;
 
     if let Some(script) = script {
-        let fallback_home = hermes_home();
+        let fallback_home = self::hermes_home();
         let resolved = if Path::new(script).is_absolute() {
             Some(PathBuf::from(script))
         } else {
