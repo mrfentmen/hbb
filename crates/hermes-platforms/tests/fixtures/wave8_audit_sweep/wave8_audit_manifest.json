@@ -17,6 +17,7 @@
       "dir": "crates/hermes-platforms/src",
       "files": [
         "adapter.rs",
+        "callback_answer.rs",
         "discord.rs",
         "lib.rs",
         "matrix.rs",
