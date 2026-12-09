@@ -57,7 +57,10 @@ fn leading_handles_read_only_a_head_run_of_plain_text() {
     for (text, expected) in [
         ("@OtherBot add a lead", &["otherbot"][..]),
         ("@BotA @OtherBot compare these", &["otherbot"]),
-        ("@AgentBot @OtherBot compare these", &["agentbot", "otherbot"]),
+        (
+            "@AgentBot @OtherBot compare these",
+            &["agentbot", "otherbot"],
+        ),
         ("@OtherBot: add a lead", &["otherbot"]),
         ("@alice @OtherBot do this", &["otherbot"]),
         ("/status@OtherBot", &["otherbot"]),
