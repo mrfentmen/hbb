@@ -37,7 +37,7 @@ pub fn is_image_document(doc: &Document) -> bool {
     let base = name.rsplit('/').next().unwrap_or(name);
     let ext = base
         .rsplit_once('.')
-        .filter(|(stem, _)| !stem.is_empty() && stem != ".")
+        .filter(|(stem, _)| !stem.is_empty() && *stem != ".")
         .map(|(_, ext)| ext)
         .unwrap_or("");
     IMAGE_EXTENSIONS
