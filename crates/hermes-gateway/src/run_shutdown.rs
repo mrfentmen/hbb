@@ -289,9 +289,7 @@ pub fn stuck_loop_session_keys(counts: &Map<String, Value>, threshold: i64) -> V
     counts
         .iter()
         .filter(|(_, value)| {
-            value
-                .as_i64()
-                .is_some_and(|count| count >= threshold)
+            value.as_i64().is_some_and(|count| count >= threshold)
                 || value
                     .as_f64()
                     .is_some_and(|count| count >= threshold as f64)

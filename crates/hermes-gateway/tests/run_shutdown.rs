@@ -8,10 +8,11 @@
 
 use hermes_gateway::run_shutdown::{
     active_async_delegation_count, active_work_count, awaitable_work_count, delivery_target_key,
-    effective_watchdog_leash, looks_like_telegram_private_chat_id, notice_allowed, read_json_counts,
-    resolve_gateway_exit_verdict, restart_loop_guard_config, send_error, send_failed,
-    should_emit_long_running_notification, shutdown_watchdog_snapshot, stuck_loop_session_keys,
-    ExitState, ExitVerdict, StopContext, WatchdogState, STUCK_LOOP_FILE, STUCK_LOOP_THRESHOLD,
+    effective_watchdog_leash, looks_like_telegram_private_chat_id, notice_allowed,
+    read_json_counts, resolve_gateway_exit_verdict, restart_loop_guard_config, send_error,
+    send_failed, should_emit_long_running_notification, shutdown_watchdog_snapshot,
+    stuck_loop_session_keys, ExitState, ExitVerdict, StopContext, WatchdogState, STUCK_LOOP_FILE,
+    STUCK_LOOP_THRESHOLD,
 };
 use serde_json::json;
 
@@ -26,12 +27,18 @@ fn exit_verdict_follows_failure_code_signal_and_service_restart() {
         exit_reason: Some("skew".to_owned()),
         ..ExitState::default()
     };
-    assert_eq!(resolve_gateway_exit_verdict(&failed, false), ExitVerdict::Failure);
+    assert_eq!(
+        resolve_gateway_exit_verdict(&failed, false),
+        ExitVerdict::Failure
+    );
     let coded = ExitState {
         exit_code: Some(42),
         ..ExitState::default()
     };
-    assert_eq!(resolve_gateway_exit_verdict(&coded, true), ExitVerdict::Exit(42));
+    assert_eq!(
+        resolve_gateway_exit_verdict(&coded, true),
+        ExitVerdict::Exit(42)
+    );
     assert_eq!(
         resolve_gateway_exit_verdict(&ExitState::default(), true),
         ExitVerdict::Failure
@@ -148,22 +155,46 @@ fn shutdown_notices_and_heartbeats_respect_their_flags() {
     assert!(!notice_allowed(false));
 
     assert!(should_emit_long_running_notification(
-        true, false, false, false, Some(true)
+        true,
+        false,
+        false,
+        false,
+        Some(true)
     ));
     assert!(!should_emit_long_running_notification(
-        true, false, true, false, Some(true)
+        true,
+        false,
+        true,
+        false,
+        Some(true)
     ));
     assert!(!should_emit_long_running_notification(
-        true, false, false, true, Some(true)
+        true,
+        false,
+        false,
+        true,
+        Some(true)
     ));
     assert!(!should_emit_long_running_notification(
-        true, true, false, false, Some(true)
+        true,
+        true,
+        false,
+        false,
+        Some(true)
     ));
     assert!(!should_emit_long_running_notification(
-        true, false, false, false, Some(false)
+        true,
+        false,
+        false,
+        false,
+        Some(false)
     ));
     assert!(!should_emit_long_running_notification(
-        false, false, false, false, Some(true)
+        false,
+        false,
+        false,
+        false,
+        Some(true)
     ));
 }
 
@@ -195,8 +226,5 @@ fn watchdog_snapshot_reports_the_full_stop_state() {
         Some(&json!(1))
     );
     assert_eq!(snapshot.get("phase_elapsed_s"), Some(&json!(5.0)));
-    assert_eq!(
-        snapshot.get("launchd_exit_timeout_s"),
-        Some(&json!(60.0))
-    );
+    assert_eq!(snapshot.get("launchd_exit_timeout_s"), Some(&json!(60.0)));
 }
