@@ -94,11 +94,16 @@ fn worker_refuses_and_closes_when_the_claim_was_retaken() {
         "fire_claim": {"by": "dead-gateway:1", "at": "2026-09-18T11:00:00+00:00"}
     }));
     let finished = RefCell::new(Vec::new());
-    let admitted = adopt_worker_fire_claim(&job, "exec-1", || false, |execution_id, error| {
-        finished
-            .borrow_mut()
-            .push((execution_id.to_owned(), error.to_owned()));
-    });
+    let admitted = adopt_worker_fire_claim(
+        &job,
+        "exec-1",
+        || false,
+        |execution_id, error| {
+            finished
+                .borrow_mut()
+                .push((execution_id.to_owned(), error.to_owned()));
+        },
+    );
     assert!(!admitted);
     assert_eq!(
         finished.into_inner(),
@@ -138,15 +143,19 @@ fn discarded_result_opens_an_incident_unless_cancelled() {
     incidents.clear();
     record_discarded_result(
         "exec-1",
-        |_, _| Some(ExecutionFinish {
-            status: CANCELLED_STATUS.to_owned(),
-        }),
+        |_, _| {
+            Some(ExecutionFinish {
+                status: CANCELLED_STATUS.to_owned(),
+            })
+        },
         |error| incidents.push(error.to_owned()),
     );
     assert!(incidents.is_empty(), "operator cancel is not a loss");
 
-    record_discarded_result("exec-1", |_, _| None, |error| {
-        incidents.push(error.to_owned())
-    });
+    record_discarded_result(
+        "exec-1",
+        |_, _| None,
+        |error| incidents.push(error.to_owned()),
+    );
     assert_eq!(incidents, vec![DISCARDED_RESULT_ERROR]);
 }

@@ -71,7 +71,10 @@ pub fn adopt_fire_claim_owner(
         return false;
     }
     claim.insert("at".to_owned(), Value::String(now.to_rfc3339()));
-    claim.insert("adopted_by".to_owned(), Value::String(machine_id.to_owned()));
+    claim.insert(
+        "adopted_by".to_owned(),
+        Value::String(machine_id.to_owned()),
+    );
     true
 }
 
