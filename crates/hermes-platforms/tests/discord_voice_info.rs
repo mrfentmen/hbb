@@ -32,8 +32,10 @@ fn connected(name: &str, members: Vec<VoiceMember>) -> VoiceClient {
 
 #[test]
 fn voice_info_excludes_the_bot_and_counts_members() {
-    let mut state = VoiceInfoState::default();
-    state.bot_user_id = Some(99999);
+    let mut state = VoiceInfoState {
+        bot_user_id: Some(99999),
+        ..VoiceInfoState::default()
+    };
     state.voice_clients.insert(
         111,
         connected(
@@ -145,7 +147,7 @@ fn moving_to_another_text_channel_discards_speech_and_unbound_source() {
 
     assert_eq!(*discards.borrow(), vec![7]);
     assert_eq!(state.voice_text_channels[&7], 20);
-    assert!(state.voice_sources.get(&7).is_none());
+    assert!(!state.voice_sources.contains_key(&7));
 }
 
 #[test]
