@@ -47,7 +47,10 @@ fn telegram_retry_policy_defaults_are_bounded() {
             max_delay_secs: 0,
         },
     );
-    assert_eq!(hermes_platforms::PlatformAdapter::name(&adapter), "telegram");
+    assert_eq!(
+        hermes_platforms::PlatformAdapter::name(&adapter),
+        "telegram"
+    );
 }
 
 #[test]

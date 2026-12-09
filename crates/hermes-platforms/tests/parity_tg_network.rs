@@ -47,7 +47,10 @@ fn overridden_base_url_keeps_the_adapter_contract_and_bounded_retry() {
             max_delay_secs: 0,
         },
     );
-    assert_eq!(hermes_platforms::PlatformAdapter::name(&adapter), "telegram");
+    assert_eq!(
+        hermes_platforms::PlatformAdapter::name(&adapter),
+        "telegram"
+    );
 
     let err = adapter.get_me().unwrap_err();
     assert!(matches!(err, PlatformError::Transport(_)), "{err:?}");
