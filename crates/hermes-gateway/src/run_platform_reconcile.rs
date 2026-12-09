@@ -425,13 +425,7 @@ fn canonical_json(value: &Value) -> String {
             keys.sort();
             let parts: Vec<String> = keys
                 .iter()
-                .map(|key| {
-                    format!(
-                        "{}:{}",
-                        json_string(key),
-                        canonical_json(&map[*key])
-                    )
-                })
+                .map(|key| format!("{}:{}", json_string(key), canonical_json(&map[*key])))
                 .collect();
             format!("{{{}}}", parts.join(","))
         }
