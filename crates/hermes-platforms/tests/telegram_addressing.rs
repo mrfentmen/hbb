@@ -116,10 +116,7 @@ fn own_handle_in_the_head_run_is_kept_but_a_later_one_is_not_leading() {
     );
     // The head run stops at the non-handle word "hey"; own-handle-anywhere is the
     // adapter's separate check, not leading_bot_handles'.
-    assert_eq!(
-        leading_bot_handles(&message, is_bot),
-        set(&["otherbot"])
-    );
+    assert_eq!(leading_bot_handles(&message, is_bot), set(&["otherbot"]));
 }
 
 #[test]
@@ -148,18 +145,12 @@ fn only_an_opening_command_can_target_another_bot() {
     let mut code = bot_command(text, "/model@OtherBot");
     code.kind = EntityKind::Other("code".to_string());
     assert_eq!(
-        foreign_command_target(
-            &plain(text, vec![code, mention(text, "@hermes_bot")]),
-            BOT,
-        ),
+        foreign_command_target(&plain(text, vec![code, mention(text, "@hermes_bot")]), BOT,),
         None
     );
 
     let own = "/model@hermes_bot gpt-5 @hermes_bot";
-    assert_eq!(
-        foreign_command_target(&plain(own, vec![]), BOT),
-        None
-    );
+    assert_eq!(foreign_command_target(&plain(own, vec![]), BOT), None);
 
     let addressed = "@hermes_bot /model@jarvis gpt-5";
     assert_eq!(
@@ -197,7 +188,10 @@ fn command_menu_form_keeps_one_space_before_its_arguments() {
             "/reasoning@hermes_bot: high --global",
             "/reasoning high --global",
         ),
-        ("/memory@hermes_bot approve abc123", "/memory approve abc123"),
+        (
+            "/memory@hermes_bot approve abc123",
+            "/memory approve abc123",
+        ),
         ("/new@hermes_bot", "/new"),
         ("@hermes_bot /model@hermes_bot gpt-5", "/model gpt-5"),
         ("@hermes_bot, /model gpt-5", "/model gpt-5"),
@@ -222,7 +216,10 @@ fn legacy_command_and_prose_paths_keep_parent_cleanup() {
         ("@hermes_bot /new@hermes_bot/log.txt", "/new/log.txt"),
         ("/new@hermes_bot/log.txt", "/new /log.txt"),
         ("/file.txt is missing", "/file.txt is missing"),
-        ("/file-name.txt mentions @hermes_bot here", "/file-name.txt mentions here"),
+        (
+            "/file-name.txt mentions @hermes_bot here",
+            "/file-name.txt mentions here",
+        ),
         ("/new", "/new"),
         ("/codex-runtime", "/codex-runtime"),
         ("@hermes_bot, summarize this", "summarize this"),
@@ -252,10 +249,7 @@ fn rich_only_message_is_addressed_like_the_same_plain_text() {
         ]})),
         ..Message::default()
     };
-    assert_eq!(
-        leading_bot_handles(&message, is_bot),
-        set(&["otherbot"])
-    );
+    assert_eq!(leading_bot_handles(&message, is_bot), set(&["otherbot"]));
 
     let message = Message {
         rich_message: Some(json!({"blocks": [
