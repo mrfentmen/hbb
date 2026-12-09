@@ -40,7 +40,9 @@ impl CommandHttp for Recorder {
     }
 
     fn upsert_global_command(&self, _app_id: &str, payload: &Value) -> Result<(), String> {
-        self.log.borrow_mut().push(format!("upsert:{}", name_of(payload)));
+        self.log
+            .borrow_mut()
+            .push(format!("upsert:{}", name_of(payload)));
         Ok(())
     }
 
@@ -50,11 +52,9 @@ impl CommandHttp for Recorder {
         command_id: &Value,
         payload: &Value,
     ) -> Result<(), String> {
-        self.log.borrow_mut().push(format!(
-            "edit:{}:{}",
-            id_text(command_id),
-            name_of(payload)
-        ));
+        self.log
+            .borrow_mut()
+            .push(format!("edit:{}:{}", id_text(command_id), name_of(payload)));
         Ok(())
     }
 
@@ -78,7 +78,8 @@ fn client(desired: Vec<Value>, existing: Vec<Value>) -> (SyncClient, Rc<RefCell<
         sleep_between_mutations: None,
     };
     let sleeper = log.clone();
-    client.sleep_between_mutations = Some(Box::new(move || sleeper.borrow_mut().push("sleep".into())));
+    client.sleep_between_mutations =
+        Some(Box::new(move || sleeper.borrow_mut().push("sleep".into())));
     (client, log)
 }
 
@@ -264,7 +265,13 @@ fn only_changed_commands_are_mutated() {
     );
     assert_eq!(
         *log.borrow(),
-        vec!["delete:13", "sleep", "edit:12:help", "sleep", "upsert:metricas"]
+        vec![
+            "delete:13",
+            "sleep",
+            "edit:12:help",
+            "sleep",
+            "upsert:metricas"
+        ]
     );
 }
 
@@ -356,8 +363,14 @@ fn obsolete_commands_are_deleted_before_the_cap_is_filled_again() {
     );
     let calls = log.borrow();
     assert_eq!(calls.first().unwrap(), "delete:id_0");
-    let last_delete = calls.iter().rposition(|call| call.starts_with("delete:")).unwrap();
-    let first_create = calls.iter().position(|call| call.starts_with("upsert:")).unwrap();
+    let last_delete = calls
+        .iter()
+        .rposition(|call| call.starts_with("delete:"))
+        .unwrap();
+    let first_create = calls
+        .iter()
+        .position(|call| call.starts_with("upsert:"))
+        .unwrap();
     assert!(last_delete < first_create);
 }
 

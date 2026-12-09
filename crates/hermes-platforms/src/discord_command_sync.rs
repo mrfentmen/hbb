@@ -219,7 +219,10 @@ pub fn without_unmanaged_install_fields(current: &Value, desired: &Value) -> Val
     let mut out = current.as_object().cloned().unwrap_or_default();
     let desired_map = desired.as_object();
     for field in ["contexts", "integration_types"] {
-        if desired_map.and_then(|map| map.get(field)).is_none_or(Value::is_null) {
+        if desired_map
+            .and_then(|map| map.get(field))
+            .is_none_or(Value::is_null)
+        {
             out.insert(field.to_string(), Value::Null);
         }
     }
@@ -229,7 +232,9 @@ pub fn without_unmanaged_install_fields(current: &Value, desired: &Value) -> Val
 /// Fields supported by discord.py's `edit_global_command` route.
 pub fn patchable_app_command_payload(payload: &Value) -> Value {
     let canonical = canonicalize_app_command_payload(payload);
-    let map = canonical.as_object().expect("canonical payload is an object");
+    let map = canonical
+        .as_object()
+        .expect("canonical payload is an object");
     json!({
         "name": map.get("name").cloned().unwrap_or(Value::Null),
         "description": map.get("description").cloned().unwrap_or(Value::Null),
@@ -331,7 +336,9 @@ pub fn safe_sync_slash_commands(client: &mut SyncClient) -> Result<SyncSummary, 
         .cloned()
         .collect();
     for key in obsolete {
-        let current = existing_by_key.remove(&key).expect("obsolete key was present");
+        let current = existing_by_key
+            .remove(&key)
+            .expect("obsolete key was present");
         let id = current.get("id").cloned().unwrap_or(Value::Null);
         sleep(&mut mutation_count);
         http.delete_global_command(&app_id, &id)?;
