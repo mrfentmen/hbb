@@ -265,8 +265,8 @@ fn attachments_are_reported_as_not_queued() {
     };
     let media = vec![MediaFile::default(), MediaFile::default()];
 
-    let outcome = queue_for_live_reconnect(&t, "the report", &media, &ledger, &mut Vec::new())
-        .unwrap();
+    let outcome =
+        queue_for_live_reconnect(&t, "the report", &media, &ledger, &mut Vec::new()).unwrap();
 
     assert_eq!(
         outcome.note.unwrap(),
@@ -279,7 +279,9 @@ fn attachments_are_reported_as_not_queued() {
 fn obligation_id_is_stable_and_scoped_to_session_and_content() {
     let a = compute_obligation_id("cron:telegram:-100:42", "job:job-1", "the report");
     assert_eq!(a.len(), 24);
-    assert!(a.chars().all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase()));
+    assert!(a
+        .chars()
+        .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase()));
     assert_eq!(
         a,
         compute_obligation_id("cron:telegram:-100:42", "job:job-1", "the report")
@@ -469,7 +471,10 @@ fn media_scales_the_timeout_but_never_shrinks_or_exceeds_the_cap() {
 
 #[test]
 fn delivery_state_only_none_licenses_a_replay() {
-    assert_eq!(delivery_state(&StandaloneSendResult::default()), "delivered");
+    assert_eq!(
+        delivery_state(&StandaloneSendResult::default()),
+        "delivered"
+    );
     let refused = StandaloneSendResult {
         error: Some("Not connected".to_owned()),
         retryable: true,
