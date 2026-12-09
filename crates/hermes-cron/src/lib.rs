@@ -45,6 +45,7 @@ pub mod parse;
 pub mod record;
 pub mod schedule;
 pub mod scheduler_bookkeeping;
+pub mod scheduler_session_cleanup;
 pub mod ticker;
 pub mod tz;
 
