@@ -20,9 +20,35 @@ pub struct TexEntry {
 }
 
 const ALLOWED_TAGS: &[&str] = &[
-    "a", "b", "blockquote", "br", "code", "del", "em", "h1", "h2", "h3", "h4", "h5", "h6",
-    "hr", "i", "li", "ol", "p", "pre", "s", "strike", "strong", "table", "tbody", "td", "th",
-    "thead", "tr", "ul",
+    "a",
+    "b",
+    "blockquote",
+    "br",
+    "code",
+    "del",
+    "em",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "hr",
+    "i",
+    "li",
+    "ol",
+    "p",
+    "pre",
+    "s",
+    "strike",
+    "strong",
+    "table",
+    "tbody",
+    "td",
+    "th",
+    "thead",
+    "tr",
+    "ul",
 ];
 const VOID_TAGS: &[&str] = &["br", "hr"];
 
@@ -222,7 +248,9 @@ fn expand_tokens(input: &str, store: &[TexEntry], mode: TokenMode) -> String {
                                         }
                                     }
                                 }
-                                i += "HERMESTEX".len() + tag_name.len() + digits
+                                i += "HERMESTEX".len()
+                                    + tag_name.len()
+                                    + digits
                                     + "HERMESTEXEND".len();
                                 continue;
                             }
@@ -256,8 +284,7 @@ fn safe_url(value: &str) -> String {
     if bytes.first().is_some_and(u8::is_ascii_alphabetic) {
         let mut end = 1;
         while end < bytes.len()
-            && (bytes[end].is_ascii_alphanumeric()
-                || matches!(bytes[end], b'+' | b'.' | b'-'))
+            && (bytes[end].is_ascii_alphanumeric() || matches!(bytes[end], b'+' | b'.' | b'-'))
         {
             end += 1;
         }
@@ -276,7 +303,9 @@ fn is_language_class(value: &str) -> bool {
         return false;
     };
     (1..=64).contains(&rest.chars().count())
-        && rest.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '+' | '.' | '-'))
+        && rest
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '+' | '.' | '-'))
 }
 
 fn safe_attrs(tag: &str, attrs: &[(String, Option<String>)], store: &[TexEntry]) -> String {
@@ -569,7 +598,8 @@ impl Sanitizer<'_> {
 
     fn start_tag(&mut self, tag: &str, attrs: Vec<(String, Option<String>)>) {
         if tag == "script" || tag == "style" {
-            self.skip_tags.push(if tag == "script" { "script" } else { "style" });
+            self.skip_tags
+                .push(if tag == "script" { "script" } else { "style" });
             return;
         }
         if !self.skip_tags.is_empty() || !ALLOWED_TAGS.contains(&tag) {

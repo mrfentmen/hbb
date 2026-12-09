@@ -16,7 +16,10 @@ fn inline_and_display_math_expand_with_escaped_tex() {
     let (tokens, store) = latex_to_tokens(text);
 
     // Display pass runs first, so the display token is store index 0.
-    assert_eq!(tokens, r"Wave: HERMESTEXINLINE1HERMESTEXEND and HERMESTEXDISPLAY0HERMESTEXEND");
+    assert_eq!(
+        tokens,
+        r"Wave: HERMESTEXINLINE1HERMESTEXEND and HERMESTEXDISPLAY0HERMESTEXEND"
+    );
     assert_eq!(
         store,
         vec![
@@ -49,7 +52,10 @@ fn unpaired_dollars_and_unknown_tokens_pass_through() {
 
     assert_eq!(tokens, text);
     assert!(store.is_empty());
-    assert_eq!(sanitize_matrix_html(&format!("<p>{tokens}</p>"), &store), format!("<p>{text}</p>"));
+    assert_eq!(
+        sanitize_matrix_html(&format!("<p>{tokens}</p>"), &store),
+        format!("<p>{text}</p>")
+    );
     assert_eq!(
         sanitize_matrix_html("<a href=\"HERMESTEXINLINE7HERMESTEXEND\">x</a>", &[]),
         "<a href=\"HERMESTEXINLINE7HERMESTEXEND\">x</a>"
@@ -96,7 +102,10 @@ fn sanitizer_allowlist_drops_scripts_unknown_tags_and_event_attrs() {
         ),
         "hi  <b>bold</b>"
     );
-    assert_eq!(sanitize_matrix_html("<style>.x{}</style>after", &[]), "after");
+    assert_eq!(
+        sanitize_matrix_html("<style>.x{}</style>after", &[]),
+        "after"
+    );
     assert_eq!(
         sanitize_matrix_html("<a href=\"mailto:a@example.org\">mail</a>", &[]),
         "<a href=\"mailto:a@example.org\">mail</a>"
@@ -141,10 +150,22 @@ fn pre_sanitizer_removes_scripts_event_attrs_and_unsafe_urls() {
         pre_sanitize_matrix_markdown("hi <img src=x onerror=\"alert(1)\"> **bold**"),
         "hi <img src=x> **bold**"
     );
-    assert_eq!(pre_sanitize_matrix_markdown("<script>alert(1)</script> after"), " after");
-    assert_eq!(pre_sanitize_matrix_markdown("<StYlE type=x>a{}</sTyLe>x"), "x");
-    assert_eq!(pre_sanitize_matrix_markdown("<a href=\"javascript:alert(1)\">x</a>"), "<a>x</a>");
-    assert_eq!(pre_sanitize_matrix_markdown("<img src='data:image/png,x'>"), "<img>");
+    assert_eq!(
+        pre_sanitize_matrix_markdown("<script>alert(1)</script> after"),
+        " after"
+    );
+    assert_eq!(
+        pre_sanitize_matrix_markdown("<StYlE type=x>a{}</sTyLe>x"),
+        "x"
+    );
+    assert_eq!(
+        pre_sanitize_matrix_markdown("<a href=\"javascript:alert(1)\">x</a>"),
+        "<a>x</a>"
+    );
+    assert_eq!(
+        pre_sanitize_matrix_markdown("<img src='data:image/png,x'>"),
+        "<img>"
+    );
     assert_eq!(
         pre_sanitize_matrix_markdown("<a href=\"https://example.com\">x</a>"),
         "<a href=\"https://example.com\">x</a>"
