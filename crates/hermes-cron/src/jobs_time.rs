@@ -173,7 +173,7 @@ pub fn normalize_grace_minutes(value: &Value) -> Result<Option<i64>, CronError> 
             if text.is_empty() {
                 return Ok(None);
             }
-            let digits = text.trim_start_matches(|c| c == '+' || c == '-');
+            let digits = text.trim_start_matches(['+', '-']);
             if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
                 return Err(whole_number_error(value));
             }
