@@ -45,7 +45,9 @@ impl WorkerEnv {
 
     /// `os.environ.get(WORKER_MARKER)` truthiness.
     pub fn is_marked(&self) -> bool {
-        self.marker.as_deref().is_some_and(|value| !value.is_empty())
+        self.marker
+            .as_deref()
+            .is_some_and(|value| !value.is_empty())
     }
 
     /// `os.environ.pop(WORKER_MARKER, None)`.
