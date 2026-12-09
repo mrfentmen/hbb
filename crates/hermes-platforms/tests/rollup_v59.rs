@@ -1078,7 +1078,7 @@ fn task_592_reconcile_v50_v54_rollups_with_v55_v58() {
 
     // (1) rollup_v34's current matrix state: 55 rows, first V0, last V58,
     // the 581–590 window on the last row. This is the pre-integration
-    // snapshot: the integrator's rollup_v59 claim row bumps it to 56/V59
+    // snapshot: the integrator's rollup_v59 claim row bumps it to 57/V59
     // and forces the conscious re-pin of this assertion.
     let (count, first, last) = wave_matrix_bounds(&r34);
     assert_eq!(
@@ -1131,8 +1131,8 @@ fn task_592_reconcile_v50_v54_rollups_with_v55_v58() {
     let claimed = evidence_file_paths(&r34);
     assert_eq!(
         claimed.len(),
-        56,
-        "task 592: rollup_v34's evidence-file table drifted (56 test-file pins)"
+        57,
+        "task 592: rollup_v34's evidence-file table drifted (57 test-file pins)"
     );
     for key in [
         "wave6_batch",
