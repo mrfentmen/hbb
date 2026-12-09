@@ -33,6 +33,7 @@ pub mod run_runtime;
 pub mod run_turn_persistence;
 pub mod run_turn_runner_approval_transport;
 pub mod runtime_contract;
+pub mod run_adapters;
 pub mod server;
 pub mod session_authority;
 pub mod session_bot_state;
