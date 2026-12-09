@@ -199,7 +199,14 @@ fn formatted_split_without_entities_keeps_the_plain_cut() {
         budgets.borrow_mut().push(budget);
         truncate_at_whitespace(text, budget)
     };
-    let expected = truncate_at_whitespace(&content, 4096);
+    let expected: Vec<String> = truncate_at_whitespace(&content, 4096)
+        .into_iter()
+        .map(|chunk| {
+            let (body, indicator) = chunk.rsplit_once(" (").unwrap();
+            let indicator = indicator.strip_suffix(')').unwrap();
+            format!("{body} \\({indicator}\\)")
+        })
+        .collect();
     assert_eq!(split_formatted_mdv2(&content, 4096, &truncate), expected);
     assert_eq!(*budgets.borrow(), vec![4096]);
 }
