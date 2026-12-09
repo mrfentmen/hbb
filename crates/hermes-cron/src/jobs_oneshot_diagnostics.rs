@@ -13,6 +13,8 @@
 //!   `_hermes_now()`, so a written trace is reproducible.
 //! - Both functions report whether the write succeeded; upstream discards the
 //!   result of `_write`. The file contents and the skip conditions are unchanged.
+//!
+//! Executable check deferred to CI (RULES §0.1).
 
 use crate::next_fire::ONESHOT_GRACE_SECONDS;
 
