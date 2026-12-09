@@ -100,16 +100,16 @@ pub fn evaluate_slash_authorization(
                 return AuthVerdict::Denied(REASON_CHANNEL_NOT_ALLOWED);
             }
         }
-        if !gates.ignored_channels.is_empty() && !ids.is_empty() {
-            if gates.ignored_channels.contains("*")
+        if !gates.ignored_channels.is_empty()
+            && !ids.is_empty()
+            && (gates.ignored_channels.contains("*")
                 || interaction
                     .channel_keys
                     .intersection(&gates.ignored_channels)
                     .next()
-                    .is_some()
-            {
-                return AuthVerdict::Denied(REASON_CHANNEL_IGNORED);
-            }
+                    .is_some())
+        {
+            return AuthVerdict::Denied(REASON_CHANNEL_IGNORED);
         }
     }
 
