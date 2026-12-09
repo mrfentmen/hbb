@@ -1052,10 +1052,7 @@ pub fn parse_save_args(raw: &str) -> Result<(String, bool), String> {
 /// Both separators are stripped: chat input must never name a path on either
 /// host, not just the one `os.path.basename` runs on.
 pub fn save_filename(filename: &str, session_id: &str, fmt: &str) -> String {
-    let base = filename
-        .rsplit(['/', '\\'])
-        .next()
-        .unwrap_or(filename);
+    let base = filename.rsplit(['/', '\\']).next().unwrap_or(filename);
     if base.is_empty() {
         default_save_filename(session_id, fmt)
     } else {
