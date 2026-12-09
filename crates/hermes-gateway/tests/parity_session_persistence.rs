@@ -31,12 +31,12 @@ fn held_row_substitution_restores_the_original_platform() {
 
     assert!(fails_only_on_platform(
         &original,
-        |platform| platform == Some("mobile"),
+        |platform| platform == Some("local"),
         |data| data["origin"]["chat_id"] == json!("c1")
     ));
     assert!(!fails_only_on_platform(
         &original,
-        |platform| platform == Some("mobile"),
+        |platform| platform == Some("local"),
         |_data| false
     ));
 
