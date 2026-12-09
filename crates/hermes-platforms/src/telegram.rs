@@ -378,6 +378,9 @@ fn add_file_part(body: &mut Vec<u8>, boundary: &str, field: &str, filename: &str
 }
 
 fn chat_id_value(chat: &str) -> serde_json::Value {
+    // Bot API accepts numeric ids and @usernames; trim like upstream's normalizer instead of
+    // force-parsing a padded number into a JSON string.
+    let chat = chat.trim();
     match chat.parse::<i64>() {
         Ok(id) => serde_json::json!(id),
         Err(_) => serde_json::json!(chat),

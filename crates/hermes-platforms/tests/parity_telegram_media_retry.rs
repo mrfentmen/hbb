@@ -193,3 +193,87 @@ fn backoff_and_budget_match_the_text_lane() {
     assert_eq!(same_request_backoff(1), Duration::from_secs(2));
     assert_eq!(same_request_backoff(2), Duration::from_secs(4));
 }
+
+// Parity for tests/gateway/test_telegram_media_upload_retry.py @ a6d60ed
+// (inventory key tests.gateway.test_telegram_media_upload_retry).
+
+#[test]
+fn gateway_test_telegram_media_upload_retry_rewinds_an_unsent_upload() {
+    for (kind, reason) in [
+        (
+            SendErrorKind::Unsent,
+            "httpx.ConnectError: All connection attempts failed",
+        ),
+        (SendErrorKind::ServerError, "Bad Gateway"),
+    ] {
+        let mut script = Script::new(vec![Err(MediaSendError::new(kind, reason)), Ok(77)]);
+        let sleeps = RefCell::new(Vec::new());
+        let resets = Cell::new(0);
+        let reset = || resets.set(resets.get() + 1);
+        let sleep = |delay| sleeps.borrow_mut().push(delay);
+
+        let result = send_media_retrying(|| script.next(), Some(reset), "media upload", sleep);
+
+        assert_eq!(result.unwrap(), 77, "{kind:?}");
+        assert_eq!(script.calls, 2, "{kind:?}");
+        assert_eq!(resets.get(), 1, "{kind:?}");
+        assert_eq!(*sleeps.borrow(), vec![Duration::from_secs(1)], "{kind:?}");
+    }
+}
+
+#[test]
+fn gateway_test_telegram_media_upload_retry_budget_is_three_and_not_ambiguous() {
+    let reason = "httpx.ConnectError: All connection attempts failed";
+    let mut script = Script::new(vec![
+        Err(MediaSendError::new(SendErrorKind::Unsent, reason));
+        5
+    ]);
+    let sleeps = RefCell::new(Vec::new());
+    let sleep = |delay| sleeps.borrow_mut().push(delay);
+
+    let error = send_media_retrying(|| script.next(), None::<fn()>, "document", sleep)
+        .expect_err("every try failed before the request left");
+
+    assert_eq!(script.calls, SAME_REQUEST_ATTEMPTS);
+    assert_eq!(
+        *sleeps.borrow(),
+        vec![Duration::from_secs(1), Duration::from_secs(2)]
+    );
+    assert_eq!(error.error, reason);
+    assert!(!request_may_have_delivered(&error));
+    assert_eq!(unconfirmed_media_result(&error, "document", false), None);
+}
+
+#[test]
+fn gateway_test_telegram_media_upload_retry_lost_request_is_never_resent() {
+    let reason = "httpx.ReadError: Server disconnected without sending a response.";
+    let mut script = Script::new(vec![Err(MediaSendError::new(SendErrorKind::Lost, reason))]);
+    let sleeps = RefCell::new(Vec::new());
+    let resets = Cell::new(0);
+    let reset = || resets.set(resets.get() + 1);
+    let sleep = |delay| sleeps.borrow_mut().push(delay);
+
+    let error = send_media_retrying(|| script.next(), Some(reset), "photo", sleep)
+        .expect_err("a lost request stays failed at the transport boundary");
+
+    assert_eq!(script.calls, 1);
+    assert_eq!(resets.get(), 0);
+    assert!(sleeps.borrow().is_empty());
+
+    let ambiguous = unconfirmed_media_result(&error, "photo", false).unwrap();
+    assert!(ambiguous.success);
+    assert_eq!(ambiguous.raw_response["ambiguous"].as_bool(), Some(true));
+    assert_eq!(ambiguous.raw_response["error"].as_str(), Some(reason));
+
+    let suppressed = unconfirmed_media_result(&error, "animation.gif", true).unwrap();
+    assert!(!suppressed.success);
+    assert_eq!(
+        suppressed.raw_response["delivery_uncertain"].as_bool(),
+        Some(true)
+    );
+    assert_eq!(
+        suppressed.raw_response["failure_notice_sent"].as_bool(),
+        Some(true)
+    );
+    assert!(suppressed.raw_response.get("ambiguous").is_none());
+}
