@@ -36,10 +36,7 @@ pub fn with_platform(data: &Map<String, Value>, name: &str) -> Map<String, Value
             origin.insert("platform".to_owned(), Value::String(name.to_owned()));
         }
         _ => {
-            out.insert(
-                "origin".to_owned(),
-                serde_json::json!({"platform": name}),
-            );
+            out.insert("origin".to_owned(), serde_json::json!({"platform": name}));
         }
     }
     out
@@ -90,10 +87,7 @@ pub fn chat_labels_meta_key(platform: &str, scope_id: Option<&str>, chat_id: &st
 }
 
 /// `_routing_data_locked` (`:732-735`): held rows first, live entries win.
-pub fn routing_data(
-    held: &Map<String, Value>,
-    live: &Map<String, Value>,
-) -> Map<String, Value> {
+pub fn routing_data(held: &Map<String, Value>, live: &Map<String, Value>) -> Map<String, Value> {
     let mut data = held.clone();
     for (key, entry) in live {
         data.insert(key.clone(), entry.clone());
@@ -213,10 +207,7 @@ impl RoutingState {
         self.persisted_generation = generation;
         self.fast_persisted
             .retain(|_, (revision, _)| *revision > generation);
-        PersistDecision::Persist {
-            data,
-            write_mirror,
-        }
+        PersistDecision::Persist { data, write_mirror }
     }
 }
 

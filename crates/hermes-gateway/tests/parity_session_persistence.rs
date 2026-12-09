@@ -94,24 +94,22 @@ fn persist_decision_fences_stale_writes_and_folds_faster_upserts() {
         PersistDecision::Skipped
     );
 
-    state.fast_persisted.insert(
-        "fast".to_owned(),
-        (7, r#"{"session_id":"s7"}"#.to_owned()),
-    );
+    state
+        .fast_persisted
+        .insert("fast".to_owned(), (7, r#"{"session_id":"s7"}"#.to_owned()));
     state.fast_persisted.insert(
         "old-fast".to_owned(),
         (3, r#"{"session_id":"s3"}"#.to_owned()),
     );
     let retired = HashSet::from(["k".to_owned()]);
     let decision = state.persist_decision(data, 6, true, &retired);
-    let PersistDecision::Persist {
-        data,
-        write_mirror,
-    } = decision
-    else {
+    let PersistDecision::Persist { data, write_mirror } = decision else {
         panic!("generation 6 must persist");
     };
-    assert!(!write_mirror, "state.db committed and mirror writing is off");
+    assert!(
+        !write_mirror,
+        "state.db committed and mirror writing is off"
+    );
     assert!(!data.contains_key("k"), "retired route must be dropped");
     assert_eq!(data["fast"]["session_id"], json!("s7"));
     assert!(!data.contains_key("old-fast"));
@@ -141,10 +139,7 @@ fn mirror_strip_and_stale_verdicts_match_upstream() {
     assert!(!kept.contains_key("retired"));
     assert!(kept.contains_key("malformed"));
 
-    assert_eq!(
-        stale_entry_verdict("s1", None, None),
-        StaleVerdict::Prune
-    );
+    assert_eq!(stale_entry_verdict("s1", None, None), StaleVerdict::Prune);
     assert_eq!(
         stale_entry_verdict("s1", Some("s1"), None),
         StaleVerdict::Keep
