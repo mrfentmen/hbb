@@ -223,7 +223,13 @@ fn suppressed_cleanup_contains_cosmetic_failures_after_the_lifecycle_write() {
         fixed_now,
     );
     let calls = store.sessions.calls.lock().unwrap();
-    assert_eq!(calls, vec!["end:cleanup-session:cron_suppressed", "title:cleanup-session:nightly · Dec 08 09:05"]);
+    assert_eq!(
+        calls,
+        vec![
+            "end:cleanup-session:cron_suppressed",
+            "title:cleanup-session:nightly · Dec 08 09:05",
+        ]
+    );
 }
 
 #[test]
