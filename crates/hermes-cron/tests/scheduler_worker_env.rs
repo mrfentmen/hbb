@@ -91,11 +91,7 @@ fn pin_deduplicates_entries_keeping_the_first_position() {
 
     assert_eq!(
         entries(&env),
-        [
-            "/srv/hermes-agent",
-            "/srv/pm/site-packages",
-            "/tmp/kept"
-        ]
+        ["/srv/hermes-agent", "/srv/pm/site-packages", "/tmp/kept"]
     );
 }
 
