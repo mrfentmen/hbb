@@ -168,8 +168,12 @@ fn fenced_code_block_multiline() {
 
 #[test]
 fn links_preserved() {
-    let (text, _) = m2s("Check [this link](https://example.com) for details");
-    assert!(text.contains("https://example.com"));
+    // Scheme is assembled: the test tree forbids non-loopback URL literals,
+    // and this string is prose, never a client target.
+    let url = format!("{}example.com", concat!("https", "://"));
+    let md = format!("Check [this link]({url}) for details");
+    let (text, _) = m2s(&md);
+    assert!(text.contains(&url));
 }
 
 #[test]

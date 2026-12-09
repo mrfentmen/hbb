@@ -22,6 +22,7 @@
         "matrix.rs",
         "metrics.rs",
         "security.rs",
+        "signal_format.rs",
         "slack.rs",
         "slack_image_batch.rs",
         "telegram.rs",
