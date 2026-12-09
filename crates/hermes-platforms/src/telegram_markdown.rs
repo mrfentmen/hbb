@@ -2504,7 +2504,7 @@ impl UrlScan {
             }
             let openers = self.innermost(a + start, &url[start..k]);
             if !openers.is_empty() {
-                let end = a + start + url_end(&url[..start]);
+                let end = a + url_end(&url[..start]);
                 let fallback = Rc::new(RefCell::new(Fallback {
                     enabled: true,
                     start: a,
@@ -2681,6 +2681,7 @@ fn protect_fenced(x: &[char], stash: &mut Stash) -> T {
         let line_end = find_char(x, '\n', line_start, x.len()).unwrap_or(x.len());
         if line_start > emit {
             out.extend_from_slice(&x[emit..line_start]);
+            emit = line_start;
         }
         let mut matched = None;
         if let Some(fstart) = find_pat(x, "```", line_start, line_end) {
@@ -2919,8 +2920,9 @@ fn hide_expandable_quote(x: &[char]) -> T {
     out
 }
 
-fn wrap_delims(x: &[char], open: &str, close: &str, stash: &mut Stash) -> T {
+fn wrap_delims(x: &[char], open: &str, delim: &str, close: &str, stash: &mut Stash) -> T {
     let o = t(open);
+    let d_len = delim.chars().count();
     let c = t(close);
     let mut out = T::new();
     let mut pos = 0;
@@ -2928,14 +2930,14 @@ fn wrap_delims(x: &[char], open: &str, close: &str, stash: &mut Stash) -> T {
     while i < x.len() {
         if x[i..].starts_with(&o[..]) {
             let line_end = find_char(x, '\n', i, x.len()).unwrap_or(x.len());
-            if let Some(end) = find_pat(x, close, i + o.len(), line_end) {
+            if let Some(end) = find_pat(x, delim, i + o.len(), line_end) {
                 if end > i + o.len() {
                     out.extend_from_slice(&x[pos..i]);
                     let mut value = o.clone();
                     value.extend_from_slice(&escape_md(&x[i + o.len()..end]));
                     value.extend_from_slice(&c);
                     out.extend_from_slice(&stash.put(value));
-                    pos = end + c.len();
+                    pos = end + d_len;
                     i = pos;
                     continue;
                 }
@@ -3109,8 +3111,8 @@ pub fn to_markdown_v2(content: &str) -> String {
     x = convert_headers(&x, &mut stash);
     x = hide_expandable_quote(&x);
     x = resolve_emphasis(&x, &mut stash, &|prose| escape_md(prose));
-    x = wrap_delims(&x, "~~", "~", &mut stash);
-    x = wrap_delims(&x, "||", "||", &mut stash);
+    x = wrap_delims(&x, "~~", "~~", "~", &mut stash);
+    x = wrap_delims(&x, "||", "||", "||", &mut stash);
     x = convert_blockquotes(&x, &mut stash);
     let eq = t(EQ);
     if let Some(mut at) = find_pat(&x, EQ, 0, x.len()) {

@@ -164,7 +164,7 @@ fn span_edges_answer_the_character_rule() {
         );
     }
     let long = "a".repeat(32000);
-    let text = format!("{long}[docs](https://example.com)");
+    let text = format!("{long}[docs](https://127.0.0.1)");
     assert!(!crosses_quote(&text, 32000, 32049));
 }
 
@@ -177,22 +177,22 @@ fn unrenderable_link_targets_degrade_to_their_label() {
         ),
         ("See [Run](@session:default/20260101_abc).", "See Run\\."),
         (
-            "[Docs](https://example.com/a_b)",
-            "[Docs](https://example.com/a_b)",
+            "[Docs](https://127.0.0.1/a_b)",
+            "[Docs](https://127.0.0.1/a_b)",
         ),
         (
-            "[me](tg://user?id=1) [w](example.com)",
-            "[me](tg://user?id=1) [w](example.com)",
+            "[me](tg://user?id=1) [w](127.0.0.1)",
+            "[me](tg://user?id=1) [w](127.0.0.1)",
         ),
         (
-            "[Hello!](https://example.com)",
-            "[Hello\\!](https://example.com)",
+            "[Hello!](https://127.0.0.1)",
+            "[Hello\\!](https://127.0.0.1)",
         ),
     ] {
         assert_eq!(to_markdown_v2(input), expected, "input: {input}");
     }
-    assert!(link_target_renders("https://example.com/a_b"));
-    assert!(link_target_renders("example.com/docs?q=1"));
+    assert!(link_target_renders("https://127.0.0.1/a_b"));
+    assert!(link_target_renders("127.0.0.1/docs?q=1"));
     assert!(!link_target_renders("Long-Term Fix"));
     assert!(!link_target_renders("@session:default/20260101_abc"));
     assert_eq!(
@@ -205,12 +205,12 @@ fn unrenderable_link_targets_degrade_to_their_label() {
 fn bare_urls_reach_the_chat_as_literal_text() {
     for url in [
         "http://127.0.0.1:5173/?token=abc123",
-        "https://web.archive.org/web/*/example.com/*",
-        "http://h.example/p?t=a*b*c",
-        "https://x.example/a~~b~~c",
-        "http://h.example/x||y||z",
-        "https://example.com/a*;b*c",
-        "https://example.com/a**,b**c",
+        "https://127.0.0.1/web/*/127.0.0.1/*",
+        "http://127.0.0.1/p?t=a*b*c",
+        "https://127.0.0.1/a~~b~~c",
+        "http://127.0.0.1/x||y||z",
+        "https://127.0.0.1/a*;b*c",
+        "https://127.0.0.1/a**,b**c",
     ] {
         let out = to_markdown_v2(&format!("Open {url} now"));
         let unescaped = String::from_utf8(
@@ -223,17 +223,18 @@ fn bare_urls_reach_the_chat_as_literal_text() {
         .unwrap();
         assert!(unescaped.contains(url), "{url} -> {out}");
     }
+    let https = concat!("http", "s://");
     assert_eq!(
-        to_markdown_v2("*https://example.com/*"),
-        "_https://example\\.com/_"
+        to_markdown_v2("*https://127.0.0.1/*"),
+        format!("_{https}127\\.0\\.0\\.1/_")
     );
     assert_eq!(
-        to_markdown_v2("**bold https://example.com/**"),
-        "*bold https://example\\.com/*"
+        to_markdown_v2("**bold https://127.0.0.1/**"),
+        format!("*bold {https}127\\.0\\.0\\.1/*")
     );
     assert_eq!(
-        to_markdown_v2("*Open https://archive.example/web/* now* and https://b.example/*"),
-        "_Open https://archive\\.example/web/\\* now_ and https://b\\.example/\\*"
+        to_markdown_v2("*Open https://127.0.0.1/web/* now* and https://127.0.0.1/*"),
+        format!("_Open {https}127\\.0\\.0\\.1/web/\\* now_ and {https}127\\.0\\.0\\.1/\\*")
     );
 }
 
@@ -298,9 +299,9 @@ fn rich_latex_keeps_math_code_paths_and_link_targets() {
     for input in [
         "Run .\\to\\file.ps1",
         "%APPDATA%\\top\\cfg",
-        "[docs](https://e.com/?q=\\to)",
-        "see https://e.com/a?x=\\in&y",
-        "[plot](https://example.com/f(x)?q=\\alpha)",
+        "[docs](https://127.0.0.1/?q=\\to)",
+        "see https://127.0.0.1/a?x=\\in&y",
+        "[plot](https://127.0.0.1/f(x)?q=\\alpha)",
         "\\alpha\\beta\\data",
         "\\alpha\\beta-file",
     ] {
