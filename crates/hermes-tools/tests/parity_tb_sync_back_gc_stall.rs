@@ -14,7 +14,7 @@ type Work = Box<dyn FnOnce() + Send>;
 #[derive(Default)]
 struct FinalizerScope {
     pending: Mutex<Vec<Work>>,
-    workers: Mutex<usize>,
+    workers: Arc<Mutex<usize>>,
 }
 
 impl FinalizerScope {
