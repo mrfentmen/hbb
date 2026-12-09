@@ -1871,8 +1871,8 @@ impl StarPairing {
         let o_len = opener.end - opener.start;
         let c_len = closer.end - closer.start;
         (opener.can_close || closer.can_open)
-            && (o_len + c_len) % 3 == 0
-            && (o_len % 3 != 0 || c_len % 3 != 0)
+            && (o_len + c_len).is_multiple_of(3)
+            && (!o_len.is_multiple_of(3) || !c_len.is_multiple_of(3))
     }
 
     fn span_allows(&self, opener: &StarTok, closer: &StarTok) -> bool {
@@ -2212,8 +2212,6 @@ fn url_end(url: &[char]) -> usize {
         let ch = url[end - 1];
         if ch == ')' && unclosed > 0 {
             unclosed -= 1;
-        } else if ch == '(' {
-            break;
         } else if !matches!(ch, '.' | ',' | ';' | ':' | '!' | '?' | '\'' | '"') {
             break;
         }
