@@ -1580,7 +1580,11 @@ fn task_546_no_adapter_claims_support_without_a_real_caller() {
         let raw = fs::read_to_string(path)
             .unwrap_or_else(|e| panic!("census: cannot read {}: {e}", path.display()));
         let code = code_only(&raw).to_lowercase();
-        let file = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
+        let file = path
+            .file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned();
         // Grounded exception (CI run 48222498932): the Block Kit renderer
         // emits Slack's schema-required `emoji` flag and `broadcast` mention
         // element. They are wire output, not adapter claims; every other
@@ -1612,7 +1616,11 @@ fn task_546_no_adapter_claims_support_without_a_real_caller() {
         if !raw.contains("impl PlatformAdapter for") {
             continue;
         }
-        let file = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
+        let file = path
+            .file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned();
         let gate = raw
             .rfind("#[cfg(test)]")
             .unwrap_or_else(|| panic!("census: {file} must gate its test module"));
