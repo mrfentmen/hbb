@@ -10,6 +10,10 @@ use hermes_platforms::platforms::bluebubbles::{
     apply_env_overrides_with, Authz, PlatformConfig, AUTHZ, ENV_ENABLE_CREDENTIALS, PLATFORM_NAME,
 };
 use hermes_platforms::platforms::discord::adapter_authorization as authz;
+use hermes_platforms::platforms::discord::adapter_authorization::GateValue;
+use hermes_platforms::platforms::discord::adapter_live_gates::{
+    GateSources, LiveGateState, LIVE_GATE_EXTRA_KEYS, ROLES_ENV, USERS_ENV,
+};
 use hermes_platforms::platforms::matrix::media_download::{
     download_mxc_capped, download_request, read_body_capped, MediaDownloadError,
 };
@@ -17,7 +21,7 @@ use hermes_platforms::{PlatformRegistration, RecordingCtx};
 use reqwest::header::HeaderMap;
 use serde_json::json;
 use std::cell::{Cell, RefCell};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io::{Read, Result as IoResult, Write};
 use std::net::TcpListener;
 use std::thread;
@@ -1013,4 +1017,163 @@ fn matrix_media_download_over_loopback_uses_cap_and_auth() {
     assert!(requests[1]
         .to_ascii_lowercase()
         .contains("bearer synthetic-token"));
+}
+
+// Parity for plugins/platforms/discord/adapter_live_gates.py @ a6d60ed (inventory key
+// `plugins.platforms.discord.adapter_live_gates`). The caller owns the profile-scoped env, the
+// config loader and the fingerprint; these tests drive the real gate derivation and refresh.
+
+fn live_sources(roles: &[&str], users: &[&str], env: &[(&str, &str)]) -> GateSources {
+    let mut extra = BTreeMap::new();
+    if !roles.is_empty() {
+        extra.insert(
+            "allowed_roles".to_owned(),
+            GateValue::List(roles.iter().map(|item| (*item).to_owned()).collect()),
+        );
+    }
+    if !users.is_empty() {
+        extra.insert(
+            "allow_from".to_owned(),
+            GateValue::List(users.iter().map(|item| (*item).to_owned()).collect()),
+        );
+    }
+    GateSources {
+        env: env
+            .iter()
+            .map(|(key, value)| ((*key).to_owned(), (*value).to_owned()))
+            .collect(),
+        extra,
+    }
+}
+
+#[test]
+fn discord_live_gates_role_edit_applies_to_the_next_event() {
+    let connect = live_sources(&["2"], &[], &[]);
+    let mut state = LiveGateState::derive_connect_gates(&connect, 1, false, true);
+    assert_eq!(state.allowed_role_ids, BTreeSet::from([2]));
+
+    let removed = live_sources(&["9"], &[], &[]);
+    assert!(state.refresh(Some(&removed), 2));
+    assert_eq!(state.allowed_role_ids, BTreeSet::from([9]));
+
+    let restored = live_sources(&["2", "9"], &[], &[]);
+    assert!(state.refresh(Some(&restored), 3));
+    assert_eq!(state.allowed_role_ids, BTreeSet::from([2, 9]));
+}
+
+#[test]
+fn discord_live_gates_removed_user_is_refused_after_a_refresh() {
+    let connect = live_sources(&[], &["4242", "777"], &[]);
+    let mut state = LiveGateState::derive_connect_gates(&connect, 1, false, true);
+    assert_eq!(
+        state.allowed_user_ids,
+        BTreeSet::from(["4242".to_owned(), "777".to_owned()])
+    );
+
+    let edited = live_sources(&[], &["777"], &[]);
+    assert!(state.refresh(Some(&edited), 2));
+    assert_eq!(state.allowed_user_ids, BTreeSet::from(["777".to_owned()]));
+}
+
+#[test]
+fn discord_live_gates_operator_env_beats_an_edited_yaml_role() {
+    let env = [(ROLES_ENV, "2")];
+    let connect = live_sources(&["2"], &[], &env);
+    let mut state = LiveGateState::derive_connect_gates(&connect, 1, false, true);
+    let edited = live_sources(&["9"], &[], &env);
+    assert!(state.refresh(Some(&edited), 2));
+    assert_eq!(state.allowed_role_ids, BTreeSet::from([2]));
+    assert!(!state.allowed_role_ids.contains(&9));
+}
+
+#[test]
+fn discord_live_gates_unchanged_config_costs_no_reload() {
+    let sources = live_sources(&["2"], &[], &[]);
+    let mut state = LiveGateState::derive_connect_gates(&sources, 1, false, true);
+    assert!(!state.refresh(Some(&sources), 1));
+    assert_eq!(state.baseline(), Some(1));
+    assert_eq!(state.allowed_role_ids, BTreeSet::from([2]));
+}
+
+#[test]
+fn discord_live_gates_failed_read_keeps_last_good_and_retries() {
+    let connect = live_sources(&["2"], &[], &[]);
+    let mut state = LiveGateState::derive_connect_gates(&connect, 1, false, true);
+    let edited = live_sources(&["9"], &[], &[]);
+    assert!(!state.refresh(None, 2));
+    assert_eq!(state.baseline(), Some(1));
+    assert_eq!(state.allowed_role_ids, BTreeSet::from([2]));
+    assert!(state.refresh(Some(&edited), 2));
+    assert_eq!(state.allowed_role_ids, BTreeSet::from([9]));
+}
+
+#[test]
+fn discord_live_gates_resolved_username_survives_an_unrelated_edit() {
+    let connect = live_sources(&[], &["alice"], &[]);
+    let mut state = LiveGateState::derive_connect_gates(&connect, 1, false, true);
+    state
+        .username_to_id
+        .insert("alice".to_owned(), "111".to_owned());
+
+    let mut edited = live_sources(&[], &["alice"], &[]);
+    edited.extra.insert(
+        "allowed_channels".to_owned(),
+        GateValue::List(vec!["555".to_owned()]),
+    );
+    assert!(state.refresh(Some(&edited), 2));
+    assert_eq!(state.allowed_user_ids, BTreeSet::from(["111".to_owned()]));
+    assert_eq!(
+        state.username_resolved_ids,
+        BTreeSet::from(["111".to_owned()])
+    );
+
+    let revoked = live_sources(&[], &[], &[]);
+    assert!(state.refresh(Some(&revoked), 3));
+    assert!(state.allowed_user_ids.is_empty());
+    assert!(state.username_resolved_ids.is_empty());
+}
+
+#[test]
+fn discord_live_gates_cleans_pasted_ids_and_parses_only_numeric_roles() {
+    let sources = live_sources(&["2", "abc", "<@!9>"], &["<@4242>", "user:777"], &[]);
+    let state = LiveGateState::derive_connect_gates(&sources, 1, false, true);
+    assert_eq!(state.allowed_role_ids, BTreeSet::from([2, 9]));
+    assert_eq!(
+        state.allowed_user_ids,
+        BTreeSet::from(["4242".to_owned(), "777".to_owned()])
+    );
+    assert_eq!(LIVE_GATE_EXTRA_KEYS.len(), 9);
+    assert!(LIVE_GATE_EXTRA_KEYS.contains(&"allow_from"));
+    assert!(LIVE_GATE_EXTRA_KEYS.contains(&"allow_bots"));
+    assert!(!sources.env.contains_key(USERS_ENV));
+}
+
+#[test]
+fn discord_live_gates_multiplexed_profiles_refresh_only_their_own_lists() {
+    let mut a_sources = live_sources(&["2"], &[], &[]);
+    let b_sources = live_sources(&["9"], &[], &[]);
+    let mut a = LiveGateState::derive_connect_gates(&a_sources, 1, true, false);
+    let mut b = LiveGateState::derive_connect_gates(&b_sources, 1, true, false);
+
+    a_sources.extra.insert(
+        "allowed_roles".to_owned(),
+        GateValue::List(vec!["7".to_owned()]),
+    );
+    assert!(a.refresh(Some(&a_sources), 2));
+    assert!(!b.refresh(Some(&b_sources), 1));
+    assert_eq!(a.allowed_role_ids, BTreeSet::from([7]));
+    assert_eq!(b.allowed_role_ids, BTreeSet::from([9]));
+}
+
+#[test]
+fn discord_live_gates_current_sets_are_fresh_copies() {
+    let connect = live_sources(&["2"], &[], &[]);
+    let mut state = LiveGateState::derive_connect_gates(&connect, 1, false, true);
+    let edited = live_sources(&["9"], &[], &[]);
+    let (mut users, roles) = state.current_gate_sets(Some(&edited), 2);
+    assert!(users.is_empty());
+    assert_eq!(roles, BTreeSet::from([9]));
+    users.insert("intruder".to_owned());
+    assert!(state.allowed_user_ids.is_empty());
+    assert_eq!(state.allowed_role_ids, BTreeSet::from([9]));
 }

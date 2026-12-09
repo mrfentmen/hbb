@@ -88,7 +88,7 @@ pub mod adapter_authorization {
     }
 
     /// Upstream `_gate_csv_set`: decode a JSON list literal, else comma-split.
-    fn gate_csv_set(raw: Option<&GateValue>) -> Vec<String> {
+    pub(crate) fn gate_csv_set(raw: Option<&GateValue>) -> Vec<String> {
         match raw {
             None => Vec::new(),
             Some(GateValue::List(items)) => items
@@ -221,5 +221,192 @@ pub mod adapter_authorization {
         member.id == uid
             && member.guild_id == guild_id
             && member.role_ids.iter().any(|role| roles.contains(role))
+    }
+}
+
+/// Discord allowlists that follow config.yaml edits without a reconnect (@ `a6d60ed`).
+///
+/// PARITY: `plugins/platforms/discord/adapter_live_gates.py`. Each adapter keeps a copy of its
+/// gate built in the owning profile's scope; every intake path re-derives it when the profile's
+/// config changed since. Connect-time-only facts (the Server Members intent and username-to-id
+/// resolution) stay with the caller.
+///
+/// Divergence: this crate has no profile-scoped env, YAML loader or mautrix gateway. The caller
+/// supplies the scoped environment, the already-loaded config extra, and a config fingerprint;
+/// all file I/O, logging and reconnect behavior stay host-side. No process env is read here.
+pub mod adapter_live_gates {
+    use super::adapter_authorization::{gate_csv_set, GateValue};
+    use std::collections::{BTreeMap, BTreeSet};
+
+    /// The `extra` keys upstream refreshes together so env and extra never disagree.
+    pub const LIVE_GATE_EXTRA_KEYS: [&str; 9] = [
+        "allow_from",
+        "allowed_users",
+        "allowed_roles",
+        "allowed_channels",
+        "ignored_channels",
+        "no_thread_channels",
+        "free_response_channels",
+        "allow_all_users",
+        "allow_bots",
+    ];
+    pub const USERS_ENV: &str = "DISCORD_ALLOWED_USERS";
+    pub const ROLES_ENV: &str = "DISCORD_ALLOWED_ROLES";
+    pub const USERS_KEY: &str = "allow_from";
+    pub const USERS_FALLBACK_KEY: &str = "allowed_users";
+    pub const ROLES_KEY: &str = "allowed_roles";
+
+    /// Profile-scoped gate values: the env snapshot for this adapter and the config extra the
+    /// loader built. Both are caller-owned; a refresh reads them under the owning profile's scope.
+    #[derive(Debug, Clone, Default, PartialEq)]
+    pub struct GateSources {
+        pub env: BTreeMap<String, String>,
+        pub extra: BTreeMap<String, GateValue>,
+    }
+
+    #[derive(Debug, Clone, Default, PartialEq, Eq)]
+    pub struct LiveGateState {
+        pub allowed_user_ids: BTreeSet<String>,
+        pub allowed_role_ids: BTreeSet<u64>,
+        /// Usernames this adapter resolved while connected; a fresh connect clears the map.
+        pub username_to_id: BTreeMap<String, String>,
+        /// The resolved ids that are still listed after a refresh.
+        pub username_resolved_ids: BTreeSet<String>,
+        snapshot: BTreeMap<String, String>,
+        baseline: Option<u64>,
+    }
+
+    fn gate_text(value: &GateValue) -> String {
+        match value {
+            GateValue::Text(text) => text.clone(),
+            GateValue::List(items) => items.join(","),
+        }
+    }
+
+    /// Strip pasted Discord id forms: `<@123>`, `<@!123>`, `user:123`.
+    fn clean_discord_id(entry: &str) -> String {
+        let mut value = entry.trim();
+        if value.starts_with("<@") && value.ends_with('>') {
+            value = value
+                .trim_start_matches(&['<', '@', '!'][..])
+                .trim_end_matches('>');
+        }
+        if value.to_ascii_lowercase().starts_with("user:") {
+            value = &value[5..];
+        }
+        value.trim().to_owned()
+    }
+
+    fn cleaned_csv(raw: Option<&GateValue>) -> Vec<String> {
+        gate_csv_set(raw)
+            .iter()
+            .map(|entry| clean_discord_id(entry))
+            .filter(|entry| !entry.is_empty())
+            .collect()
+    }
+
+    impl LiveGateState {
+        pub fn baseline(&self) -> Option<u64> {
+            self.baseline
+        }
+
+        fn snapshot_env(&mut self, sources: &GateSources) {
+            self.snapshot = sources.env.clone();
+        }
+
+        fn raw_for(
+            &self,
+            sources: &GateSources,
+            extra_key: &str,
+            env_key: &str,
+        ) -> Option<GateValue> {
+            self.snapshot
+                .get(env_key)
+                .filter(|value| !value.is_empty())
+                .map(|value| GateValue::Text(value.clone()))
+                .or_else(|| sources.extra.get(extra_key).cloned())
+        }
+
+        fn derive_users(&self, sources: &GateSources) -> BTreeSet<String> {
+            let raw = self
+                .raw_for(sources, USERS_KEY, USERS_ENV)
+                .or_else(|| sources.extra.get(USERS_FALLBACK_KEY).cloned());
+            cleaned_csv(raw.as_ref())
+                .into_iter()
+                .map(|entry| {
+                    self.username_to_id
+                        .get(&entry.to_ascii_lowercase())
+                        .cloned()
+                        .unwrap_or(entry)
+                })
+                .filter(|entry| !entry.is_empty())
+                .collect()
+        }
+
+        fn derive_roles(&self, sources: &GateSources) -> BTreeSet<u64> {
+            let raw = self.raw_for(sources, ROLES_KEY, ROLES_ENV);
+            cleaned_csv(raw.as_ref())
+                .into_iter()
+                .filter(|entry| entry.chars().all(|c| c.is_ascii_digit()))
+                .filter_map(|entry| entry.parse::<u64>().ok())
+                .collect()
+        }
+
+        /// `connect()`'s gate. A fresh connection resolves configured usernames again, so the map
+        /// starts empty; only a repeated on_ready on one connection may repopulate it later.
+        pub fn derive_connect_gates(
+            sources: &GateSources,
+            fingerprint: u64,
+            multiplexed: bool,
+            bridge_owns_users_env: bool,
+        ) -> Self {
+            let mut state = Self::default();
+            state.snapshot_env(sources);
+            if let Some(configured) = sources
+                .extra
+                .get(USERS_KEY)
+                .filter(|_| !multiplexed && bridge_owns_users_env)
+            {
+                state
+                    .snapshot
+                    .insert(USERS_ENV.to_owned(), gate_text(configured));
+            }
+            state.username_to_id.clear();
+            state.allowed_user_ids = state.derive_users(sources);
+            state.allowed_role_ids = state.derive_roles(sources);
+            state.baseline = Some(fingerprint);
+            state
+        }
+
+        /// Re-derive only when the owning profile's config changed. `None` is a failed read: keep
+        /// the last good lists and the old baseline, so the next intake retries the same edit.
+        pub fn refresh(&mut self, sources: Option<&GateSources>, fingerprint: u64) -> bool {
+            let Some(sources) = sources else {
+                return false;
+            };
+            if self.baseline == Some(fingerprint) {
+                return false;
+            }
+            self.snapshot_env(sources);
+            self.allowed_user_ids = self.derive_users(sources);
+            self.allowed_role_ids = self.derive_roles(sources);
+            let resolved: BTreeSet<String> = self.username_to_id.values().cloned().collect();
+            self.username_resolved_ids = resolved
+                .intersection(&self.allowed_user_ids)
+                .cloned()
+                .collect();
+            self.baseline = Some(fingerprint);
+            true
+        }
+
+        /// `(user_ids, role_ids)` as of now, for component views built before an edit.
+        pub fn current_gate_sets(
+            &mut self,
+            sources: Option<&GateSources>,
+            fingerprint: u64,
+        ) -> (BTreeSet<String>, BTreeSet<u64>) {
+            self.refresh(sources, fingerprint);
+            (self.allowed_user_ids.clone(), self.allowed_role_ids.clone())
+        }
     }
 }
