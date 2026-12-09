@@ -890,10 +890,7 @@ fn python_image_syntax(name: &str) -> bool {
 }
 
 fn is_interpreter_image(value: &str, substring: bool) -> bool {
-    let name = value
-        .trim()
-        .trim_matches(['\'', '"'])
-        .to_ascii_lowercase();
+    let name = value.trim().trim_matches(['\'', '"']).to_ascii_lowercase();
     let name = strip_exe(&name);
     if name.is_empty() {
         return false;
@@ -971,9 +968,7 @@ fn killer_value_option(name: &str, token: &str) -> bool {
 }
 
 fn taskkill_image_filter(value: &str) -> Option<&str> {
-    let trimmed = value
-        .trim_start()
-        .trim_start_matches(['\'', '"']);
+    let trimmed = value.trim_start().trim_start_matches(['\'', '"']);
     let rest = trimmed.to_ascii_lowercase();
     let rest = rest.strip_prefix("imagename")?;
     let rest = rest.trim_start();
@@ -1527,9 +1522,7 @@ fn strip_value_only_wrappers(mut rest: &str) -> &str {
                         cursor = cursor[word.len()..].trim_start();
                         continue;
                     }
-                    let numeric = word
-                        .trim_end_matches(['s', 'm', 'h', 'd'])
-                        .parse::<f64>();
+                    let numeric = word.trim_end_matches(['s', 'm', 'h', 'd']).parse::<f64>();
                     if numeric.is_ok() && !word.is_empty() {
                         rest = cursor[word.len()..].trim_start();
                     } else {
@@ -3022,10 +3015,7 @@ pub fn first_gateway_lifecycle_match(text: &str) -> Option<String> {
     }
     for segment in iter_command_segments(&normalized) {
         let joined = segment.join(" ");
-        for candidate in [
-            joined.clone(),
-            joined.replace(['[', ']', ','], " "),
-        ] {
+        for candidate in [joined.clone(), joined.replace(['[', ']', ','], " ")] {
             if let Some(found) = match_gateway_pattern(&candidate) {
                 return Some(found);
             }
