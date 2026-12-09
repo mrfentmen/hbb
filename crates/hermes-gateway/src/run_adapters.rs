@@ -315,7 +315,7 @@ pub fn routed_runtime_home(
 ) -> ProfileHome {
     match identity_runtime_home {
         None => profile_home,
-        Some(path) if profile_home == UNRESOLVED_PROFILE_HOME => profile_home,
+        Some(_) if profile_home == UNRESOLVED_PROFILE_HOME => profile_home,
         Some(path) => ProfileHome::Path(path),
     }
 }
