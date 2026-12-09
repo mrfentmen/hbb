@@ -24,6 +24,7 @@
         "security.rs",
         "slack.rs",
         "slack_image_batch.rs",
+        "teams_summary_writer.rs",
         "telegram.rs",
         "telegram_chunking.rs",
         "telegram_media_retry.rs",

@@ -328,6 +328,16 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/parity_telegram_media_retry.rs",
     ),
     (
+        "teams_summary_writer_src",
+        "hermes-platforms",
+        "src/teams_summary_writer.rs",
+    ),
+    (
+        "teams_summary_writer",
+        "hermes-platforms",
+        "tests/parity_teams_summary_writer.rs",
+    ),
+    (
         "telegram_ingress",
         "hermes-platforms",
         "tests/telegram_ingress.rs",
@@ -560,7 +570,7 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "71–80",
         "additional platforms",
         "parity",
-        &["parity_entries"],
+        &["parity_entries", "teams_summary_writer_src", "teams_summary_writer"],
     ),
     (
         "V8",
