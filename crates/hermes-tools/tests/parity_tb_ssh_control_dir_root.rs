@@ -61,7 +61,7 @@ fn select_control_dir(shared_root: &Path, xdg: Option<&Path>) -> PathBuf {
     let base = if shared_root.as_os_str().len() + 20 <= MAX_DIR_BYTES {
         shared_root.to_path_buf()
     } else {
-        std::env::temp_dir()
+        std::path::PathBuf::from("/tmp")
     };
     let mut counter = 0u32;
     loop {
@@ -76,7 +76,8 @@ fn select_control_dir(shared_root: &Path, xdg: Option<&Path>) -> PathBuf {
 
 #[test]
 fn every_candidate_leaves_room_for_the_openssh_listener() {
-    let dir = tempfile::tempdir().unwrap();
+    // Keep every candidate under a short root: macOS sun_path is 104 bytes.
+    let dir = tempfile::Builder::new().tempdir_in("/tmp").unwrap();
     let deep = dir.path().join("x".repeat(80));
     std::fs::create_dir(&deep).unwrap();
     let control_dir = select_control_dir(&deep, Some(&deep));
@@ -90,7 +91,8 @@ fn every_candidate_leaves_room_for_the_openssh_listener() {
 
 #[test]
 fn squatted_names_are_refused_and_a_private_fallback_is_used() {
-    let dir = tempfile::tempdir().unwrap();
+    // Keep every candidate under a short root: macOS sun_path is 104 bytes.
+    let dir = tempfile::Builder::new().tempdir_in("/tmp").unwrap();
     let shared = dir.path().join("shared");
     std::fs::create_dir(&shared).unwrap();
     let victim = dir.path().join("victim");
@@ -111,7 +113,8 @@ fn squatted_names_are_refused_and_a_private_fallback_is_used() {
 
 #[test]
 fn an_old_loose_owned_directory_is_tightened_not_replaced() {
-    let dir = tempfile::tempdir().unwrap();
+    // Keep every candidate under a short root: macOS sun_path is 104 bytes.
+    let dir = tempfile::Builder::new().tempdir_in("/tmp").unwrap();
     let owned = dir
         .path()
         .join(format!("hermes-ssh-{}", unsafe { libc::geteuid() }));
@@ -123,7 +126,8 @@ fn an_old_loose_owned_directory_is_tightened_not_replaced() {
 
 #[test]
 fn untrusted_xdg_runtime_dir_is_skipped() {
-    let dir = tempfile::tempdir().unwrap();
+    // Keep every candidate under a short root: macOS sun_path is 104 bytes.
+    let dir = tempfile::Builder::new().tempdir_in("/tmp").unwrap();
     let shared = dir.path().join("shared");
     std::fs::create_dir(&shared).unwrap();
     for mode_bits in [0o755u32, 0o1777] {
@@ -139,7 +143,8 @@ fn untrusted_xdg_runtime_dir_is_skipped() {
 
 #[test]
 fn private_xdg_runtime_dir_is_preferred() {
-    let dir = tempfile::tempdir().unwrap();
+    // Keep every candidate under a short root: macOS sun_path is 104 bytes.
+    let dir = tempfile::Builder::new().tempdir_in("/tmp").unwrap();
     let shared = dir.path().join("shared");
     std::fs::create_dir(&shared).unwrap();
     let xdg = dir.path().join("run-user");
