@@ -315,5 +315,8 @@ fn turn_owner_is_a_stable_uuid5_of_the_transport_namespace() {
     );
     let keyless = turn_owner("telegram", Some("default"), None, "-100", None, None);
     assert_eq!(&keyless[14..15], "4");
-    assert_ne!(keyless, turn_owner("telegram", Some("default"), None, "-100", None, None));
+    assert_ne!(
+        keyless,
+        turn_owner("telegram", Some("default"), None, "-100", None, None)
+    );
 }
