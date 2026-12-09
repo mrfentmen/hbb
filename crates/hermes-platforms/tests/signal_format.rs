@@ -208,7 +208,8 @@ fn wide_char_table_becomes_one_aligned_monospace_block() {
 
 #[test]
 fn fenced_pipe_table_is_code_and_later_code_range_survives_realignment() {
-    let md = "| Name | Age |\n|---|---|\n| Alice | 30 |\n\n```\n| a | b |\n|---|---|\n| 1 | 22 |\n```";
+    let md =
+        "| Name | Age |\n|---|---|\n| Alice | 30 |\n\n```\n| a | b |\n|---|---|\n| 1 | 22 |\n```";
     let (text, styles) = m2s(md);
     let mono = find_style(&styles, ":MONOSPACE");
     assert_eq!(mono.len(), 2, "{styles:?}");
@@ -279,7 +280,10 @@ fn heading_preceding_code_block_preserves_both_ranges() {
 fn inline_code_preserves_wildcards_and_tildes() {
     let md = "Execute `rm -rf /srv/*/cache/*` and `chmod -R 777 ~~/backup~~`";
     let (text, styles) = m2s(md);
-    assert_eq!(text, "Execute rm -rf /srv/*/cache/* and chmod -R 777 ~~/backup~~");
+    assert_eq!(
+        text,
+        "Execute rm -rf /srv/*/cache/* and chmod -R 777 ~~/backup~~"
+    );
     assert_eq!(find_style(&styles, ":MONOSPACE").len(), 2);
     assert!(find_style(&styles, ":ITALIC").is_empty());
     assert!(find_style(&styles, ":STRIKETHROUGH").is_empty());
@@ -312,14 +316,16 @@ fn fenced_command_round_trips_amid_styled_prose() {
     ];
     for command in commands {
         let fence = code_fence(command);
-        let md = format!(
-            "## Approve?\n{fence}\n{command}\n{fence}\nThis is **dangerous** and _final_."
-        );
+        let md =
+            format!("## Approve?\n{fence}\n{command}\n{fence}\nThis is **dangerous** and _final_.");
         let (text, styles) = m2s(&md);
         let mono = find_style(&styles, ":MONOSPACE");
         assert_eq!(mono.len(), 1, "{command:?} -> {styles:?}");
         assert_eq!(u16_slice(&text, mono[0]), command);
-        assert_eq!(text, format!("Approve?\n{command}\nThis is dangerous and final."));
+        assert_eq!(
+            text,
+            format!("Approve?\n{command}\nThis is dangerous and final.")
+        );
         assert_eq!(find_style(&styles, ":BOLD").len(), 2);
         assert_eq!(find_style(&styles, ":ITALIC").len(), 1);
     }

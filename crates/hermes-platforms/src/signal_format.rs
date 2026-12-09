@@ -348,10 +348,7 @@ fn is_apostrophe(row: &[char], start: usize, end: usize) -> bool {
     };
     let pair = rest.len() >= 2
         && matches!(
-            (
-                rest[0].to_ascii_lowercase(),
-                rest[1].to_ascii_lowercase()
-            ),
+            (rest[0].to_ascii_lowercase(), rest[1].to_ascii_lowercase()),
             ('l', 'l') | ('r', 'e') | ('v', 'e')
         );
     if pair && tail_free(2) {
@@ -656,7 +653,13 @@ fn render_block(rows: &mut [Vec<String>], available_width: usize) -> Vec<String>
         let padded: Vec<String> = cells
             .iter()
             .enumerate()
-            .map(|(k, c)| format!("{}{}", c, " ".repeat(widths[k].saturating_sub(disp_width(c)))))
+            .map(|(k, c)| {
+                format!(
+                    "{}{}",
+                    c,
+                    " ".repeat(widths[k].saturating_sub(disp_width(c)))
+                )
+            })
             .collect();
         format!("| {} |", padded.join(" | "))
     };
@@ -1047,10 +1050,7 @@ pub fn markdown_to_signal(text: &str) -> (String, Vec<String>) {
     for (style, finder) in INLINE_PATTERNS {
         for &(gs, ge) in &gaps {
             for m in finder(&chars, gs, ge) {
-                if !occupied
-                    .iter()
-                    .any(|&(os, oe)| m.start < oe && m.end > os)
-                {
+                if !occupied.iter().any(|&(os, oe)| m.start < oe && m.end > os) {
                     all_matches.push((m.start, m.end, m.group_start, m.group_end, style));
                     occupied.push((m.start, m.end));
                 }
