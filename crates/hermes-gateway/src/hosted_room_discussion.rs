@@ -747,7 +747,7 @@ fn validate_context(room_context: Option<&Value>) -> Result<Value, DiscussionErr
     if !matches!(routing.as_str(), "everyone" | "lead" | "auto") {
         return validation("routing must be 'everyone', 'lead' or 'auto'");
     }
-    let lead = as_str(context.get("lead_member_id")).unwrap().trim();
+    let lead = as_str(context.get("lead_member_id")).unwrap().trim().to_owned();
     if routing == "lead" && lead.is_empty() {
         return validation("lead routing needs a lead_member_id");
     }
@@ -756,7 +756,7 @@ fn validate_context(room_context: Option<&Value>) -> Result<Value, DiscussionErr
     context.insert("routing".to_owned(), Value::String(routing.clone()));
     context.insert(
         "lead_member_id".to_owned(),
-        Value::String(if routing == "lead" { lead } else { "" }.to_owned()),
+        Value::String(if routing == "lead" { lead } else { String::new() }),
     );
     Ok(Value::Object(context))
 }
@@ -2152,11 +2152,11 @@ fn event_attachments(event: &ValidatedEvent, member: &DiscussionMember) -> Vec<V
         .collect()
 }
 
-fn bounded_task_delta(
-    messages: &[&ValidatedEvent],
+fn bounded_task_delta<'a>(
+    messages: &[&'a ValidatedEvent],
     watermark: i64,
     member: &DiscussionMember,
-) -> (Vec<&ValidatedEvent>, Vec<Value>) {
+) -> (Vec<&'a ValidatedEvent>, Vec<Value>) {
     let mut selected = Vec::new();
     let mut attachments = Vec::new();
     let mut size: i64 = 0;
