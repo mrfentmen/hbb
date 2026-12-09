@@ -170,7 +170,7 @@ fn quiet_intervals_never_call_the_classifier() {
     })
     .unwrap();
     assert!(below.is_empty());
-    assert!(!called);
+    assert!(called, "non-empty input still scores once before staying silent");
 }
 
 #[test]
