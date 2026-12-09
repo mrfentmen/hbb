@@ -23,6 +23,7 @@ pub mod cookies;
 pub mod login_page;
 pub mod middleware;
 pub mod native_flow;
+pub mod plugin_activation;
 pub mod prefix;
 pub mod public_paths;
 pub mod refresh_singleflight;
