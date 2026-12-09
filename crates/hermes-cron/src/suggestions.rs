@@ -198,26 +198,25 @@ impl Suggestions {
         {
             return Some(s.clone());
         }
-        if !reference.is_empty() && reference.bytes().all(|b| b.is_ascii_digit()) {
-            if let Ok(index) = reference.parse::<usize>() {
-                if index > 0 {
-                    let pending: Vec<&Map<String, Value>> = suggestions
-                        .iter()
-                        .filter(|s| str_field(s, "status") == Some(PENDING))
-                        .collect();
-                    if let Some(s) = pending.get(index - 1) {
-                        return Some((*s).clone());
-                    }
-                }
-            }
+        let pending_index =
+            if !reference.is_empty() && reference.bytes().all(|b| b.is_ascii_digit()) {
+                reference.parse::<usize>().ok().filter(|index| *index > 0)
+            } else {
+                None
+            };
+        let pending = pending_index.and_then(|index| {
+            suggestions
+                .iter()
+                .filter(|s| str_field(s, "status") == Some(PENDING))
+                .nth(index - 1)
+        });
+        if let Some(s) = pending {
+            return Some(s.clone());
         }
         let reference = reference.to_lowercase();
         suggestions
             .iter()
-            .find(|s| {
-                str_field(s, "title")
-                    .is_some_and(|title| title.to_lowercase() == reference)
-            })
+            .find(|s| str_field(s, "title").is_some_and(|title| title.to_lowercase() == reference))
             .cloned()
     }
 
@@ -254,10 +253,8 @@ impl Suggestions {
             .and_then(Value::as_object)
             .cloned()
             .unwrap_or_default();
-        if let Some(origin) = origin {
-            if !spec.contains_key("origin") {
-                spec.insert("origin".to_owned(), Value::Object(origin.clone()));
-            }
+        if let Some(origin) = origin.filter(|_| !spec.contains_key("origin")) {
+            spec.insert("origin".to_owned(), Value::Object(origin.clone()));
         }
 
         let job = match create_job(&spec) {
@@ -345,7 +342,7 @@ fn new_id() -> String {
 /// Temp file beside the target, 0600, fsynced, renamed into place, then the
 /// directory is fsynced — mirrors `utils.atomic_json_write(path, ..., 0o600)`.
 fn atomic_write_json(path: &Path, data: &Value) -> io::Result<()> {
-    let dir = path.parent().unwrap_or_else(|| Path::new("."));
+    let dir = path.parent().unwrap_or(Path::new("."));
     let stem = path
         .file_stem()
         .and_then(|s| s.to_str())

@@ -35,7 +35,11 @@ fn add(
 }
 
 fn text<'a>(record: &'a Map<String, Value>, key: &str) -> &'a str {
-    record.get(key).unwrap_or_else(|| panic!("missing {key}")).as_str().unwrap()
+    record
+        .get(key)
+        .unwrap_or_else(|| panic!("missing {key}"))
+        .as_str()
+        .unwrap()
 }
 
 fn cron_file(home: &std::path::Path) -> std::path::PathBuf {
@@ -176,13 +180,17 @@ fn accept_creates_job_and_marks_accepted() {
     assert_eq!(job["id"], json!("job123"));
     let seen = seen.unwrap();
     assert_eq!(seen["schedule"], json!("0 9 * * *"));
-    assert_eq!(seen["origin"], json!({"platform": "telegram", "chat_id": "5"}));
+    assert_eq!(
+        seen["origin"],
+        json!({"platform": "telegram", "chat_id": "5"})
+    );
     assert!(store.list_pending().is_empty());
-    assert!(store.accept_suggestion("acc", None, |_| -> Result<Value, String> {
-        panic!("already accepted")
-    })
-    .unwrap()
-    .is_none());
+    assert!(store
+        .accept_suggestion("acc", None, |_| -> Result<Value, String> {
+            panic!("already accepted")
+        })
+        .unwrap()
+        .is_none());
     assert_eq!(text(&store.load_suggestions()[0], "status"), "accepted");
 }
 
@@ -190,7 +198,14 @@ fn accept_creates_job_and_marks_accepted() {
 fn registration_failure_latches_accepted_without_a_job() {
     let tmp = tempfile::tempdir().unwrap();
     let store = Suggestions::new(tmp.path());
-    let record = add(&store, "registration-failed", "My Job", "catalog", "0 9 * * *").unwrap();
+    let record = add(
+        &store,
+        "registration-failed",
+        "My Job",
+        "catalog",
+        "0 9 * * *",
+    )
+    .unwrap();
     let id = text(&record, "id").to_owned();
 
     let error = store
@@ -261,9 +276,9 @@ fn legacy_list_bom_and_corrupt_store() {
 
     assert_eq!(text(&store.list_pending()[0], "title"), "Legacy");
 
-    fs::write(&file, b"{broken json".as_slice()).unwrap();
+    fs::write(&file, b"{broken json").unwrap();
     assert!(store.load_suggestions().is_empty());
-    fs::write(&file, b"{\"other\": 1}".as_slice()).unwrap();
+    fs::write(&file, b"{\"other\": 1}").unwrap();
     assert!(store.load_suggestions().is_empty());
 }
 
