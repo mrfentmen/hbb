@@ -10,8 +10,8 @@ use std::cell::Cell;
 use std::collections::HashMap;
 
 use hermes_platforms::telegram_batching::{
-    adopt_routing, caption_is_command, command_first, merge_batched_event, merge_caption,
-    merged_text, pad_inline_flags, resolve_routing, Event, Source,
+    adopt_routing, caption_is_command, caption_text, command_first, merge_batched_event,
+    merge_caption, merged_text, pad_inline_flags, resolve_routing, Event, Source,
 };
 
 fn inlined_event(caption: &str, injection: &str, path: &str) -> Event {
@@ -115,7 +115,7 @@ fn a_later_command_caption_still_leads_and_a_later_plain_caption_survives() {
     let first = inlined_event("the earlier comment", "[Content of a.txt]", "a.txt");
     let command = inlined_event("/goal summarize", "[Content of b.txt]", "b.txt");
     assert_eq!(
-        command_first("the earlier comment", "/goal summarize", &merge_caption),
+        command_first(caption_text(&first), caption_text(&command), &merge_caption),
         Some("/goal summarize\n\nthe earlier comment".to_string())
     );
 
@@ -234,7 +234,7 @@ fn routing_adopt_and_recovery_pin_the_turn() {
             thread_id: Some("7".into()),
         });
     };
-    resolve_routing(&mut fresh, false, &recover);
+    resolve_routing(&mut fresh, false, recover);
     assert_eq!(recoveries.get(), 1);
     assert!(fresh.routing_pinned);
     assert!(!fresh.routing_unbound);
@@ -251,7 +251,7 @@ fn routing_adopt_and_recovery_pin_the_turn() {
             .clone(),
         ..Default::default()
     };
-    resolve_routing(&mut keyed, false, &recover);
+    resolve_routing(&mut keyed, false, recover);
     assert_eq!(recoveries.get(), 1);
     assert!(keyed.routing_pinned);
 }
