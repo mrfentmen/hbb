@@ -11,8 +11,8 @@ use hermes_gateway::run_adapters::{
     adapter_disconnect_timeout_secs, credential_claim, default_owns_platform,
     duplicate_claim_refusal, env_timeout_override, listener_claim, max_boot_timeout_platform,
     note_unserved_secondary_platform, platform_connect_timeout_secs, platform_token_env_name,
-    routed_runtime_home, scope_choice, supervised_backoff, unserved_shared_ingress_warnings,
-    Claim, ProfileHome, ScopeChoice, ADAPTER_DISCONNECT_TIMEOUT_SECS_DEFAULT,
+    routed_runtime_home, scope_choice, supervised_backoff, unserved_shared_ingress_warnings, Claim,
+    ProfileHome, ScopeChoice, ADAPTER_DISCONNECT_TIMEOUT_SECS_DEFAULT,
     PLATFORM_CONNECT_TIMEOUT_SECS_DEFAULT, TELEGRAM_INITIAL_CONNECT_TIMEOUT_SECS_DEFAULT,
     UNRESOLVED_PROFILE_HOME,
 };
@@ -130,8 +130,12 @@ fn duplicate_claim_refusal_names_env_sources_and_hides_listener_details() {
     assert_eq!(status.key, "reviewer:telegram");
     assert_eq!(status.error_code, "duplicate_credential");
     assert_eq!(status.platform_state, "fatal");
-    assert!(status.error_message.contains("default (env TELEGRAM_BOT_TOKEN)"));
-    assert!(status.error_message.contains("reviewer (profiles/reviewer/.env)"));
+    assert!(status
+        .error_message
+        .contains("default (env TELEGRAM_BOT_TOKEN)"));
+    assert!(status
+        .error_message
+        .contains("reviewer (profiles/reviewer/.env)"));
 
     let listener = duplicate_claim_refusal(
         Some("default"),
@@ -146,22 +150,16 @@ fn duplicate_claim_refusal_names_env_sources_and_hides_listener_details() {
     assert!(!listener.error_message.contains("127.0.0.1"));
     assert!(!listener.error_message.contains("8789"));
 
-    assert!(duplicate_claim_refusal(
-        None,
-        "telegram",
-        "reviewer",
-        "credential",
-        None,
-        None,
-    )
-    .is_none());
+    assert!(
+        duplicate_claim_refusal(None, "telegram", "reviewer", "credential", None, None,).is_none()
+    );
 }
 
 #[test]
 fn unserved_platform_status_dedups_and_fails_closed() {
     let mut noted = BTreeSet::new();
-    let status = note_unserved_secondary_platform(&mut noted, "work", "whatsapp", |_| false)
-        .unwrap();
+    let status =
+        note_unserved_secondary_platform(&mut noted, "work", "whatsapp", |_| false).unwrap();
     assert_eq!(status.key, "work:whatsapp");
     assert_eq!(status.error_code, "whatsapp_unpaired");
     assert!(note_unserved_secondary_platform(&mut noted, "work", "whatsapp", |_| false).is_none());
@@ -220,7 +218,10 @@ fn routed_runtime_home_fails_closed_for_unresolved_home() {
     let home = ProfileHome::Path(PathBuf::from("/profiles/work"));
     assert_eq!(routed_runtime_home(None, home.clone()), home);
     assert_eq!(
-        routed_runtime_home(Some(PathBuf::from("/runtime/other")), UNRESOLVED_PROFILE_HOME),
+        routed_runtime_home(
+            Some(PathBuf::from("/runtime/other")),
+            UNRESOLVED_PROFILE_HOME
+        ),
         UNRESOLVED_PROFILE_HOME
     );
     assert_eq!(
@@ -231,10 +232,22 @@ fn routed_runtime_home_fails_closed_for_unresolved_home() {
 
 #[test]
 fn token_env_names_match_config_map() {
-    assert_eq!(platform_token_env_name("telegram"), Some("TELEGRAM_BOT_TOKEN"));
-    assert_eq!(platform_token_env_name("discord"), Some("DISCORD_BOT_TOKEN"));
+    assert_eq!(
+        platform_token_env_name("telegram"),
+        Some("TELEGRAM_BOT_TOKEN")
+    );
+    assert_eq!(
+        platform_token_env_name("discord"),
+        Some("DISCORD_BOT_TOKEN")
+    );
     assert_eq!(platform_token_env_name("slack"), Some("SLACK_BOT_TOKEN"));
-    assert_eq!(platform_token_env_name("mattermost"), Some("MATTERMOST_TOKEN"));
-    assert_eq!(platform_token_env_name("matrix"), Some("MATRIX_ACCESS_TOKEN"));
+    assert_eq!(
+        platform_token_env_name("mattermost"),
+        Some("MATTERMOST_TOKEN")
+    );
+    assert_eq!(
+        platform_token_env_name("matrix"),
+        Some("MATRIX_ACCESS_TOKEN")
+    );
     assert_eq!(platform_token_env_name("photon"), None);
 }

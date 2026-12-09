@@ -64,8 +64,15 @@ pub enum ScopeChoice {
 /// `_adapter_listener_claim`, lines 1835-1856).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Claim {
-    Credential { platform: String, fingerprint: String },
-    Listener { platform: String, bind: String, port: i64 },
+    Credential {
+        platform: String,
+        fingerprint: String,
+    },
+    Listener {
+        platform: String,
+        bind: String,
+        port: i64,
+    },
 }
 
 /// Status entry the caller publishes through `_update_platform_runtime_status`.
@@ -159,7 +166,10 @@ pub fn unserved_shared_ingress_warnings(
     noted: &[(String, String)],
     default_owns: impl Fn(&str) -> bool,
 ) -> Vec<String> {
-    let platforms: BTreeSet<&str> = noted.iter().map(|(_, platform)| platform.as_str()).collect();
+    let platforms: BTreeSet<&str> = noted
+        .iter()
+        .map(|(_, platform)| platform.as_str())
+        .collect();
     let mut warnings = Vec::new();
     for platform in platforms {
         if platform == WHATSAPP || default_owns(platform) {
