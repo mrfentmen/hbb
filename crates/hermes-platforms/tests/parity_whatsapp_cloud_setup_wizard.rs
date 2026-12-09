@@ -17,7 +17,7 @@ fn answers(lines: &[&str]) -> Vec<String> {
     lines.iter().map(|line| line.to_string()).collect()
 }
 
-fn token_result(written: &[(String, String)], key: &str) -> Option<&str> {
+fn token_result<'a>(written: &'a [(String, String)], key: &str) -> Option<&'a str> {
     written
         .iter()
         .find(|(name, _)| name == key)
