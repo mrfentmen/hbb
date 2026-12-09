@@ -68,7 +68,14 @@ pub trait RunScope: Send + Sync {
 
 /// Finalize a normal or deferred cron session (`_finalize_cron_session`).
 pub trait CronSessionFinalizer: Send + Sync {
-    fn finalize(&self, job_id: &str, job_name: &str, session_id: &str, workdir: Option<&str>);
+    fn finalize(
+        &self,
+        session_db: &dyn CronSessionStore,
+        job_id: &str,
+        job_name: &str,
+        session_id: &str,
+        workdir: Option<&str>,
+    );
 }
 
 /// A worker future whose completion owns deferred teardown.
@@ -230,6 +237,7 @@ pub fn finish_cron_run(params: FinishCronRun<'_>) {
             future.add_done_callback(Box::new(move || {
                 if let Some(db) = db {
                     callback_finalizer.finalize(
+                        db.as_ref(),
                         &owned_job_id,
                         &owned_job_name,
                         &owned_session_id,
@@ -249,7 +257,7 @@ pub fn finish_cron_run(params: FinishCronRun<'_>) {
 
     if !deferred {
         if let Some(db) = session_db {
-            finalizer.finalize(job_id, job_name, session_id, scope_workdir);
+            finalizer.finalize(db.as_ref(), job_id, job_name, session_id, scope_workdir);
         } else if let Some(owner) = owner_execution {
             end_suppressed_cron_session(
                 owner.persistence.as_ref(),

@@ -80,7 +80,14 @@ struct RecordingFinalizer {
 }
 
 impl CronSessionFinalizer for RecordingFinalizer {
-    fn finalize(&self, job_id: &str, job_name: &str, session_id: &str, workdir: Option<&str>) {
+    fn finalize(
+        &self,
+        _session_db: &dyn CronSessionStore,
+        job_id: &str,
+        job_name: &str,
+        session_id: &str,
+        workdir: Option<&str>,
+    ) {
         self.calls.lock().unwrap().push((
             job_id.to_owned(),
             job_name.to_owned(),
