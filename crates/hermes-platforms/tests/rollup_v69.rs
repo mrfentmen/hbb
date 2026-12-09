@@ -1858,8 +1858,8 @@ fn task_691_v65_v68_wave8_evidence_rollup_and_fixture_inventory() {
     let batch_tests = list_rs(&batch_dir().join("tests"));
     assert_eq!(
         platform_tests.len(),
-        44,
-        "task 691: expected the full platforms test tree (41 evidence files \
+        45,
+        "task 691: expected the full platforms test tree (42 evidence files \
          + this rollup); found {} — a file moved; re-pin",
         platform_tests.len()
     );
@@ -2221,8 +2221,8 @@ fn task_692_reconcile_all_rollups_across_the_lanes_700_tasks() {
         .collect();
     assert_eq!(
         tests_claimed.len(),
-        65,
-        "task 692: rollup_v34's evidence-file table drifted (70 entries incl. \
+        66,
+        "task 692: rollup_v34's evidence-file table drifted (71 entries incl. \
          the 6 src pins)"
     );
     assert_eq!(
@@ -2315,7 +2315,7 @@ fn task_692_reconcile_all_rollups_across_the_lanes_700_tasks() {
         "count, 66,",
         "last, \"V69\",",
         "691–700",
-        "65,",
+        "66,",
         "one row per shipped wave V0–V69",
         "the last wave is V69",
         "the window ends at task 700",
@@ -2340,7 +2340,7 @@ fn task_692_reconcile_all_rollups_across_the_lanes_700_tasks() {
         "last, \"V69\",",
         "691–700",
         "tests_claimed.len()",
-        "65,",
+        "66,",
     ] {
         assert!(
             block64.contains(snapshot),
@@ -3328,8 +3328,13 @@ fn task_697_no_platform_test_uses_live_credentials() {
     files.dedup();
     assert_eq!(
         files.len(),
+<<<<<<< HEAD
         46,
         "task 697: expected the full platform test tree (44, this rollup \
+=======
+        37,
+        "task 697: expected the full platform test tree (35, this rollup \
+>>>>>>> 4af3a6be (loop Vibe-1: plugins.platforms.telegram.telegram_polling_probe)
          included) plus the two batch wave-8 files; found {} — re-pin",
         files.len()
     );
@@ -3671,11 +3676,19 @@ const COMPLETION_REPORT: &[(&str, &str)] = &[
     ("packages shipped", "2 (hermes-batch, hermes-platforms)"),
     (
         "evidence test files",
+<<<<<<< HEAD
         "65 (64 claimed by rollup_v34's table + this rollup)",
     ),
     (
         "test-file tests",
         "733 (723 across the 64 claimed files + this file's 10)",
+=======
+        "56 (55 claimed by rollup_v34's table + this rollup)",
+    ),
+    (
+        "test-file tests",
+        "682 (672 across the 55 claimed files + this file's 10)",
+>>>>>>> 4af3a6be (loop Vibe-1: plugins.platforms.telegram.telegram_polling_probe)
     ),
     ("production src unit tests", "138 (both crates' src trees)"),
     ("fixture files", "34 (19 platforms + 15 batch, all scanned)"),
@@ -3738,8 +3751,13 @@ fn task_700_lane_completion_report_published() {
     let batch_tests = list_rs(&batch_dir().join("tests"));
     let test_files = platform_tests.len() + batch_tests.len();
     assert_eq!(
+<<<<<<< HEAD
         test_files, 65,
         "task 700: the test-file count moved (64 claimed + this rollup) — re-pin"
+=======
+        test_files, 56,
+        "task 700: the test-file count moved (55 claimed + this rollup) — re-pin"
+>>>>>>> 4af3a6be (loop Vibe-1: plugins.platforms.telegram.telegram_polling_probe)
     );
     let mut test_fns = 0usize;
     for path in platform_tests.iter().chain(batch_tests.iter()) {
@@ -3748,8 +3766,13 @@ fn task_700_lane_completion_report_published() {
         test_fns += test_attr_count(&text);
     }
     assert_eq!(
+<<<<<<< HEAD
         test_fns, 733,
         "task 700: the test-file test count moved (723 across the claimed \
+=======
+        test_fns, 682,
+        "task 700: the test-file test count moved (672 across the 55 claimed \
+>>>>>>> 4af3a6be (loop Vibe-1: plugins.platforms.telegram.telegram_polling_probe)
          files + this file's 10) — re-pin"
     );
     let mut src_fns = 0usize;
