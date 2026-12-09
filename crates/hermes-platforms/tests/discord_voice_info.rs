@@ -78,7 +78,11 @@ fn only_recent_packets_mark_a_member_as_speaking() {
         111,
         connected(
             "room",
-            vec![member(1001, "Alice"), member(1002, "Bob"), member(1003, "Cara")],
+            vec![
+                member(1001, "Alice"),
+                member(1002, "Bob"),
+                member(1003, "Cara"),
+            ],
         ),
     );
     let mut receiver = VoiceReceiver::default();
@@ -95,7 +99,9 @@ fn only_recent_packets_mark_a_member_as_speaking() {
     assert!(info.members[0].is_speaking);
     assert!(!info.members[1].is_speaking);
     assert!(!info.members[2].is_speaking); // exactly 2.0 seconds is not inside the window
-    assert!(state.get_voice_channel_context(111, 10.0).contains("Alice (speaking)"));
+    assert!(state
+        .get_voice_channel_context(111, 10.0)
+        .contains("Alice (speaking)"));
 }
 
 #[test]
@@ -135,9 +141,7 @@ fn moving_to_another_text_channel_discards_speech_and_unbound_source() {
     state.voice_text_channels.insert(7, 10);
     state.voice_sources.insert(7, json!({"channel": "old"}));
 
-    state.bind_voice_text_channel(7, Some(20), None, |guild| {
-        sink.borrow_mut().push(guild)
-    });
+    state.bind_voice_text_channel(7, Some(20), None, |guild| sink.borrow_mut().push(guild));
 
     assert_eq!(*discards.borrow(), vec![7]);
     assert_eq!(state.voice_text_channels[&7], 20);
