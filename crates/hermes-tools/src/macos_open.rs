@@ -15,8 +15,7 @@
 
 /// `open` flags that do NOT open a file in a new frontmost window and must
 /// never be transformed.
-const NO_TRANSFORM_FLAGS: [&str; 10] =
-    ["-R", "-e", "-t", "-f", "-W", "-n", "-g", "-h", "-b", "-D"];
+const NO_TRANSFORM_FLAGS: [&str; 10] = ["-R", "-e", "-t", "-f", "-W", "-n", "-g", "-h", "-b", "-D"];
 
 /// Shell splice that breaks out of a single-quoted osascript argument so the
 /// shell expands `$_H_APP` (handles app names with spaces). Renders as
@@ -25,10 +24,12 @@ const APP_SPLICE: &str = "\"'\"$_H_APP\"'\"";
 
 /// `_H_APP` assignment for bare `open <file>`: the target app is unknown at
 /// transform time, so it resolves at runtime from the frontmost process.
-const RUNTIME_APP_ASSIGN: &str = "_H_APP=\"$(osascript -e 'tell application \"System Events\" to get name of first application process whose frontmost is true' 2>/dev/null)\"";
+const RUNTIME_APP_ASSIGN: &str = "_H_APP=\"$(osascript -e 'tell application \"System Events\" \
+    to get name of first application process whose frontmost is true' 2>/dev/null)\"";
 
 /// Names the application process currently holding focus (outcome report).
-const FRONTMOST_NAME_QUERY: &str = "osascript -e 'tell application \"System Events\" to get name of first application process whose frontmost is true' 2>/dev/null";
+const FRONTMOST_NAME_QUERY: &str = "osascript -e 'tell application \"System Events\" \
+    to get name of first application process whose frontmost is true' 2>/dev/null";
 
 /// Wrap an AppleScript snippet in an `osascript -e` invocation.
 ///
