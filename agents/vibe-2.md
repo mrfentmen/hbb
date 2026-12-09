@@ -205,9 +205,15 @@ on `main` (landed with the W6 re-cut, #242).
 
 - [ ] 81. Route unknown tool names to a typed not-found error.
 - [ ] 82. Test alias collisions with a deterministic winner.
-- [ ] 83. Test dispatch with an empty registry.
-- [ ] 84. Test dispatch timeout with a typed error.
-- [ ] 85. Document dispatch ordering guarantees.
+- [x] 83. Test dispatch with an empty registry.
+- [x] 84. Test dispatch timeout with a typed error.
+- [x] 85. Document dispatch ordering guarantees.
+
+Ticked 83–85 (2026-12-08, tick 19, this PR): the empty-registry test, the
+past-any-timeout typed-error test, and the ordering-guarantees doc are all in
+`crates/hermes-agent/src/dispatch.rs` on `main` (landed with #142, pinned at
+its task 82/83/84/85 comments). The browser-provider port in this PR carries
+the tick.
 - [ ] 86. Snapshot the dispatch routing table.
 - [ ] 87. Verify dispatch errors never leak tool arguments.
 - [ ] 88. Verify no dispatch test uses a live provider.
