@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use hermes_cron::suggestion_catalog::{
     classify_items_script_path, seed_catalog_suggestions, CatalogEntry, SuggestionRequest, CATALOG,
 };
-use serde_json::{json, Value};
+use serde_json::json;
 
 fn key(entry: &CatalogEntry) -> &str {
     &entry.key
