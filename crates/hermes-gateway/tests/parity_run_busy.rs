@@ -124,7 +124,13 @@ fn approval_words_are_deduplicated_and_gated() {
         ]
     );
 
-    let table = plaintext_approval_words(|_key| vec!["yes".to_owned(), "tak".to_owned()]);
+    let table = plaintext_approval_words(|key| {
+        if key == "approve" || key == "deny" {
+            vec!["yes".to_owned(), "tak".to_owned()]
+        } else {
+            vec![key.to_owned()]
+        }
+    });
     assert_eq!(
         table.get("👍"),
         Some(&("approve".to_owned(), String::new()))
