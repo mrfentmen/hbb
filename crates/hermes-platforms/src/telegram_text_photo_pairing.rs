@@ -41,7 +41,7 @@ pub fn is_image_document(doc: &Document) -> bool {
         .map(|(_, ext)| ext)
         .unwrap_or("");
     let ext = ext.to_ascii_lowercase();
-    IMAGE_EXTENSIONS.iter().any(|image| ext.as_str() == *image)
+    IMAGE_EXTENSIONS.contains(&ext.as_str())
         || doc
             .mime_type
             .as_deref()
