@@ -434,7 +434,9 @@ pub fn stop_authority_turns(
                     .insert(live.session_id.clone(), generation);
             }
             Some(AgentState::Managed(mut worker)) => {
-                signalled += stop_managed_worker(&mut worker, reason);
+                // Upstream signals the still-adopted worker here but counts the
+                // turn once, at the end of the loop.
+                stop_managed_worker(&mut worker, reason);
                 authority.adopted.insert(
                     live.session_id.clone(),
                     (generation, AgentState::Managed(worker)),
