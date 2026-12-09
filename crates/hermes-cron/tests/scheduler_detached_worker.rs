@@ -104,9 +104,7 @@ fn callbacks(
             ));
         },
         move |job_id: &str| {
-            teardown_log
-                .borrow_mut()
-                .push(format!("teardown:{job_id}"));
+            teardown_log.borrow_mut().push(format!("teardown:{job_id}"));
         },
     )
 }
@@ -206,9 +204,7 @@ fn teardown_runs_even_when_finalize_unwinds() {
         panic!("finalize failed");
     };
     let teardown = move |job_id: &str| {
-        teardown_log
-            .borrow_mut()
-            .push(format!("teardown:{job_id}"));
+        teardown_log.borrow_mut().push(format!("teardown:{job_id}"));
     };
 
     assert!(defer_teardown_to_running_worker(
