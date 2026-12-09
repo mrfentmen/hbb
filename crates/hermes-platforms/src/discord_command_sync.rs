@@ -11,7 +11,7 @@
 //! `serde_json::Value` maps, with Python `None` represented by `Value::Null`; the decisions,
 //! canonical keys, call order, and summary counts are the ported behavior.
 
-use serde_json::{json, Map, Value};
+use serde_json::{json, Value};
 use std::collections::BTreeMap;
 
 /// Installation settings read off Discord's `ApplicationInfo`.
@@ -138,7 +138,7 @@ pub fn canonicalize_app_command_payload(payload: &Value) -> Value {
     let Some(map) = payload.as_object() else {
         return Value::Null;
     };
-    let options = map
+    let options: Vec<Value> = map
         .get("options")
         .and_then(Value::as_array)
         .map(|items| {
@@ -167,7 +167,7 @@ pub fn canonicalize_app_command_option(payload: &Value) -> Value {
     let Some(map) = payload.as_object() else {
         return Value::Null;
     };
-    let choices = map
+    let choices: Vec<Value> = map
         .get("choices")
         .and_then(Value::as_array)
         .map(|items| {
@@ -187,7 +187,7 @@ pub fn canonicalize_app_command_option(payload: &Value) -> Value {
         Some(found) if truthy(found) => found.clone(),
         _ => Value::Array(Vec::new()),
     };
-    let options = map
+    let options: Vec<Value> = map
         .get("options")
         .and_then(Value::as_array)
         .map(|items| {
