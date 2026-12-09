@@ -371,10 +371,9 @@ fn add_points(left: Option<Affine>, right: Option<Affine>, field: U256) -> Optio
             double_point(p, field)
         };
     }
-    let slope = q
-        .y
-        .sub_mod(p.y, field)
-        .mul_mod(inverse(q.x.sub_mod(p.x, field), field), field);
+    let slope =
+        q.y.sub_mod(p.y, field)
+            .mul_mod(inverse(q.x.sub_mod(p.x, field), field), field);
     let x3 = slope
         .mul_mod(slope, field)
         .sub_mod(p.x, field)
