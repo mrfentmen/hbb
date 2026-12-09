@@ -13,6 +13,7 @@ pub mod config_issues;
 pub mod config_turn_limit;
 pub mod dashboard_auth;
 pub mod default_soul;
+pub mod fs_utils;
 pub mod git_revision;
 pub mod input_sanitize;
 pub mod lifecycle;
