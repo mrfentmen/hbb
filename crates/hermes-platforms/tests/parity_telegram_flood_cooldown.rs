@@ -43,10 +43,9 @@ fn restart_inside_a_flood_window_keeps_the_chat_quiet() {
     assert!(!second.success);
     old.flush(START).unwrap();
 
-    let saved: serde_json::Value = serde_json::from_slice(
-        &fs::read(home.join("telegram_flood_cooldown_7001.json")).unwrap(),
-    )
-    .unwrap();
+    let saved: serde_json::Value =
+        serde_json::from_slice(&fs::read(home.join("telegram_flood_cooldown_7001.json")).unwrap())
+            .unwrap();
     assert!(saved["until"]["4242"].as_f64().unwrap() > START.wall_secs);
     assert!(saved["until"]["4243"].as_f64().unwrap() > START.wall_secs);
 
