@@ -374,7 +374,10 @@ fn forwards_share_one_budget_and_keep_block_order() {
             let mut over = Map::new();
             over.insert("author_name".to_string(), json!(name));
             over.insert("ts".to_string(), json!(format!("179383002{index}.0")));
-            over.insert("from_url".to_string(), json!(format!("{}{index}", permalink())));
+            over.insert(
+                "from_url".to_string(),
+                json!(format!("{}{index}", permalink())),
+            );
             over.insert("message_blocks".to_string(), Value::Null);
             over.insert("text".to_string(), json!("y".repeat(6000)));
             share(over)
