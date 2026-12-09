@@ -1018,10 +1018,7 @@ impl ModelSwitchContext {
             mapping_get(&cfg, "model_catalog").and_then(|m| mapping_get(m, "excluded_providers"))
         {
             if let Value::Sequence(seq) = excl {
-                self.excluded_provs = seq
-                    .iter()
-                    .map(scalar_text)
-                    .collect();
+                self.excluded_provs = seq.iter().map(scalar_text).collect();
             }
         }
     }
