@@ -440,7 +440,11 @@ pub mod telegram_addressing {
                             continue;
                         }
                         let text = rich_inline(inner, depth + 1, urls);
-                        let url = if urls { map.get("url").and_then(Value::as_str) } else { None };
+                        let url = if urls {
+                            map.get("url").and_then(Value::as_str)
+                        } else {
+                            None
+                        };
                         return match url {
                             Some(url) if !url.is_empty() && url != text => {
                                 format!("{text} ({url})")
@@ -550,15 +554,13 @@ pub mod telegram_addressing {
         for (start, ch) in text.char_indices() {
             if ch == '@' {
                 let prev = text[..start].chars().next_back();
-                if prev.is_some_and(|c| {
-                    matches!(c, 'A'..='Z' | 'a'..='z' | '0'..='9' | '_' | '`' | '/')
-                }) {
+                if prev.is_some_and(
+                    |c| matches!(c, 'A'..='Z' | 'a'..='z' | '0'..='9' | '_' | '`' | '/'),
+                ) {
                     continue;
                 }
                 let mut end = start + 1;
-                while end < text.len()
-                    && is_handle_char(text.as_bytes()[end])
-                    && end - start <= 31
+                while end < text.len() && is_handle_char(text.as_bytes()[end]) && end - start <= 31
                 {
                     end += 1;
                 }
@@ -578,9 +580,7 @@ pub mod telegram_addressing {
                     continue;
                 }
                 let mut end = start + 1;
-                while end < text.len()
-                    && is_handle_char(text.as_bytes()[end])
-                    && end - start <= 64
+                while end < text.len() && is_handle_char(text.as_bytes()[end]) && end - start <= 64
                 {
                     end += 1;
                 }
@@ -599,9 +599,11 @@ pub mod telegram_addressing {
                         end = handle_end;
                     }
                 }
-                if text[end..].chars().next().is_some_and(|c| {
-                    is_word(c) || matches!(c, '@' | '/' | '\\')
-                }) {
+                if text[end..]
+                    .chars()
+                    .next()
+                    .is_some_and(|c| is_word(c) || matches!(c, '@' | '/' | '\\'))
+                {
                     continue;
                 }
                 found.push((start, end, EntityKind::BotCommand));
