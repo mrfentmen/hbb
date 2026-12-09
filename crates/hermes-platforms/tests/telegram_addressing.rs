@@ -56,7 +56,8 @@ fn clean(text: &str) -> String {
 fn leading_handles_read_only_a_head_run_of_plain_text() {
     for (text, expected) in [
         ("@OtherBot add a lead", &["otherbot"][..]),
-        ("@BotA @OtherBot compare these", &["bota", "otherbot"]),
+        ("@BotA @OtherBot compare these", &["otherbot"]),
+        ("@AgentBot @OtherBot compare these", &["agentbot", "otherbot"]),
         ("@OtherBot: add a lead", &["otherbot"]),
         ("@alice @OtherBot do this", &["otherbot"]),
         ("/status@OtherBot", &["otherbot"]),
@@ -278,7 +279,7 @@ fn rich_code_and_linked_labels_address_no_one() {
     let message = Message {
         rich_message: Some(json!({"blocks": [
             {"type": "paragraph", "text": [
-                {"type": "url", "text": "/status@other_bot", "url": "https://example.com/status"},
+                {"type": "url", "text": "/status@other_bot", "url": "STATUS_PAGE"},
                 " @hermes_bot"
             ]}
         ]})),

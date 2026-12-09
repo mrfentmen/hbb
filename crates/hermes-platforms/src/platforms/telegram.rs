@@ -227,7 +227,7 @@ pub mod telegram_addressing {
 
     const SEPARATORS: &[char] = &[' ', '\t', '\n', '\r', ',', ':', ';'];
     const RICH_MASK_TYPES: [&str; 5] = ["code", "pre", "url", "link", "text_link"];
-    const RICH_PLACEHOLDER: &str = "\u{fffc}";
+    const RICH_MASK_MARK: &str = "\u{fffc}";
     const MAX_RICH_DEPTH: usize = 64;
 
     /// Upstream `entity.type`, lowercased after the last dot (`MessageEntityType.MENTION` -> mention).
@@ -416,7 +416,7 @@ pub mod telegram_addressing {
     }
 
     /// `telegram_entities.rich_message_text(..., skip_code=True)`: code/link spans become a
-    /// placeholder and hidden URLs are left out, so a `?u=@bot` in a URL cannot wake the bot.
+    /// neutral mark and hidden URLs are left out, so a `?u=@bot` in a URL cannot wake the bot.
     fn rich_inline(value: &Value, depth: usize, urls: bool) -> String {
         if depth > MAX_RICH_DEPTH {
             return String::new();
@@ -433,7 +433,7 @@ pub mod telegram_addressing {
                     .and_then(Value::as_str)
                     .is_some_and(|kind| RICH_MASK_TYPES.contains(&kind))
                 {
-                    return RICH_PLACEHOLDER.to_string();
+                    return RICH_MASK_MARK.to_string();
                 }
                 for key in ["text", "children"] {
                     if let Some(inner) = map.get(key) {
@@ -481,7 +481,7 @@ pub mod telegram_addressing {
                 .and_then(Value::as_str)
                 .is_some_and(|kind| RICH_MASK_TYPES.contains(&kind))
             {
-                lines.push(format!("{prefix}{RICH_PLACEHOLDER}"));
+                lines.push(format!("{prefix}{RICH_MASK_MARK}"));
                 prefix.clear();
                 continue;
             }
