@@ -152,10 +152,7 @@ fn suppressed_cleanup_ends_before_cosmetics_and_never_closes_the_lent_store() {
     let calls = store.sessions.calls.lock().unwrap();
     assert_eq!(calls.len(), 3);
     assert_eq!(calls[0], "end:cleanup-session:cron_suppressed");
-    assert_eq!(
-        calls[1],
-        "title:cleanup-session:nightly report · Dec 08 09:05"
-    );
+    assert_eq!(calls[1], "title:cleanup-session:nightly report · Dec 08 09:05");
     assert_eq!(calls[2], "cwd:cleanup-session:/tmp/job");
 }
 
@@ -171,10 +168,7 @@ fn nameless_job_uses_id_title_and_long_name_is_capped_at_sixty_chars() {
         fixed_now,
     );
     let calls = store.sessions.calls.lock().unwrap();
-    assert_eq!(
-        calls[1],
-        "title:cleanup-session:cron job-42 · Dec 08 09:05"
-    );
+    assert_eq!(calls[1], "title:cleanup-session:cron job-42 · Dec 08 09:05");
     drop(calls);
 
     let long_store = Store::default();
@@ -188,10 +182,7 @@ fn nameless_job_uses_id_title_and_long_name_is_capped_at_sixty_chars() {
         fixed_now,
     );
     let calls = long_store.sessions.calls.lock().unwrap();
-    assert_eq!(
-        calls[1],
-        format!("title:cleanup-session:{} · Dec 08 09:05", "a".repeat(60))
-    );
+    assert_eq!(calls[1], format!("title:cleanup-session:{} · Dec 08 09:05", "a".repeat(60)));
 }
 
 #[test]
@@ -249,10 +240,7 @@ fn finish_finalizes_and_tears_down_without_a_worker() {
     let store = Arc::new(Store::default());
     let finalizer = Arc::new(RecordingFinalizer::default());
     let agent = agent();
-    let scope = TestScope {
-        workdir: Some("/scope/workdir".to_owned()),
-        ..TestScope::default()
-    };
+    let scope = TestScope { workdir: Some("/scope/workdir".to_owned()), ..TestScope::default() };
 
     finish_cron_run(FinishCronRun {
         job_id: "job-1",
@@ -281,9 +269,7 @@ fn finish_finalizes_and_tears_down_without_a_worker() {
 #[test]
 fn finish_ends_only_the_lent_owner_when_no_session_db_exists() {
     let store = Arc::new(Store::default());
-    let owner = OwnerExecution {
-        persistence: store.clone(),
-    };
+    let owner = OwnerExecution { persistence: store.clone() };
     let finalizer = Arc::new(RecordingFinalizer::default());
     let agent = agent();
 
@@ -302,10 +288,7 @@ fn finish_ends_only_the_lent_owner_when_no_session_db_exists() {
         now: fixed_now,
     });
 
-    assert_eq!(
-        store.sessions.calls.lock().unwrap()[0],
-        "end:cleanup-session:cron_suppressed"
-    );
+    assert_eq!(store.sessions.calls.lock().unwrap()[0], "end:cleanup-session:cron_suppressed");
     assert!(finalizer.calls.lock().unwrap().is_empty());
     assert_eq!(agent.closed.load(Ordering::SeqCst), 1);
 }
