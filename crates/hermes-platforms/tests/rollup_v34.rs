@@ -536,11 +536,7 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "hermes-platforms",
         "tests/parity_tg_documents.rs",
     ),
-    (
-        "tg_format",
-        "hermes-platforms",
-        "tests/parity_tg_format.rs",
-    ),
+    ("tg_format", "hermes-platforms", "tests/parity_tg_format.rs"),
     (
         "tg_group_gating",
         "hermes-platforms",
