@@ -18,6 +18,7 @@
       "files": [
         "adapter.rs",
         "discord.rs",
+        "google_chat_oauth.rs",
         "lib.rs",
         "matrix.rs",
         "metrics.rs",
