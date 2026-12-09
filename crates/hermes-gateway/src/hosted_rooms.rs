@@ -143,9 +143,9 @@ fn identifier(
         Pattern::None => true,
         Pattern::Identifier => {
             bytes[0].is_ascii_alphanumeric()
-                && bytes[1..].iter().all(|b| {
-                    b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b':' | b'-')
-                })
+                && bytes[1..]
+                    .iter()
+                    .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b':' | b'-'))
         }
         Pattern::EventKind => {
             bytes[0].is_ascii_lowercase()
@@ -161,11 +161,23 @@ fn identifier(
 }
 
 pub fn room_id(value: &str) -> Result<String> {
-    identifier(value, ROOM_ID_PATTERN, MAX_ROOM_ID_CHARS, Pattern::Identifier, None)
+    identifier(
+        value,
+        ROOM_ID_PATTERN,
+        MAX_ROOM_ID_CHARS,
+        Pattern::Identifier,
+        None,
+    )
 }
 
 pub fn event_id(value: &str) -> Result<String> {
-    identifier(value, EVENT_ID_PATTERN, MAX_EVENT_ID_CHARS, Pattern::Identifier, None)
+    identifier(
+        value,
+        EVENT_ID_PATTERN,
+        MAX_EVENT_ID_CHARS,
+        Pattern::Identifier,
+        None,
+    )
 }
 
 pub fn actor_id(value: &str, label: &str) -> Result<String> {
@@ -173,7 +185,13 @@ pub fn actor_id(value: &str, label: &str) -> Result<String> {
 }
 
 pub fn validate_room_name(value: &str) -> Result<String> {
-    identifier(value, NAME_PATTERN, MAX_ROOM_NAME_CHARS, Pattern::None, Some("invalid room name"))
+    identifier(
+        value,
+        NAME_PATTERN,
+        MAX_ROOM_NAME_CHARS,
+        Pattern::None,
+        Some("invalid room name"),
+    )
 }
 
 pub fn validate_event_kind(value: &str) -> Result<String> {
@@ -186,12 +204,7 @@ pub fn validate_event_kind(value: &str) -> Result<String> {
     )
 }
 
-pub fn bounded_int(
-    value: i64,
-    message: &str,
-    low: i64,
-    high: Option<i64>,
-) -> Result<i64> {
+pub fn bounded_int(value: i64, message: &str, low: i64, high: Option<i64>) -> Result<i64> {
     if value < low || high.is_some_and(|ceiling| value > ceiling) {
         return Err(invalid(message));
     }
@@ -199,15 +212,30 @@ pub fn bounded_int(
 }
 
 pub fn require_positive_int(value: i64, label: &str) -> Result<i64> {
-    bounded_int(value, &format!("{label} must be a positive integer"), 1, None)
+    bounded_int(
+        value,
+        &format!("{label} must be a positive integer"),
+        1,
+        None,
+    )
 }
 
 pub fn bounded_limit(value: i64, maximum: i64) -> Result<i64> {
-    bounded_int(value, &format!("limit must be between 1 and {maximum}"), 1, Some(maximum))
+    bounded_int(
+        value,
+        &format!("limit must be between 1 and {maximum}"),
+        1,
+        Some(maximum),
+    )
 }
 
 pub fn non_negative(value: i64, label: &str) -> Result<i64> {
-    bounded_int(value, &format!("{label} must be a non-negative integer"), 0, None)
+    bounded_int(
+        value,
+        &format!("{label} must be a non-negative integer"),
+        0,
+        None,
+    )
 }
 
 fn sorted(value: &Value) -> Value {
@@ -350,7 +378,9 @@ const OPTIONAL_ACTOR_FIELDS: [(&str, usize); 3] = [
 
 /// Return the normalized actor object and its canonical JSON.
 pub fn validate_actor(actor: &Value, kind: &str) -> Result<(Value, String)> {
-    let map = actor.as_object().ok_or_else(|| invalid("actor must be an object"))?;
+    let map = actor
+        .as_object()
+        .ok_or_else(|| invalid("actor must be an object"))?;
     let allowed: BTreeSet<&str> = ["kind", "id"]
         .into_iter()
         .chain(OPTIONAL_ACTOR_FIELDS.iter().map(|(name, _)| *name))
@@ -361,7 +391,10 @@ pub fn validate_actor(actor: &Value, kind: &str) -> Result<(Value, String)> {
         .filter(|key| !allowed.contains(key))
         .collect();
     if !unknown.is_empty() {
-        return Err(invalid(format!("unknown actor fields: {}", unknown.join(", "))));
+        return Err(invalid(format!(
+            "unknown actor fields: {}",
+            unknown.join(", ")
+        )));
     }
     let actor_kind = map
         .get("kind")
@@ -381,7 +414,9 @@ pub fn validate_actor(actor: &Value, kind: &str) -> Result<(Value, String)> {
         .ok_or_else(|| invalid("actor.id must be a string"))?;
     let mut normalized = json!({"kind": actor_kind, "id": actor_id(id, ACTOR_ID_PATTERN)?});
     for (field, max_chars) in OPTIONAL_ACTOR_FIELDS {
-        let Some(value) = map.get(field) else { continue };
+        let Some(value) = map.get(field) else {
+            continue;
+        };
         if value.is_null() {
             continue;
         }
@@ -495,7 +530,9 @@ impl GrantClaims {
             room_id: claim_str(claims.get("room_id")),
             home_install_id: claim_str(claims.get("home_install_id")),
             authority_gateway_id: claim_str(claims.get("authority_gateway_id")),
-            authority_epoch: claim_str(claims.get("authority_epoch")).parse().unwrap_or(0),
+            authority_epoch: claim_str(claims.get("authority_epoch"))
+                .parse()
+                .unwrap_or(0),
             member_id: claim_str(claims.get("member_id")),
             target_install_id: claim_str(claims.get("target_install_id")),
             target_profile: claim_str(claims.get("target_profile")),
@@ -512,7 +549,9 @@ fn reservation_claims(claims: &Value) -> Result<(String, String, String, String,
         &claim_str(claims.get("authority_gateway_id")),
         "authority_gateway_id",
     )?;
-    let epoch = claim_str(claims.get("authority_epoch")).parse().unwrap_or(0);
+    let epoch = claim_str(claims.get("authority_epoch"))
+        .parse()
+        .unwrap_or(0);
     if epoch < 1 {
         return Err(invalid("authority_epoch must be positive"));
     }
@@ -713,32 +752,35 @@ fn gateway_event_bytes(conn: &Connection) -> Result<i64> {
     )?)
 }
 
-fn event_content(conn: &Connection, room: &str, event: &str) -> Result<Option<(String, String, i64, String)>> {
+fn event_content(
+    conn: &Connection,
+    room: &str,
+    event: &str,
+) -> Result<Option<(String, String, i64, String)>> {
     conn.query_row(
         "SELECT kind, actor_json, authority_epoch, payload_json
            FROM hosted_room_events WHERE room_id=? AND event_id=?",
         params![room, event],
-        |row| {
-            Ok((
-                row.get(0)?,
-                row.get(1)?,
-                row.get(2)?,
-                row.get(3)?,
-            ))
-        },
+        |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
     )
     .optional()
     .map_err(HostedRoomError::from)
 }
 
-fn build_room_state(conn: &Connection, room: &str, idempotent: bool, with_seq: bool) -> Result<Value> {
+fn build_room_state(
+    conn: &Connection,
+    room: &str,
+    idempotent: bool,
+    with_seq: bool,
+) -> Result<Value> {
     conn.query_row(
         "SELECT room_id, name, members_json, authority_gateway_id, authority_epoch,
                 next_seq, revision, created_at, updated_at
            FROM hosted_rooms WHERE room_id=?",
         params![room],
         |row| {
-            let members: Value = serde_json::from_str(&row.get::<_, String>(2)?).unwrap_or(Value::Null);
+            let members: Value =
+                serde_json::from_str(&row.get::<_, String>(2)?).unwrap_or(Value::Null);
             let mut state = json!({
                 "room_id": row.get::<_, String>(0)?,
                 "name": row.get::<_, String>(1)?,
@@ -786,7 +828,15 @@ pub fn claim_authority(
     let existing = event_content(&tx, &room, &event)?;
     let idempotent = existing.is_some();
     match &existing {
-        Some(content) if *content != (kind.clone(), actor_json.clone(), claimed_epoch, payload_json.clone()) => {
+        Some(content)
+            if *content
+                != (
+                    kind.clone(),
+                    actor_json.clone(),
+                    claimed_epoch,
+                    payload_json.clone(),
+                ) =>
+        {
             return Err(HostedRoomError::EventConflict(
                 "event_id already exists with different content".to_owned(),
             ));
@@ -931,23 +981,26 @@ pub fn list_remote_run_receipts(
         .map(|name| (*name).to_owned())
         .collect();
     let mut statement = tx.prepare(&sql)?;
-    let rows = statement.query_map(rusqlite::params_from_iter(filters.iter().map(|(_, v)| v.as_str())), |row| {
-        let mut record = serde_json::Map::new();
-        for (index, name) in columns.iter().enumerate() {
-            let value: rusqlite::types::Value = row.get(index)?;
-            record.insert(
-                name.clone(),
-                match value {
-                    rusqlite::types::Value::Text(text) => Value::String(text),
-                    rusqlite::types::Value::Integer(number) => json!(number),
-                    rusqlite::types::Value::Real(number) => json!(number),
-                    rusqlite::types::Value::Null => Value::Null,
-                    rusqlite::types::Value::Blob(blob) => json!(blob),
-                },
-            );
-        }
-        Ok(Value::Object(record))
-    })?;
+    let rows = statement.query_map(
+        rusqlite::params_from_iter(filters.iter().map(|(_, v)| v.as_str())),
+        |row| {
+            let mut record = serde_json::Map::new();
+            for (index, name) in columns.iter().enumerate() {
+                let value: rusqlite::types::Value = row.get(index)?;
+                record.insert(
+                    name.clone(),
+                    match value {
+                        rusqlite::types::Value::Text(text) => Value::String(text),
+                        rusqlite::types::Value::Integer(number) => json!(number),
+                        rusqlite::types::Value::Real(number) => json!(number),
+                        rusqlite::types::Value::Null => Value::Null,
+                        rusqlite::types::Value::Blob(blob) => json!(blob),
+                    },
+                );
+            }
+            Ok(Value::Object(record))
+        },
+    )?;
     let mut result = Vec::new();
     for row in rows {
         result.push(row?);
@@ -1001,41 +1054,165 @@ pub struct GrantRevoke {
 
 pub trait HostedRoomStore {
     fn create_room(&self, placement: Placement, request: &CreateRoom, now: f64) -> Result<Value>;
-    fn list_rooms(&self, placement: Placement, include_disbanded: bool, limit: i64, offset: i64) -> Result<Vec<Value>>;
-    fn rename_room(&self, placement: Placement, room_id: &str, event_id: &str, name: &str, now: f64) -> Result<Value>;
+    fn list_rooms(
+        &self,
+        placement: Placement,
+        include_disbanded: bool,
+        limit: i64,
+        offset: i64,
+    ) -> Result<Vec<Value>>;
+    fn rename_room(
+        &self,
+        placement: Placement,
+        room_id: &str,
+        event_id: &str,
+        name: &str,
+        now: f64,
+    ) -> Result<Value>;
     fn append_event(&self, placement: Placement, request: &AppendEvent, now: f64) -> Result<Value>;
     fn probe_hosted_room(&self, placement: Placement, room_id: &str) -> Result<bool>;
-    fn room_state(&self, placement: Placement, room_id: &str, include_disbanded: bool) -> Result<Value>;
-    fn disband_room(&self, placement: Placement, room_id: &str, gateway_id: &str, epoch: i64, now: f64) -> Result<Value>;
-    fn read_events(&self, placement: Placement, room_id: &str, since_seq: i64, limit: i64, include_disbanded: bool) -> Result<Value>;
+    fn room_state(
+        &self,
+        placement: Placement,
+        room_id: &str,
+        include_disbanded: bool,
+    ) -> Result<Value>;
+    fn disband_room(
+        &self,
+        placement: Placement,
+        room_id: &str,
+        gateway_id: &str,
+        epoch: i64,
+        now: f64,
+    ) -> Result<Value>;
+    fn read_events(
+        &self,
+        placement: Placement,
+        room_id: &str,
+        since_seq: i64,
+        limit: i64,
+        include_disbanded: bool,
+    ) -> Result<Value>;
     fn prune_disbanded_rooms(&self, placement: Placement, now: f64) -> Result<i64>;
 }
 
 pub trait HostedRoomPeers {
-    fn room_has_peer_obligations(&self, placement: Placement, room_id: &str, now: f64) -> Result<bool>;
+    fn room_has_peer_obligations(
+        &self,
+        placement: Placement,
+        room_id: &str,
+        now: f64,
+    ) -> Result<bool>;
     fn list_room_link_records(&self, placement: Placement) -> Result<Vec<Value>>;
-    fn upsert_room_link_record(&self, placement: Placement, record: &Value, max_links: i64, hold_replaced: bool) -> Result<()>;
-    fn update_room_link_status(&self, placement: Placement, room_id: &str, member_id: &str, status: &str, now: f64) -> Result<bool>;
+    fn upsert_room_link_record(
+        &self,
+        placement: Placement,
+        record: &Value,
+        max_links: i64,
+        hold_replaced: bool,
+    ) -> Result<()>;
+    fn update_room_link_status(
+        &self,
+        placement: Placement,
+        room_id: &str,
+        member_id: &str,
+        status: &str,
+        now: f64,
+    ) -> Result<bool>;
     fn delete_room_link_records(&self, placement: Placement, room_id: &str) -> Result<i64>;
-    fn retire_room_link_records(&self, placement: Placement, room_id: &str, owe_routes: bool, now: f64, revoked_digests: Option<&BTreeSet<String>>) -> Result<i64>;
-    fn owe_room_grant_revoke(&self, placement: Placement, request: &GrantRevoke, now: f64) -> Result<()>;
+    fn retire_room_link_records(
+        &self,
+        placement: Placement,
+        room_id: &str,
+        owe_routes: bool,
+        now: f64,
+        revoked_digests: Option<&BTreeSet<String>>,
+    ) -> Result<i64>;
+    fn owe_room_grant_revoke(
+        &self,
+        placement: Placement,
+        request: &GrantRevoke,
+        now: f64,
+    ) -> Result<()>;
     fn owes_room_grant_revokes(&self, placement: Placement) -> Result<bool>;
-    fn hold_room_grant_revoke(&self, placement: Placement, request: &GrantRevoke, now: f64) -> Result<()>;
-    fn due_room_grant_revokes(&self, placement: Placement, limit: i64, now: f64) -> Result<Vec<Value>>;
-    fn held_room_grant_revokes(&self, placement: Placement, room_id: &str, now: f64) -> Result<Vec<Value>>;
-    fn settle_room_grant_revoke(&self, placement: Placement, room_id: &str, member_id: &str, grant_digest: &str, retry_at: Option<f64>) -> Result<()>;
-    fn revoke_room_grant_scope(&self, placement: Placement, claims: &GrantClaims, expires_at: f64, now: f64) -> Result<()>;
-    fn reserve_peer_room(&self, placement: Placement, claims: &GrantClaims, expires_at: f64, now: f64) -> Result<()>;
-    fn peer_room_grant_is_current(&self, placement: Placement, claims: &GrantClaims, now: f64) -> Result<bool>;
-    fn room_grant_is_revoked(&self, placement: Placement, claims: &GrantClaims, now: f64) -> Result<bool>;
-    fn probe_peer_room_reservation(&self, placement: Placement, room_id: &str, target_profile: &str, now: f64) -> Result<bool>;
-    fn upsert_remote_run_receipt(&self, placement: Placement, record: &Value, now: f64) -> Result<()>;
-    fn drop_remote_run_receipt(&self, placement: Placement, identity: &Value, run_id: &str) -> Result<bool>;
+    fn hold_room_grant_revoke(
+        &self,
+        placement: Placement,
+        request: &GrantRevoke,
+        now: f64,
+    ) -> Result<()>;
+    fn due_room_grant_revokes(
+        &self,
+        placement: Placement,
+        limit: i64,
+        now: f64,
+    ) -> Result<Vec<Value>>;
+    fn held_room_grant_revokes(
+        &self,
+        placement: Placement,
+        room_id: &str,
+        now: f64,
+    ) -> Result<Vec<Value>>;
+    fn settle_room_grant_revoke(
+        &self,
+        placement: Placement,
+        room_id: &str,
+        member_id: &str,
+        grant_digest: &str,
+        retry_at: Option<f64>,
+    ) -> Result<()>;
+    fn revoke_room_grant_scope(
+        &self,
+        placement: Placement,
+        claims: &GrantClaims,
+        expires_at: f64,
+        now: f64,
+    ) -> Result<()>;
+    fn reserve_peer_room(
+        &self,
+        placement: Placement,
+        claims: &GrantClaims,
+        expires_at: f64,
+        now: f64,
+    ) -> Result<()>;
+    fn peer_room_grant_is_current(
+        &self,
+        placement: Placement,
+        claims: &GrantClaims,
+        now: f64,
+    ) -> Result<bool>;
+    fn room_grant_is_revoked(
+        &self,
+        placement: Placement,
+        claims: &GrantClaims,
+        now: f64,
+    ) -> Result<bool>;
+    fn probe_peer_room_reservation(
+        &self,
+        placement: Placement,
+        room_id: &str,
+        target_profile: &str,
+        now: f64,
+    ) -> Result<bool>;
+    fn upsert_remote_run_receipt(
+        &self,
+        placement: Placement,
+        record: &Value,
+        now: f64,
+    ) -> Result<()>;
+    fn drop_remote_run_receipt(
+        &self,
+        placement: Placement,
+        identity: &Value,
+        run_id: &str,
+    ) -> Result<bool>;
     fn remote_run_receipt(&self, placement: Placement, identity: &Value) -> Result<Option<Value>>;
 }
 
 fn require_fields(record: &Value, fields: &[&str], label: &str) -> Result<()> {
-    let map = record.as_object().ok_or_else(|| invalid(format!("{label} must be an object")))?;
+    let map = record
+        .as_object()
+        .ok_or_else(|| invalid(format!("{label} must be an object")))?;
     let required: BTreeSet<&str> = fields.iter().copied().collect();
     let actual: BTreeSet<&str> = map.keys().map(String::as_str).collect();
     if actual != required {
@@ -1091,8 +1268,7 @@ pub fn create_room(
     request.room_id = room_id(&request.room_id)?;
     request.name = validate_room_name(&request.name)?;
     request.members = validate_members(&Value::Array(request.members.clone()))?;
-    request.authority_gateway_id =
-        actor_id(&request.authority_gateway_id, "authority_gateway_id")?;
+    request.authority_gateway_id = actor_id(&request.authority_gateway_id, "authority_gateway_id")?;
     if request.owner.is_some() && placement != Placement::Profile {
         return Err(invalid("owner claims require profile placement"));
     }
@@ -1139,8 +1315,7 @@ pub fn append_event(
     request.kind = validate_event_kind(&request.kind)?;
     let (actor, _) = validate_actor(&request.actor, &request.kind)?;
     request.actor = actor;
-    request.authority_gateway_id =
-        actor_id(&request.authority_gateway_id, "authority_gateway_id")?;
+    request.authority_gateway_id = actor_id(&request.authority_gateway_id, "authority_gateway_id")?;
     if request.actor["kind"] == json!("gateway") {
         if request.actor["id"] != json!(request.authority_gateway_id) {
             return Err(invalid("gateway actor.id must match authority_gateway_id"));
@@ -1322,7 +1497,13 @@ pub fn retire_room_link_records(
     revoked_digests: Option<BTreeSet<String>>,
 ) -> Result<i64> {
     let room = room_id(room)?;
-    peers.retire_room_link_records(placement, &room, owe_routes, clock(now), revoked_digests.as_ref())
+    peers.retire_room_link_records(
+        placement,
+        &room,
+        owe_routes,
+        clock(now),
+        revoked_digests.as_ref(),
+    )
 }
 
 pub fn owes_room_grant_revokes(peers: &impl HostedRoomPeers, placement: Placement) -> Result<bool> {
@@ -1373,7 +1554,10 @@ pub fn probe_peer_room_reservation(
     peers.probe_peer_room_reservation(placement, &room, &profile, clock(now))
 }
 
-pub fn list_room_link_records(peers: &impl HostedRoomPeers, placement: Placement) -> Result<Vec<Value>> {
+pub fn list_room_link_records(
+    peers: &impl HostedRoomPeers,
+    placement: Placement,
+) -> Result<Vec<Value>> {
     peers.list_room_link_records(placement)
 }
 
