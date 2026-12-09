@@ -73,16 +73,15 @@ pub fn load_items(input: &str) -> Result<Vec<Map<String, Value>>, ClassifyError>
     if raw.is_empty() {
         return Ok(Vec::new());
     }
-    let data: Value = serde_json::from_str(raw)
-        .map_err(|e| ClassifyError::InvalidJson(e.to_string()))?;
+    let data: Value =
+        serde_json::from_str(raw).map_err(|e| ClassifyError::InvalidJson(e.to_string()))?;
     match data {
-        Value::Object(mut object) => {
+        Value::Object(object) => {
             let wrapped = match object.get("items") {
                 Some(Value::Array(items)) => Some(items.clone()),
                 _ => None,
             };
             if let Some(items) = wrapped {
-                object.remove("items");
                 return Ok(objects(items));
             }
             Ok(vec![object])
@@ -119,13 +118,12 @@ pub fn build_prompt(items: &[Map<String, Value>], criteria: &str) -> String {
     for (i, item) in items.iter().enumerate() {
         let view: Map<String, Value> = VIEW_KEYS
             .iter()
-            .filter_map(|key| item.get(*key).map(|value| ((*key).to_owned(), value.clone())))
+            .filter_map(|key| {
+                item.get(*key)
+                    .map(|value| ((*key).to_owned(), value.clone()))
+            })
             .collect();
-        let view = if view.is_empty() {
-            item.clone()
-        } else {
-            view
-        };
+        let view = if view.is_empty() { item.clone() } else { view };
         let rendered = python_json(&Value::Object(view));
         let truncated: String = rendered.chars().take(1200).collect();
         lines.push(format!("[{i}] {truncated}"));
@@ -210,7 +208,10 @@ pub fn render_text(rows: &[(usize, &Map<String, Value>, &Value)]) -> String {
                 .unwrap_or_else(|| item_id(item, *i));
             let mut block = format!(
                 "## [{}/10] {title}",
-                score.get("score").map(python_str).unwrap_or_else(|| "None".to_owned())
+                score
+                    .get("score")
+                    .map(python_str)
+                    .unwrap_or_else(|| "None".to_owned())
             );
             if let Some(url) = first_truthy(item, &["url", "link"]) {
                 block = format!("{block}\n{}", python_str(url));

@@ -70,19 +70,24 @@ fn prompt_shows_salient_fields_in_view_key_order() {
     ];
     let prompt = build_prompt(&items, "Urgent if X");
     assert!(prompt.starts_with("USER IMPORTANCE CRITERIA:\nUrgent if X\n\nITEMS:"));
-    assert!(prompt.contains("[0] {\"title\": \"T\", \"body\": \"B\"}"), "{prompt}");
+    assert!(
+        prompt.contains("[0] {\"title\": \"T\", \"body\": \"B\"}"),
+        "{prompt}"
+    );
     assert!(!prompt.contains("extra"), "{prompt}");
     assert!(prompt.contains("[1] {\"subject\": \"S\"}"), "{prompt}");
-    assert!(prompt.ends_with(
-        "\nReturn the JSON array of scores now (one object per item, same order)."
-    ));
+    assert!(prompt
+        .ends_with("\nReturn the JSON array of scores now (one object per item, same order)."));
 }
 
 #[test]
 fn prompt_truncates_each_item_view_to_1200_chars() {
     let items = vec![map(json!({"text": "x".repeat(1300)}))];
     let prompt = build_prompt(&items, "criteria");
-    let line = prompt.lines().find(|line| line.starts_with("[0] ")).unwrap();
+    let line = prompt
+        .lines()
+        .find(|line| line.starts_with("[0] "))
+        .unwrap();
     let rendered = line.strip_prefix("[0] ").unwrap();
     assert_eq!(rendered.chars().count(), 1200);
 }
