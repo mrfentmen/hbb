@@ -239,7 +239,7 @@ pub fn silence_allowed(
     };
     let unhealthy = ["failed", "partial", "interrupted", "error"]
         .iter()
-        .any(|key| result.get(*key).is_some_and(|value| py_truthy(value)));
+        .any(|key| result.get(*key).is_some_and(py_truthy));
     !unhealthy && result.get("completed") != Some(&Value::Bool(false))
 }
 
