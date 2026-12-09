@@ -4,6 +4,7 @@
 //! Port target: upstream @ 5d59366 (per-module re-cert dates in PLAN §7).
 pub mod activity;
 pub mod canonical;
+pub mod capabilities;
 pub mod cfg;
 pub mod common;
 pub mod compression_prefix;
@@ -15,6 +16,7 @@ pub mod delete;
 pub mod fences;
 pub mod fts_lock;
 pub mod handoff;
+pub mod health;
 pub mod ids;
 pub mod locks;
 pub mod meta;

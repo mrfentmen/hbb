@@ -111,6 +111,15 @@ pub struct ProviderProfile {
     /// Strip `name`/`tool_name` from tool messages (NVIDIA NIM's stricter
     /// ToolMessage schema).
     pub nvidia_tool_strip: bool,
+    /// Env overrides for the external-process binary, in priority order.
+    /// PARITY: `process_command_env_vars` (providers/base.py:269).
+    pub process_command_env_vars: Vec<String>,
+    /// Env override for argv (shlex-split).
+    /// PARITY: `process_args_env_var` (providers/base.py:270).
+    pub process_args_env_var: String,
+    /// The external-process binary name/path when no env override is set.
+    /// PARITY: `process_command` (providers/base.py).
+    pub process_command: String,
 }
 
 impl ProviderProfile {
@@ -156,6 +165,9 @@ impl ProviderProfile {
             opencode_go_reasoning: false,
             reasoning_passthrough: false,
             nvidia_tool_strip: false,
+            process_command_env_vars: Vec::new(),
+            process_args_env_var: String::new(),
+            process_command: String::new(),
         }
     }
 
