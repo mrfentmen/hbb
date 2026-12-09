@@ -144,9 +144,7 @@ fn mention_entities(message: &Message) -> Vec<(&str, &Entity)> {
 
 fn is_other_participant(adapter: &ContextAdapter, source: &str, entity: &Entity) -> bool {
     match entity.kind {
-        EntityKind::TextMention => {
-            entity.user_id.is_some() && entity.user_id != adapter.bot_id()
-        }
+        EntityKind::TextMention => entity.user_id.is_some() && entity.user_id != adapter.bot_id(),
         EntityKind::Mention => {
             let Some(span) = entity_span(source, entity) else {
                 return false;
@@ -166,14 +164,13 @@ pub fn mentions_other_participants(adapter: &ContextAdapter, message: &Message) 
 }
 
 /// True when the leading mention names another participant.
-pub fn starts_with_other_participant_mention(
-    adapter: &ContextAdapter,
-    message: &Message,
-) -> bool {
-    mention_entities(message).into_iter().any(|(source, entity)| {
-        let leading = source.chars().count() - source.trim_start().chars().count();
-        entity.offset == leading && is_other_participant(adapter, source, entity)
-    })
+pub fn starts_with_other_participant_mention(adapter: &ContextAdapter, message: &Message) -> bool {
+    mention_entities(message)
+        .into_iter()
+        .any(|(source, entity)| {
+            let leading = source.chars().count() - source.trim_start().chars().count();
+            entity.offset == leading && is_other_participant(adapter, source, entity)
+        })
 }
 
 /// The quoted message, ignoring the topic root Telegram attaches to every forum post.

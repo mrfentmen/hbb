@@ -6,8 +6,8 @@
 
 use hermes_platforms::telegram_context::{
     addressing_text, group_identity_prompt, group_reply_expected, group_trigger_text,
-    mentions_other_participants, starts_with_other_participant_mention, Bot, ContextAdapter, Entity,
-    EntityKind, Message, Reply,
+    mentions_other_participants, starts_with_other_participant_mention, Bot, ContextAdapter,
+    Entity, EntityKind, Message, Reply,
 };
 
 fn mention(offset: usize, handle: &str) -> Entity {
@@ -127,7 +127,10 @@ fn only_a_leading_foreign_mention_counts_as_a_new_addressee() {
 fn reply_expected_follows_who_the_group_message_addresses() {
     let adapter = adapter();
     let cases: Vec<(Message, Option<bool>)> = vec![
-        (with_mention(group("@hermes_bot when is rent due?"), "@hermes_bot"), Some(true)),
+        (
+            with_mention(group("@hermes_bot when is rent due?"), "@hermes_bot"),
+            Some(true),
+        ),
         (
             Message {
                 reply_to: Some(Reply {
@@ -167,7 +170,10 @@ fn reply_expected_follows_who_the_group_message_addresses() {
             },
             Some(false),
         ),
-        (with_mention(group("@alice are we buying the fridge?"), "@alice"), Some(false)),
+        (
+            with_mention(group("@alice are we buying the fridge?"), "@alice"),
+            Some(false),
+        ),
         (group("the fridge arrives on saturday"), Some(false)),
         (group("are we buying the fridge on saturday?"), None),
         (with_mention(group("what did @alice say?"), "@alice"), None),
