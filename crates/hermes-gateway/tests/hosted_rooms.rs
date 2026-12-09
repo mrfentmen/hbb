@@ -10,12 +10,12 @@ use std::path::Path;
 
 use hermes_gateway::hosted_rooms::{
     actor_id, append_event, bounded_limit, claim_authority, create_room, default_db_path,
-    event_account_bytes, event_id, initialize_schema, legacy_members_match, list_remote_run_receipts,
-    local_authority_gateway_id, non_negative, peer_room_is_reserved, prepare_event,
-    revoke_room_grant_scope, room_grant_scope_key, room_id, user_event_id, validate_actor,
-    validate_event_kind, validate_members, validate_room_name, AppendEvent, CreateRoom,
-    GrantClaims, GrantRevoke, HostedRoomError, HostedRoomPeers, HostedRoomStore, Placement,
-    CONTROL_EVENT_BYTE_RESERVE, CONTROL_EVENT_COUNT_RESERVE, MAX_GATEWAY_EVENT_BYTES,
+    event_account_bytes, event_id, initialize_schema, legacy_members_match,
+    list_remote_run_receipts, local_authority_gateway_id, non_negative, peer_room_is_reserved,
+    prepare_event, revoke_room_grant_scope, room_grant_scope_key, room_id, user_event_id,
+    validate_actor, validate_event_kind, validate_members, validate_room_name, AppendEvent,
+    CreateRoom, GrantClaims, GrantRevoke, HostedRoomError, HostedRoomPeers, HostedRoomStore,
+    Placement, CONTROL_EVENT_BYTE_RESERVE, CONTROL_EVENT_COUNT_RESERVE, MAX_GATEWAY_EVENT_BYTES,
     MAX_ROOM_EVENT_BYTES,
 };
 use rusqlite::{params, Connection};
@@ -42,42 +42,95 @@ impl Default for Rooms {
 }
 
 impl HostedRoomStore for Rooms {
-    fn create_room(&self, placement: Placement, request: &CreateRoom, now: f64) -> hermes_gateway::hosted_rooms::Result<Value> {
-        self.log.calls.borrow_mut().push(format!("create:{placement:?}:{now}"));
+    fn create_room(
+        &self,
+        placement: Placement,
+        request: &CreateRoom,
+        now: f64,
+    ) -> hermes_gateway::hosted_rooms::Result<Value> {
+        self.log
+            .calls
+            .borrow_mut()
+            .push(format!("create:{placement:?}:{now}"));
         *self.log.last_create.borrow_mut() = Some(request.clone());
         Ok(json!({"room_id": request.room_id, "idempotent": false}))
     }
 
-    fn list_rooms(&self, _placement: Placement, _include_disbanded: bool, _limit: i64, _offset: i64) -> hermes_gateway::hosted_rooms::Result<Vec<Value>> {
+    fn list_rooms(
+        &self,
+        _placement: Placement,
+        _include_disbanded: bool,
+        _limit: i64,
+        _offset: i64,
+    ) -> hermes_gateway::hosted_rooms::Result<Vec<Value>> {
         Ok(Vec::new())
     }
 
-    fn rename_room(&self, _placement: Placement, _room_id: &str, _event_id: &str, _name: &str, _now: f64) -> hermes_gateway::hosted_rooms::Result<Value> {
+    fn rename_room(
+        &self,
+        _placement: Placement,
+        _room_id: &str,
+        _event_id: &str,
+        _name: &str,
+        _now: f64,
+    ) -> hermes_gateway::hosted_rooms::Result<Value> {
         Ok(json!({}))
     }
 
-    fn append_event(&self, _placement: Placement, request: &AppendEvent, _now: f64) -> hermes_gateway::hosted_rooms::Result<Value> {
+    fn append_event(
+        &self,
+        _placement: Placement,
+        request: &AppendEvent,
+        _now: f64,
+    ) -> hermes_gateway::hosted_rooms::Result<Value> {
         *self.log.last_event.borrow_mut() = Some(request.clone());
         Ok(json!({"event_id": request.event_id, "seq": 1}))
     }
 
-    fn probe_hosted_room(&self, _placement: Placement, _room_id: &str) -> hermes_gateway::hosted_rooms::Result<bool> {
+    fn probe_hosted_room(
+        &self,
+        _placement: Placement,
+        _room_id: &str,
+    ) -> hermes_gateway::hosted_rooms::Result<bool> {
         Ok(true)
     }
 
-    fn room_state(&self, _placement: Placement, _room_id: &str, _include_disbanded: bool) -> hermes_gateway::hosted_rooms::Result<Value> {
+    fn room_state(
+        &self,
+        _placement: Placement,
+        _room_id: &str,
+        _include_disbanded: bool,
+    ) -> hermes_gateway::hosted_rooms::Result<Value> {
         Ok(json!({}))
     }
 
-    fn disband_room(&self, _placement: Placement, _room_id: &str, _gateway_id: &str, _epoch: i64, _now: f64) -> hermes_gateway::hosted_rooms::Result<Value> {
+    fn disband_room(
+        &self,
+        _placement: Placement,
+        _room_id: &str,
+        _gateway_id: &str,
+        _epoch: i64,
+        _now: f64,
+    ) -> hermes_gateway::hosted_rooms::Result<Value> {
         Ok(json!({}))
     }
 
-    fn read_events(&self, _placement: Placement, _room_id: &str, _since_seq: i64, _limit: i64, _include_disbanded: bool) -> hermes_gateway::hosted_rooms::Result<Value> {
+    fn read_events(
+        &self,
+        _placement: Placement,
+        _room_id: &str,
+        _since_seq: i64,
+        _limit: i64,
+        _include_disbanded: bool,
+    ) -> hermes_gateway::hosted_rooms::Result<Value> {
         Ok(json!({}))
     }
 
-    fn prune_disbanded_rooms(&self, _placement: Placement, _now: f64) -> hermes_gateway::hosted_rooms::Result<i64> {
+    fn prune_disbanded_rooms(
+        &self,
+        _placement: Placement,
+        _now: f64,
+    ) -> hermes_gateway::hosted_rooms::Result<i64> {
         Ok(0)
     }
 }
@@ -85,64 +138,168 @@ impl HostedRoomStore for Rooms {
 struct Peers;
 
 impl HostedRoomPeers for Peers {
-    fn room_has_peer_obligations(&self, _placement: Placement, _room_id: &str, _now: f64) -> hermes_gateway::hosted_rooms::Result<bool> {
+    fn room_has_peer_obligations(
+        &self,
+        _placement: Placement,
+        _room_id: &str,
+        _now: f64,
+    ) -> hermes_gateway::hosted_rooms::Result<bool> {
         Ok(false)
     }
-    fn list_room_link_records(&self, _placement: Placement) -> hermes_gateway::hosted_rooms::Result<Vec<Value>> {
+    fn list_room_link_records(
+        &self,
+        _placement: Placement,
+    ) -> hermes_gateway::hosted_rooms::Result<Vec<Value>> {
         Ok(Vec::new())
     }
-    fn upsert_room_link_record(&self, _placement: Placement, _record: &Value, _max_links: i64, _hold_replaced: bool) -> hermes_gateway::hosted_rooms::Result<()> {
+    fn upsert_room_link_record(
+        &self,
+        _placement: Placement,
+        _record: &Value,
+        _max_links: i64,
+        _hold_replaced: bool,
+    ) -> hermes_gateway::hosted_rooms::Result<()> {
         Ok(())
     }
-    fn update_room_link_status(&self, _placement: Placement, _room_id: &str, _member_id: &str, _status: &str, _now: f64) -> hermes_gateway::hosted_rooms::Result<bool> {
+    fn update_room_link_status(
+        &self,
+        _placement: Placement,
+        _room_id: &str,
+        _member_id: &str,
+        _status: &str,
+        _now: f64,
+    ) -> hermes_gateway::hosted_rooms::Result<bool> {
         Ok(false)
     }
-    fn delete_room_link_records(&self, _placement: Placement, _room_id: &str) -> hermes_gateway::hosted_rooms::Result<i64> {
+    fn delete_room_link_records(
+        &self,
+        _placement: Placement,
+        _room_id: &str,
+    ) -> hermes_gateway::hosted_rooms::Result<i64> {
         Ok(0)
     }
-    fn retire_room_link_records(&self, _placement: Placement, _room_id: &str, _owe_routes: bool, _now: f64, _revoked_digests: Option<&BTreeSet<String>>) -> hermes_gateway::hosted_rooms::Result<i64> {
+    fn retire_room_link_records(
+        &self,
+        _placement: Placement,
+        _room_id: &str,
+        _owe_routes: bool,
+        _now: f64,
+        _revoked_digests: Option<&BTreeSet<String>>,
+    ) -> hermes_gateway::hosted_rooms::Result<i64> {
         Ok(0)
     }
-    fn owe_room_grant_revoke(&self, _placement: Placement, _request: &GrantRevoke, _now: f64) -> hermes_gateway::hosted_rooms::Result<()> {
+    fn owe_room_grant_revoke(
+        &self,
+        _placement: Placement,
+        _request: &GrantRevoke,
+        _now: f64,
+    ) -> hermes_gateway::hosted_rooms::Result<()> {
         Ok(())
     }
-    fn owes_room_grant_revokes(&self, _placement: Placement) -> hermes_gateway::hosted_rooms::Result<bool> {
+    fn owes_room_grant_revokes(
+        &self,
+        _placement: Placement,
+    ) -> hermes_gateway::hosted_rooms::Result<bool> {
         Ok(false)
     }
-    fn hold_room_grant_revoke(&self, _placement: Placement, _request: &GrantRevoke, _now: f64) -> hermes_gateway::hosted_rooms::Result<()> {
+    fn hold_room_grant_revoke(
+        &self,
+        _placement: Placement,
+        _request: &GrantRevoke,
+        _now: f64,
+    ) -> hermes_gateway::hosted_rooms::Result<()> {
         Ok(())
     }
-    fn due_room_grant_revokes(&self, _placement: Placement, _limit: i64, _now: f64) -> hermes_gateway::hosted_rooms::Result<Vec<Value>> {
+    fn due_room_grant_revokes(
+        &self,
+        _placement: Placement,
+        _limit: i64,
+        _now: f64,
+    ) -> hermes_gateway::hosted_rooms::Result<Vec<Value>> {
         Ok(Vec::new())
     }
-    fn held_room_grant_revokes(&self, _placement: Placement, _room_id: &str, _now: f64) -> hermes_gateway::hosted_rooms::Result<Vec<Value>> {
+    fn held_room_grant_revokes(
+        &self,
+        _placement: Placement,
+        _room_id: &str,
+        _now: f64,
+    ) -> hermes_gateway::hosted_rooms::Result<Vec<Value>> {
         Ok(Vec::new())
     }
-    fn settle_room_grant_revoke(&self, _placement: Placement, _room_id: &str, _member_id: &str, _grant_digest: &str, _retry_at: Option<f64>) -> hermes_gateway::hosted_rooms::Result<()> {
+    fn settle_room_grant_revoke(
+        &self,
+        _placement: Placement,
+        _room_id: &str,
+        _member_id: &str,
+        _grant_digest: &str,
+        _retry_at: Option<f64>,
+    ) -> hermes_gateway::hosted_rooms::Result<()> {
         Ok(())
     }
-    fn revoke_room_grant_scope(&self, _placement: Placement, _claims: &GrantClaims, _expires_at: f64, _now: f64) -> hermes_gateway::hosted_rooms::Result<()> {
+    fn revoke_room_grant_scope(
+        &self,
+        _placement: Placement,
+        _claims: &GrantClaims,
+        _expires_at: f64,
+        _now: f64,
+    ) -> hermes_gateway::hosted_rooms::Result<()> {
         Ok(())
     }
-    fn reserve_peer_room(&self, _placement: Placement, _claims: &GrantClaims, _expires_at: f64, _now: f64) -> hermes_gateway::hosted_rooms::Result<()> {
+    fn reserve_peer_room(
+        &self,
+        _placement: Placement,
+        _claims: &GrantClaims,
+        _expires_at: f64,
+        _now: f64,
+    ) -> hermes_gateway::hosted_rooms::Result<()> {
         Ok(())
     }
-    fn peer_room_grant_is_current(&self, _placement: Placement, _claims: &GrantClaims, _now: f64) -> hermes_gateway::hosted_rooms::Result<bool> {
+    fn peer_room_grant_is_current(
+        &self,
+        _placement: Placement,
+        _claims: &GrantClaims,
+        _now: f64,
+    ) -> hermes_gateway::hosted_rooms::Result<bool> {
         Ok(true)
     }
-    fn room_grant_is_revoked(&self, _placement: Placement, _claims: &GrantClaims, _now: f64) -> hermes_gateway::hosted_rooms::Result<bool> {
+    fn room_grant_is_revoked(
+        &self,
+        _placement: Placement,
+        _claims: &GrantClaims,
+        _now: f64,
+    ) -> hermes_gateway::hosted_rooms::Result<bool> {
         Ok(false)
     }
-    fn probe_peer_room_reservation(&self, _placement: Placement, _room_id: &str, _target_profile: &str, _now: f64) -> hermes_gateway::hosted_rooms::Result<bool> {
+    fn probe_peer_room_reservation(
+        &self,
+        _placement: Placement,
+        _room_id: &str,
+        _target_profile: &str,
+        _now: f64,
+    ) -> hermes_gateway::hosted_rooms::Result<bool> {
         Ok(false)
     }
-    fn upsert_remote_run_receipt(&self, _placement: Placement, _record: &Value, _now: f64) -> hermes_gateway::hosted_rooms::Result<()> {
+    fn upsert_remote_run_receipt(
+        &self,
+        _placement: Placement,
+        _record: &Value,
+        _now: f64,
+    ) -> hermes_gateway::hosted_rooms::Result<()> {
         Ok(())
     }
-    fn drop_remote_run_receipt(&self, _placement: Placement, _identity: &Value, _run_id: &str) -> hermes_gateway::hosted_rooms::Result<bool> {
+    fn drop_remote_run_receipt(
+        &self,
+        _placement: Placement,
+        _identity: &Value,
+        _run_id: &str,
+    ) -> hermes_gateway::hosted_rooms::Result<bool> {
         Ok(false)
     }
-    fn remote_run_receipt(&self, _placement: Placement, _identity: &Value) -> hermes_gateway::hosted_rooms::Result<Option<Value>> {
+    fn remote_run_receipt(
+        &self,
+        _placement: Placement,
+        _identity: &Value,
+    ) -> hermes_gateway::hosted_rooms::Result<Option<Value>> {
         Ok(None)
     }
 }
@@ -164,14 +321,35 @@ fn seed_room(path: &Path, room: &str, gateway: &str, epoch: i64) {
 fn identifiers_strip_and_reject_exact_shape() {
     assert_eq!(room_id("  room-1  ").unwrap(), "room-1");
     assert_eq!(event_id("turn.1:_x").unwrap(), "turn.1:_x");
-    assert_eq!(validate_room_name(" Release room ").unwrap(), "Release room");
-    assert_eq!(validate_event_kind("authority.claimed").unwrap(), "authority.claimed");
-    assert_eq!(room_id("bad/room").unwrap_err().to_string(), "invalid room_id");
+    assert_eq!(
+        validate_room_name(" Release room ").unwrap(),
+        "Release room"
+    );
+    assert_eq!(
+        validate_event_kind("authority.claimed").unwrap(),
+        "authority.claimed"
+    );
+    assert_eq!(
+        room_id("bad/room").unwrap_err().to_string(),
+        "invalid room_id"
+    );
     assert_eq!(event_id("").unwrap_err().to_string(), "invalid event_id");
-    assert_eq!(validate_room_name("x").unwrap_err().to_string(), "invalid room name");
-    assert_eq!(validate_event_kind("Message.user").unwrap_err().to_string(), "invalid event kind");
-    assert_eq!(bounded_limit(0, 500).unwrap_err().to_string(), "limit must be between 1 and 500");
-    assert_eq!(non_negative(-1, "offset").unwrap_err().to_string(), "offset must be a non-negative integer");
+    assert_eq!(
+        validate_room_name("x").unwrap_err().to_string(),
+        "invalid room name"
+    );
+    assert_eq!(
+        validate_event_kind("Message.user").unwrap_err().to_string(),
+        "invalid event kind"
+    );
+    assert_eq!(
+        bounded_limit(0, 500).unwrap_err().to_string(),
+        "limit must be between 1 and 500"
+    );
+    assert_eq!(
+        non_negative(-1, "offset").unwrap_err().to_string(),
+        "offset must be a non-negative integer"
+    );
 }
 
 #[test]
@@ -180,7 +358,10 @@ fn user_event_id_maps_the_retry_key_into_the_server_namespace() {
     let digest = format!("{:x}", Sha256::digest(b"stored"));
     assert_eq!(mapped, format!("user:{digest}"));
     assert_eq!(user_event_id("stored").unwrap(), mapped);
-    assert_eq!(user_event_id("bad/id").unwrap_err().to_string(), "invalid event_id");
+    assert_eq!(
+        user_event_id("bad/id").unwrap_err().to_string(),
+        "invalid event_id"
+    );
 }
 
 #[test]
@@ -188,16 +369,23 @@ fn actor_kind_matrix_and_unknown_fields_fail_closed() {
     let user = json!({"kind": "user", "id": "u1", "display_name": " User "});
     let (normalized, encoded) = validate_actor(&user, "message.user").unwrap();
     assert_eq!(normalized["display_name"], json!("User"));
-    assert_eq!(encoded, r#"{"display_name":"User","id":"u1","kind":"user"}"#);
+    assert_eq!(
+        encoded,
+        r#"{"display_name":"User","id":"u1","kind":"user"}"#
+    );
 
     let gateway = json!({"kind": "gateway", "id": "gw"});
     assert_eq!(
-        validate_actor(&gateway, "message.user").unwrap_err().to_string(),
+        validate_actor(&gateway, "message.user")
+            .unwrap_err()
+            .to_string(),
         "actor kind 'gateway' cannot append 'message.user'"
     );
     let unknown = json!({"kind": "user", "id": "u1", "extra": 1, "another": 2});
     assert_eq!(
-        validate_actor(&unknown, "message.user").unwrap_err().to_string(),
+        validate_actor(&unknown, "message.user")
+            .unwrap_err()
+            .to_string(),
         "unknown actor fields: another, extra"
     );
 }
@@ -205,8 +393,16 @@ fn actor_kind_matrix_and_unknown_fields_fail_closed() {
 #[test]
 fn members_are_bounded_and_legacy_adoption_allows_routing_metadata() {
     let members: Vec<Value> = (0..129).map(|_| json!({"profile": "p"})).collect();
-    assert_eq!(validate_members(&Value::Array(members)).unwrap_err().to_string(), "too many room members");
-    assert_eq!(validate_members(&json!([1])).unwrap_err().to_string(), "each room member must be an object");
+    assert_eq!(
+        validate_members(&Value::Array(members))
+            .unwrap_err()
+            .to_string(),
+        "too many room members"
+    );
+    assert_eq!(
+        validate_members(&json!([1])).unwrap_err().to_string(),
+        "each room member must be an object"
+    );
 
     let old = r#"[{"profile":"p","target":{"kind":"peer"}}]"#;
     let with_target = vec![json!({"profile": "p", "target": {"kind": "peer"}})];
@@ -247,7 +443,9 @@ fn grant_scope_keys_and_revocation_expiry_are_enforced() {
         room_grant_scope_key(&incomplete).unwrap_err().to_string(),
         "room grant scope is incomplete"
     );
-    assert!(revoke_room_grant_scope(&Peers, Placement::Profile, &claims, 100.0, Some(100.0)).is_ok());
+    assert!(
+        revoke_room_grant_scope(&Peers, Placement::Profile, &claims, 100.0, Some(100.0)).is_ok()
+    );
 }
 
 #[test]
@@ -279,7 +477,10 @@ fn create_room_and_append_event_validate_before_delegating() {
     };
     let created = create_room(&rooms, Placement::Profile, request, Some(100.0)).unwrap();
     assert_eq!(created["room_id"], json!("room-1"));
-    assert_eq!(rooms.log.last_create.borrow().as_ref().unwrap().name, "Release room");
+    assert_eq!(
+        rooms.log.last_create.borrow().as_ref().unwrap().name,
+        "Release room"
+    );
     assert_eq!(rooms.log.calls.borrow().len(), 1);
 
     let event = AppendEvent {
@@ -312,7 +513,11 @@ fn create_room_and_append_event_validate_before_delegating() {
             .to_string(),
         "gateway actor.id must match authority_gateway_id"
     );
-    assert_eq!(rooms.log.calls.borrow().len(), 1, "rejected event never reached the store");
+    assert_eq!(
+        rooms.log.calls.borrow().len(),
+        1,
+        "rejected event never reached the store"
+    );
 }
 
 #[test]
@@ -349,8 +554,19 @@ fn authority_claim_fences_stale_gateways_and_replays_idempotently() {
     assert_eq!(replay["claim_event"]["idempotent"], json!(true));
     assert_eq!(replay["authority_epoch"], json!(2));
 
-    let conflict = claim_authority(&db, "room-1", "gateway-x", 1, "gateway-b", "claim-x", Some(50.0));
-    assert!(matches!(conflict, Err(HostedRoomError::AuthorityConflict(_))));
+    let conflict = claim_authority(
+        &db,
+        "room-1",
+        "gateway-x",
+        1,
+        "gateway-b",
+        "claim-x",
+        Some(50.0),
+    );
+    assert!(matches!(
+        conflict,
+        Err(HostedRoomError::AuthorityConflict(_))
+    ));
 
     let event_conflict = claim_authority(
         &db,
@@ -361,7 +577,10 @@ fn authority_claim_fences_stale_gateways_and_replays_idempotently() {
         "claim-gateway-b",
         Some(50.0),
     );
-    assert!(matches!(event_conflict, Err(HostedRoomError::EventConflict(_))));
+    assert!(matches!(
+        event_conflict,
+        Err(HostedRoomError::EventConflict(_))
+    ));
 }
 
 #[test]
@@ -369,7 +588,16 @@ fn a_superseded_claim_replay_is_not_retried() {
     let tmp = tempfile::tempdir().unwrap();
     let db = tmp.path().join("shared-state.db");
     seed_room(&db, "room-1", "gateway-a", 1);
-    claim_authority(&db, "room-1", "gateway-a", 1, "gateway-b", "claim-b", Some(30.0)).unwrap();
+    claim_authority(
+        &db,
+        "room-1",
+        "gateway-a",
+        1,
+        "gateway-b",
+        "claim-b",
+        Some(30.0),
+    )
+    .unwrap();
     let conn = Connection::open(&db).unwrap();
     conn.execute(
         "UPDATE hosted_rooms SET authority_gateway_id='gateway-c', authority_epoch=3 WHERE room_id='room-1'",
@@ -378,8 +606,19 @@ fn a_superseded_claim_replay_is_not_retried() {
     .unwrap();
     drop(conn);
 
-    let result = claim_authority(&db, "room-1", "gateway-a", 1, "gateway-b", "claim-b", Some(40.0));
-    assert!(matches!(result, Err(HostedRoomError::AuthoritySuperseded(_))));
+    let result = claim_authority(
+        &db,
+        "room-1",
+        "gateway-a",
+        1,
+        "gateway-b",
+        "claim-b",
+        Some(40.0),
+    );
+    assert!(matches!(
+        result,
+        Err(HostedRoomError::AuthoritySuperseded(_))
+    ));
 }
 
 #[test]
@@ -428,7 +667,10 @@ fn remote_run_receipts_are_filtered_in_task_order() {
         .unwrap();
     }
     let ops = list_remote_run_receipts(&db, Some("room-1"), Some("ops"), Some("s1")).unwrap();
-    let tasks: Vec<&str> = ops.iter().map(|row| row["task_id"].as_str().unwrap()).collect();
+    let tasks: Vec<&str> = ops
+        .iter()
+        .map(|row| row["task_id"].as_str().unwrap())
+        .collect();
     assert_eq!(tasks, vec!["t1", "t2"]);
     let all = list_remote_run_receipts(&db, None, None, None).unwrap();
     assert_eq!(all.len(), 3);
@@ -437,5 +679,8 @@ fn remote_run_receipts_are_filtered_in_task_order() {
 #[test]
 fn actor_id_and_bounded_helpers_keep_upstream_error_text() {
     assert_eq!(actor_id(" m1 ", "member_id").unwrap(), "m1");
-    assert_eq!(actor_id("", "member_id").unwrap_err().to_string(), "invalid member_id");
+    assert_eq!(
+        actor_id("", "member_id").unwrap_err().to_string(),
+        "invalid member_id"
+    );
 }
