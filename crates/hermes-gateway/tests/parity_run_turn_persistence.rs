@@ -28,11 +28,7 @@ use hermes_gateway::run_turn_persistence::{
 };
 
 fn source(platform: Platform, is_bot: bool) -> ShapeSource {
-    ShapeSource {
-        platform,
-        chat_id: Some("c1"),
-        is_bot,
-    }
+    ShapeSource { platform, is_bot }
 }
 
 fn shape(result: serde_json::Value, source: ShapeSource, ctx: ShapeContext<'_>) -> String {
