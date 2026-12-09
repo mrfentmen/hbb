@@ -33,7 +33,7 @@ fn sample_catalog() -> Vec<CatalogEntry> {
 
 fn fake_catalog(n: usize) -> Vec<CatalogEntry> {
     (0..n)
-        .map(|i| entry(&format!("cmd-{i:03d}"), &format!("desc {i}")))
+        .map(|i| entry(&format!("cmd-{i:03}"), &format!("desc {i}")))
         .collect()
 }
 
@@ -188,7 +188,7 @@ fn result_payloads_are_capped() {
 #[test]
 fn catalog_is_uncapped_and_includes_all_skills() {
     let skills: Vec<(String, String)> = (0..70)
-        .map(|i| (format!("filler-{i:02d}"), format!("test skill {i}")))
+        .map(|i| (format!("filler-{i:02}"), format!("test skill {i}")))
         .chain([("zzz-last-skill".to_owned(), "late skill".to_owned())])
         .collect();
     let rows: Vec<(&str, &str)> = skills
