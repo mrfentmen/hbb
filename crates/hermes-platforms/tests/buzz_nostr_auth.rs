@@ -152,9 +152,7 @@ fn build_auth_event_shape_and_owner_tag() {
     assert_eq!(event.kind, 22242);
     assert_eq!(event.created_at, 1_700_000_000);
     assert_eq!(event.content, "");
-    assert!(event
-        .tags
-        .contains(&vec!["relay".into(), RELAY_URL.into()]));
+    assert!(event.tags.contains(&vec!["relay".into(), RELAY_URL.into()]));
     assert!(event
         .tags
         .contains(&vec!["challenge".into(), "challenge-1".into()]));
