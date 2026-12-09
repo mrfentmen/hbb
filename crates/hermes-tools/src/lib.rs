@@ -30,6 +30,7 @@ pub mod browser_tool;
 pub mod browser_tool_install;
 pub mod budget_config;
 pub mod comfyui_auto_fix_deps;
+pub mod comfyui_run_batch;
 pub mod computer_use_schema;
 pub mod credential_files;
 pub mod daemon_pool;
