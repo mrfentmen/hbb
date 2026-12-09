@@ -5,7 +5,7 @@ No merges, no status writes (port_status/inventory/ledger/merge-log untouched). 
 Each item: read upstream @ a6d60ed + upstream tests, real Rust in owning crate, parity tests, one logical commit.
 Skip if already on origin/main or named by open PR (checked 2026-12-09: auth->__init__ named by #406/#314, excluded).
 
-Progress: 44/50 (7 blocked unticked).
+Progress: 45/50 (6 blocked unticked).
 
 - [x] 1. hermes_cli.sizefmt (20 LOC) -> crates/hermes-cli/src/sizefmt.rs + parity_sizefmt.rs; format_bytes incl. "?" fallback, TB tail.
 - [x] 2. persistence.sqlite._dashboard_procs (14) -> crates/hermes-state/src/dashboard_procs.rs + tests; subcommand index + ephemeral --port 0 detection ("serve"/"dashboard", "--port=0" strip).
@@ -28,7 +28,7 @@ Progress: 44/50 (7 blocked unticked).
 - [x] 19. persistence.core.capabilities (31) -> hermes-state per upstream.
 - [x] 20. acp_adapter.gateway_media (111) -> hermes-acp gateway_media.rs; stage_user_content text/media split, data: URL decode (validate), remote URL degrade-to-text, sniffed-mime staging via injected cache seam, submit_fingerprint SHA-256 (session_id, kind+u64be len+value).
 - [x] 21. acp_adapter.gateway_reply (144) -> hermes-acp; _text null guard, final-remainder exactly-once logic, segment close, permission-card outcome mapping; async conn parts behind existing Server/Outbound seam only.
-- [ ] 22. acp_adapter.gateway_commands (295) -> hermes-acp per upstream; blocked parts (other-lane APIs) recorded, pure parts ported.
+- [x] 22. acp_adapter.gateway_commands (295) -> hermes-acp gateway_commands.rs; ROUTES + refusal + deferred/refused pick, summary/model/tools text, retryable_user_text ported exactly; RPC/mutations/steer behind GatewaySeams (gateway-client lane owns transport).
 - [x] 23. acp_adapter.elicitation (71) -> hermes-acp per upstream.
 - [x] 24. acp_adapter.catalog (82) -> hermes-acp per upstream.
 - [x] 25. acp_adapter.provenance (88) -> hermes-acp per upstream.
