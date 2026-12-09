@@ -24,6 +24,7 @@ pub mod portability;
 pub mod path_safety;
 pub mod prune;
 pub mod reactions;
+pub mod registry;
 pub mod rewrite;
 pub mod rich;
 pub mod routing;
