@@ -561,11 +561,11 @@ pub fn uses_room_run_auth(path: &str, room_token_present: bool) -> bool {
 /// PARITY: `_room_retention_until` — claims are `status_expires_at` then
 /// `expires_at`, clamped at zero.
 pub fn room_retention_until(claims: &Map<String, Value>) -> f64 {
-    let raw = claims
+    let raw: f64 = claims
         .get("status_expires_at")
         .filter(|v| truthy(v))
         .or_else(|| claims.get("expires_at"))
-        .and_then(f64_value)
+        .and_then(|value| f64_value(Some(value)))
         .unwrap_or(0.0);
     raw.max(0.0)
 }
