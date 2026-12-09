@@ -1292,8 +1292,8 @@ fn task_642_reconcile_v55_v59_rollups_with_v60_v63() {
     assert_eq!(
         tests_claimed.len(),
         56,
-        "task 642: rollup_v34's evidence-file table drifted (62 entries incl. \
-         the 6 src pins)"
+        "task 642: rollup_v34's evidence-file table drifted (63 entries incl. \
+         the 7 src pins)"
     );
     assert_eq!(
         src_claimed,
@@ -1304,8 +1304,9 @@ fn task_642_reconcile_v55_v59_rollups_with_v60_v63() {
             "src/telegram.rs".to_string(),
             "src/telegram_media_retry.rs".to_string(),
             "src/trajectories.rs".to_string(),
+            "src/voice_mixer.rs".to_string(),
         ],
-        "task 642: rollup_v34's six src pins moved"
+        "task 642: rollup_v34's seven src pins moved"
     );
     for key in [
         "rollup_v54",
@@ -1700,7 +1701,7 @@ fn production_sources() -> Vec<PathBuf> {
     files
 }
 
-/// Task 644: tier 1 — the production trees (platforms 34 + batch 3 files)
+/// Task 644: tier 1 — the production trees (platforms 35 + batch 3 files)
 /// are free of the full test-double and deferred-work vocabulary in
 /// code-only views, with the batch impl-census pin holding (the only
 /// `ItemExecutor` impl is the cfg(test) double in runner.rs); tier 2 — the

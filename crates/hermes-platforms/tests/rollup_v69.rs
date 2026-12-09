@@ -2222,8 +2222,8 @@ fn task_692_reconcile_all_rollups_across_the_lanes_700_tasks() {
     assert_eq!(
         tests_claimed.len(),
         56,
-        "task 692: rollup_v34's evidence-file table drifted (62 entries incl. \
-         the 6 src pins)"
+        "task 692: rollup_v34's evidence-file table drifted (63 entries incl. \
+         the 7 src pins)"
     );
     assert_eq!(
         src_claimed,
@@ -2234,8 +2234,9 @@ fn task_692_reconcile_all_rollups_across_the_lanes_700_tasks() {
             "src/telegram.rs".to_string(),
             "src/telegram_media_retry.rs".to_string(),
             "src/trajectories.rs".to_string(),
+            "src/voice_mixer.rs".to_string(),
         ],
-        "task 692: rollup_v34's six src pins moved"
+        "task 692: rollup_v34's seven src pins moved"
     );
     for key in [
         "rollup_v54",
@@ -3675,7 +3676,7 @@ const COMPLETION_REPORT: &[(&str, &str)] = &[
     ),
     (
         "test-file tests",
-        "682 (672 across the 55 claimed files + this file's 10)",
+        "689 (679 across the 55 claimed files + this file's 10)",
     ),
     ("production src unit tests", "101 (both crates' src trees)"),
     ("fixture files", "34 (19 platforms + 15 batch, all scanned)"),
@@ -3748,8 +3749,8 @@ fn task_700_lane_completion_report_published() {
         test_fns += test_attr_count(&text);
     }
     assert_eq!(
-        test_fns, 682,
-        "task 700: the test-file test count moved (672 across the 55 claimed \
+        test_fns, 689,
+        "task 700: the test-file test count moved (679 across the 55 claimed \
          files + this file's 10) — re-pin"
     );
     let mut src_fns = 0usize;

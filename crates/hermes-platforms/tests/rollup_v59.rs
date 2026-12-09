@@ -1132,7 +1132,8 @@ fn task_592_reconcile_v50_v54_rollups_with_v55_v58() {
     assert_eq!(
         claimed.len(),
         56,
-        "task 592: rollup_v34's evidence-file table drifted (56 test-file pins)"
+        "task 592: rollup_v34's evidence-file table drifted (56 entries incl. \
+         the 7 src pins)"
     );
     for key in [
         "wave6_batch",
@@ -1449,7 +1450,7 @@ fn production_sources() -> Vec<PathBuf> {
     files
 }
 
-/// Task 594: tier 1 — the production trees (platforms 34 + batch 3 files)
+/// Task 594: tier 1 — the production trees (platforms 35 + batch 3 files)
 /// are free of the full test-double and deferred-work vocabulary in
 /// code-only views, with the batch impl-census pin holding (the only
 /// `ItemExecutor` impl is the cfg(test) double in runner.rs); tier 2 — the
