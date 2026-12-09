@@ -59,6 +59,7 @@ pub mod record;
 pub mod schedule;
 pub mod scheduler_bookkeeping;
 pub mod scheduler_turn_verdict;
+pub mod skill_blueprints;
 pub mod ticker;
 pub mod tz;
 pub mod worker_bootstrap;
@@ -115,6 +116,10 @@ pub use scheduler_bookkeeping::{
 };
 pub use scheduler_turn_verdict::{
     cron_failure_marker_error, refused_turn_error, CRON_FAILURE_MARKER,
+};
+pub use skill_blueprints::{
+    blueprint_spec_for_installed, blueprint_to_job_spec, parse_blueprint,
+    register_blueprint_suggestion, BlueprintError, BlueprintSpec,
 };
 pub use ticker::{
     advance_tick, fire_claim_is_stale, inactivity_limit, inactivity_timed_out,
