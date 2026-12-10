@@ -152,7 +152,11 @@ mod tests {
         prefix: Option<&'a str>,
         kubernetes_service_host: Option<&'a str>,
     ) -> RuntimeInput<'a> {
-        RuntimeInput { termux_version, prefix, kubernetes_service_host }
+        RuntimeInput {
+            termux_version,
+            prefix,
+            kubernetes_service_host,
+        }
     }
 
     #[test]
@@ -170,7 +174,11 @@ mod tests {
             "empty TERMUX_VERSION is falsy"
         );
         assert!(
-            is_termux(&input(Some(""), Some("/data/data/com.termux/files/usr"), None)),
+            is_termux(&input(
+                Some(""),
+                Some("/data/data/com.termux/files/usr"),
+                None
+            )),
             "empty TERMUX_VERSION falls through to the PREFIX marker"
         );
         assert!(
