@@ -177,9 +177,7 @@ impl OptionalEnvVars {
         FILLING.with(|filling| filling.set(true));
         // PARITY: the fill itself runs holding no lock; reads made by the fill
         // see the table without them (FILLING above).
-        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            (armed.fill)()
-        }));
+        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| (armed.fill)()));
         FILLING.with(|filling| filling.set(false));
         let entries = match outcome {
             Ok(entries) => entries,
@@ -275,7 +273,9 @@ impl OptionalEnvVars {
 impl std::fmt::Debug for OptionalEnvVars {
     /// PARITY: the inherited `dict.__repr__` — the raw table, never a fill.
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_map().entries(self.state.lock().entries.iter()).finish()
+        f.debug_map()
+            .entries(self.state.lock().entries.iter())
+            .finish()
     }
 }
 
@@ -424,7 +424,10 @@ pub fn setting() -> Category {
 /// PARITY: `_base_url` — provider `*_BASE_URL` override entry (advanced, not a
 /// secret).
 pub fn base_url(name: &str, prompt_name: Option<&str>) -> Map<String, Value> {
-    let prompt = format!("{} base URL (leave empty for default)", prompt_name.unwrap_or(name));
+    let prompt = format!(
+        "{} base URL (leave empty for default)",
+        prompt_name.unwrap_or(name)
+    );
     // Upstream: `_prov(f"{name} base URL override", prompt, None, password=False)`
     // — url omitted, password overridden to false, the category's advanced kept.
     prov().entry(
@@ -3069,9 +3072,8 @@ pub fn default_config() -> &'static Value {
 /// `tools` lists the model tools the key unlocks. Provider entries:
 /// config_provider_env (on first read).
 pub fn optional_env_vars() -> &'static OptionalEnvVars {
-    static OPTIONAL_ENV_VARS: LazyLock<OptionalEnvVars> = LazyLock::new(|| {
-        OptionalEnvVars::new(optional_env_entries())
-    });
+    static OPTIONAL_ENV_VARS: LazyLock<OptionalEnvVars> =
+        LazyLock::new(|| OptionalEnvVars::new(optional_env_entries()));
     &OPTIONAL_ENV_VARS
 }
 
@@ -3079,7 +3081,10 @@ pub fn optional_env_vars() -> &'static OptionalEnvVars {
 fn optional_env_entries() -> Map<String, Value> {
     let mut entries = Map::new();
     // ── Provider (handled in provider selection, not shown in checklists) ──
-    entries.insert("NOUS_BASE_URL".into(), Value::Object(base_url("Nous Portal", None)));
+    entries.insert(
+        "NOUS_BASE_URL".into(),
+        Value::Object(base_url("Nous Portal", None)),
+    );
     entries.insert(
         "HERMES_ANON_API_SECRET".into(),
         Value::Object(env_entry(
@@ -4706,13 +4711,12 @@ mod tests {
         );
         table.insert("LATE".into(), json!({})); // writes and raw dict access never fill
         assert_eq!(calls.get(), 0);
-        assert_eq!(
-            table.get("CORE_KEY"),
-            Some(&json!({"description": "core"}))
-        );
+        assert_eq!(table.get("CORE_KEY"), Some(&json!({"description": "core"})));
         assert_eq!(calls.get(), 1);
         assert_eq!(
-            table.get("PLUG_KEY").and_then(|entry| entry.get("description")),
+            table
+                .get("PLUG_KEY")
+                .and_then(|entry| entry.get("description")),
             Some(&json!("Alpha API key")),
         );
         let alpha = table.get("ALPHA_API_KEY").expect("first provider wins");
