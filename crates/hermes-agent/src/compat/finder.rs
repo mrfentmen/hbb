@@ -672,10 +672,8 @@ mod tests {
             "compat_probe_tree.cli",
         );
         let mut table = moves();
-        table.insert(moved(
-            "compat_probe_old.child",
-            "compat_probe_tree.cli.renamed",
-        ));
+        let (from, to) = moved("compat_probe_old.child", "compat_probe_tree.cli.renamed");
+        table.insert(from, to);
         let finder = Finder::new(table);
 
         let child = finder
@@ -707,10 +705,8 @@ mod tests {
             "compat_probe_tree.cli",
         );
         let mut table = moves();
-        table.insert(moved(
-            "compat_probe_old.child",
-            "compat_probe_tree.cli.renamed",
-        ));
+        let (from, to) = moved("compat_probe_old.child", "compat_probe_tree.cli.renamed");
+        table.insert(from, to);
         let finder = Finder::new(table);
         // No `child.py` in the fixture tree: the derived spelling serves the
         // child's new name.
@@ -736,10 +732,8 @@ mod tests {
             "compat_probe_tree.cli",
         );
         let mut table = moves();
-        table.insert(moved(
-            "compat_probe_old.child",
-            "compat_probe_tree.cli.renamed",
-        ));
+        let (from, to) = moved("compat_probe_old.child", "compat_probe_tree.cli.renamed");
+        table.insert(from, to);
         let finder = Finder::new(table);
         assert_eq!(
             finder.find_spec(&env, "compat_probe_tree.cli.child", None),
@@ -788,10 +782,8 @@ mod tests {
     fn missing_current_module_keeps_its_import_error() {
         let env = tree();
         let mut table = moves();
-        table.insert(moved(
-            "compat_probe_old.missing",
-            "compat_probe_tree.cli.missing",
-        ));
+        let (from, to) = moved("compat_probe_old.missing", "compat_probe_tree.cli.missing");
+        table.insert(from, to);
         let finder = Finder::new(table);
 
         let error = finder
@@ -860,7 +852,8 @@ mod tests {
                 "compat_probe_old",
             );
         let mut table = BTreeMap::new();
-        table.insert(moved("compat_probe_old.main", "compat_probe_tree.cli.main"));
+        let (from, to) = moved("compat_probe_old.main", "compat_probe_tree.cli.main");
+        table.insert(from, to);
         let finder = Finder::new(table);
 
         // Only a missing current module falls back to its old path: the
@@ -900,8 +893,10 @@ mod tests {
 
         // conflict = children-swapped.
         let mut table = moves();
-        table.insert(moved("compat_probe_old.a", "compat_probe_tree.cli.b"));
-        table.insert(moved("compat_probe_old.b", "compat_probe_tree.cli.a"));
+        let (from, to) = moved("compat_probe_old.a", "compat_probe_tree.cli.b");
+        table.insert(from, to);
+        let (from, to) = moved("compat_probe_old.b", "compat_probe_tree.cli.a");
+        table.insert(from, to);
         let finder = Finder::new(table);
         for old in ["compat_probe_old.a", "compat_probe_old.b"] {
             let error = finder.find_spec(&env, old, None).unwrap_err();
@@ -923,7 +918,8 @@ mod tests {
 
         // conflict = child-into-its-own-subpackage.
         let mut table = moves();
-        table.insert(moved("compat_probe_old.a", "compat_probe_tree.cli.a.impl"));
+        let (from, to) = moved("compat_probe_old.a", "compat_probe_tree.cli.a.impl");
+        table.insert(from, to);
         let finder = Finder::new(table);
         let error = finder
             .find_spec(&env, "compat_probe_old.a", None)
@@ -959,8 +955,10 @@ mod tests {
         // old_name = "compat_probe_old": the dict literal re-keys the package
         // entry onto the current module.
         let mut table = BTreeMap::new();
-        table.insert(moved("compat_probe_old", "compat_probe_tree"));
-        table.insert(moved("compat_probe_old", "compat_probe_tree.cli.main"));
+        let (from, to) = moved("compat_probe_old", "compat_probe_tree");
+        table.insert(from, to);
+        let (from, to) = moved("compat_probe_old", "compat_probe_tree.cli.main");
+        table.insert(from, to);
         let finder = Finder::new(table);
         let old = finder
             .find_spec(&env, "compat_probe_old", None)
@@ -980,11 +978,10 @@ mod tests {
         // the displaced lookup ("compat_probe_tree.entry") finds no module at
         // that name, so the entry is served.
         let mut table = BTreeMap::new();
-        table.insert(moved("compat_probe_old", "compat_probe_tree"));
-        table.insert(moved(
-            "compat_probe_old.entry",
-            "compat_probe_tree.cli.main",
-        ));
+        let (from, to) = moved("compat_probe_old", "compat_probe_tree");
+        table.insert(from, to);
+        let (from, to) = moved("compat_probe_old.entry", "compat_probe_tree.cli.main");
+        table.insert(from, to);
         let finder = Finder::new(table);
         let old = finder
             .find_spec(&env, "compat_probe_old.entry", None)
@@ -1007,8 +1004,10 @@ mod tests {
     fn a_chained_rename_serves_the_one_real_module() {
         let env = tree();
         let mut table = moves();
-        table.insert(moved("compat_probe_old", "compat_probe_tree.mid"));
-        table.insert(moved("compat_probe_tree.mid", "compat_probe_tree.cli.main"));
+        let (from, to) = moved("compat_probe_old", "compat_probe_tree.mid");
+        table.insert(from, to);
+        let (from, to) = moved("compat_probe_tree.mid", "compat_probe_tree.cli.main");
+        table.insert(from, to);
         let finder = Finder::new(table);
         let meta = MetaPath {
             finder: &finder,
@@ -1050,10 +1049,8 @@ mod tests {
             }
         }
         let mut table = moves();
-        table.insert(moved(
-            "compat_probe_old.missing",
-            "compat_probe_tree.cli.missing",
-        ));
+        let (from, to) = moved("compat_probe_old.missing", "compat_probe_tree.cli.missing");
+        table.insert(from, to);
         let finder = Finder::new(table);
         let error = finder
             .find_spec(&Failing, "compat_probe_old.missing", None)
