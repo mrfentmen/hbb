@@ -51,6 +51,7 @@ fn prefix_applied_after_wrap_not_charged_to_width() {
     let rows = prefix_wrapped_rows(
         |text: &str, width: usize| chunk_wrap(text, width, ""),
         "0123456789",
+        10,
         "❯ ",
         "  ",
     );
@@ -62,6 +63,7 @@ fn prefix_wrapped_rows_uses_first_prefix_then_indent() {
     let rows = prefix_wrapped_rows(
         |text: &str, width: usize| chunk_wrap(text, width, ""),
         "abcdefghij",
+        4,
         "> ",
         "  ",
     );
