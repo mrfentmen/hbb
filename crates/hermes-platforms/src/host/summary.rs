@@ -521,36 +521,36 @@ mod tests {
         assert_eq!(ram(None), None);
     }
 
-    fn temp_file(name: &str, contents: &[u8]) -> String {
-        let path =
-            std::env::temp_dir().join(format!("hermes-summary-{}-{name}", std::process::id()));
+    fn temp_file(name: &str, contents: &[u8]) -> (tempfile::TempDir, String) {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join(name);
         std::fs::write(&path, contents).unwrap();
-        path.to_string_lossy().into_owned()
+        (dir, path.to_string_lossy().into_owned())
     }
 
     #[test]
     fn linux_locale_reads_lang_from_the_config_file() {
-        let conf = temp_file("locale.conf", b"LANG=de_DE.UTF-8\n");
+        let (_conf_dir, conf) = temp_file("locale.conf", b"LANG=de_DE.UTF-8\n");
         assert_eq!(linux_locale_from(&[&conf]), "de-DE");
     }
 
     #[test]
     fn linux_locale_strips_quotes_bom_and_encoding_suffix() {
-        let quoted = temp_file("quoted", b"LANG=\"en_US.utf8\"\n");
+        let (_quoted_dir, quoted) = temp_file("quoted", b"LANG=\"en_US.utf8\"\n");
         assert_eq!(linux_locale_from(&[&quoted]), "en-US");
-        let bom = temp_file("bom", "\u{feff}LANG=fr_FR.UTF-8\n".as_bytes());
+        let (_bom_dir, bom) = temp_file("bom", "\u{feff}LANG=fr_FR.UTF-8\n".as_bytes());
         assert_eq!(linux_locale_from(&[&bom]), "fr-FR");
-        let bare = temp_file("bare", b"LANG=C\n");
+        let (_bare_dir, bare) = temp_file("bare", b"LANG=C\n");
         assert_eq!(linux_locale_from(&[&bare]), "C");
         // CRLF is a line break, like Python's text mode.
-        let crlf = temp_file("crlf", b"LANG=nl_NL.UTF-8\r\n");
+        let (_crlf_dir, crlf) = temp_file("crlf", b"LANG=nl_NL.UTF-8\r\n");
         assert_eq!(linux_locale_from(&[&crlf]), "nl-NL");
     }
 
     #[test]
     fn linux_locale_without_lang_tries_the_next_file() {
-        let no_lang = temp_file("no-lang", b"LC_ALL=de_DE.UTF-8\n");
-        let second = temp_file("second", b"LANG=es_ES.UTF-8\n");
+        let (_no_lang_dir, no_lang) = temp_file("no-lang", b"LC_ALL=de_DE.UTF-8\n");
+        let (_second_dir, second) = temp_file("second", b"LANG=es_ES.UTF-8\n");
         assert_eq!(linux_locale_from(&[&no_lang, &second]), "es-ES");
         assert_eq!(
             linux_locale_from(&["/hermes-summary/no/such/file", second.as_str()]),
@@ -562,22 +562,22 @@ mod tests {
     fn linux_locale_invalid_utf8_aborts_the_scan() {
         // Upstream: the decode error is a ValueError caught by `_locale`,
         // which returns "" without trying the next candidate file.
-        let bad = temp_file("bad-utf8", b"\xff\xfe\nLANG=de\n");
-        let good = temp_file("good-utf8", b"LANG=es_ES.UTF-8\n");
+        let (_bad_dir, bad) = temp_file("bad-utf8", b"\xff\xfe\nLANG=de\n");
+        let (_good_dir, good) = temp_file("good-utf8", b"LANG=es_ES.UTF-8\n");
         assert_eq!(linux_locale_from(&[&bad, &good]), "");
     }
 
     #[test]
     fn linux_locale_edge_values() {
-        let real = temp_file("real", b"LANG=nl_NL.UTF-8\n");
+        let (_real_dir, real) = temp_file("real", b"LANG=nl_NL.UTF-8\n");
         // An empty LANG value is falsy: skipped, the scan continues.
-        let empty = temp_file("empty", b"LC_CTYPE=C\nLANG=\n");
+        let (_empty_dir, empty) = temp_file("empty", b"LC_CTYPE=C\nLANG=\n");
         assert_eq!(linux_locale_from(&[&empty, &real]), "nl-NL");
         // A quoted-empty value is truthy before stripping: returns "" outright.
-        let quoted_empty = temp_file("quoted-empty", b"LANG=\"\"\n");
+        let (_quoted_empty_dir, quoted_empty) = temp_file("quoted-empty", b"LANG=\"\"\n");
         assert_eq!(linux_locale_from(&[&quoted_empty, &real]), "");
         // The key must be exactly `LANG` — no trim around the `=`.
-        let spaced = temp_file("spaced", b"LANG = de_DE.UTF-8\n");
+        let (_spaced_dir, spaced) = temp_file("spaced", b"LANG = de_DE.UTF-8\n");
         assert_eq!(linux_locale_from(&[&spaced, &real]), "nl-NL");
     }
 }
