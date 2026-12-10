@@ -401,7 +401,7 @@ mod tests {
 
     #[test]
     fn ordinary_machines_are_not_sparks() {
-        let cases: [(&str, &str, &str, &str, Option<&str>, bool); 3] = [
+        let cases = [
             ("win32", "amd64", "nvidia", "PC", Some("discrete"), true),
             ("darwin", "arm64", "unknown", "Mac", None, false),
             ("linux", "amd64", "amd", "computer", None, false),
