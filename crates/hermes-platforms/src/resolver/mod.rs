@@ -7,7 +7,9 @@
 //! remaining rows land here as sibling modules as they are ported.
 
 pub mod availability;
+pub mod base;
 pub mod known_dirs;
 pub mod windows_system;
 
+pub use base::{Effort, Inspection, Probe, Probeable, Resolver};
 pub use windows_system::system_tool;
