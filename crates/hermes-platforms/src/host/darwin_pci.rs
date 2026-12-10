@@ -92,12 +92,10 @@ fn display_vendor_ids_darwin() -> Result<Option<Vec<String>>, DarwinPciError> {
     if unsafe { ffi::IOServiceGetMatchingServices(0, matching, &mut iterator) } != 0 {
         return Ok(None);
     }
-    let key_class_code = unsafe {
-        ffi::CFStringCreateWithCString(std::ptr::null(), c"class-code".as_ptr(), UTF8)
-    };
-    let key_vendor_id = unsafe {
-        ffi::CFStringCreateWithCString(std::ptr::null(), c"vendor-id".as_ptr(), UTF8)
-    };
+    let key_class_code =
+        unsafe { ffi::CFStringCreateWithCString(std::ptr::null(), c"class-code".as_ptr(), UTF8) };
+    let key_vendor_id =
+        unsafe { ffi::CFStringCreateWithCString(std::ptr::null(), c"vendor-id".as_ptr(), UTF8) };
     let mut vendors: Vec<String> = Vec::new();
     let mut error: Option<DarwinPciError> = None;
     for _ in 0..MAX_DEVICES {
