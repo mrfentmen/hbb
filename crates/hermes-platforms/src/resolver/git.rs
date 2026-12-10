@@ -787,10 +787,10 @@ fn host_platform() -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::ops::Deref;
-    use std::sync::atomic::{AtomicUsize, Ordering};
     #[cfg(unix)]
     use std::cell::Cell;
+    use std::ops::Deref;
+    use std::sync::atomic::{AtomicUsize, Ordering};
     #[cfg(unix)]
     use std::sync::Mutex;
 
