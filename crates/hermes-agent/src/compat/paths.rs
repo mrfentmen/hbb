@@ -914,7 +914,7 @@ fn match_class(pattern: &[char], name: &[char]) -> bool {
     if index >= pattern.len() {
         // Unterminated: the `[` is a literal character.
         return match name.split_first() {
-            Some((&first, name_rest)) if first == '[' => match_chars(&pattern[1..], name_rest),
+            Some(('[', name_rest)) => match_chars(&pattern[1..], name_rest),
             _ => false,
         };
     }
