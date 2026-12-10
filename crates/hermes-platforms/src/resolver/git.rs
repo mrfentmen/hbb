@@ -210,7 +210,10 @@ impl CltGitCache {
         }
         // A panicking probe releases the probe lock on unwind, matching
         // Python's `with` block.
-        let _probe_guard = self.probe_lock.lock().unwrap_or_else(PoisonError::into_inner);
+        let _probe_guard = self
+            .probe_lock
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
         if cached {
             if let Some(hit) = self.read_cached(now_fn()) {
                 return hit;
@@ -306,7 +309,10 @@ impl fmt::Debug for GitUsabilityOptions<'_> {
             .field("cached", &self.cached)
             .field("platform", &self.platform)
             .field("apple_stub_path", &self.apple_stub_path)
-            .field("developer_dir_probe", &self.developer_dir_probe.map(|_| "<probe>"))
+            .field(
+                "developer_dir_probe",
+                &self.developer_dir_probe.map(|_| "<probe>"),
+            )
             .field("cache", &self.cache)
             .field("now_fn", &self.now_fn.map(|_| "<now_fn>"))
             .finish()
@@ -438,8 +444,8 @@ fn shutil_which(cmd: &str, path: Option<&str>) -> Option<String> {
             .unwrap_or_else(|| OS_DEF_PATH.to_string()),
     };
     let files: Vec<String> = if cfg!(windows) {
-        let pathext_source = std::env::var("PATHEXT")
-            .unwrap_or_else(|_| WIN32_DEFAULT_PATHEXT.to_string());
+        let pathext_source =
+            std::env::var("PATHEXT").unwrap_or_else(|_| WIN32_DEFAULT_PATHEXT.to_string());
         pathext_source
             .to_lowercase()
             .split(PATH_SEP)
@@ -691,7 +697,9 @@ pub fn is_usable_git_executable(
     if effective_platform != "darwin" {
         return true;
     }
-    let apple_stub = options.apple_stub_path.unwrap_or_else(|| Path::new(APPLE_GIT_STUB));
+    let apple_stub = options
+        .apple_stub_path
+        .unwrap_or_else(|| Path::new(APPLE_GIT_STUB));
     if realpath(executable) != realpath(apple_stub) {
         return true;
     }
@@ -904,33 +912,43 @@ mod tests {
         );
         let env = env_of(&[("PATH", path_str(stub.parent().unwrap()))]);
 
-        let fast_probe: &dyn Fn(Option<&Env>) -> String = &|env| {
-            probe_xcode_select_developer_dir_with(env, Path::new(&fast_select), 2.0)
-        };
+        let fast_probe: &dyn Fn(Option<&Env>) -> String =
+            &|env| probe_xcode_select_developer_dir_with(env, Path::new(&fast_select), 2.0);
         let fast_cache = CltGitCache::new();
-        let fast = inspect_git(Some(&env), None, GitUsabilityOptions {
-            platform: Some("darwin"),
-            apple_stub_path: Some(&stub),
-            developer_dir_probe: Some(fast_probe),
-            cache: Some(&fast_cache),
-            ..Default::default()
-        });
+        let fast = inspect_git(
+            Some(&env),
+            None,
+            GitUsabilityOptions {
+                platform: Some("darwin"),
+                apple_stub_path: Some(&stub),
+                developer_dir_probe: Some(fast_probe),
+                cache: Some(&fast_cache),
+                ..Default::default()
+            },
+        );
         assert_eq!(
             fast,
-            GitResolution::new(Some(path_str(&stub)), GitStatus::Usable, Some(path_str(&stub)))
+            GitResolution::new(
+                Some(path_str(&stub)),
+                GitStatus::Usable,
+                Some(path_str(&stub))
+            )
         );
 
-        let slow_probe: &dyn Fn(Option<&Env>) -> String = &|env| {
-            probe_xcode_select_developer_dir_with(env, Path::new(&slow_select), 2.0)
-        };
+        let slow_probe: &dyn Fn(Option<&Env>) -> String =
+            &|env| probe_xcode_select_developer_dir_with(env, Path::new(&slow_select), 2.0);
         let slow_cache = CltGitCache::new();
-        let slow = inspect_git(Some(&env), None, GitUsabilityOptions {
-            platform: Some("darwin"),
-            apple_stub_path: Some(&stub),
-            developer_dir_probe: Some(slow_probe),
-            cache: Some(&slow_cache),
-            ..Default::default()
-        });
+        let slow = inspect_git(
+            Some(&env),
+            None,
+            GitUsabilityOptions {
+                platform: Some("darwin"),
+                apple_stub_path: Some(&stub),
+                developer_dir_probe: Some(slow_probe),
+                cache: Some(&slow_cache),
+                ..Default::default()
+            },
+        );
         assert_eq!(
             slow,
             GitResolution::new(None, GitStatus::CltStub, Some(path_str(&stub)))
@@ -946,26 +964,33 @@ mod tests {
         let env = env_of(&[("PATH", path_str(stub.parent().unwrap()))]);
         let probe: &dyn Fn(Option<&Env>) -> String = &|_env| String::new();
 
-        let res = inspect_git(Some(&env), None, GitUsabilityOptions {
-            platform: Some("darwin"),
-            apple_stub_path: Some(&stub),
-            developer_dir_probe: Some(probe),
-            cache: Some(&cache),
-            ..Default::default()
-        });
+        let res = inspect_git(
+            Some(&env),
+            None,
+            GitUsabilityOptions {
+                platform: Some("darwin"),
+                apple_stub_path: Some(&stub),
+                developer_dir_probe: Some(probe),
+                cache: Some(&cache),
+                ..Default::default()
+            },
+        );
         assert_eq!(
             res,
             GitResolution::new(None, GitStatus::CltStub, Some(path_str(&stub)))
         );
         assert!(!res.usable());
         assert_eq!(
-            resolve_usable_git(Some(&env), GitUsabilityOptions {
-                platform: Some("darwin"),
-                apple_stub_path: Some(&stub),
-                developer_dir_probe: Some(probe),
-                cache: Some(&cache),
-                ..Default::default()
-            }),
+            resolve_usable_git(
+                Some(&env),
+                GitUsabilityOptions {
+                    platform: Some("darwin"),
+                    apple_stub_path: Some(&stub),
+                    developer_dir_probe: Some(probe),
+                    cache: Some(&cache),
+                    ..Default::default()
+                }
+            ),
             None
         );
     }
@@ -979,41 +1004,57 @@ mod tests {
         fs::create_dir_all(empty_dev.join("usr").join("bin")).expect("mkdir");
 
         let env_with_dev = env_of(&[("DEVELOPER_DIR", path_str(&empty_dev))]);
-        assert!(!is_usable_git_executable(Some(&stub), Some(&env_with_dev), GitUsabilityOptions {
-            platform: Some("darwin"),
-            apple_stub_path: Some(&stub),
-            ..Default::default()
-        }));
+        assert!(!is_usable_git_executable(
+            Some(&stub),
+            Some(&env_with_dev),
+            GitUsabilityOptions {
+                platform: Some("darwin"),
+                apple_stub_path: Some(&stub),
+                ..Default::default()
+            }
+        ));
 
         // Upstream passes env={} here: an explicit env without DEVELOPER_DIR.
         let empty_env = Env::new();
         let probe: &dyn Fn(Option<&Env>) -> String = &|_env| path_str(&empty_dev);
         let cache = CltGitCache::new();
-        assert!(!is_usable_git_executable(Some(&stub), Some(&empty_env), GitUsabilityOptions {
-            platform: Some("darwin"),
-            apple_stub_path: Some(&stub),
-            developer_dir_probe: Some(probe),
-            cache: Some(&cache),
-            ..Default::default()
-        }));
+        assert!(!is_usable_git_executable(
+            Some(&stub),
+            Some(&empty_env),
+            GitUsabilityOptions {
+                platform: Some("darwin"),
+                apple_stub_path: Some(&stub),
+                developer_dir_probe: Some(probe),
+                cache: Some(&cache),
+                ..Default::default()
+            }
+        ));
 
         let nonexec_git = empty_dev.join("usr").join("bin").join("git");
         fs::write(&nonexec_git, "#!/usr/bin/env bash\n").expect("write");
         // fs::write creates 0o644 (no exec bit).
-        assert!(!is_usable_git_executable(Some(&stub), Some(&env_with_dev), GitUsabilityOptions {
-            platform: Some("darwin"),
-            apple_stub_path: Some(&stub),
-            ..Default::default()
-        }));
+        assert!(!is_usable_git_executable(
+            Some(&stub),
+            Some(&env_with_dev),
+            GitUsabilityOptions {
+                platform: Some("darwin"),
+                apple_stub_path: Some(&stub),
+                ..Default::default()
+            }
+        ));
 
         let dir_dev = tmp.join("dir_clt");
         fs::create_dir_all(dir_dev.join("usr").join("bin").join("git")).expect("mkdir git dir");
         let env_dir = env_of(&[("DEVELOPER_DIR", path_str(&dir_dev))]);
-        assert!(!is_usable_git_executable(Some(&stub), Some(&env_dir), GitUsabilityOptions {
-            platform: Some("darwin"),
-            apple_stub_path: Some(&stub),
-            ..Default::default()
-        }));
+        assert!(!is_usable_git_executable(
+            Some(&stub),
+            Some(&env_dir),
+            GitUsabilityOptions {
+                platform: Some("darwin"),
+                apple_stub_path: Some(&stub),
+                ..Default::default()
+            }
+        ));
     }
 
     #[test]
@@ -1037,11 +1078,15 @@ mod tests {
 
         let usable = |dev_dir: &Path| {
             let env = env_of(&[("DEVELOPER_DIR", path_str(dev_dir))]);
-            is_usable_git_executable(Some(&stub), Some(&env), GitUsabilityOptions {
-                platform: Some("darwin"),
-                apple_stub_path: Some(&stub),
-                ..Default::default()
-            })
+            is_usable_git_executable(
+                Some(&stub),
+                Some(&env),
+                GitUsabilityOptions {
+                    platform: Some("darwin"),
+                    apple_stub_path: Some(&stub),
+                    ..Default::default()
+                },
+            )
         };
         assert!(usable(&xcode_app));
         assert!(usable(&xcode_app.join("Contents").join("Developer")));
@@ -1061,13 +1106,17 @@ mod tests {
         let env = env_of(&[("PATH", path_str(&alias_dir))]);
         let probe: &dyn Fn(Option<&Env>) -> String = &|_env| String::new();
         let cache = CltGitCache::new();
-        let res = inspect_git(Some(&env), None, GitUsabilityOptions {
-            platform: Some("darwin"),
-            apple_stub_path: Some(&stub),
-            developer_dir_probe: Some(probe),
-            cache: Some(&cache),
-            ..Default::default()
-        });
+        let res = inspect_git(
+            Some(&env),
+            None,
+            GitUsabilityOptions {
+                platform: Some("darwin"),
+                apple_stub_path: Some(&stub),
+                developer_dir_probe: Some(probe),
+                cache: Some(&cache),
+                ..Default::default()
+            },
+        );
         assert_eq!(
             res,
             GitResolution::new(None, GitStatus::CltStub, Some(path_str(&alias)))
@@ -1090,31 +1139,47 @@ mod tests {
             ("DEVELOPER_DIR", path_str(&dev_dir)),
         ]);
         let via_env_cache = CltGitCache::new();
-        let via_env = inspect_git(Some(&env), None, GitUsabilityOptions {
-            platform: Some("darwin"),
-            apple_stub_path: Some(&stub),
-            developer_dir_probe: Some(fail_probe),
-            cache: Some(&via_env_cache),
-            ..Default::default()
-        });
+        let via_env = inspect_git(
+            Some(&env),
+            None,
+            GitUsabilityOptions {
+                platform: Some("darwin"),
+                apple_stub_path: Some(&stub),
+                developer_dir_probe: Some(fail_probe),
+                cache: Some(&via_env_cache),
+                ..Default::default()
+            },
+        );
         assert_eq!(
             via_env,
-            GitResolution::new(Some(path_str(&stub)), GitStatus::Usable, Some(path_str(&stub)))
+            GitResolution::new(
+                Some(path_str(&stub)),
+                GitStatus::Usable,
+                Some(path_str(&stub))
+            )
         );
         assert!(via_env.usable());
 
         let via_probe_fn: &dyn Fn(Option<&Env>) -> String = &|_env| path_str(&dev_dir);
         let via_probe_cache = CltGitCache::new();
-        let via_probe = inspect_git(Some(&env), None, GitUsabilityOptions {
-            platform: Some("darwin"),
-            apple_stub_path: Some(&stub),
-            developer_dir_probe: Some(via_probe_fn),
-            cache: Some(&via_probe_cache),
-            ..Default::default()
-        });
+        let via_probe = inspect_git(
+            Some(&env),
+            None,
+            GitUsabilityOptions {
+                platform: Some("darwin"),
+                apple_stub_path: Some(&stub),
+                developer_dir_probe: Some(via_probe_fn),
+                cache: Some(&via_probe_cache),
+                ..Default::default()
+            },
+        );
         assert_eq!(
             via_probe,
-            GitResolution::new(Some(path_str(&stub)), GitStatus::Usable, Some(path_str(&stub)))
+            GitResolution::new(
+                Some(path_str(&stub)),
+                GitStatus::Usable,
+                Some(path_str(&stub))
+            )
         );
     }
 
@@ -1140,13 +1205,17 @@ mod tests {
             ("DEVELOPER_DIR", path_str(&tmp.join("nonexistent-clt"))),
         ]);
         let cache = CltGitCache::new();
-        let res = inspect_git(Some(&env), None, GitUsabilityOptions {
-            platform: Some("darwin"),
-            apple_stub_path: Some(&stub),
-            developer_dir_probe: Some(fail_probe),
-            cache: Some(&cache),
-            ..Default::default()
-        });
+        let res = inspect_git(
+            Some(&env),
+            None,
+            GitUsabilityOptions {
+                platform: Some("darwin"),
+                apple_stub_path: Some(&stub),
+                developer_dir_probe: Some(fail_probe),
+                cache: Some(&cache),
+                ..Default::default()
+            },
+        );
         assert_eq!(
             res,
             GitResolution::new(
@@ -1170,16 +1239,24 @@ mod tests {
                 ("DEVELOPER_DIR", path_str(&tmp.join("nonexistent"))),
             ]);
             let cache = CltGitCache::new();
-            let res = inspect_git(Some(&env), None, GitUsabilityOptions {
-                platform: Some(other_platform),
-                apple_stub_path: Some(&stub),
-                developer_dir_probe: Some(fail_probe),
-                cache: Some(&cache),
-                ..Default::default()
-            });
+            let res = inspect_git(
+                Some(&env),
+                None,
+                GitUsabilityOptions {
+                    platform: Some(other_platform),
+                    apple_stub_path: Some(&stub),
+                    developer_dir_probe: Some(fail_probe),
+                    cache: Some(&cache),
+                    ..Default::default()
+                },
+            );
             assert_eq!(
                 res,
-                GitResolution::new(Some(path_str(&stub)), GitStatus::Usable, Some(path_str(&stub)))
+                GitResolution::new(
+                    Some(path_str(&stub)),
+                    GitStatus::Usable,
+                    Some(path_str(&stub))
+                )
             );
         }
     }
@@ -1216,20 +1293,36 @@ mod tests {
             now_fn: Some(now_fn),
         };
 
-        assert!(!is_usable_git_executable(Some(&stub), Some(&env), options(true)));
+        assert!(!is_usable_git_executable(
+            Some(&stub),
+            Some(&env),
+            options(true)
+        ));
         assert_eq!(probe_calls.get(), 1);
 
         now.set(104.0);
-        assert!(!is_usable_git_executable(Some(&stub), Some(&env), options(true)));
+        assert!(!is_usable_git_executable(
+            Some(&stub),
+            Some(&env),
+            options(true)
+        ));
         assert_eq!(probe_calls.get(), 1);
 
         make_exe(&dev_dir.join("usr").join("bin").join("git"));
         clt_ready.set(true);
-        assert!(is_usable_git_executable(Some(&stub), Some(&env), options(false)));
+        assert!(is_usable_git_executable(
+            Some(&stub),
+            Some(&env),
+            options(false)
+        ));
         assert_eq!(probe_calls.get(), 2);
 
         now.set(99999.0);
-        assert!(is_usable_git_executable(Some(&stub), Some(&env), options(true)));
+        assert!(is_usable_git_executable(
+            Some(&stub),
+            Some(&env),
+            options(true)
+        ));
         assert_eq!(probe_calls.get(), 2);
     }
 
@@ -1265,7 +1358,11 @@ mod tests {
             ..Default::default()
         };
 
-        assert!(!is_usable_git_executable(Some(&stub), Some(&env), options()));
+        assert!(!is_usable_git_executable(
+            Some(&stub),
+            Some(&env),
+            options()
+        ));
         assert_eq!(calls.get(), 1);
 
         make_exe(&dev_dir.join("usr").join("bin").join("git"));
@@ -1288,13 +1385,17 @@ mod tests {
         let env = env_of(&[("PATH", path_str(stub.parent().unwrap()))]);
         let probe: &dyn Fn(Option<&Env>) -> String = &|_env| String::new();
         let cache = CltGitCache::new();
-        let res = inspect_git(Some(&env), None, GitUsabilityOptions {
-            platform: Some("darwin"),
-            apple_stub_path: Some(&stub),
-            developer_dir_probe: Some(probe),
-            cache: Some(&cache),
-            ..Default::default()
-        });
+        let res = inspect_git(
+            Some(&env),
+            None,
+            GitUsabilityOptions {
+                platform: Some("darwin"),
+                apple_stub_path: Some(&stub),
+                developer_dir_probe: Some(probe),
+                cache: Some(&cache),
+                ..Default::default()
+            },
+        );
         assert_eq!(
             res,
             GitResolution::new(None, GitStatus::CltStub, Some(path_str(&stub)))
@@ -1306,24 +1407,32 @@ mod tests {
         let env = env_of(&[("PATH", "")]);
         let probe: &dyn Fn(Option<&Env>) -> String = &|_env| String::new();
         let cache = CltGitCache::new();
-        let res = inspect_git(Some(&env), None, GitUsabilityOptions {
-            platform: Some("darwin"),
-            developer_dir_probe: Some(probe),
-            cache: Some(&cache),
-            ..Default::default()
-        });
+        let res = inspect_git(
+            Some(&env),
+            None,
+            GitUsabilityOptions {
+                platform: Some("darwin"),
+                developer_dir_probe: Some(probe),
+                cache: Some(&cache),
+                ..Default::default()
+            },
+        );
         assert_eq!(res, GitResolution::new(None, GitStatus::Missing, None));
 
         // An empty PATH searches nothing, not the cwd.
         let tmp = tmpdir("empty-path");
         fs::write(tmp.join("git"), "x\n").expect("write");
         let cwd_cache = CltGitCache::new();
-        let res_cwd = inspect_git(Some(&env), Some(&tmp), GitUsabilityOptions {
-            platform: Some("darwin"),
-            developer_dir_probe: Some(probe),
-            cache: Some(&cwd_cache),
-            ..Default::default()
-        });
+        let res_cwd = inspect_git(
+            Some(&env),
+            Some(&tmp),
+            GitUsabilityOptions {
+                platform: Some("darwin"),
+                developer_dir_probe: Some(probe),
+                cache: Some(&cwd_cache),
+                ..Default::default()
+            },
+        );
         assert_eq!(res_cwd, GitResolution::new(None, GitStatus::Missing, None));
     }
 
@@ -1344,13 +1453,17 @@ mod tests {
             format!("bin{PATH_SEP}{}", path_str(stub.parent().unwrap())),
         )]);
         let in_child_cache = CltGitCache::new();
-        let in_child = inspect_git(Some(&env), Some(&child), GitUsabilityOptions {
-            platform: Some("darwin"),
-            apple_stub_path: Some(&stub),
-            developer_dir_probe: Some(probe),
-            cache: Some(&in_child_cache),
-            ..Default::default()
-        });
+        let in_child = inspect_git(
+            Some(&env),
+            Some(&child),
+            GitUsabilityOptions {
+                platform: Some("darwin"),
+                apple_stub_path: Some(&stub),
+                developer_dir_probe: Some(probe),
+                cache: Some(&in_child_cache),
+                ..Default::default()
+            },
+        );
         assert_eq!(
             in_child,
             GitResolution::new(None, GitStatus::CltStub, Some(path_str(&stub)))
@@ -1362,13 +1475,17 @@ mod tests {
         )]);
         let child_local = make_exe(&child.join("git"));
         let found_cache = CltGitCache::new();
-        let found_in_child = inspect_git(Some(&empty_seg_env), Some(&child), GitUsabilityOptions {
-            platform: Some("darwin"),
-            apple_stub_path: Some(&stub),
-            developer_dir_probe: Some(probe),
-            cache: Some(&found_cache),
-            ..Default::default()
-        });
+        let found_in_child = inspect_git(
+            Some(&empty_seg_env),
+            Some(&child),
+            GitUsabilityOptions {
+                platform: Some("darwin"),
+                apple_stub_path: Some(&stub),
+                developer_dir_probe: Some(probe),
+                cache: Some(&found_cache),
+                ..Default::default()
+            },
+        );
         assert_eq!(found_in_child.status, GitStatus::Usable);
         assert!(found_in_child.executable.is_some());
         assert_eq!(
@@ -1381,13 +1498,17 @@ mod tests {
             &format!("bin{PATH_SEP}{}", path_str(stub.parent().unwrap())),
         );
         let ambient_cache = CltGitCache::new();
-        let ambient_in_child = inspect_git(None, Some(&child), GitUsabilityOptions {
-            platform: Some("darwin"),
-            apple_stub_path: Some(&stub),
-            developer_dir_probe: Some(probe),
-            cache: Some(&ambient_cache),
-            ..Default::default()
-        });
+        let ambient_in_child = inspect_git(
+            None,
+            Some(&child),
+            GitUsabilityOptions {
+                platform: Some("darwin"),
+                apple_stub_path: Some(&stub),
+                developer_dir_probe: Some(probe),
+                cache: Some(&ambient_cache),
+                ..Default::default()
+            },
+        );
         assert_eq!(
             ambient_in_child,
             GitResolution::new(None, GitStatus::CltStub, Some(path_str(&stub)))
@@ -1408,13 +1529,17 @@ mod tests {
 
         let inspect = |env: Option<&Env>| {
             let cache = CltGitCache::new();
-            inspect_git(env, Some(&child), GitUsabilityOptions {
-                platform: Some("darwin"),
-                apple_stub_path: Some(&stub),
-                developer_dir_probe: Some(&|_env| String::new()),
-                cache: Some(&cache),
-                ..Default::default()
-            })
+            inspect_git(
+                env,
+                Some(&child),
+                GitUsabilityOptions {
+                    platform: Some("darwin"),
+                    apple_stub_path: Some(&stub),
+                    developer_dir_probe: Some(&|_env| String::new()),
+                    cache: Some(&cache),
+                    ..Default::default()
+                },
+            )
         };
 
         let explicit = inspect(Some(&env_of(&[("PATH", path.clone())])));
@@ -1440,9 +1565,19 @@ mod tests {
         let empty = tmp.join("empty");
         fs::create_dir_all(&empty).expect("mkdir");
         let env_dir = env_of(&[("PATH", path_str(&empty))]);
-        assert!(is_usable_git_command(Some("git"), Some(&env_dir), None, true));
+        assert!(is_usable_git_command(
+            Some("git"),
+            Some(&env_dir),
+            None,
+            true
+        ));
         let env_empty = env_of(&[("PATH", "")]);
-        assert!(is_usable_git_command(Some("git"), Some(&env_empty), None, true));
+        assert!(is_usable_git_command(
+            Some("git"),
+            Some(&env_empty),
+            None,
+            true
+        ));
     }
 
     #[test]
@@ -1472,10 +1607,14 @@ mod tests {
             ("PATH", "/usr/bin:/bin".to_string()),
             ("DEVELOPER_DIR", path_str(&tmp.join("missing-clt"))),
         ]);
-        let res = inspect_git(Some(&env), None, GitUsabilityOptions {
-            cached: false,
-            ..Default::default()
-        });
+        let res = inspect_git(
+            Some(&env),
+            None,
+            GitUsabilityOptions {
+                cached: false,
+                ..Default::default()
+            },
+        );
         assert_eq!(
             res,
             GitResolution::new(None, GitStatus::CltStub, Some("/usr/bin/git".to_string()))
@@ -1493,10 +1632,14 @@ mod tests {
             ("PATH", "/usr/bin:/bin".to_string()),
             ("DEVELOPER_DIR", path_str(&tmp.join("dev"))),
         ]);
-        let res = inspect_git(Some(&env), None, GitUsabilityOptions {
-            cached: false,
-            ..Default::default()
-        });
+        let res = inspect_git(
+            Some(&env),
+            None,
+            GitUsabilityOptions {
+                cached: false,
+                ..Default::default()
+            },
+        );
         assert_eq!(
             res,
             GitResolution::new(
@@ -1523,10 +1666,7 @@ mod tests {
         let custom_git = custom_dir.join("git");
         if realpath(Path::new(&real_git)) == realpath(Path::new(APPLE_GIT_STUB)) {
             let backing_dir = probe_xcode_select_developer_dir(None);
-            let backing_git = Path::new(&backing_dir)
-                .join("usr")
-                .join("bin")
-                .join("git");
+            let backing_git = Path::new(&backing_dir).join("usr").join("bin").join("git");
             if backing_dir.is_empty() || !is_executable_file(&backing_git) {
                 // upstream: pytest.skip("no backing git binary on host")
                 return;
@@ -1539,10 +1679,14 @@ mod tests {
             ("PATH", format!("{}:/usr/bin:/bin", path_str(&custom_dir))),
             ("DEVELOPER_DIR", path_str(&tmp.join("missing-clt"))),
         ]);
-        let res = inspect_git(Some(&env), None, GitUsabilityOptions {
-            cached: false,
-            ..Default::default()
-        });
+        let res = inspect_git(
+            Some(&env),
+            None,
+            GitUsabilityOptions {
+                cached: false,
+                ..Default::default()
+            },
+        );
         assert_eq!(
             res,
             GitResolution::new(
