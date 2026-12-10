@@ -6,12 +6,12 @@ use chrono::{DateTime, Duration, Utc};
 
 /// `TICKER_INTERVAL_SECONDS` (`cron/jobs.py:109`).
 pub const TICKER_INTERVAL_SECONDS: i64 = 60;
-/// `FIRE_CLAIM_TTL_SECONDS` (`cron/constants.py:9`).
-pub const FIRE_CLAIM_TTL_SECONDS: i64 = 300;
-/// `FIRE_CLAIM_SKEW_SECONDS` (`cron/constants.py:13`).
-pub const FIRE_CLAIM_SKEW_SECONDS: i64 = 60;
-/// `CLAIM_TTL_INACTIVITY_HEADROOM` (`cron/constants.py:17`).
-pub const CLAIM_TTL_INACTIVITY_HEADROOM: i64 = 3;
+/// `FIRE_CLAIM_TTL_SECONDS` / `FIRE_CLAIM_SKEW_SECONDS` /
+/// `CLAIM_TTL_INACTIVITY_HEADROOM` (`cron/constants.py`) live in
+/// [`crate::constants`]; re-exported here for the §63 ticker surface.
+pub use crate::constants::{
+    CLAIM_TTL_INACTIVITY_HEADROOM, FIRE_CLAIM_SKEW_SECONDS, FIRE_CLAIM_TTL_SECONDS,
+};
 /// `_INFLIGHT_MIN_ALLOWANCE_MINUTES` (`cron/scheduler.py:637`).
 pub const INFLIGHT_MIN_ALLOWANCE_MINUTES: f64 = 30.0;
 
