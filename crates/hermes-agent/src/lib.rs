@@ -87,6 +87,8 @@ pub mod vault_backends;
 pub mod verify;
 pub mod verify_hooks;
 
+pub use compat::MOVES;
+
 /// Parity pins for `hermes_agent/__init__.py` @ `a6d60ed`: 1 line, `imports: []`, no
 /// `__all__` — the docstring is the package root's only observable surface, so these tests pin
 /// its verbatim text against the crate root docs above.
