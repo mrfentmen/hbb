@@ -42,8 +42,8 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use super::{
-    Candidate, CheckState, Effort, Inspection, Kind, LookupContext, Observation, Probe, Resolution, expand_path,
-    locate_command, plist::PlistValue,
+    expand_path, locate_command, plist::PlistValue, Candidate, CheckState, Effort, Inspection,
+    Kind, LookupContext, Observation, Probe, Resolution,
 };
 
 /// Upstream `PresenceKind = Literal["executable", "bundle"]`. Stored as a
@@ -79,7 +79,11 @@ pub struct AppLocation {
 
 impl AppLocation {
     pub fn new(kind: &str, value: impl Into<String>) -> Self {
-        AppLocation { kind: kind.to_string(), value: value.into(), file: String::new() }
+        AppLocation {
+            kind: kind.to_string(),
+            value: value.into(),
+            file: String::new(),
+        }
     }
 }
 
@@ -157,8 +161,15 @@ impl AppResolver {
         for loc in &d.locations {
             found.extend(locator(&loc.kind)(d, loc, ctx));
         }
-        let kind = found.iter().find(|(c, _)| c.present).map(|(_, k)| *k).unwrap_or(Kind::Missing);
-        Resolution { kind, candidates: found.into_iter().map(|(c, _)| c).collect() }
+        let kind = found
+            .iter()
+            .find(|(c, _)| c.present)
+            .map(|(_, k)| *k)
+            .unwrap_or(Kind::Missing);
+        Resolution {
+            kind,
+            candidates: found.into_iter().map(|(c, _)| c).collect(),
+        }
     }
 
     // ---- inspect: bounded file reads and in-process OS APIs -----------------------------
@@ -173,7 +184,10 @@ impl AppResolver {
         // Upstream indexes res.command[0]; found() implies a present candidate, so an
         // empty command panics exactly like the upstream IndexError would.
         let command = res.command();
-        Inspection { version: self.version(&command[0]), signer: Observation::not_checked() }
+        Inspection {
+            version: self.version(&command[0]),
+            signer: Observation::not_checked(),
+        }
     }
 
     fn version(&self, path: &str) -> Observation<String> {
@@ -182,7 +196,11 @@ impl AppResolver {
             "plist" => plist_version(path),
             "pe_resource" => pe_version(path),
             "uninstall_registry" => uninstall_registry_version(&self.definition.version_arg),
-            other => Observation::new(CheckState::Unavailable, None, format!("unknown version kind {other}")),
+            other => Observation::new(
+                CheckState::Unavailable,
+                None,
+                format!("unknown version kind {other}"),
+            ),
         }
     }
 
@@ -200,9 +218,10 @@ impl AppResolver {
         }
         let endpoint = endpoint_observation(&session.url, &d.endpoint_path);
         match (endpoint.state, endpoint.value.as_deref()) {
-            (CheckState::Present, Some(value)) if !value.is_empty() => {
-                Some(Endpoint { url: value.to_string(), token: session.token })
-            }
+            (CheckState::Present, Some(value)) if !value.is_empty() => Some(Endpoint {
+                url: value.to_string(),
+                token: session.token,
+            }),
             _ => None,
         }
     }
@@ -215,11 +234,19 @@ impl AppResolver {
         let d = &self.definition;
         if d.liveness_kind != "server_json" {
             let nc = Observation::not_checked();
-            return Probe { running: nc.clone(), answering: nc.clone(), endpoint: nc };
+            return Probe {
+                running: nc.clone(),
+                answering: nc.clone(),
+                endpoint: nc,
+            };
         }
         let session = read_server_json(&expand_path(&d.liveness_path), d);
         let Some(session) = session else {
-            let absent = Observation::new(CheckState::Absent, Some(false), "runtime file missing or unreadable");
+            let absent = Observation::new(
+                CheckState::Absent,
+                Some(false),
+                "runtime file missing or unreadable",
+            );
             return Probe {
                 running: absent,
                 answering: Observation::not_checked(),
@@ -228,12 +255,27 @@ impl AppResolver {
         };
         let running = pid_alive(session.pid);
         let endpoint_obs = endpoint_observation(&session.url, &d.endpoint_path);
-        if effort == Effort::Local || running.value != Some(true) || endpoint_obs.state != CheckState::Present {
+        if effort == Effort::Local
+            || running.value != Some(true)
+            || endpoint_obs.state != CheckState::Present
+        {
             let nc = Observation::not_checked();
-            return Probe { running, answering: nc, endpoint: endpoint_obs };
+            return Probe {
+                running,
+                answering: nc,
+                endpoint: endpoint_obs,
+            };
         }
-        let answering = mcp_initialize(&session, endpoint_obs.value.clone().unwrap_or_default(), deadline_s);
-        Probe { running, answering, endpoint: endpoint_obs }
+        let answering = mcp_initialize(
+            &session,
+            endpoint_obs.value.clone().unwrap_or_default(),
+            deadline_s,
+        );
+        Probe {
+            running,
+            answering,
+            endpoint: endpoint_obs,
+        }
     }
 }
 
@@ -253,7 +295,14 @@ fn present(presence: &str, path: &str) -> bool {
 
 fn hit(d: &AppDef, source: &str, path: &str) -> Hit {
     let present = Path::new(path).is_absolute() && present(&d.presence, path);
-    (Candidate { value: path.to_string(), source: source.to_string(), present }, Kind::KnownPath)
+    (
+        Candidate {
+            value: path.to_string(),
+            source: source.to_string(),
+            present,
+        },
+        Kind::KnownPath,
+    )
 }
 
 /// Sort key for versioned folder names: Python's `(0, text) / (1, number)`
@@ -281,7 +330,9 @@ fn version_order(path: &str) -> Vec<SortKey> {
         }
         let mut num: i128 = 0;
         while i < chars.len() && chars[i].is_ascii_digit() {
-            num = num.saturating_mul(10).saturating_add((chars[i] as u8 - b'0') as i128);
+            num = num
+                .saturating_mul(10)
+                .saturating_add((chars[i] as u8 - b'0') as i128);
             i += 1;
         }
         keys.push(SortKey::Num(num));
@@ -291,8 +342,14 @@ fn version_order(path: &str) -> Vec<SortKey> {
 fn path_hits(d: &AppDef, loc: &AppLocation, _ctx: Option<&LookupContext>) -> Vec<Hit> {
     let target = expand_path(&loc.value);
     let source = format!("app:{}", d.app_id);
-    let not_found: Vec<Hit> =
-        vec![(Candidate { value: target.clone(), source: source.clone(), present: false }, Kind::KnownPath)];
+    let not_found: Vec<Hit> = vec![(
+        Candidate {
+            value: target.clone(),
+            source: source.clone(),
+            present: false,
+        },
+        Kind::KnownPath,
+    )];
     if !Path::new(&target).is_absolute() || target.contains('%') || target.contains('$') {
         return not_found;
     }
@@ -326,7 +383,9 @@ fn glob_matches(pattern: &str) -> Vec<String> {
 }
 
 fn glob_scan(dir: &Path, segments: &[&str], out: &mut Vec<String>) {
-    let Some(segment) = segments.first() else { return };
+    let Some(segment) = segments.first() else {
+        return;
+    };
     let rest = &segments[1..];
     if !segment.contains('*') {
         if segment.is_empty() {
@@ -369,12 +428,18 @@ fn glob_scan(dir: &Path, segments: &[&str], out: &mut Vec<String>) {
 
 /// Match `name` against literal pieces joined by `*` wildcards.
 fn star_match(name: &str, pieces: &[&str]) -> bool {
-    let (Some(first), Some(last)) = (pieces.first(), pieces.last()) else { return false };
+    let (Some(first), Some(last)) = (pieces.first(), pieces.last()) else {
+        return false;
+    };
     if pieces.len() == 1 {
         return name == *first;
     }
-    let Some(after_first) = name.strip_prefix(first) else { return false };
-    let Some(rest) = after_first.strip_suffix(last) else { return false };
+    let Some(after_first) = name.strip_prefix(first) else {
+        return false;
+    };
+    let Some(rest) = after_first.strip_suffix(last) else {
+        return false;
+    };
     let mut rest = rest;
     for mid in &pieces[1..pieces.len() - 1] {
         match rest.find(*mid) {
@@ -391,7 +456,11 @@ fn command_hits(d: &AppDef, loc: &AppLocation, ctx: Option<&LookupContext>) -> V
         .into_iter()
         .map(|c| {
             (
-                Candidate { value: c.value, source: format!("app:{}:{}", d.app_id, loc.kind), present: c.present },
+                Candidate {
+                    value: c.value,
+                    source: format!("app:{}:{}", d.app_id, loc.kind),
+                    present: c.present,
+                },
                 Kind::PathExecutable,
             )
         })
@@ -410,7 +479,9 @@ fn uninstall_hits(d: &AppDef, loc: &AppLocation, _ctx: Option<&LookupContext>) -
         let source = format!("app:{}:{}", d.app_id, loc.kind);
         let mut hits = Vec::new();
         for entry in uninstall_entries(&loc.value) {
-            let Some(install_location) = entry.get("InstallLocation") else { continue };
+            let Some(install_location) = entry.get("InstallLocation") else {
+                continue;
+            };
             if install_location.starts_with("\\\\") || install_location.starts_with("//") {
                 continue;
             }
@@ -425,7 +496,15 @@ fn dir_hits(d: &AppDef, loc: &AppLocation, roots: &[&'static str]) -> Vec<Hit> {
     let source = format!("app:{}:{}", d.app_id, loc.kind);
     roots
         .iter()
-        .map(|root| hit(d, &source, &Path::new(&expand_path(root)).join(&loc.value).to_string_lossy()))
+        .map(|root| {
+            hit(
+                d,
+                &source,
+                &Path::new(&expand_path(root))
+                    .join(&loc.value)
+                    .to_string_lossy(),
+            )
+        })
         .collect()
 }
 
@@ -461,7 +540,13 @@ pub struct LocationSpec {
 pub static LOCATION_KINDS: &[(&str, LocationSpec)] = &[
     (
         "command",
-        LocationSpec { only_on: None, key: "name", yields: "executable", locate: command_hits, needs_file: false },
+        LocationSpec {
+            only_on: None,
+            key: "name",
+            yields: "executable",
+            locate: command_hits,
+            needs_file: false,
+        },
     ),
     (
         "uninstall_registry",
@@ -495,7 +580,13 @@ pub static LOCATION_KINDS: &[(&str, LocationSpec)] = &[
     ),
     (
         "snap",
-        LocationSpec { only_on: Some("linux"), key: "name", yields: "executable", locate: snap_hits, needs_file: false },
+        LocationSpec {
+            only_on: Some("linux"),
+            key: "name",
+            yields: "executable",
+            locate: snap_hits,
+            needs_file: false,
+        },
     ),
 ];
 
@@ -535,7 +626,11 @@ fn plist_version(bundle: &str) -> Observation<String> {
             .filter(|value| value.is_truthy())
     };
     match lookup("CFBundleShortVersionString").or_else(|| lookup("CFBundleVersion")) {
-        None => Observation::new(CheckState::Unavailable, None, "no version key in Info.plist"),
+        None => Observation::new(
+            CheckState::Unavailable,
+            None,
+            "no version key in Info.plist",
+        ),
         Some(value) => Observation::new(CheckState::Present, Some(value.to_py_string()), ""),
     }
 }
@@ -556,7 +651,12 @@ fn pe_version(path: &str) -> Observation<String> {
     extern "system" {
         fn GetFileVersionInfoSizeW(name: *const u16, handle: *mut u32) -> u32;
         fn GetFileVersionInfoW(name: *const u16, handle: u32, size: u32, data: *mut u8) -> i32;
-        fn VerQueryValueW(block: *const u8, subblock: *const u16, buffer: *mut *mut u8, len: *mut u32) -> i32;
+        fn VerQueryValueW(
+            block: *const u8,
+            subblock: *const u16,
+            buffer: *mut *mut u8,
+            len: *mut u32,
+        ) -> i32;
     }
     let wpath = wide(path);
     let size = unsafe { GetFileVersionInfoSizeW(wpath.as_ptr(), std::ptr::null_mut()) };
@@ -570,14 +670,20 @@ fn pe_version(path: &str) -> Observation<String> {
     let mut ptr: *mut u8 = std::ptr::null_mut();
     let mut len: u32 = 0;
     let subblock = wide("\\");
-    if unsafe { VerQueryValueW(buf.as_ptr(), subblock.as_ptr(), &mut ptr, &mut len) } == 0 || ptr.is_null() {
+    if unsafe { VerQueryValueW(buf.as_ptr(), subblock.as_ptr(), &mut ptr, &mut len) } == 0
+        || ptr.is_null()
+    {
         return Observation::new(CheckState::Unavailable, None, "no fixed file info");
     }
     // VS_FIXEDFILEINFO: dwFileVersionMS at offset 8, dwFileVersionLS at offset 12.
     let ms = unsafe { std::ptr::read_unaligned(ptr.add(8) as *const u32) };
     let ls = unsafe { std::ptr::read_unaligned(ptr.add(12) as *const u32) };
     let (major, minor, build, revision) = (ms >> 16, ms & 0xFFFF, ls >> 16, ls & 0xFFFF);
-    Observation::new(CheckState::Present, Some(format!("{major}.{minor}.{build}.{revision}")), "")
+    Observation::new(
+        CheckState::Present,
+        Some(format!("{major}.{minor}.{build}.{revision}")),
+        "",
+    )
 }
 
 #[cfg(not(windows))]
@@ -598,7 +704,11 @@ fn uninstall_registry_version(display_name_prefix: &str) -> Observation<String> 
 
 #[cfg(not(windows))]
 fn uninstall_registry_version(_display_name_prefix: &str) -> Observation<String> {
-    Observation::new(CheckState::Unavailable, None, "uninstall_registry needs Windows")
+    Observation::new(
+        CheckState::Unavailable,
+        None,
+        "uninstall_registry needs Windows",
+    )
 }
 
 /// The uninstall entry's values that exist; any of them may be missing. An
@@ -606,17 +716,24 @@ fn uninstall_registry_version(_display_name_prefix: &str) -> Observation<String>
 #[cfg(windows)]
 fn uninstall_entry(key: isize, index: u32) -> HashMap<String, String> {
     use win::{
-        ERROR_SUCCESS, KEY_READ, REG_DWORD, REG_EXPAND_SZ, REG_SZ, RegCloseKey, RegEnumKeyW, RegOpenKeyExW,
-        RegQueryValueExW, wide,
+        wide, RegCloseKey, RegEnumKeyW, RegOpenKeyExW, RegQueryValueExW, ERROR_SUCCESS, KEY_READ,
+        REG_DWORD, REG_EXPAND_SZ, REG_SZ,
     };
     let mut name_buf = [0u16; 256];
-    if unsafe { RegEnumKeyW(key, index, name_buf.as_mut_ptr(), name_buf.len() as u32) } != ERROR_SUCCESS {
+    if unsafe { RegEnumKeyW(key, index, name_buf.as_mut_ptr(), name_buf.len() as u32) }
+        != ERROR_SUCCESS
+    {
         return HashMap::new();
     }
-    let name_len = name_buf.iter().position(|&c| c == 0).unwrap_or(name_buf.len());
+    let name_len = name_buf
+        .iter()
+        .position(|&c| c == 0)
+        .unwrap_or(name_buf.len());
     let name = String::from_utf16_lossy(&name_buf[..name_len]);
     let mut subkey: isize = 0;
-    if unsafe { RegOpenKeyExW(key, wide(&name).as_ptr(), 0, KEY_READ, &mut subkey) } != ERROR_SUCCESS {
+    if unsafe { RegOpenKeyExW(key, wide(&name).as_ptr(), 0, KEY_READ, &mut subkey) }
+        != ERROR_SUCCESS
+    {
         return HashMap::new();
     }
     let mut values = HashMap::new();
@@ -624,23 +741,45 @@ fn uninstall_entry(key: isize, index: u32) -> HashMap<String, String> {
         let mut typ: u32 = 0;
         let mut len: u32 = 0;
         let wname = wide(value_name);
-        let rc =
-            unsafe { RegQueryValueExW(subkey, wname.as_ptr(), std::ptr::null(), &mut typ, std::ptr::null_mut(), &mut len) };
+        let rc = unsafe {
+            RegQueryValueExW(
+                subkey,
+                wname.as_ptr(),
+                std::ptr::null(),
+                &mut typ,
+                std::ptr::null_mut(),
+                &mut len,
+            )
+        };
         if rc != ERROR_SUCCESS {
             continue;
         }
         let mut buf = vec![0u8; len as usize];
-        let rc = unsafe { RegQueryValueExW(subkey, wname.as_ptr(), std::ptr::null(), &mut typ, buf.as_mut_ptr(), &mut len) };
+        let rc = unsafe {
+            RegQueryValueExW(
+                subkey,
+                wname.as_ptr(),
+                std::ptr::null(),
+                &mut typ,
+                buf.as_mut_ptr(),
+                &mut len,
+            )
+        };
         if rc != ERROR_SUCCESS {
             continue;
         }
         let value = match typ {
             REG_SZ | REG_EXPAND_SZ => {
-                let units: Vec<u16> = buf.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect();
+                let units: Vec<u16> = buf
+                    .chunks_exact(2)
+                    .map(|c| u16::from_le_bytes([c[0], c[1]]))
+                    .collect();
                 let end = units.iter().position(|&c| c == 0).unwrap_or(units.len());
                 String::from_utf16_lossy(&units[..end])
             }
-            REG_DWORD if buf.len() >= 4 => u32::from_le_bytes([buf[0], buf[1], buf[2], buf[3]]).to_string(),
+            REG_DWORD if buf.len() >= 4 => {
+                u32::from_le_bytes([buf[0], buf[1], buf[2], buf[3]]).to_string()
+            }
             // Other value kinds are not names, versions or install locations in practice.
             _ => continue,
         };
@@ -655,18 +794,29 @@ fn uninstall_entry(key: isize, index: u32) -> HashMap<String, String> {
 #[cfg(windows)]
 fn uninstall_entries(display_name_prefix: &str) -> Vec<HashMap<String, String>> {
     use win::{
-        ERROR_SUCCESS, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_READ, RegCloseKey, RegOpenKeyExW, RegQueryInfoKeyW,
-        wide,
+        wide, RegCloseKey, RegOpenKeyExW, RegQueryInfoKeyW, ERROR_SUCCESS, HKEY_CURRENT_USER,
+        HKEY_LOCAL_MACHINE, KEY_READ,
     };
     let roots = [
-        (HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"),
-        (HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"),
-        (HKEY_CURRENT_USER, r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"),
+        (
+            HKEY_LOCAL_MACHINE,
+            r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall",
+        ),
+        (
+            HKEY_LOCAL_MACHINE,
+            r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall",
+        ),
+        (
+            HKEY_CURRENT_USER,
+            r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall",
+        ),
     ];
     let mut out = Vec::new();
     for (hive, root) in roots {
         let mut key: isize = 0;
-        if unsafe { RegOpenKeyExW(hive, wide(root).as_ptr(), 0, KEY_READ, &mut key) } != ERROR_SUCCESS {
+        if unsafe { RegOpenKeyExW(hive, wide(root).as_ptr(), 0, KEY_READ, &mut key) }
+            != ERROR_SUCCESS
+        {
             continue;
         }
         let mut count: u32 = 0;
@@ -689,7 +839,11 @@ fn uninstall_entries(display_name_prefix: &str) -> Vec<HashMap<String, String>> 
         if rc == ERROR_SUCCESS {
             for index in 0..count {
                 let values = uninstall_entry(key, index);
-                if values.get("DisplayName").map(|n| n.starts_with(display_name_prefix)).unwrap_or(false) {
+                if values
+                    .get("DisplayName")
+                    .map(|n| n.starts_with(display_name_prefix))
+                    .unwrap_or(false)
+                {
                     out.push(values);
                 }
             }
@@ -711,11 +865,20 @@ mod win {
 
     pub fn wide(s: &str) -> Vec<u16> {
         use std::os::windows::ffi::OsStrExt;
-        std::ffi::OsStr::new(s).encode_wide().chain(std::iter::once(0)).collect()
+        std::ffi::OsStr::new(s)
+            .encode_wide()
+            .chain(std::iter::once(0))
+            .collect()
     }
 
     extern "system" {
-        pub fn RegOpenKeyExW(key: isize, subkey: *const u16, options: u32, access: u32, result: *mut isize) -> i32;
+        pub fn RegOpenKeyExW(
+            key: isize,
+            subkey: *const u16,
+            options: u32,
+            access: u32,
+            result: *mut isize,
+        ) -> i32;
         pub fn RegCloseKey(key: isize) -> i32;
         pub fn RegQueryInfoKeyW(
             key: isize,
@@ -756,7 +919,11 @@ struct Session {
 
 impl fmt::Debug for Session {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "Session(pid={:?}, url={:?}, token=<redacted>)", self.pid, self.url)
+        write!(
+            f,
+            "Session(pid={:?}, url={:?}, token=<redacted>)",
+            self.pid, self.url
+        )
     }
 }
 
@@ -782,7 +949,11 @@ fn read_server_json(path: &str, d: &AppDef) -> Option<Session> {
 
 fn pid_alive(pid: Option<i64>) -> Observation<bool> {
     let Some(pid) = pid.filter(|pid| *pid > 0 && *pid <= 0x7FFF_FFFF) else {
-        return Observation::new(CheckState::Unavailable, None, "no valid pid in runtime file");
+        return Observation::new(
+            CheckState::Unavailable,
+            None,
+            "no valid pid in runtime file",
+        );
     };
     #[cfg(windows)]
     {
@@ -836,7 +1007,9 @@ fn urlsplit(raw: &str) -> Result<UrlParts, ()> {
             let candidate = &raw[..colon];
             let valid = !candidate.is_empty()
                 && candidate.starts_with(|c: char| c.is_ascii_alphabetic())
-                && candidate.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '-' | '.'));
+                && candidate
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '-' | '.'));
             if valid {
                 (candidate.to_lowercase(), &raw[colon + 1..])
             } else {
@@ -879,7 +1052,10 @@ fn parse_netloc(netloc: &str) -> Result<(Option<String>, Option<i64>, &str, &str
         // Python `_check_bracketed_host`: hexdigits, colon and dot, or an
         // `v<version>.<zone>` future format.
         if host.is_empty()
-            || !(host.starts_with('v') || host.bytes().all(|b| b.is_ascii_hexdigit() || b == b':' || b == b'.'))
+            || !(host.starts_with('v')
+                || host
+                    .bytes()
+                    .all(|b| b.is_ascii_hexdigit() || b == b':' || b == b'.'))
         {
             return Err(());
         }
@@ -900,7 +1076,11 @@ fn parse_netloc(netloc: &str) -> Result<(Option<String>, Option<i64>, &str, &str
             None => (hostport, ""),
         }
     };
-    let hostname = if hostname_raw.is_empty() { None } else { Some(hostname_raw.to_lowercase()) };
+    let hostname = if hostname_raw.is_empty() {
+        None
+    } else {
+        Some(hostname_raw.to_lowercase())
+    };
     let port = match port_str {
         "" => None,
         digits => {
@@ -927,7 +1107,10 @@ fn parse_port(text: &str) -> Option<i64> {
         return None;
     }
     if digits.contains('_') {
-        if digits.split('_').any(|part| part.is_empty() || !part.bytes().all(|b| b.is_ascii_digit())) {
+        if digits
+            .split('_')
+            .any(|part| part.is_empty() || !part.bytes().all(|b| b.is_ascii_digit()))
+        {
             return None;
         }
     } else if !digits.bytes().all(|b| b.is_ascii_digit()) {
@@ -950,29 +1133,49 @@ fn endpoint_observation(raw_url: &str, fixed_path: &str) -> Observation<String> 
         Err(()) => return Observation::new(CheckState::Unavailable, None, "malformed endpoint"),
     };
     if parts.scheme != "http" || !parts.username.is_empty() || !parts.password.is_empty() {
-        return Observation::new(CheckState::Unavailable, None, "endpoint must be plain http without userinfo");
+        return Observation::new(
+            CheckState::Unavailable,
+            None,
+            "endpoint must be plain http without userinfo",
+        );
     }
     if !is_plain_loopback_http(&parts) {
         return Observation::new(CheckState::Unavailable, None, "endpoint must be loopback");
     }
     let port = match parts.port {
         Some(port) if (1..=65535).contains(&port) => port,
-        _ => return Observation::new(CheckState::Unavailable, None, "endpoint needs a numeric port"),
+        _ => {
+            return Observation::new(
+                CheckState::Unavailable,
+                None,
+                "endpoint needs a numeric port",
+            )
+        }
     };
     let Some(hostname) = &parts.hostname else {
         return Observation::new(CheckState::Unavailable, None, "endpoint must be loopback");
     };
     // IPv6 literals need brackets in URL authority or the composed URL is unparseable.
-    let host_fmt = if hostname.contains(':') { format!("[{hostname}]") } else { hostname.clone() };
+    let host_fmt = if hostname.contains(':') {
+        format!("[{hostname}]")
+    } else {
+        hostname.clone()
+    };
     let composed = format!("http://{host_fmt}:{port}{fixed_path}");
     let rejoined = match urlsplit(&composed) {
         Ok(parts) => parts,
-        Err(()) => return Observation::new(CheckState::Unavailable, None, "malformed endpoint path"),
+        Err(()) => {
+            return Observation::new(CheckState::Unavailable, None, "malformed endpoint path")
+        }
     };
     // fixed_path is manifest text: a crafted tail (e.g. '@host/') would rewrite the authority and
     // send the runtime file's bearer token to a manifest-chosen host. Re-verify the whole URL.
     if !is_plain_loopback_http(&rejoined) || rejoined.port != Some(port) {
-        return Observation::new(CheckState::Unavailable, None, "endpoint path must stay on loopback");
+        return Observation::new(
+            CheckState::Unavailable,
+            None,
+            "endpoint path must stay on loopback",
+        );
     }
     Observation::new(CheckState::Present, Some(composed), "")
 }
@@ -984,16 +1187,33 @@ fn mcp_initialize(session: &Session, endpoint: &str, deadline_s: f64) -> Observa
     };
     let port = match parts.port {
         Some(port) => port,
-        None => return Observation::new(CheckState::Unavailable, None, "endpoint is not a loopback http URL"),
+        None => {
+            return Observation::new(
+                CheckState::Unavailable,
+                None,
+                "endpoint is not a loopback http URL",
+            )
+        }
     };
     if !(1..=65535).contains(&port) || !is_plain_loopback_http(&parts) {
         // Belt under endpoint_observation: the caller-side path tail is manifest text, so the
         // re-parsed URL must still name a loopback host:port before any connection -- the bearer
         // token rides on this request.
-        return Observation::new(CheckState::Unavailable, None, "endpoint is not a loopback http URL");
+        return Observation::new(
+            CheckState::Unavailable,
+            None,
+            "endpoint is not a loopback http URL",
+        );
     }
-    let host = parts.hostname.clone().unwrap_or_else(|| "127.0.0.1".to_string());
-    let request_path = if parts.path.is_empty() { "/".to_string() } else { parts.path.clone() };
+    let host = parts
+        .hostname
+        .clone()
+        .unwrap_or_else(|| "127.0.0.1".to_string());
+    let request_path = if parts.path.is_empty() {
+        "/".to_string()
+    } else {
+        parts.path.clone()
+    };
     // json.dumps(...).encode() with Python's default ", " / ": " separators.
     let body = concat!(
         "{\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"initialize\", ",
@@ -1003,11 +1223,19 @@ fn mcp_initialize(session: &Session, endpoint: &str, deadline_s: f64) -> Observa
     let mut request: Vec<u8> = Vec::new();
     if !request_path.is_ascii() {
         // http.client raises UnicodeEncodeError (a ValueError) on a non-ASCII request line.
-        return Observation::new(CheckState::Absent, Some(false), "connection refused or timed out");
+        return Observation::new(
+            CheckState::Absent,
+            Some(false),
+            "connection refused or timed out",
+        );
     }
     request.extend_from_slice(format!("POST {request_path} HTTP/1.1\r\n").as_bytes());
     // http.client omits a default port (80) from the Host header.
-    let host_header = if port == 80 { host.clone() } else { format!("{host}:{port}") };
+    let host_header = if port == 80 {
+        host.clone()
+    } else {
+        format!("{host}:{port}")
+    };
     request.extend_from_slice(format!("Host: {host_header}\r\n").as_bytes());
     request.extend_from_slice(b"Accept-Encoding: identity\r\n");
     request.extend_from_slice(b"Content-Type: application/json\r\n");
@@ -1016,7 +1244,11 @@ fn mcp_initialize(session: &Session, endpoint: &str, deadline_s: f64) -> Observa
         // putheader encodes header values latin-1 and rejects CR/LF; either failure is a
         // ValueError upstream.
         if session.token.contains(['\r', '\n']) || session.token.chars().any(|c| c as u32 > 0xFF) {
-            return Observation::new(CheckState::Absent, Some(false), "connection refused or timed out");
+            return Observation::new(
+                CheckState::Absent,
+                Some(false),
+                "connection refused or timed out",
+            );
         }
         request.extend_from_slice(b"Authorization: Bearer ");
         request.extend(session.token.chars().map(|c| c as u8));
@@ -1026,9 +1258,16 @@ fn mcp_initialize(session: &Session, endpoint: &str, deadline_s: f64) -> Observa
     request.extend_from_slice(body.as_bytes());
 
     let deadline = Instant::now() + Duration::from_secs_f64(0.1_f64.max(deadline_s));
-    let timed_out =
-        Observation::new(CheckState::Absent, Some(false), format!("no answer within {}", fmt_g(deadline_s)));
-    let refused = Observation::new(CheckState::Absent, Some(false), "connection refused or timed out");
+    let timed_out = Observation::new(
+        CheckState::Absent,
+        Some(false),
+        format!("no answer within {}", fmt_g(deadline_s)),
+    );
+    let refused = Observation::new(
+        CheckState::Absent,
+        Some(false),
+        "connection refused or timed out",
+    );
     let remaining = || {
         let left = deadline.duration_since(Instant::now());
         if left.is_zero() {
@@ -1052,7 +1291,9 @@ fn mcp_initialize(session: &Session, endpoint: &str, deadline_s: f64) -> Observa
                 stream = Some(sock);
                 break;
             }
-            Err(err) => last_was_timeout = matches!(err.kind(), ErrorKind::TimedOut | ErrorKind::WouldBlock),
+            Err(err) => {
+                last_was_timeout = matches!(err.kind(), ErrorKind::TimedOut | ErrorKind::WouldBlock)
+            }
         }
     }
     let Some(mut stream) = stream else {
@@ -1065,7 +1306,11 @@ fn mcp_initialize(session: &Session, endpoint: &str, deadline_s: f64) -> Observa
         None => return timed_out,
     }
     if let Err(err) = stream.write_all(&request) {
-        return if matches!(err.kind(), ErrorKind::TimedOut | ErrorKind::WouldBlock) { timed_out } else { refused };
+        return if matches!(err.kind(), ErrorKind::TimedOut | ErrorKind::WouldBlock) {
+            timed_out
+        } else {
+            refused
+        };
     }
     match remaining() {
         Some(left) => {
@@ -1095,7 +1340,11 @@ fn mcp_initialize(session: &Session, endpoint: &str, deadline_s: f64) -> Observa
     }
     let status_line = head.split(|&b| b == b'\n').next().unwrap_or(&[]);
     let status_line = std::str::from_utf8(status_line).unwrap_or("");
-    let status = match status_line.trim_end_matches('\r').split_whitespace().nth(1).and_then(|s| s.parse::<u16>().ok())
+    let status = match status_line
+        .trim_end_matches('\r')
+        .split_whitespace()
+        .nth(1)
+        .and_then(|s| s.parse::<u16>().ok())
     {
         Some(status) => status,
         None => return refused, // BadStatusLine / ValueError from int(status)
@@ -1114,7 +1363,11 @@ fn fmt_g(value: f64) -> String {
         return "nan".to_string();
     }
     if value.is_infinite() {
-        return if value < 0.0 { "-inf".to_string() } else { "inf".to_string() };
+        return if value < 0.0 {
+            "-inf".to_string()
+        } else {
+            "inf".to_string()
+        };
     }
     if value == 0.0 {
         return "0".to_string();
@@ -1125,7 +1378,11 @@ fn fmt_g(value: f64) -> String {
         let (mantissa, exponent_text) = text.split_once('e').unwrap_or((text.as_str(), "0"));
         let mantissa = mantissa.trim_end_matches('0').trim_end_matches('.');
         let exponent: i32 = exponent_text.parse().unwrap_or(0);
-        return format!("{mantissa}e{}{:02}", if exponent < 0 { "-" } else { "+" }, exponent.abs());
+        return format!(
+            "{mantissa}e{}{:02}",
+            if exponent < 0 { "-" } else { "+" },
+            exponent.abs()
+        );
     }
     let precision = (5 - exponent).max(0) as usize;
     let text = format!("{value:.precision$}");
@@ -1174,13 +1431,23 @@ mod tests {
     }
 
     fn write_server_json(path: &Path, pid: serde_json::Value, url: &str, token: &str) {
-        fs::write(path, format!("{{\"pid\": {pid}, \"http\": \"{url}\", \"token\": \"{token}\"}}")).unwrap();
+        fs::write(
+            path,
+            format!("{{\"pid\": {pid}, \"http\": \"{url}\", \"token\": \"{token}\"}}"),
+        )
+        .unwrap();
     }
 
     fn resolver_with(exe: &Path, server_json: Option<&Path>) -> AppResolver {
         AppResolver::new(AppDef {
-            liveness_kind: if server_json.is_some() { "server_json".to_string() } else { "none".to_string() },
-            liveness_path: server_json.map(|p| p.to_string_lossy().into_owned()).unwrap_or_default(),
+            liveness_kind: if server_json.is_some() {
+                "server_json".to_string()
+            } else {
+                "none".to_string()
+            },
+            liveness_path: server_json
+                .map(|p| p.to_string_lossy().into_owned())
+                .unwrap_or_default(),
             ..AppDef::new(
                 "thing",
                 platform(),
@@ -1203,7 +1470,10 @@ mod tests {
         ));
         let res = r.locate(None);
         assert_eq!(res.kind, Kind::Missing);
-        assert_eq!(res.candidates[0].value, format!("{}/bin/thing", tmp.display()));
+        assert_eq!(
+            res.candidates[0].value,
+            format!("{}/bin/thing", tmp.display())
+        );
         env::remove_var("THINGROOT");
         let _ = fs::remove_dir_all(&tmp);
     }
@@ -1214,7 +1484,12 @@ mod tests {
         let app = make_bundle(&tmp, "9.8.7");
         let r = AppResolver::new(AppDef {
             version_kind: "plist".to_string(),
-            ..AppDef::new("thing", "darwin", "bundle", vec![AppLocation::new("path", app.to_string_lossy())])
+            ..AppDef::new(
+                "thing",
+                "darwin",
+                "bundle",
+                vec![AppLocation::new("path", app.to_string_lossy())],
+            )
         });
         let res = r.locate(None);
         assert_eq!(res.kind, Kind::KnownPath);
@@ -1258,7 +1533,12 @@ mod tests {
         fs::write(app.join("Contents").join("Info.plist"), data).unwrap();
         let r = AppResolver::new(AppDef {
             version_kind: "plist".to_string(),
-            ..AppDef::new("thing", "darwin", "bundle", vec![AppLocation::new("path", app.to_string_lossy())])
+            ..AppDef::new(
+                "thing",
+                "darwin",
+                "bundle",
+                vec![AppLocation::new("path", app.to_string_lossy())],
+            )
         });
         let insp = r.inspect(&r.locate(None), None);
         assert_eq!(insp.version.state, CheckState::Present);
@@ -1275,12 +1555,26 @@ mod tests {
             fs::write(folder.join("thing"), "").unwrap();
         }
         let location = AppLocation::new("path", format!("{}/Thing */thing", tmp.display()));
-        let res = AppResolver::new(AppDef::new("thing", platform(), "executable", vec![location])).locate(None);
+        let res = AppResolver::new(AppDef::new(
+            "thing",
+            platform(),
+            "executable",
+            vec![location],
+        ))
+        .locate(None);
         assert_eq!(res.kind, Kind::KnownPath);
         let folders: Vec<String> = res
             .candidates
             .iter()
-            .map(|c| Path::new(&c.value).parent().unwrap().file_name().unwrap().to_string_lossy().into_owned())
+            .map(|c| {
+                Path::new(&c.value)
+                    .parent()
+                    .unwrap()
+                    .file_name()
+                    .unwrap()
+                    .to_string_lossy()
+                    .into_owned()
+            })
             .collect();
         assert_eq!(folders, vec!["Thing 10.0b", "Thing 2.10", "Thing 2.9"]);
         let _ = fs::remove_dir_all(&tmp);
@@ -1296,10 +1590,14 @@ mod tests {
             AppLocation::new("path", format!("{}/absent/thing", tmp.display())),
             AppLocation::new("path", exe.to_string_lossy().into_owned()),
         ];
-        let res = AppResolver::new(AppDef::new("thing", platform(), "executable", locations)).locate(None);
+        let res = AppResolver::new(AppDef::new("thing", platform(), "executable", locations))
+            .locate(None);
         assert_eq!(res.kind, Kind::KnownPath);
         assert_eq!(res.command(), vec![exe.to_string_lossy().into_owned()]);
-        assert_eq!(res.candidates.iter().map(|c| c.present).collect::<Vec<_>>(), vec![false, true]);
+        assert_eq!(
+            res.candidates.iter().map(|c| c.present).collect::<Vec<_>>(),
+            vec![false, true]
+        );
         let _ = fs::remove_dir_all(&tmp);
     }
 
@@ -1339,7 +1637,12 @@ mod tests {
         let exe = tmp.join("thing");
         fs::write(&exe, "").unwrap();
         let sj = tmp.join("server.json");
-        write_server_json(&sj, serde_json::json!(std::process::id() as i64), "http://127.0.0.1:1/mcp", TOKEN);
+        write_server_json(
+            &sj,
+            serde_json::json!(std::process::id() as i64),
+            "http://127.0.0.1:1/mcp",
+            TOKEN,
+        );
         let r = resolver_with(&exe, Some(&sj));
         let pr = r.probe(&r.locate(None), Effort::Local);
         assert_eq!(pr.running.state, CheckState::Present);
@@ -1355,7 +1658,12 @@ mod tests {
         let exe = tmp.join("thing");
         fs::write(&exe, "").unwrap();
         let sj = tmp.join("server.json");
-        write_server_json(&sj, serde_json::json!(std::process::id() as i64), "http://127.0.0.1:1/mcp", TOKEN);
+        write_server_json(
+            &sj,
+            serde_json::json!(std::process::id() as i64),
+            "http://127.0.0.1:1/mcp",
+            TOKEN,
+        );
         let r = resolver_with(&exe, Some(&sj));
         let res = r.locate(None);
         let pr = r.probe(&res, Effort::Local);
@@ -1383,7 +1691,12 @@ mod tests {
             "http://127.0.0.1:99999/mcp",
         ] {
             let sj = tmp.join("server.json");
-            write_server_json(&sj, serde_json::json!(std::process::id() as i64), url, TOKEN);
+            write_server_json(
+                &sj,
+                serde_json::json!(std::process::id() as i64),
+                url,
+                TOKEN,
+            );
             let r = resolver_with(&exe, Some(&sj));
             let pr = r.probe(&r.locate(None), Effort::Network);
             assert_eq!(pr.endpoint.state, CheckState::Unavailable, "url: {url}");
@@ -1398,7 +1711,12 @@ mod tests {
         let exe = tmp.join("thing");
         fs::write(&exe, "").unwrap();
         let sj = tmp.join("server.json");
-        write_server_json(&sj, serde_json::json!(std::process::id() as i64), "http://127.0.0.1:9/mcp", TOKEN);
+        write_server_json(
+            &sj,
+            serde_json::json!(std::process::id() as i64),
+            "http://127.0.0.1:9/mcp",
+            TOKEN,
+        );
         // A manifest-authored endpoint_path must never turn the probe into a token sender: the
         // composed URL is re-parsed and must stay on the loopback host:port before any connect.
         for epath in [
@@ -1433,13 +1751,18 @@ mod tests {
         let exe = tmp.join("thing");
         fs::write(&exe, "").unwrap();
         let sj = tmp.join("server.json");
-        write_server_json(&sj, serde_json::json!(std::process::id() as i64), "http://127.0.0.1:9/mcp", TOKEN);
+        write_server_json(
+            &sj,
+            serde_json::json!(std::process::id() as i64),
+            "http://127.0.0.1:9/mcp",
+            TOKEN,
+        );
         // Paths the declaration charset admits (or a direct AppDef smuggles past it) may be odd
         // but the composed URL's authority is machine-built: pin that it stays the loopback host.
         for epath in [
             "//evil.example/x", // network-path-reference form: allowed by the charset
             "/a/../../b",       // '..' segments: authority can never move
-            "/mcp?x=1",         // query tail: rejected at declaration parse, but a direct AppDef may carry it
+            "/mcp?x=1", // query tail: rejected at declaration parse, but a direct AppDef may carry it
         ] {
             let r = AppResolver::new(AppDef {
                 liveness_kind: "server_json".to_string(),
@@ -1454,7 +1777,11 @@ mod tests {
             });
             if let Some(ep) = r.endpoint() {
                 let parts = urlsplit(&ep.url).unwrap();
-                assert_eq!(parts.hostname.as_deref(), Some("127.0.0.1"), "epath: {epath}");
+                assert_eq!(
+                    parts.hostname.as_deref(),
+                    Some("127.0.0.1"),
+                    "epath: {epath}"
+                );
                 assert_eq!(parts.port, Some(9), "epath: {epath}");
                 assert!(parts.username.is_empty(), "epath: {epath}");
             }
@@ -1466,8 +1793,11 @@ mod tests {
     fn test_mcp_initialize_belt_refuses_non_loopback_url_directly() {
         // The dial-site re-check is a second layer under endpoint_observation: probe() can never
         // reach it with a bad URL, so call it directly or the belt could silently rot.
-        let session =
-            Session { pid: Some(std::process::id() as i64), url: String::new(), token: TOKEN.to_string() };
+        let session = Session {
+            pid: Some(std::process::id() as i64),
+            url: String::new(),
+            token: TOKEN.to_string(),
+        };
         for endpoint in [
             "http://169.254.169.254/latest",  // non-loopback host
             "http://user:pw@127.0.0.1:9/mcp", // loopback host but userinfo present
@@ -1475,7 +1805,8 @@ mod tests {
             "http://127.0.0.1:0/mcp",         // port 0 is out of range; must not fall back to 80
         ] {
             let obs = mcp_initialize(&session, endpoint, 1.0);
-            assert_eq!(obs.state, CheckState::Unavailable, "endpoint: {endpoint}"); // policy refusal
+            assert_eq!(obs.state, CheckState::Unavailable, "endpoint: {endpoint}");
+            // policy refusal
         }
     }
 
@@ -1485,11 +1816,19 @@ mod tests {
         let exe = tmp.join("thing");
         fs::write(&exe, "").unwrap();
         let sj = tmp.join("server.json");
-        write_server_json(&sj, serde_json::json!(std::process::id() as i64), "http://[::1]:8080/ignored", TOKEN);
+        write_server_json(
+            &sj,
+            serde_json::json!(std::process::id() as i64),
+            "http://[::1]:8080/ignored",
+            TOKEN,
+        );
         let r = resolver_with(&exe, Some(&sj));
         assert_eq!(
             r.endpoint(),
-            Some(Endpoint { url: "http://[::1]:8080/mcp".to_string(), token: TOKEN.to_string() })
+            Some(Endpoint {
+                url: "http://[::1]:8080/mcp".to_string(),
+                token: TOKEN.to_string()
+            })
         );
         let _ = fs::remove_dir_all(&tmp);
     }
@@ -1501,7 +1840,11 @@ mod tests {
         fs::write(&exe, "").unwrap();
         // os.kill overflows above int32 and bool is an int subclass (True probes PID 1); a
         // malformed pid in the runtime file must degrade the probe, not crash it.
-        for pid in [serde_json::json!(2_147_483_648i64), serde_json::json!(true), serde_json::json!("1234")] {
+        for pid in [
+            serde_json::json!(2_147_483_648i64),
+            serde_json::json!(true),
+            serde_json::json!("1234"),
+        ] {
             let sj = tmp.join("server.json");
             write_server_json(&sj, pid, "http://127.0.0.1:9/mcp", TOKEN);
             let r = resolver_with(&exe, Some(&sj));
@@ -1519,7 +1862,12 @@ mod tests {
         let exe = tmp.join("thing");
         fs::write(&exe, "").unwrap();
         let sj = tmp.join("server.json");
-        write_server_json(&sj, serde_json::json!(4_194_433i64), "http://127.0.0.1:1/mcp", TOKEN);
+        write_server_json(
+            &sj,
+            serde_json::json!(4_194_433i64),
+            "http://127.0.0.1:1/mcp",
+            TOKEN,
+        );
         let r = resolver_with(&exe, Some(&sj));
         let pr = r.probe(&r.locate(None), Effort::Network);
         assert_eq!(pr.running.state, CheckState::Absent);
@@ -1534,7 +1882,9 @@ mod tests {
         let port = listener.local_addr().unwrap().port();
         let (tx, rx) = mpsc::channel();
         thread::spawn(move || {
-            let Ok((mut stream, _)) = listener.accept() else { return };
+            let Ok((mut stream, _)) = listener.accept() else {
+                return;
+            };
             let mut buf: Vec<u8> = Vec::new();
             let mut byte = [0u8; 1];
             loop {
@@ -1550,12 +1900,17 @@ mod tests {
             }
             let text = String::from_utf8_lossy(&buf);
             let request_line = text.lines().next().unwrap_or("");
-            let path = request_line.split_whitespace().nth(1).unwrap_or("").to_string();
+            let path = request_line
+                .split_whitespace()
+                .nth(1)
+                .unwrap_or("")
+                .to_string();
             let auth = text
                 .lines()
                 .find_map(|l| {
                     let (k, v) = l.split_once(':')?;
-                    k.eq_ignore_ascii_case("authorization").then(|| v.trim().to_string())
+                    k.eq_ignore_ascii_case("authorization")
+                        .then(|| v.trim().to_string())
                 })
                 .unwrap_or_default();
             let mut content_length = 0usize;
@@ -1594,11 +1949,19 @@ mod tests {
         let exe = tmp.join("thing");
         fs::write(&exe, "").unwrap();
         let sj = tmp.join("server.json");
-        write_server_json(&sj, serde_json::json!(std::process::id() as i64), "http://127.0.0.1:1111/ignored", TOKEN);
+        write_server_json(
+            &sj,
+            serde_json::json!(std::process::id() as i64),
+            "http://127.0.0.1:1111/ignored",
+            TOKEN,
+        );
         let r = resolver_with(&exe, Some(&sj));
         assert_eq!(
             r.endpoint(),
-            Some(Endpoint { url: "http://127.0.0.1:1111/mcp".to_string(), token: TOKEN.to_string() })
+            Some(Endpoint {
+                url: "http://127.0.0.1:1111/mcp".to_string(),
+                token: TOKEN.to_string()
+            })
         );
         fs::write(
             &sj,
@@ -1610,7 +1973,10 @@ mod tests {
         .unwrap();
         assert_eq!(
             r.endpoint(),
-            Some(Endpoint { url: "http://127.0.0.1:2222/mcp".to_string(), token: "next".to_string() })
+            Some(Endpoint {
+                url: "http://127.0.0.1:2222/mcp".to_string(),
+                token: "next".to_string()
+            })
         );
         assert!(!format!("{:?}", r.endpoint()).contains(TOKEN));
         let _ = fs::remove_dir_all(&tmp);
@@ -1640,11 +2006,17 @@ mod tests {
         // the vendor moves the port: the next probe must follow without any caller action
         fs::write(
             &sj,
-            format!("{{\"pid\": {}, \"http\": \"http://127.0.0.1:1/x\", \"token\": \"{TOKEN}\"}}", std::process::id()),
+            format!(
+                "{{\"pid\": {}, \"http\": \"http://127.0.0.1:1/x\", \"token\": \"{TOKEN}\"}}",
+                std::process::id()
+            ),
         )
         .unwrap();
         let second = r.probe(&res, Effort::Network);
-        assert_eq!(second.endpoint.value.as_deref(), Some("http://127.0.0.1:1/mcp"));
+        assert_eq!(
+            second.endpoint.value.as_deref(),
+            Some("http://127.0.0.1:1/mcp")
+        );
         assert_eq!(second.answering.state, CheckState::Absent);
         let _ = fs::remove_dir_all(&tmp);
     }
@@ -1656,8 +2028,13 @@ mod tests {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let port = listener.local_addr().unwrap().port();
         thread::spawn(move || {
-            let Ok((mut stream, _)) = listener.accept() else { return };
-            if stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 64\r\n\r\n").is_err() {
+            let Ok((mut stream, _)) = listener.accept() else {
+                return;
+            };
+            if stream
+                .write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 64\r\n\r\n")
+                .is_err()
+            {
                 return;
             }
             for _ in 0..64 {

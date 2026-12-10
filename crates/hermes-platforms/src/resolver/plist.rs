@@ -61,7 +61,9 @@ impl PlistValue {
             PlistValue::Boolean(true) => "True".to_string(),
             PlistValue::Boolean(false) => "False".to_string(),
             PlistValue::Integer(i) => i.to_string(),
-            PlistValue::Real(f) if f.is_finite() && *f == f.trunc() && f.abs() < 1e16 => format!("{f:.1}"),
+            PlistValue::Real(f) if f.is_finite() && *f == f.trunc() && f.abs() < 1e16 => {
+                format!("{f:.1}")
+            }
             PlistValue::Real(f) => format!("{f}"),
             PlistValue::String(s) => s.clone(),
             PlistValue::Data(d) => {
@@ -146,7 +148,10 @@ fn xml_tokens(data: &str) -> Result<Vec<Tok>, &'static str> {
 }
 
 fn tag_name(inner: &str) -> Result<String, &'static str> {
-    let name = inner.split(|c: char| c.is_ascii_whitespace()).next().unwrap_or("");
+    let name = inner
+        .split(|c: char| c.is_ascii_whitespace())
+        .next()
+        .unwrap_or("");
     if name.is_empty() {
         return Err("ExpatError");
     }
@@ -171,7 +176,10 @@ fn decode_entities(s: &str) -> Result<String, &'static str> {
             "quot" => out.push('"'),
             "apos" => out.push('\''),
             _ => {
-                if let Some(hex) = entity.strip_prefix("#x").or_else(|| entity.strip_prefix("#X")) {
+                if let Some(hex) = entity
+                    .strip_prefix("#x")
+                    .or_else(|| entity.strip_prefix("#X"))
+                {
                     let cp = u32::from_str_radix(hex, 16).map_err(|_| "ExpatError")?;
                     out.push(char::from_u32(cp).ok_or("ExpatError")?);
                 } else if let Some(dec) = entity.strip_prefix('#') {
@@ -198,7 +206,10 @@ fn parse_int_text(text: &str) -> Option<i128> {
         return None;
     }
     if digits.contains('_') {
-        if digits.split('_').any(|part| part.is_empty() || !part.bytes().all(|b| b.is_ascii_digit())) {
+        if digits
+            .split('_')
+            .any(|part| part.is_empty() || !part.bytes().all(|b| b.is_ascii_digit()))
+        {
             return None;
         }
     } else if !digits.bytes().all(|b| b.is_ascii_digit()) {
@@ -337,11 +348,15 @@ impl XmlParser<'_> {
             "string" => Ok(PlistValue::String(self.text_until_close("string")?)),
             "integer" => {
                 let text = self.text_until_close("integer")?;
-                Ok(PlistValue::Integer(parse_int_text(&text).ok_or("ValueError")?))
+                Ok(PlistValue::Integer(
+                    parse_int_text(&text).ok_or("ValueError")?,
+                ))
             }
             "real" => {
                 let text = self.text_until_close("real")?;
-                Ok(PlistValue::Real(text.trim().parse::<f64>().map_err(|_| "ValueError")?))
+                Ok(PlistValue::Real(
+                    text.trim().parse::<f64>().map_err(|_| "ValueError")?,
+                ))
             }
             "true" => {
                 self.text_until_close("true")?;
@@ -351,7 +366,9 @@ impl XmlParser<'_> {
                 self.text_until_close("false")?;
                 Ok(PlistValue::Boolean(false))
             }
-            "data" => Ok(PlistValue::Data(b64_decode(&self.text_until_close("data")?)?)),
+            "data" => Ok(PlistValue::Data(b64_decode(
+                &self.text_until_close("data")?,
+            )?)),
             "date" => Ok(PlistValue::Date(self.text_until_close("date")?)),
             _ => Err("ValueError"),
         }
@@ -360,7 +377,10 @@ impl XmlParser<'_> {
 
 fn parse_xml(data: &str) -> Result<PlistValue, &'static str> {
     let toks = xml_tokens(data)?;
-    let mut parser = XmlParser { toks: &toks, pos: 0 };
+    let mut parser = XmlParser {
+        toks: &toks,
+        pos: 0,
+    };
     let value = parser.parse_value()?;
     parser.skip_text();
     if parser.pos != toks.len() {
@@ -389,7 +409,14 @@ fn parse_binary(data: &[u8]) -> Result<PlistValue, &'static str> {
     if table_end > data.len() {
         return Err("ValueError");
     }
-    BinaryReader { data, offset_size, ref_size, num_objects, table_offset }.object(top_object)
+    BinaryReader {
+        data,
+        offset_size,
+        ref_size,
+        num_objects,
+        table_offset,
+    }
+    .object(top_object)
 }
 
 struct BinaryReader<'a> {
@@ -424,12 +451,17 @@ impl BinaryReader<'_> {
         if size > 8 || offset + 1 + size > self.data.len() {
             return Err("ValueError");
         }
-        Ok((be_uint(&self.data[offset + 1..offset + 1 + size]) as u64, offset + 1 + size))
+        Ok((
+            be_uint(&self.data[offset + 1..offset + 1 + size]) as u64,
+            offset + 1 + size,
+        ))
     }
 
     fn refs(&self, start: usize, count: u64) -> Result<Vec<usize>, &'static str> {
         let count = count as usize;
-        let end = start.checked_add(count.checked_mul(self.ref_size).ok_or("ValueError")?).ok_or("ValueError")?;
+        let end = start
+            .checked_add(count.checked_mul(self.ref_size).ok_or("ValueError")?)
+            .ok_or("ValueError")?;
         if end > self.data.len() {
             return Err("ValueError");
         }
@@ -460,7 +492,9 @@ impl BinaryReader<'_> {
                 if size > 16 || after.checked_add(size).ok_or("ValueError")? > self.data.len() {
                     return Err("ValueError");
                 }
-                Ok(PlistValue::Integer(be_uint(&self.data[after..after + size]) as i128))
+                Ok(PlistValue::Integer(
+                    be_uint(&self.data[after..after + size]) as i128,
+                ))
             }
             0x2 => {
                 let size = 1usize << bottom;
@@ -469,9 +503,13 @@ impl BinaryReader<'_> {
                 }
                 let bytes = &self.data[after..after + size];
                 if size == 4 {
-                    Ok(PlistValue::Real(f32::from_be_bytes(bytes.try_into().unwrap()) as f64))
+                    Ok(PlistValue::Real(
+                        f32::from_be_bytes(bytes.try_into().unwrap()) as f64,
+                    ))
                 } else {
-                    Ok(PlistValue::Real(f64::from_be_bytes(bytes.try_into().unwrap())))
+                    Ok(PlistValue::Real(f64::from_be_bytes(
+                        bytes.try_into().unwrap(),
+                    )))
                 }
             }
             0x3 => {
@@ -502,7 +540,9 @@ impl BinaryReader<'_> {
                 match top {
                     0x4 => Ok(PlistValue::Data(self.data[start..end].to_vec())),
                     0x5 => match std::str::from_utf8(&self.data[start..end]) {
-                        Ok(text) if text.bytes().all(|b| b.is_ascii()) => Ok(PlistValue::String(text.to_string())),
+                        Ok(text) if text.bytes().all(|b| b.is_ascii()) => {
+                            Ok(PlistValue::String(text.to_string()))
+                        }
                         _ => Err("UnicodeDecodeError"),
                     },
                     0x6 => {
@@ -525,7 +565,10 @@ impl BinaryReader<'_> {
                     (bottom as u64, after)
                 };
                 let refs = self.refs(start, count)?;
-                refs.iter().map(|&r| self.object(r)).collect::<Result<Vec<_>, _>>().map(PlistValue::Array)
+                refs.iter()
+                    .map(|&r| self.object(r))
+                    .collect::<Result<Vec<_>, _>>()
+                    .map(PlistValue::Array)
             }
             0xD => {
                 let (count, start) = if bottom == 0x0F {
@@ -575,7 +618,9 @@ mod tests {
             "</plist>\n"
         );
         let value = parse(doc.as_bytes()).unwrap();
-        let PlistValue::Dict(entries) = value else { panic!("dict expected") };
+        let PlistValue::Dict(entries) = value else {
+            panic!("dict expected")
+        };
         assert_eq!(entries[0].0, "a<b");
         assert_eq!(entries[0].1, PlistValue::String("1&2".to_string()));
         assert_eq!(entries[1].1, PlistValue::Integer(42));
@@ -613,7 +658,9 @@ mod tests {
         trailer.extend_from_slice(&(data.len() as u64).to_be_bytes());
         data.extend_from_slice(&trailer);
         let value = parse(&data).unwrap();
-        let PlistValue::Dict(entries) = value else { panic!("dict expected") };
+        let PlistValue::Dict(entries) = value else {
+            panic!("dict expected")
+        };
         assert_eq!(entries[0].0, "CFBundleVersion");
         assert_eq!(entries[0].1, PlistValue::String("v".to_string()));
     }
@@ -622,7 +669,10 @@ mod tests {
     fn garbage_documents_raise_invalid_file() {
         assert_eq!(parse(b"not a plist"), Err("InvalidFileException"));
         assert_eq!(parse(b""), Err("InvalidFileException"));
-        assert_eq!(parse(b"<?xml version=\"1.0\"?><plist><dict><key>x</key></dict></plist>"), Err("ExpatError"));
+        assert_eq!(
+            parse(b"<?xml version=\"1.0\"?><plist><dict><key>x</key></dict></plist>"),
+            Err("ExpatError")
+        );
         assert_eq!(parse(b"<?xml version=\"1.0\"?><plist><dict><key>x</key><string>1</string></junk></plist>"), Err("ExpatError"));
         assert_eq!(parse(b"<?xml version=\"1.0\"?><plist><dict><key>x</key><integer>1_2</integer></dict></plist>").unwrap(), PlistValue::Dict(vec![("x".to_string(), PlistValue::Integer(12))]));
     }

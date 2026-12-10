@@ -85,11 +85,19 @@ pub struct Observation<T> {
 
 impl<T> Observation<T> {
     pub fn new(state: CheckState, value: Option<T>, detail: impl Into<String>) -> Self {
-        Observation { state, value, detail: detail.into() }
+        Observation {
+            state,
+            value,
+            detail: detail.into(),
+        }
     }
 
     pub fn not_checked() -> Self {
-        Observation { state: CheckState::NotChecked, value: None, detail: String::new() }
+        Observation {
+            state: CheckState::NotChecked,
+            value: None,
+            detail: String::new(),
+        }
     }
 }
 
@@ -213,7 +221,9 @@ fn expanduser(path: &str) -> String {
         return home().unwrap_or_else(|| path.to_string());
     }
     #[cfg(windows)]
-    let rest = path.strip_prefix('~').and_then(|r| r.strip_prefix(['/', '\\']));
+    let rest = path
+        .strip_prefix('~')
+        .and_then(|r| r.strip_prefix(['/', '\\']));
     #[cfg(not(windows))]
     let rest = path.strip_prefix("~/");
     if let Some(rest) = rest {
@@ -384,7 +394,12 @@ fn which_one(name: &str, effective: Option<&str>) -> Option<String> {
     let pathext = env::var("PATHEXT").unwrap_or_else(|_| ".EXE;.CMD;.BAT".to_string());
     let files: Vec<String> = [name.to_string()]
         .into_iter()
-        .chain(pathext.split(';').filter(|e| !e.is_empty()).map(|e| format!("{name}{e}")))
+        .chain(
+            pathext
+                .split(';')
+                .filter(|e| !e.is_empty())
+                .map(|e| format!("{name}{e}")),
+        )
         .collect();
     for dir in path_dirs(effective) {
         for file in &files {
@@ -419,9 +434,12 @@ fn which(name: &str, ctx: &LookupContext) -> Option<String> {
     #[cfg(windows)]
     {
         if let Some(pathext) = &ctx.pathext {
-            for ext in std::iter::once(String::new())
-                .chain(pathext.split(';').filter(|e| !e.is_empty()).map(str::to_string))
-            {
+            for ext in std::iter::once(String::new()).chain(
+                pathext
+                    .split(';')
+                    .filter(|e| !e.is_empty())
+                    .map(str::to_string),
+            ) {
                 let hit = which_one(&format!("{name}{ext}"), effective);
                 if hit.is_some() {
                     return hit;
@@ -439,15 +457,30 @@ fn which(name: &str, ctx: &LookupContext) -> Option<String> {
 pub fn locate_command(name: &str, ctx: Option<&LookupContext>, known_dirs: &[&str]) -> Resolution {
     let ctx = ctx.cloned().unwrap_or_default();
     let name = name.trim();
-    let has_sep = if cfg!(windows) { name.contains(['/', '\\']) } else { name.contains('/') };
+    let has_sep = if cfg!(windows) {
+        name.contains(['/', '\\'])
+    } else {
+        name.contains('/')
+    };
     if has_sep {
         // A relative explicit path would resolve against the ambient cwd; only absolute paths
         // are trusted.
         let expanded = expand_path(name);
         let present = Path::new(&expanded).is_absolute() && is_executable_file(&expanded);
-        let cand = Candidate { value: expanded, source: "explicit".to_string(), present };
-        let kind = if present { Kind::ExplicitPath } else { Kind::Missing };
-        return Resolution { kind, candidates: vec![cand] };
+        let cand = Candidate {
+            value: expanded,
+            source: "explicit".to_string(),
+            present,
+        };
+        let kind = if present {
+            Kind::ExplicitPath
+        } else {
+            Kind::Missing
+        };
+        return Resolution {
+            kind,
+            candidates: vec![cand],
+        };
     }
     let mut candidates: Vec<Candidate> = Vec::new();
     let hit = which(name, &ctx);
@@ -472,7 +505,11 @@ pub fn locate_command(name: &str, ctx: Option<&LookupContext>, known_dirs: &[&st
     let mut kind = Kind::Missing;
     for cand in &candidates {
         if cand.present {
-            kind = if cand.source == "PATH" { Kind::PathExecutable } else { Kind::KnownPath };
+            kind = if cand.source == "PATH" {
+                Kind::PathExecutable
+            } else {
+                Kind::KnownPath
+            };
             break;
         }
     }
@@ -496,7 +533,10 @@ pub mod known_dirs {
     /// app's launcher, named by its app id (system, then per-user).
     pub fn flatpak_export_dirs() -> Vec<&'static str> {
         if cfg!(target_os = "linux") {
-            vec!["/var/lib/flatpak/exports/bin", "~/.local/share/flatpak/exports/bin"]
+            vec![
+                "/var/lib/flatpak/exports/bin",
+                "~/.local/share/flatpak/exports/bin",
+            ]
         } else {
             Vec::new()
         }
@@ -515,4 +555,4 @@ pub mod known_dirs {
 pub mod app;
 mod plist;
 
-pub use app::{AppDef, AppLocation, AppResolver, Endpoint, LOCATION_KINDS, LocationSpec};
+pub use app::{AppDef, AppLocation, AppResolver, Endpoint, LocationSpec, LOCATION_KINDS};
