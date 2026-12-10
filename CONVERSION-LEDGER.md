@@ -1,7 +1,7 @@
 # Hermes Agent → Hermes Agent Rust Conversion Ledger
 
-**Current strict completion: 0.71% of all tracked upstream modules (129/18093).**
-Production-only strict completion: **1.99%** (127/6383 production modules).
+**Current strict completion: 0.73% of all tracked upstream modules (132/18093).**
+Production-only strict completion: **2.04%** (130/6383 production modules).
 
 > This file is generated from `tools/inventory.json`; update the source ledger in `tools/port_status.json`, regenerate the inventory, then run `cargo run -q -p xtask -- ledger`. Only `done` counts toward the percentage. `partial` is intentionally zero credit until its stated parity seams are closed. AGENTS: generated-only — query JSON summaries per AGENTS.md §2; never read this file whole.
 
@@ -9,8 +9,8 @@ Production-only strict completion: **1.99%** (127/6383 production modules).
 
 | Scope | Done | Partial | Missing | Strict completion | Lines |
 |---|---:|---:|---:|---:|---:|
-| All tracked modules | 129 | 105 | 17859 | 0.71% | 8,822/4,158,815 done LOC |
-| Production modules | 127 | 105 | 6151 | 1.99% | 8,729/1,791,438 done LOC |
+| All tracked modules | 132 | 105 | 17856 | 0.73% | 8,846/4,158,815 done LOC |
+| Production modules | 130 | 105 | 6148 | 2.04% | 8,753/1,791,438 done LOC |
 
 Inventory source: `/Users/test/Desktop/hermes but better/.upstream-pin/a6d60ed` at `2026-12-05T09:57:05`.
 
@@ -1476,8 +1476,8 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `gateway.webhook_targets` | production | P4 | 34 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `gateway.whatsapp_identity` | production | P4 | 174 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `gateway.windows_proactor_accept` | production | P4 | 103 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `hermes_agent.__init__` | production | P2 | 1 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `hermes_agent.compat.__init__` | production | P2 | 18 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `hermes_agent.__init__` | production | P2 | 1 | ✅ done | Maintain parity evidence; no remaining task in this row. |
+| `hermes_agent.compat.__init__` | production | P2 | 18 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `hermes_agent.compat.finder` | production | P2 | 112 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `hermes_agent.compat.loaded_modules` | production | P2 | 33 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `hermes_agent.compat.moves` | production | P2 | 113 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
@@ -2424,7 +2424,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `hermes_constants_scratch_stuck` | production | P2 | 192 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `hermes_dir_acl` | production | P2 | 485 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `hermes_logging` | production | P1 | 1,077 | 🟡 partial | Close every documented seam, add parity evidence, then promote to done. |
-| `hermes_platform.__init__` | production | P2 | 5 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `hermes_platform.__init__` | production | P2 | 5 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `hermes_platform.declaration` | production | P2 | 298 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `hermes_platform.host.__init__` | production | P2 | 8 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `hermes_platform.host.darwin_pci` | production | P2 | 77 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
