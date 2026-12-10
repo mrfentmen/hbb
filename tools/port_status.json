@@ -448,6 +448,10 @@
     "retarget_note": "retarget a6d60ed: upstream LOC 98 -> 139; re-certify line-by-line before promoting",
     "status": "partial"
   },
+  "hermes_cli.sizefmt": {
+    "retarget_note": "ported @ a6d60ed 2026-12-10 (PR #1218): format_bytes B/KB/MB/GB/TB tiers, one decimal above 1024, ? for None/unparseable, numeric strings accepted; 3 parity tests from test_sizefmt.py; CI green pre/post merge; ledger regeneration deferred \u2014 agent execution disabled",
+    "status": "done"
+  },
   "hermes_cli.setup_hidden_env": {
     "retarget_note": "re-certified at 5d59366 (2026-09-16, R1-adjudicated): raw-AST delta is redundant-pass removal in docstring-only bodies only (behavior-neutral); existing parity tests re-run green",
     "status": "done"
