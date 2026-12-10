@@ -4,6 +4,10 @@
 //! so this crate can sit below the agent, gateway, and tool layers that import
 //! it upstream.
 
+//! The `config_defaults` mega-`json!` literal expands past the default
+//! macro recursion limit; 1024 covers it with headroom.
+#![recursion_limit = "1024"]
+
 pub mod backend_migration_marker;
 pub mod build_info;
 pub mod cli_output;
