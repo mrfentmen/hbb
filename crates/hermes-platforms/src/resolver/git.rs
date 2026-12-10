@@ -693,7 +693,7 @@ pub fn is_usable_git_executable(
     if executable.as_os_str().is_empty() {
         return false;
     }
-    let effective_platform = options.platform.unwrap_or_else(host_platform);
+    let effective_platform = options.platform.unwrap_or_else(|| host_platform());
     if effective_platform != "darwin" {
         return true;
     }
@@ -709,7 +709,7 @@ pub fn is_usable_git_executable(
     }
     let default_probe = probe_xcode_select_developer_dir as fn(Option<&Env>) -> String;
     let probe = options.developer_dir_probe.unwrap_or(&default_probe);
-    let cache = options.cache.unwrap_or_else(global_clt_cache);
+    let cache = options.cache.unwrap_or_else(|| global_clt_cache());
     let default_now = monotonic_now as fn() -> f64;
     let now_fn = options.now_fn.unwrap_or(&default_now);
     cache.check(|| has_developer_git(&probe(env)), options.cached, now_fn)
