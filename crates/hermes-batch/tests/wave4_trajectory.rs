@@ -520,7 +520,10 @@ where
 /// The bridge budget (task 461): expires while the only permit is held.
 const WAVE4_BUDGET_MS: u64 = 20;
 
-/// The bridge executor hold (task 461): far past the budget.
+/// The bridge executor hold (task 461): far past the budget. The run-2
+/// executor now holds cooperatively on the cancel token instead of
+/// sleeping this long; the constant stays as the documented hold the
+/// budget must expire inside.
 const WAVE4_EXEC_SLEEP_MS: u64 = 150;
 
 /// vibe.md V46 task 461: trajectory filters by item status. Six trajectories
@@ -681,7 +684,12 @@ fn task_461_runner_job_states_map_to_trajectory_outcome_classes() {
     assert_eq!(report_1.results[1].state, JobState::Failed);
 
     // Run 2: the budget expires while the only permit is held; the in-flight
-    // item is Cancelled, the unstarted items stay Queued.
+    // item is Cancelled, the unstarted items stay Queued. The executor holds
+    // cooperatively until the runner cancels the token on budget expiry, so
+    // the outcome never depends on a sleep-vs-budget scheduling race
+    // (the previous fixed-sleep hold flaked Done-vs-Cancelled on loaded
+    // macos runners: the worker could finish before the coordinator's
+    // next poll past the deadline).
     let items_2 = (0..3)
         .map(|i| BatchItem {
             id: JobId::try_new(format!("c{i}")).unwrap(),
@@ -691,8 +699,10 @@ fn task_461_runner_job_states_map_to_trajectory_outcome_classes() {
     let batch_2 = Batch::from_items(items_2).expect("valid batch");
     let report_2 = run_batch(
         &batch_2,
-        &FnExecutor(|_, _| {
-            thread::sleep(Duration::from_millis(WAVE4_EXEC_SLEEP_MS));
+        &FnExecutor(|_, cancel| {
+            while !cancel.is_cancelled() {
+                thread::sleep(Duration::from_millis(1));
+            }
             Ok(None)
         }),
         &RunConfig {
