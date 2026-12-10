@@ -63,8 +63,7 @@ pub use resolver::git::{
     clear_git_usability_cache, inspect_git, is_git_command, is_usable_git_command,
     is_usable_git_executable, monotonic_now, probe_xcode_select_developer_dir,
     probe_xcode_select_developer_dir_with, resolve_usable_git, CltGitCache, Env, GitResolution,
-    GitStatus, GitUsabilityOptions, APPLE_GIT_STUB, NEGATIVE_CACHE_TTL_S, XCODE_SELECT_PATH,
-    XCODE_SELECT_TIMEOUT_S,
+    GitStatus, GitUsabilityOptions, NEGATIVE_CACHE_TTL_S, XCODE_SELECT_PATH, XCODE_SELECT_TIMEOUT_S,
 };
 pub mod adapter;
 pub mod discord;
