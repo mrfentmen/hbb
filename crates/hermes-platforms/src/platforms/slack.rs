@@ -7,6 +7,10 @@
 //! The adapter body (`SlackAdapter`, check/setup/standalone fns) is a
 //! separate missing row; `register` here records the entry contract only.
 
+/// Byte-exact Slack prompt hint (`plugins/platforms/slack/adapter_hint.py`).
+#[path = "slack/adapter_hint.rs"]
+pub mod adapter_hint;
+
 use crate::{PlatformRegistration, PluginCtx};
 
 /// Upstream `register_platform(name="slack", …)`.
