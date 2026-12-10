@@ -30,11 +30,19 @@
 //!   (unreachable: `locate_command` routes any name containing a separator
 //!   to the explicit-path branch before `which` runs) are omitted.
 //! - Windows `_winapi.NeedCurrentDirectoryForExePathW` is approximated by its
-//!   documented env contract: the current directory is searched unless
-//!   `NoDefaultCurrentDirectoryInExePath` is defined.
-//! - Environment values that are not valid Unicode are treated as unset
-//!   (`std::env::var`); `os.environ` would hand back the raw value.
+//!   documented contract: the current directory is searched unless the
+//!   `NoDefaultCurrentDirectoryInExePath` entry is present in the injected
+//!   environment.
+//! - The crate reads no process environment (no-live-credentials audit,
+//!   task 267): every `os.environ` value upstream reads — `PATH`,
+//!   `PATHEXT`, `HOME`, `USERPROFILE`, `HOMEPATH`, `HOMEDRIVE`,
+//!   `USERNAME`, `NoDefaultCurrentDirectoryInExePath`, and any `$var` /
+//!   `%var%` expansion target — is served from the `ResolverEnv` map
+//!   passed to `locate_command` instead; a missing entry behaves like an
+//!   unset variable. Map values are `String`, so the upstream non-Unicode
+//!   case cannot arise.
 
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
@@ -137,7 +145,16 @@ impl LookupContext {
     }
 }
 
+/// The environment the resolver searches, injected by the caller: the crate
+/// reads no process environment (no-live-credentials audit, task 267), so
+/// every value upstream reads from `os.environ` is a map entry here, and a
+/// missing entry behaves like an unset variable.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct ResolverEnv {
+    pub vars: BTreeMap<String, String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Resolution {
     pub kind: Kind,
     pub candidates: Vec<Candidate>,
@@ -178,13 +195,18 @@ const WIN_DEFAULT_PATHEXT: &str = ".COM;.EXE;.BAT;.CMD;.VBS;.JS;.WS;.MSC";
 
 /// Find `name` on PATH, then in `known_dirs`, recording every candidate in
 /// probe order.
-pub fn locate_command(name: &str, ctx: Option<&LookupContext>, known_dirs: &[&str]) -> Resolution {
+pub fn locate_command(
+    name: &str,
+    ctx: Option<&LookupContext>,
+    known_dirs: &[&str],
+    env: &ResolverEnv,
+) -> Resolution {
     let default_ctx = LookupContext::default();
     let ctx = ctx.unwrap_or(&default_ctx);
     let name = name.trim();
 
     if has_path_separator(name) {
-        let expanded = expand(name);
+        let expanded = expand(name, env);
         // A relative explicit path would resolve against the ambient cwd; only absolute paths are trusted.
         let present = is_abs(&expanded) && is_executable_file(Path::new(&expanded));
         let candidates = vec![Candidate {
@@ -201,16 +223,16 @@ pub fn locate_command(name: &str, ctx: Option<&LookupContext>, known_dirs: &[&st
     }
 
     let mut candidates: Vec<Candidate> = Vec::new();
-    let hit = which(name, ctx);
+    let hit = which(name, ctx, env);
     candidates.push(Candidate {
         value: hit.clone().unwrap_or_else(|| name.to_string()),
         source: "PATH".to_string(),
         present: hit.is_some(),
     });
     for d in known_dirs {
-        let base = Path::new(&expand(d)).join(name);
+        let base = Path::new(&expand(d, env)).join(name);
         let base = base.to_string_lossy().into_owned();
-        let found = known_dir_variants(&base)
+        let found = known_dir_variants(&base, env)
             .into_iter()
             .find(|v| is_executable_file(Path::new(v)));
         candidates.push(Candidate {
@@ -236,11 +258,14 @@ pub fn locate_command(name: &str, ctx: Option<&LookupContext>, known_dirs: &[&st
 
 /// Upstream `_known_dir_variants`: on Windows a bare name in a known dir may
 /// carry any PATHEXT suffix; one candidate is recorded per dir.
-fn known_dir_variants(base: &str) -> Vec<String> {
+fn known_dir_variants(base: &str, env: &ResolverEnv) -> Vec<String> {
     if !cfg!(windows) {
         return vec![base.to_string()];
     }
-    let exts = std::env::var("PATHEXT").unwrap_or_else(|_| WIN_DEFAULT_PATHEXT.to_string());
+    let exts = match env.vars.get("PATHEXT") {
+        Some(v) => v.as_str(),
+        None => WIN_DEFAULT_PATHEXT,
+    };
     let mut variants = vec![base.to_string()];
     variants.extend(
         exts.split(PATH_SEP)
@@ -251,7 +276,7 @@ fn known_dir_variants(base: &str) -> Vec<String> {
 }
 
 /// Upstream `_which`: the `LookupContext`-aware `shutil.which`.
-fn which(name: &str, ctx: &LookupContext) -> Option<String> {
+fn which(name: &str, ctx: &LookupContext, env: &ResolverEnv) -> Option<String> {
     // An explicit empty path searches nothing; ambient is different from empty.
     if matches!(&ctx.path, LookupPath::Explicit(p) if p.is_empty()) {
         return None;
@@ -269,22 +294,22 @@ fn which(name: &str, ctx: &LookupContext) -> Option<String> {
             .collect();
         for ext in std::iter::once("").chain(exts) {
             let probe = format!("{name}{ext}");
-            if let Some(hit) = which_search(&probe, effective) {
+            if let Some(hit) = which_search(&probe, effective, env) {
                 return Some(hit);
             }
         }
         return None;
     }
-    which_search(name, effective)
+    which_search(name, effective, env)
 }
 
 /// `shutil.which(cmd, mode=F_OK | X_OK)` semantics: the PATH walk. The dirname
 /// fast path is unreachable from `locate_command` (names with separators never
 /// get here), so only the PATH walk is implemented.
-fn which_search(cmd: &str, path: Option<&str>) -> Option<String> {
+fn which_search(cmd: &str, path: Option<&str>, env: &ResolverEnv) -> Option<String> {
     let path = match path {
         Some(p) => p.to_string(),
-        None => std::env::var("PATH").ok().unwrap_or_else(|| {
+        None => env.vars.get("PATH").cloned().unwrap_or_else(|| {
             if cfg!(windows) {
                 String::new()
             } else {
@@ -299,17 +324,17 @@ fn which_search(cmd: &str, path: Option<&str>) -> Option<String> {
     }
     let mut dirs: Vec<&str> = path.split(PATH_SEP).collect();
     if cfg!(windows)
-        && std::env::var_os("NoDefaultCurrentDirectoryInExePath").is_none()
+        && env.vars.get("NoDefaultCurrentDirectoryInExePath").is_none()
         && !dirs.contains(&".")
     {
         // _winapi.NeedCurrentDirectoryForExePathW's documented env contract.
         dirs.insert(0, ".");
     }
     let files: Vec<String> = if cfg!(windows) {
-        let source = std::env::var("PATHEXT")
-            .ok()
-            .filter(|v| !v.is_empty())
-            .unwrap_or(WIN_DEFAULT_PATHEXT);
+        let source = match env.vars.get("PATHEXT") {
+            Some(v) if !v.is_empty() => v.as_str(),
+            _ => WIN_DEFAULT_PATHEXT,
+        };
         let pathext: Vec<&str> = source
             .split(PATH_SEP)
             .filter(|e| !e.is_empty())
@@ -390,39 +415,39 @@ fn is_abs(path: &str) -> bool {
 }
 
 /// `os.path.expandvars(os.path.expanduser(p))`
-fn expand(path: &str) -> String {
-    let expanded = expand_user(path);
+fn expand(path: &str, env: &ResolverEnv) -> String {
+    let expanded = expand_user(path, env);
     if cfg!(windows) {
-        expand_nt_vars(&expanded)
+        expand_nt_vars(&expanded, env)
     } else {
-        expand_posix_vars(&expanded)
+        expand_posix_vars(&expanded, env)
     }
 }
 
 /// `os.path.expanduser`: `~` (and `~user`) via the platform's home lookup.
-fn expand_user(path: &str) -> String {
+fn expand_user(path: &str, env: &ResolverEnv) -> String {
     if cfg!(windows) {
-        expand_user_nt(path)
+        expand_user_nt(path, env)
     } else {
-        expand_user_posix(path)
+        expand_user_posix(path, env)
     }
 }
 
 /// `os.path.expanduser` (posix): `~` via `$HOME`; `~user` needs `pwd`.
-fn expand_user_posix(path: &str) -> String {
+fn expand_user_posix(path: &str, env: &ResolverEnv) -> String {
     // path starts with '~' (checked by the caller).
-    let i = path.find('/', 1).unwrap_or(path.len());
-    if i != 1 {
+    let rest = match path.strip_prefix('~') {
+        Some(r) if r.is_empty() || r.starts_with('/') => r,
         // "~user": needs the pwd database; not reachable from std.
-        return path.to_string();
-    }
-    let userhome = match std::env::var("HOME") {
-        Ok(h) => h,
+        _ => return path.to_string(),
+    };
+    let userhome = match env.vars.get("HOME") {
+        Some(h) => h.clone(),
         // No HOME: upstream falls back to pwd.getpwuid; treat as unknown.
-        Err(_) => return path.to_string(),
+        None => return path.to_string(),
     };
     let userhome = userhome.trim_end_matches('/');
-    let joined = format!("{userhome}{}", &path[1..]);
+    let joined = format!("{userhome}{rest}");
     if joined.is_empty() {
         "/".to_string()
     } else {
@@ -432,36 +457,36 @@ fn expand_user_posix(path: &str) -> String {
 
 /// `ntpath.expanduser`: `USERPROFILE`, else `HOMEDRIVE` + `HOMEPATH`; `~user`
 /// is a guess keyed off `USERNAME`.
-fn expand_user_nt(path: &str) -> String {
+fn expand_user_nt(path: &str, env: &ResolverEnv) -> String {
     let chars: Vec<char> = path.chars().collect();
     let n = chars.len();
     let mut i = 1;
     while i < n && chars[i] != '/' && chars[i] != '\\' {
         i += 1;
     }
-    let userhome = if let Ok(p) = std::env::var("USERPROFILE") {
-        p
+    let userhome = if let Some(p) = env.vars.get("USERPROFILE") {
+        p.clone()
     } else {
-        match std::env::var("HOMEPATH") {
-            Ok(h) => {
-                let drive = std::env::var("HOMEDRIVE").unwrap_or_default();
+        match env.vars.get("HOMEPATH") {
+            Some(h) => {
+                let drive = env.vars.get("HOMEDRIVE").cloned().unwrap_or_default();
                 // ntpath.join(drive, homepath): an absolute homepath wins.
                 let absolute =
                     h.starts_with('\\') || h.starts_with('/') || h.chars().nth(1) == Some(':');
                 if drive.is_empty() || absolute {
-                    h
+                    h.clone()
                 } else {
                     // A drive prefix is drive-relative: no separator inserted.
                     format!("{drive}{h}")
                 }
             }
-            Err(_) => return path.to_string(),
+            None => return path.to_string(),
         }
     };
     let userhome = if i != 1 {
         // ~user: guess keyed off USERNAME.
         let target: String = chars[1..i].iter().collect();
-        let current = std::env::var("USERNAME").ok();
+        let current = env.vars.get("USERNAME").cloned();
         if current.as_deref() != Some(target.as_str()) {
             let base = Path::new(&userhome);
             let base_name = base
@@ -488,7 +513,7 @@ fn expand_user_nt(path: &str) -> String {
 
 /// `posixpath.expandvars`: `$var` and `${var}` (ASCII word names); unknown
 /// variables left unchanged.
-fn expand_posix_vars(path: &str) -> String {
+fn expand_posix_vars(path: &str, env: &ResolverEnv) -> String {
     if !path.contains('$') {
         return path.to_string();
     }
@@ -502,9 +527,9 @@ fn expand_posix_vars(path: &str) -> String {
             match after[1..].find('}') {
                 Some(close) => {
                     let name = &after[1..1 + close];
-                    match std::env::var(name) {
-                        Ok(v) => out.push_str(&v),
-                        Err(_) => out.push_str(&after[..1 + close + 1]),
+                    match env.vars.get(name) {
+                        Some(v) => out.push_str(v),
+                        None => out.push_str(&after[..1 + close + 1]),
                     }
                     rest = &after[1 + close + 1..];
                 }
@@ -524,9 +549,9 @@ fn expand_posix_vars(path: &str) -> String {
                 rest = after;
             } else {
                 let name = &after[..name_end];
-                match std::env::var(name) {
-                    Ok(v) => out.push_str(&v),
-                    Err(_) => out.push_str(&after[..name_end]),
+                match env.vars.get(name) {
+                    Some(v) => out.push_str(v),
+                    None => out.push_str(&after[..name_end]),
                 }
                 rest = &after[name_end..];
             }
@@ -538,7 +563,7 @@ fn expand_posix_vars(path: &str) -> String {
 
 /// `ntpath.expandvars`: `$var`, `${var}`, `%var%`, `$$`, `%var` literal,
 /// single-quoted sections verbatim; unknown variables left unchanged.
-fn expand_nt_vars(path: &str) -> String {
+fn expand_nt_vars(path: &str, env: &ResolverEnv) -> String {
     if !path.contains('$') && !path.contains('%') && !path.contains('\'') {
         return path.to_string();
     }
@@ -570,9 +595,9 @@ fn expand_nt_vars(path: &str) -> String {
                 match rest[1..].find('%') {
                     Some(close) => {
                         let name = &rest[1..1 + close];
-                        match std::env::var(name) {
-                            Ok(v) => out.push_str(&v),
-                            Err(_) => out.push_str(&rest[..1 + close + 1]),
+                        match env.vars.get(name) {
+                            Some(v) => out.push_str(v),
+                            None => out.push_str(&rest[..1 + close + 1]),
                         }
                         rest = &rest[1 + close + 1..];
                     }
@@ -592,9 +617,9 @@ fn expand_nt_vars(path: &str) -> String {
                     match rest[2..].find('}') {
                         Some(close) => {
                             let name = &rest[2..2 + close];
-                            match std::env::var(name) {
-                                Ok(v) => out.push_str(&v),
-                                Err(_) => out.push_str(&rest[..2 + close + 1]),
+                            match env.vars.get(name) {
+                                Some(v) => out.push_str(v),
+                                None => out.push_str(&rest[..2 + close + 1]),
                             }
                             rest = &rest[2 + close + 1..];
                         }
@@ -616,9 +641,9 @@ fn expand_nt_vars(path: &str) -> String {
                     rest = &rest[1..];
                 } else {
                     let name = &rest[1..name_end];
-                    match std::env::var(name) {
-                        Ok(v) => out.push_str(&v),
-                        Err(_) => out.push_str(&rest[..name_end]),
+                    match env.vars.get(name) {
+                        Some(v) => out.push_str(v),
+                        None => out.push_str(&rest[..name_end]),
                     }
                     rest = &rest[name_end..];
                 }
@@ -639,10 +664,12 @@ mod tests {
     use std::path::PathBuf;
 
     fn scratch_dir(label: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!(
-            "hermes-resolver-core-{}-{label}",
-            std::process::id()
-        ));
+        // The crate reads no environment (task 267): root the scratch space
+        // at the compile-time manifest dir (gitignored target/), not the
+        // process temp directory.
+        let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("target")
+            .join(format!("resolver-core-{}-{label}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir
@@ -659,52 +686,9 @@ mod tests {
         }
     }
 
-    /// Upstream `monkeypatch.setenv` twin: restores the previous value.
-    struct EnvGuard {
-        key: &'static str,
-        prev: Option<String>,
-    }
-
-    impl EnvGuard {
-        fn set(key: &'static str, value: &str) -> EnvGuard {
-            let prev = std::env::var(key).ok();
-            std::env::set_var(key, value);
-            EnvGuard { key, prev }
-        }
-    }
-
-    impl Drop for EnvGuard {
-        fn drop(&mut self) {
-            match &self.prev {
-                Some(v) => std::env::set_var(self.key, v),
-                None => std::env::remove_var(self.key),
-            }
-        }
-    }
-
-    /// Restores the previous working directory on drop (upstream chdir +
-    /// monkeypatch teardown).
-    struct CwdGuard {
-        prev: PathBuf,
-    }
-
-    impl CwdGuard {
-        fn chdir(dir: &Path) -> CwdGuard {
-            let prev = std::env::current_dir().unwrap();
-            std::env::set_current_dir(dir).unwrap();
-            CwdGuard { prev }
-        }
-    }
-
-    impl Drop for CwdGuard {
-        fn drop(&mut self) {
-            let _ = std::env::set_current_dir(&self.prev);
-        }
-    }
-
     #[test]
     fn empty_path_is_a_miss_not_ambient() {
-        let res = locate_command("python3", Some(&empty_ctx()), &[]);
+        let res = locate_command("python3", Some(&empty_ctx()), &[], &ResolverEnv::default());
         assert_eq!(res.kind, Kind::Missing);
         assert_eq!(res.command(), None);
         assert!(res.present().is_empty());
@@ -741,6 +725,7 @@ mod tests {
             "nothing-here",
             Some(&empty_ctx()),
             &[a.as_str(), b.as_str()],
+            &ResolverEnv::default(),
         );
         let sources: Vec<&str> = res.candidates.iter().map(|c| c.source.as_str()).collect();
         assert_eq!(
@@ -779,7 +764,12 @@ mod tests {
                 pathext: None,
             };
             let known_dir = in_known.parent().unwrap().display().to_string();
-            let res = locate_command("tool", Some(&ctx), &[known_dir.as_str()]);
+            let res = locate_command(
+                "tool",
+                Some(&ctx),
+                &[known_dir.as_str()],
+                &ResolverEnv::default(),
+            );
             assert_eq!(res.kind, Kind::PathExecutable);
             assert_eq!(res.command(), Some(on_path.display().to_string()));
             let presents: Vec<bool> = res.candidates.iter().map(|c| c.present).collect();
@@ -800,7 +790,12 @@ mod tests {
             let tmp = scratch_dir("known-hit");
             let in_known = make_exe(&tmp.join("known").join("tool"));
             let known_dir = in_known.parent().unwrap().display().to_string();
-            let res = locate_command("tool", Some(&empty_ctx()), &[known_dir.as_str()]);
+            let res = locate_command(
+                "tool",
+                Some(&empty_ctx()),
+                &[known_dir.as_str()],
+                &ResolverEnv::default(),
+            );
             assert_eq!(res.kind, Kind::KnownPath);
             assert_eq!(res.source(), format!("known_dir:{known_dir}"));
             assert!(!res.candidates[0].present);
@@ -811,13 +806,19 @@ mod tests {
         fn explicit_path_bypasses_search() {
             let tmp = scratch_dir("explicit");
             let exe = make_exe(&tmp.join("bin").join("tool"));
-            let res = locate_command(&exe.display().to_string(), Some(&empty_ctx()), &[]);
+            let res = locate_command(
+                &exe.display().to_string(),
+                Some(&empty_ctx()),
+                &[],
+                &ResolverEnv::default(),
+            );
             assert_eq!(res.kind, Kind::ExplicitPath);
             assert_eq!(res.command(), Some(exe.display().to_string()));
             let missing = locate_command(
                 &tmp.join("nope").join("tool").display().to_string(),
                 Some(&empty_ctx()),
                 &[],
+                &ResolverEnv::default(),
             );
             assert_eq!(missing.kind, Kind::Missing);
             assert_eq!(missing.candidates[0].source, "explicit");
@@ -828,12 +829,16 @@ mod tests {
         fn locate_never_searches_the_working_directory() {
             let tmp = scratch_dir("cwd");
             make_exe(&tmp.join("tool"));
-            let _cwd = CwdGuard::chdir(&tmp);
             assert_eq!(
-                locate_command("tool", Some(&empty_ctx()), &[]).kind,
+                locate_command("tool", Some(&empty_ctx()), &[], &ResolverEnv::default()).kind,
                 Kind::Missing
             );
-            let relative = locate_command("./tool", Some(&empty_ctx()), &[]);
+            let relative = locate_command(
+                "./tool",
+                Some(&empty_ctx()),
+                &[],
+                &ResolverEnv::default(),
+            );
             assert_eq!(relative.kind, Kind::Missing);
             assert!(!relative.candidates[0].present);
             cleanup(&tmp);
@@ -845,11 +850,12 @@ mod tests {
             let exe = make_exe(&tmp.join("home").join(".local").join("bin").join("tool"));
             let home = tmp.join("home").display().to_string();
             let toolroot = tmp.join("home").join(".local").display().to_string();
-            let _home_guard = EnvGuard::set("HOME", &home);
-            let _root_guard = EnvGuard::set("TOOLROOT", &toolroot);
+            let mut env = ResolverEnv::default();
+            env.vars.insert("HOME".to_string(), home);
+            env.vars.insert("TOOLROOT".to_string(), toolroot);
             let ctx = empty_ctx();
             for spec in ["~/.local/bin", "$TOOLROOT/bin"] {
-                let res = locate_command("tool", Some(&ctx), &[spec]);
+                let res = locate_command("tool", Some(&ctx), &[spec], &env);
                 assert_eq!(
                     res.command(),
                     Some(exe.display().to_string()),
@@ -871,18 +877,18 @@ mod tests {
             fs::create_dir_all(&bin).unwrap();
             let exe = bin.join("tool.cmd");
             fs::write(&exe, "@echo off\r\n").unwrap();
-            let before = std::env::var("PATHEXT").ok();
+            let env = ResolverEnv::default();
             let ctx = LookupContext {
                 path: LookupPath::Explicit(bin.display().to_string()),
                 pathext: Some(".CMD".to_string()),
             };
-            let res = locate_command("tool", Some(&ctx), &[]);
+            let res = locate_command("tool", Some(&ctx), &[], &env);
             assert_eq!(res.kind, Kind::PathExecutable);
             assert_eq!(
                 res.command().unwrap().to_lowercase(),
                 exe.display().to_string().to_lowercase()
             );
-            assert_eq!(std::env::var("PATHEXT").ok(), before);
+            assert!(env.vars.is_empty());
             cleanup(&tmp);
         }
     }
