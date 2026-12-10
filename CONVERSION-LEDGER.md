@@ -1,7 +1,7 @@
 # Hermes Agent → Hermes Agent Rust Conversion Ledger
 
-**Current strict completion: 0.77% of all tracked upstream modules (139/18093).**
-Production-only strict completion: **2.15%** (137/6383 production modules).
+**Current strict completion: 0.78% of all tracked upstream modules (141/18093).**
+Production-only strict completion: **2.18%** (139/6383 production modules).
 
 > This file is generated from `tools/inventory.json`; update the source ledger in `tools/port_status.json`, regenerate the inventory, then run `cargo run -q -p xtask -- ledger`. Only `done` counts toward the percentage. `partial` is intentionally zero credit until its stated parity seams are closed. AGENTS: generated-only — query JSON summaries per AGENTS.md §2; never read this file whole.
 
@@ -9,8 +9,8 @@ Production-only strict completion: **2.15%** (137/6383 production modules).
 
 | Scope | Done | Partial | Missing | Strict completion | Lines |
 |---|---:|---:|---:|---:|---:|
-| All tracked modules | 139 | 105 | 17849 | 0.77% | 8,991/4,158,815 done LOC |
-| Production modules | 137 | 105 | 6141 | 2.15% | 8,898/1,791,438 done LOC |
+| All tracked modules | 141 | 105 | 17847 | 0.78% | 9,124/4,158,815 done LOC |
+| Production modules | 139 | 105 | 6139 | 2.18% | 9,031/1,791,438 done LOC |
 
 Inventory source: `/Users/test/Desktop/hermes but better/.upstream-pin/a6d60ed` at `2026-12-05T09:57:05`.
 
@@ -142,25 +142,25 @@ Work bottom-up by phase. The list is regenerated from missing production rows, w
 | Order | Module | Phase | Upstream LOC | Task |
 |---:|---|---|---:|---|
 | 1 | `utils.spill_safety` | P1 | 92 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 2 | `utils.path_safety` | P1 | 30 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 3 | `agent.context_compressor` | P2 | 5,104 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 4 | `agent.conversation_compression` | P2 | 4,189 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 5 | `agent.chat_completion_helpers` | P2 | 3,922 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 6 | `agent.agent_runtime_helpers` | P2 | 3,258 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 7 | `agent.model_metadata` | P2 | 2,606 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 8 | `terminal_backends.process_registry` | P2 | 2,190 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 9 | `agent.agent_init` | P2 | 2,179 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 10 | `scripts.releases.authors_legacy` | P2 | 2,043 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 11 | `agent.tool_executor` | P2 | 2,000 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 12 | `agent.conversation_loop` | P2 | 1,994 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 13 | `agent.turn_recovery` | P2 | 1,993 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 14 | `persistence.sqlite._schema` | P2 | 1,982 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 15 | `persistence.sqlite.conversation._store.messages` | P2 | 1,981 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 16 | `agent.error_classifier` | P2 | 1,976 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 17 | `pm.packages` | P2 | 1,963 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 18 | `approval.detection.patterns` | P2 | 1,920 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 19 | `persistence.sqlite.conversation._store.sessions` | P2 | 1,920 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
-| 20 | `tools.terminal_tool` | P2 | 1,890 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 2 | `agent.context_compressor` | P2 | 5,104 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 3 | `agent.conversation_compression` | P2 | 4,189 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 4 | `agent.chat_completion_helpers` | P2 | 3,922 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 5 | `agent.agent_runtime_helpers` | P2 | 3,258 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 6 | `agent.model_metadata` | P2 | 2,606 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 7 | `terminal_backends.process_registry` | P2 | 2,190 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 8 | `agent.agent_init` | P2 | 2,179 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 9 | `scripts.releases.authors_legacy` | P2 | 2,043 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 10 | `agent.tool_executor` | P2 | 2,000 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 11 | `agent.conversation_loop` | P2 | 1,994 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 12 | `agent.turn_recovery` | P2 | 1,993 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 13 | `persistence.sqlite._schema` | P2 | 1,982 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 14 | `persistence.sqlite.conversation._store.messages` | P2 | 1,981 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 15 | `agent.error_classifier` | P2 | 1,976 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 16 | `pm.packages` | P2 | 1,963 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 17 | `approval.detection.patterns` | P2 | 1,920 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 18 | `persistence.sqlite.conversation._store.sessions` | P2 | 1,920 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 19 | `tools.terminal_tool` | P2 | 1,890 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
+| 20 | `session_rules.turns` | P2 | 1,887 | TDD against upstream module/tests, implement, review, build/test, update ledger, commit. |
 
 ## Operating protocol
 
@@ -2439,7 +2439,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `hermes_platform.resolver.base` | production | P2 | 56 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `hermes_platform.resolver.core` | production | P2 | 149 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `hermes_platform.resolver.git` | production | P2 | 307 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `hermes_platform.resolver.known_dirs` | production | P2 | 103 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `hermes_platform.resolver.known_dirs` | production | P2 | 103 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `hermes_platform.resolver.windows_system` | production | P2 | 38 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `hermes_scope` | production | P2 | 326 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `hermes_startup_watchdog` | production | P2 | 513 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
@@ -18265,7 +18265,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `utils.env` | production | P1 | 115 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `utils.files` | production | P1 | 728 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `utils.git` | production | P1 | 39 | ✅ done | Maintain parity evidence; no remaining task in this row. |
-| `utils.path_safety` | production | P1 | 30 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `utils.path_safety` | production | P1 | 30 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `utils.spill_safety` | production | P1 | 92 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `utils.text` | production | P1 | 111 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `utils.url_safety` | production | P1 | 694 | ✅ done | Maintain parity evidence; no remaining task in this row. |
