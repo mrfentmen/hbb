@@ -3083,8 +3083,7 @@ fn optional_env_entries() -> Map<String, Value> {
     entries.insert(
         "HERMES_ANON_API_SECRET".into(),
         Value::Object(env_entry(
-            "Shared secret for the Nous free-tier sign-up endpoints while they are in their gated "
-            "integration phase (not needed once the gate is removed)",
+            "Shared secret for the Nous free-tier sign-up endpoints while they are in their gated integration phase (not needed once the gate is removed)",
             "Nous free-tier shared secret (leave empty unless given one)",
             &[
                 ("password", json!(true)),
@@ -3136,12 +3135,8 @@ fn optional_env_entries() -> Map<String, Value> {
     entries.insert(
         "VERTEX_CREDENTIALS_PATH".into(),
         Value::Object(prov().entry(
-            "Path to a Google Cloud service account JSON for Vertex AI (Gemini). Vertex uses "
-            "OAuth2, not a static API key — this points at the credentials Hermes mints short-lived "
-            "tokens from. Falls back to GOOGLE_APPLICATION_CREDENTIALS, then to ADC (gcloud auth "
-            "application-default login). Set project/region under vertex: in config.yaml.",
-            "Vertex service account JSON path (leave empty to use ADC / "
-            "GOOGLE_APPLICATION_CREDENTIALS)",
+            "Path to a Google Cloud service account JSON for Vertex AI (Gemini). Vertex uses OAuth2, not a static API key — this points at the credentials Hermes mints short-lived tokens from. Falls back to GOOGLE_APPLICATION_CREDENTIALS, then to ADC (gcloud auth application-default login). Set project/region under vertex: in config.yaml.",
+            "Vertex service account JSON path (leave empty to use ADC / GOOGLE_APPLICATION_CREDENTIALS)",
             Some("https://cloud.google.com/iam/docs/keys-create-delete"),
             None,
             None,
@@ -3484,8 +3479,7 @@ fn optional_env_entries() -> Map<String, Value> {
     entries.insert(
         "XIAOMI_API_KEY".into(),
         Value::Object(prov().entry(
-            "Xiaomi MiMo API key for MiMo models (mimo-v2.5-pro, mimo-v2.5, mimo-v2-pro, "
-            "mimo-v2-omni, mimo-v2-flash)",
+            "Xiaomi MiMo API key for MiMo models (mimo-v2.5-pro, mimo-v2.5, mimo-v2-pro, mimo-v2-omni, mimo-v2-flash)",
             "Xiaomi MiMo API Key",
             Some("https://platform.xiaomimimo.com"),
             None,
@@ -3655,8 +3649,7 @@ fn optional_env_entries() -> Map<String, Value> {
     entries.insert(
         "TOOL_GATEWAY_DOMAIN".into(),
         Value::Object(tool().entry(
-            "Shared tool-gateway domain suffix for Nous Subscribers only, used to derive vendor "
-            "hosts, e.g. nousresearch.com -> firecrawl-gateway.nousresearch.com",
+            "Shared tool-gateway domain suffix for Nous Subscribers only, used to derive vendor hosts, e.g. nousresearch.com -> firecrawl-gateway.nousresearch.com",
             "Tool-gateway domain suffix",
             None,
             None,
@@ -3670,8 +3663,7 @@ fn optional_env_entries() -> Map<String, Value> {
     entries.insert(
         "TOOL_GATEWAY_SCHEME".into(),
         Value::Object(tool().entry(
-            "Shared tool-gateway URL scheme for Nous Subscribers only, used to derive vendor hosts "
-            "(`https` by default, set `http` for local gateway testing)",
+            "Shared tool-gateway URL scheme for Nous Subscribers only, used to derive vendor hosts (`https` by default, set `http` for local gateway testing)",
             "Tool-gateway URL scheme",
             None,
             None,
@@ -3685,8 +3677,7 @@ fn optional_env_entries() -> Map<String, Value> {
     entries.insert(
         "TOOL_GATEWAY_USER_TOKEN".into(),
         Value::Object(tool().entry(
-            "Explicit Nous Subscriber access token for tool-gateway requests (optional; otherwise "
-            "read from the Hermes auth store)",
+            "Explicit Nous Subscriber access token for tool-gateway requests (optional; otherwise read from the Hermes auth store)",
             "Tool-gateway user token",
             None,
             None,
@@ -3697,8 +3688,7 @@ fn optional_env_entries() -> Map<String, Value> {
     entries.insert(
         "TAVILY_API_KEY".into(),
         Value::Object(tool().entry(
-            "Tavily API key for AI-native web search and extract (optional — keyless works when "
-            "Tavily is selected)",
+            "Tavily API key for AI-native web search and extract (optional — keyless works when Tavily is selected)",
             "Tavily API key",
             Some("https://app.tavily.com/home"),
             None,
@@ -3709,8 +3699,7 @@ fn optional_env_entries() -> Map<String, Value> {
     entries.insert(
         "PERPLEXITY_API_KEY".into(),
         Value::Object(tool().entry(
-            "Perplexity API key for the Search API web backend (ranked results + query-relevant page "
-            "snippets)",
+            "Perplexity API key for the Search API web backend (ranked results + query-relevant page snippets)",
             "Perplexity API key",
             Some("https://www.perplexity.ai/account/api"),
             None,
@@ -3721,8 +3710,7 @@ fn optional_env_entries() -> Map<String, Value> {
     entries.insert(
         "KEENABLE_API_KEY".into(),
         Value::Object(tool().entry(
-            "Keenable API key for fast independent-index web search and page fetch (optional — "
-            "keyless free tier works without it)",
+            "Keenable API key for fast independent-index web search and page fetch (optional — keyless free tier works without it)",
             "Keenable API key",
             Some("https://keenable.ai"),
             None,
@@ -3854,8 +3842,7 @@ fn optional_env_entries() -> Map<String, Value> {
     entries.insert(
         "PORCUPINE_ACCESS_KEY".into(),
         Value::Object(tool().entry(
-            "Picovoice access key for the Porcupine 'Hey Hermes' wake word engine (optional; "
-            "openWakeWord is the free default)",
+            "Picovoice access key for the Porcupine 'Hey Hermes' wake word engine (optional; openWakeWord is the free default)",
             "Picovoice access key",
             Some("https://console.picovoice.ai/"),
             None,
@@ -4017,8 +4004,7 @@ fn optional_env_entries() -> Map<String, Value> {
     entries.insert(
         "TELEGRAM_BOT_TOKEN".into(),
         Value::Object(msg().entry(
-            "Complete Telegram bot token created by @BotFather (numeric bot ID followed by a colon "
-            "and secret)",
+            "Complete Telegram bot token created by @BotFather (numeric bot ID followed by a colon and secret)",
             "Telegram bot token",
             Some("https://t.me/BotFather"),
             None,
@@ -4029,8 +4015,7 @@ fn optional_env_entries() -> Map<String, Value> {
     entries.insert(
         "TELEGRAM_ALLOWED_USERS".into(),
         Value::Object(msg().entry(
-            "Optional comma-separated numeric Telegram user IDs allowed immediately; leave blank to "
-            "approve new users through DM pairing",
+            "Optional comma-separated numeric Telegram user IDs allowed immediately; leave blank to approve new users through DM pairing",
             "Allowed Telegram user IDs (comma-separated)",
             Some("https://t.me/userinfobot"),
             None,
@@ -4075,8 +4060,7 @@ fn optional_env_entries() -> Map<String, Value> {
     entries.insert(
         "DISCORD_REPLY_TO_MODE".into(),
         Value::Object(msg().entry(
-            "Discord reply threading mode: 'off' (no reply references), 'first' (reply on first "
-            "message only, default), 'all' (reply on every chunk)",
+            "Discord reply threading mode: 'off' (no reply references), 'first' (reply on first message only, default), 'all' (reply on every chunk)",
             "Discord reply mode (off/first/all)",
             None,
             None,
@@ -4087,10 +4071,7 @@ fn optional_env_entries() -> Map<String, Value> {
     entries.insert(
         "SLACK_BOT_TOKEN".into(),
         Value::Object(msg().entry(
-            "Slack bot token (xoxb-). Get from OAuth & Permissions after installing your app. "
-            "Required scopes: chat:write, app_mentions:read, channels:history, groups:history, "
-            "im:history, im:read, im:write, mpim:history, mpim:read, users:read, files:read, "
-            "files:write",
+            "Slack bot token (xoxb-). Get from OAuth & Permissions after installing your app. Required scopes: chat:write, app_mentions:read, channels:history, groups:history, im:history, im:read, im:write, mpim:history, mpim:read, users:read, files:read, files:write",
             "Slack Bot Token (xoxb-...)",
             Some("https://api.slack.com/apps"),
             Some("In your Slack app, add the required bot scopes, install the app to the workspace, "
@@ -4102,9 +4083,7 @@ fn optional_env_entries() -> Map<String, Value> {
     entries.insert(
         "SLACK_APP_TOKEN".into(),
         Value::Object(msg().entry(
-            "Slack app-level token (xapp-) for Socket Mode. Get from Basic Information → App-Level "
-            "Tokens. Also ensure Event Subscriptions include: message.im, message.channels, "
-            "message.groups, message.mpim, app_mention",
+            "Slack app-level token (xapp-) for Socket Mode. Get from Basic Information → App-Level Tokens. Also ensure Event Subscriptions include: message.im, message.channels, message.groups, message.mpim, app_mention",
             "Slack App Token (xapp-...)",
             Some("https://api.slack.com/apps"),
             Some("In your Slack app, enable Socket Mode, then create Basic Information > App-Level "
@@ -4116,8 +4095,7 @@ fn optional_env_entries() -> Map<String, Value> {
     entries.insert(
         "SLACK_ALLOWED_USERS".into(),
         Value::Object(msg().entry(
-            "Comma-separated Slack member IDs allowed to use Hermes, e.g. U01ABC2DEF3. Without "
-            "this, Slack may connect but deny messages by default.",
+            "Comma-separated Slack member IDs allowed to use Hermes, e.g. U01ABC2DEF3. Without this, Slack may connect but deny messages by default.",
             "Allowed Slack member IDs",
             Some("https://api.slack.com/apps"),
             Some("In Slack, open your profile, choose More or the three-dot menu, then Copy member "
@@ -4162,8 +4140,7 @@ fn optional_env_entries() -> Map<String, Value> {
     entries.insert(
         "MATTERMOST_REQUIRE_MENTION".into(),
         Value::Object(msg().entry(
-            "Require @mention in Mattermost channels (default: true). Set to false to respond to "
-            "all messages.",
+            "Require @mention in Mattermost channels (default: true). Set to false to respond to all messages.",
             "Require @mention in channels",
             None,
             None,
@@ -4229,8 +4206,7 @@ fn optional_env_entries() -> Map<String, Value> {
     entries.insert(
         "MATRIX_REQUIRE_MENTION".into(),
         Value::Object(msg().entry(
-            "Require @mention in Matrix rooms (default: true). Set to false to respond to all "
-            "messages.",
+            "Require @mention in Matrix rooms (default: true). Set to false to respond to all messages.",
             "Require @mention in rooms (true/false)",
             None,
             None,
@@ -4285,8 +4261,7 @@ fn optional_env_entries() -> Map<String, Value> {
     entries.insert(
         "MATRIX_RECOVERY_KEY".into(),
         Value::Object(msg().entry(
-            "Matrix recovery key for cross-signing verification after device key rotation (from "
-            "Element: Settings → Security → Recovery Key)",
+            "Matrix recovery key for cross-signing verification after device key rotation (from Element: Settings → Security → Recovery Key)",
             "Matrix recovery key",
             None,
             None,
@@ -4418,8 +4393,7 @@ fn optional_env_entries() -> Map<String, Value> {
     entries.insert(
         "API_SERVER_ENABLED".into(),
         Value::Object(msg().entry(
-            "Enable the OpenAI-compatible API server (true/false). Allows frontends like Open "
-            "WebUI, LobeChat, etc. to connect.",
+            "Enable the OpenAI-compatible API server (true/false). Allows frontends like Open WebUI, LobeChat, etc. to connect.",
             "Enable API server (true/false)",
             None,
             None,
@@ -4430,8 +4404,7 @@ fn optional_env_entries() -> Map<String, Value> {
     entries.insert(
         "API_SERVER_KEY".into(),
         Value::Object(msg().entry(
-            "Bearer token for API server authentication. Required whenever the API server is "
-            "enabled; server refuses to start without it.",
+            "Bearer token for API server authentication. Required whenever the API server is enabled; server refuses to start without it.",
             "API server auth key",
             None,
             None,
@@ -4456,8 +4429,7 @@ fn optional_env_entries() -> Map<String, Value> {
     entries.insert(
         "API_SERVER_HOST".into(),
         Value::Object(msg().entry(
-            "Host/bind address for the API server (default: 127.0.0.1). API_SERVER_KEY is still "
-            "required even on loopback binds.",
+            "Host/bind address for the API server (default: 127.0.0.1). API_SERVER_KEY is still required even on loopback binds.",
             "API server host",
             None,
             None,
@@ -4468,8 +4440,7 @@ fn optional_env_entries() -> Map<String, Value> {
     entries.insert(
         "API_SERVER_MODEL_NAME".into(),
         Value::Object(msg().entry(
-            "Model name advertised on /v1/models. Defaults to the profile name (or 'hermes-agent' "
-            "for the default profile). Useful for multi-user setups with OpenWebUI.",
+            "Model name advertised on /v1/models. Defaults to the profile name (or 'hermes-agent' for the default profile). Useful for multi-user setups with OpenWebUI.",
             "API server model name",
             None,
             None,
@@ -4480,10 +4451,7 @@ fn optional_env_entries() -> Map<String, Value> {
     entries.insert(
         "GATEWAY_PROXY_URL".into(),
         Value::Object(msg().entry(
-            "URL of a remote Hermes API server to forward messages to (proxy mode). When set, the "
-            "gateway handles platform I/O only — all agent work is delegated to the remote server. "
-            "Use for Docker E2EE containers that relay to a host agent. Also configurable via "
-            "gateway.proxy_url in config.yaml.",
+            "URL of a remote Hermes API server to forward messages to (proxy mode). When set, the gateway handles platform I/O only — all agent work is delegated to the remote server. Use for Docker E2EE containers that relay to a host agent. Also configurable via gateway.proxy_url in config.yaml.",
             "Remote Hermes API server URL (e.g. http://192.168.1.100:8642)",
             None,
             None,
@@ -4494,8 +4462,7 @@ fn optional_env_entries() -> Map<String, Value> {
     entries.insert(
         "GATEWAY_PROXY_KEY".into(),
         Value::Object(msg().entry(
-            "Bearer token for authenticating with the remote Hermes API server (proxy mode). Must "
-            "match the API_SERVER_KEY on the remote host.",
+            "Bearer token for authenticating with the remote Hermes API server (proxy mode). Must match the API_SERVER_KEY on the remote host.",
             "Remote API server auth key",
             None,
             None,
@@ -4531,8 +4498,7 @@ fn optional_env_entries() -> Map<String, Value> {
     entries.insert(
         "WEBHOOK_SECRET".into(),
         Value::Object(msg().entry(
-            "Global HMAC secret for webhook signature validation (overridable per route in "
-            "config.yaml).",
+            "Global HMAC secret for webhook signature validation (overridable per route in config.yaml).",
             "Webhook secret",
             None,
             None,
@@ -4545,8 +4511,7 @@ fn optional_env_entries() -> Map<String, Value> {
     entries.insert(
         "SUDO_PASSWORD".into(),
         Value::Object(setting().entry(
-            "Sudo password for terminal commands requiring root access; set to an explicit empty "
-            "string to try empty without prompting",
+            "Sudo password for terminal commands requiring root access; set to an explicit empty string to try empty without prompting",
             "Sudo password",
             None,
             None,
