@@ -56,12 +56,14 @@ pub use security::{
     check_message_size, idempotency_key, verify_hmac_sha256, verify_webhook_timestamp, DeadLetter,
     RetryPolicy, MAX_INBOUND_MESSAGE_BYTES, MAX_OUTBOUND_MESSAGE_BYTES,
 };
+pub use resolver::system_tool;
 pub use slack::SlackAdapter;
 pub mod adapter;
 pub mod discord;
 pub mod matrix;
 pub mod metrics;
 pub mod platforms;
+pub mod resolver;
 pub mod security;
 pub mod slack;
 pub mod slack_image_batch;
