@@ -18,6 +18,8 @@ fn budgets_match_upstream_pins() {
 fn budgets_are_strictly_ordered_verify_over_handoff_over_rollback() {
     // Verify is the floor for the whole boot, handoff advisory, rollback
     // the tightest bound (old address stays dark only briefly).
-    assert!(VERIFY_SECONDS > RESTART_HANDOFF_SECONDS);
-    assert!(RESTART_HANDOFF_SECONDS > ROLLBACK_VERIFY_SECONDS);
+    const {
+        assert!(VERIFY_SECONDS > RESTART_HANDOFF_SECONDS);
+        assert!(RESTART_HANDOFF_SECONDS > ROLLBACK_VERIFY_SECONDS);
+    }
 }
