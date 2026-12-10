@@ -8,7 +8,7 @@
 //!
 //! Port status: atomic/JSON/YAML/proxy/truthy/urls carried from 5d59366;
 //! `utils.files` and `utils.git` re-certified @ a6d60ed on 2026-12-05. The
-//! remaining `utils/*` rows (env, text, path_safety, spill_safety,
+//! remaining `utils/*` rows (env, text, spill_safety,
 //! url_safety) are tracked in `CONVERSION-LEDGER.md`. PARITY notes in each module
 //! (PORT SEAMS). Key documented divergences (PLAN.md §5):
 //! - YAML emission uses this crate's IndentDuzzer-shaped renderer, not
@@ -28,6 +28,7 @@ pub mod atomic;
 pub mod files;
 pub mod git;
 pub mod json;
+pub mod path_safety;
 pub mod proxy;
 pub mod text;
 pub mod truthy;
