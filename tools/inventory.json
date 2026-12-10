@@ -7,14 +7,14 @@
     "production_modules": 6383,
     "production_lines": 1791438,
     "status_counts": {
-      "done": 136,
+      "done": 137,
       "partial": 105,
-      "missing": 17852
+      "missing": 17851
     },
     "prod_status_counts": {
-      "done": 134,
+      "done": 135,
       "partial": 105,
-      "missing": 6144
+      "missing": 6143
     },
     "packages": {
       "tests.tui_gateway": {
@@ -75,9 +75,9 @@
         "lines": 347809,
         "modules": 934,
         "status": {
-          "missing": 899,
+          "missing": 898,
           "partial": 20,
-          "done": 15
+          "done": 16
         }
       },
       "tests.hermes_cli": {
@@ -116783,7 +116783,7 @@
     "hermes_cli.gateway_migrate_backends_timeouts": {
       "lines": 19,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "hermes_cli.subcommands.moa": {
