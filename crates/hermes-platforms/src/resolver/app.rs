@@ -1408,7 +1408,10 @@ mod tests {
     const TOKEN: &str = "tok-3e1f9c-unique-fixture-value";
 
     fn unique_tmp(name: &str) -> PathBuf {
-        env::temp_dir().join(format!("hermes-resolver-app-{name}-{}", std::process::id()))
+        let dir_name = format!("hermes-resolver-app-{name}-{}", std::process::id());
+        let path = env::temp_dir().join(dir_name);
+        fs::create_dir_all(&path).unwrap();
+        path
     }
 
     fn platform() -> &'static str {

@@ -307,6 +307,7 @@ impl XmlParser<'_> {
         match name.as_str() {
             "plist" => {
                 let value = self.parse_value()?;
+                self.skip_text();
                 self.expect_close("plist")?;
                 Ok(value)
             }
@@ -409,14 +410,16 @@ fn parse_binary(data: &[u8]) -> Result<PlistValue, &'static str> {
     if table_end > data.len() {
         return Err("ValueError");
     }
-    BinaryReader {
+    let reader = BinaryReader {
         data,
         offset_size,
         ref_size,
         num_objects,
         table_offset,
-    }
-    .object(top_object)
+    };
+    // Upstream indexes `objects[top_object]`: resolve the top object's table
+    // index to its offset before reading it.
+    reader.object(reader.object_offset(top_object)?)
 }
 
 struct BinaryReader<'a> {
