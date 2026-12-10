@@ -168,7 +168,11 @@ pub fn parse_cpuinfo(text: &str, device_tree_model: &str) -> String {
             }
         }
     }
-    device_tree_model.replace('\0', "").replace('_', " ").trim().to_owned()
+    device_tree_model
+        .replace('\0', "")
+        .replace('_', " ")
+        .trim()
+        .to_owned()
 }
 
 /// Read a probe file, capped like upstream `_read_text` and UTF-8 lossy with a
@@ -321,8 +325,7 @@ fn ram_total_bytes_uncached() -> Option<u64> {
 }
 
 /// PCI vendor ids; a discrete vendor wins over an integrated one on hybrid machines.
-const GPU_PCI_VENDORS: &[(&str, &str)] =
-    &[("10de", "nvidia"), ("1002", "amd"), ("8086", "intel")];
+const GPU_PCI_VENDORS: &[(&str, &str)] = &[("10de", "nvidia"), ("1002", "amd"), ("8086", "intel")];
 const GPU_PRIORITY: [&str; 3] = ["nvidia", "amd", "intel"];
 #[cfg(windows)]
 const DISPLAY_CLASS_KEY: &str =
@@ -345,8 +348,7 @@ pub fn classify_gpu_vendors(vendor_ids: &[String]) -> &'static str {
     if !vendor_ids.is_empty() && vendor_ids.iter().all(|id| id.trim().is_empty()) {
         return "unknown";
     }
-    let found: Vec<Option<&'static str>> =
-        vendor_ids.iter().map(|id| gpu_pci_vendor(id)).collect();
+    let found: Vec<Option<&'static str>> = vendor_ids.iter().map(|id| gpu_pci_vendor(id)).collect();
     GPU_PRIORITY
         .iter()
         .copied()
@@ -420,7 +422,9 @@ pub fn parse_windows_display_adapters(
 /// ``None`` when the class key cannot be opened.
 #[cfg(windows)]
 fn windows_display_adapters() -> Option<Vec<(String, String, String)>> {
-    WINDOWS_DISPLAY_ADAPTERS.get_or_init(os_windows::display_adapter_rows).clone()
+    WINDOWS_DISPLAY_ADAPTERS
+        .get_or_init(os_windows::display_adapter_rows)
+        .clone()
 }
 
 /// The WSL GPU bridge mounts the Windows NVIDIA driver's CUDA library here only
@@ -450,7 +454,10 @@ pub fn gpu_class(darwin_display_vendor_ids: Option<&[String]>) -> &'static str {
     #[cfg(windows)]
     {
         let vendors = windows_display_adapters().map(|adapters| {
-            adapters.into_iter().map(|(vendor, _, _)| vendor).collect::<Vec<_>>()
+            adapters
+                .into_iter()
+                .map(|(vendor, _, _)| vendor)
+                .collect::<Vec<_>>()
         });
         return match vendors {
             None => "unknown",
@@ -503,9 +510,11 @@ fn pci_id(device_hex: &str) -> Option<u64> {
         .strip_prefix("0x")
         .or_else(|| device_hex.strip_prefix("0X"))
         .unwrap_or(device_hex);
-    u64::from_str_radix(hex, 16)
-        .ok()
-        .and_then(|device| device.checked_shl(16).map(|device| device | NVIDIA_PCI_VENDOR))
+    u64::from_str_radix(hex, 16).ok().and_then(|device| {
+        device
+            .checked_shl(16)
+            .map(|device| device | NVIDIA_PCI_VENDOR)
+    })
 }
 
 /// The NVIDIA entries of parsed Windows display adapters.
@@ -747,7 +756,9 @@ fn interface_addresses() -> Result<Vec<std::net::IpAddr>, std::io::Error> {
             let address = match family {
                 AF_INET => {
                     let octets = unsafe { std::slice::from_raw_parts(base.add(4), 4) };
-                    Some(IpAddr::V4(Ipv4Addr::new(octets[0], octets[1], octets[2], octets[3])))
+                    Some(IpAddr::V4(Ipv4Addr::new(
+                        octets[0], octets[1], octets[2], octets[3],
+                    )))
                 }
                 AF_INET6 => {
                     let octets = unsafe { std::slice::from_raw_parts(base.add(8), 16) };
@@ -917,7 +928,7 @@ mod os_windows {
     use std::os::windows::ffi::OsStrExt;
     use std::ptr::null_mut;
 
-    use super::{GPU_SCAN_LIMIT, parse_windows_display_adapters, DISPLAY_CLASS_KEY};
+    use super::{parse_windows_display_adapters, DISPLAY_CLASS_KEY, GPU_SCAN_LIMIT};
 
     type Hkey = isize;
 
@@ -986,7 +997,13 @@ mod os_windows {
         let mut key: Hkey = 0;
         // SAFETY: registry FFI; the key is closed on every path below.
         let opened = unsafe {
-            RegOpenKeyExW(HKEY_LOCAL_MACHINE, wide(subkey).as_ptr(), 0, KEY_READ, &mut key)
+            RegOpenKeyExW(
+                HKEY_LOCAL_MACHINE,
+                wide(subkey).as_ptr(),
+                0,
+                KEY_READ,
+                &mut key,
+            )
         };
         if opened != 0 {
             return String::new();
@@ -996,7 +1013,14 @@ mod os_windows {
         let mut size: u32 = 0;
         // SAFETY: two-call value query; the buffer is sized by the first call.
         let status = unsafe {
-            RegQueryValueExW(key, name.as_ptr(), null_mut(), &mut value_type, null_mut(), &mut size)
+            RegQueryValueExW(
+                key,
+                name.as_ptr(),
+                null_mut(),
+                &mut value_type,
+                null_mut(),
+                &mut size,
+            )
         };
         let mut data = vec![0u8; (size as usize).max(8)];
         let status = if status == 0 || status == ERROR_MORE_DATA {
@@ -1042,7 +1066,11 @@ mod os_windows {
         let mut native_machine: u16 = 0;
         // SAFETY: plain FFI query on the current pseudo-process handle.
         let ok = unsafe {
-            IsWow64Process2(GetCurrentProcess(), &mut process_machine, &mut native_machine)
+            IsWow64Process2(
+                GetCurrentProcess(),
+                &mut process_machine,
+                &mut native_machine,
+            )
         };
         if ok == 0 {
             return None;
@@ -1233,13 +1261,22 @@ mod os_macos {
         let mut buffer = vec![0u8; size];
         // SAFETY: the buffer was sized by the size query above.
         let ok = unsafe {
-            sysctlbyname(cname.as_ptr(), buffer.as_mut_ptr().cast(), &mut size, null_mut(), 0)
+            sysctlbyname(
+                cname.as_ptr(),
+                buffer.as_mut_ptr().cast(),
+                &mut size,
+                null_mut(),
+                0,
+            )
         };
         if ok != 0 {
             return String::new();
         }
         let valid = &buffer[..size.min(buffer.len())];
-        let len = valid.iter().position(|&byte| byte == 0).unwrap_or(valid.len());
+        let len = valid
+            .iter()
+            .position(|&byte| byte == 0)
+            .unwrap_or(valid.len());
         String::from_utf8_lossy(&valid[..len]).trim().to_owned()
     }
 }
@@ -1302,7 +1339,11 @@ mod tests {
             r"pci\ven_10de&dev_2e06&subsys_33091043",
             "NVIDIA RTX Spark N1X (5120-core Blackwell RTX GPU)",
         ),
-        ("0003", "RdpIdd_IndirectDisplay", "Microsoft Remote Display Adapter"),
+        (
+            "0003",
+            "RdpIdd_IndirectDisplay",
+            "Microsoft Remote Display Adapter",
+        ),
         ("Configuration", "", ""),
     ];
 
@@ -1315,8 +1356,10 @@ mod tests {
     #[test]
     fn windows_display_adapters_classify_the_gpu() {
         let adapters = n1x_adapters();
-        let vendors: Vec<String> =
-            adapters.iter().map(|(vendor, _, _)| vendor.clone()).collect();
+        let vendors: Vec<String> = adapters
+            .iter()
+            .map(|(vendor, _, _)| vendor.clone())
+            .collect();
         assert_eq!(classify_gpu_vendors(&vendors), "nvidia");
 
         let remote = parse_windows_display_adapters(&[(
@@ -1324,13 +1367,14 @@ mod tests {
             "RdpIdd_IndirectDisplay",
             "Microsoft Remote Display Adapter",
         )]);
-        let vendors: Vec<String> =
-            remote.iter().map(|(vendor, _, _)| vendor.clone()).collect();
+        let vendors: Vec<String> = remote.iter().map(|(vendor, _, _)| vendor.clone()).collect();
         assert_eq!(classify_gpu_vendors(&vendors), "none");
 
         let unreadable = parse_windows_display_adapters(&[("0000", "", "")]);
-        let vendors: Vec<String> =
-            unreadable.iter().map(|(vendor, _, _)| vendor.clone()).collect();
+        let vendors: Vec<String> = unreadable
+            .iter()
+            .map(|(vendor, _, _)| vendor.clone())
+            .collect();
         assert_eq!(classify_gpu_vendors(&vendors), "unknown");
     }
 
@@ -1376,7 +1420,10 @@ mod tests {
             parse_cpuinfo_vendor("processor : 0\nCPU implementer : 0x61\n"),
             "Apple"
         );
-        assert_eq!(parse_cpuinfo_vendor("processor : 0\nCPU implementer : 0xee\n"), "");
+        assert_eq!(
+            parse_cpuinfo_vendor("processor : 0\nCPU implementer : 0xee\n"),
+            ""
+        );
         assert_eq!(parse_cpuinfo_vendor("processor : 0\n"), "");
     }
 
@@ -1405,7 +1452,10 @@ mod tests {
             parse_cpuinfo("processor : 0\nHardware : ARM Board\n", "Ignored_Model\0"),
             "ARM Board"
         );
-        assert_eq!(parse_cpuinfo("processor : 0\n", "Vendor_Board_Name\0"), "Vendor Board Name");
+        assert_eq!(
+            parse_cpuinfo("processor : 0\n", "Vendor_Board_Name\0"),
+            "Vendor Board Name"
+        );
         assert_eq!(parse_cpuinfo("", ""), "");
     }
 
@@ -1452,15 +1502,29 @@ mod tests {
             ]
         );
         let mixed = vec![
-            ("10DE".to_owned(), "2E03".to_owned(), "NVIDIA RTX".to_owned()),
+            (
+                "10DE".to_owned(),
+                "2E03".to_owned(),
+                "NVIDIA RTX".to_owned(),
+            ),
             ("8086".to_owned(), "9A49".to_owned(), "Intel UHD".to_owned()),
-            ("10de".to_owned(), "".to_owned(), "Unreadable NVIDIA".to_owned()),
+            (
+                "10de".to_owned(),
+                "".to_owned(),
+                "Unreadable NVIDIA".to_owned(),
+            ),
         ];
         assert_eq!(
             nvidia_gpus_from_adapters(&mixed),
             vec![
-                NvidiaGpu { name: "NVIDIA RTX".to_owned(), pci_id: Some(0x2E03_10DE) },
-                NvidiaGpu { name: "Unreadable NVIDIA".to_owned(), pci_id: None },
+                NvidiaGpu {
+                    name: "NVIDIA RTX".to_owned(),
+                    pci_id: Some(0x2E03_10DE)
+                },
+                NvidiaGpu {
+                    name: "Unreadable NVIDIA".to_owned(),
+                    pci_id: None
+                },
             ]
         );
     }
@@ -1490,7 +1554,10 @@ mod tests {
         assert_eq!(classify_gpu_vendors(&["8086".to_owned()]), "intel");
         assert_eq!(classify_gpu_vendors(&["ffff".to_owned()]), "none");
         assert_eq!(classify_gpu_vendors(&[]), "none");
-        assert_eq!(classify_gpu_vendors(&["".to_owned(), "  ".to_owned()]), "unknown");
+        assert_eq!(
+            classify_gpu_vendors(&["".to_owned(), "  ".to_owned()]),
+            "unknown"
+        );
     }
 
     #[test]
@@ -1532,7 +1599,10 @@ mod tests {
         } else if cfg!(target_os = "linux") {
             assert_eq!(os_family(), "linux");
         }
-        assert!(matches!(process_arch(), "amd64" | "arm64" | "x86" | "unknown"));
+        assert!(matches!(
+            process_arch(),
+            "amd64" | "arm64" | "x86" | "unknown"
+        ));
     }
 
     // Upstream test_facts.py @pytest.mark.platforms("linux"): live facts match
@@ -1576,8 +1646,11 @@ mod tests {
     fn windows_native_arch_matches_registry_identifier() {
         clear_caches();
         let identifier = os_windows::registry_str(CPU_KEY, "Identifier");
-        let expected =
-            if identifier.to_uppercase().starts_with("ARMV8") { "arm64" } else { "amd64" };
+        let expected = if identifier.to_uppercase().starts_with("ARMV8") {
+            "arm64"
+        } else {
+            "amd64"
+        };
         assert_eq!(native_arch(), expected);
         clear_caches();
     }

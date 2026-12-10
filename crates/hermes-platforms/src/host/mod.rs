@@ -12,5 +12,5 @@ pub use facts::{
     interactive_session, native_arch, normalize_arch, nvidia_gpus, nvidia_gpus_from_adapters,
     os_family, parse_cpuinfo, parse_cpuinfo_vendor, parse_meminfo_total, parse_nvidia_gpu_model,
     parse_windows_display_adapters, process_arch, ram_total_bytes, windows_native_arch,
-    windows_session_id, HasInterfaceAddressError, IMAGE_FILE_MACHINE, NvidiaGpu,
+    windows_session_id, HasInterfaceAddressError, NvidiaGpu, IMAGE_FILE_MACHINE,
 };
