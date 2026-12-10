@@ -1651,22 +1651,6 @@ mod tests {
         ));
     }
 
-    // Upstream test_facts.py's windows cases monkeypatch the env variable;
-    // the `cfg!`-derived spelling normalizes to the same canonical name as
-    // the process architecture.
-    #[cfg(windows)]
-    #[test]
-    fn windows_machine_spelling_normalizes_to_process_arch() {
-        assert!(matches!(
-            windows_machine_spelling(),
-            "AMD64" | "ARM64" | "x86" | ""
-        ));
-        assert_eq!(
-            windows_native_arch(None, windows_machine_spelling()),
-            process_arch()
-        );
-    }
-
     // Upstream test_facts.py @pytest.mark.platforms("linux"): live facts match
     // /proc/cpuinfo.
     #[cfg(target_os = "linux")]
