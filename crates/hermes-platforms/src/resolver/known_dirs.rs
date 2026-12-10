@@ -52,7 +52,11 @@ pub fn rust_tool_dirs() -> &'static [&'static str] {
 /// JavaScript ecosystem global installs: npm, Bun, Volta.
 pub fn node_tool_dirs() -> &'static [&'static str] {
     if cfg!(windows) {
-        &["%APPDATA%/npm", "%USERPROFILE%/.bun/bin", "%LOCALAPPDATA%/Volta/bin"]
+        &[
+            "%APPDATA%/npm",
+            "%USERPROFILE%/.bun/bin",
+            "%LOCALAPPDATA%/Volta/bin",
+        ]
     } else {
         &["~/.npm-global/bin", "~/.bun/bin", "~/.volta/bin"]
     }
@@ -80,7 +84,10 @@ pub fn machine_marker_files() -> &'static [&'static str] {
     } else if cfg!(target_os = "macos") {
         &["~/Library/Application Support/Nous Research/.machine"]
     } else {
-        &["$XDG_STATE_HOME/nous-research/.machine", "~/.local/state/nous-research/.machine"]
+        &[
+            "$XDG_STATE_HOME/nous-research/.machine",
+            "~/.local/state/nous-research/.machine",
+        ]
     }
 }
 
@@ -131,7 +138,12 @@ pub fn mac_privacy_protected_dirs() -> &'static [&'static str] {
         return &[];
     }
     // Upstream marks this tuple `# windows-footgun: ok — macOS only`.
-    &["~/Documents", "~/Desktop", "~/Downloads", "~/Library/Mobile Documents"]
+    &[
+        "~/Documents",
+        "~/Desktop",
+        "~/Downloads",
+        "~/Library/Mobile Documents",
+    ]
 }
 
 /// User-scope program install locations on Windows.
@@ -168,7 +180,10 @@ pub fn mac_application_dirs() -> &'static [&'static str] {
 /// (system, then per-user).
 pub fn flatpak_export_dirs() -> &'static [&'static str] {
     if cfg!(target_os = "linux") {
-        &["/var/lib/flatpak/exports/bin", "~/.local/share/flatpak/exports/bin"]
+        &[
+            "/var/lib/flatpak/exports/bin",
+            "~/.local/share/flatpak/exports/bin",
+        ]
     } else {
         &[]
     }
@@ -203,7 +218,10 @@ mod tests {
         ];
         let every: Vec<&str> = tables.iter().flat_map(|t| t.iter().copied()).collect();
 
-        assert!(!every.is_empty(), "at least one table applies on every host");
+        assert!(
+            !every.is_empty(),
+            "at least one table applies on every host"
+        );
         if cfg!(windows) {
             assert!(!every.iter().any(|d| d.starts_with('/')));
         } else {
@@ -224,7 +242,11 @@ mod tests {
             assert_eq!(rust_tool_dirs(), &["%USERPROFILE%/.cargo/bin"][..]);
             assert_eq!(
                 node_tool_dirs(),
-                &["%APPDATA%/npm", "%USERPROFILE%/.bun/bin", "%LOCALAPPDATA%/Volta/bin"][..]
+                &[
+                    "%APPDATA%/npm",
+                    "%USERPROFILE%/.bun/bin",
+                    "%LOCALAPPDATA%/Volta/bin"
+                ][..]
             );
             assert_eq!(hermes_vendored_dirs(), &["%USERPROFILE%/.hermes/bin"][..]);
             assert_eq!(
@@ -264,7 +286,10 @@ mod tests {
             assert!(flatpak_export_dirs().is_empty());
             assert!(snap_bin_dirs().is_empty());
         } else if cfg!(target_os = "macos") {
-            assert_eq!(homebrew_dirs(), &["/opt/homebrew/bin", "/usr/local/bin"][..]);
+            assert_eq!(
+                homebrew_dirs(),
+                &["/opt/homebrew/bin", "/usr/local/bin"][..]
+            );
             assert_eq!(user_local_bin(), &["~/.local/bin"][..]);
             assert_eq!(rust_tool_dirs(), &["~/.cargo/bin"][..]);
             assert_eq!(
@@ -284,11 +309,19 @@ mod tests {
             assert!(system_gateway_service_definition_globs().is_empty());
             assert_eq!(
                 mac_privacy_protected_dirs(),
-                &["~/Documents", "~/Desktop", "~/Downloads", "~/Library/Mobile Documents"][..]
+                &[
+                    "~/Documents",
+                    "~/Desktop",
+                    "~/Downloads",
+                    "~/Library/Mobile Documents"
+                ][..]
             );
             assert!(windows_user_program_dirs().is_empty());
             assert!(visual_studio_installer_dirs().is_empty());
-            assert_eq!(mac_application_dirs(), &["/Applications", "~/Applications"][..]);
+            assert_eq!(
+                mac_application_dirs(),
+                &["/Applications", "~/Applications"][..]
+            );
             assert!(flatpak_export_dirs().is_empty());
             assert!(snap_bin_dirs().is_empty());
         } else {
@@ -331,7 +364,10 @@ mod tests {
             if cfg!(target_os = "linux") {
                 assert_eq!(
                     flatpak_export_dirs(),
-                    &["/var/lib/flatpak/exports/bin", "~/.local/share/flatpak/exports/bin"][..]
+                    &[
+                        "/var/lib/flatpak/exports/bin",
+                        "~/.local/share/flatpak/exports/bin"
+                    ][..]
                 );
                 assert_eq!(snap_bin_dirs(), &["/snap/bin"][..]);
             }
