@@ -1016,5 +1016,14 @@
   },
   "utils.urls": {
     "status": "done"
+  },
+  "hermes_agent.compat.__init__": {
+    "status": "done"
+  },
+  "hermes_agent.__init__": {
+    "status": "done"
+  },
+  "hermes_platform.__init__": {
+    "status": "done"
   }
 }
