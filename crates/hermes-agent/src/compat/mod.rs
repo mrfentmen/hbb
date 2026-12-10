@@ -217,6 +217,7 @@ mod tests {
 pub mod finder;
 pub mod loaded_modules;
 pub mod moves;
+pub mod paths;
 pub mod required_names;
 
 pub use loaded_modules::rebind_loaded_modules;
