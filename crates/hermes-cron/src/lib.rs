@@ -52,9 +52,7 @@ pub mod tz;
 #[cfg(test)]
 mod tests;
 
-pub use constants::{
-    is_recurring, is_recurring_schedule, NOT_RUNNABLE_ERROR,
-};
+pub use constants::{is_recurring, is_recurring_schedule, NOT_RUNNABLE_ERROR};
 pub use cron_expr::CronExpr;
 pub use delivery_origin::{stamp_origin_discriminators, DeliveryOrigin};
 pub use error::{CronError, SCHEDULE_USAGE};
