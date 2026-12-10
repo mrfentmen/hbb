@@ -91,7 +91,7 @@ pub enum HasInterfaceAddressError {
 /// scoped or non-numeric host is an error, not `false`.
 pub fn has_interface_address(host: &str) -> Result<bool, HasInterfaceAddressError> {
     let wanted: std::net::IpAddr = host.parse()?;
-    Ok(interface_addresses()?.iter().any(|addr| *addr == wanted))
+    Ok(interface_addresses()?.contains(&wanted))
 }
 
 /// Return the current platform identifier (`sys.platform`).
@@ -138,18 +138,18 @@ fn native_arch_uncached() -> &'static str {
     #[cfg(windows)]
     {
         let machine = std::env::var("PROCESSOR_ARCHITECTURE").unwrap_or_default();
-        return windows_native_arch(os_windows::wow64_native_machine(), &machine);
+        windows_native_arch(os_windows::wow64_native_machine(), &machine)
     }
     #[cfg(target_os = "macos")]
     {
         if process_arch() == "amd64" && os_macos::sysctl_int(b"sysctl.proc_translated") == Some(1) {
             return "arm64";
         }
-        return process_arch();
+        process_arch()
     }
     #[cfg(not(any(windows, target_os = "macos")))]
     {
-        return process_arch();
+        process_arch()
     }
 }
 
@@ -194,18 +194,18 @@ pub fn cpu_model() -> String {
 fn cpu_model_uncached() -> String {
     #[cfg(windows)]
     {
-        return os_windows::registry_str(CPU_KEY, "ProcessorNameString");
+        os_windows::registry_str(CPU_KEY, "ProcessorNameString")
     }
     #[cfg(target_os = "macos")]
     {
-        return os_macos::sysctl_str(b"machdep.cpu.brand_string");
+        os_macos::sysctl_str(b"machdep.cpu.brand_string")
     }
     #[cfg(not(any(windows, target_os = "macos")))]
     {
-        return parse_cpuinfo(
+        parse_cpuinfo(
             &read_text("/proc/cpuinfo", 65_536),
             &read_text("/proc/device-tree/model", 512),
-        );
+        )
     }
 }
 
@@ -268,18 +268,18 @@ pub fn cpu_vendor() -> String {
 fn cpu_vendor_uncached() -> String {
     #[cfg(windows)]
     {
-        return os_windows::registry_str(CPU_KEY, "VendorIdentifier");
+        os_windows::registry_str(CPU_KEY, "VendorIdentifier")
     }
     #[cfg(target_os = "macos")]
     {
         if native_arch() == "arm64" {
             return "Apple".to_owned();
         }
-        return os_macos::sysctl_str(b"machdep.cpu.vendor");
+        os_macos::sysctl_str(b"machdep.cpu.vendor")
     }
     #[cfg(not(any(windows, target_os = "macos")))]
     {
-        return parse_cpuinfo_vendor(&read_text("/proc/cpuinfo", 65_536)).to_owned();
+        parse_cpuinfo_vendor(&read_text("/proc/cpuinfo", 65_536)).to_owned()
     }
 }
 
@@ -311,16 +311,16 @@ pub fn ram_total_bytes() -> Option<u64> {
 fn ram_total_bytes_uncached() -> Option<u64> {
     #[cfg(windows)]
     {
-        return os_windows::ram_total();
+        os_windows::ram_total()
     }
     #[cfg(target_os = "macos")]
     {
         // `... or None`: a zero answer is unavailable.
-        return os_macos::sysctl_u64(b"hw.memsize").filter(|bytes| *bytes != 0);
+        os_macos::sysctl_u64(b"hw.memsize").filter(|bytes| *bytes != 0)
     }
     #[cfg(not(any(windows, target_os = "macos")))]
     {
-        return parse_meminfo_total(&read_text("/proc/meminfo", 4096));
+        parse_meminfo_total(&read_text("/proc/meminfo", 4096))
     }
 }
 
@@ -330,6 +330,7 @@ const GPU_PRIORITY: [&str; 3] = ["nvidia", "amd", "intel"];
 #[cfg(windows)]
 const DISPLAY_CLASS_KEY: &str =
     "SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}";
+#[cfg(any(windows, target_os = "linux"))]
 const GPU_SCAN_LIMIT: usize = 16;
 
 fn gpu_pci_vendor(id: &str) -> Option<&'static str> {
@@ -446,10 +447,10 @@ pub fn gpu_class(darwin_display_vendor_ids: Option<&[String]>) -> &'static str {
         if native_arch() == "arm64" {
             return "apple_silicon";
         }
-        return match darwin_display_vendor_ids {
+        match darwin_display_vendor_ids {
             None => "unknown",
             Some(vendor_ids) => classify_gpu_vendors(vendor_ids),
-        };
+        }
     }
     #[cfg(windows)]
     {
@@ -459,10 +460,10 @@ pub fn gpu_class(darwin_display_vendor_ids: Option<&[String]>) -> &'static str {
                 .map(|(vendor, _, _)| vendor)
                 .collect::<Vec<_>>()
         });
-        return match vendors {
+        match vendors {
             None => "unknown",
             Some(vendor_ids) => classify_gpu_vendors(&vendor_ids),
-        };
+        }
     }
     #[cfg(not(any(windows, target_os = "macos")))]
     {
@@ -471,10 +472,10 @@ pub fn gpu_class(darwin_display_vendor_ids: Option<&[String]>) -> &'static str {
         {
             return "nvidia";
         }
-        return match linux_gpu_vendor_ids() {
+        match linux_gpu_vendor_ids() {
             None => "unknown",
             Some(vendor_ids) => classify_gpu_vendors(&vendor_ids),
-        };
+        }
     }
 }
 
@@ -570,18 +571,18 @@ pub fn nvidia_gpus() -> Vec<NvidiaGpu> {
 fn nvidia_gpus_uncached() -> Vec<NvidiaGpu> {
     #[cfg(windows)]
     {
-        return match windows_display_adapters() {
+        match windows_display_adapters() {
             None => Vec::new(),
             Some(adapters) => nvidia_gpus_from_adapters(&adapters),
-        };
+        }
     }
     #[cfg(target_os = "linux")]
     {
-        return linux_nvidia_gpus();
+        linux_nvidia_gpus()
     }
     #[cfg(not(any(windows, target_os = "linux")))]
     {
-        return Vec::new();
+        Vec::new()
     }
 }
 
@@ -591,11 +592,11 @@ fn nvidia_gpus_uncached() -> Vec<NvidiaGpu> {
 pub fn windows_session_id() -> Option<u32> {
     #[cfg(windows)]
     {
-        return os_windows::session_id();
+        os_windows::session_id()
     }
     #[cfg(not(windows))]
     {
-        return None;
+        None
     }
 }
 
@@ -603,15 +604,15 @@ pub fn windows_session_id() -> Option<u32> {
 pub fn interactive_session() -> bool {
     #[cfg(windows)]
     {
-        return windows_interactive_session();
+        windows_interactive_session()
     }
     #[cfg(target_os = "linux")]
     {
-        return linux_interactive_session();
+        linux_interactive_session()
     }
     #[cfg(not(any(windows, target_os = "linux")))]
     {
-        return true;
+        true
     }
 }
 
@@ -1286,12 +1287,13 @@ mod os_macos {
 #[cfg(target_os = "linux")]
 mod os_unix {
     extern "C" {
-        fn getuid() -> u32;
+        #[link_name = "getuid"]
+        fn getuid_libc() -> u32;
     }
 
     pub(super) fn getuid() -> u32 {
         // SAFETY: parameterless libc query.
-        unsafe { getuid() }
+        unsafe { getuid_libc() }
     }
 }
 
