@@ -22,6 +22,7 @@ pub mod input_sanitize;
 pub mod lifecycle;
 pub mod main_query_file;
 pub mod model_search;
+pub mod plugin_compat;
 pub mod plugin_install_phase;
 pub mod relay_plugin_cutover;
 pub mod secret_prompt;
