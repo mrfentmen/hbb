@@ -24,25 +24,29 @@ use std::path::Path;
 pub fn rmtree_force(path: &Path) -> io::Result<()> {
     let metadata = fs::symlink_metadata(path)?;
     if metadata.file_type().is_symlink() || !metadata.is_dir() {
-        return remove_with_retry(path, fs::remove_file);
+        return retry_remove(path, false);
     }
     // Bottom-up: `shutil.rmtree` visits entries before their parent dir,
     // and the onerror retry applies per failed unlink/rmdir.
     for entry in fs::read_dir(path)? {
         rmtree_force(&entry?.path())?;
     }
-    remove_with_retry(path, fs::remove_dir)
+    retry_remove(path, true)
 }
 
-fn remove_with_retry<F>(path: &Path, remove: F) -> io::Result<()>
-where
-    F: for<'a> Fn(&'a Path) -> io::Result<()>,
-{
-    match remove(path) {
+fn retry_remove(path: &Path, is_dir: bool) -> io::Result<()> {
+    let remove = || {
+        if is_dir {
+            fs::remove_dir(path)
+        } else {
+            fs::remove_file(path)
+        }
+    };
+    match remove() {
         Ok(()) => Ok(()),
         Err(first) => {
             make_owner_writable(path);
-            remove(path).map_err(|_| first)
+            remove().map_err(|_| first)
         }
     }
 }
