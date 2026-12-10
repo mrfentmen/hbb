@@ -230,7 +230,7 @@ impl AppResolver {
         self.probe_deadline(res, effort, 3.0)
     }
 
-    pub fn probe_deadline(&self, res: &Resolution, effort: Effort, deadline_s: f64) -> Probe {
+    pub fn probe_deadline(&self, _res: &Resolution, effort: Effort, deadline_s: f64) -> Probe {
         let d = &self.definition;
         if d.liveness_kind != "server_json" {
             return Probe {
@@ -377,7 +377,7 @@ fn glob_matches(pattern: &str) -> Vec<String> {
     };
     let mut out = Vec::new();
     glob_scan(&root, segments, &mut out);
-    out.sort_by(|a, b| version_order(b).cmp(&version_order(a)));
+    out.sort_by_key(|a| std::cmp::Reverse(version_order(a)));
     out
 }
 
@@ -526,7 +526,7 @@ fn snap_hits(d: &AppDef, loc: &AppLocation, ctx: Option<&LookupContext>) -> Vec<
 /// family it is valid under (None: any), `key` names the mapping field
 /// holding what to find, `yields` is the presence it finds, and `needs_file`
 /// says the mapping also carries a relative `file`.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy)]
 pub struct LocationSpec {
     pub only_on: Option<&'static str>,
     pub key: &'static str,
@@ -1036,7 +1036,10 @@ fn urlsplit(raw: &str) -> Result<UrlParts, ()> {
     })
 }
 
-fn parse_netloc(netloc: &str) -> Result<(Option<String>, Option<i64>, &str, &str), ()> {
+/// Netloc parts in upstream order: userinfo credentials, port, host, port text.
+type NetlocParts<'a> = (Option<String>, Option<i64>, &'a str, &'a str);
+
+fn parse_netloc(netloc: &str) -> Result<NetlocParts<'_>, ()> {
     let (userinfo, hostport) = match netloc.rfind('@') {
         Some(at) => (&netloc[..at], &netloc[at + 1..]),
         None => ("", netloc),
