@@ -342,7 +342,7 @@
 //! | packages shipped | 2 (hermes-batch, hermes-platforms) |
 //! | evidence test files | 65 (64 claimed by rollup_v34's table + this rollup) |
 //! | test-file tests | 738 (728 across the 64 claimed files + this file's 10) |
-//! | production src unit tests | 131 (both crates' src trees) |
+//! | production src unit tests | 140 (both crates' src trees) |
 //! | fixture files | 34 (19 platforms + 15 batch, all scanned) |
 //! | wave-8 evidence tests | 40 (four files × 10) |
 //! | deferred-check rows | 12 (task 693's consolidated owner table) |
@@ -3677,7 +3677,7 @@ const COMPLETION_REPORT: &[(&str, &str)] = &[
         "test-file tests",
         "738 (728 across the 64 claimed files + this file's 10)",
     ),
-    ("production src unit tests", "138 (both crates' src trees)"),
+    ("production src unit tests", "140 (both crates' src trees)"),
     ("fixture files", "34 (19 platforms + 15 batch, all scanned)"),
     ("wave-8 evidence tests", "40 (four files × 10)"),
     (
@@ -3768,8 +3768,8 @@ fn task_700_lane_completion_report_published() {
         }
     }
     assert_eq!(
-        src_fns, 138,
-        "task 700: the production src unit-test count moved (132 after #1192 + 6 windows_system tests) — re-pin"
+        src_fns, 140,
+        "task 700: the production src unit-test count moved (138 after #1189 + 2 resolver __init__ tests) — re-pin"
     );
     let mut fixtures = Vec::new();
     collect_files(&crate_dir().join("tests").join("fixtures"), &mut fixtures);
