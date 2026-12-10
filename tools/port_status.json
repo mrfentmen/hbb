@@ -388,6 +388,10 @@
     "retarget_note": "retarget a6d60ed: upstream LOC 107 -> 136; re-certify line-by-line before promoting",
     "status": "partial"
   },
+  "hermes_cli.fs_utils": {
+    "retarget_note": "ported @ a6d60ed 2026-12-10 (PR #1226): rmtree_force clears owner-write bit on failing path + parent dir (POSIX EACCES) and retries once, mirroring Python onerror hook; symlinks unlinked not followed; 3 parity tests from docstring contract (no upstream test module); CI green pre/post merge; ledger regeneration deferred \u2014 agent execution disabled",
+    "status": "done"
+  },
   "hermes_cli.dashboard_auth.registry": {
     "retarget_note": "retarget a6d60ed: upstream LOC 125 -> 114; re-certify line-by-line before promoting",
     "status": "partial"
