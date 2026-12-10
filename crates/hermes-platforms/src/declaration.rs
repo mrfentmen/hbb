@@ -204,7 +204,10 @@ pub fn key_name_re_fullmatch(s: &str) -> bool {
 
 /// `..` segments and URL schemes uproot a location.
 pub fn location_is_rooted(location: &str, osf: &str) -> bool {
-    if location.replace('\\', "/").split('/').any(|part| part == "..")
+    if location
+        .replace('\\', "/")
+        .split('/')
+        .any(|part| part == "..")
         || location.contains("://")
     {
         return false;
@@ -765,11 +768,7 @@ static REGISTRY: Mutex<BTreeMap<String, Declaration>> = Mutex::new(BTreeMap::new
 static ON_CHANGE: RwLock<Option<Arc<dyn Fn() + Send + Sync>>> = RwLock::new(None);
 
 fn changed() {
-    if let Some(on_change) = ON_CHANGE
-        .read()
-        .expect("on_change lock poisoned")
-        .as_ref()
-    {
+    if let Some(on_change) = ON_CHANGE.read().expect("on_change lock poisoned").as_ref() {
         on_change();
     }
 }
@@ -865,14 +864,22 @@ mod tests {
     fn invalid_blocks_name_the_rule() {
         let cases: Vec<(Option<Value>, Option<Value>, &str)> = vec![
             (None, Some(json!({"app": true})), "no 'app' block"),
-            (None, Some(json!({"min_version": "1.0\n"})), "dotted numeric"),
             (
-                Some(json!({"linux": {"presence": "executable", "location": "/x/y", "version": {"kind": "plist"}}})),
+                None,
+                Some(json!({"min_version": "1.0\n"})),
+                "dotted numeric",
+            ),
+            (
+                Some(
+                    json!({"linux": {"presence": "executable", "location": "/x/y", "version": {"kind": "plist"}}}),
+                ),
                 None,
                 "only valid under app.darwin",
             ),
             (
-                Some(json!({"win32": {"presence": "executable", "location": "C:/x/y.exe", "version": {"kind": "uninstall_registry"}}})),
+                Some(
+                    json!({"win32": {"presence": "executable", "location": "C:/x/y.exe", "version": {"kind": "uninstall_registry"}}}),
+                ),
                 None,
                 "display_name_prefix",
             ),
@@ -907,7 +914,9 @@ mod tests {
                 "must be absolute",
             ),
             (
-                Some(json!({"darwin": {"presence": "bundle", "location": "https://example.test/Thing.app"}})),
+                Some(
+                    json!({"darwin": {"presence": "bundle", "location": "https://example.test/Thing.app"}}),
+                ),
                 None,
                 "must be absolute",
             ),
@@ -916,9 +925,15 @@ mod tests {
                 None,
                 "must be absolute",
             ),
-            (None, Some(json!({"gpu": "amd"})), "requires.gpu must be one of"),
             (
-                Some(json!({"darwin": {"presence": "bundle", "location": "/Applications/Thing */**/Thing.app"}})),
+                None,
+                Some(json!({"gpu": "amd"})),
+                "requires.gpu must be one of",
+            ),
+            (
+                Some(
+                    json!({"darwin": {"presence": "bundle", "location": "/Applications/Thing */**/Thing.app"}}),
+                ),
                 None,
                 "must be absolute",
             ),
@@ -928,27 +943,37 @@ mod tests {
                 "location is required",
             ),
             (
-                Some(json!({"linux": {"presence": "executable", "location": [{"kind": "registry", "name": "thing"}]}})),
+                Some(
+                    json!({"linux": {"presence": "executable", "location": [{"kind": "registry", "name": "thing"}]}}),
+                ),
                 None,
                 "must be a path or a mapping with kind one of",
             ),
             (
-                Some(json!({"linux": {"presence": "executable", "location": [{"kind": "app_bundle", "name": "Thing.app"}]}})),
+                Some(
+                    json!({"linux": {"presence": "executable", "location": [{"kind": "app_bundle", "name": "Thing.app"}]}}),
+                ),
                 None,
                 "only valid under app.darwin",
             ),
             (
-                Some(json!({"darwin": {"presence": "bundle", "location": [{"kind": "command", "name": "thing"}]}})),
+                Some(
+                    json!({"darwin": {"presence": "bundle", "location": [{"kind": "command", "name": "thing"}]}}),
+                ),
                 None,
                 "needs app.darwin.presence executable",
             ),
             (
-                Some(json!({"linux": {"presence": "executable", "location": [{"kind": "snap", "name": "../thing"}]}})),
+                Some(
+                    json!({"linux": {"presence": "executable", "location": [{"kind": "snap", "name": "../thing"}]}}),
+                ),
                 None,
                 "location[0].name must be a bare name",
             ),
             (
-                Some(json!({"win32": {"presence": "executable", "location": [{"kind": "uninstall_registry", "display_name_prefix": "Thing"}]}})),
+                Some(
+                    json!({"win32": {"presence": "executable", "location": [{"kind": "uninstall_registry", "display_name_prefix": "Thing"}]}}),
+                ),
                 None,
                 "location[0].file must be a relative path",
             ),
@@ -959,13 +984,9 @@ mod tests {
             ),
         ];
         for (raw_app, raw_requires, message) in cases {
-            let err = parse_declaration(
-                "thing-mcp",
-                raw_app.as_ref(),
-                raw_requires.as_ref(),
-                WHERE,
-            )
-            .expect_err("declaration must be rejected");
+            let err =
+                parse_declaration("thing-mcp", raw_app.as_ref(), raw_requires.as_ref(), WHERE)
+                    .expect_err("declaration must be rejected");
             let msg = err.message;
             assert!(msg.contains(message), "expected {message:?} in {msg:?}");
         }
@@ -1004,7 +1025,10 @@ mod tests {
             )
             .expect_err("hostile endpoint_path must be rejected");
             let msg = err.message;
-            assert!(msg.contains("endpoint_path"), "expected endpoint_path in {msg:?}");
+            assert!(
+                msg.contains("endpoint_path"),
+                "expected endpoint_path in {msg:?}"
+            );
         }
     }
 
@@ -1053,22 +1077,23 @@ mod tests {
             )
             .expect_err("unrooted liveness path must be rejected");
             let msg = err.message;
-            assert!(msg.contains("liveness.path"), "expected liveness.path in {msg:?}");
+            assert!(
+                msg.contains("liveness.path"),
+                "expected liveness.path in {msg:?}"
+            );
         }
     }
 
     #[test]
     fn liveness_key_names_must_be_identifiers() {
         for key_field in ["pid_key", "url_key", "token_key"] {
-            let mut live = json!({"kind": "server_json", "path": "%LOCALAPPDATA%/Thing/server.json"});
+            let mut live =
+                json!({"kind": "server_json", "path": "%LOCALAPPDATA%/Thing/server.json"});
             live[key_field] = json!("a b\"c");
             let err = parse_declaration("thing-mcp", Some(&win_liveness(live)), None, WHERE)
                 .expect_err("non-identifier key name must be rejected");
             let msg = err.message;
-            assert!(
-                msg.contains(key_field),
-                "expected {key_field} in {msg:?}"
-            );
+            assert!(msg.contains(key_field), "expected {key_field} in {msg:?}");
         }
     }
 
