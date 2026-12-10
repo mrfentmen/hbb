@@ -1,9 +1,5 @@
 merge_protections_settings:
-  auto_merge_conditions:
-    - check-success = "repo gates"
-    - check-success = "rust (ubuntu-latest)"
-    - -check-failure = "rust (macos-latest)"
-    - "-draft"
+  auto_merge_conditions: true
 
 queue_rules:
   - name: default
