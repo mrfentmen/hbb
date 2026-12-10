@@ -54,7 +54,7 @@ impl<'a> From<&'a str> for SizeInput<'a> {
 /// `"?"` for `None` or unparseable input so display call sites never
 /// raise. Negative values fall into the first tier (`int(size)`),
 /// matching Python.
-pub fn format_bytes(n: impl Into<SizeInput<'_>>) -> String {
+pub fn format_bytes<'a>(n: impl Into<SizeInput<'a>>) -> String {
     let Some(mut size) = n.into().coerce() else {
         return "?".to_string();
     };
