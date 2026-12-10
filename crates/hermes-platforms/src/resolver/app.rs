@@ -233,11 +233,10 @@ impl AppResolver {
     pub fn probe_deadline(&self, res: &Resolution, effort: Effort, deadline_s: f64) -> Probe {
         let d = &self.definition;
         if d.liveness_kind != "server_json" {
-            let nc = Observation::not_checked();
             return Probe {
-                running: nc.clone(),
-                answering: nc.clone(),
-                endpoint: nc,
+                running: Observation::not_checked(),
+                answering: Observation::not_checked(),
+                endpoint: Observation::not_checked(),
             };
         }
         let session = read_server_json(&expand_path(&d.liveness_path), d);
@@ -268,7 +267,7 @@ impl AppResolver {
         }
         let answering = mcp_initialize(
             &session,
-            endpoint_obs.value.clone().unwrap_or_default(),
+            endpoint_obs.value.as_deref().unwrap_or_default(),
             deadline_s,
         );
         Probe {
@@ -610,7 +609,7 @@ fn plist_version(bundle: &str) -> Observation<String> {
         Ok(data) => data,
         Err(err) => return io_error_observation(&err),
     };
-    let parsed = match plist::parse(&data) {
+    let parsed = match super::plist::parse(&data) {
         Ok(value) => value,
         Err(class) => return Observation::new(CheckState::Error, None, class),
     };
