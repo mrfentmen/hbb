@@ -833,12 +833,8 @@ mod tests {
                 locate_command("tool", Some(&empty_ctx()), &[], &ResolverEnv::default()).kind,
                 Kind::Missing
             );
-            let relative = locate_command(
-                "./tool",
-                Some(&empty_ctx()),
-                &[],
-                &ResolverEnv::default(),
-            );
+            let relative =
+                locate_command("./tool", Some(&empty_ctx()), &[], &ResolverEnv::default());
             assert_eq!(relative.kind, Kind::Missing);
             assert!(!relative.candidates[0].present);
             cleanup(&tmp);
