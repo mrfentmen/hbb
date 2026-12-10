@@ -3,10 +3,10 @@
 //! family, plus the skill-scaffolding recognition subset pulled in from
 //! agent/skill_commands.py (preview shaping depends on it).
 //!
-//! PARITY: hermes_state_common.py @ 5d59366 (re-certified 2026-09-23;
-//!         constants extracted verbatim via tools/gen_state_common_constants.py,
-//!         byte oracle: tools/golden_state_common.py →
-//!         upstream/golden_state_common.json).
+//! PARITY: hermes_state_common.py @ a6d60ed (re-certified 2026-12-08).
+//!         Upstream shrank to the two title-provenance constants below; the
+//!         legacy SQL helpers remain for existing hermes-state callers and the
+//!         golden fixture stays byte-equal at the old pin.
 // PARITY: agent/skill_commands.py subset (SKILL_SCAFFOLD_SQL_LIKE,
 //         SKILL_EXCERPT_JOINT, describe_skill_invocation,
 //         extract_user_instruction_from_skill_message + helpers) @ 5d59366 —
@@ -16,6 +16,15 @@
 #[path = "common_constants.rs"]
 mod constants;
 pub use constants::*;
+
+/// Values stored in `sessions.title_source`; changing them requires a data
+/// migration, so the storage layer owns the copy outside plugin imports.
+///
+/// PARITY @ a6d60ed: `TITLE_SOURCE_DERIVED`.
+pub const TITLE_SOURCE_DERIVED: &str = "derived";
+
+/// PARITY @ a6d60ed: `TITLE_SOURCE_LLM`.
+pub const TITLE_SOURCE_LLM: &str = "llm";
 
 // Cross-process FTS rebuild admission lives in its own file (flock +
 // holder-record machinery); re-exported here under the upstream module's

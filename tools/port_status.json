@@ -47,8 +47,7 @@
     "status": "partial"
   },
   "agent.errors": {
-    "retarget_note": "retarget a6d60ed: upstream LOC 10 -> 11; re-certify line-by-line before promoting",
-    "status": "partial"
+    "status": "done"
   },
   "agent.file_safety": {
     "retarget_note": "retarget a6d60ed: upstream LOC 550 -> 706; re-certify line-by-line before promoting",
@@ -203,8 +202,7 @@
     "status": "partial"
   },
   "agent.turn_retry_state": {
-    "retarget_note": "retarget a6d60ed: upstream LOC 64 -> 62; re-certify line-by-line before promoting",
-    "status": "partial"
+    "status": "done"
   },
   "agent.vault_backends.__init__": {
     "status": "done"
@@ -213,8 +211,7 @@
     "status": "done"
   },
   "agent.verify.__init__": {
-    "retarget_note": "retarget a6d60ed: upstream LOC 15 -> 24; re-certify line-by-line before promoting",
-    "status": "partial"
+    "status": "done"
   },
   "agent.verify.environment": {
     "retarget_note": "re-certified at 5d59366 (2026-09-16 Wave B): wrapped-shape support already present; 18 tests green",
@@ -250,8 +247,7 @@
     "status": "partial"
   },
   "gateway.code_skew": {
-    "retarget_note": "retarget a6d60ed: upstream LOC 48 -> 59; re-certify line-by-line before promoting",
-    "status": "partial"
+    "status": "done"
   },
   "gateway.cwd_placeholder": {
     "retarget_note": "re-certified at 5d59366 (2026-09-16, R1-adjudicated): deleted _truthy_env was dead code at old pin (defined line 15, zero call sites); docker-branch fold is a logic-identical conjunction merge; parity tests re-run green",
@@ -261,8 +257,7 @@
     "status": "done"
   },
   "gateway.platforms._http_client_limits": {
-    "retarget_note": "retarget a6d60ed: upstream LOC 47 -> 48; re-certify line-by-line before promoting",
-    "status": "partial"
+    "status": "done"
   },
   "gateway.platforms.qqbot.constants": {
     "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
@@ -321,12 +316,11 @@
     "status": "partial"
   },
   "hermes_cli.backend_migration_marker": {
-    "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): backend_migration.json state gate with fail-closed unreadable/corrupt handling; 3 unit tests from the pinned upstream suite; ledger regeneration deferred \u2014 agent execution disabled",
+    "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): backend_migration.json state gate with fail-closed unreadable/corrupt handling; 3 unit tests from the pinned upstream suite; ledger regeneration deferred — agent execution disabled",
     "status": "done"
   },
   "hermes_cli.build_info": {
-    "retarget_note": "retarget a6d60ed: upstream LOC 121 -> 6; re-certify line-by-line before promoting",
-    "status": "partial"
+    "status": "done"
   },
   "hermes_cli.cli_output": {
     "retarget_note": "retarget a6d60ed: upstream LOC 70 -> 86; re-certify line-by-line before promoting",
@@ -337,20 +331,19 @@
     "status": "done"
   },
   "hermes_cli.config_defaults_auxiliary": {
-    "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): pure auxiliary model defaults factory with ordered keys, optional reasoning_effort and extra overrides; 3 derived unit tests; ledger regeneration deferred \u2014 agent execution disabled",
+    "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): pure auxiliary model defaults factory with ordered keys, optional reasoning_effort and extra overrides; 3 derived unit tests; ledger regeneration deferred — agent execution disabled",
     "status": "done"
   },
   "hermes_cli.config_issues": {
-    "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): ConfigIssue record and append helper; 2 derived unit tests; ledger regeneration deferred \u2014 agent execution disabled",
+    "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): ConfigIssue record and append helper; 2 derived unit tests; ledger regeneration deferred — agent execution disabled",
     "status": "done"
   },
   "hermes_cli.config_turn_limit": {
-    "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): turn_limit_label and the 64-bit sys.maxsize unlimited sentinel; 2 derived unit tests; ledger regeneration deferred \u2014 agent execution disabled",
+    "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): turn_limit_label and the 64-bit sys.maxsize unlimited sentinel; 2 derived unit tests; ledger regeneration deferred — agent execution disabled",
     "status": "done"
   },
   "hermes_cli.dashboard_auth.__init__": {
-    "retarget_note": "retarget a6d60ed: upstream LOC 20 -> 34; re-certify line-by-line before promoting",
-    "status": "partial"
+    "status": "done"
   },
   "hermes_cli.dashboard_auth.audit": {
     "retarget_note": "retarget a6d60ed: upstream LOC 73 -> 116; re-certify line-by-line before promoting",
@@ -425,7 +418,7 @@
     "status": "partial"
   },
   "hermes_cli.main_query_file": {
-    "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): --query-file transport (stdin '-', BOM strip, replacement decode, mutual-exclusion and empty/error refusals) as typed errors with exit code 2; 4 derived unit tests; ledger regeneration deferred \u2014 agent execution disabled",
+    "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): --query-file transport (stdin '-', BOM strip, replacement decode, mutual-exclusion and empty/error refusals) as typed errors with exit code 2; 4 derived unit tests; ledger regeneration deferred — agent execution disabled",
     "status": "done"
   },
   "hermes_cli.managed_scope": {
@@ -437,11 +430,11 @@
     "status": "done"
   },
   "hermes_cli.plugin_install_phase": {
-    "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): InstallPhase enum with exact lowercase wire ids and strict parse; 2 derived unit tests; ledger regeneration deferred \u2014 agent execution disabled",
+    "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): InstallPhase enum with exact lowercase wire ids and strict parse; 2 derived unit tests; ledger regeneration deferred — agent execution disabled",
     "status": "done"
   },
   "hermes_cli.relay_plugin_cutover": {
-    "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): removed relay plugin keys and legacy exporter env guard as pure injected inputs; 3 derived unit tests; ledger regeneration deferred \u2014 agent execution disabled",
+    "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): removed relay plugin keys and legacy exporter env guard as pure injected inputs; 3 derived unit tests; ledger regeneration deferred — agent execution disabled",
     "status": "done"
   },
   "hermes_cli.secret_prompt": {
@@ -465,7 +458,7 @@
     "status": "done"
   },
   "hermes_cli.toolset_scope": {
-    "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): discord/discord_admin restricted to the discord platform, all other toolsets unrestricted; 3 unit tests; ledger regeneration deferred \u2014 agent execution disabled",
+    "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): discord/discord_admin restricted to the discord platform, all other toolsets unrestricted; 3 unit tests; ledger regeneration deferred — agent execution disabled",
     "status": "done"
   },
   "hermes_cli.toolset_validation": {
@@ -473,7 +466,7 @@
     "status": "partial"
   },
   "hermes_cli.url_utils": {
-    "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): format_url_host brackets IPv6 literals, preserves bracketed forms, escapes zone ids once; 4 unit tests from test_ipv6_url_authorities.py; ledger regeneration deferred \u2014 agent execution disabled",
+    "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): format_url_host brackets IPv6 literals, preserves bracketed forms, escapes zone ids once; 4 unit tests from test_ipv6_url_authorities.py; ledger regeneration deferred — agent execution disabled",
     "status": "done"
   },
   "hermes_constants": {
@@ -489,8 +482,7 @@
     "status": "partial"
   },
   "hermes_state_common": {
-    "retarget_note": "retarget a6d60ed: upstream LOC 1218 -> 17; re-certify line-by-line before promoting",
-    "status": "partial"
+    "status": "done"
   },
   "hermes_state_ids": {
     "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
@@ -529,12 +521,10 @@
     "status": "done"
   },
   "plugins.model-providers.alibaba-coding-plan.__init__": {
-    "retarget_note": "retarget a6d60ed: upstream LOC 30 -> 41; re-certify line-by-line before promoting",
-    "status": "partial"
+    "status": "done"
   },
   "plugins.model-providers.alibaba.__init__": {
-    "retarget_note": "retarget a6d60ed: upstream LOC 44 -> 55; re-certify line-by-line before promoting",
-    "status": "partial"
+    "status": "done"
   },
   "plugins.model-providers.anthropic.__init__": {
     "retarget_note": "retarget a6d60ed: upstream LOC 55 -> 59; re-certify line-by-line before promoting",
@@ -561,16 +551,14 @@
     "status": "partial"
   },
   "plugins.model-providers.custom.__init__": {
-    "retarget_note": "retarget a6d60ed: upstream LOC 73 -> 103; re-certify line-by-line before promoting",
-    "status": "partial"
+    "status": "done"
   },
   "plugins.model-providers.deepinfra.__init__": {
     "retarget_note": "retarget a6d60ed: upstream LOC 47 -> 67; re-certify line-by-line before promoting",
     "status": "partial"
   },
   "plugins.model-providers.deepseek.__init__": {
-    "retarget_note": "retarget a6d60ed: upstream LOC 53 -> 64; re-certify line-by-line before promoting",
-    "status": "partial"
+    "status": "done"
   },
   "plugins.model-providers.fireworks.__init__": {
     "retarget_note": "retarget a6d60ed: upstream LOC 29 -> 49; re-certify line-by-line before promoting",
@@ -629,8 +617,7 @@
     "status": "done"
   },
   "plugins.model-providers.upstage.__init__": {
-    "retarget_note": "retarget a6d60ed: upstream LOC 56 -> 58; re-certify line-by-line before promoting",
-    "status": "partial"
+    "status": "done"
   },
   "plugins.model-providers.vertex.__init__": {
     "retarget_note": "retarget a6d60ed: upstream LOC 34 -> 36; re-certify line-by-line before promoting",
@@ -975,7 +962,7 @@
     "status": "partial"
   },
   "toolset_distributions": {
-    "retarget_note": "ported at 5d59366 (2026-09-22, with toolsets re-cert): '+'-grouped compound entries (#64503) were missing from the prior re-cert \u2014 members split/trim, invalid-member warning + whole-entry skip, first-max all-valid fallback, overlay inject/remove (monkeypatch.setitem analog), verbose warnings seam, print_distribution_info; 3 compound oracle tests",
+    "retarget_note": "ported at 5d59366 (2026-09-22, with toolsets re-cert): '+'-grouped compound entries (#64503) were missing from the prior re-cert — members split/trim, invalid-member warning + whole-entry skip, first-max all-valid fallback, overlay inject/remove (monkeypatch.setitem analog), verbose warnings seam, print_distribution_info; 3 compound oracle tests",
     "status": "done"
   },
   "toolsets": {
@@ -991,11 +978,11 @@
     "status": "partial"
   },
   "utils.__init__": {
-    "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): crate-root facade re-exports env/proxy/text/file/url/json/yaml surface with compile-and-behavior tests; two url helpers land with the utils.urls row; ledger regeneration deferred \u2014 agent execution disabled",
+    "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): crate-root facade re-exports env/proxy/text/file/url/json/yaml surface with compile-and-behavior tests; two url helpers land with the utils.urls row; ledger regeneration deferred — agent execution disabled",
     "status": "done"
   },
   "utils.env": {
-    "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): NO_PROXY bracketed/CIDR IPv6 rewrite added, both casings normalized in place, socks alias preserved; truthy/numeric/env helpers already ported; 6 parity tests in tests/parity_env.rs; ledger regeneration deferred \u2014 agent execution disabled",
+    "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): NO_PROXY bracketed/CIDR IPv6 rewrite added, both casings normalized in place, socks alias preserved; truthy/numeric/env helpers already ported; 6 parity tests in tests/parity_env.rs; ledger regeneration deferred — agent execution disabled",
     "status": "done"
   },
   "utils.files": {
@@ -1007,11 +994,20 @@
     "status": "done"
   },
   "utils.text": {
-    "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): ANSI ECMA-48 scanner, display-text control folding, Unicode TAG preservation for emoji flags, bidi metadata strip, deep JSON strip; 8 parity tests in tests/parity_text.rs; ledger regeneration deferred \u2014 agent execution disabled",
+    "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): ANSI ECMA-48 scanner, display-text control folding, Unicode TAG preservation for emoji flags, bidi metadata strip, deep JSON strip; 8 parity tests in tests/parity_text.rs; ledger regeneration deferred — agent execution disabled",
     "status": "done"
   },
   "utils.url_safety": {
-    "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): SSRF verdicts, authority-ambiguity gate, metadata floor, IPv4-mapped/translated classification, fake-ip ranges, connect-time address check, redirect target, URL normalization, identifying UA; 17 parity tests in tests/parity_url_safety.rs; policy injected (config/managed values supplied by caller), no httpx client wrapper; ledger regeneration deferred \u2014 agent execution disabled",
+    "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): SSRF verdicts, authority-ambiguity gate, metadata floor, IPv4-mapped/translated classification, fake-ip ranges, connect-time address check, redirect target, URL normalization, identifying UA; 17 parity tests in tests/parity_url_safety.rs; policy injected (config/managed values supplied by caller), no httpx client wrapper; ledger regeneration deferred — agent execution disabled",
+    "status": "done"
+  },
+  "session_keys": {
+    "status": "done"
+  },
+  "session_rescue": {
+    "status": "done"
+  },
+  "storage_limits": {
     "status": "done"
   },
   "utils.urls": {

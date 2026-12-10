@@ -1,4 +1,4 @@
-//! Parity tests for `gateway/code_skew.py` @ b9aa928, mirroring upstream
+//! Parity tests for `gateway/code_skew.py` @ a6d60ed, mirroring upstream
 //! `tests/test_code_skew.py` (the `TestDetectCodeSkew` / `TestShort`
 //! classes; the `TestModelSwitchSkewGuard` class belongs to
 //! `gateway.slash_commands`, which is not yet ported).
@@ -100,6 +100,27 @@ fn real_disk_fingerprint_round_trip() {
         code_skew::fingerprint_at(dir.path()).unwrap(),
         "git:refs/heads/main:1111111111111111111111111111111111111111"
     );
+}
+
+#[test]
+fn current_code_sha_returns_the_full_disk_sha() {
+    let _guard = lock();
+    code_skew::reset_for_tests();
+    set_fp("git:refs/heads/main:abcdef0123456789");
+    assert_eq!(
+        code_skew::current_code_sha(),
+        Some("abcdef0123456789".to_string())
+    );
+}
+
+#[test]
+fn current_code_sha_rejects_unresolved_and_unreadable() {
+    let _guard = lock();
+    code_skew::reset_for_tests();
+    set_fp("git:refs/heads/main:unresolved");
+    assert_eq!(code_skew::current_code_sha(), None);
+    code_skew::set_fingerprint_override_for_tests(Some(None));
+    assert_eq!(code_skew::current_code_sha(), None);
 }
 
 #[test]

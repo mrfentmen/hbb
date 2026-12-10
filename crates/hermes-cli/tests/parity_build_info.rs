@@ -1,11 +1,30 @@
 // Tier: unit — mirrors tests/hermes_cli/test_build_info.py for
 // `hermes_cli/build_info.py`.
 
-use hermes_cli::build_info::{get_build_sha_at, get_build_sha_with};
+use hermes_cli::build_info::{get_build_sha_at, get_build_sha_with, get_code_identity};
+use serde_json::{json, Value};
 use std::fs;
 use tempfile::tempdir;
 
 const FULL_SHA: &str = "abcdef1234567890abcdef1234567890abcdef12";
+
+/// PARITY @ a6d60ed: `get_code_identity` is a constant shim. It must report an
+/// unknown identity for either refresh value and must not certify a checkout.
+#[test]
+fn code_identity_is_the_unknown_shim_for_both_refresh_values() {
+    for refresh in [false, true] {
+        let identity = get_code_identity(refresh);
+        assert_eq!(
+            Value::Object(identity),
+            json!({
+                "sha": null,
+                "short_sha": null,
+                "version": null,
+                "source": "unknown"
+            })
+        );
+    }
+}
 
 #[test]
 fn returns_none_when_the_file_is_absent() {

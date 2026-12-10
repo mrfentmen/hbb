@@ -1,33 +1,26 @@
-//! Baked-in build metadata for Hermes Agent.
+//! Code identity shim for old updater callers.
 //!
-//! PARITY: `hermes_cli/build_info.py` @ b9aa928 (whole module, lines 1-56).
+//! PARITY: `hermes_cli/build_info.py` @ a6d60ed (whole module, 7 lines).
+//! Live identity is owned by `version_info`; this shim deliberately certifies
+//! no checkout and ignores `refresh`, so old updater work is suppressed until
+//! relaunch.
 //!
-//! Source installs report their git revision live via `git rev-parse` (see
-//! `hermes_cli/dump.py` and `hermes_cli/banner.py`). That does not work inside
-//! the published Docker image because `.dockerignore` excludes `.git`, so those
-//! callsites fall back to `"(unknown)"` or drop the banner suffix entirely.
-//!
-//! To make `hermes dump` and the startup banner identify the exact commit the
-//! image was built from, the Docker build writes the build-time
-//! `$HERMES_GIT_SHA` arg into `<project_root>/.hermes_build_sha`. This module is
-//! the single read-side helper consumed by both callsites, so the file path and
-//! missing-file behaviour stay consistent.
-//!
-//! Behaviour: `None` when the file is absent (source installs and dev images
-//! built without the `HERMES_GIT_SHA` build-arg fall through to live-git
-//! resolution in the caller); `None` on any IO or decoding error, because the
-//! build SHA is a nice-to-have for support triage and nothing in the CLI may
-//! crash because of it; and truncation to `short` characters to match the
-//! `git rev-parse --short=8` format used throughout the codebase.
-//!
-//! LAYERING NOTE: the source resolves the path from `__file__`'s parent's
-//! parent, i.e. the checkout or wheel root the module was imported from. A Rust
-//! library has no such anchor at runtime, so [`build_sha_file`] resolves the
-//! repository root recorded at compile time and honours the `HERMES_BUILD_SHA_FILE`
-//! environment override; every function also has an explicit-path form, which is
-//! the equivalent of the upstream tests patching `_BUILD_SHA_FILE`.
+//! The legacy build-SHA helpers below predate the shim and remain for callers
+//! that read `.hermes_build_sha` directly.
 
+use serde_json::{Map, Value};
 use std::path::{Path, PathBuf};
+
+/// PARITY: `get_code_identity(refresh: bool = False)` — a constant unknown
+/// identity, not a certification of the current checkout.
+pub fn get_code_identity(_refresh: bool) -> Map<String, Value> {
+    Map::from_iter([
+        ("sha".into(), Value::Null),
+        ("short_sha".into(), Value::Null),
+        ("version".into(), Value::Null),
+        ("source".into(), Value::String("unknown".into())),
+    ])
+}
 
 /// Default truncation width, matching `get_build_sha(short: int = 8)`.
 pub const DEFAULT_SHORT: usize = 8;

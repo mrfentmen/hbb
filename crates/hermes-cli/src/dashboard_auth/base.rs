@@ -182,7 +182,8 @@ pub enum VerifyOutcome {
 /// Protocol every dashboard-auth provider plugin implements.
 ///
 /// Capability flags (`supports_password`, `supports_token`,
-/// `supports_session`) decide which seams consult the provider; the
+/// `supports_session`, `interactive_login`) decide which seams consult the
+/// provider; the
 /// failure semantics per method are documented on the upstream ABC and
 /// preserved here. The `complete_password_login` / `verify_token` defaults
 /// fail loudly (`NotImplementedError`) rather than silently accepting
@@ -206,6 +207,11 @@ pub trait DashboardAuthProvider: Send + Sync {
     }
     /// Does the interactive cookie-session flow (login, verify, refresh).
     fn supports_session(&self) -> bool {
+        true
+    }
+    /// Offers a browser sign-in flow. False for a provider that verifies
+    /// credentials but has no interactive login surface.
+    fn interactive_login(&self) -> bool {
         true
     }
 

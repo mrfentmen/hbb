@@ -30,6 +30,7 @@ hermes-config = { path = "../hermes-config" }
 hermes-state = { path = "../hermes-state" }
 regex.workspace = true
 serde_json = { workspace = true }
+serde_yaml.workspace = true
 log.workspace = true
 parking_lot.workspace = true
 
