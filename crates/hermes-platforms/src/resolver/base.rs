@@ -282,7 +282,10 @@ mod tests {
             endpoint: present("http://127.0.0.1:1/mcp"),
         };
         assert_eq!(probe.running.value, Some(true));
-        assert_eq!(probe.endpoint.value.as_deref(), Some("http://127.0.0.1:1/mcp"));
+        assert_eq!(
+            probe.endpoint.value.as_deref(),
+            Some("http://127.0.0.1:1/mcp")
+        );
         assert_eq!(probe.answering.state, CheckState::NotChecked);
     }
 
@@ -293,11 +296,11 @@ mod tests {
 
     // Upstream `runtime_checkable` Protocols accept any duck-typed implementation;
     // trait objects are the Rust analogue, so dispatch through `dyn` here.
-    struct StubResolver;
+    struct SyntheticResolver;
 
-    impl Resolver for StubResolver {
+    impl Resolver for SyntheticResolver {
         fn name(&self) -> &str {
-            "stub"
+            "synthetic"
         }
 
         fn locate(&self, _ctx: Option<&LookupContext>) -> Resolution {
@@ -315,7 +318,7 @@ mod tests {
         }
     }
 
-    impl Probeable for StubResolver {
+    impl Probeable for SyntheticResolver {
         fn probe(&self, _res: &Resolution, effort: Effort, deadline_s: f64) -> Probe {
             assert_eq!(effort, Effort::Network);
             assert_eq!(deadline_s, DEFAULT_PROBE_DEADLINE_S);
@@ -329,8 +332,8 @@ mod tests {
 
     #[test]
     fn resolver_protocol_dispatches_name_locate_and_inspect() {
-        let resolver: &dyn Resolver = &StubResolver;
-        assert_eq!(resolver.name(), "stub");
+        let resolver: &dyn Resolver = &SyntheticResolver;
+        assert_eq!(resolver.name(), "synthetic");
         assert_eq!(resolver.locate(None).kind, ResolutionKind::Missing);
         let resolution = resolver.locate(None);
         assert!(!resolver.inspect(&resolution, None).ok());
@@ -338,7 +341,7 @@ mod tests {
 
     #[test]
     fn probeable_accepts_effort_and_deadline() {
-        let resolver: &dyn Probeable = &StubResolver;
+        let resolver: &dyn Probeable = &SyntheticResolver;
         let resolution = resolver.locate(None);
         let probe = resolver.probe(&resolution, Effort::Network, DEFAULT_PROBE_DEADLINE_S);
         assert_eq!(probe.running.state, CheckState::NotChecked);
