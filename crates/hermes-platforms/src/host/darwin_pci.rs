@@ -37,17 +37,17 @@
 
 use thiserror::Error;
 
-#[cfg(target_os = "darwin")]
+#[cfg(target_os = "macos")]
 use core::ffi::c_void;
 
 /// `kCFStringEncodingUTF8`.
-#[cfg(any(target_os = "darwin", test))]
+#[cfg(any(target_os = "macos", test))]
 const UTF8: u32 = 0x08000100;
 /// PCI base class: display controller.
-#[cfg(any(target_os = "darwin", test))]
+#[cfg(any(target_os = "macos", test))]
 const DISPLAY_CLASS: u8 = 0x03;
 /// Upstream `_MAX_DEVICES`: the scan stops after this many matching services.
-#[cfg(any(target_os = "darwin", test))]
+#[cfg(any(target_os = "macos", test))]
 const MAX_DEVICES: usize = 256;
 
 /// Upstream exception paths of `display_vendor_ids()`.
@@ -67,11 +67,11 @@ pub enum DarwinPciError {
 /// Hex PCI vendor ids of every display controller, or `Ok(None)` when
 /// `IOServiceGetMatchingServices` fails (upstream returns `None`).
 pub fn display_vendor_ids() -> Result<Option<Vec<String>>, DarwinPciError> {
-    #[cfg(target_os = "darwin")]
+    #[cfg(target_os = "macos")]
     {
         return display_vendor_ids_darwin();
     }
-    #[cfg(not(target_os = "darwin"))]
+    #[cfg(not(target_os = "macos"))]
     {
         Err(DarwinPciError::LibraryUnavailable(String::from(
             "IOKit/CoreFoundation are macOS frameworks",
@@ -80,7 +80,7 @@ pub fn display_vendor_ids() -> Result<Option<Vec<String>>, DarwinPciError> {
 }
 
 /// The macOS body: upstream `display_vendor_ids` verbatim.
-#[cfg(target_os = "darwin")]
+#[cfg(target_os = "macos")]
 fn display_vendor_ids_darwin() -> Result<Option<Vec<String>>, DarwinPciError> {
     // The matching dictionary is consumed by the call; port 0 is kIOMainPortDefault.
     let matching = unsafe { ffi::IOServiceMatching(b"IOPCIDevice\0".as_ptr().cast()) };
@@ -132,7 +132,7 @@ fn display_vendor_ids_darwin() -> Result<Option<Vec<String>>, DarwinPciError> {
 /// Upstream dict comprehension: fetch `class-code` first, then `vendor-id`;
 /// an error in the first read skips the second fetch. The entry is released
 /// on every path (upstream `try/finally`).
-#[cfg(target_os = "darwin")]
+#[cfg(target_os = "macos")]
 fn read_entry(
     entry: u32,
     key_class_code: *mut c_void,
@@ -155,7 +155,7 @@ fn read_entry(
 /// `None` for a missing or non-data value. The unbounded Python integer is
 /// kept as its raw little-endian bytes; consumers index them exactly where
 /// upstream shifts/masks.
-#[cfg(target_os = "darwin")]
+#[cfg(target_os = "macos")]
 fn data_int(property_ref: *mut c_void) -> Result<Option<Vec<u8>>, DarwinPciError> {
     if property_ref.is_null() {
         return Ok(None);
@@ -190,7 +190,7 @@ fn data_int(property_ref: *mut c_void) -> Result<Option<Vec<u8>>, DarwinPciError
 /// Upstream per-entry decision: `class-code` present with base class
 /// `DISPLAY_CLASS` → append the 4-hex vendor id, `""` when the vendor id is
 /// unreadable. `None` = device skipped.
-#[cfg(any(target_os = "darwin", test))]
+#[cfg(any(target_os = "macos", test))]
 fn entry_vendor(class_code: Option<&[u8]>, vendor_id: Option<&[u8]>) -> Option<String> {
     let class_code = class_code?;
     if !is_display_class(class_code) {
@@ -204,14 +204,14 @@ fn entry_vendor(class_code: Option<&[u8]>, vendor_id: Option<&[u8]>) -> Option<S
 
 /// `class-code >> 16 == DISPLAY_CLASS` on the little-endian integer: the byte
 /// at index 2 is the base class and every byte above it is zero.
-#[cfg(any(target_os = "darwin", test))]
+#[cfg(any(target_os = "macos", test))]
 fn is_display_class(class_code: &[u8]) -> bool {
     class_code.get(2) == Some(&DISPLAY_CLASS) && class_code[3..].iter().all(|&byte| byte == 0)
 }
 
 /// `f"{vendor_id & 0xFFFF:04x}"` on the little-endian integer: the low two
 /// bytes, zero-padded to four hex digits.
-#[cfg(any(target_os = "darwin", test))]
+#[cfg(any(target_os = "macos", test))]
 fn vendor_low16_hex(vendor_id: &[u8]) -> String {
     let low = u16::from(vendor_id.first().copied().unwrap_or(0))
         | (u16::from(vendor_id.get(1).copied().unwrap_or(0)) << 8);
@@ -220,7 +220,7 @@ fn vendor_low16_hex(vendor_id: &[u8]) -> String {
 
 /// The bound IOKit/CoreFoundation functions; upstream `_bind` declares these
 /// signatures for ctypes.
-#[cfg(target_os = "darwin")]
+#[cfg(target_os = "macos")]
 mod ffi {
     use core::ffi::{c_char, c_long, c_ulong, c_void};
 
@@ -307,7 +307,7 @@ mod tests {
         );
     }
 
-    #[cfg(target_os = "darwin")]
+    #[cfg(target_os = "macos")]
     #[test]
     fn darwin_registry_read_is_ok() {
         // Real IOKit walk; smoke parity for the FFI signatures. Apple silicon
@@ -316,7 +316,7 @@ mod tests {
         assert!(vendors.is_some());
     }
 
-    #[cfg(not(target_os = "darwin"))]
+    #[cfg(not(target_os = "macos"))]
     #[test]
     fn off_macos_the_registry_cannot_be_read() {
         // Upstream raises before any registry work when IOKit is absent.
