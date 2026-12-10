@@ -7,19 +7,21 @@
 //! `PtyHandle`/`WriteSend` seams — is pinned here with synthetic doubles in
 //! place of upstream's `MagicMock`s.
 
+use std::collections::HashMap;
+use std::io;
 use std::sync::Arc;
 
 use serde_json::json;
 
 use super::{
-    heartbeat_output_tail, format_uptime_short, is_child_process_notification, not_found,
-    output_tail, producer_fields, should_surface_notification, shell_quote, py_slice_indices,
-    py_splitlines, py_tail_chars, CompletionQueue, ProcessRegistry, ProcessSession, PtyHandle,
-    RegistryHost, SessionSpec, WriteSend, COMPLETION_OUTPUT_CHARS, FINISHED_TTL_SECONDS,
-    FINAL_DRAIN_MAX_CHARS, HEARTBEAT_MIN_SECONDS, HEARTBEAT_TICK_SECONDS, MAX_OUTPUT_CHARS,
-    MAX_PROCESSES, READER_FINAL_DRAIN_WAIT_SECONDS, WATCH_GLOBAL_COOLDOWN_SECONDS,
-    WATCH_GLOBAL_MAX_PER_WINDOW, WATCH_GLOBAL_WINDOW_SECONDS, WATCH_LIFETIME_MAX_HITS,
-    WATCH_MIN_INTERVAL_SECONDS, WATCH_STRIKE_LIMIT,
+    format_uptime_short, heartbeat_output_tail, is_child_process_notification, not_found,
+    output_tail, producer_fields, should_surface_notification, py_slice_indices, py_splitlines,
+    py_tail_chars, shell_quote, CompletionQueue, ProcessRegistry, ProcessSession, PtyHandle,
+    RegistryHost, SpawnRequest, SpawnedChild, SessionSpec, WriteSend, COMPLETION_OUTPUT_CHARS,
+    FINISHED_TTL_SECONDS, FINAL_DRAIN_MAX_CHARS, HEARTBEAT_MIN_SECONDS, HEARTBEAT_TICK_SECONDS,
+    MAX_OUTPUT_CHARS, MAX_PROCESSES, READER_FINAL_DRAIN_WAIT_SECONDS,
+    WATCH_GLOBAL_COOLDOWN_SECONDS, WATCH_GLOBAL_MAX_PER_WINDOW, WATCH_GLOBAL_WINDOW_SECONDS,
+    WATCH_LIFETIME_MAX_HITS, WATCH_MIN_INTERVAL_SECONDS, WATCH_STRIKE_LIMIT,
 };
 
 // ── Test doubles (upstream: MagicMock) ──────────────────────────────────────
@@ -37,7 +39,7 @@ impl PtyHandle for RecordedPty {
     fn isalive(&self) -> bool {
         true
     }
-    fn read(&self, _n: usize) -> std::io::Result<Vec<u8>> {
+    fn read(&self, _n: usize) -> io::Result<Vec<u8>> {
         Ok(Vec::new())
     }
     fn write(&self, data: &[u8]) -> Result<(), String> {
@@ -61,21 +63,22 @@ impl PtyHandle for RecordedPty {
     }
 }
 
-/// Records every `write_bytes`/`close_out` — the pipe half. The log/closed
-/// handles are shared with the test so assertions survive the `Box` move.
+/// Records every `write_bytes`/`close_out` — the pipe half. The log handles
+/// are shared with the test so assertions survive the `Box<dyn WriteSend>`
+/// move into the session.
 struct RecordedStdin {
-    log: std::sync::Arc<parking_lot::Mutex<Vec<String>>>,
-    closed: std::sync::Arc<parking_lot::Mutex<bool>>,
+    log: Arc<parking_lot::Mutex<Vec<String>>>,
+    closed: Arc<parking_lot::Mutex<bool>>,
 }
 
 impl RecordedStdin {
     fn new() -> (
         Self,
-        std::sync::Arc<parking_lot::Mutex<Vec<String>>>,
-        std::sync::Arc<parking_lot::Mutex<bool>>,
+        Arc<parking_lot::Mutex<Vec<String>>>,
+        Arc<parking_lot::Mutex<bool>>,
     ) {
-        let log = std::sync::Arc::new(parking_lot::Mutex::new(Vec::new()));
-        let closed = std::sync::Arc::new(parking_lot::Mutex::new(false));
+        let log = Arc::new(parking_lot::Mutex::new(Vec::new()));
+        let closed = Arc::new(parking_lot::Mutex::new(false));
         (
             Self {
                 log: log.clone(),
@@ -88,16 +91,16 @@ impl RecordedStdin {
 }
 
 impl WriteSend for RecordedStdin {
-    fn write_bytes(&mut self, data: &[u8]) -> std::io::Result<()> {
+    fn write_bytes(&mut self, data: &[u8]) -> io::Result<()> {
         self.log
             .lock()
             .push(String::from_utf8_lossy(data).into_owned());
         Ok(())
     }
-    fn flush_out(&mut self) -> std::io::Result<()> {
+    fn flush_out(&mut self) -> io::Result<()> {
         Ok(())
     }
-    fn close_out(&mut self) -> std::io::Result<()> {
+    fn close_out(&mut self) -> io::Result<()> {
         *self.closed.lock() = true;
         Ok(())
     }
@@ -109,10 +112,14 @@ impl RegistryHost for TestHost {
     fn find_shell(&self) -> String {
         "/bin/sh".to_string()
     }
+    fn spawn_local_job(&self, _req: &SpawnRequest) -> io::Result<SpawnedChild> {
+        Err(io::Error::other("spawn_local_job is not exercised by these tests"))
+    }
 }
 
-/// Upstream `_make_session`: `ProcessSession(id="proc_submit", command="cat",
-/// task_id="t1", started_at=time.time())`.
+/// Upstream `_make_session`: `ProcessSession(id="proc_submit",
+/// command="cat", task_id="t1", started_at=time.time())`; an owner-less
+/// session is owned by its own task.
 fn make_session(id: &str) -> Arc<ProcessSession> {
     ProcessSession::new(SessionSpec {
         id: id.to_string(),
@@ -161,18 +168,15 @@ fn make_session(id: &str) -> Arc<ProcessSession> {
 
 fn registry_with(session: Arc<ProcessSession>) -> Arc<ProcessRegistry> {
     let registry = ProcessRegistry::new(Arc::new(TestHost));
-    registry
-        .running
-        .lock()
-        .insert(session.id.clone(), session);
+    registry.running.lock().insert(session.id.clone(), session);
     registry
 }
 
 // ── submit_stdin (upstream test_process_registry_submit.py) ─────────────────
 
-/// PTY Enter is `\r` — what a real keyboard sends. Raw-mode TUIs bind Enter to
-/// `\r` and ignore `\n`; canonical-mode children still see `\n` via the tty
-/// driver's ICRNL mapping.
+/// PTY Enter is `\r` — what a real keyboard sends. Raw-mode TUIs bind Enter
+/// to `\r` and ignore `\n`; canonical-mode children still see `\n` via the
+/// tty driver's ICRNL mapping.
 #[test]
 #[cfg(not(windows))]
 fn submit_stdin_pty_mode_sends_cr() {
@@ -191,8 +195,8 @@ fn submit_stdin_pty_mode_sends_cr() {
     );
 }
 
-/// A Windows PTY gets `\r\n` (a bare `\n` through pywinpty never ends a ConPTY
-/// line read).
+/// A Windows PTY gets `\r\n` (a bare `\n` through pywinpty never ends a
+/// ConPTY line read).
 #[test]
 #[cfg(windows)]
 fn submit_stdin_pty_mode_sends_crlf() {
@@ -221,7 +225,8 @@ fn submit_stdin_pipe_mode_sends_newline() {
     assert_eq!(*log.lock(), ["hello\n".to_string()], "pipe Enter is \\n");
 }
 
-/// `submit_stdin` appends the terminator; raw `write_stdin` does not.
+/// `submit_stdin` appends the terminator; raw `write_stdin` does not, and
+/// reports the byte count.
 #[test]
 fn write_stdin_sends_exactly_the_data_given() {
     let (stdin, log, _closed) = RecordedStdin::new();
@@ -258,7 +263,7 @@ fn submit_stdin_after_exit_reports_already_exited() {
     let result = registry.submit_stdin("proc_done", "hello");
 
     assert_eq!(result["status"], "already_exited");
-    assert!(log.lock().is_empty(), "nothing written after exit");
+    assert!(log.lock().is_empty(), "nothing is written after exit");
 }
 
 // ── Constants (upstream module constants @ a6d60ed) ─────────────────────────
@@ -297,7 +302,7 @@ fn format_uptime_short_table() {
     assert_eq!(format_uptime_short(-5), "0s", "negatives clamp to 0");
 }
 
-// ── Python string semantics helpers ─────────────────────────────────────────
+// ── Python string-semantics helpers ─────────────────────────────────────────
 
 #[test]
 fn py_splitlines_matches_python_splitlines() {
@@ -305,8 +310,8 @@ fn py_splitlines_matches_python_splitlines() {
     assert_eq!(py_splitlines("a\n\nb"), ["a", "", "b"]);
     assert_eq!(py_splitlines("trailing\n"), ["trailing"]);
     assert_eq!(py_splitlines(""), Vec::<&str>::new());
-    assert_eq!(py_splitlines("\r\n"), [""], "one empty line, CRLF eaten whole");
-    // The full str.splitlines boundary set beyond \n/\r.
+    assert_eq!(py_splitlines("\r\n"), [""], "one empty line; CRLF eaten whole");
+    // The full str.splitlines boundary set beyond \n and \r.
     assert_eq!(py_splitlines("a\u{0B}b\u{0C}c"), ["a", "b", "c"]);
     assert_eq!(py_splitlines("a\u{85}b"), ["a", "b"]);
     assert_eq!(py_splitlines("a\u{2028}b\u{2029}c"), ["a", "b", "c"]);
@@ -332,7 +337,11 @@ fn py_slice_indices_matches_slice_indices() {
 
 #[test]
 fn shell_quote_matches_shlex_quote() {
-    assert_eq!(shell_quote("safe_1.5-x/y"), "safe_1.5-x/y", "shell-safe bytes stay bare");
+    assert_eq!(
+        shell_quote("safe_1.5-x/y"),
+        "safe_1.5-x/y",
+        "shell-safe bytes stay bare"
+    );
     assert_eq!(shell_quote("a b"), "'a b'");
     assert_eq!(shell_quote(""), "''");
     assert_eq!(
@@ -340,7 +349,7 @@ fn shell_quote_matches_shlex_quote() {
         "'it'\"'\"'s'",
         "embedded single quote uses the close-open-close escape"
     );
-    assert_eq!(shell_quote("a;b"), "'a;b'", "metacharacters quote");
+    assert_eq!(shell_quote("a;b"), "'a;b'", "metacharacters are quoted");
 }
 
 // ── Output surfaces ─────────────────────────────────────────────────────────
@@ -369,13 +378,13 @@ fn completion_output_uses_the_session_limit_and_reports_the_cut() {
     }
     let out = super::completion_output_locked(&session.state.lock());
     assert_eq!(out["output"], "ghij");
-    assert_eq!(out["output_cut"], 6, "10 chars cut to 4 → 6 dropped");
+    assert_eq!(out["output_cut"], 6, "10 chars cut to 4 leaves 6 dropped");
 
-    // Shorter than the limit: no cut marker.
+    // Shorter than the limit: no cut marker, default limit used.
     {
         let mut st = session.state.lock();
         st.output_buffer = "abc".to_string();
-        st.completion_output_chars = 0; // falls back to COMPLETION_OUTPUT_CHARS
+        st.completion_output_chars = 0;
     }
     let out = super::completion_output_locked(&session.state.lock());
     assert_eq!(out["output"], "abc");
@@ -398,8 +407,7 @@ fn output_tail_strips_ansi_and_takes_the_last_n_chars() {
     assert_eq!(output_tail(&session, 3), "hij");
 }
 
-// ── Notification surfacing (upstream is_child_process_notification /
-//    should_surface_notification) ────────────────────────────────────────────
+// ── Notification surfacing ──────────────────────────────────────────────────
 
 #[test]
 fn child_process_notification_classification() {
@@ -411,7 +419,7 @@ fn child_process_notification_classification() {
     assert!(is_child_process_notification(&json!({
         "type": "process_exit", "task_id": "sa-9"
     })));
-    // Delegation deliverables are never "child noise", whatever the owner.
+    // Delegation deliverables are never child noise, whatever the owner.
     assert!(!is_child_process_notification(&json!({
         "type": "async_delegation", "owner_task_id": "sa-123"
     })));
@@ -454,11 +462,18 @@ fn id_formats_match_upstream_shapes() {
     let id = super::new_session_id();
     let rest = id.strip_prefix("proc_").expect("proc_ prefix");
     assert_eq!(rest.len(), 12);
-    assert!(rest.chars().all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase()));
+    assert!(
+        rest.chars()
+            .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
+    );
     // Upstream: uuid4().hex — 32 lowercase hex chars.
     let event = super::new_event_id();
     assert_eq!(event.len(), 32);
-    assert!(event.chars().all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase()));
+    assert!(
+        event
+            .chars()
+            .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
+    );
 }
 
 #[test]
