@@ -272,6 +272,8 @@ static MONOTONIC_BASE: LazyLock<Instant> = LazyLock::new(Instant::now);
 pub fn monotonic_now() -> f64 {
     MONOTONIC_BASE.elapsed().as_secs_f64()
 }
+/// Probe override signature for [`GitUsabilityOptions::developer_dir_probe`].
+pub type DeveloperDirProbe = dyn Fn(Option<&Env>) -> String;
 /// The upstream keyword arguments shared by [`is_usable_git_executable`],
 /// [`inspect_git`], and [`resolve_usable_git`], with identical defaults.
 #[derive(Clone, Copy)]
@@ -283,7 +285,7 @@ pub struct GitUsabilityOptions<'a> {
     /// `apple_stub_path=APPLE_GIT_STUB`.
     pub apple_stub_path: Option<&'a Path>,
     /// `developer_dir_probe=None` — override the `xcode-select -p` probe.
-    pub developer_dir_probe: Option<&'a dyn Fn(Option<&Env>) -> String>,
+    pub developer_dir_probe: Option<&'a DeveloperDirProbe>,
     /// `cache=None` — the process-global [`CltGitCache`].
     pub cache: Option<&'a CltGitCache>,
     /// `now_fn=time.monotonic` — see [`monotonic_now`].
@@ -641,12 +643,12 @@ fn has_path_separator(raw: &str) -> bool {
 /// split-on-last-separator does (`basename("/usr/bin/")` is `""`).
 fn base_name(raw: &str) -> &str {
     let trimmed = if cfg!(windows) {
-        raw.trim_end_matches(|c| c == '/' || c == '\\')
+        raw.trim_end_matches(['/', '\\'])
     } else {
         raw.trim_end_matches('/')
     };
     let sep_index = if cfg!(windows) {
-        trimmed.rfind(|c| c == '/' || c == '\\')
+        trimmed.rfind(['/', '\\'])
     } else {
         trimmed.rfind('/')
     };
@@ -912,7 +914,7 @@ mod tests {
         );
         let env = env_of(&[("PATH", path_str(stub.parent().unwrap()))]);
 
-        let fast_probe: &dyn Fn(Option<&Env>) -> String =
+        let fast_probe: &DeveloperDirProbe =
             &|env| probe_xcode_select_developer_dir_with(env, Path::new(&fast_select), 2.0);
         let fast_cache = CltGitCache::new();
         let fast = inspect_git(
@@ -935,7 +937,7 @@ mod tests {
             )
         );
 
-        let slow_probe: &dyn Fn(Option<&Env>) -> String =
+        let slow_probe: &DeveloperDirProbe =
             &|env| probe_xcode_select_developer_dir_with(env, Path::new(&slow_select), 2.0);
         let slow_cache = CltGitCache::new();
         let slow = inspect_git(
@@ -962,7 +964,7 @@ mod tests {
         let stub = make_exe(&tmp.join("usr_bin").join("git"));
         let cache = CltGitCache::new();
         let env = env_of(&[("PATH", path_str(stub.parent().unwrap()))]);
-        let probe: &dyn Fn(Option<&Env>) -> String = &|_env| String::new();
+        let probe: &DeveloperDirProbe = &|_env| String::new();
 
         let res = inspect_git(
             Some(&env),
@@ -1016,7 +1018,7 @@ mod tests {
 
         // Upstream passes env={} here: an explicit env without DEVELOPER_DIR.
         let empty_env = Env::new();
-        let probe: &dyn Fn(Option<&Env>) -> String = &|_env| path_str(&empty_dev);
+        let probe: &DeveloperDirProbe = &|_env| path_str(&empty_dev);
         let cache = CltGitCache::new();
         assert!(!is_usable_git_executable(
             Some(&stub),
@@ -1104,7 +1106,7 @@ mod tests {
         std::os::unix::fs::symlink(&stub, &alias).expect("symlink");
 
         let env = env_of(&[("PATH", path_str(&alias_dir))]);
-        let probe: &dyn Fn(Option<&Env>) -> String = &|_env| String::new();
+        let probe: &DeveloperDirProbe = &|_env| String::new();
         let cache = CltGitCache::new();
         let res = inspect_git(
             Some(&env),
@@ -1131,7 +1133,7 @@ mod tests {
         let dev_dir = tmp.join("clt");
         make_exe(&dev_dir.join("usr").join("bin").join("git"));
 
-        let fail_probe: &dyn Fn(Option<&Env>) -> String =
+        let fail_probe: &DeveloperDirProbe =
             &|_env| panic!("xcode-select must not run when DEVELOPER_DIR is set");
 
         let env = env_of(&[
@@ -1160,7 +1162,7 @@ mod tests {
         );
         assert!(via_env.usable());
 
-        let via_probe_fn: &dyn Fn(Option<&Env>) -> String = &|_env| path_str(&dev_dir);
+        let via_probe_fn: &DeveloperDirProbe = &|_env| path_str(&dev_dir);
         let via_probe_cache = CltGitCache::new();
         let via_probe = inspect_git(
             Some(&env),
@@ -1190,7 +1192,7 @@ mod tests {
         let stub = make_exe(&tmp.join("usr_bin").join("git"));
         let homebrew = make_exe(&tmp.join("homebrew").join("bin").join("git"));
 
-        let fail_probe: &dyn Fn(Option<&Env>) -> String =
+        let fail_probe: &DeveloperDirProbe =
             &|_env| panic!("xcode-select must not run for a non-/usr/bin/git executable");
 
         let env = env_of(&[
@@ -1232,7 +1234,7 @@ mod tests {
         for other_platform in ["linux", "win32"] {
             let tmp = tmpdir("non-macos");
             let stub = make_exe(&tmp.join("usr_bin").join("git"));
-            let fail_probe: &dyn Fn(Option<&Env>) -> String =
+            let fail_probe: &DeveloperDirProbe =
                 &|_env| panic!("CLT probe must only run on darwin");
             let env = env_of(&[
                 ("PATH", path_str(stub.parent().unwrap())),
@@ -1272,7 +1274,7 @@ mod tests {
         let probe_calls = Cell::new(0usize);
         let clt_ready = Cell::new(false);
 
-        let probe: &dyn Fn(Option<&Env>) -> String = &|_env| {
+        let probe: &DeveloperDirProbe = &|_env| {
             probe_calls.set(probe_calls.get() + 1);
             if clt_ready.get() {
                 path_str(&dev_dir)
@@ -1337,7 +1339,7 @@ mod tests {
         let calls = Cell::new(0usize);
         let installed = Cell::new(false);
 
-        let probe: &dyn Fn(Option<&Env>) -> String = &|_env| {
+        let probe: &DeveloperDirProbe = &|_env| {
             calls.set(calls.get() + 1);
             if installed.get() {
                 path_str(&dev_dir)
@@ -1383,7 +1385,7 @@ mod tests {
         let _env = EnvVarGuard::set("DEVELOPER_DIR", path_str(&ambient_dev));
 
         let env = env_of(&[("PATH", path_str(stub.parent().unwrap()))]);
-        let probe: &dyn Fn(Option<&Env>) -> String = &|_env| String::new();
+        let probe: &DeveloperDirProbe = &|_env| String::new();
         let cache = CltGitCache::new();
         let res = inspect_git(
             Some(&env),
@@ -1405,7 +1407,7 @@ mod tests {
     #[test]
     fn test_empty_path_reports_missing_not_clt_stub() {
         let env = env_of(&[("PATH", "")]);
-        let probe: &dyn Fn(Option<&Env>) -> String = &|_env| String::new();
+        let probe: &DeveloperDirProbe = &|_env| String::new();
         let cache = CltGitCache::new();
         let res = inspect_git(
             Some(&env),
@@ -1446,7 +1448,7 @@ mod tests {
         let child = tmp.join("child");
         fs::create_dir_all(&child).expect("mkdir");
         make_exe(&parent.join("bin").join("git"));
-        let probe: &dyn Fn(Option<&Env>) -> String = &|_env| String::new();
+        let probe: &DeveloperDirProbe = &|_env| String::new();
 
         let env = env_of(&[(
             "PATH",
