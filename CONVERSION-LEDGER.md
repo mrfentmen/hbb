@@ -1,7 +1,7 @@
 # Hermes Agent → Hermes Agent Rust Conversion Ledger
 
-**Current strict completion: 0.75% of all tracked upstream modules (136/18093).**
-Production-only strict completion: **2.10%** (134/6383 production modules).
+**Current strict completion: 0.76% of all tracked upstream modules (137/18093).**
+Production-only strict completion: **2.11%** (135/6383 production modules).
 
 > This file is generated from `tools/inventory.json`; update the source ledger in `tools/port_status.json`, regenerate the inventory, then run `cargo run -q -p xtask -- ledger`. Only `done` counts toward the percentage. `partial` is intentionally zero credit until its stated parity seams are closed. AGENTS: generated-only — query JSON summaries per AGENTS.md §2; never read this file whole.
 
@@ -9,8 +9,8 @@ Production-only strict completion: **2.10%** (134/6383 production modules).
 
 | Scope | Done | Partial | Missing | Strict completion | Lines |
 |---|---:|---:|---:|---:|---:|
-| All tracked modules | 136 | 105 | 17852 | 0.75% | 8,926/4,158,815 done LOC |
-| Production modules | 134 | 105 | 6144 | 2.10% | 8,833/1,791,438 done LOC |
+| All tracked modules | 137 | 105 | 17851 | 0.76% | 8,945/4,158,815 done LOC |
+| Production modules | 135 | 105 | 6143 | 2.11% | 8,852/1,791,438 done LOC |
 
 Inventory source: `/Users/test/Desktop/hermes but better/.upstream-pin/a6d60ed` at `2026-12-05T09:57:05`.
 
@@ -1754,7 +1754,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `hermes_cli.gateway_migrate_backends_host` | production | P3 | 1,353 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `hermes_cli.gateway_migrate_backends_lock` | production | P3 | 156 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `hermes_cli.gateway_migrate_backends_plan` | production | P3 | 1,361 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `hermes_cli.gateway_migrate_backends_timeouts` | production | P3 | 19 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `hermes_cli.gateway_migrate_backends_timeouts` | production | P3 | 19 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `hermes_cli.gateway_migrate_backends_windows` | production | P3 | 311 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `hermes_cli.gateway_migrate_guards` | production | P3 | 203 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `hermes_cli.gateway_multiplex_mode` | production | P3 | 395 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
