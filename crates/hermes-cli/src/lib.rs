@@ -7,6 +7,7 @@
 pub mod backend_migration_marker;
 pub mod build_info;
 pub mod cli_output;
+pub mod cli_tui_wrap;
 pub mod colors;
 pub mod config_defaults_auxiliary;
 pub mod config_issues;
