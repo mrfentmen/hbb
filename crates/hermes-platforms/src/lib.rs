@@ -57,11 +57,21 @@ pub use security::{
     RetryPolicy, MAX_INBOUND_MESSAGE_BYTES, MAX_OUTBOUND_MESSAGE_BYTES,
 };
 pub use slack::SlackAdapter;
+// 1:1 port of `hermes_platform/resolver/` rows (current: `resolver.git` @
+// `a6d60ed`); see `src/resolver/mod.rs`.
+pub use resolver::git::{
+    clear_git_usability_cache, inspect_git, is_git_command, is_usable_git_command,
+    is_usable_git_executable, monotonic_now, probe_xcode_select_developer_dir,
+    probe_xcode_select_developer_dir_with, resolve_usable_git, CltGitCache, Env, GitResolution,
+    GitStatus, GitUsabilityOptions, NEGATIVE_CACHE_TTL_S, XCODE_SELECT_PATH,
+    XCODE_SELECT_TIMEOUT_S,
+};
 pub mod adapter;
 pub mod discord;
 pub mod matrix;
 pub mod metrics;
 pub mod platforms;
+pub mod resolver;
 pub mod security;
 pub mod slack;
 pub mod slack_image_batch;
