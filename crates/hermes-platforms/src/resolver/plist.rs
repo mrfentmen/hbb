@@ -652,6 +652,7 @@ mod tests {
         let value_offset = data.len() as u8;
         data.push(0x61); // UTF-16BE, 1 code unit
         data.extend_from_slice(&units[0].to_be_bytes());
+        let table_offset = data.len() as u64; // the offset table sits right before the trailer
         data.push(8); // dict at offset 8
         data.push(key_offset);
         data.push(value_offset);
@@ -660,7 +661,7 @@ mod tests {
         trailer.push(1);
         trailer.extend_from_slice(&3u64.to_be_bytes());
         trailer.extend_from_slice(&0u64.to_be_bytes());
-        trailer.extend_from_slice(&(data.len() as u64).to_be_bytes());
+        trailer.extend_from_slice(&table_offset.to_be_bytes());
         data.extend_from_slice(&trailer);
         let value = parse(&data).unwrap();
         let PlistValue::Dict(entries) = value else {

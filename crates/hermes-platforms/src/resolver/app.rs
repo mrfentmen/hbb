@@ -1525,6 +1525,7 @@ mod tests {
         let value_offset = data.len() as u8;
         data.push(0x50 | value.len() as u8); // ASCII string, short length inline
         data.extend_from_slice(value);
+        let table_offset = data.len() as u64; // the offset table sits right before the trailer
         data.push(8); // dict at offset 8
         data.push(key_offset);
         data.push(value_offset);
@@ -1533,7 +1534,7 @@ mod tests {
         trailer.push(1); // ref size
         trailer.extend_from_slice(&3u64.to_be_bytes()); // num objects
         trailer.extend_from_slice(&0u64.to_be_bytes()); // top object
-        trailer.extend_from_slice(&(data.len() as u64).to_be_bytes()); // offset table offset
+        trailer.extend_from_slice(&table_offset.to_be_bytes()); // offset table offset
         data.extend_from_slice(&trailer);
         fs::write(app.join("Contents").join("Info.plist"), data).unwrap();
         let r = AppResolver::new(AppDef {
