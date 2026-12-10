@@ -1,3 +1,10 @@
+merge_protections_settings:
+  auto_merge_conditions:
+    - check-success = "repo gates"
+    - check-success = "rust (ubuntu-latest)"
+    - -check-failure = "rust (macos-latest)"
+    - "-draft"
+
 queue_rules:
   - name: default
     batch_size: 10
@@ -11,14 +18,3 @@ queue_rules:
       - check-success = "rust (ubuntu-latest)"
       - -check-failure = "rust (macos-latest)"
     merge_method: squash
-
-pull_request_rules:
-  - name: queue green PRs
-    conditions:
-      - check-success = "repo gates"
-      - check-success = "rust (ubuntu-latest)"
-      - -check-failure = "rust (macos-latest)"
-      - "-draft"
-    actions:
-      queue:
-        name: default
