@@ -3873,6 +3873,7 @@ fn optional_env_entries() -> Map<String, Value> {
             None,
             &Overrides::default(),
         )),
+    );
     // ── Bundled skills (opt-in) ── category="skill" (not "tool") so the sandbox env blocklist in
     // terminal_backends/local.py does NOT rewrite them; skills need them passed through to curl
     // via terminal_backends/env_passthrough.py.
