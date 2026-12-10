@@ -52,6 +52,10 @@ pub use adapter::{
     AdapterRegistry, Credentials, InboundMessage, MediaId, MediaKind, MediaUpload, MessageRef,
     OutboundMessage, PlatformAdapter, PlatformError, RateLimitMeta, ReplyRef, ThreadRef,
 };
+pub use host::products::{
+    classify_nvidia_platform, is_nvidia_n1x_pci_id, nvidia_platform, NvidiaPlatform,
+    NvidiaPlatformInput,
+};
 pub use security::{
     check_message_size, idempotency_key, verify_hmac_sha256, verify_webhook_timestamp, DeadLetter,
     RetryPolicy, MAX_INBOUND_MESSAGE_BYTES, MAX_OUTBOUND_MESSAGE_BYTES,
@@ -59,6 +63,7 @@ pub use security::{
 pub use slack::SlackAdapter;
 pub mod adapter;
 pub mod discord;
+pub mod host;
 pub mod matrix;
 pub mod metrics;
 pub mod platforms;
