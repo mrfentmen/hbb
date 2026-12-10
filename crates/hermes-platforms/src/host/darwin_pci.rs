@@ -67,32 +67,36 @@ pub enum DarwinPciError {
 /// Hex PCI vendor ids of every display controller, or `Ok(None)` when
 /// `IOServiceGetMatchingServices` fails (upstream returns `None`).
 pub fn display_vendor_ids() -> Result<Option<Vec<String>>, DarwinPciError> {
-    #[cfg(target_os = "macos")]
-    {
-        return display_vendor_ids_darwin();
-    }
-    #[cfg(not(target_os = "macos"))]
-    {
-        Err(DarwinPciError::LibraryUnavailable(String::from(
-            "IOKit/CoreFoundation are macOS frameworks",
-        )))
-    }
+    display_vendor_ids_impl()
+}
+
+/// Platform dispatch: the IOKit body on macOS, upstream's failure path off it.
+#[cfg(target_os = "macos")]
+fn display_vendor_ids_impl() -> Result<Option<Vec<String>>, DarwinPciError> {
+    display_vendor_ids_darwin()
+}
+
+#[cfg(not(target_os = "macos"))]
+fn display_vendor_ids_impl() -> Result<Option<Vec<String>>, DarwinPciError> {
+    Err(DarwinPciError::LibraryUnavailable(String::from(
+        "IOKit/CoreFoundation are macOS frameworks",
+    )))
 }
 
 /// The macOS body: upstream `display_vendor_ids` verbatim.
 #[cfg(target_os = "macos")]
 fn display_vendor_ids_darwin() -> Result<Option<Vec<String>>, DarwinPciError> {
     // The matching dictionary is consumed by the call; port 0 is kIOMainPortDefault.
-    let matching = unsafe { ffi::IOServiceMatching(b"IOPCIDevice\0".as_ptr().cast()) };
+    let matching = unsafe { ffi::IOServiceMatching(c"IOPCIDevice".as_ptr()) };
     let mut iterator: u32 = 0;
     if unsafe { ffi::IOServiceGetMatchingServices(0, matching, &mut iterator) } != 0 {
         return Ok(None);
     }
     let key_class_code = unsafe {
-        ffi::CFStringCreateWithCString(std::ptr::null(), b"class-code\0".as_ptr().cast(), UTF8)
+        ffi::CFStringCreateWithCString(std::ptr::null(), c"class-code".as_ptr(), UTF8)
     };
     let key_vendor_id = unsafe {
-        ffi::CFStringCreateWithCString(std::ptr::null(), b"vendor-id\0".as_ptr().cast(), UTF8)
+        ffi::CFStringCreateWithCString(std::ptr::null(), c"vendor-id".as_ptr(), UTF8)
     };
     let mut vendors: Vec<String> = Vec::new();
     let mut error: Option<DarwinPciError> = None;
@@ -129,6 +133,10 @@ fn display_vendor_ids_darwin() -> Result<Option<Vec<String>>, DarwinPciError> {
     }
 }
 
+/// Upstream per-entry read result: raw little-endian `(class-code, vendor-id)`.
+#[cfg(target_os = "macos")]
+type EntryData = (Option<Vec<u8>>, Option<Vec<u8>>);
+
 /// Upstream dict comprehension: fetch `class-code` first, then `vendor-id`;
 /// an error in the first read skips the second fetch. The entry is released
 /// on every path (upstream `try/finally`).
@@ -137,7 +145,7 @@ fn read_entry(
     entry: u32,
     key_class_code: *mut c_void,
     key_vendor_id: *mut c_void,
-) -> Result<(Option<Vec<u8>>, Option<Vec<u8>>), DarwinPciError> {
+) -> Result<EntryData, DarwinPciError> {
     let class_code = data_int(unsafe {
         ffi::IORegistryEntryCreateCFProperty(entry, key_class_code, std::ptr::null(), 0)
     });
