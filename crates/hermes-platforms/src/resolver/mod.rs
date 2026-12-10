@@ -8,5 +8,5 @@
 pub mod core;
 
 pub use core::{
-    Candidate, CheckState, Kind, LookupContext, LookupPath, Observation, Resolution, locate_command,
+    locate_command, Candidate, CheckState, Kind, LookupContext, LookupPath, Observation, Resolution,
 };

@@ -53,7 +53,7 @@ pub use adapter::{
     OutboundMessage, PlatformAdapter, PlatformError, RateLimitMeta, ReplyRef, ThreadRef,
 };
 pub use resolver::{
-    Candidate, CheckState, Kind, LookupContext, LookupPath, Observation, Resolution, locate_command,
+    locate_command, Candidate, CheckState, Kind, LookupContext, LookupPath, Observation, Resolution,
 };
 pub use security::{
     check_message_size, idempotency_key, verify_hmac_sha256, verify_webhook_timestamp, DeadLetter,

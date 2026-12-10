@@ -146,7 +146,10 @@ pub struct Resolution {
 impl Resolution {
     /// First present candidate's value, or nothing.
     pub fn command(&self) -> Option<String> {
-        self.candidates.iter().find(|c| c.present).map(|c| c.value.clone())
+        self.candidates
+            .iter()
+            .find(|c| c.present)
+            .map(|c| c.value.clone())
     }
 
     /// First present candidate's source, or `"none"`.
@@ -189,7 +192,11 @@ pub fn locate_command(name: &str, ctx: Option<&LookupContext>, known_dirs: &[&st
             source: "explicit".to_string(),
             present,
         }];
-        let kind = if present { Kind::ExplicitPath } else { Kind::Missing };
+        let kind = if present {
+            Kind::ExplicitPath
+        } else {
+            Kind::Missing
+        };
         return Resolution { kind, candidates };
     }
 
@@ -708,12 +715,19 @@ mod tests {
         assert_eq!(LookupContext::default().path, LookupPath::Absent);
         assert_eq!(LookupContext::default().effective_path(), None);
         assert_eq!(
-            LookupContext { path: LookupPath::Ambient, pathext: None }.effective_path(),
+            LookupContext {
+                path: LookupPath::Ambient,
+                pathext: None
+            }
+            .effective_path(),
             None
         );
         assert_eq!(
-            LookupContext { path: LookupPath::Explicit("/x".to_string()), pathext: None }
-                .effective_path(),
+            LookupContext {
+                path: LookupPath::Explicit("/x".to_string()),
+                pathext: None
+            }
+            .effective_path(),
             Some("/x")
         );
     }
@@ -723,11 +737,19 @@ mod tests {
         let tmp = scratch_dir("one-per-dir");
         let a = tmp.join("a").display().to_string();
         let b = tmp.join("b").display().to_string();
-        let res = locate_command("nothing-here", Some(&empty_ctx()), &[a.as_str(), b.as_str()]);
+        let res = locate_command(
+            "nothing-here",
+            Some(&empty_ctx()),
+            &[a.as_str(), b.as_str()],
+        );
         let sources: Vec<&str> = res.candidates.iter().map(|c| c.source.as_str()).collect();
         assert_eq!(
             sources,
-            vec!["PATH".to_string(), format!("known_dir:{a}"), format!("known_dir:{b}")]
+            vec![
+                "PATH".to_string(),
+                format!("known_dir:{a}"),
+                format!("known_dir:{b}")
+            ]
         );
         cleanup(&tmp);
     }
@@ -828,7 +850,11 @@ mod tests {
             let ctx = empty_ctx();
             for spec in ["~/.local/bin", "$TOOLROOT/bin"] {
                 let res = locate_command("tool", Some(&ctx), &[spec]);
-                assert_eq!(res.command(), Some(exe.display().to_string()), "spec: {spec}");
+                assert_eq!(
+                    res.command(),
+                    Some(exe.display().to_string()),
+                    "spec: {spec}"
+                );
             }
             cleanup(&tmp);
         }
