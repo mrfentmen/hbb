@@ -1,0 +1,69 @@
+//! Filesystem helpers shared across Hermes CLI subsystems.
+//!
+//! PARITY: `hermes_cli/fs_utils.py` @ a6d60ed (whole module).
+//!
+//! Upstream has no dedicated test module for this helper (no
+//! `test_fs_utils` row in the inventory), so parity coverage here is
+//! derived from the documented contract in the module docstring: a
+//! read-only tree (e.g. a git clone's object store) deletes cleanly.
+
+use std::fs;
+use std::io;
+use std::path::Path;
+
+/// `shutil.rmtree` that clears read-only bits before deleting.
+///
+/// PARITY: `rmtree_force` (upstream `fs_utils.py` lines 7-23). Windows
+/// refuses to delete a tree containing read-only files — git clones store
+/// objects read-only — raising `PermissionError` where POSIX unlinks them
+/// fine. The upstream `onerror` hook chmods the failing path writable
+/// (`stat.S_IWRITE`, ignore `OSError`) and retries the failed operation
+/// once. This port walks bottom-up with the same semantics: try the
+/// removal, on failure clear the owner-write bit and retry once, then
+/// propagate the error.
+pub fn rmtree_force(path: &Path) -> io::Result<()> {
+    let metadata = fs::symlink_metadata(path)?;
+    if metadata.file_type().is_symlink() || !metadata.is_dir() {
+        return remove_with_retry(path, fs::remove_file);
+    }
+    // Bottom-up: `shutil.rmtree` visits entries before their parent dir,
+    // and the onerror retry applies per failed unlink/rmdir.
+    for entry in fs::read_dir(path)? {
+        rmtree_force(&entry?.path())?;
+    }
+    remove_with_retry(path, fs::remove_dir)
+}
+
+fn remove_with_retry<F>(path: &Path, remove: F) -> io::Result<()>
+where
+    F: Fn(&Path) -> io::Result<()>,
+{
+    match remove(path) {
+        Ok(()) => Ok(()),
+        Err(first) => {
+            make_owner_writable(path);
+            remove(path).map_err(|_| first)
+        }
+    }
+}
+
+/// PARITY: `os.chmod(p, stat.S_IWRITE)` with `OSError` swallowed. Rust
+/// `PermissionsExt::set_mode(0o200)` is the owner-write bit; on
+/// non-Unix targets `set_readonly(false)` is the equivalent seam.
+#[cfg(unix)]
+fn make_owner_writable(path: &Path) {
+    use std::os::unix::fs::PermissionsExt;
+    if let Ok(metadata) = fs::symlink_metadata(path) {
+        let mode = metadata.permissions().mode() | 0o200;
+        let _ = fs::set_permissions(path, fs::Permissions::from_mode(mode));
+    }
+}
+
+#[cfg(not(unix))]
+fn make_owner_writable(path: &Path) {
+    if let Ok(metadata) = fs::symlink_metadata(path) {
+        let mut permissions = metadata.permissions();
+        permissions.set_readonly(false);
+        let _ = fs::set_permissions(path, permissions);
+    }
+}
