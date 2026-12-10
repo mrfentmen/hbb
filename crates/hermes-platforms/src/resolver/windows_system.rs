@@ -168,8 +168,10 @@ fn append_relative(result_path: &mut String, p_path: &str, sep: char) {
 fn split_drive(p: &str) -> (&str, &str) {
     let chars: Vec<(usize, char)> = p.char_indices().collect();
     if chars.len() >= 2 {
-        let norm: Vec<char> =
-            chars.iter().map(|&(_, c)| if c == '/' { '\\' } else { c }).collect();
+        let norm: Vec<char> = chars
+            .iter()
+            .map(|&(_, c)| if c == '/' { '\\' } else { c })
+            .collect();
         if norm[0] == '\\' && norm[1] == '\\' && norm.get(2) != Some(&'\\') {
             // UNC path: the sharepoint is everything up to the second
             // separator after the leading two.
