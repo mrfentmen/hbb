@@ -237,7 +237,7 @@ mod tests {
     #[test]
     fn tables_carry_the_upstream_literals_on_this_host() {
         if cfg!(windows) {
-            assert_eq!(homebrew_dirs(), &[][..]);
+            assert_eq!(homebrew_dirs(), &[] as &[&str]);
             assert_eq!(user_local_bin(), &["%USERPROFILE%/.local/bin"][..]);
             assert_eq!(rust_tool_dirs(), &["%USERPROFILE%/.cargo/bin"][..]);
             assert_eq!(
