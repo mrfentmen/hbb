@@ -175,7 +175,9 @@ fn data_int(property_ref: *mut c_void) -> Result<Option<Vec<u8>>, DarwinPciError
                 if bytes.is_null() {
                     Err(DarwinPciError::UnreadableData)
                 } else {
-                    Ok(Some(unsafe { std::slice::from_raw_parts(bytes, len) }.to_vec()))
+                    Ok(Some(
+                        unsafe { std::slice::from_raw_parts(bytes, len) }.to_vec(),
+                    ))
                 }
             }
             Err(_) => Err(DarwinPciError::UnreadableData),
