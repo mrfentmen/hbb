@@ -66,4 +66,4 @@ pub mod vault_backends;
 pub mod verify;
 pub mod verify_hooks;
 
-pub use compat::MOVES;
+pub use compat::moves::MOVES;
