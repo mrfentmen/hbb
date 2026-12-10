@@ -19,6 +19,7 @@ pub mod auxiliary_profile_gates;
 pub mod billing_links;
 pub mod bounded_response;
 pub mod browser_page_registry;
+pub mod compat;
 pub mod completion_notices;
 pub mod compression;
 pub mod config;
