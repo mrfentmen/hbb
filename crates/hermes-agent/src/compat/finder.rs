@@ -77,14 +77,18 @@ fn child_names(moves: &BTreeMap<String, String>) -> BTreeMap<String, String> {
     for (old, new) in moves {
         let (parent, child) = old
             .rsplit_once('.')
-            .map_or((None, old.as_str()), |(parent, child)| (Some(parent), child));
+            .map_or((None, old.as_str()), |(parent, child)| {
+                (Some(parent), child)
+            });
         // PARITY: `current_name(parent, moves) if parent else None` — an empty
         // parent (no dot, or a leading dot) never looks up.
         let moved_parent = match parent {
             Some(parent) if !parent.is_empty() => current_name(parent, moves),
             _ => None,
         };
-        let name = moved_parent.as_ref().map(|moved| format!("{moved}.{child}"));
+        let name = moved_parent
+            .as_ref()
+            .map(|moved| format!("{moved}.{child}"));
         if let Some(name) = name {
             if name != *new && !moves.contains_key(&name) {
                 derived.insert(name, new.clone());
@@ -588,8 +592,14 @@ mod tests {
             .unwrap();
         // `original is interim is current`: both old names serve the one real
         // module — the same current name and the same canonical real spec.
-        assert_eq!(original.target.as_deref(), Some("compat_probe_tree.cli.main"));
-        assert_eq!(interim.target.as_deref(), Some("compat_probe_tree.cli.main"));
+        assert_eq!(
+            original.target.as_deref(),
+            Some("compat_probe_tree.cli.main")
+        );
+        assert_eq!(
+            interim.target.as_deref(),
+            Some("compat_probe_tree.cli.main")
+        );
         let current = env
             .util_find_spec("compat_probe_tree.cli.main")
             .unwrap()
@@ -608,7 +618,9 @@ mod tests {
         let finder = Finder::with_strict(moves(), true);
         // The import machinery resolves the package level first, so the error
         // names `compat_probe_tree.old`, not the `.main` leaf.
-        let error = finder.find_spec(&env, "compat_probe_tree.old", None).unwrap_err();
+        let error = finder
+            .find_spec(&env, "compat_probe_tree.old", None)
+            .unwrap_err();
         // `type(raised.value) is ImportError` — not the subclass.
         assert!(matches!(error, ImportError::Import { .. }));
         assert_eq!(
@@ -617,7 +629,10 @@ mod tests {
         );
         assert_eq!(error.name(), Some("compat_probe_tree.old"));
         // The current name still imports (the ordinary chain serves it).
-        assert_eq!(finder.find_spec(&env, "compat_probe_tree.cli", None), Ok(None));
+        assert_eq!(
+            finder.find_spec(&env, "compat_probe_tree.cli", None),
+            Ok(None)
+        );
     }
 
     /// PARITY: `test_concurrent_alias_imports_keep_the_real_spec`.
@@ -657,7 +672,10 @@ mod tests {
             "compat_probe_tree.cli",
         );
         let mut table = moves();
-        table.insert(moved("compat_probe_old.child", "compat_probe_tree.cli.renamed"));
+        table.insert(moved(
+            "compat_probe_old.child",
+            "compat_probe_tree.cli.renamed",
+        ));
         let finder = Finder::new(table);
 
         let child = finder
@@ -665,7 +683,10 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(child.name, "compat_probe_old.child");
-        assert_eq!(child.target.as_deref(), Some("compat_probe_tree.cli.renamed"));
+        assert_eq!(
+            child.target.as_deref(),
+            Some("compat_probe_tree.cli.renamed")
+        );
         // `child is renamed`: the alias serves the one real renamed module.
         assert_eq!(
             child.real_spec.as_deref(),
@@ -686,7 +707,10 @@ mod tests {
             "compat_probe_tree.cli",
         );
         let mut table = moves();
-        table.insert(moved("compat_probe_old.child", "compat_probe_tree.cli.renamed"));
+        table.insert(moved(
+            "compat_probe_old.child",
+            "compat_probe_tree.cli.renamed",
+        ));
         let finder = Finder::new(table);
         // No `child.py` in the fixture tree: the derived spelling serves the
         // child's new name.
@@ -695,7 +719,10 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(spec.name, "compat_probe_tree.cli.child");
-        assert_eq!(spec.target.as_deref(), Some("compat_probe_tree.cli.renamed"));
+        assert_eq!(
+            spec.target.as_deref(),
+            Some("compat_probe_tree.cli.renamed")
+        );
     }
 
     /// Derived from `find_spec`'s child-names branch (upstream lines 57-58):
@@ -709,9 +736,15 @@ mod tests {
             "compat_probe_tree.cli",
         );
         let mut table = moves();
-        table.insert(moved("compat_probe_old.child", "compat_probe_tree.cli.renamed"));
+        table.insert(moved(
+            "compat_probe_old.child",
+            "compat_probe_tree.cli.renamed",
+        ));
         let finder = Finder::new(table);
-        assert_eq!(finder.find_spec(&env, "compat_probe_tree.cli.child", None), Ok(None));
+        assert_eq!(
+            finder.find_spec(&env, "compat_probe_tree.cli.child", None),
+            Ok(None)
+        );
     }
 
     /// PARITY: `test_old_name_launches_execute_the_current_code` (both
@@ -731,7 +764,10 @@ mod tests {
             .find_spec(&env, "compat_probe_old.main", None)
             .unwrap()
             .unwrap();
-        assert_eq!(main.origin.as_deref(), Some("tmp_path/compat_probe_tree/cli/main.py"));
+        assert_eq!(
+            main.origin.as_deref(),
+            Some("tmp_path/compat_probe_tree/cli/main.py")
+        );
         assert!(!main.is_package);
         assert_eq!(main.parent.as_deref(), Some("compat_probe_tree.cli"));
 
@@ -739,7 +775,10 @@ mod tests {
             .find_spec(&env, "compat_probe_old.__main__", None)
             .unwrap()
             .unwrap();
-        assert_eq!(entry.origin.as_deref(), Some("tmp_path/compat_probe_tree/cli/__main__.py"));
+        assert_eq!(
+            entry.origin.as_deref(),
+            Some("tmp_path/compat_probe_tree/cli/__main__.py")
+        );
         assert!(!entry.is_package);
         assert_eq!(entry.parent.as_deref(), Some("compat_probe_tree.cli"));
     }
@@ -749,13 +788,21 @@ mod tests {
     fn missing_current_module_keeps_its_import_error() {
         let env = tree();
         let mut table = moves();
-        table.insert(moved("compat_probe_old.missing", "compat_probe_tree.cli.missing"));
+        table.insert(moved(
+            "compat_probe_old.missing",
+            "compat_probe_tree.cli.missing",
+        ));
         let finder = Finder::new(table);
 
-        let error = finder.find_spec(&env, "compat_probe_old.missing", None).unwrap_err();
+        let error = finder
+            .find_spec(&env, "compat_probe_old.missing", None)
+            .unwrap_err();
         assert!(matches!(error, ImportError::ModuleNotFound { .. }));
         assert_eq!(error.name(), Some("compat_probe_tree.cli.missing"));
-        assert_eq!(error.to_string(), "No module named 'compat_probe_tree.cli.missing'");
+        assert_eq!(
+            error.to_string(),
+            "No module named 'compat_probe_tree.cli.missing'"
+        );
     }
 
     /// PARITY: `test_a_module_back_at_its_old_path_loads_from_there`.
@@ -787,9 +834,14 @@ mod tests {
         let finder = Finder::new(moves());
 
         // The module is at its old path again: the ordinary finders load it.
-        assert_eq!(finder.find_spec(&env, "compat_probe_old.back", None), Ok(None));
+        assert_eq!(
+            finder.find_spec(&env, "compat_probe_old.back", None),
+            Ok(None)
+        );
         // One that is nowhere: the error names the current name.
-        let error = finder.find_spec(&env, "compat_probe_old.nowhere", None).unwrap_err();
+        let error = finder
+            .find_spec(&env, "compat_probe_old.nowhere", None)
+            .unwrap_err();
         assert_eq!(error.name(), Some("compat_probe_tree.cli.nowhere"));
     }
 
@@ -802,7 +854,11 @@ mod tests {
         let env = tree()
             .failing_package("compat_probe_tree", "compat_probe_tree", "compat_probe")
             .package("compat_probe_old", "compat_probe_old", None)
-            .file("compat_probe_old.main", "compat_probe_old/main.py", "compat_probe_old");
+            .file(
+                "compat_probe_old.main",
+                "compat_probe_old/main.py",
+                "compat_probe_old",
+            );
         let mut table = BTreeMap::new();
         table.insert(moved("compat_probe_old.main", "compat_probe_tree.cli.main"));
         let finder = Finder::new(table);
@@ -810,7 +866,9 @@ mod tests {
         // Only a missing current module falls back to its old path: the
         // current package's own import error reaches the importer, and an old
         // copy left at the old path is not loaded in its place.
-        let error = finder.find_spec(&env, "compat_probe_old.main", None).unwrap_err();
+        let error = finder
+            .find_spec(&env, "compat_probe_old.main", None)
+            .unwrap_err();
         assert!(matches!(error, ImportError::ModuleNotFound { .. }));
         assert_eq!(error.name(), Some("compat_probe"));
     }
@@ -849,27 +907,39 @@ mod tests {
             let error = finder.find_spec(&env, old, None).unwrap_err();
             assert!(matches!(error, ImportError::Import { .. }));
             assert!(
-                error.to_string().contains("already has a module compat_probe_tree.cli."),
+                error
+                    .to_string()
+                    .contains("already has a module compat_probe_tree.cli."),
                 "unexpected message: {error}"
             );
             assert_eq!(error.name(), Some(old));
         }
         // The current imports stay right: the derived current-package
         // spelling loses to the module that really exists there.
-        assert_eq!(finder.find_spec(&env, "compat_probe_tree.cli.a", None), Ok(None));
+        assert_eq!(
+            finder.find_spec(&env, "compat_probe_tree.cli.a", None),
+            Ok(None)
+        );
 
         // conflict = child-into-its-own-subpackage.
         let mut table = moves();
         table.insert(moved("compat_probe_old.a", "compat_probe_tree.cli.a.impl"));
         let finder = Finder::new(table);
-        let error = finder.find_spec(&env, "compat_probe_old.a", None).unwrap_err();
+        let error = finder
+            .find_spec(&env, "compat_probe_old.a", None)
+            .unwrap_err();
         assert!(matches!(error, ImportError::Import { .. }));
         assert!(
-            error.to_string().contains("already has a module compat_probe_tree.cli.a"),
+            error
+                .to_string()
+                .contains("already has a module compat_probe_tree.cli.a"),
             "unexpected message: {error}"
         );
         assert_eq!(error.name(), Some("compat_probe_old.a"));
-        assert_eq!(finder.find_spec(&env, "compat_probe_tree.cli.a", None), Ok(None));
+        assert_eq!(
+            finder.find_spec(&env, "compat_probe_tree.cli.a", None),
+            Ok(None)
+        );
     }
 
     /// PARITY:
@@ -899,7 +969,10 @@ mod tests {
         assert_eq!(old.name, "compat_probe_old");
         assert_eq!(old.target.as_deref(), Some("compat_probe_tree.cli.main"));
         assert_eq!(old.parent.as_deref(), Some("compat_probe_tree.cli"));
-        assert_eq!(old.origin.as_deref(), Some("tmp_path/compat_probe_tree/cli/main.py"));
+        assert_eq!(
+            old.origin.as_deref(),
+            Some("tmp_path/compat_probe_tree/cli/main.py")
+        );
         assert!(!old.is_package);
         assert_eq!(old.real_spec.as_deref(), Some(&current));
 
@@ -908,7 +981,10 @@ mod tests {
         // that name, so the entry is served.
         let mut table = BTreeMap::new();
         table.insert(moved("compat_probe_old", "compat_probe_tree"));
-        table.insert(moved("compat_probe_old.entry", "compat_probe_tree.cli.main"));
+        table.insert(moved(
+            "compat_probe_old.entry",
+            "compat_probe_tree.cli.main",
+        ));
         let finder = Finder::new(table);
         let old = finder
             .find_spec(&env, "compat_probe_old.entry", None)
@@ -916,7 +992,10 @@ mod tests {
             .unwrap();
         assert_eq!(old.target.as_deref(), Some("compat_probe_tree.cli.main"));
         assert_eq!(old.parent.as_deref(), Some("compat_probe_tree.cli"));
-        assert_eq!(old.origin.as_deref(), Some("tmp_path/compat_probe_tree/cli/main.py"));
+        assert_eq!(
+            old.origin.as_deref(),
+            Some("tmp_path/compat_probe_tree/cli/main.py")
+        );
         assert_eq!(old.real_spec.as_deref(), Some(&current));
     }
 
@@ -947,7 +1026,10 @@ mod tests {
         assert_eq!(old.target.as_deref(), Some("compat_probe_tree.mid"));
         // canonical: the real module of the current name, not mid's alias.
         assert_eq!(old.real_spec.as_deref(), Some(&current));
-        assert_eq!(old.origin.as_deref(), Some("tmp_path/compat_probe_tree/cli/main.py"));
+        assert_eq!(
+            old.origin.as_deref(),
+            Some("tmp_path/compat_probe_tree/cli/main.py")
+        );
     }
 
     /// Derived from the except arm (upstream lines 89-93): a plain
@@ -968,10 +1050,18 @@ mod tests {
             }
         }
         let mut table = moves();
-        table.insert(moved("compat_probe_old.missing", "compat_probe_tree.cli.missing"));
+        table.insert(moved(
+            "compat_probe_old.missing",
+            "compat_probe_tree.cli.missing",
+        ));
         let finder = Finder::new(table);
-        let error = finder.find_spec(&Failing, "compat_probe_old.missing", None).unwrap_err();
+        let error = finder
+            .find_spec(&Failing, "compat_probe_old.missing", None)
+            .unwrap_err();
         assert_eq!(error.name(), Some("compat_probe_tree.cli"));
-        assert_eq!(error.to_string(), "the current package exists and failed to import");
+        assert_eq!(
+            error.to_string(),
+            "the current package exists and failed to import"
+        );
     }
 }
