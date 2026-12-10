@@ -34,10 +34,7 @@ pub fn rmtree_force(path: &Path) -> io::Result<()> {
     remove_with_retry(path, fs::remove_dir)
 }
 
-fn remove_with_retry<F>(path: &Path, remove: F) -> io::Result<()>
-where
-    F: Fn(&Path) -> io::Result<()>,
-{
+fn remove_with_retry(path: &Path, remove: fn(&Path) -> io::Result<()>) -> io::Result<()> {
     match remove(path) {
         Ok(()) => Ok(()),
         Err(first) => {
