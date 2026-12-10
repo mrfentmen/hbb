@@ -10,6 +10,7 @@ pub mod cli_output;
 pub mod colors;
 pub mod config_defaults_auxiliary;
 pub mod config_issues;
+pub mod config_key_notices;
 pub mod config_turn_limit;
 pub mod dashboard_auth;
 pub mod default_soul;
