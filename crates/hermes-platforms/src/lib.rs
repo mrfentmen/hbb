@@ -17,6 +17,9 @@
 //! recording ctx, with expected values as independent literals from the
 //! upstream adapter (name/label/required-env/install-hint).
 //!
+//! The `hermes_platform/host/__init__.py` package root (export contract
+//! only, facts row pending) also ports here as [`host`].
+//!
 //! ## PARITY SCOPE: `hermes_platform/__init__.py` @ `a6d60ed`
 //!
 //! The upstream package root is a pure docstring: no `__all__`, no imports, no re-exports; its
@@ -74,6 +77,7 @@ pub use resolver::availability::{
     availability, version_at_least, AppDef, AppResolver, Availability, AvailabilityState,
     HasRequirements, OFFERABLE,
 };
+pub use host::ALL;
 pub use resolver::known_dirs;
 pub use security::{
     check_message_size, idempotency_key, verify_hmac_sha256, verify_webhook_timestamp, DeadLetter,
