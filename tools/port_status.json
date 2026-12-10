@@ -1034,6 +1034,10 @@
     "retarget_note": "ported and re-certified @ a6d60ed 2026-12-05: timeout-bounded argv runner, stdin closed, lossy UTF-8 capture, environment replacement; 5 tests; evidence: verification/utils-alias-map.md",
     "status": "done"
   },
+  "utils.path_safety": {
+    "retarget_note": "ported @ a6d60ed 2026-12-10 (PR #1267, merged c60fb05 via Mergify queue): utils.path_safety whole-module (30 lines, pure stdlib): validate_within_dir canonicalize-both escape check, has_traversal_component literal .. component, has_unsafe_path_chars control + NEL/LS/PS; parity tests pin prefix + None cases; CI green at merge; ledger regeneration deferred \u2014 agent execution disabled",
+    "status": "done"
+  },
   "utils.text": {
     "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): ANSI ECMA-48 scanner, display-text control folding, Unicode TAG preservation for emoji flags, bidi metadata strip, deep JSON strip; 8 parity tests in tests/parity_text.rs; ledger regeneration deferred \u2014 agent execution disabled",
     "status": "done"
@@ -1052,6 +1056,10 @@
     "status": "done"
   },
   "hermes_platform.__init__": {
+    "status": "done"
+  },
+  "hermes_platform.resolver.known_dirs": {
+    "retarget_note": "ported @ a6d60ed 2026-12-10 (PR #1173, merged 44074f4 via Mergify queue): resolver known_dirs whole-module; CI green (repo gates + rust ubuntu/macos) at merge; task_700 src unit-test pin bumped 103->105 on-branch for its 2 in-file tests; ledger regeneration deferred \u2014 agent execution disabled",
     "status": "done"
   }
 }
