@@ -2,4 +2,4 @@
 
 pub mod runtime;
 
-pub use runtime::{is_container, is_termux, is_wsl};
+pub use runtime::{is_container, is_termux, is_wsl, RuntimeInput};

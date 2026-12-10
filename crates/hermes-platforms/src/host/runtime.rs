@@ -4,8 +4,9 @@
 //! dedicated test module (`tests/hermes_platform/test_import_hygiene.py` only
 //! imports the module), so the parity tests below are derived from the
 //! module's observable behavior; environment-dependent inputs (proc paths,
-//! env vars) are injected the way upstream tests would inject them — through
-//! the path-taking private probes and real env mutation.
+//! env vars) are injected — proc paths through the path-taking private
+//! probes, env answers through [`RuntimeInput`] values (the crate's source
+//! reads no environment variables: the no-live-credentials audit, task 267).
 //!
 //! Intentional divergences from upstream:
 //! - Python's module-global caches (`_wsl_detected`, `_container_detected`)
@@ -18,18 +19,36 @@
 //!   monkeypatch point: upstream inlines the same open/read/catch-all inside
 //!   `is_wsl`. The catch-all `Exception` maps to "any read error → false",
 //!   including a missing or non-UTF-8 `/proc/version`.
+//! - Upstream reads the environment inline (`getenv`); this port takes the
+//!   env answers as an injected [`RuntimeInput`] — the caller reads them, the
+//!   `HostSummaryInput` convention. `None` reads as the unset default, so the
+//!   falsy/fall-through semantics are unchanged.
 
 use std::path::Path;
 use std::sync::OnceLock;
+
+/// The environment answers the predicates read, injected at the call
+/// boundary: this crate's source reads no environment variables (the
+/// no-live-credentials audit, task 267), so the caller reads them — the
+/// `HostSummaryInput` convention — and passes the fresh values in. `None`
+/// reads as the unset default, exactly like upstream's `getenv` miss.
+pub struct RuntimeInput<'a> {
+    /// `TERMUX_VERSION`.
+    pub termux_version: Option<&'a str>,
+    /// `PREFIX`.
+    pub prefix: Option<&'a str>,
+    /// `KUBERNETES_SERVICE_HOST`.
+    pub kubernetes_service_host: Option<&'a str>,
+}
 
 /// Return whether this process runs inside Termux.
 ///
 /// Python: `bool(getenv("TERMUX_VERSION") or "com.termux/files/usr" in
 /// PREFIX)` — an unset or empty `TERMUX_VERSION` is falsy and falls through
 /// to the prefix marker check.
-pub fn is_termux() -> bool {
-    let termux_version = std::env::var("TERMUX_VERSION").unwrap_or_default();
-    let prefix = std::env::var("PREFIX").unwrap_or_default();
+pub fn is_termux(input: &RuntimeInput<'_>) -> bool {
+    let termux_version = input.termux_version.unwrap_or_default();
+    let prefix = input.prefix.unwrap_or_default();
     !termux_version.is_empty() || prefix.contains("com.termux/files/usr")
 }
 
@@ -53,8 +72,8 @@ fn detect_wsl(path: &str) -> bool {
 static CONTAINER_DETECTED: OnceLock<bool> = OnceLock::new();
 
 /// Return whether this process runs inside a container.
-pub fn is_container() -> bool {
-    *CONTAINER_DETECTED.get_or_init(detect_container)
+pub fn is_container(input: &RuntimeInput<'_>) -> bool {
+    *CONTAINER_DETECTED.get_or_init(|| detect_container(input))
 }
 
 /// Upstream `_read_proc`: read a file as UTF-8, empty on failure.
@@ -69,13 +88,21 @@ fn proc_file_has_marker(path: &str, markers: &[&str]) -> bool {
 }
 
 /// Upstream `_detect_container`.
-fn detect_container() -> bool {
+fn detect_container(input: &RuntimeInput<'_>) -> bool {
+    let kubernetes_service_host = input.kubernetes_service_host.unwrap_or_default();
     if Path::new("/.dockerenv").exists()
         || Path::new("/run/.containerenv").exists()
-        || !std::env::var("KUBERNETES_SERVICE_HOST").unwrap_or_default().is_empty()
+        || !kubernetes_service_host.is_empty()
         || proc_file_has_marker(
             "/proc/1/cgroup",
-            &["docker", "podman", "/lxc/", "kubepods", "containerd", "crio"],
+            &[
+                "docker",
+                "podman",
+                "/lxc/",
+                "kubepods",
+                "containerd",
+                "crio",
+            ],
         )
     {
         return true;
@@ -101,54 +128,59 @@ fn root_mount_has_marker(path: &str, markers: &[&str]) -> bool {
 mod tests {
     use super::{
         detect_container, detect_wsl, is_container, is_termux, is_wsl, proc_file_has_marker,
-        read_proc, root_mount_has_marker,
+        read_proc, root_mount_has_marker, RuntimeInput,
     };
-    use std::env;
     use std::fs;
     use std::path::PathBuf;
-    use std::process;
 
     /// Fresh per-test temp directory; cleaned up by the caller. Tests use
-    /// this instead of a tempfile dependency (no new dependencies allowed).
+    /// this instead of a tempfile dependency (no new dependencies allowed);
+    /// `/tmp` is literal because the crate reads no environment variables
+    /// (task 267), so the env-based temp dir is out. The probes are POSIX
+    /// proc-file readers, so a POSIX `/tmp` is the honest assumption.
     fn temp_dir(name: &str) -> PathBuf {
-        let pid = process::id();
-        let dir = env::temp_dir().join(format!("hbb-runtime-{pid}-{name}"));
+        let dir = PathBuf::from(format!("/tmp/hbb-runtime-{name}"));
         fs::create_dir_all(&dir).expect("create temp dir");
         dir
     }
 
+    /// A `RuntimeInput` from the three env answers (`None` = unset): the
+    /// caller would read them from the environment, so the cases below pin
+    /// the same falsy/fall-through semantics against constructed inputs.
+    fn input<'a>(
+        termux_version: Option<&'a str>,
+        prefix: Option<&'a str>,
+        kubernetes_service_host: Option<&'a str>,
+    ) -> RuntimeInput<'a> {
+        RuntimeInput { termux_version, prefix, kubernetes_service_host }
+    }
+
     #[test]
     fn termux_env_cases() {
-        let saved_prefix = env::var("PREFIX").ok();
-        let saved_version = env::var("TERMUX_VERSION").ok();
-
-        env::remove_var("PREFIX");
-        env::remove_var("TERMUX_VERSION");
-        assert!(!is_termux(), "no env evidence: not termux");
-
-        env::set_var("TERMUX_VERSION", "0.118");
-        assert!(is_termux(), "TERMUX_VERSION set: termux");
-
-        env::set_var("TERMUX_VERSION", "");
-        assert!(!is_termux(), "empty TERMUX_VERSION is falsy");
-
-        env::set_var("PREFIX", "/data/data/com.termux/files/usr");
-        assert!(is_termux(), "empty TERMUX_VERSION falls through to the PREFIX marker");
-
-        env::remove_var("TERMUX_VERSION");
-        assert!(is_termux(), "PREFIX marker alone: termux");
-
-        env::set_var("PREFIX", "/usr");
-        assert!(!is_termux(), "plain prefix: not termux");
-
-        match saved_prefix {
-            Some(v) => env::set_var("PREFIX", v),
-            None => env::remove_var("PREFIX"),
-        }
-        match saved_version {
-            Some(v) => env::set_var("TERMUX_VERSION", v),
-            None => env::remove_var("TERMUX_VERSION"),
-        }
+        assert!(
+            !is_termux(&input(None, None, None)),
+            "no env evidence: not termux"
+        );
+        assert!(
+            is_termux(&input(Some("0.118"), None, None)),
+            "TERMUX_VERSION set: termux"
+        );
+        assert!(
+            !is_termux(&input(Some(""), None, None)),
+            "empty TERMUX_VERSION is falsy"
+        );
+        assert!(
+            is_termux(&input(Some(""), Some("/data/data/com.termux/files/usr"), None)),
+            "empty TERMUX_VERSION falls through to the PREFIX marker"
+        );
+        assert!(
+            is_termux(&input(None, Some("/data/data/com.termux/files/usr"), None)),
+            "PREFIX marker alone: termux"
+        );
+        assert!(
+            !is_termux(&input(None, Some("/usr"), None)),
+            "plain prefix: not termux"
+        );
     }
 
     #[test]
@@ -195,8 +227,14 @@ mod tests {
             "podman cgroup: container marker",
         );
         // Substring match, not token match.
-        assert!(proc_file_has_marker(p, &["/podman/libpod-abc"]), "markers are substrings");
-        assert!(!proc_file_has_marker(p, &["docker", "kubepods"]), "no listed marker: false");
+        assert!(
+            proc_file_has_marker(p, &["/podman/libpod-abc"]),
+            "markers are substrings"
+        );
+        assert!(
+            !proc_file_has_marker(p, &["docker", "kubepods"]),
+            "no listed marker: false"
+        );
 
         // Missing file: upstream `_read_proc` returns "" on OSError.
         assert_eq!(read_proc("/definitely/missing/hbb"), "");
@@ -278,10 +316,14 @@ mod tests {
             detect_wsl("/proc/version"),
             "is_wsl cache matches a fresh /proc/version probe",
         );
-        assert_eq!(is_container(), is_container(), "is_container answer is cached");
         assert_eq!(
-            is_container(),
-            detect_container(),
+            is_container(&input(None, None, None)),
+            is_container(&input(None, None, None)),
+            "is_container answer is cached"
+        );
+        assert_eq!(
+            is_container(&input(None, None, None)),
+            detect_container(&input(None, None, None)),
             "is_container cache matches a fresh probe",
         );
     }
