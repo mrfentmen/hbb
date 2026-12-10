@@ -51,15 +51,24 @@ static DEFAULT_MOVES: &[(&str, &str)] = &[
     ("tools.browser_session", "browser.session"),
     ("tools.browser_session_cloud", "browser.session_cloud"),
     ("tools.browser_supervisor", "browser.supervisor"),
-    ("tools.browser_supervisor_capture", "browser.supervisor_capture"),
+    (
+        "tools.browser_supervisor_capture",
+        "browser.supervisor_capture",
+    ),
     ("tools.checkpoint_manager", "agent.checkpoints.manager"),
     ("tools.environments", "terminal_backends"),
     ("tools.environments.base", "terminal_backends.environment"),
     ("tools.clarify_gateway", "approval.clarify_gateway"),
-    ("tools.credential_files", "terminal_backends.credential_files"),
+    (
+        "tools.credential_files",
+        "terminal_backends.credential_files",
+    ),
     ("tools.daemon_pool", "agent.daemon_pool"),
     ("tools.env_passthrough", "terminal_backends.env_passthrough"),
-    ("tools.file_tools_paths", "terminal_backends.workspace_paths"),
+    (
+        "tools.file_tools_paths",
+        "terminal_backends.workspace_paths",
+    ),
     ("tools.human_input_hooks", "approval.human_input_hooks"),
     ("tools.interpreter_shutdown", "agent.interpreter_shutdown"),
     ("tools.mcp_elicitation_form", "tools.mcp.elicitation_form"),
@@ -68,15 +77,33 @@ static DEFAULT_MOVES: &[(&str, &str)] = &[
     ("tools.mcp_tool_discovery", "tools.mcp.discovery"),
     ("tools.path_security", "utils.path_safety"),
     ("tools.plugin_guard", "hermes_cli.plugins_install_scan"),
-    ("tools.process_registry", "terminal_backends.process_registry"),
-    ("tools.process_registry_awaiting", "agent.completion_notices.awaiting"),
-    ("tools.pty_query_responder", "terminal_backends.pty_query_responder"),
-    ("tools.self_repo_guard", "approval.detection.self_repo_guard"),
+    (
+        "tools.process_registry",
+        "terminal_backends.process_registry",
+    ),
+    (
+        "tools.process_registry_awaiting",
+        "agent.completion_notices.awaiting",
+    ),
+    (
+        "tools.pty_query_responder",
+        "terminal_backends.pty_query_responder",
+    ),
+    (
+        "tools.self_repo_guard",
+        "approval.detection.self_repo_guard",
+    ),
     ("tools.slash_confirm", "approval.slash_confirm"),
     ("tools.terminal_scope", "terminal_backends.terminal_scope"),
     ("tools.terminal_tool_backends", "terminal_backends.backends"),
-    ("tools.terminal_tool_lifecycle", "terminal_backends.lifecycle"),
-    ("tools.terminal_tool_macos_open", "terminal_backends.macos_open"),
+    (
+        "tools.terminal_tool_lifecycle",
+        "terminal_backends.lifecycle",
+    ),
+    (
+        "tools.terminal_tool_macos_open",
+        "terminal_backends.macos_open",
+    ),
     ("tools.terminal_tool_sudo", "terminal_backends.sudo"),
     ("tools.tts_streaming", "speech.synthesis.streaming"),
     ("tools.url_safety", "utils.url_safety"),
@@ -102,12 +129,18 @@ static DEFAULT_MOVES: &[(&str, &str)] = &[
     ("tools.approval_smart", "approval.smart"),
     ("tools.async_delegation", "agent.subagents.background"),
     ("tools.browser_session_cdp", "browser.session_cdp"),
-    ("tools.browser_session_lifecycle", "browser.session_lifecycle"),
+    (
+        "tools.browser_session_lifecycle",
+        "browser.session_lifecycle",
+    ),
     ("tools.delegate_tool", "agent.subagents.spawn"),
     ("tools.delegate_tool_config", "agent.subagents.config"),
     ("tools.delegate_tool_registry", "agent.subagents.registry"),
     ("tools.delegation_live_log", "agent.subagents.live_log"),
-    ("tools.environments.base_output", "terminal_backends.environment_output"),
+    (
+        "tools.environments.base_output",
+        "terminal_backends.environment_output",
+    ),
     ("tools.hook_output_spill", "agent.hook_output_spill"),
     ("tools.mcp_oauth_manager", "tools.mcp.oauth_manager"),
     ("tools.mcp_tool", "tools.mcp.client"),
@@ -120,12 +153,21 @@ static DEFAULT_MOVES: &[(&str, &str)] = &[
     ("tools.send_message_tool", "gateway.outbound.send"),
     ("tools.threat_patterns", "approval.threat_patterns"),
     ("tools.transcription_cloud", "speech.transcription.cloud"),
-    ("tools.transcription_tools", "speech.transcription.transcriber"),
-    ("tools.tts_text_normalize", "speech.synthesis.text_normalize"),
+    (
+        "tools.transcription_tools",
+        "speech.transcription.transcriber",
+    ),
+    (
+        "tools.tts_text_normalize",
+        "speech.synthesis.text_normalize",
+    ),
     ("tools.tts_tool_providers", "speech.synthesis.providers"),
     ("tools.voice_live", "speech.voice.live"),
     ("tools.voice_mode", "speech.voice.mode"),
-    ("tools.voice_mode_transcript", "speech.voice_mode_transcript"),
+    (
+        "tools.voice_mode_transcript",
+        "speech.voice_mode_transcript",
+    ),
     // Folded into session_rules.turns by the storage interface (#149567).
     ("agent.message_content", "session_rules.turns"),
     // Folded into sqlite_support by the storage interface (#151855).
@@ -934,7 +976,10 @@ mod tests {
             moves.current("pkg/sub/file.txt"),
             "hermes_agent/pkg/sub/file.txt"
         );
-        assert_eq!(moves.current("pkg/__init__.py"), "hermes_agent/pkg/__init__.py");
+        assert_eq!(
+            moves.current("pkg/__init__.py"),
+            "hermes_agent/pkg/__init__.py"
+        );
         assert_eq!(moves.current("__init__.py"), "__init__.py");
     }
 
@@ -988,9 +1033,15 @@ mod tests {
             ("hermes_constants", "hermes_agent.constants"),
             ("pkg", "hermes_agent.pkg"),
         ]);
-        assert_eq!(moves.original("hermes_agent/constants.py"), "hermes_constants.py");
+        assert_eq!(
+            moves.original("hermes_agent/constants.py"),
+            "hermes_constants.py"
+        );
         assert_eq!(moves.original("hermes_agent/pkg/new.py"), "pkg/old.py");
-        assert_eq!(moves.current("hermes_constants.py"), "hermes_agent/constants.py");
+        assert_eq!(
+            moves.current("hermes_constants.py"),
+            "hermes_agent/constants.py"
+        );
         assert_eq!(moves.current("pkg/old.py"), "hermes_agent/pkg/new.py");
     }
 
@@ -1103,7 +1154,10 @@ mod tests {
         assert_eq!(current_module("toolsets"), "tools.toolsets");
         assert_eq!(current_module("tools.toolsets"), "tools.toolsets");
         assert_eq!(original_module("tools.context"), "tools.interrupt");
-        assert_eq!(original_module("tools.results"), "tools.tool_result_storage");
+        assert_eq!(
+            original_module("tools.results"),
+            "tools.tool_result_storage"
+        );
         assert_eq!(original_module("tools.deferral"), "tools.tool_search");
         assert_eq!(original_module("some.module"), "some.module");
     }
@@ -1138,7 +1192,10 @@ mod tests {
 
     #[test]
     fn current_globs_adds_renamed_matches() {
-        let moves = PathMoves::new([("pkg.old_name", "new.dir.old_name"), ("pkg.other", "new2.other2")]);
+        let moves = PathMoves::new([
+            ("pkg.old_name", "new.dir.old_name"),
+            ("pkg.other", "new2.other2"),
+        ]);
         assert_eq!(
             moves.current_globs("pkg/*.py"),
             vec!["pkg/*.py", "new/dir/*.py", "new2/other2.py"]
@@ -1164,13 +1221,12 @@ mod tests {
     #[test]
     fn current_globs_supports_question_mark_and_classes() {
         let moves = PathMoves::new([("pkg.ab", "x.y")]);
-        assert_eq!(moves.current_globs("pkg/a?.py"), vec!["pkg/a?.py", "x/y.py"]);
+        assert_eq!(
+            moves.current_globs("pkg/a?.py"),
+            vec!["pkg/a?.py", "x/y.py"]
+        );
 
-        let moves = PathMoves::new([
-            ("pkg.a", "x.one"),
-            ("pkg.b", "x.two"),
-            ("pkg.c", "x.three"),
-        ]);
+        let moves = PathMoves::new([("pkg.a", "x.one"), ("pkg.b", "x.two"), ("pkg.c", "x.three")]);
         assert_eq!(
             moves.current_globs("pkg/[ab].py"),
             vec!["pkg/[ab].py", "x/one.py", "x/two.py"]
@@ -1216,17 +1272,26 @@ mod tests {
 
     #[test]
     fn moves_from_source_returns_empty_without_a_moves_assignment() {
-        assert_eq!(moves_from_source(Some("OTHER = {'a': 'b'}\n")).unwrap(), vec![]);
+        assert_eq!(
+            moves_from_source(Some("OTHER = {'a': 'b'}\n")).unwrap(),
+            vec![]
+        );
         // A bare name, a comparison, an augmented assignment, and an
         // indented assignment are not the module-level MOVES table.
         assert_eq!(moves_from_source(Some("MOVES\n")).unwrap(), vec![]);
-        assert_eq!(moves_from_source(Some("MOVES == {'a': 'b'}\n")).unwrap(), vec![]);
+        assert_eq!(
+            moves_from_source(Some("MOVES == {'a': 'b'}\n")).unwrap(),
+            vec![]
+        );
         assert_eq!(moves_from_source(Some("MOVES += {}\n")).unwrap(), vec![]);
         assert_eq!(
             moves_from_source(Some("def f():\n    MOVES = {'a': 'b'}\n")).unwrap(),
             vec![]
         );
-        assert_eq!(moves_from_source(Some("XMOVES = {'a': 'b'}\n")).unwrap(), vec![]);
+        assert_eq!(
+            moves_from_source(Some("XMOVES = {'a': 'b'}\n")).unwrap(),
+            vec![]
+        );
     }
 
     #[test]
@@ -1264,7 +1329,10 @@ mod tests {
     #[test]
     fn moves_from_source_decodes_string_literals() {
         assert_eq!(
-            moves_from_source(Some("MOVES = {'a\\'b': \"c\\\"d\", 'e': 'f\\\\g', 'h': r'i\\j'}")).unwrap(),
+            moves_from_source(Some(
+                "MOVES = {'a\\'b': \"c\\\"d\", 'e': 'f\\\\g', 'h': r'i\\j'}"
+            ))
+            .unwrap(),
             vec![
                 ("a'b".to_string(), "c\"d".to_string()),
                 ("e".to_string(), "f\\g".to_string()),
