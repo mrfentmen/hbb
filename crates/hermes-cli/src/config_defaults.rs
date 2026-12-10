@@ -4577,7 +4577,9 @@ fn optional_env_entries() -> Map<String, Value> {
             None,
             &Overrides::default(),
         )),
-    );\n    entries\n}
+    );
+    entries
+}
 
 // ── Parity tests ────────────────────────────────────────────────────────────
 //
