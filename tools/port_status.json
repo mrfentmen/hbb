@@ -998,6 +998,10 @@
     "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
     "status": "partial"
   },
+  "storage_limits": {
+    "retarget_note": "ported @ a6d60ed 2026-12-10 (PR #1259): transcript limit resolver whole-module (24 lines): MAX_SAFE_MESSAGES=20000 guard default, sessions.<key> navigation with Python or-{} semantics, Python int() coercion (bool/float-truncation/signed-underscore strings), missing/null/unparseable/negative fall back, 0 disables; layered config resolution per timeouts.rs pattern (process-home/explicit-file/loaded-document); 7 parity tests from module contract (no upstream test module); CI green pre/post merge; ledger regeneration deferred \\u2014 agent execution disabled",
+    "status": "done"
+  },
   "toolset_distributions": {
     "retarget_note": "ported at 5d59366 (2026-09-22, with toolsets re-cert): '+'-grouped compound entries (#64503) were missing from the prior re-cert \u2014 members split/trim, invalid-member warning + whole-entry skip, first-max all-valid fallback, overlay inject/remove (monkeypatch.setitem analog), verbose warnings seam, print_distribution_info; 3 compound oracle tests",
     "status": "done"
