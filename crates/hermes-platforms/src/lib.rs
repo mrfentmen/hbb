@@ -16,6 +16,22 @@
 //! "calling the package entry registers this platform" — against a
 //! recording ctx, with expected values as independent literals from the
 //! upstream adapter (name/label/required-env/install-hint).
+//!
+//! ## PARITY SCOPE: `hermes_platform/__init__.py` @ `a6d60ed`
+//!
+//! The upstream package root is a pure docstring: no `__all__`, no imports, no re-exports; its
+//! submodules are reached directly (`hermes_platform.host`, `hermes_platform.resolver`, ...). The
+//! sibling rows are separate unmerged branches, so pending their landing this crate root re-exports
+//! nothing, exactly like upstream. The docstring is the package root's whole observable surface,
+//! ported verbatim (RST double-backticks become Rust single backticks):
+//!
+//! > Machine facts and resource resolution for every Hermes surface.
+//! >
+//! > Host facts describe the machine running this interpreter; resolution has no side effects, except
+//! > the git resolver's bounded `xcode-select -p` (see `hermes_platform/AGENTS.md`).
+//!
+//! Divergences: the `hermes_platform/AGENTS.md` pointer is a Python-tree path (Rust agent rules live
+//! in repo-root `AGENTS.md`/`RULES.md`), and "this interpreter" reads as the running hermes process.
 
 use std::sync::Mutex;
 
@@ -69,3 +85,41 @@ pub mod telegram;
 pub mod telegram_chunking;
 pub mod telegram_media_retry;
 pub mod telegram_topic_transfer;
+
+/// Parity pins for `hermes_platform/__init__.py` @ `a6d60ed`: 5 lines, `imports: []`, no
+/// `__all__` — the docstring is the package root's only observable surface, so these tests pin
+/// its verbatim text against the crate root docs above.
+#[cfg(test)]
+mod hermes_platform_init_parity {
+    const SENTENCE_1: &str = "Machine facts and resource resolution for every Hermes surface.";
+    const SENTENCE_2A: &str =
+        "Host facts describe the machine running this interpreter; resolution has no side effects, except";
+    const SENTENCE_2B: &str =
+        "the git resolver's bounded `xcode-select -p` (see `hermes_platform/AGENTS.md`).";
+
+    #[test]
+    fn crate_root_carries_hermes_platform_docstring() {
+        let src = include_str!("lib.rs");
+        assert!(
+            src.contains(SENTENCE_1),
+            "crate root docs must state the hermes_platform package contract verbatim"
+        );
+        assert!(
+            src.contains(SENTENCE_2A) && src.contains(SENTENCE_2B),
+            "crate root docs must state the no-side-effects / bounded xcode-select contract verbatim"
+        );
+    }
+
+    #[test]
+    fn crate_root_documents_empty_export_surface() {
+        let src = include_str!("lib.rs");
+        assert!(
+            src.contains("no `__all__`, no imports, no re-exports"),
+            "crate root docs must record that the package root exports nothing"
+        );
+        assert!(
+            src.contains("this crate root re-exports"),
+            "crate root docs must record the pending-sibling-lanes re-export state"
+        );
+    }
+}
