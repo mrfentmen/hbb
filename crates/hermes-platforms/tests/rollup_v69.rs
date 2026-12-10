@@ -342,7 +342,7 @@
 //! | packages shipped | 2 (hermes-batch, hermes-platforms) |
 //! | evidence test files | 49 (48 claimed by rollup_v34's table + this rollup) |
 //! | test-file tests | 609 (599 across the 48 claimed files + this file's 10) |
-//! | production src unit tests | 98 (both crates' src trees) |
+//! | production src unit tests | 103 (both crates' src trees) |
 //! | fixture files | 34 (19 platforms + 15 batch, all scanned) |
 //! | wave-8 evidence tests | 40 (four files × 10) |
 //! | deferred-check rows | 12 (task 693's consolidated owner table) |
@@ -3677,7 +3677,7 @@ const COMPLETION_REPORT: &[(&str, &str)] = &[
         "test-file tests",
         "689 (679 across the 55 claimed files + this file's 10)",
     ),
-    ("production src unit tests", "101 (both crates' src trees)"),
+    ("production src unit tests", "103 (both crates' src trees)"),
     ("fixture files", "34 (19 platforms + 15 batch, all scanned)"),
     ("wave-8 evidence tests", "40 (four files × 10)"),
     (
@@ -3768,7 +3768,7 @@ fn task_700_lane_completion_report_published() {
         }
     }
     assert_eq!(
-        src_fns, 101,
+        src_fns, 103,
         "task 700: the production src unit-test count moved — re-pin"
     );
     let mut fixtures = Vec::new();
