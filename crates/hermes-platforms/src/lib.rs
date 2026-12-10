@@ -76,6 +76,10 @@ pub use security::{
     RetryPolicy, MAX_INBOUND_MESSAGE_BYTES, MAX_OUTBOUND_MESSAGE_BYTES,
 };
 pub use slack::SlackAdapter;
+pub use resolver::availability::{
+    availability, version_at_least, AppDef, AppResolver, Availability, AvailabilityState,
+    HasRequirements, OFFERABLE,
+};
 pub mod adapter;
 pub mod discord;
 pub mod host;
