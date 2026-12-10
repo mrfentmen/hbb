@@ -40,13 +40,9 @@ pub fn configured_transcript_limit_at(
     };
     match sessions.get(key) {
         None | Some(Value::Null) => fallback,
-        Some(value) => coerce_limit(value).map_or(fallback, |limit| {
-            if limit >= 0 {
-                limit
-            } else {
-                fallback
-            }
-        }),
+        Some(value) => {
+            coerce_limit(value).map_or(fallback, |limit| if limit >= 0 { limit } else { fallback })
+        }
     }
 }
 

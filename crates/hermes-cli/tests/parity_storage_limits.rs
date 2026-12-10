@@ -22,7 +22,10 @@ fn config_with(sessions: Value) -> Map<String, Value> {
 // TIER: unit — missing section/key falls back to the guard default.
 #[test]
 fn unit_missing_config_falls_back_to_guard_default() {
-    assert_eq!(resolved_max_resume_messages_at(&Map::new()), MAX_SAFE_MESSAGES);
+    assert_eq!(
+        resolved_max_resume_messages_at(&Map::new()),
+        MAX_SAFE_MESSAGES
+    );
     assert_eq!(
         resolved_max_export_messages_at(&config_with(json!({}))),
         MAX_SAFE_MESSAGES
