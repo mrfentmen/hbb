@@ -210,7 +210,7 @@ mod tests {
     #[test]
     fn the_surface_is_install_to_none() {
         let mut meta_path = Vec::new();
-        let (): () = install(&mut meta_path, || compat_finder());
+        let (): () = install(&mut meta_path, compat_finder);
         assert_eq!(meta_path.len(), 1);
     }
 }
