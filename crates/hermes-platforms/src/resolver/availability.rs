@@ -358,7 +358,7 @@ pub fn availability(
         state: AvailabilityState::VersionTooOld,
         version,
         path,
-        min_version,
+        min_version: Some(min_version.to_owned()),
     }
 }
 
