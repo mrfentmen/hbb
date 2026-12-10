@@ -4026,8 +4026,7 @@ fn optional_env_entries() -> Map<String, Value> {
     entries.insert(
         "TELEGRAM_PROXY".into(),
         Value::Object(msg().entry(
-            "Proxy URL for Telegram connections (overrides HTTPS_PROXY). Supports http://, "
-            "https://, socks5://",
+            "Proxy URL for Telegram connections (overrides HTTPS_PROXY). Supports http://, https://, socks5://",
             "Telegram proxy URL (optional)",
             None,
             None,
@@ -4074,8 +4073,7 @@ fn optional_env_entries() -> Map<String, Value> {
             "Slack bot token (xoxb-). Get from OAuth & Permissions after installing your app. Required scopes: chat:write, app_mentions:read, channels:history, groups:history, im:history, im:read, im:write, mpim:history, mpim:read, users:read, files:read, files:write",
             "Slack Bot Token (xoxb-...)",
             Some("https://api.slack.com/apps"),
-            Some("In your Slack app, add the required bot scopes, install the app to the workspace, "
-            "then copy OAuth & Permissions > Bot User OAuth Token."),
+            Some("In your Slack app, add the required bot scopes, install the app to the workspace, then copy OAuth & Permissions > Bot User OAuth Token."),
             None,
             &Overrides::hide_password(),
         )),
@@ -4086,8 +4084,7 @@ fn optional_env_entries() -> Map<String, Value> {
             "Slack app-level token (xapp-) for Socket Mode. Get from Basic Information → App-Level Tokens. Also ensure Event Subscriptions include: message.im, message.channels, message.groups, message.mpim, app_mention",
             "Slack App Token (xapp-...)",
             Some("https://api.slack.com/apps"),
-            Some("In your Slack app, enable Socket Mode, then create Basic Information > App-Level "
-            "Tokens with the connections:write scope."),
+            Some("In your Slack app, enable Socket Mode, then create Basic Information > App-Level Tokens with the connections:write scope."),
             None,
             &Overrides::hide_password(),
         )),
@@ -4098,8 +4095,7 @@ fn optional_env_entries() -> Map<String, Value> {
             "Comma-separated Slack member IDs allowed to use Hermes, e.g. U01ABC2DEF3. Without this, Slack may connect but deny messages by default.",
             "Allowed Slack member IDs",
             Some("https://api.slack.com/apps"),
-            Some("In Slack, open your profile, choose More or the three-dot menu, then Copy member "
-            "ID. Add multiple IDs comma-separated."),
+            Some("In Slack, open your profile, choose More or the three-dot menu, then Copy member ID. Add multiple IDs comma-separated."),
             None,
             &Overrides::default(),
         )),
