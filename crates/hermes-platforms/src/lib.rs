@@ -52,12 +52,25 @@ pub use adapter::{
     AdapterRegistry, Credentials, InboundMessage, MediaId, MediaKind, MediaUpload, MessageRef,
     OutboundMessage, PlatformAdapter, PlatformError, RateLimitMeta, ReplyRef, ThreadRef,
 };
+pub use declaration::{
+    clear, gpu_label, key_name_re_fullmatch, location_is_rooted, location_kinds, lookup,
+    parse_app, parse_declaration, parse_requires, register, set_on_change, unregister, AppDef,
+    AppLocation, AppSpec, Declaration, DeclarationError, LocationSpec, RequiresSpec,
+    LOCATION_KIND_KEYS,
+};
+pub use declaration::{
+    clear, gpu_label, key_name_re_fullmatch, location_is_rooted, location_kinds, lookup,
+    parse_app, parse_declaration, parse_requires, register, set_on_change, unregister, AppDef,
+    AppLocation, AppSpec, Declaration, DeclarationError, LocationSpec, RequiresSpec,
+    LOCATION_KIND_KEYS,
+};
 pub use security::{
     check_message_size, idempotency_key, verify_hmac_sha256, verify_webhook_timestamp, DeadLetter,
     RetryPolicy, MAX_INBOUND_MESSAGE_BYTES, MAX_OUTBOUND_MESSAGE_BYTES,
 };
 pub use slack::SlackAdapter;
 pub mod adapter;
+pub mod declaration;
 pub mod discord;
 pub mod matrix;
 pub mod metrics;
