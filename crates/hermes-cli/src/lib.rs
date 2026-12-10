@@ -22,6 +22,7 @@ pub mod plugin_install_phase;
 pub mod relay_plugin_cutover;
 pub mod secret_prompt;
 pub mod setup_hidden_env;
+pub mod sizefmt;
 pub mod sqlite_util;
 pub mod timefmt;
 pub mod timeouts;
