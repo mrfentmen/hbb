@@ -57,11 +57,16 @@ pub use security::{
     RetryPolicy, MAX_INBOUND_MESSAGE_BYTES, MAX_OUTBOUND_MESSAGE_BYTES,
 };
 pub use slack::SlackAdapter;
+pub use resolver::{
+    known_dirs, locate_command, AppDef, AppLocation, AppResolver, Candidate, CheckState, Effort, Endpoint,
+    Inspection, Kind, LOCATION_KINDS, LocationSpec, LookupContext, Observation, PathSetting, Probe, Resolution,
+};
 pub mod adapter;
 pub mod discord;
 pub mod matrix;
 pub mod metrics;
 pub mod platforms;
+pub mod resolver;
 pub mod security;
 pub mod slack;
 pub mod slack_image_batch;
