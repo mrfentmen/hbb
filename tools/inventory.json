@@ -7,14 +7,14 @@
     "production_modules": 6383,
     "production_lines": 1791438,
     "status_counts": {
-      "done": 139,
+      "done": 141,
       "partial": 105,
-      "missing": 17849
+      "missing": 17847
     },
     "prod_status_counts": {
-      "done": 137,
+      "done": 139,
       "partial": 105,
-      "missing": 6141
+      "missing": 6139
     },
     "packages": {
       "tests.tui_gateway": {
@@ -949,7 +949,8 @@
         "lines": 1273,
         "modules": 8,
         "status": {
-          "missing": 8
+          "done": 1,
+          "missing": 7
         }
       },
       "tests.computer_use": {
@@ -3572,7 +3573,7 @@
         "lines": 30,
         "modules": 1,
         "status": {
-          "missing": 1
+          "done": 1
         }
       },
       "session_rules.surfaces": {
@@ -72341,7 +72342,7 @@
     "hermes_platform.resolver.known_dirs": {
       "lines": 103,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "evals.anthropic_proxy_thinking_replay": {
@@ -112827,7 +112828,7 @@
     "utils.path_safety": {
       "lines": 30,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "session_rules.surfaces": {
