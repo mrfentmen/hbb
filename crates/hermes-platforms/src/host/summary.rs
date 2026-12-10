@@ -43,7 +43,15 @@ use serde::Serialize;
 
 /// Generic account names that are not a person's name.
 const NON_NAMES: [&str; 9] = [
-    "admin", "administrator", "default", "guest", "me", "owner", "root", "test", "user",
+    "admin",
+    "administrator",
+    "default",
+    "guest",
+    "me",
+    "owner",
+    "root",
+    "test",
+    "user",
 ];
 
 /// The measured inputs `summary` needs: one field per upstream source, in the
@@ -500,9 +508,12 @@ mod tests {
     #[test]
     fn ram_gb_rounds_half_to_even() {
         let ram = |ram_total_bytes| {
-            summary(SummaryInput { ram_total_bytes, ..pinned() })
-                .machine
-                .ram_gb
+            summary(SummaryInput {
+                ram_total_bytes,
+                ..pinned()
+            })
+            .machine
+            .ram_gb
         };
         assert_eq!(ram(Some(16 * 2u64.pow(30))), Some(16));
         assert_eq!(ram(Some(16 * 2u64.pow(30) + 2u64.pow(29))), Some(16)); // 16.5 → 16
@@ -513,8 +524,8 @@ mod tests {
     }
 
     fn temp_file(name: &str, contents: &[u8]) -> String {
-        let path = std::env::temp_dir()
-            .join(format!("hermes-summary-{}-{name}", std::process::id()));
+        let path =
+            std::env::temp_dir().join(format!("hermes-summary-{}-{name}", std::process::id()));
         std::fs::write(&path, contents).unwrap();
         path.to_string_lossy().into_owned()
     }
