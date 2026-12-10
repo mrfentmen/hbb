@@ -337,8 +337,14 @@ mod tests {
         // module's `from rebind_probe_bots.desktop import runtime` resolves
         // the held object, whose state (upstream
         // `PUBLISHED == {"display": ":7"}`) survives.
-        assert_eq!(sys.id_of("rebind_probe_bots.desktop.runtime"), Some(runtime));
-        assert_eq!(sys.object(new_desktop).attributes.get("runtime"), Some(&runtime));
+        assert_eq!(
+            sys.id_of("rebind_probe_bots.desktop.runtime"),
+            Some(runtime)
+        );
+        assert_eq!(
+            sys.object(new_desktop).attributes.get("runtime"),
+            Some(&runtime)
+        );
         // The package object itself keeps its old name: only its modules
         // are rebound.
         assert_eq!(sys.id_of("rebind_probe_tools.desktop"), Some(old_desktop));
@@ -348,7 +354,10 @@ mod tests {
         // no duplicate attribute entries.
         rebind(&mut sys, "rebind_probe_bots.desktop", &table);
         assert_eq!(sys.object(new_desktop).attributes.len(), 1);
-        assert_eq!(sys.id_of("rebind_probe_bots.desktop.runtime"), Some(runtime));
+        assert_eq!(
+            sys.id_of("rebind_probe_bots.desktop.runtime"),
+            Some(runtime)
+        );
     }
 
     #[test]
@@ -375,10 +384,7 @@ mod tests {
         let held = add(&mut sys, "tools.browser_session");
         let browser = sys.insert("browser", package());
 
-        let table = Moves {
-            loaded,
-            tree,
-        };
+        let table = Moves { loaded, tree };
         rebind(&mut sys, "browser", &table);
 
         // `current is held` with the state it carried upstream
@@ -400,10 +406,12 @@ mod tests {
             loaded: probe_moves(),
             tree: BTreeMap::new(),
         };
-        let error = rebind_loaded_modules(&mut sys, "rebind_probe_current", &table)
-            .unwrap_err();
+        let error = rebind_loaded_modules(&mut sys, "rebind_probe_current", &table).unwrap_err();
 
-        assert_eq!(error, RebindError::PackageNotLoaded("rebind_probe_current".to_string()));
+        assert_eq!(
+            error,
+            RebindError::PackageNotLoaded("rebind_probe_current".to_string())
+        );
         // Partial mutation as upstream: the current name is bound before the
         // attribute bind fails.
         assert_eq!(sys.id_of("rebind_probe_current.gate"), Some(held));
