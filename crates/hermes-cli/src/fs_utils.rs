@@ -45,7 +45,14 @@ fn retry_remove(path: &Path, is_dir: bool) -> io::Result<()> {
     match remove() {
         Ok(()) => Ok(()),
         Err(first) => {
+            // Python's onerror chmods the failing path (Windows readonly
+            // flag). On POSIX the EACCES instead comes from a read-only
+            // *parent dir* blocking the unlink itself, so clear the
+            // owner-write bit on the parent as well before retrying.
             make_owner_writable(path);
+            if let Some(parent) = path.parent() {
+                make_owner_writable(parent);
+            }
             remove().map_err(|_| first)
         }
     }
