@@ -73,6 +73,7 @@ pub mod tour_presets;
 pub mod tts_text_normalize;
 pub mod validate;
 pub mod web;
+pub mod web_result_cache;
 pub mod website_policy;
 pub mod working_diff;
 pub mod workspace_paths;
