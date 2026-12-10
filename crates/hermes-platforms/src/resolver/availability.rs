@@ -164,7 +164,11 @@ impl Resolution {
 
     /// Upstream `Resolution.present`: the present candidates in probe order.
     pub fn present(&self) -> Vec<Candidate> {
-        self.candidates.iter().filter(|c| c.present).cloned().collect()
+        self.candidates
+            .iter()
+            .filter(|c| c.present)
+            .cloned()
+            .collect()
     }
 
     /// Upstream `Resolution.found`.
@@ -546,8 +550,10 @@ mod tests {
     }
 
     fn temp_root(name: &str) -> std::path::PathBuf {
-        let root = std::env::temp_dir()
-            .join(format!("hermes-platforms-availability-{name}-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!(
+            "hermes-platforms-availability-{name}-{}",
+            std::process::id()
+        ));
         std::fs::create_dir_all(&root).unwrap();
         root
     }
@@ -586,10 +592,14 @@ mod tests {
                 required_gpu: Some("nvidia"),
                 app: None,
             };
-            let result =
-                availability(&entry, &MustNotResolve, Some("win32"), &|| Some(gpu_class.into()));
+            let result = availability(&entry, &MustNotResolve, Some("win32"), &|| {
+                Some(gpu_class.into())
+            });
             assert_eq!(result.state, state, "gpu_class {gpu_class:?}");
-            assert_eq!(result.offerable(), state == AvailabilityState::NoRequirements);
+            assert_eq!(
+                result.offerable(),
+                state == AvailabilityState::NoRequirements
+            );
         }
     }
 
@@ -899,8 +909,11 @@ mod tests {
             ("1234567890", "2.3.0", false),
             ("2.10", "2.9", true),
         ] {
-            assert_eq!(version_at_least(found, minimum), expected, "{found} >= {minimum}");
+            assert_eq!(
+                version_at_least(found, minimum),
+                expected,
+                "{found} >= {minimum}"
+            );
         }
     }
 }
-

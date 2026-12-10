@@ -52,15 +52,15 @@ pub use adapter::{
     AdapterRegistry, Credentials, InboundMessage, MediaId, MediaKind, MediaUpload, MessageRef,
     OutboundMessage, PlatformAdapter, PlatformError, RateLimitMeta, ReplyRef, ThreadRef,
 };
+pub use resolver::availability::{
+    availability, version_at_least, AppDef, AppResolver, Availability, AvailabilityState,
+    HasRequirements, OFFERABLE,
+};
 pub use security::{
     check_message_size, idempotency_key, verify_hmac_sha256, verify_webhook_timestamp, DeadLetter,
     RetryPolicy, MAX_INBOUND_MESSAGE_BYTES, MAX_OUTBOUND_MESSAGE_BYTES,
 };
 pub use slack::SlackAdapter;
-pub use resolver::availability::{
-    availability, version_at_least, AppDef, AppResolver, Availability, AvailabilityState,
-    HasRequirements, OFFERABLE,
-};
 pub mod adapter;
 pub mod discord;
 pub mod matrix;
