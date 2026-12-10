@@ -396,6 +396,10 @@
     "retarget_note": "retarget a6d60ed: upstream LOC 107 -> 136; re-certify line-by-line before promoting",
     "status": "partial"
   },
+  "hermes_cli.gateway_migrate_backends_timeouts": {
+    "retarget_note": "ported @ a6d60ed 2026-12-10 (PR #1246): constants-only leaf VERIFY_SECONDS=300.0, RESTART_HANDOFF_SECONDS=240.0, ROLLBACK_VERIFY_SECONDS=60.0 with upstream rationale comments; 2 parity tests (pin values + strict ordering in const block per clippy assertions_on_constants; no upstream test module); CI green pre/post merge (macOS hermes-batch timing flakes unrelated, cleared on rerun); ledger regeneration deferred \u2014 agent execution disabled",
+    "status": "done"
+  },
   "hermes_cli.fs_utils": {
     "retarget_note": "ported @ a6d60ed 2026-12-10 (PR #1226): rmtree_force clears owner-write bit on failing path + parent dir (POSIX EACCES) and retries once, mirroring Python onerror hook; symlinks unlinked not followed; 3 parity tests from docstring contract (no upstream test module); CI green pre/post merge; ledger regeneration deferred \u2014 agent execution disabled",
     "status": "done"
