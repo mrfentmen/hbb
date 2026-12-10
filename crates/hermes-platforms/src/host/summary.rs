@@ -230,9 +230,7 @@ fn round_half_even(value: f64) -> f64 {
     let frac = value - floor;
     if frac > 0.5 {
         floor + 1.0
-    } else if frac < 0.5 {
-        floor
-    } else if (floor as i64) % 2 == 0 {
+    } else if frac < 0.5 || (floor as i64) % 2 == 0 {
         floor
     } else {
         floor + 1.0
@@ -293,7 +291,7 @@ fn conf_lang(bytes: &[u8]) -> Option<Option<String>> {
         if key == "LANG" && !value.is_empty() {
             let lang = value
                 .trim_matches(['"', '\''])
-                .splitn(2, '.')
+                .split('.')
                 .next()
                 .unwrap_or_default();
             return Some(Some(lang.replace('_', "-")));
