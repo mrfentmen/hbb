@@ -30,6 +30,7 @@
 //!   no SQLite dependency and the root `Cargo.lock` is owned by Buffy. Behavior,
 //!   row shape, dedup and lifecycle match upstream (see module docs).
 
+pub mod constants;
 pub mod cron_expr;
 pub mod delivery_origin;
 pub mod error;
@@ -51,6 +52,10 @@ pub mod tz;
 #[cfg(test)]
 mod tests;
 
+pub use constants::{
+    is_recurring, CLAIM_TTL_INACTIVITY_HEADROOM, FIRE_CLAIM_SKEW_SECONDS, FIRE_CLAIM_TTL_SECONDS,
+    NOT_RUNNABLE_ERROR,
+};
 pub use cron_expr::CronExpr;
 pub use delivery_origin::{stamp_origin_discriminators, DeliveryOrigin};
 pub use error::{CronError, SCHEDULE_USAGE};
@@ -88,8 +93,7 @@ pub use scheduler_bookkeeping::{
 pub use ticker::{
     advance_tick, fire_claim_is_stale, inactivity_limit, inactivity_timed_out,
     inflight_allowance_seconds, inflight_is_stale, live_owner_stale_after,
-    parse_inactivity_timeout, wedged_release_due, CLAIM_TTL_INACTIVITY_HEADROOM,
-    FIRE_CLAIM_SKEW_SECONDS, FIRE_CLAIM_TTL_SECONDS, INACTIVITY_TIMEOUT_DEFAULT_SECONDS,
+    parse_inactivity_timeout, wedged_release_due, INACTIVITY_TIMEOUT_DEFAULT_SECONDS,
     INFLIGHT_MIN_ALLOWANCE_MINUTES, LIVE_OWNER_STALE_CLAIM_FLOOR_SECONDS,
     SCRIPT_TIMEOUT_DEFAULT_SECONDS, TICKER_INTERVAL_SECONDS,
 };
