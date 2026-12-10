@@ -294,6 +294,10 @@ A stale ledger or a percentage without a pin is a process failure.
 - `tools/port_status.json` and ledger regeneration are deferred — agent
   execution disabled (RULES §0.1); CI or Buffy records the row.
 
+### Port-driver divergence log — `hermes_platform.host.facts` env reads (a6d60ed)
+
+- Task 267's no-live-credentials audit bans every environment read in the crate's source, so `host/facts.rs` derives the compile-time `os_family`/`process_arch` constants and the Windows `PROCESSOR_ARCHITECTURE` fallback from `cfg!` build-target macros instead of reading `os.environ`/the env-module constants — the identical values a native binary for that target would read — and the env read itself belongs to the CLI boundary layer.
+
 ## 8. Retarget procedure
 
 Because the local install is v0.23.6 and the base is pinned to v0.21.3:

@@ -20,16 +20,24 @@
 //!   the input is a parameter, [`gpu_class`] is not memoized; it re-derives its
 //!   platform branch on every call (`apple_silicon`, the registry/sysfs reads and
 //!   the Linux NVIDIA short-circuit stay fresh).
-//! - [`os_family`] and [`process_arch`] are compile-time (`cfg!`/`ARCH`) in Rust —
+//! - [`os_family`] and [`process_arch`] are compile-time (`cfg!`) in Rust —
 //!   the binary's build target plays the interpreter-build role — so they are not
 //!   memoized and [`clear_caches`] has nothing to clear for them; the remaining
 //!   facts are cached exactly like upstream's `functools.cache`.
 //! - [`os_family`] maps to Python's `sys.platform` spellings (`win32`, `darwin`,
-//!   `linux`); other platforms return the Rust OS constant where Python would
-//!   return a versioned spelling (`freebsd13`).
-//! - The Windows `machine` fallback of [`native_arch`] reads
-//!   `PROCESSOR_ARCHITECTURE` (what CPython's `platform.machine()` resolves to on
-//!   Windows); the `IsWow64Process2` probe decides in every healthy case.
+//!   `linux`); other targets answer `unknown` where Python would return a
+//!   versioned spelling (`freebsd13`).
+//! - The Windows `machine` fallback of [`native_arch`] uses the `cfg!`-derived
+//!   process architecture — `PROCESSOR_ARCHITECTURE`'s value on a native binary,
+//!   what CPython's `platform.machine()` resolves to on Windows — and the
+//!   `IsWow64Process2` probe decides in every healthy case.
+//! - No environment reads (task 267's audit): upstream reads `os.environ`
+//!   (`PROCESSOR_ARCHITECTURE`) and the interpreter-build constants inside
+//!   these functions, but this crate may touch no environment, runtime or
+//!   compile-time. The equivalents are derived from the build target with
+//!   `cfg!` macros — the same values a binary built for that target would
+//!   read — and the environment read itself belongs to the CLI boundary
+//!   layer.
 //! - [`has_interface_address`] enumerates interfaces with `getifaddrs` (Unix) /
 //!   `GetAdaptersAddresses` (Windows) — the same sources as psutil's
 //!   `net_if_addrs` — and reports a non-IP host or a failed enumeration as
@@ -103,7 +111,22 @@ pub fn os_family() -> &'static str {
     } else if cfg!(target_os = "linux") {
         "linux"
     } else {
-        std::env::consts::OS
+        "unknown"
+    }
+}
+
+/// This build target's architecture in the env-module constants' spelling,
+/// derived from `cfg!` — the compile-time role of those constants, without
+/// reading the environment. Unlisted targets spell `unknown`.
+fn target_arch() -> &'static str {
+    if cfg!(target_arch = "x86_64") {
+        "x86_64"
+    } else if cfg!(target_arch = "aarch64") {
+        "aarch64"
+    } else if cfg!(target_arch = "x86") {
+        "x86"
+    } else {
+        "unknown"
     }
 }
 
@@ -111,9 +134,9 @@ pub fn os_family() -> &'static str {
 ///
 /// On Windows upstream reads `sysconfig.get_platform()` — the interpreter's own
 /// build, which names the process architecture; the Rust binary's build target
-/// (`std::env::consts::ARCH`) is exactly that.
+/// (derived from `cfg!`, see the module divergences) is exactly that.
 pub fn process_arch() -> &'static str {
-    normalize_arch(Some(std::env::consts::ARCH))
+    normalize_arch(Some(target_arch()))
 }
 
 /// Return the native architecture: ``IsWow64Process2``'s native machine, else
@@ -134,11 +157,32 @@ pub fn native_arch() -> &'static str {
     NATIVE_ARCH.get_or_init(native_arch_uncached)
 }
 
+/// Upstream's `os.environ["PROCESSOR_ARCHITECTURE"]` fallback value for this
+/// build target: the process architecture as that variable spells it on a
+/// native binary (under emulation, the `IsWow64Process2` result wins before
+/// this value is consulted). Other targets spell `""`, like an unset variable.
+#[cfg(windows)]
+fn windows_machine_spelling() -> &'static str {
+    if cfg!(target_arch = "x86_64") {
+        "AMD64"
+    } else if cfg!(target_arch = "aarch64") {
+        "ARM64"
+    } else if cfg!(target_arch = "x86") {
+        "x86"
+    } else {
+        ""
+    }
+}
+
 fn native_arch_uncached() -> &'static str {
     #[cfg(windows)]
     {
-        let machine = std::env::var("PROCESSOR_ARCHITECTURE").unwrap_or_default();
-        windows_native_arch(os_windows::wow64_native_machine(), &machine)
+        windows_native_arch(
+            os_windows::wow64_native_machine(),
+            // Upstream reads the env variable here; the `cfg!`-derived value
+            // carries the same content (see the module divergences).
+            windows_machine_spelling(),
+        )
     }
     #[cfg(target_os = "macos")]
     {
@@ -1605,6 +1649,22 @@ mod tests {
             process_arch(),
             "amd64" | "arm64" | "x86" | "unknown"
         ));
+    }
+
+    // Upstream test_facts.py's windows cases monkeypatch the env variable;
+    // the `cfg!`-derived spelling normalizes to the same canonical name as
+    // the process architecture.
+    #[cfg(windows)]
+    #[test]
+    fn windows_machine_spelling_normalizes_to_process_arch() {
+        assert!(matches!(
+            windows_machine_spelling(),
+            "AMD64" | "ARM64" | "x86" | ""
+        ));
+        assert_eq!(
+            windows_native_arch(None, windows_machine_spelling()),
+            process_arch()
+        );
     }
 
     // Upstream test_facts.py @pytest.mark.platforms("linux"): live facts match
