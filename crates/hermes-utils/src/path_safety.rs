@@ -45,9 +45,12 @@ pub fn has_traversal_component(path_str: &str) -> bool {
 /// bearing paths are legal POSIX names, but they corrupt line-delimited
 /// protocols (MEDIA: tags) and forge log lines.
 pub fn has_unsafe_path_chars(path_str: &str) -> bool {
-    path_str
-        .chars()
-        .any(|c| matches!(c, '\u{0}'..='\u{1f}' | '\u{7f}' | '\u{85}' | '\u{2028}' | '\u{2029}'))
+    path_str.chars().any(|c| {
+        matches!(
+            c,
+            '\u{0}'..='\u{1f}' | '\u{7f}' | '\u{85}' | '\u{2028}' | '\u{2029}'
+        )
+    })
 }
 
 /// Resolve *path* like Python's `Path.resolve()`: symlinks followed, `.` /

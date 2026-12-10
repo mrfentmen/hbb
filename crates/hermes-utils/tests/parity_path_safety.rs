@@ -7,7 +7,9 @@
 //! the documented behavior (symlinks/`..` followed, literal-`..`
 //! pre-check, control/line-separator class).
 
-use hermes_utils::path_safety::{has_traversal_component, has_unsafe_path_chars, validate_within_dir};
+use hermes_utils::path_safety::{
+    has_traversal_component, has_unsafe_path_chars, validate_within_dir,
+};
 use std::path::Path;
 
 #[cfg(unix)]
@@ -20,10 +22,19 @@ fn symlink_or_skip(link: &Path, target: &Path) -> bool {
 #[test]
 fn unit_inside_root_is_clean() {
     let root = Path::new("/tmp/hermes_path_safety_root/sub");
-    assert_eq!(validate_within_dir(Path::new("/tmp/hermes_path_safety_root/sub/file.txt"), root), None);
-    assert_eq!(validate_within_dir(Path::new("/tmp/hermes_path_safety_root/sub"), root), None);
     assert_eq!(
-        validate_within_dir(Path::new("/tmp/hermes_path_safety_root/sub/deep/new/file.txt"), root),
+        validate_within_dir(Path::new("/tmp/hermes_path_safety_root/sub/file.txt"), root),
+        None
+    );
+    assert_eq!(
+        validate_within_dir(Path::new("/tmp/hermes_path_safety_root/sub"), root),
+        None
+    );
+    assert_eq!(
+        validate_within_dir(
+            Path::new("/tmp/hermes_path_safety_root/sub/deep/new/file.txt"),
+            root
+        ),
         None
     );
 }
@@ -32,11 +43,16 @@ fn unit_inside_root_is_clean() {
 #[test]
 fn unit_dotdot_escape_is_reported() {
     let root = Path::new("/tmp/hermes_path_safety_root/sub");
-    let err = validate_within_dir(Path::new("/tmp/hermes_path_safety_root/sub/../secret"), root)
-        .expect("escape must be reported");
+    let err = validate_within_dir(
+        Path::new("/tmp/hermes_path_safety_root/sub/../secret"),
+        root,
+    )
+    .expect("escape must be reported");
     assert!(err.starts_with("Path escapes allowed directory: "), "{err}");
     // Sibling whose name merely shares the root's prefix string.
-    assert!(validate_within_dir(Path::new("/tmp/hermes_path_safety_root/sub2/file"), root).is_some());
+    assert!(
+        validate_within_dir(Path::new("/tmp/hermes_path_safety_root/sub2/file"), root).is_some()
+    );
 }
 
 // TIER: unit — a symlinked child pointing outside the root is an escape
