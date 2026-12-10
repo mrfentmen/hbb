@@ -137,8 +137,14 @@ mod tests {
     // survive; the acpi NPU row and the virtual remote-display row drop out.
     fn n1x_gpus() -> Vec<(String, Option<u64>)> {
         vec![
-            gpu("NVIDIA RTX Spark N1X (6144-core Blackwell RTX GPU)", Some(0x2E03_10DE)),
-            gpu("NVIDIA RTX Spark N1X (5120-core Blackwell RTX GPU)", Some(0x2E06_10DE)),
+            gpu(
+                "NVIDIA RTX Spark N1X (6144-core Blackwell RTX GPU)",
+                Some(0x2E03_10DE),
+            ),
+            gpu(
+                "NVIDIA RTX Spark N1X (5120-core Blackwell RTX GPU)",
+                Some(0x2E06_10DE),
+            ),
         ]
     }
 
@@ -209,7 +215,13 @@ mod tests {
             Some(NvidiaPlatform::Discrete)
         );
         assert_eq!(
-            classify_nvidia_platform("linux", "amd64", "Intel Xeon", "nvidia", &other_nvidia_gpu()),
+            classify_nvidia_platform(
+                "linux",
+                "amd64",
+                "Intel Xeon",
+                "nvidia",
+                &other_nvidia_gpu()
+            ),
             Some(NvidiaPlatform::Discrete)
         );
         assert_eq!(
@@ -254,7 +266,10 @@ mod tests {
         );
         // win32 is matched exactly ("win32 " is not win32), so the CPU
         // marker never fires and an unknown gpu_class yields None.
-        assert_eq!(classify_nvidia_platform("win32 ", "arm64", N1X_CPU, "unknown", &[]), None);
+        assert_eq!(
+            classify_nvidia_platform("win32 ", "arm64", N1X_CPU, "unknown", &[]),
+            None
+        );
     }
 
     #[test]
