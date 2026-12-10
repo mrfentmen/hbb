@@ -149,7 +149,10 @@ pub mod dxgi {
 
     /// ctypes converts a `c_wchar * 128` to `str` by stopping at the first NUL.
     pub(super) fn description_string(chars: &[u16; 128]) -> String {
-        let len = chars.iter().position(|&unit| unit == 0).unwrap_or(chars.len());
+        let len = chars
+            .iter()
+            .position(|&unit| unit == 0)
+            .unwrap_or(chars.len());
         String::from_utf16_lossy(&chars[..len])
     }
 
@@ -231,7 +234,10 @@ mod tests {
             shared_bytes: 18 * 1024 * 1024 * 1024,
             software: false,
         };
-        assert_eq!(integrated.memory_bytes(), integrated.dedicated_bytes + integrated.shared_bytes);
+        assert_eq!(
+            integrated.memory_bytes(),
+            integrated.dedicated_bytes + integrated.shared_bytes
+        );
         assert_eq!(integrated.memory_bytes(), 18 * 1024 * 1024 * 1024);
 
         let discrete = Adapter {
@@ -268,7 +274,10 @@ mod tests {
     #[test]
     fn dxgi_lists_this_machines_adapters() {
         let found = windows_gpu_adapters();
-        assert!(!found.is_empty(), "DXGI lists at least Microsoft's software adapter");
+        assert!(
+            !found.is_empty(),
+            "DXGI lists at least Microsoft's software adapter"
+        );
         assert!(found.iter().any(|a| a.software));
         assert!(found.iter().all(|a| a.shared_bytes > 0));
     }
