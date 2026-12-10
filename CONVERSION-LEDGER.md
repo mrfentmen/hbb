@@ -1,7 +1,7 @@
 # Hermes Agent → Hermes Agent Rust Conversion Ledger
 
-**Current strict completion: 0.76% of all tracked upstream modules (138/18093).**
-Production-only strict completion: **2.13%** (136/6383 production modules).
+**Current strict completion: 0.77% of all tracked upstream modules (139/18093).**
+Production-only strict completion: **2.15%** (137/6383 production modules).
 
 > This file is generated from `tools/inventory.json`; update the source ledger in `tools/port_status.json`, regenerate the inventory, then run `cargo run -q -p xtask -- ledger`. Only `done` counts toward the percentage. `partial` is intentionally zero credit until its stated parity seams are closed. AGENTS: generated-only — query JSON summaries per AGENTS.md §2; never read this file whole.
 
@@ -9,8 +9,8 @@ Production-only strict completion: **2.13%** (136/6383 production modules).
 
 | Scope | Done | Partial | Missing | Strict completion | Lines |
 |---|---:|---:|---:|---:|---:|
-| All tracked modules | 138 | 105 | 17850 | 0.76% | 8,967/4,158,815 done LOC |
-| Production modules | 136 | 105 | 6142 | 2.13% | 8,874/1,791,438 done LOC |
+| All tracked modules | 139 | 105 | 17849 | 0.77% | 8,991/4,158,815 done LOC |
+| Production modules | 137 | 105 | 6141 | 2.15% | 8,898/1,791,438 done LOC |
 
 Inventory source: `/Users/test/Desktop/hermes but better/.upstream-pin/a6d60ed` at `2026-12-05T09:57:05`.
 
@@ -3377,7 +3377,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `speech.wake_word.listener` | production | P2 | 933 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `sqlite_support` | production | P2 | 1,073 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `storage_errors` | production | P2 | 185 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `storage_limits` | production | P2 | 24 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `storage_limits` | production | P2 | 24 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `storage_user_copy` | production | P2 | 195 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `terminal_backends.__init__` | production | P2 | 12 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `terminal_backends.backends` | production | P2 | 432 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
