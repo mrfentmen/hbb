@@ -344,6 +344,10 @@
     "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): ConfigIssue record and append helper; 2 derived unit tests; ledger regeneration deferred \u2014 agent execution disabled",
     "status": "done"
   },
+  "hermes_cli.config_key_notices": {
+    "retarget_note": "ported @ a6d60ed 2026-12-10 (PR #1231): unknown_subkey_refusal red refusal + optional yellow suggestion (empty = None, Python falsy parity) + dim --force hint via colors::color; 3 parity tests from formatting contract (no upstream test module); CI green pre/post merge; ledger regeneration deferred \u2014 agent execution disabled",
+    "status": "done"
+  },
   "hermes_cli.config_turn_limit": {
     "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): turn_limit_label and the 64-bit sys.maxsize unlimited sentinel; 2 derived unit tests; ledger regeneration deferred \u2014 agent execution disabled",
     "status": "done"
