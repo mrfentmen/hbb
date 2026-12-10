@@ -840,7 +840,7 @@ mod tests {
             WHERE,
         )
         .unwrap();
-        let app = decl.app.expect("app block present");
+        let app = decl.app.as_ref().expect("app block present");
         assert_eq!(
             app.per_os.keys().map(String::as_str).collect::<Vec<_>>(),
             ["darwin", "win32"]
