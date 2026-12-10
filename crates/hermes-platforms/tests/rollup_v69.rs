@@ -3768,8 +3768,8 @@ fn task_700_lane_completion_report_published() {
         }
     }
     assert_eq!(
-        src_fns, 103,
-        "task 700: the production src unit-test count moved — re-pin"
+        src_fns, 105,
+        "task 700: the production src unit-test count moved (103 + 2 known_dirs in-file tests, PR #1173) — re-pin"
     );
     let mut fixtures = Vec::new();
     collect_files(&crate_dir().join("tests").join("fixtures"), &mut fixtures);
