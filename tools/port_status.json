@@ -232,6 +232,10 @@
     "retarget_note": "re-certified at 5d59366 (2026-09-16 Wave B unit 5): drift is docstring-only; logic identical; existing suites green",
     "status": "done"
   },
+  "cron.constants": {
+    "retarget_note": "ported @ a6d60ed 2026-12-10 (PR #1274, merged 9b6036a via Mergify queue): cron.constants whole-module (25 lines): FIRE_CLAIM_TTL_SECONDS=300, FIRE_CLAIM_SKEW_SECONDS=60, CLAIM_TTL_INACTIVITY_HEADROOM=3 single-sourced here (ticker.rs re-exports, same values), NOT_RUNNABLE_ERROR exact text, is_recurring typed (Schedule kind) + raw-document forms mirroring (job.get(schedule) or {}).get(kind); 6 parity tests from module contract (no upstream test module); CI green pre/post merge; ledger regeneration deferred \u2014 agent execution disabled",
+    "status": "done"
+  },
   "cron.job_args": {
     "status": "done"
   },
