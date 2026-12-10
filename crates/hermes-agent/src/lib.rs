@@ -20,6 +20,7 @@ pub mod billing_links;
 pub mod bounded_response;
 pub mod browser_page_registry;
 pub mod completion_notices;
+pub mod compat;
 pub mod compression;
 pub mod config;
 pub mod context;
@@ -64,3 +65,5 @@ pub mod turn_retry_state;
 pub mod vault_backends;
 pub mod verify;
 pub mod verify_hooks;
+
+pub use compat::MOVES;
