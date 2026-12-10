@@ -7,14 +7,14 @@
     "production_modules": 6383,
     "production_lines": 1791438,
     "status_counts": {
-      "done": 138,
+      "done": 139,
       "partial": 105,
-      "missing": 17850
+      "missing": 17849
     },
     "prod_status_counts": {
-      "done": 136,
+      "done": 137,
       "partial": 105,
-      "missing": 6142
+      "missing": 6141
     },
     "packages": {
       "tests.tui_gateway": {
@@ -3600,7 +3600,7 @@
         "lines": 24,
         "modules": 1,
         "status": {
-          "missing": 1
+          "done": 1
         }
       },
       "tests.module_clock": {
@@ -115037,7 +115037,7 @@
     "storage_limits": {
       "lines": 24,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tools.computer_use_tool": {
