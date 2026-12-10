@@ -1,7 +1,7 @@
 # Hermes Agent → Hermes Agent Rust Conversion Ledger
 
-**Current strict completion: 0.75% of all tracked upstream modules (135/18093).**
-Production-only strict completion: **2.08%** (133/6383 production modules).
+**Current strict completion: 0.75% of all tracked upstream modules (136/18093).**
+Production-only strict completion: **2.10%** (134/6383 production modules).
 
 > This file is generated from `tools/inventory.json`; update the source ledger in `tools/port_status.json`, regenerate the inventory, then run `cargo run -q -p xtask -- ledger`. Only `done` counts toward the percentage. `partial` is intentionally zero credit until its stated parity seams are closed. AGENTS: generated-only — query JSON summaries per AGENTS.md §2; never read this file whole.
 
@@ -9,8 +9,8 @@ Production-only strict completion: **2.08%** (133/6383 production modules).
 
 | Scope | Done | Partial | Missing | Strict completion | Lines |
 |---|---:|---:|---:|---:|---:|
-| All tracked modules | 135 | 105 | 17853 | 0.75% | 8,906/4,158,815 done LOC |
-| Production modules | 133 | 105 | 6145 | 2.08% | 8,813/1,791,438 done LOC |
+| All tracked modules | 136 | 105 | 17852 | 0.75% | 8,926/4,158,815 done LOC |
+| Production modules | 134 | 105 | 6144 | 2.10% | 8,833/1,791,438 done LOC |
 
 Inventory source: `/Users/test/Desktop/hermes but better/.upstream-pin/a6d60ed` at `2026-12-05T09:57:05`.
 
@@ -1601,7 +1601,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `hermes_cli.cli_tui.inline_commands` | production | P3 | 52 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `hermes_cli.cli_tui_mixin` | production | P3 | 2,284 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `hermes_cli.cli_tui_runtime_mixin` | production | P3 | 627 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `hermes_cli.cli_tui_wrap` | production | P3 | 20 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `hermes_cli.cli_tui_wrap` | production | P3 | 20 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `hermes_cli.cli_undo_hint` | production | P3 | 38 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `hermes_cli.cli_unknown_command` | production | P3 | 28 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `hermes_cli.cli_voice_mixin` | production | P3 | 843 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
