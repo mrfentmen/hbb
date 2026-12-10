@@ -123,7 +123,8 @@ pub const WATCH_GLOBAL_COOLDOWN_SECONDS: u64 = 30;
 /// collision-prone.
 const MIN_PREFIX_CHARS: usize = 4;
 
-const WSL_CHAIN_NOTE: &str = "Spawned via a wsl[.exe] launcher: the recorded host PID is the short-lived \
+const WSL_CHAIN_NOTE: &str =
+    "Spawned via a wsl[.exe] launcher: the recorded host PID is the short-lived \
 launcher, not the Linux-side workers. Inspect them with `wsl -e ps` / \
 `wsl --list --running` from the host.";
 
@@ -319,7 +320,8 @@ fn already_exited_error(host: &dyn RegistryHost, session: &ProcessSession) -> St
 
 /// Upstream `tools.process_registry_stdin.stdin_unavailable_error`.
 fn stdin_unavailable_error(host: &dyn RegistryHost, session: &ProcessSession) -> String {
-    const NON_INTERACTIVE: &str = "Pass input non-interactively instead (arguments, a here-doc, or \
+    const NON_INTERACTIVE: &str =
+        "Pass input non-interactively instead (arguments, a here-doc, or \
                                    `printf ... | cmd`).";
     if session.process().is_none() {
         return format!(
@@ -495,10 +497,7 @@ impl Event {
     pub fn wait_timeout(&self, timeout: Duration) -> bool {
         let deadline = Instant::now() + timeout;
         let guard = self.set.lock();
-        let (guard, result) = self
-            .cv
-            .wait_timeout_while(guard, timeout, |set| !*set)
-            ;
+        let (guard, result) = self.cv.wait_timeout_while(guard, timeout, |set| !*set);
         let _ = deadline;
         if result.timed_out() {
             *guard
@@ -703,8 +702,14 @@ impl StdChild {
             }
         }
         let mut child = command.spawn()?;
-        let stdout = child.stdout.take().map(|s| Box::new(s) as Box<dyn ReadSend>);
-        let stdin = child.stdin.take().map(|s| Box::new(s) as Box<dyn WriteSend>);
+        let stdout = child
+            .stdout
+            .take()
+            .map(|s| Box::new(s) as Box<dyn ReadSend>);
+        let stdin = child
+            .stdin
+            .take()
+            .map(|s| Box::new(s) as Box<dyn WriteSend>);
         Ok(SpawnedChild {
             child: Arc::new(StdChild {
                 child: Mutex::new(child),
@@ -721,7 +726,12 @@ impl RawChild for StdChild {
     }
 
     fn poll(&self) -> Option<i32> {
-        self.child.lock().try_wait().ok().flatten().and_then(|s| s.code())
+        self.child
+            .lock()
+            .try_wait()
+            .ok()
+            .flatten()
+            .and_then(|s| s.code())
     }
 
     fn wait(&self) -> Result<i32, String> {
@@ -994,7 +1004,9 @@ impl ProcessSession {
                 watch_patterns: spec.watch_patterns,
                 heartbeat_seconds: spec.heartbeat_seconds,
                 total_output_chars: spec.total_output_chars,
-                scrubber: spec.scrubber.unwrap_or_else(|| Box::new(PassthroughScrubber)),
+                scrubber: spec
+                    .scrubber
+                    .unwrap_or_else(|| Box::new(PassthroughScrubber)),
                 heartbeat_last: 0.0,
                 heartbeat_total_at_last: 0,
                 heartbeat_seq: 0,
@@ -1197,7 +1209,12 @@ pub struct SessionSnapshot {
 }
 
 /// `ProcessSession._append_locked`: scrub, append, keep the tail, count chars.
-fn append_locked(state: &mut SessionMutable, max_output_chars: usize, text: &str, final_chunk: bool) {
+fn append_locked(
+    state: &mut SessionMutable,
+    max_output_chars: usize,
+    text: &str,
+    final_chunk: bool,
+) {
     let mut text = state.scrubber.feed(text);
     if final_chunk {
         // final: stream ended
@@ -1827,8 +1844,12 @@ impl ProcessRegistry {
     pub(crate) fn clean_shell_noise(text: &str) -> String {
         let mut lines: Vec<&str> = py_splitlines(text);
         while !lines.is_empty()
-            && lines[0]
-                .contains(SHELL_NOISE_SUBSTRINGS.iter().find(|noise| lines[0].contains(**noise)).unwrap())
+            && lines[0].contains(
+                SHELL_NOISE_SUBSTRINGS
+                    .iter()
+                    .find(|noise| lines[0].contains(**noise))
+                    .unwrap(),
+            )
         {
             lines.remove(0);
         }
@@ -1844,8 +1865,7 @@ impl ProcessRegistry {
             return;
         }
         if let Some(sink) = sink {
-            let _ =
-                std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| sink(session, chunk)));
+            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| sink(session, chunk)));
         }
     }
 
@@ -1937,10 +1957,7 @@ impl ProcessRegistry {
             .collect::<Vec<_>>()
             .join("\n");
         if output.chars().count() > 2000 {
-            output = format!(
-                "{}\n...(truncated)",
-                py_tail_chars(&output, 2000)
-            );
+            output = format!("{}\n...(truncated)", py_tail_chars(&output, 2000));
         }
         if self.global_watch_admit(now) {
             let mut notification = Map::new();
@@ -1960,7 +1977,9 @@ impl ProcessRegistry {
             self.emit_watch_disabled(
                 session,
                 0,
-                &format!("reached the lifetime cap of {WATCH_LIFETIME_MAX_HITS} delivered matches. "),
+                &format!(
+                    "reached the lifetime cap of {WATCH_LIFETIME_MAX_HITS} delivered matches. "
+                ),
             );
         }
     }
@@ -2203,7 +2222,10 @@ impl ProcessRegistry {
     ///
     /// An owned systemd scope stays reachable so kill can still reap it. A
     /// scope-less entry is removed: poll/list must not report a collected exit.
-    fn prune_uncollected_detached(&self, session: &Arc<ProcessSession>) -> Option<Arc<ProcessSession>> {
+    fn prune_uncollected_detached(
+        &self,
+        session: &Arc<ProcessSession>,
+    ) -> Option<Arc<ProcessSession>> {
         {
             let mut st = session.state.lock();
             append_locked(&mut st, session.max_output_chars, "", true);
@@ -2247,7 +2269,11 @@ impl ProcessRegistry {
     /// unreadable. Upstream `_config_value` falls back to DEFAULT_CONFIG, which
     /// the fallback argument carries (see module doc).
     fn config_seconds(&self, key: &str, fallback: f64) -> f64 {
-        match self.host.config_value("terminal", key).and_then(|v| v.as_f64()) {
+        match self
+            .host
+            .config_value("terminal", key)
+            .and_then(|v| v.as_f64())
+        {
             Some(value) => value.max(0.0),
             None => fallback,
         }
@@ -2276,7 +2302,10 @@ impl ProcessRegistry {
         spec.owner_task_id = owner_task_id.to_string();
         spec.sandbox_key = self.host.current_sandbox_key();
         spec.session_key = session_key.to_string();
-        spec.parent_session_id = self.host.session_env("HERMES_SESSION_ID").unwrap_or_default();
+        spec.parent_session_id = self
+            .host
+            .session_env("HERMES_SESSION_ID")
+            .unwrap_or_default();
         spec.wsl_chain = is_wsl_launcher_command(command);
         spec.started_at = self.host.time_now();
         spec.cwd = cwd;
@@ -2310,11 +2339,7 @@ impl ProcessRegistry {
         label: &str,
     ) -> Vec<String> {
         let shell = self.host.find_shell();
-        let argv = vec![
-            shell,
-            "-lic".to_string(),
-            format!("set +m; {safe_command}"),
-        ];
+        let argv = vec![shell, "-lic".to_string(), format!("set +m; {safe_command}")];
         // This applies to both pipe mode and the PTY path. See #70716.
         let in_supervised_gateway = cfg!(target_os = "linux") && self.host.is_supervised_gateway();
         if in_supervised_gateway && self.host.systemd_run_user_scope_available() {
@@ -2411,7 +2436,11 @@ impl ProcessRegistry {
             st.pty = Some(Arc::from(pty_proc));
             st.host_start_time = self.safe_host_start_time(pid);
         }
-        self.track_started(session, ReaderKind::Pty, &format!("proc-pty-reader-{}", session.id));
+        self.track_started(
+            session,
+            ReaderKind::Pty,
+            &format!("proc-pty-reader-{}", session.id),
+        );
         Ok(())
     }
 
@@ -2431,7 +2460,10 @@ impl ProcessRegistry {
         let safe_command = self.host.append_dropped_path_entries(
             &self.host.rewrite_compound_background(command),
             &if opts.restore_login_path {
-                self.spawn_env(env_vars).get("PATH").cloned().unwrap_or_default()
+                self.spawn_env(env_vars)
+                    .get("PATH")
+                    .cloned()
+                    .unwrap_or_default()
             } else {
                 String::new()
             },
@@ -2567,18 +2599,24 @@ impl ProcessRegistry {
             st.host_start_time = self.safe_host_start_time(st.pid);
             st.notify_on_complete = opts.notify_on_complete;
         }
-        self.host.take_handoff_group(&session, spawned.child.as_ref());
+        self.host
+            .take_handoff_group(&session, spawned.child.as_ref());
         if !opts.output_so_far.is_empty() {
             session.append_output(&opts.output_so_far);
         }
         if std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            self.track_started(&session, ReaderKind::Pipe, &format!("proc-reader-{}", session.id));
+            self.track_started(
+                &session,
+                ReaderKind::Pipe,
+                &format!("proc-reader-{}", session.id),
+            );
         }))
         .is_err()
         {
             // The caller resumes its foreground wait: give it back its group,
             // still covered.
-            self.host.return_handoff_group(&session, spawned.child.as_ref());
+            self.host
+                .return_handoff_group(&session, spawned.child.as_ref());
             return Err("failed to start process reader thread".to_string());
         }
         Ok(session)
@@ -2650,7 +2688,11 @@ impl ProcessRegistry {
                     .returncode
                     .map(|rc| rc.to_string())
                     .unwrap_or_else(|| "None".to_string()),
-                if output.is_empty() { "(no output)" } else { output.as_str() }
+                if output.is_empty() {
+                    "(no output)"
+                } else {
+                    output.as_str()
+                }
             ));
         };
         session.state.lock().pid = Some(pid);
@@ -2682,7 +2724,11 @@ impl ProcessRegistry {
                 session.state.lock().reader_alive = false;
             }
             ReaderKind::Pty => self.pty_reader_loop(session),
-            ReaderKind::EnvPoller { log_path, pid_path, exit_path } => {
+            ReaderKind::EnvPoller {
+                log_path,
+                pid_path,
+                exit_path,
+            } => {
                 if let Some(env) = session.env_ref.clone() {
                     self.env_poller_loop(session, &env, &log_path, &pid_path, &exit_path);
                 }
@@ -2765,7 +2811,11 @@ impl ProcessRegistry {
                 // Once a finish is requested, read only what is already
                 // buffered: the exited child's tail, never an orphaned
                 // grandchild's future writes.
-                let wait_ms = if session.finish_requested.is_set() { 0 } else { 200 };
+                let wait_ms = if session.finish_requested.is_set() {
+                    0
+                } else {
+                    200
+                };
                 let ready = fd.is_some_and(|fd| wait_readable(fd, wait_ms));
                 if !ready {
                     if session.finish_requested.is_set() {
@@ -2870,7 +2920,14 @@ impl ProcessRegistry {
         let mut prev_output_bytes: u64 = 0;
         while !session.exited() {
             std::thread::sleep(Duration::from_secs(2));
-            if self.env_poller_tick(session, env, log_path, pid_path, exit_path, &mut prev_output_bytes) {
+            if self.env_poller_tick(
+                session,
+                env,
+                log_path,
+                pid_path,
+                exit_path,
+                &mut prev_output_bytes,
+            ) {
                 return;
             }
         }
@@ -2940,7 +2997,11 @@ impl ProcessRegistry {
         // the combined read.
         let exit_code = match &reply {
             Some(reply) => reply.exit_code,
-            None => fallback_exit_code(env.as_ref(), &shell_quote(pid_path), &shell_quote(exit_path)),
+            None => fallback_exit_code(
+                env.as_ref(),
+                &shell_quote(pid_path),
+                &shell_quote(exit_path),
+            ),
         };
         if let Some(code) = exit_code {
             self.finish_exited(session, Some(code), "exited", "");
@@ -3129,7 +3190,10 @@ impl ProcessRegistry {
         vec![
             ("exit_code".to_string(), json!(st.exit_code)),
             ("completion_reason".to_string(), json!(st.completion_reason)),
-            ("termination_source".to_string(), json!(st.termination_source)),
+            (
+                "termination_source".to_string(),
+                json!(st.termination_source),
+            ),
         ]
     }
 
@@ -3204,9 +3268,8 @@ impl ProcessRegistry {
             return false;
         };
         let st = session.state.lock();
-        !st.exited
-            && (st.watch_patterns.is_empty() || st.watch_disabled || st.watch_hits == 0)
-}
+        !st.exited && (st.watch_patterns.is_empty() || st.watch_disabled || st.watch_hits == 0)
+    }
 
     /// Bounded linger for `notify_on_complete` background processes at one-shot
     /// exit. A one-shot CLI run (`hermes -q/-Q/-z`) exits when its turn ends; a
@@ -3278,7 +3341,10 @@ impl ProcessRegistry {
                 // Reconcile first so orphaned-pipe and detached exits fire the
                 // event (#17327).
                 self.reconcile_local_exit(session);
-                if self.refresh_detached_session(Some(session.clone())).is_none() {
+                if self
+                    .refresh_detached_session(Some(session.clone()))
+                    .is_none()
+                {
                     break;
                 }
                 if session.completion_event.is_set() {
@@ -3393,7 +3459,8 @@ impl ProcessRegistry {
             return 0;
         }
         self.completions_restored.store(true, Ordering::SeqCst);
-        self.host.restore_undelivered_completions(&self.completion_queue)
+        self.host
+            .restore_undelivered_completions(&self.completion_queue)
     }
 
     /// Pop all pending events and return `(raw_event, formatted_text)` pairs.
@@ -3456,7 +3523,9 @@ impl ProcessRegistry {
                         "Suppressed subagent-owned process notification \
                          (delegation.surface_child_process_notifications=false): type={} \
                          session_id={} task_id={}",
-                        evt.get("type").and_then(Value::as_str).unwrap_or("completion"),
+                        evt.get("type")
+                            .and_then(Value::as_str)
+                            .unwrap_or("completion"),
                         evt_sid,
                         evt_task_id
                     );
@@ -3619,7 +3688,11 @@ impl ProcessRegistry {
             ("command".to_string(), json!(session.command)),
             (
                 "status".to_string(),
-                json!(if session.exited() { "exited" } else { "running" }),
+                json!(if session.exited() {
+                    "exited"
+                } else {
+                    "running"
+                }),
             ),
         ]
     }
@@ -3632,12 +3705,16 @@ impl ProcessRegistry {
         }
         let session = session.expect("checked above");
         self.reconcile_local_exit(&session); // orphaned-pipe reader guard
-        // Read with the preview under the lock the reader appends and exits
-        // under, so the finalization check describes the output actually
-        // returned.
+                                             // Read with the preview under the lock the reader appends and exits
+                                             // under, so the finalization check describes the output actually
+                                             // returned.
         let (output_preview, exited, finalizing) = {
             let st = session.state.lock();
-            (output_tail_locked(&st, 1000), st.exited, self.reader_finalizing(&session))
+            (
+                output_tail_locked(&st, 1000),
+                st.exited,
+                self.reader_finalizing(&session),
+            )
         };
         let mut result = Map::new();
         for (key, value) in self.status_head(&session) {
@@ -3687,7 +3764,11 @@ impl ProcessRegistry {
         };
         let (full_output, exited, finalizing) = {
             let st = session.state.lock();
-            (strip_ansi(&st.output_buffer), st.exited, self.reader_finalizing(&session))
+            (
+                strip_ansi(&st.output_buffer),
+                st.exited,
+                self.reader_finalizing(&session),
+            )
         };
         let lines = py_splitlines(&full_output);
         let total_lines = lines.len();
@@ -3710,7 +3791,8 @@ impl ProcessRegistry {
                 } else {
                     Vec::new()
                 };
-                let observed = total_lines == 0 || (!selected.is_empty() && stop == total_lines as i64);
+                let observed =
+                    total_lines == 0 || (!selected.is_empty() && stop == total_lines as i64);
                 (selected, observed)
             }
         };
@@ -3879,7 +3961,10 @@ impl ProcessRegistry {
             let scope_stopped = self.stop_scope(&session);
             let (snapshot, finalizing) = {
                 let st = session.state.lock();
-                (self.exit_snapshot(&session, "already_exited"), self.reader_finalizing(&session))
+                (
+                    self.exit_snapshot(&session, "already_exited"),
+                    self.reader_finalizing(&session),
+                )
             };
             let mut result = snapshot;
             if !scope_stopped {
@@ -3943,7 +4028,11 @@ impl ProcessRegistry {
         if !scope_stopped {
             let root_exited = session.exited();
             let unit = session.state.lock().systemd_unit.clone();
-            log::warn!("Kill incomplete for {}: systemd scope {} did not stop", session.id, unit);
+            log::warn!(
+                "Kill incomplete for {}: systemd scope {} did not stop",
+                session.id,
+                unit
+            );
             return json!({
                 "status": "error",
                 "error": format!("Kill incomplete: systemd scope {unit} did not stop"),
@@ -4454,7 +4543,12 @@ impl ProcessRegistry {
     /// Kill `task_id` processes created after `baseline_ids`. Output is consumed
     /// so an abandoned turn can't enqueue a follow-up reviving work the timeout
     /// deliberately stopped.
-    pub fn kill_started_since(&self, task_id: &str, baseline_ids: &[String], source: &str) -> usize {
+    pub fn kill_started_since(
+        &self,
+        task_id: &str,
+        baseline_ids: &[String],
+        source: &str,
+    ) -> usize {
         self.kill_all_opts(Some(task_id), baseline_ids, source, true)
     }
 
@@ -4511,7 +4605,10 @@ impl ProcessRegistry {
             .filter(|r| {
                 let status = r.get("status").and_then(Value::as_str).unwrap_or("");
                 (status == "killed" || status == "already_exited")
-                    && !r.get("scope_stop_failed").map(|v| !v.is_null()).unwrap_or(false)
+                    && !r
+                        .get("scope_stop_failed")
+                        .map(|v| !v.is_null())
+                        .unwrap_or(false)
             })
             .count()
     }
@@ -4552,10 +4649,7 @@ impl ProcessRegistry {
                 .filter(|sid| !expired.contains(sid))
                 .cloned()
                 .collect();
-            if let Some(oldest) = survivors
-                .iter()
-                .min_by_key(|sid| finished[*sid].started_at)
-            {
+            if let Some(oldest) = survivors.iter().min_by_key(|sid| finished[*sid].started_at) {
                 expired.push(oldest.clone());
             }
         }
@@ -4578,8 +4672,12 @@ impl ProcessRegistry {
             .cloned()
             .chain(finished.keys().cloned())
             .collect();
-        self.completion_consumed.lock().retain(|sid| tracked.contains(sid));
-        self.poll_observed.lock().retain(|sid| tracked.contains(sid));
+        self.completion_consumed
+            .lock()
+            .retain(|sid| tracked.contains(sid));
+        self.poll_observed
+            .lock()
+            .retain(|sid| tracked.contains(sid));
     }
 
     /// Post-Popen setup failed: kill the orphaned subprocess (and any setsid
@@ -4669,7 +4767,10 @@ impl ProcessRegistry {
         );
         record.insert("watch_patterns".into(), json!(st.watch_patterns));
         record.insert("heartbeat_seconds".into(), json!(st.heartbeat_seconds));
-        record.insert("persist_on_release".into(), json!(session.persist_on_release));
+        record.insert(
+            "persist_on_release".into(),
+            json!(session.persist_on_release),
+        );
         record.insert("output_log".into(), json!(st.output_log));
         record.insert("exited".into(), json!(st.exited));
         record.insert("sandbox_key".into(), json!(session.sandbox_key));
@@ -4690,7 +4791,11 @@ impl ProcessRegistry {
         };
         let mut count = 0usize;
         for RecoveredSession { entry } in recovered {
-            let Some(id) = entry.get("session_id").and_then(Value::as_str).map(str::to_string) else {
+            let Some(id) = entry
+                .get("session_id")
+                .and_then(Value::as_str)
+                .map(str::to_string)
+            else {
                 continue;
             };
             {
@@ -4995,7 +5100,9 @@ struct IncrementalUtf8 {
 
 impl IncrementalUtf8 {
     fn new() -> Self {
-        Self { pending: Vec::new() }
+        Self {
+            pending: Vec::new(),
+        }
     }
 
     fn decode(&mut self, chunk: &[u8]) -> String {
@@ -5156,4 +5263,3 @@ fn redact_process_result(registry: &ProcessRegistry, result: &mut Value) {
 
 #[cfg(test)]
 mod tests;
-

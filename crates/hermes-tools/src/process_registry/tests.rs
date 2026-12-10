@@ -15,10 +15,10 @@ use serde_json::json;
 
 use super::{
     format_uptime_short, heartbeat_output_tail, is_child_process_notification, not_found,
-    output_tail, producer_fields, should_surface_notification, py_slice_indices, py_splitlines,
-    py_tail_chars, shell_quote, CompletionQueue, ProcessRegistry, ProcessSession, PtyHandle,
-    RegistryHost, SpawnRequest, SpawnedChild, SessionSpec, WriteSend, COMPLETION_OUTPUT_CHARS,
-    FINISHED_TTL_SECONDS, FINAL_DRAIN_MAX_CHARS, HEARTBEAT_MIN_SECONDS, HEARTBEAT_TICK_SECONDS,
+    output_tail, producer_fields, py_slice_indices, py_splitlines, py_tail_chars, shell_quote,
+    should_surface_notification, CompletionQueue, ProcessRegistry, ProcessSession, PtyHandle,
+    RegistryHost, SessionSpec, SpawnRequest, SpawnedChild, WriteSend, COMPLETION_OUTPUT_CHARS,
+    FINAL_DRAIN_MAX_CHARS, FINISHED_TTL_SECONDS, HEARTBEAT_MIN_SECONDS, HEARTBEAT_TICK_SECONDS,
     MAX_OUTPUT_CHARS, MAX_PROCESSES, READER_FINAL_DRAIN_WAIT_SECONDS,
     WATCH_GLOBAL_COOLDOWN_SECONDS, WATCH_GLOBAL_MAX_PER_WINDOW, WATCH_GLOBAL_WINDOW_SECONDS,
     WATCH_LIFETIME_MAX_HITS, WATCH_MIN_INTERVAL_SECONDS, WATCH_STRIKE_LIMIT,
@@ -113,7 +113,9 @@ impl RegistryHost for TestHost {
         "/bin/sh".to_string()
     }
     fn spawn_local_job(&self, _req: &SpawnRequest) -> io::Result<SpawnedChild> {
-        Err(io::Error::other("spawn_local_job is not exercised by these tests"))
+        Err(io::Error::other(
+            "spawn_local_job is not exercised by these tests",
+        ))
     }
 }
 
@@ -310,12 +312,19 @@ fn py_splitlines_matches_python_splitlines() {
     assert_eq!(py_splitlines("a\n\nb"), ["a", "", "b"]);
     assert_eq!(py_splitlines("trailing\n"), ["trailing"]);
     assert_eq!(py_splitlines(""), Vec::<&str>::new());
-    assert_eq!(py_splitlines("\r\n"), [""], "one empty line; CRLF eaten whole");
+    assert_eq!(
+        py_splitlines("\r\n"),
+        [""],
+        "one empty line; CRLF eaten whole"
+    );
     // The full str.splitlines boundary set beyond \n and \r.
     assert_eq!(py_splitlines("a\u{0B}b\u{0C}c"), ["a", "b", "c"]);
     assert_eq!(py_splitlines("a\u{85}b"), ["a", "b"]);
     assert_eq!(py_splitlines("a\u{2028}b\u{2029}c"), ["a", "b", "c"]);
-    assert_eq!(py_splitlines("a\u{1C}b\u{1D}c\u{1E}d"), ["a", "b", "c", "d"]);
+    assert_eq!(
+        py_splitlines("a\u{1C}b\u{1D}c\u{1E}d"),
+        ["a", "b", "c", "d"]
+    );
 }
 
 #[test]
@@ -329,9 +338,21 @@ fn py_tail_chars_is_python_s_minus_n() {
 #[test]
 fn py_slice_indices_matches_slice_indices() {
     assert_eq!(py_slice_indices(0, 3, 5), (0, 3));
-    assert_eq!(py_slice_indices(-2, 5, 5), (3, 5), "negative counts from the end");
-    assert_eq!(py_slice_indices(-10, 3, 5), (0, 3), "over-negative clamps to 0");
-    assert_eq!(py_slice_indices(2, 99, 5), (2, 5), "over-large clamps to len");
+    assert_eq!(
+        py_slice_indices(-2, 5, 5),
+        (3, 5),
+        "negative counts from the end"
+    );
+    assert_eq!(
+        py_slice_indices(-10, 3, 5),
+        (0, 3),
+        "over-negative clamps to 0"
+    );
+    assert_eq!(
+        py_slice_indices(2, 99, 5),
+        (2, 5),
+        "over-large clamps to len"
+    );
     assert_eq!(py_slice_indices(0, 0, 0), (0, 0));
 }
 
@@ -431,7 +452,9 @@ fn child_process_notification_classification() {
         "type": "process_exit", "owner_task_id": "t1"
     })));
     // No owner at all: not child noise.
-    assert!(!is_child_process_notification(&json!({"type": "process_exit"})));
+    assert!(!is_child_process_notification(
+        &json!({"type": "process_exit"})
+    ));
 }
 
 #[test]
@@ -462,18 +485,15 @@ fn id_formats_match_upstream_shapes() {
     let id = super::new_session_id();
     let rest = id.strip_prefix("proc_").expect("proc_ prefix");
     assert_eq!(rest.len(), 12);
-    assert!(
-        rest.chars()
-            .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
-    );
+    assert!(rest
+        .chars()
+        .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase()));
     // Upstream: uuid4().hex — 32 lowercase hex chars.
     let event = super::new_event_id();
     assert_eq!(event.len(), 32);
-    assert!(
-        event
-            .chars()
-            .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
-    );
+    assert!(event
+        .chars()
+        .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase()));
 }
 
 #[test]
