@@ -56,9 +56,17 @@ pub use security::{
     check_message_size, idempotency_key, verify_hmac_sha256, verify_webhook_timestamp, DeadLetter,
     RetryPolicy, MAX_INBOUND_MESSAGE_BYTES, MAX_OUTBOUND_MESSAGE_BYTES,
 };
+pub use host::facts::{
+    classify_gpu_vendors, clear_caches, cpu_model, cpu_vendor, gpu_class, has_interface_address,
+    interactive_session, native_arch, normalize_arch, nvidia_gpus, nvidia_gpus_from_adapters,
+    os_family, parse_cpuinfo, parse_cpuinfo_vendor, parse_meminfo_total, parse_nvidia_gpu_model,
+    parse_windows_display_adapters, process_arch, ram_total_bytes, windows_native_arch,
+    windows_session_id, HasInterfaceAddressError, IMAGE_FILE_MACHINE, NvidiaGpu,
+};
 pub use slack::SlackAdapter;
 pub mod adapter;
 pub mod discord;
+pub mod host;
 pub mod matrix;
 pub mod metrics;
 pub mod platforms;
