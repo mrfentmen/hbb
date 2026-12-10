@@ -67,6 +67,10 @@ fn prefix_wrapped_rows_uses_first_prefix_then_indent() {
     );
     assert_eq!(
         rows,
-        vec!["> abcd".to_string(), "  efgh".to_string(), "  ij".to_string()]
+        vec![
+            "> abcd".to_string(),
+            "  efgh".to_string(),
+            "  ij".to_string()
+        ]
     );
 }

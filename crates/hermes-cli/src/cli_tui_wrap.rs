@@ -18,11 +18,7 @@ where
     items
         .iter()
         .enumerate()
-        .flat_map(|(i, label)| {
-            wrap(label, width, indent)
-                .into_iter()
-                .map(move |w| (i, w))
-        })
+        .flat_map(|(i, label)| wrap(label, width, indent).into_iter().map(move |w| (i, w)))
         .collect()
 }
 
