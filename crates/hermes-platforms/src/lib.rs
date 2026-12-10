@@ -16,6 +16,9 @@
 //! "calling the package entry registers this platform" — against a
 //! recording ctx, with expected values as independent literals from the
 //! upstream adapter (name/label/required-env/install-hint).
+//!
+//! The `hermes_platform/host/__init__.py` package root (export contract
+//! only, facts row pending) also ports here as [`host`].
 
 use std::sync::Mutex;
 
@@ -52,6 +55,7 @@ pub use adapter::{
     AdapterRegistry, Credentials, InboundMessage, MediaId, MediaKind, MediaUpload, MessageRef,
     OutboundMessage, PlatformAdapter, PlatformError, RateLimitMeta, ReplyRef, ThreadRef,
 };
+pub use host::ALL;
 pub use security::{
     check_message_size, idempotency_key, verify_hmac_sha256, verify_webhook_timestamp, DeadLetter,
     RetryPolicy, MAX_INBOUND_MESSAGE_BYTES, MAX_OUTBOUND_MESSAGE_BYTES,
@@ -59,6 +63,7 @@ pub use security::{
 pub use slack::SlackAdapter;
 pub mod adapter;
 pub mod discord;
+pub mod host;
 pub mod matrix;
 pub mod metrics;
 pub mod platforms;
