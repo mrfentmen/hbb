@@ -324,7 +324,7 @@ fn which_search(cmd: &str, path: Option<&str>, env: &ResolverEnv) -> Option<Stri
     }
     let mut dirs: Vec<&str> = path.split(PATH_SEP).collect();
     if cfg!(windows)
-        && env.vars.get("NoDefaultCurrentDirectoryInExePath").is_none()
+        && !env.vars.contains_key("NoDefaultCurrentDirectoryInExePath")
         && !dirs.contains(&".")
     {
         // _winapi.NeedCurrentDirectoryForExePathW's documented env contract.
