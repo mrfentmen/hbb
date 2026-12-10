@@ -7,14 +7,14 @@
     "production_modules": 6383,
     "production_lines": 1791438,
     "status_counts": {
-      "done": 68,
+      "done": 132,
       "partial": 105,
-      "missing": 17920
+      "missing": 17856
     },
     "prod_status_counts": {
-      "done": 68,
+      "done": 130,
       "partial": 105,
-      "missing": 6210
+      "missing": 6148
     },
     "packages": {
       "tests.tui_gateway": {
@@ -1383,7 +1383,8 @@
         "lines": 699,
         "modules": 6,
         "status": {
-          "missing": 6
+          "done": 1,
+          "missing": 5
         }
       },
       "browser.supervisor_dialogs": {
@@ -3706,7 +3707,7 @@
         "lines": 5,
         "modules": 1,
         "status": {
-          "missing": 1
+          "done": 1
         }
       },
       "session_rules.__init__": {
@@ -3720,7 +3721,7 @@
         "lines": 1,
         "modules": 1,
         "status": {
-          "missing": 1
+          "done": 1
         }
       },
       "evals.__init__": {
@@ -117146,7 +117147,7 @@
     "hermes_agent.compat.__init__": {
       "lines": 18,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "ts:apps.bootstrap-installer.src.main": {
@@ -119346,7 +119347,7 @@
     "hermes_platform.__init__": {
       "lines": 5,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "hermes_cli.proxy.__init__": {
@@ -119760,7 +119761,7 @@
     "hermes_agent.__init__": {
       "lines": 1,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "cron.scripts.__init__": {
