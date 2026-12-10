@@ -3768,7 +3768,7 @@ fn task_700_lane_completion_report_published() {
         }
     }
     assert_eq!(
-        src_fns, 101,
+        src_fns, 108,
         "task 700: the production src unit-test count moved — re-pin"
     );
     let mut fixtures = Vec::new();
