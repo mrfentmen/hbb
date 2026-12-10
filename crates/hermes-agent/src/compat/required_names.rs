@@ -67,23 +67,23 @@ pub const REQUIRED_NAMES: &[(&str, &str)] = &[
     ("acp_adapter.gateway_commands", "module"), // v0.22.3..v0.23.1: acp_adapter/gateway_server.py:42@v0.23.1
     ("acp_adapter.gateway_media", "module"), // v0.22.3..v0.23.1: acp_adapter/gateway_server.py:785@v0.23.1
     ("acp_adapter.gateway_session_meta", "module"), // v0.22.3..v0.23.1: acp_adapter/gateway_commands.py:38@v0.23.1
-    ("agent", "package"), // fresh processes: -m, launchers, service units
-    ("agent.secret_sources", "package"), // parent of agent.secret_sources.registry
-    ("cron", "package"), // fresh processes: -m, launchers, service units
-    ("gateway", "package"), // fresh processes: -m, launchers, service units
-    ("gateway.platforms", "package"), // parent of gateway.platforms._shared
-    ("hermes_cli", "package"), // fresh processes: -m, launchers, service units
-    ("hermes_cli.local_runtime", "package"), // parent of hermes_cli.local_runtime.processes
+    ("agent", "package"),                           // fresh processes: -m, launchers, service units
+    ("agent.secret_sources", "package"),            // parent of agent.secret_sources.registry
+    ("cron", "package"),                            // fresh processes: -m, launchers, service units
+    ("gateway", "package"),                         // fresh processes: -m, launchers, service units
+    ("gateway.platforms", "package"),               // parent of gateway.platforms._shared
+    ("hermes_cli", "package"),                      // fresh processes: -m, launchers, service units
+    ("hermes_cli.local_runtime", "package"),        // parent of hermes_cli.local_runtime.processes
     ("hermes_cli.observability", "package"), // parent of hermes_cli.observability.shared_metrics_disabled
-    ("plugins", "package"), // fresh processes: -m, launchers, service units
+    ("plugins", "package"),                  // fresh processes: -m, launchers, service units
     ("providers", "package"), // fresh processes: `import providers`; documented drop-in folder providers/<name>.py
-    ("tools", "package"), // fresh processes: -m, launchers, service units
+    ("tools", "package"),     // fresh processes: -m, launchers, service units
     ("tui_gateway", "package"), // fresh processes: -m, launchers, service units
     ("agent.delegation_context", "module"), // v0.22.7..v0.23.0: tools/environments/local.py:307@v0.23.0
-    ("agent.outbound_webhooks", "module"), // v0.21.6..v0.22.6: hermes_cli/plugins.py:1261@v0.22.6
-    ("agent.retry_utils", "module"), // v0.22.7..v0.23.0: utils.py:259@v0.23.0
+    ("agent.outbound_webhooks", "module"),  // v0.21.6..v0.22.6: hermes_cli/plugins.py:1261@v0.22.6
+    ("agent.retry_utils", "module"),        // v0.22.7..v0.23.0: utils.py:259@v0.23.0
     ("agent.safe_worker_policy", "module"), // v0.22.7..v0.23.0: hermes_cli/env_loader.py:536@v0.23.0
-    ("agent.secret_scope", "module"), // v0.22.7..v0.23.0: hermes_cli/config.py:1419@v0.23.0
+    ("agent.secret_scope", "module"),       // v0.22.7..v0.23.0: hermes_cli/config.py:1419@v0.23.0
     ("agent.secret_sources.registry", "module"), // v0.21.6..v0.22.6: hermes_cli/plugins.py:1271@v0.22.6
     ("agent.shell_hooks", "module"), // v0.21.6..v0.22.6: hermes_cli/plugins.py:1260@v0.22.6
     ("agent.skill_utils", "module"), // v0.22.7..v0.23.0: hermes_cli/profiles.py:812@v0.23.0
@@ -94,29 +94,29 @@ pub const REQUIRED_NAMES: &[(&str, &str)] = &[
     ("gateway.config_loader", "module"), // v0.21.6..v0.23.0: gateway/config.py:831@v0.23.0
     ("gateway.control_socket", "module"), // v0.22.7..v0.23.0: hermes_cli/update_receipt.py:1043@v0.23.0
     ("gateway.drain_control", "module"), // v0.22.7..v0.23.0: gateway/host_rendezvous.py:290@v0.23.0
-    ("gateway.host_attach", "module"), // v0.22.7..v0.23.0: gateway/status.py:748@v0.23.0
+    ("gateway.host_attach", "module"),   // v0.22.7..v0.23.0: gateway/status.py:748@v0.23.0
     ("gateway.host_rendezvous", "module"), // v0.22.7..v0.23.0: gateway/host_attach.py:198@v0.23.0
     ("gateway.host_topology", "module"), // v0.22.7..v0.23.0: gateway/status.py:1306@v0.23.0
     ("gateway.lifecycle_ledger", "module"), // v0.22.7..v0.23.0: hermes_cli/gateway_windows.py:1199@v0.23.0
     ("gateway.platform_activation", "module"), // v0.22.7..v0.23.0: gateway/config_loader.py:540@v0.23.0
     ("gateway.platform_registry", "module"), // v0.21.6..v0.23.0: gateway/config_loader.py:531@v0.23.0
     ("gateway.platforms._shared", "module"), // v0.22.7..v0.23.0: gateway/config_loader.py:441@v0.23.0
-    ("gateway.profile_routing", "module"), // v0.21.6..v0.22.6: gateway/config.py:779@v0.22.6
+    ("gateway.profile_routing", "module"),   // v0.21.6..v0.22.6: gateway/config.py:779@v0.22.6
     ("gateway.run", "module"), // v0.22.7..v0.23.0: hermes_cli/gateway_migrate.py:443@v0.23.0
     ("gateway.runtime_bootstrap_windows", "module"), // v0.22.7..v0.23.0: gateway/control_socket.py:514@v0.23.0
     ("gateway.runtime_ownership", "module"), // v0.22.7..v0.23.0: gateway/status.py:1001@v0.23.0
     ("gateway.session_context", "module"), // v0.22.7..v0.23.0: tools/environments/local.py:252@v0.23.0
     ("gateway.shutdown_forensics", "module"), // v0.22.6..v0.23.0: hermes_cli/update_cmd_fleet_unit_budget.py:21@v0.23.0
-    ("gateway.shutdown_watchdog", "module"), // v0.22.7..v0.23.0: hermes_cli/gateway.py:449@v0.23.0
+    ("gateway.shutdown_watchdog", "module"),  // v0.22.7..v0.23.0: hermes_cli/gateway.py:449@v0.23.0
     ("gateway.status", "module"), // v0.22.7..v0.23.0: hermes_cli/update_pause_record.py:820@v0.23.0
     ("gateway.status_pid_records", "module"), // v0.22.7..v0.23.0: gateway/status.py:2044@v0.23.0
     ("hermes_cli.active_sessions", "module"), // v0.22.7..v0.23.0: hermes_cli/process_identity.py:478@v0.23.0
     ("hermes_cli.agent_plugins", "module"), // v0.21.6..v0.22.6: hermes_cli/plugins_manifest.py:515@v0.22.6
     ("hermes_cli.approval_transport", "module"), // v0.21.6..v0.22.6: hermes_cli/plugins.py:1382@v0.22.6
-    ("hermes_cli.auth", "module"), // v0.21.6..v0.23.0: gateway/config.py:864@v0.23.0
+    ("hermes_cli.auth", "module"),               // v0.21.6..v0.23.0: gateway/config.py:864@v0.23.0
     ("hermes_cli.config_backups", "module"), // v0.22.7..v0.23.0: hermes_cli/config_effective.py:102@v0.23.0
-    ("hermes_cli.config_home", "module"), // v0.22.7..v0.23.0: hermes_cli/config.py:582@v0.23.0
-    ("hermes_cli.curses_ui", "module"), // v0.22.7..v0.23.0: hermes_cli/setup.py:262@v0.23.0
+    ("hermes_cli.config_home", "module"),    // v0.22.7..v0.23.0: hermes_cli/config.py:582@v0.23.0
+    ("hermes_cli.curses_ui", "module"),      // v0.22.7..v0.23.0: hermes_cli/setup.py:262@v0.23.0
     ("hermes_cli.dashboard_procs", "module"), // v0.22.7..v0.23.0: hermes_cli/update_fleet_scope.py:101@v0.23.0
     ("hermes_cli.gateway", "module"), // v0.22.7..v0.23.0: hermes_cli/update_cmd_fleet.py:1008@v0.23.0
     ("hermes_cli.gateway_command_errors", "module"), // v0.22.7..v0.23.0: hermes_cli/gateway.py:2536@v0.23.0
@@ -172,8 +172,8 @@ pub const REQUIRED_NAMES: &[(&str, &str)] = &[
     ("tools.clarify_gateway", "module"), // v0.21.6..v0.23.5: gateway/run_inbound.py:385@v0.23.5; plugins: hermes_cli/data/plugin_api.json:166
     ("tools.human_input_hooks", "module"), // v0.21.6..v0.23.5: tools/clarify_tool.py:124@v0.23.5
     ("tools.self_repo_guard", "module"), // v0.21.6..v0.23.5: tools/terminal_tool_guards.py:670@v0.23.5
-    ("tools.slash_confirm", "module"), // v0.21.6..v0.23.5: gateway/run_inbound.py:275@v0.23.5
-    ("tools.write_approval", "module"), // v0.21.6..v0.23.5: tools/memory_tool.py:88@v0.23.5
+    ("tools.slash_confirm", "module"),   // v0.21.6..v0.23.5: gateway/run_inbound.py:275@v0.23.5
+    ("tools.write_approval", "module"),  // v0.21.6..v0.23.5: tools/memory_tool.py:88@v0.23.5
     // A process that outlives the update reaches these lazily: the Bot Desktop on its next tool call or
     // prompt build, the roster on its next session, the rest on its first message_agent call (the old
     // tools/bot_mode_dm.py imports its siblings inside functions) or the hourly gateway housekeeping.
@@ -192,16 +192,16 @@ pub const REQUIRED_NAMES: &[(&str, &str)] = &[
     ("tools.bot_desktop.sandbox_host", "module"), // v0.21.6..v0.23.5: tools/bot_desktop/runtime.py:338@v0.23.5
     ("tools.bot_desktop.thumbnail", "module"), // v0.21.6..v0.23.5: tui_gateway/methods_display.py:72@v0.23.5
     ("tools.bot_failure_reasons", "module"), // v0.21.6..v0.23.5: gateway/hosted_room_discussion.py:221@v0.23.5
-    ("tools.bot_live_delivery", "module"), // v0.21.6..v0.23.5: tools/bot_mode_dm.py:568@v0.23.5
-    ("tools.bot_mode_dm_chain", "module"), // v0.23.0..v0.23.5: tools/bot_mode_dm.py:303@v0.23.5
+    ("tools.bot_live_delivery", "module"),   // v0.21.6..v0.23.5: tools/bot_mode_dm.py:568@v0.23.5
+    ("tools.bot_mode_dm_chain", "module"),   // v0.23.0..v0.23.5: tools/bot_mode_dm.py:303@v0.23.5
     ("tools.bot_mode_dm_coordination", "module"), // v0.23.0..v0.23.5: tools/bot_mode_dm.py:293@v0.23.5
     ("tools.bot_mode_dm_outcome", "module"), // v0.23.0..v0.23.5: tools/bot_mode_dm.py:678@v0.23.5
-    ("tools.bot_mode_probe", "module"), // v0.21.6..v0.23.5: agent/system_prompt.py:365@v0.23.5
+    ("tools.bot_mode_probe", "module"),      // v0.21.6..v0.23.5: agent/system_prompt.py:365@v0.23.5
     ("tools.bot_relay", "module"), // v0.21.6..v0.23.5: gateway/run_housekeeping_disk.py:28@v0.23.5
     // A process that outlives the update runs its old per-turn browser cleanup, which imports these lazily.
     ("tools.browser_session", "module"), // v0.22.7..v0.23.5: tools/browser_session_lifecycle.py:27@v0.23.5
     ("tools.browser_session_cloud", "module"), // v0.22.7..v0.23.5: agent/chat_completion_helpers.py:2274@v0.23.5
-    ("tools.browser_supervisor", "module"), // plugins: hermes_cli/data/plugin_api.json:94
+    ("tools.browser_supervisor", "module"),    // plugins: hermes_cli/data/plugin_api.json:94
     ("tools.browser_supervisor_capture", "module"), // plugins: hermes_cli/data/plugin_api.json:95
     // A process that outlives the update and built no agent before it (an editor's idle ACP server)
     // imports this lazily when it builds its next agent.
@@ -234,7 +234,7 @@ pub const REQUIRED_NAMES: &[(&str, &str)] = &[
     // A process that outlives the update imports this lazily on its next skill_view or V4A patch call. On
     // v0.21.6..v0.23.1 utils is one file, so this file cannot reach utils.path_safety there.
     ("tools.path_security", "module"), // v0.21.6..v0.23.5: tools/skills_tool.py:107@v0.23.5
-    ("tools.plugin_guard", "module"), // v0.21.6..v0.23.1: hermes_cli/plugins_cmd.py:209@v0.23.1
+    ("tools.plugin_guard", "module"),  // v0.21.6..v0.23.1: hermes_cli/plugins_cmd.py:209@v0.23.1
     ("tools.process_registry", "module"), // v0.21.6..v0.23.5: gateway/run.py:2601@v0.23.5
     ("tools.process_registry_awaiting", "module"), // v0.22.3..v0.23.5: tools/process_registry.py:2536@v0.23.5
     ("tools.pty_query_responder", "module"), // v0.21.6..v0.23.5: tools/process_registry.py:1478@v0.23.5
@@ -251,7 +251,7 @@ pub const REQUIRED_NAMES: &[(&str, &str)] = &[
     ("tools.tool_search", "module"), // v0.21.6..v0.23.5: agent/inline_tool_executors.py:414@v0.23.5
     ("tools.tool_search_validation", "module"), // v0.21.6..v0.23.5: tools/connectors/dispatch.py:36@v0.23.5
     ("tools.tts_streaming", "module"), // v0.21.6..v0.23.5: tui_gateway/prompt_turn.py:747@v0.23.5
-    ("tools.url_safety", "module"), // plugins: hermes_cli/data/plugin_api.json:170
+    ("tools.url_safety", "module"),    // plugins: hermes_cli/data/plugin_api.json:170
     ("toolsets", "module"), // v0.22.7..v0.23.0: fresh-process import, hermes_cli/update_cmd_validation.py:10
     ("hermes_cli/_launchers.py", "by-path"), // v0.21.6..v0.23.0: scripts/install.ps1:1393
     ("hermes_cli/_update_takeover.py", "by-path"), // v0.21.6..v0.23.0: hermes_cli/_old_updater.py:137@v0.23.0
@@ -340,7 +340,10 @@ pub const REQUIRED_NAMES: &[(&str, &str)] = &[
 pub const REQUIRED_TEXT: &[(&str, &str)] = &[
     // v0.22.7..v0.23.1: hermes_cli/update_downgrade_guard.py:67@v0.23.1 greps the target's root
     // hermes_state*.py for the ledger table and refuses the update as a downgrade when it is absent
-    ("hermes_state_common", "CREATE TABLE IF NOT EXISTS session_admissions"),
+    (
+        "hermes_state_common",
+        "CREATE TABLE IF NOT EXISTS session_admissions",
+    ),
 ];
 
 #[cfg(test)]
