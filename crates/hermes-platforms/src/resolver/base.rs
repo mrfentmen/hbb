@@ -336,7 +336,12 @@ mod tests {
         assert_eq!(resolver.name(), "synthetic");
         assert_eq!(resolver.locate(None).kind, ResolutionKind::Missing);
         let resolution = resolver.locate(None);
-        assert!(!resolver.inspect(&resolution, None).ok());
+        // The synthetic inspect tier returns all-not_checked, and upstream
+        // `Inspection.ok` is true for every non-error state, so dispatch is
+        // asserted on the returned observations rather than the boolean.
+        let inspection = resolver.inspect(&resolution, None);
+        assert_eq!(inspection.version.state, CheckState::NotChecked);
+        assert_eq!(inspection.signer.state, CheckState::NotChecked);
     }
 
     #[test]
