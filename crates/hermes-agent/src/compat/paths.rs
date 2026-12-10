@@ -741,7 +741,7 @@ impl PathMoves {
         }
         for old in self.moves.keys() {
             let candidate = format!("{}.py", old.replace('.', "/"));
-            if fnmatch(&candidate, pattern) {
+            if fnmatch(pattern, &candidate) {
                 let new = self.current(&candidate);
                 let same_name = last_segment(&new) == last_segment(&candidate);
                 if same_name {
@@ -1042,7 +1042,9 @@ mod tests {
             moves.current("hermes_constants.py"),
             "hermes_agent/constants.py"
         );
-        assert_eq!(moves.current("pkg/old.py"), "hermes_agent/pkg/new.py");
+        assert_eq!(moves.current("pkg/old.py"), "hermes_agent/pkg/old.py");
+        // Upstream `_map` applies the table once: "pkg.old" maps by the "pkg"
+        // key; the renamed file is found through `original`, not `current`.
     }
 
     #[test]
