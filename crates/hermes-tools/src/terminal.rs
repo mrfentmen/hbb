@@ -50,6 +50,11 @@
 //! isolated, no resize or redraw exists to observe, and a rapid output burst
 //! is drained under a bounded cap (endless bursts end in a typed timeout).
 
+// Child-env secret-scrub policy. Declared here (rather than in lib.rs, owned
+// by another lane) because it is the terminal backend's own policy surface.
+#[path = "local_env_policy.rs"]
+pub mod local_env_policy;
+
 use std::fmt;
 use std::io::Read;
 use std::path::{Path, PathBuf};
