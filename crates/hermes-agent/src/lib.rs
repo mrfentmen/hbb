@@ -67,6 +67,7 @@ pub mod portal_tags;
 pub mod prompt;
 pub mod proxy_sources;
 pub mod reactions;
+pub mod redact_hermes_home;
 pub mod reasoning_summaries;
 pub mod redact_command_segments;
 pub mod redact_partial_keys;
