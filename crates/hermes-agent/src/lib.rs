@@ -33,6 +33,7 @@ pub mod approval;
 pub mod auxiliary_client;
 pub mod auxiliary_local_runtime;
 pub mod auxiliary_profile_gates;
+pub mod bedrock_service_tiers;
 pub mod billing_links;
 pub mod bounded_response;
 pub mod browser_page_registry;
