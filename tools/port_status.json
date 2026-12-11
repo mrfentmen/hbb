@@ -33,6 +33,10 @@
   "agent.browser_page_registry": {
     "status": "done"
   },
+  "agent.checkpoints.refs": {
+    "retarget_note": "ported @ a6d60ed 2026-12-11 (PR #1287 via Mergify queue): agent.checkpoints.refs whole-module (23 lines): resolve_checkpoint_ref list-number (1..=N, no leading zero) vs hash passthrough (4+ chars), short out-of-range digits raise upstream ValueError verbatim, dict.get(hash, ref) fallback with present-key passthrough; checkpoints::{refs,resolve_checkpoint_ref,MIN_HASH_LEN} in hermes-agent; 6 parity tests from module contract (no upstream test module); CI green pre/post merge; ledger regeneration deferred \u2014 agent execution disabled",
+    "status": "done"
+  },
   "agent.completion_notices.__init__": {
     "status": "done"
   },
