@@ -547,6 +547,7 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
             "telegram_retry_src",
             "telegram_retry",
             "telegram_intake",
+            "telegram_adapter_hint",
             "telegram_ingress",
             "telegram_chunking",
             "telegram_topic_transfer",

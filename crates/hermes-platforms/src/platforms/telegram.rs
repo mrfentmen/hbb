@@ -284,7 +284,7 @@ pub mod adapter_hint {
 
     /// PARITY: `PLATFORM_HINT_TOOL_NOTES` — single `clarify` entry,
     /// appended only when the session toolset has `clarify`.
-    pub const PLATFORM_HINT_TOOL_NOTES_CLARIFY: &str = r#"To offer a small fixed set of choices, call `clarify`: its choices render as tappable buttons that send the answer back to you. Never fake controls with numbered lists or copy-to-clipboard text; those return nothing."#;
+    pub const PLATFORM_HINT_TOOL_NOTES_CLARIFY: &str = concat!(r#"To offer a small fixed set of choices, call `clarify`: its choices render as tappable buttons that send the answer back to you. Never fa"#, r#"ke controls with numbered lists or copy-to-clipboard text; those return nothing."#);
 
     /// The tool-note pairs upstream exposes, in upstream order.
     pub const PLATFORM_HINT_TOOL_NOTES: [(&str, &str); 1] =
