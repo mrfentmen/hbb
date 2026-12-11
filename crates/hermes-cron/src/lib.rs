@@ -46,6 +46,7 @@ pub mod parse;
 pub mod record;
 pub mod schedule;
 pub mod scheduler_bookkeeping;
+pub mod scheduler_turn_verdict;
 pub mod ticker;
 pub mod tz;
 
@@ -86,6 +87,9 @@ pub use scheduler_bookkeeping::{
     classify_delivery_outcome, end_and_release_cron_session, fail_empty_response,
     finish_completed_run, finish_interrupted_run, BoundedCronSessionDB, DeliveryOutcome,
     EMPTY_RESPONSE_ERROR,
+};
+pub use scheduler_turn_verdict::{
+    cron_failure_marker_error, refused_turn_error, CRON_FAILURE_MARKER,
 };
 pub use ticker::{
     advance_tick, fire_claim_is_stale, inactivity_limit, inactivity_timed_out,
