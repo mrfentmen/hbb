@@ -343,6 +343,11 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/parity_telegram_dashboard_card.rs",
     ),
     (
+        "discord_adapter_hint",
+        "hermes-platforms",
+        "tests/parity_discord_adapter_hint.rs",
+    ),
+    (
         "telegram_ingress",
         "hermes-platforms",
         "tests/telegram_ingress.rs",
@@ -564,7 +569,7 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "51–60",
         "discord",
         "integration (REST adapter)",
-        &["parity_entries"],
+        &["parity_entries", "discord_adapter_hint"],
     ),
     (
         "V6",
