@@ -1,7 +1,7 @@
 # Hermes Agent → Hermes Agent Rust Conversion Ledger
 
-**Current strict completion: 0.80% of all tracked upstream modules (145/18093).**
-Production-only strict completion: **2.24%** (143/6383 production modules).
+**Current strict completion: 0.81% of all tracked upstream modules (146/18093).**
+Production-only strict completion: **2.26%** (144/6383 production modules).
 
 > This file is generated from `tools/inventory.json`; update the source ledger in `tools/port_status.json`, regenerate the inventory, then run `cargo run -q -p xtask -- ledger`. Only `done` counts toward the percentage. `partial` is intentionally zero credit until its stated parity seams are closed. AGENTS: generated-only — query JSON summaries per AGENTS.md §2; never read this file whole.
 
@@ -9,8 +9,8 @@ Production-only strict completion: **2.24%** (143/6383 production modules).
 
 | Scope | Done | Partial | Missing | Strict completion | Lines |
 |---|---:|---:|---:|---:|---:|
-| All tracked modules | 145 | 105 | 17843 | 0.80% | 9,220/4,158,815 done LOC |
-| Production modules | 143 | 105 | 6135 | 2.24% | 9,127/1,791,438 done LOC |
+| All tracked modules | 146 | 105 | 17842 | 0.81% | 9,243/4,158,815 done LOC |
+| Production modules | 144 | 105 | 6134 | 2.26% | 9,150/1,791,438 done LOC |
 
 Inventory source: `/Users/test/Desktop/hermes but better/.upstream-pin/a6d60ed` at `2026-12-05T09:57:05`.
 
@@ -257,7 +257,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `agent.background_review` | production | P2 | 1,499 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `agent.battery` | production | P2 | 102 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `agent.bedrock_adapter` | production | P2 | 1,764 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `agent.bedrock_service_tiers` | production | P2 | 23 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `agent.bedrock_service_tiers` | production | P2 | 23 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `agent.billing_links` | production | P2 | 96 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `agent.billing_usage` | production | P2 | 224 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `agent.billing_view` | production | P2 | 378 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
