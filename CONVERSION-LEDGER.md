@@ -1,7 +1,7 @@
 # Hermes Agent → Hermes Agent Rust Conversion Ledger
 
-**Current strict completion: 0.79% of all tracked upstream modules (143/18093).**
-Production-only strict completion: **2.21%** (141/6383 production modules).
+**Current strict completion: 0.80% of all tracked upstream modules (145/18093).**
+Production-only strict completion: **2.24%** (143/6383 production modules).
 
 > This file is generated from `tools/inventory.json`; update the source ledger in `tools/port_status.json`, regenerate the inventory, then run `cargo run -q -p xtask -- ledger`. Only `done` counts toward the percentage. `partial` is intentionally zero credit until its stated parity seams are closed. AGENTS: generated-only — query JSON summaries per AGENTS.md §2; never read this file whole.
 
@@ -9,8 +9,8 @@ Production-only strict completion: **2.21%** (141/6383 production modules).
 
 | Scope | Done | Partial | Missing | Strict completion | Lines |
 |---|---:|---:|---:|---:|---:|
-| All tracked modules | 143 | 105 | 17845 | 0.79% | 9,174/4,158,815 done LOC |
-| Production modules | 141 | 105 | 6137 | 2.21% | 9,081/1,791,438 done LOC |
+| All tracked modules | 145 | 105 | 17843 | 0.80% | 9,220/4,158,815 done LOC |
+| Production modules | 143 | 105 | 6135 | 2.24% | 9,127/1,791,438 done LOC |
 
 Inventory source: `/Users/test/Desktop/hermes but better/.upstream-pin/a6d60ed` at `2026-12-05T09:57:05`.
 
@@ -281,7 +281,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `agent.checkpoints.manager` | production | P2 | 1,877 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `agent.checkpoints.manager_profile_rename` | production | P2 | 112 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `agent.checkpoints.pruning` | production | P2 | 151 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `agent.checkpoints.refs` | production | P2 | 23 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `agent.checkpoints.refs` | production | P2 | 23 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `agent.checkpoints.undo_hint` | production | P2 | 178 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `agent.client_lifecycle` | production | P2 | 1,126 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `agent.codex_headers` | production | P2 | 228 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
@@ -841,7 +841,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `cron.scheduler_bookkeeping` | production | P4 | 269 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `cron.scheduler_delivery` | production | P4 | 1,999 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `cron.scheduler_delivery_media` | production | P4 | 83 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `cron.scheduler_delivery_origin` | production | P4 | 23 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `cron.scheduler_delivery_origin` | production | P4 | 23 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `cron.scheduler_delivery_room` | production | P4 | 143 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `cron.scheduler_delivery_standalone` | production | P4 | 167 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `cron.scheduler_delivery_unloaded` | production | P4 | 97 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
