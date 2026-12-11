@@ -1,6 +1,8 @@
 //! Parity oracles for tools/tool_output_limits.rs.
 //!
-//! Mirrors upstream tests/tools/test_tool_output_limits.py @ b9aa928.
+//! Mirrors upstream tests/tools/test_tool_output_limits.py @ a6d60ed (which
+//! imports `tools.results`, the module the `tool_output_limits` shim
+//! re-exports).
 //! Port-tracking: anomalyco/opencode PR #23770
 //! (`feat(truncate): allow configuring tool output truncation limits`).
 //!
@@ -190,4 +192,50 @@ fn individual_accessors_delegate_to_get_tool_output_limits() {
             assert_eq!(get_max_line_length(), 333);
         },
     );
+}
+
+// ── Per-profile cache ───────────────────────────────────────────────
+// Upstream keys `_cached_limits` by `hermes_home_key()` so the multiplexed
+// gateway never hands one profile's limits to another. No upstream test
+// covers the multiplexing; this pins the ported behavior.
+
+#[test]
+fn limits_are_cached_per_profile_home() {
+    use hermes_constants::{reset_hermes_home_override, set_hermes_home_override};
+
+    let _guard = TEST_SERIAL.lock().unwrap();
+    reset_tool_output_limits_cache();
+    clear_config_loader();
+    *TEST_LOADER.lock().unwrap() = Some(Box::leak(Box::new(|| {
+        Some(serde_json::json!({"tool_output": {"max_bytes": 111}}))
+    })));
+    set_config_loader(test_loader_thunk);
+
+    // Profile A caches 111.
+    let token = set_hermes_home_override(Some("/tmp/hermes-limits-home-a"));
+    assert_eq!(get_tool_output_limits().max_bytes, 111);
+    reset_hermes_home_override(token);
+
+    // Profile B resolves fresh (loader now returns 222) and caches separately.
+    *TEST_LOADER.lock().unwrap() = Some(Box::leak(Box::new(|| {
+        Some(serde_json::json!({"tool_output": {"max_bytes": 222}}))
+    })));
+    let token = set_hermes_home_override(Some("/tmp/hermes-limits-home-b"));
+    assert_eq!(get_tool_output_limits().max_bytes, 222);
+    reset_hermes_home_override(token);
+
+    // Profile A still serves its own cached entry, not B's.
+    let token = set_hermes_home_override(Some("/tmp/hermes-limits-home-a"));
+    assert_eq!(get_tool_output_limits().max_bytes, 111);
+    reset_hermes_home_override(token);
+
+    // Reset drops every profile's entry, like upstream's dict clear.
+    reset_tool_output_limits_cache();
+    let token = set_hermes_home_override(Some("/tmp/hermes-limits-home-a"));
+    assert_eq!(get_tool_output_limits().max_bytes, 222);
+    reset_hermes_home_override(token);
+
+    reset_tool_output_limits_cache();
+    clear_config_loader();
+    *TEST_LOADER.lock().unwrap() = None;
 }
