@@ -363,9 +363,9 @@ shell string, no path escape, no unbounded output, and every denial is tested.
 
 ## O1P — Terminal multiplex edges (251–260)
 
-- [ ] 251. Test two concurrent sessions with isolated output.
-- [ ] 252. Test session resize with a redraw cap.
-- [ ] 253. Test rapid output bursts with backpressure and a typed error.
+- [x] 251. Test two concurrent sessions with isolated output.
+- [x] 252. Test session resize with a redraw cap.
+- [x] 253. Test rapid output bursts with backpressure and a typed error.
 - [ ] 254. Reject control sequences that rewrite earlier lines.
 - [ ] 255. Test terminal cleanup on session kill.
 - [ ] 256. Snapshot the multiplex state table.
