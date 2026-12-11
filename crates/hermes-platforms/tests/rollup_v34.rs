@@ -348,6 +348,11 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/parity_discord_adapter_hint.rs",
     ),
     (
+        "discord_dashboard_card",
+        "hermes-platforms",
+        "tests/parity_discord_dashboard_card.rs",
+    ),
+    (
         "slack_adapter_hint",
         "hermes-platforms",
         "tests/parity_slack_adapter_hint.rs",
@@ -579,7 +584,11 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "51–60",
         "discord",
         "integration (REST adapter)",
-        &["parity_entries", "discord_adapter_hint"],
+        &[
+            "parity_entries",
+            "discord_adapter_hint",
+            "discord_dashboard_card",
+        ],
     ),
     (
         "V6",
