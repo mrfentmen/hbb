@@ -25,6 +25,7 @@ pub mod binary_extensions;
 pub mod blueprints;
 pub mod browser;
 pub mod browser_camofox_state;
+pub mod browser_desktop_profile;
 pub mod browser_dialog_tool;
 pub mod budget_config;
 pub mod computer_use_schema;
