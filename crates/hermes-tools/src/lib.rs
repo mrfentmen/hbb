@@ -29,6 +29,7 @@ pub mod browser_dialog_tool;
 pub mod budget_config;
 pub mod computer_use_schema;
 pub mod credential_files;
+pub mod csv_to_xlsx;
 pub mod daemon_pool;
 pub mod debug_helpers;
 pub mod delegation_output_schema;
