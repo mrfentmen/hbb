@@ -23,6 +23,7 @@ pub mod ansi_strip;
 pub mod audio_container;
 pub mod binary_extensions;
 pub mod blueprints;
+pub mod bot_desktop_resources;
 pub mod browser;
 pub mod browser_camofox_state;
 pub mod browser_dialog_tool;
