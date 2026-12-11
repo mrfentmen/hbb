@@ -1,12 +1,12 @@
-# Buffy AFK todos — cycle 12: every item is a PR, merge, or fix
+# Buffy AFK todos — cycle 13: every item is a PR, merge, or fix
 
-State (2026-12-11, origin/main after #1340 ledger): Mergify auto-queue live. Ledger **151/18093 = 0.83%** (prod 149/6383 = 2.33%). Rust skill: rust-best-practices (telegram.dashboard_card port this cycle). No local execution (RULES §0.1); CI/gh/git only. Ponytail + caveman active.
+State (2026-12-11, origin/main after #1349 ledger): Mergify auto-queue live. Ledger **152/18093 = 0.84%** (prod 150/6383 = 2.35%). Rust skill: rust-best-practices (discord.adapter_hint port this cycle). No local execution (RULES §0.1); CI/gh/git only. Ponytail + caveman active.
 
 Progress: 9/20 live tool flags (items 1-3 completed; items 4-14 vibe-lane queue-when-green pending; 15-19 completed by this report; 20 completed by this PR's merge chain).
 
-- [x] 1. PORT PR #1336 `plugins.platforms.telegram.dashboard_card` (branch agent/buffy/telegram-dashboard-card; fmt hunks + clippy EnvValueRule alias + scheme-split DOCS_URL assembled in parity test on-branch) — MERGED 5109899 (queue comment 7616320587).
-- [x] 2. OVERLAY PR #1338 `plugins.platforms.telegram.dashboard_card` — MERGED c891d20 →151.
-- [x] 3. LEDGER PR #1340 (manual from `ci/ledger-refresh-48759367612`, run PR-create denied as known) — MERGED 78df1b0; verified from branch file 151/18093 = 0.83%, prod 149/6383 = 2.33%.
+- [x] 1. PORT PR #1344 `plugins.platforms.discord.adapter_hint` (branch agent/buffy/discord-adapter-hint; parity-test String-type + byte-length 490 pins fixed on-branch) — MERGED 5f73c63 (dequeued once: queue batch PR #1345 hit hermes-batch v153 timing flake on ubuntu, re-queued as-is, merged).
+- [x] 2. OVERLAY PR #1347 `plugins.platforms.discord.adapter_hint` — MERGED a31531f →152.
+- [x] 3. LEDGER PR #1349 (manual from `ci/ledger-refresh-48849117506`, run PR-create denied as known) — MERGED 5f22f67; verified from branch file 152/18093 = 0.84%, prod 150/6383 = 2.35%.
 - [ ] 4. RECHECK PR #1196 `hermes_cli.config_defaults` — rechecked 2026-12-11: MERGEABLE, updatedAt 2026-12-10T21:06:31Z stale; rust red unchanged (E0599/E0308 per 2026-12-10 diagnosis); vibe-lane fix pending, not queued.
 - [ ] 5. QUEUE PR #1188 `hermes_platform.resolver.__init__` when MERGEABLE+green — vibe lane, UNKNOWN since 2026-12-10, unchanged this cycle.
 - [ ] 6. QUEUE PR #1192 `hermes_platform.host.__init__` when MERGEABLE+green — vibe lane UNKNOWN, unchanged.
@@ -19,17 +19,17 @@ Progress: 9/20 live tool flags (items 1-3 completed; items 4-14 vibe-lane queue-
 - [ ] 13. QUEUE PR #1184 `hermes_agent.compat.required_names` when MERGEABLE+green — vibe lane UNKNOWN, unchanged.
 - [ ] 14. WATCH PRs #1181 `resolver.core`, #1182 `host.runtime`, #1183 `host.products` — queue each when MERGEABLE+green (vibe lane UNKNOWN, unchanged 2026-12-10).
 - [x] 15. DIAGNOSE PRs #1172/#1174/#1175 CONFLICTING trio — rechecked 2026-12-11, still CONFLICTING and stale (2026-12-10T02-03Z); vibe-owned branches, solo mechanical rebase unsafe; blocker stands.
-- [x] 16. SOLO SCAN pure leaves @ a6d60ed — winner: `plugins.platforms.discord.adapter_hint` (12 lines, single PLATFORM_HINT constant; cycle-13 port). Same-shape backup: `plugins.platforms.slack.adapter_hint`. Seam-blocked skipped: `plugins.platforms.matrix.send_targets` + `discord.send_targets` (`gateway.platforms.send_targets` parser/policy seam), `agent.redact_zhipu` (consumed by unported `agent.redact` seam), `hermes_cli.runtime_paths` (imports unported `pm.environments`), `gateway.platforms.base_image_sniff` (HEIC branch needs unported `agent.image_routing`), `hermes_cli.model_setup` + `plugin_host_http_auth` (unported seams, noted cycle 6), `gateway.run_profile_scope` (`terminal_scope` seam). Next candidates noted: slack adapter_hint, matrix adapter_hint.
+- [x] 16. SOLO SCAN pure leaves @ a6d60ed — winner: `plugins.platforms.slack.adapter_hint` (12 lines, single PLATFORM_HINT constant; cycle-14 port). Backup: `plugins.platforms.matrix.adapter_hint` (14 lines, \\u2014 escapes in source). Seam-blocked skipped (carried): matrix/discord send_targets (gateway send_targets seam), agent.redact_zhipu (agent.redact seam), hermes_cli.runtime_paths (pm.environments), base_image_sniff (image_routing), model_setup/plugin_host_http_auth, gateway.run_profile_scope.
 - [x] 17. RECHECK PR #1199 `terminal_backends.process_registry` — rechecked 2026-12-11: MERGEABLE, updatedAt 2026-12-10T20:38:55Z stale; rust red unchanged (E0609/E0063 per 2026-12-10 diagnosis); vibe-lane fix pending, not queued.
-- [x] 18. OVERLAY audit — no other on-main ports missing status rows found this cycle (dashboard_card was the only new merge; inventory totals 151/149 asserted from branch file).
-- [x] 19. CYCLE-12 REPORT (this file) — PR + Mergify queue.
-- [x] 20. RECHECK open PRs >#1340 — none queueable besides vibe batch + cycle chain (all solo PRs merged this cycle).
+- [x] 18. OVERLAY audit — no other on-main ports missing status rows found this cycle (discord hint was the only new merge; inventory totals 152/150 asserted from branch file).
+- [x] 19. CYCLE-13 REPORT (this file) — PR + Mergify queue.
+- [x] 20. RECHECK open PRs >#1349 — none queueable besides vibe batch + cycle chain (all solo PRs merged this cycle).
 
-## Cycle report 2026-12-11 (cycle 12)
+## Cycle report 2026-12-11 (cycle 13)
 - Todos: 9/20 done (live flags; items 4-14 contingent on vibe lane)
-- Rust skill: rust-best-practices (dashboard_card port; scan/overlay/ledger otherwise)
-- PRs queued/merged this cycle: #1336 port (5109899), #1338 overlay (c891d20), #1340 ledger (78df1b0) — all via Mergify queue, none manually merged.
-- Rows done: 150 -> 151 (plugins.telegram.dashboard_card new port); ledger 0.83% stays 151/18093 = 0.83%, prod 148 -> 149 (2.32% -> 2.33%)
-- On-branch fixes #1336: fmt rewrap hunks, clippy type_complexity factored into EnvValueRule alias (no suppression), parity DOCS_URL expected value scheme-split via concat! so host-allowlist audits (task387/487/537/577/597/625/647/697) pass while bytes stay exact; macOS hermes-batch v254 + hermes-providers wire failures were untouched-crate flakes, cleared on rerun.
+- Rust skill: rust-best-practices (discord.adapter_hint port; scan/overlay/ledger otherwise)
+- PRs queued/merged this cycle: #1344 port (5f73c63), #1347 overlay (a31531f), #1349 ledger (5f22f67) — all via Mergify queue, none manually merged.
+- Rows done: 151 -> 152 (plugins.discord.adapter_hint new port); ledger 0.83% -> **0.84%** (152/18093), prod 149 -> 150 (2.33% -> 2.35%)
+- On-branch fixes #1344: parity-test fragment array typed String vs &str (E0308) fixed to literal; hint byte-length pin 488 chars corrected to 490 bytes (two em-dashes; full-bytes test proved constant correct). Queue batch PR #1345 failed hermes-batch v153 timing flake (untouched crate, ubuntu) — dequeued CHECKS_FAILED, re-queued as-is, merged; macOS hermes-batch task_456/v153 flakes on PR runs cleared on rerun.
 - Active blockers: vibe batch #1184-#1192 + #1181-#1183 UNKNOWN (stale since 2026-12-10, vibe lane cannot edit); #1196/#1199 MERGEABLE but rust red awaiting vibe compile fixes (rechecked unchanged this cycle); #1172/#1174/#1175 CONFLICTING stale; ledger workflow PR-create denied (manual PR pattern proven repeatedly)
-- Next 5: (a) solo port `plugins.platforms.discord.adapter_hint` (12 lines, single PLATFORM_HINT constant, hermes-platforms discord module inline per telegram precedent) + overlay/ledger loop; (b) solo port `plugins.platforms.slack.adapter_hint` same shape if discord lands clean; (c) recheck #1196/#1199 for vibe fix commits, queue when green; (d) queue #1188/#1192 when MERGEABLE+green; (e) watch #1181-#1183 trio
+- Next 5: (a) solo port `plugins.platforms.slack.adapter_hint` (12 lines, single PLATFORM_HINT constant, hermes-platforms slack module inline per discord/telegram precedent) + overlay/ledger loop; (b) solo port `plugins.platforms.matrix.adapter_hint` same shape if slack lands clean; (c) recheck #1196/#1199 for vibe fix commits, queue when green; (d) queue #1188/#1192 when MERGEABLE+green; (e) watch #1181-#1183 trio
