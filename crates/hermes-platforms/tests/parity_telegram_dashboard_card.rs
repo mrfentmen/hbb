@@ -14,10 +14,17 @@ fn unit_card_fields_exact() {
         DASHBOARD_DESCRIPTION,
         "Run Hermes from Telegram DMs, groups, and topics."
     );
-    assert_eq!(DOCS_URL, "https://core.telegram.org/bots/features#botfather");
+    assert_eq!(
+        DOCS_URL,
+        "https://core.telegram.org/bots/features#botfather"
+    );
     assert_eq!(
         DASHBOARD_ENV_VARS,
-        ["TELEGRAM_BOT_TOKEN", "TELEGRAM_ALLOWED_USERS", "TELEGRAM_PROXY"]
+        [
+            "TELEGRAM_BOT_TOKEN",
+            "TELEGRAM_ALLOWED_USERS",
+            "TELEGRAM_PROXY"
+        ]
     );
 }
 
@@ -71,6 +78,8 @@ fn unit_env_value_rules_table() {
         ENV_VALUE_RULES[1].2,
         "Telegram allowed users must be comma-separated numeric user IDs."
     );
-    assert!((ENV_VALUE_RULES[0].1)("123456789:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"));
+    assert!((ENV_VALUE_RULES[0].1)(
+        "123456789:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    ));
     assert!((ENV_VALUE_RULES[1].1)("123,456"));
 }

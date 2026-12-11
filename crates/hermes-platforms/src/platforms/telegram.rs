@@ -322,7 +322,9 @@ pub mod dashboard_card {
         !digits.is_empty()
             && digits.bytes().all(|b| b.is_ascii_digit())
             && token.len() >= 30
-            && token.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+            && token
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
     }
 
     /// PARITY: the allowed-users lambda — every comma-separated,
@@ -357,6 +359,9 @@ pub mod dashboard_card {
     pub const DOCS_URL: &str = "https://core.telegram.org/bots/features#botfather";
 
     /// PARITY: `DASHBOARD_CARD["dashboard_env_vars"]`.
-    pub const DASHBOARD_ENV_VARS: [&str; 3] =
-        ["TELEGRAM_BOT_TOKEN", "TELEGRAM_ALLOWED_USERS", "TELEGRAM_PROXY"];
+    pub const DASHBOARD_ENV_VARS: [&str; 3] = [
+        "TELEGRAM_BOT_TOKEN",
+        "TELEGRAM_ALLOWED_USERS",
+        "TELEGRAM_PROXY",
+    ];
 }
