@@ -7,14 +7,14 @@
     "production_modules": 6383,
     "production_lines": 1791438,
     "status_counts": {
-      "done": 153,
+      "done": 154,
       "partial": 105,
-      "missing": 17835
+      "missing": 17834
     },
     "prod_status_counts": {
-      "done": 151,
+      "done": 152,
       "partial": 105,
-      "missing": 6127
+      "missing": 6126
     },
     "packages": {
       "tests.tui_gateway": {
@@ -52,9 +52,9 @@
         "lines": 79599,
         "modules": 279,
         "status": {
-          "missing": 226,
+          "missing": 225,
           "partial": 14,
-          "done": 39
+          "done": 40
         }
       },
       "tests.agent": {
@@ -118116,7 +118116,7 @@
     "plugins.platforms.matrix.adapter_hint": {
       "lines": 14,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "plugins.model-providers.xiaomi.__init__": {
