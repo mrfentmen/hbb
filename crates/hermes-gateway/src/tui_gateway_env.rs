@@ -51,7 +51,10 @@ fn parse_python_int(text: &str) -> Option<i64> {
         Some(rest) => (-1i64, rest),
         None => (1i64, trimmed.strip_prefix('+').unwrap_or(trimmed)),
     };
-    cleaned_digits(digits)?.parse::<i64>().ok().map(|v| sign * v)
+    cleaned_digits(digits)?
+        .parse::<i64>()
+        .ok()
+        .map(|v| sign * v)
 }
 
 /// Python `float(str)`: surrounding whitespace ignored, single
