@@ -264,6 +264,10 @@
   "gateway.handoff_target": {
     "status": "done"
   },
+  "gateway.hosted_room_task_input": {
+    "retarget_note": "ported @ a6d60ed 2026-12-11 (PR #1280, merged 427ae22 via Mergify queue): gateway.hosted_room_task_input whole-module (25 lines): validate_task_input exact key set {watermark, event_seqs}, non-negative int watermark (bool rejected, Python type-is-int), 1..=MAX_TASK_INPUT_EVENTS(128) seqs strictly increasing after watermark capped at 2**63-1, fresh-copy return; typed TaskInput + raw-document forms, refusals carry upstream ValueError messages verbatim; 6 parity tests from module contract (no upstream test module); CI green pre/post merge; ledger regeneration deferred \u2014 agent execution disabled",
+    "status": "done"
+  },
   "gateway.platforms._http_client_limits": {
     "retarget_note": "retarget a6d60ed: upstream LOC 47 -> 48; re-certify line-by-line before promoting",
     "status": "partial"
