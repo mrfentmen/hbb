@@ -20,6 +20,146 @@ use serde::Deserialize;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
+/// Normalize a Telegram id (int on the wire, str in state) for comparison.
+fn normalize_id(value: impl std::fmt::Display) -> String {
+    value.to_string()
+}
+
+/// The message identity carried by a sent clarify prompt or a callback tap.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ClarifyMessage {
+    pub chat_id: Option<String>,
+    pub message_id: Option<String>,
+    pub message_thread_id: Option<String>,
+}
+
+impl ClarifyMessage {
+    pub fn new(
+        chat_id: Option<impl std::fmt::Display>,
+        message_id: Option<impl std::fmt::Display>,
+        message_thread_id: Option<impl std::fmt::Display>,
+    ) -> Self {
+        Self {
+            chat_id: chat_id.map(normalize_id),
+            message_id: message_id.map(normalize_id),
+            message_thread_id: message_thread_id.map(normalize_id),
+        }
+    }
+}
+
+/// A pending clarify's session key and the identity of the message that rendered its buttons.
+/// `thread_id` is audit-only: the message implies it, and Telegram omits it for a forum's General
+/// topic, so gating on it would only add false rejects.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ClarifyPrompt {
+    pub session_key: String,
+    pub chat_id: Option<String>,
+    pub message_id: Option<String>,
+    pub thread_id: Option<String>,
+}
+
+impl ClarifyPrompt {
+    pub fn from_sent(session_key: impl Into<String>, msg: &ClarifyMessage) -> Self {
+        Self {
+            session_key: session_key.into(),
+            chat_id: msg.chat_id.clone(),
+            message_id: msg.message_id.clone(),
+            thread_id: msg.message_thread_id.clone(),
+        }
+    }
+}
+
+/// The callback-query fields the prompt-binding check reads.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ClarifyCallbackQuery {
+    pub id: Option<String>,
+    pub message: Option<ClarifyMessage>,
+    pub from_user_id: Option<String>,
+}
+
+impl ClarifyCallbackQuery {
+    pub fn new(
+        id: Option<impl std::fmt::Display>,
+        message: Option<ClarifyMessage>,
+        from_user_id: Option<impl std::fmt::Display>,
+    ) -> Self {
+        Self {
+            id: id.map(normalize_id),
+            message,
+            from_user_id: from_user_id.map(normalize_id),
+        }
+    }
+}
+
+/// Render an optional id the way the upstream `%s` audit line does.
+fn audit_ident(value: Option<&str>) -> &str {
+    value.unwrap_or("None")
+}
+
+/// True when the tap came from the prompt's own message; otherwise answer `denial` and fail closed.
+pub fn tap_matches_prompt<E>(
+    query: &ClarifyCallbackQuery,
+    clarify_id: &str,
+    prompt: &ClarifyPrompt,
+    denial: &str,
+    answer: impl FnOnce(&str) -> Result<(), E>,
+) -> bool {
+    let Some(prompt_message_id) = prompt.message_id.as_deref() else {
+        // Only a Bot API send result can leave no message id: resolve rather than strand the prompt.
+        eprintln!(
+            "Telegram clarify callback unverifiable: no prompt message bound (id={clarify_id})"
+        );
+        return true;
+    };
+    let got = query.message.as_ref();
+    let got_chat = got.and_then(|m| m.chat_id.as_deref());
+    let got_msg = got.and_then(|m| m.message_id.as_deref());
+    if got_chat == prompt.chat_id.as_deref() && got_msg == Some(prompt_message_id) {
+        return true;
+    }
+    eprintln!(
+        concat!(
+            "Telegram clarify callback rejected: prompt binding mismatch (id={clarify_id}, ",
+            "expected chat={} message={} thread={}, got chat={} message={} thread={}, ",
+            "callback_query={}, caller_id={})"
+        ),
+        audit_ident(prompt.chat_id.as_deref()),
+        prompt_message_id,
+        audit_ident(prompt.thread_id.as_deref()),
+        audit_ident(got_chat),
+        audit_ident(got_msg),
+        audit_ident(got.and_then(|m| m.message_thread_id.as_deref())),
+        audit_ident(query.id.as_deref()),
+        audit_ident(query.from_user_id.as_deref()),
+    );
+    // The upstream answer is fire-and-forget: a refusal toast must not fail the denial.
+    let _ = answer(denial);
+    false
+}
+
+/// Audit line for a resolved clarify: which caller, which callback query, which prompt message.
+pub fn log_resolved(
+    query: &ClarifyCallbackQuery,
+    clarify_id: &str,
+    prompt: &ClarifyPrompt,
+    choice: &str,
+    user_display: &str,
+) {
+    eprintln!(
+        concat!(
+            "Telegram clarify button resolved (id={clarify_id}, choice_len={}, caller_id={}, ",
+            "callback_query={}, chat={}, message={})"
+        ),
+        choice.chars().count(),
+        audit_ident(query.from_user_id.as_deref()),
+        audit_ident(query.id.as_deref()),
+        audit_ident(prompt.chat_id.as_deref()),
+        audit_ident(prompt.message_id.as_deref()),
+    );
+    let rendered: String = format!("{choice:?}").chars().take(100).collect();
+    eprintln!("Telegram clarify choice text (id={clarify_id}, user={user_display}): {rendered}");
+}
+
 /// Adapter name as registered.
 pub const NAME: &str = "telegram";
 
