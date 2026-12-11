@@ -718,6 +718,10 @@
   "plugins.platforms.discord.adapter_authorization": {
     "status": "done"
   },
+  "plugins.platforms.discord.adapter_hint": {
+    "retarget_note": "ported @ a6d60ed 2026-12-11 (PR #1344, merged 5f73c63 via Mergify queue): plugins.platforms.discord.adapter_hint whole-module (12 lines): PLATFORM_HINT system-prompt bytes verbatim (490 bytes, two em-dashes), inline adapter_hint module in platforms::discord per telegram precedent; no upstream test module exists, 3 parity tests encode module contract (exact prefix/suffix/length, required fragments, full bytes); rollup pins re-pinned on-branch (59->60 evidence files, 706->709 tests, tasks 592/642/691/692/697/700, v34 V5 matrix key); CI green both OSes pre-merge (hermes-batch v153 timing flake dequeued first queue attempt, cleared on re-queue)",
+    "status": "done"
+  },
   "plugins.platforms.email.__init__": {
     "retarget_note": "entry ported 2026-09-16 Wave A batch 3 (PluginCtx seam, literals harvested from adapter register(); Spec spot 6/6 PASS; teams prefix-only honest pin; a2a tools-half deferred to tools row)",
     "status": "done"
