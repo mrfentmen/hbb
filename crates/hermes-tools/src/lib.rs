@@ -50,6 +50,7 @@ pub mod mcp_stdio_watchdog;
 pub mod open_preview_tool;
 pub mod package;
 pub mod path_security;
+pub mod plugin_guard;
 pub mod portal_errors;
 pub mod process_registry_checkpoint;
 pub mod process_registry_output_log;
