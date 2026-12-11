@@ -7,14 +7,14 @@
     "production_modules": 6383,
     "production_lines": 1791438,
     "status_counts": {
-      "done": 149,
+      "done": 150,
       "partial": 105,
-      "missing": 17839
+      "missing": 17838
     },
     "prod_status_counts": {
-      "done": 147,
+      "done": 148,
       "partial": 105,
-      "missing": 6131
+      "missing": 6130
     },
     "packages": {
       "tests.tui_gateway": {
@@ -100,8 +100,8 @@
         "lines": 23168,
         "modules": 69,
         "status": {
-          "done": 2,
-          "missing": 67
+          "done": 3,
+          "missing": 66
         }
       },
       "tests.tools": {
@@ -114468,7 +114468,7 @@
     "cron.scheduler_turn_verdict": {
       "lines": 26,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "ts:apps.desktop.scripts.prepare-dmgbuild": {
