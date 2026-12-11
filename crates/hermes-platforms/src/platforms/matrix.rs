@@ -25,6 +25,15 @@ pub fn register(ctx: &dyn PluginCtx) {
     });
 }
 
+// PARITY: `plugins/platforms/matrix/adapter_hint.py` @ a6d60ed (14 LOC).
+// System-prompt platform hint bytes, kept out of the adapter facade
+// upstream. These bytes land in every cached system prompt for this
+// platform: edit deliberately (upstream warning kept).
+pub mod adapter_hint {
+    /// PARITY: `PLATFORM_HINT` — appended to the Matrix system prompt verbatim.
+    pub const PLATFORM_HINT: &str = "You are in a Matrix room. Your markdown converts to HTML — bold, italic, code, headings, lists, blockquotes, and links render. Do NOT use tables (popular clients like Element X collapse them into run-on text — use '**Label:** value' lines or bullets), and avoid ||spoilers||, ~~strikethrough~~, and checkboxes (they appear as literal characters). Prefer [descriptive text](url) over bare URLs. You can send files natively: write MEDIA:/absolute/path/to/file in your response. Images send as inline photos, audio (.ogg, .mp3) as voice/audio messages, video (.mp4) inline, other files as attachments.";
+}
+
 /// Size-capped inbound `mxc://` downloads (P4).
 ///
 /// PARITY: `plugins/platforms/matrix/media_download.py` @ a6d60ed. Upstream
