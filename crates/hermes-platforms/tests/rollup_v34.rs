@@ -333,6 +333,11 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/parity_telegram_intake.rs",
     ),
     (
+        "telegram_adapter_hint",
+        "hermes-platforms",
+        "tests/parity_telegram_adapter_hint.rs",
+    ),
+    (
         "telegram_ingress",
         "hermes-platforms",
         "tests/telegram_ingress.rs",
@@ -542,6 +547,7 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
             "telegram_retry_src",
             "telegram_retry",
             "telegram_intake",
+            "telegram_adapter_hint",
             "telegram_ingress",
             "telegram_chunking",
             "telegram_topic_transfer",

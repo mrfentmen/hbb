@@ -273,3 +273,32 @@ pub mod telegram_intake {
         }
     }
 }
+
+// PARITY: `plugins/platforms/telegram/adapter_hint.py` @ a6d60ed (22 LOC).
+// System-prompt platform hint bytes + per-tool notes, kept out of the
+// adapter facade upstream. These bytes land in every cached system
+// prompt for this platform: edit deliberately (upstream warning kept).
+pub mod adapter_hint {
+    /// PARITY: `PLATFORM_HINT` — appended to the Telegram system prompt verbatim.
+    pub const PLATFORM_HINT: &str = r#"You are on Telegram. Standard Markdown auto-converts: **bold**, *italic*, ~~strikethrough~~, ||spoiler||, `code`, ```blocks```, [links](url), ## headers. Prefer bullets or labeled lines for structured data (no tables). You can send files natively: write MEDIA:/absolute/path/to/file in your response. Images (.png, .jpg, .webp) send as photos, videos (.mp4) play inline; image URLs via ![alt](url) send as photos. Audio: add [[audio_as_voice]] on its own line to send ANY audio file as a native voice bubble (non-Opus transcodes automatically); without it, .mp3/.m4a arrive as audio files, other formats as documents."#;
+
+    /// PARITY: `PLATFORM_HINT_TOOL_NOTES` — single `clarify` entry,
+    /// appended only when the session toolset has `clarify`.
+    pub const PLATFORM_HINT_TOOL_NOTES_CLARIFY: &str = concat!(
+        r#"To offer a small fixed set of choices, call `clarify`: its choices render as tappable buttons that send the answer back to you. Never fa"#,
+        r#"ke controls with numbered lists or copy-to-clipboard text; those return nothing."#
+    );
+
+    /// The tool-note pairs upstream exposes, in upstream order.
+    pub const PLATFORM_HINT_TOOL_NOTES: [(&str, &str); 1] =
+        [("clarify", PLATFORM_HINT_TOOL_NOTES_CLARIFY)];
+
+    /// PARITY: `PLATFORM_HINT_TOOL_NOTES.get(name)` — None for tools
+    /// without a note.
+    pub fn tool_note(name: &str) -> Option<&'static str> {
+        PLATFORM_HINT_TOOL_NOTES
+            .iter()
+            .find(|(key, _)| *key == name)
+            .map(|(_, note)| *note)
+    }
+}
