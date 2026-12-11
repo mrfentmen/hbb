@@ -73,10 +73,6 @@ pub trait SandboxEnv {
         let _ = translated_path;
         false
     }
-    /// `"heredoc"` when stdin appends exactly one trailing newline.
-    fn stdin_mode(&self) -> &str {
-        "pipe"
-    }
     /// Translate a host path into the sandbox view (the image tools'
     /// helper); None when untranslatable.
     fn translate_host_path(&self, host_path: &str) -> Option<String> {
@@ -180,18 +176,9 @@ pub fn prune_spillover_for_current_home(home_key: &str) {
 /// closed to the bounded inline truncation instead of referencing an
 /// archive that silently lost bytes.
 ///
-/// PARITY: `_write_to_spillover` (upstream lines 86-115).
+/// PARITY: `_write_to_spillover` (upstream lines 416-456). Byte-exact:
+/// a partially-flushed file fails closed.
 pub fn write_to_spillover(content: &str, filename: &str) -> Option<String> {
-    write_to_spillover_with_mode(content, filename, "pipe")
-}
-
-/// Test seam: `"heredoc"` mode accepts exactly one extra trailing byte
-/// (mirrors the sandbox heredoc rule for the host path).
-pub fn write_to_spillover_with_mode(
-    content: &str,
-    filename: &str,
-    stdin_mode: &str,
-) -> Option<String> {
     let data = content.as_bytes();
     let dir = spillover_dir();
     if std::fs::create_dir_all(&dir).is_err() {
@@ -205,8 +192,7 @@ pub fn write_to_spillover_with_mode(
     }
     let persisted_size = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
     let expected = data.len() as u64;
-    let lossless =
-        persisted_size == expected || (stdin_mode == "heredoc" && persisted_size == expected + 1);
+    let lossless = persisted_size == expected;
     if !lossless {
         log::warn!(
             "Spillover write for {filename} is not lossless ({persisted_size} bytes on disk, \
@@ -253,10 +239,10 @@ pub fn resolve_storage_dir(env: Option<&dyn SandboxEnv>) -> String {
     if let Some(env) = env {
         if let Some(temp_dir) = env.temp_dir() {
             let trimmed = temp_dir.trim_end_matches('/').to_string();
+            // Empty temp dir is falsy upstream: fall back to STORAGE_DIR.
             if !trimmed.is_empty() {
                 return format!("{trimmed}/hermes-results");
             }
-            return "/hermes-results".to_string();
         }
     }
     STORAGE_DIR.to_string()
@@ -273,14 +259,16 @@ pub fn safe_result_filename(tool_use_id: &str) -> String {
     };
     let mut safe_stem: String = raw_id
         .chars()
-        .map(|c| {
+        // Collapse each run of unsafe chars to one '_' (upstream
+        // `re.sub(r"[^A-Za-z0-9_.-]+", "_", ...)`; a6d60ed results.py).
+        .fold(String::new(), |mut acc, c| {
             if c.is_ascii_alphanumeric() || matches!(c, '_' | '.' | '-') {
-                c
-            } else {
-                '_'
+                acc.push(c);
+            } else if !acc.ends_with('_') {
+                acc.push('_');
             }
-        })
-        .collect();
+            acc
+        });
     safe_stem = safe_stem
         .trim_matches(|c: char| c == '.' || c == '_' || c == '-')
         .to_string();
@@ -345,15 +333,14 @@ fn shell_quote(s: &str) -> String {
 /// The write is round-trip verified with `wc -c`: a zero exit from
 /// `cat` does not prove the bytes landed. A measured mismatch removes
 /// the archive and fails closed; an unprobeable backend stays
-/// best-effort success. Heredoc-mode backends append exactly one
-/// trailing newline, so one extra byte is accepted there.
+/// best-effort success. Byte-exact always (a6d60ed results.py: the old
+/// heredoc +1 tolerance is gone — stdin delivery is byte-exact too).
 ///
-/// PARITY: `_write_to_sandbox` (upstream lines 175-215).
+/// PARITY: `_write_to_sandbox` (upstream lines 910-948).
 pub fn write_to_sandbox(
     content: &str,
     remote_path: &str,
     executor: &dyn SandboxExecutor,
-    stdin_mode: &str,
 ) -> bool {
     // Full parent directory (upstream os.path.dirname), not just the
     // last segment.
@@ -383,11 +370,6 @@ pub fn write_to_sandbox(
         return true;
     };
     if persisted_size == expected {
-        return true;
-    }
-    // Only heredoc mode may be +1; payload backends deliver stdin
-    // verbatim, so any drift there is a real loss.
-    if persisted_size == expected + 1 && stdin_mode == "heredoc" {
         return true;
     }
     log::warn!(
@@ -427,8 +409,10 @@ fn build_persisted_message(
     );
     msg.push_str(
         "Recovery: page through the saved file with read_file (offset/limit) or process it \
-         with execute_code — do NOT re-request the same data from the remote API; the full \
-         result is already on disk.\n\n",
+         with execute_code — do NOT re-request the same data from the remote API; the archive \
+         is kept while this session's transcript references it. If it is missing, inspect the \
+         current state before retrying — the call that produced it may already have taken \
+         effect.\n\n",
     );
     msg.push_str(&format!(
         "Preview (first {} chars):\n",
@@ -528,7 +512,7 @@ pub fn maybe_persist_tool_result(
         let remote_path = format!("{}/{}", resolve_storage_dir(Some(env)), filename);
         if let Some(executor) = executor {
             match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                write_to_sandbox(content, &remote_path, executor, env.stdin_mode())
+                write_to_sandbox(content, &remote_path, executor)
             })) {
                 Ok(true) => {
                     log::info!(
