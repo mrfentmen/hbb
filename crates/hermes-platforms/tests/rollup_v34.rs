@@ -348,6 +348,11 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/parity_discord_adapter_hint.rs",
     ),
     (
+        "slack_adapter_hint",
+        "hermes-platforms",
+        "tests/parity_slack_adapter_hint.rs",
+    ),
+    (
         "telegram_ingress",
         "hermes-platforms",
         "tests/telegram_ingress.rs",
@@ -576,7 +581,7 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "61–70",
         "slack",
         "integration (REST adapter + signatures)",
-        &["parity_slack", "slack_image_batch"],
+        &["parity_slack", "slack_image_batch", "slack_adapter_hint"],
     ),
     (
         "V7",
