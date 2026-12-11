@@ -69,6 +69,7 @@ pub mod tool;
 pub mod tool_backend_helpers;
 pub mod tool_output_limits;
 pub mod tool_result_storage;
+pub mod tool_search;
 pub mod tour_presets;
 pub mod tts_text_normalize;
 pub mod validate;
