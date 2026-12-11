@@ -1858,8 +1858,8 @@ fn task_691_v65_v68_wave8_evidence_rollup_and_fixture_inventory() {
     let batch_tests = list_rs(&batch_dir().join("tests"));
     assert_eq!(
         platform_tests.len(),
-        36,
-        "task 691: expected the full platforms test tree (35 evidence files \
+        37,
+        "task 691: expected the full platforms test tree (36 evidence files \
          + this rollup); found {} — a file moved; re-pin",
         platform_tests.len()
     );
@@ -3328,8 +3328,8 @@ fn task_697_no_platform_test_uses_live_credentials() {
     files.dedup();
     assert_eq!(
         files.len(),
-        38,
-        "task 697: expected the full platform test tree (36, this rollup \
+        39,
+        "task 697: expected the full platform test tree (37, this rollup \
          included) plus the two batch wave-8 files; found {} — re-pin",
         files.len()
     );
