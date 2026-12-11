@@ -1034,6 +1034,10 @@
     "retarget_note": "retarget a6d60ed: upstream LOC 58 -> 62; re-certify line-by-line before promoting",
     "status": "partial"
   },
+  "tui_gateway._env": {
+    "retarget_note": "ported @ a6d60ed 2026-12-11 (PR #1304 via Mergify queue): tui_gateway._env whole-module (22 lines): _env_number(cast, name, default) tolerant parsing (os.environ.get(name, '') or default, TypeError/ValueError -> default), env_float/env_int wrappers; flat module tui_gateway_env in hermes-gateway (dependency-free pure layer, no new dep; hermes-utils env_float/env_int are utils.py parity, distinct surface); process-env forms + raw _at forms; Python int()/float() parsing (whitespace, sign, single underscores between digits, exponent/dot float forms, malformed incl 2s typo -> default); 5 parity tests from module contract (no upstream test module); CI green pre/post merge; ledger regeneration deferred \u2014 agent execution disabled",
+    "status": "done"
+  },
   "utils": {
     "retarget_note": "retarget a6d60ed: superseded by the utils package rows; keep only as a historical alias; mapping: verification/utils-alias-map.md",
     "status": "partial"
