@@ -230,12 +230,23 @@ pub mod telegram_intake {
     /// itself (or None when absent), mirroring `getattr(update, field,
     /// None)`; `effective_message` may carry the channel post (PTB
     /// resolves it), `message` the plain message.
-    #[derive(Debug, Clone, Copy, Default)]
+    #[derive(Debug, Clone, Copy)]
     pub struct IntakeUpdate<'a, M> {
         pub effective_message: Option<&'a M>,
         pub message: Option<&'a M>,
         pub business_message: Option<&'a M>,
         pub edited_business_message: Option<&'a M>,
+    }
+
+    impl<M> Default for IntakeUpdate<'_, M> {
+        fn default() -> Self {
+            Self {
+                effective_message: None,
+                message: None,
+                business_message: None,
+                edited_business_message: None,
+            }
+        }
     }
 
     /// PARITY: `effective_update_message` (upstream lines 12-18):
