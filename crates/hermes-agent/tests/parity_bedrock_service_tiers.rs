@@ -27,17 +27,28 @@ fn unit_documented_triple_opts_in() {
 // TIER: unit — trailing slashes on the resolved URL are stripped (rstrip).
 #[test]
 fn unit_trailing_slash_url_opts_in() {
-    let overrides = bedrock_fast_mode_overrides(Some(MODEL), Some(&format!("{URL}/")), Some("ultrafast"));
+    let overrides =
+        bedrock_fast_mode_overrides(Some(MODEL), Some(&format!("{URL}/")), Some("ultrafast"));
     assert_eq!(Value::Object(overrides.unwrap()), expected());
-    let overrides = bedrock_fast_mode_overrides(Some(MODEL), Some(&format!("{URL}///")), Some("ultrafast"));
+    let overrides =
+        bedrock_fast_mode_overrides(Some(MODEL), Some(&format!("{URL}///")), Some("ultrafast"));
     assert_eq!(Value::Object(overrides.unwrap()), expected());
 }
 
 // TIER: unit — wrong tier (including the Priority alias) never opts in.
 #[test]
 fn unit_non_ultrafast_tiers_never_opt_in() {
-    for tier in [None, Some(""), Some("priority"), Some("fast"), Some("ULTRAFAST")] {
-        assert_eq!(bedrock_fast_mode_overrides(Some(MODEL), Some(URL), tier), None);
+    for tier in [
+        None,
+        Some(""),
+        Some("priority"),
+        Some("fast"),
+        Some("ULTRAFAST"),
+    ] {
+        assert_eq!(
+            bedrock_fast_mode_overrides(Some(MODEL), Some(URL), tier),
+            None
+        );
     }
 }
 
@@ -61,9 +72,18 @@ fn unit_unknown_model_or_endpoint_never_opts_in() {
 // TIER: unit — missing model/url behave as upstream's `or ""` (no opt-in).
 #[test]
 fn unit_missing_model_or_url_never_opts_in() {
-    assert_eq!(bedrock_fast_mode_overrides(None, Some(URL), Some("ultrafast")), None);
-    assert_eq!(bedrock_fast_mode_overrides(Some(MODEL), None, Some("ultrafast")), None);
-    assert_eq!(bedrock_fast_mode_overrides(Some(""), Some(URL), Some("ultrafast")), None);
+    assert_eq!(
+        bedrock_fast_mode_overrides(None, Some(URL), Some("ultrafast")),
+        None
+    );
+    assert_eq!(
+        bedrock_fast_mode_overrides(Some(MODEL), None, Some("ultrafast")),
+        None
+    );
+    assert_eq!(
+        bedrock_fast_mode_overrides(Some(""), Some(URL), Some("ultrafast")),
+        None
+    );
 }
 
 // TIER: unit — the routes table is exactly upstream's one documented entry.
@@ -71,6 +91,9 @@ fn unit_missing_model_or_url_never_opts_in() {
 fn unit_routes_table_matches_upstream() {
     assert_eq!(
         BEDROCK_ULTRAFAST_ROUTES,
-        &[("openai.gpt-6.1-sol", &["https://bedrock-mantle.us-east-1.api.aws/openai/v1"][..])]
+        &[(
+            "openai.gpt-6.1-sol",
+            &["https://bedrock-mantle.us-east-1.api.aws/openai/v1"][..]
+        )]
     );
 }
