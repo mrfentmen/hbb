@@ -54,8 +54,13 @@ fn unit_exact_key_set_required() {
 // TIER: unit — watermark must be a non-negative int; bool/float/str fail.
 #[test]
 fn unit_watermark_must_be_nonnegative_int() {
-    for bad_watermark in [json!(-1), json!(true), json!(1.5), json!("3"), serde_json::Value::Null]
-    {
+    for bad_watermark in [
+        json!(-1),
+        json!(true),
+        json!(1.5),
+        json!("3"),
+        serde_json::Value::Null,
+    ] {
         let value = json!({"watermark": bad_watermark, "event_seqs": [1]});
         assert_eq!(message(value), "invalid task input watermark");
     }

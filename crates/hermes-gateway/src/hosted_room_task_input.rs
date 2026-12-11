@@ -99,9 +99,7 @@ pub fn validate_task_input(value: &Value) -> Result<TaskInput, TaskInputError> {
         _ => return Err(refuse("invalid task input watermark")),
     };
     let seqs = match object.get("event_seqs") {
-        Some(Value::Array(seqs)) if !seqs.is_empty() && seqs.len() <= MAX_TASK_INPUT_EVENTS => {
-            seqs
-        }
+        Some(Value::Array(seqs)) if !seqs.is_empty() && seqs.len() <= MAX_TASK_INPUT_EVENTS => seqs,
         _ => return Err(refuse("task input context exceeded its bound")),
     };
     let mut event_seqs = Vec::with_capacity(seqs.len());
