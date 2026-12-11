@@ -11,8 +11,9 @@
 //! - grace/lateness classification ([`grace`], catch-up.json)
 //! - deadline ticker math + cadence ([`ticker`], §63)
 //!
-//! Not in v1 (later packages, deliberately not invented here): run ledger,
-//! overlap/claim policy, retry ladders, dispatch, CLI, any I/O.
+//! Later packages, deliberately not invented here: run ledger, overlap/claim
+//! policy, dispatch, CLI, any I/O. The bounded transient-retry ladder
+//! ([`unreachable_retry`]) is pure scheduling math with injected clock/config.
 //!
 //! Divergences (documented per RULES §2):
 //! - cron matching implements the standard 5-field subset (plus croniter's
@@ -49,6 +50,7 @@ pub mod scheduler_bookkeeping;
 pub mod scheduler_turn_verdict;
 pub mod ticker;
 pub mod tz;
+pub mod unreachable_retry;
 
 #[cfg(test)]
 mod tests;
@@ -98,6 +100,12 @@ pub use ticker::{
     FIRE_CLAIM_SKEW_SECONDS, FIRE_CLAIM_TTL_SECONDS, INACTIVITY_TIMEOUT_DEFAULT_SECONDS,
     INFLIGHT_MIN_ALLOWANCE_MINUTES, LIVE_OWNER_STALE_CLAIM_FLOOR_SECONDS,
     SCRIPT_TIMEOUT_DEFAULT_SECONDS, TICKER_INTERVAL_SECONDS,
+};
+pub use unreachable_retry::{
+    clear_state, flag_transient_retry_failure, is_extra_fire, is_model_unreachable_failure,
+    is_retry_fire, is_retry_run, is_session_storage_busy_failure, plan_retry, retry_enabled,
+    will_retry, ProviderError, RetryPolicy, MODEL_UNREACHABLE_CAUSE, RETRY_DELAYS_SECONDS,
+    STATE_KEY, STORAGE_BUSY_CAUSE, STORAGE_BUSY_RETRY_DELAYS_SECONDS,
 };
 
 /// `_MAX_COUNTED_SLOTS` — cap on counted missed slots (cron/missed_runs.py:22).
