@@ -1291,8 +1291,8 @@ fn task_642_reconcile_v55_v59_rollups_with_v60_v63() {
         .collect();
     assert_eq!(
         tests_claimed.len(),
-        61,
-        "task 642: rollup_v34's evidence-file table drifted (67 entries incl. \
+        62,
+        "task 642: rollup_v34's evidence-file table drifted (68 entries incl. \
          the 6 src pins)"
     );
     assert_eq!(
@@ -1386,7 +1386,7 @@ fn task_642_reconcile_v55_v59_rollups_with_v60_v63() {
         "count, 66,",
         "last, \"V69\",",
         "691–700",
-        "61,",
+        "62,",
         "one row per shipped wave V0–V69",
         "the last wave is V69",
         "the window ends at task 700",
