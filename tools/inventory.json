@@ -7,14 +7,14 @@
     "production_modules": 6383,
     "production_lines": 1791438,
     "status_counts": {
-      "done": 147,
+      "done": 148,
       "partial": 105,
-      "missing": 17841
+      "missing": 17840
     },
     "prod_status_counts": {
-      "done": 145,
+      "done": 146,
       "partial": 105,
-      "missing": 6133
+      "missing": 6132
     },
     "packages": {
       "tests.tui_gateway": {
@@ -52,9 +52,9 @@
         "lines": 79599,
         "modules": 279,
         "status": {
-          "missing": 231,
+          "missing": 230,
           "partial": 14,
-          "done": 34
+          "done": 35
         }
       },
       "tests.agent": {
@@ -117020,7 +117020,7 @@
     "plugins.platforms.telegram.telegram_intake": {
       "lines": 18,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "plugins.model-providers.bedrock.__init__": {
