@@ -74,6 +74,7 @@ pub mod tts_text_normalize;
 pub mod validate;
 pub mod web;
 pub mod website_policy;
+pub mod wmic;
 pub mod working_diff;
 pub mod workspace_paths;
 
