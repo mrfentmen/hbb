@@ -1,21 +1,21 @@
 //! Agent-facing tool: respond to a native JS dialog captured by the CDP
 //! supervisor.
 //!
-//! PARITY: `tools/browser_dialog_tool.py` @ b9aa928 (whole module).
+//! PARITY: `tools/browser_dialog_tool.py` @ a6d60ed (whole module, 105 LOC).
 //!
-//! This tool is response-only — the agent first reads `pending_dialogs`
-//! from `browser_snapshot` output, then calls `browser_dialog(action=...)`
-//! to accept or dismiss.
+//! This tool is response-only — the agent calls `browser_dialog(action=...)`
+//! for a dialog the CDP supervisor holds; with several queued, the error
+//! names the candidate ids.
 //!
 //! PORT SEAMS: upstream resolves the live supervisor via
-//! `SUPERVISOR_REGISTRY.get(task_id)` from `tools/browser_supervisor.py`
-//! (1,518 LOC, PENDING). The Rust port injects the same lookup as a
+//! `SUPERVISOR_REGISTRY.get(task_id)` from `browser/supervisor.py`
+//! (PENDING). The Rust port injects the same lookup as a
 //! settable sink returning a `DialogResponder` trait object whose
 //! `respond_to_dialog` returns the upstream result dict shape
 //! (`{"ok": …, "dialog": …}` / `{"ok": false, "error": …}`). The
-//! `_browser_dialog_check` CDP-reachability gate lives with
-//! `browser_cdp_tool` (PENDING) — the Rust port exports the toolset name
-//! and registration for the same surface.
+//! `_browser_dialog_check` gate delegates to `_browser_cdp_check`
+//! (`browser_cdp_tool`, PENDING) — the Rust port injects that probe as a
+//! settable check defaulting to fail-closed until the CDP backend lands.
 //!
 //! O2AP-514/515: dismiss-success echo and bare-failure default are pinned in
 //! `tests/parity_browser_dialog.rs` via the injected `DialogResponder` seam
@@ -28,29 +28,25 @@ use std::sync::{Arc, Mutex, OnceLock};
 use once_cell::sync::Lazy;
 use serde_json::{json, Value};
 
-use crate::registry::{registry, ToolHandler, ToolResult};
+use crate::registry::{registry, CheckFn, ToolHandler, ToolResult};
 
-/// PARITY: `BROWSER_DIALOG_SCHEMA` (upstream lines 28-76).
+/// PARITY: `BROWSER_DIALOG_SCHEMA` (upstream lines 16-64).
 pub static BROWSER_DIALOG_SCHEMA: Lazy<Value> = Lazy::new(|| {
     json!({
         "name": "browser_dialog",
         "description": (
-            "Respond to a native JavaScript dialog (alert / confirm / prompt / \
-             beforeunload) that is currently blocking the page.\n\n\
-             **Workflow:** call `browser_snapshot` first — if a dialog is open, \
-             it appears in the `pending_dialogs` field with `id`, `type`, \
-             and `message`. Then call this tool with `action='accept'` or \
-             `action='dismiss'`.\n\n\
-             **Prompt dialogs:** pass `prompt_text` to supply the response \
+            "Accept or dismiss a native JS dialog (alert/confirm/prompt) blocking the page.\n\n\
+             **Workflow:** when a page is blocked by a native dialog the CDP \
+             supervisor captured, call this tool with ``action='accept'`` or \
+             ``action='dismiss'``.\n\n\
+             **Prompt dialogs:** pass ``prompt_text`` to supply the response \
              string. Ignored for alert/confirm/beforeunload.\n\n\
              **Multiple dialogs:** if more than one dialog is queued (rare — \
              happens when a second dialog fires while the first is still open), \
-             pass `dialog_id` from the snapshot to disambiguate.\n\n\
-             **Availability:** only present when a CDP-capable backend is \
-             attached — Browserbase sessions, local Chromium-family browser via \
-             `/browser connect`, or `browser.cdp_url` in config.yaml. \
-             Not available on Camofox (REST-only) or the default Playwright \
-             local browser (CDP port is hidden)."
+             pass ``dialog_id`` (the error lists the candidates) to disambiguate.\n\n\
+             **Availability:** only present when a CDP endpoint is attached — \
+             a local Chromium-family browser via ``/browser connect``, or \
+             ``browser.cdp_url`` in config.yaml."
         ),
         "parameters": {
             "type": "object",
@@ -61,22 +57,23 @@ pub static BROWSER_DIALOG_SCHEMA: Lazy<Value> = Lazy::new(|| {
                     "description": (
                         "'accept' clicks OK / returns the prompt text. \
                          'dismiss' clicks Cancel / returns null from prompt(). \
-                         For `beforeunload` dialogs: 'accept' allows the \
+                         For ``beforeunload`` dialogs: 'accept' allows the \
                          navigation, 'dismiss' keeps the page."
                     ),
                 },
                 "prompt_text": {
                     "type": "string",
                     "description": (
-                        "Response string for a `prompt()` dialog. Ignored for \
-                         other dialog types. Defaults to empty string."
+                        "Response string for a ``prompt()`` dialog. Ignored for \
+                         other dialog types."
                     ),
+                    "default": "",
                 },
                 "dialog_id": {
                     "type": "string",
                     "description": (
                         "Specific dialog to respond to, from \
-                         `browser_snapshot.pending_dialogs[].id`. Required \
+                         the candidate ids a previous call listed. Required \
                          only when multiple dialogs are queued."
                     ),
                 },
@@ -114,13 +111,77 @@ pub fn set_supervisor_lookup(lookup: Option<Arc<SupervisorLookup>>) {
     *supervisor_slot().lock().unwrap_or_else(|e| e.into_inner()) = lookup;
 }
 
+/// PARITY: Python truthiness of `result.get("ok")` (upstream line 85).
+/// The supervisor returns a bool, but the tool layer treats any truthy
+/// JSON value as success, matching `if result.get("ok"):`.
+fn ok_is_truthy(result: &Value) -> bool {
+    match result.get("ok") {
+        None | Some(Value::Null) => false,
+        Some(Value::Bool(b)) => *b,
+        Some(Value::Number(n)) => {
+            if let Some(i) = n.as_i64() {
+                return i != 0;
+            }
+            if let Some(u) = n.as_u64() {
+                return u != 0;
+            }
+            if let Some(f) = n.as_f64() {
+                return f != 0.0;
+            }
+            false
+        }
+        Some(Value::String(s)) => !s.is_empty(),
+        Some(Value::Array(a)) => !a.is_empty(),
+        Some(Value::Object(m)) => !m.is_empty(),
+    }
+}
+
+/// Availability probe seam for `_browser_dialog_check`.
+///
+/// PARITY: `_browser_dialog_check` (upstream lines 90-94) delegates to
+/// `_browser_cdp_check` (`browser_cdp_tool`, PENDING). Until that backend
+/// lands, the probe is injected here and defaults to fail-closed.
+pub type CdpCheck = dyn Fn() -> bool + Send + Sync;
+
+static CDP_CHECK: OnceLock<Mutex<Option<Arc<CdpCheck>>>> = OnceLock::new();
+
+fn cdp_check_slot() -> &'static Mutex<Option<Arc<CdpCheck>>> {
+    CDP_CHECK.get_or_init(|| Mutex::new(None))
+}
+
+/// Install the CDP-reachability probe (the gateway wires the real
+/// `_browser_cdp_check` once `browser_cdp_tool` ports). `None` restores
+/// the fail-closed default.
+pub fn set_cdp_check(check: Option<Arc<CdpCheck>>) {
+    *cdp_check_slot().lock().unwrap_or_else(|e| e.into_inner()) = check;
+}
+
+/// PARITY: `_browser_dialog_check` (upstream lines 90-94).
+pub fn browser_dialog_check() -> bool {
+    cdp_check_slot()
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .as_ref()
+        .map(|check| check())
+        .unwrap_or(false)
+}
+
+struct BrowserDialogCheck;
+
+impl CheckFn for BrowserDialogCheck {
+    fn check(&self) -> bool {
+        browser_dialog_check()
+    }
+}
+
 /// Respond to a pending dialog on the active task's CDP supervisor.
 ///
-/// PARITY: `browser_dialog` (upstream lines 79-104). `task_id` defaults to
+/// PARITY: `browser_dialog` (upstream lines 67-87). `task_id` defaults to
 /// "default" (`task_id or "default"`); a missing supervisor returns the
-/// "No CDP supervisor is attached" error object; `result.ok` maps to the
-/// success object carrying `action` + the returned `dialog`, else the
-/// result's error (defaulting to "unknown error").
+/// "No CDP supervisor is attached" error object; truthy `result.ok` maps to
+/// the success object carrying `action` + the returned `dialog`
+/// (defaulting to `{}`), else the result's error (defaulting to
+/// "unknown error").
 pub fn browser_dialog(
     action: &str,
     prompt_text: Option<&str>,
@@ -142,17 +203,16 @@ pub fn browser_dialog(
         return serde_json::to_string(&json!({
             "success": false,
             "error": (
-                "No CDP supervisor is attached to this task. Either the \
-                 browser backend doesn't expose CDP (Camofox, default \
-                 Playwright) or no browser session has been started yet. \
-                 Call browser_navigate or /browser connect first."
+                "No CDP supervisor is attached to this task: no browser "
+                "session has been started yet. Call browser_exec or "
+                "/browser connect first."
             )
         }))
         .unwrap_or_default();
     };
 
     let result = supervisor.respond_to_dialog(action, prompt_text, dialog_id);
-    if result.get("ok").and_then(Value::as_bool).unwrap_or(false) {
+    if ok_is_truthy(&result) {
         let dialog = result.get("dialog").cloned().unwrap_or_else(|| json!({}));
         serde_json::to_string(&json!({
             "success": true,
@@ -182,11 +242,10 @@ impl ToolHandler for BrowserDialogHandler {
 }
 
 /// Register the `browser_dialog` tool into the registry singleton
-/// (`browser-cdp` toolset, emoji 💬). The `_browser_dialog_check` gate is
-/// wired when `browser_cdp_tool` ports.
+/// (`browser-cdp` toolset, emoji 💬, `_browser_dialog_check` gate).
 ///
 /// PARITY: `registry.register(name="browser_dialog", toolset="browser-cdp",
-/// ...)` (upstream lines 106-116).
+/// ...)` (upstream lines 97-105).
 pub fn register_browser_dialog() {
     registry()
         .register(
@@ -194,8 +253,8 @@ pub fn register_browser_dialog() {
             "browser-cdp",
             BROWSER_DIALOG_SCHEMA.clone(),
             Arc::new(BrowserDialogHandler),
-            None,
-            None,
+            Some(Arc::new(BrowserDialogCheck)),
+            Some("_browser_dialog_check"),
             vec![],
             None,
             Some("💬".to_string()),
