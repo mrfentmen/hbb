@@ -1,7 +1,7 @@
 # Hermes Agent → Hermes Agent Rust Conversion Ledger
 
-**Current strict completion: 0.83% of all tracked upstream modules (151/18093).**
-Production-only strict completion: **2.33%** (149/6383 production modules).
+**Current strict completion: 0.84% of all tracked upstream modules (152/18093).**
+Production-only strict completion: **2.35%** (150/6383 production modules).
 
 > This file is generated from `tools/inventory.json`; update the source ledger in `tools/port_status.json`, regenerate the inventory, then run `cargo run -q -p xtask -- ledger`. Only `done` counts toward the percentage. `partial` is intentionally zero credit until its stated parity seams are closed. AGENTS: generated-only — query JSON summaries per AGENTS.md §2; never read this file whole.
 
@@ -9,8 +9,8 @@ Production-only strict completion: **2.33%** (149/6383 production modules).
 
 | Scope | Done | Partial | Missing | Strict completion | Lines |
 |---|---:|---:|---:|---:|---:|
-| All tracked modules | 151 | 105 | 17837 | 0.83% | 9,356/4,158,815 done LOC |
-| Production modules | 149 | 105 | 6129 | 2.33% | 9,263/1,791,438 done LOC |
+| All tracked modules | 152 | 105 | 17836 | 0.84% | 9,368/4,158,815 done LOC |
+| Production modules | 150 | 105 | 6128 | 2.35% | 9,275/1,791,438 done LOC |
 
 Inventory source: `/Users/test/Desktop/hermes but better/.upstream-pin/a6d60ed` at `2026-12-05T09:57:05`.
 
@@ -2843,7 +2843,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `plugins.platforms.discord.adapter_component_auth` | production | P4 | 100 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.discord.adapter_config_readers` | production | P4 | 75 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.discord.adapter_exec_approval_view` | production | P4 | 171 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `plugins.platforms.discord.adapter_hint` | production | P4 | 12 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `plugins.platforms.discord.adapter_hint` | production | P4 | 12 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `plugins.platforms.discord.adapter_live_gates` | production | P4 | 83 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.discord.adapter_media` | production | P4 | 565 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.discord.adapter_opus` | production | P4 | 72 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
