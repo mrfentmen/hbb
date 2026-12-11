@@ -28,6 +28,7 @@ pub mod browser_camofox_state;
 pub mod browser_dialog_tool;
 pub mod budget_config;
 pub mod computer_use_schema;
+pub mod connectors_mcp_launch;
 pub mod credential_files;
 pub mod daemon_pool;
 pub mod debug_helpers;
