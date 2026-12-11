@@ -30,7 +30,8 @@ fn unit_platform_hint_required_fragments() {
 #[test]
 fn unit_clarify_note_exact() {
     assert_eq!(PLATFORM_HINT_TOOL_NOTES_CLARIFY.len(), 216);
-    assert!(PLATFORM_HINT_TOOL_NOTES_CLARIFY.starts_with("To offer a small fixed set of choices, call `clarify`:"));
+    assert!(PLATFORM_HINT_TOOL_NOTES_CLARIFY
+        .starts_with("To offer a small fixed set of choices, call `clarify`:"));
     assert!(PLATFORM_HINT_TOOL_NOTES_CLARIFY.ends_with("those return nothing."));
 }
 
@@ -38,7 +39,10 @@ fn unit_clarify_note_exact() {
 fn unit_tool_notes_table_single_clarify_entry() {
     assert_eq!(PLATFORM_HINT_TOOL_NOTES.len(), 1);
     assert_eq!(PLATFORM_HINT_TOOL_NOTES[0].0, "clarify");
-    assert_eq!(PLATFORM_HINT_TOOL_NOTES[0].1, PLATFORM_HINT_TOOL_NOTES_CLARIFY);
+    assert_eq!(
+        PLATFORM_HINT_TOOL_NOTES[0].1,
+        PLATFORM_HINT_TOOL_NOTES_CLARIFY
+    );
 }
 
 #[test]
