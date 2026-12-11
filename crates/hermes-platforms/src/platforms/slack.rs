@@ -22,3 +22,12 @@ pub fn register(ctx: &dyn PluginCtx) {
         install_hint: "Run `hermes setup` to install Slack support.".to_string(),
     });
 }
+
+// PARITY: `plugins/platforms/slack/adapter_hint.py` @ a6d60ed (12 LOC).
+// System-prompt platform hint bytes, kept out of the adapter facade
+// upstream. These bytes land in every cached system prompt for this
+// platform: edit deliberately (upstream warning kept).
+pub mod adapter_hint {
+    /// PARITY: `PLATFORM_HINT` — appended to the Slack system prompt verbatim.
+    pub const PLATFORM_HINT: &str = "You are in a Slack workspace communicating with your user. Standard markdown is auto-converted to Slack formatting (bold, headers, links, code); tables are NOT supported — use bullet lists or labeled lines. You can send media files natively: include MEDIA:/absolute/path/to/file in your response. Images (.png, .jpg, .webp) are uploaded as photo attachments, audio as file attachments. You can also include image URLs in markdown format ![alt](url) and they will be uploaded as attachments.";
+}
