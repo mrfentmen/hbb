@@ -24,6 +24,7 @@ pub mod run_turn_runner_approval_transport;
 pub mod runtime_contract;
 pub mod server;
 pub mod session_bot_state;
+pub mod session_controls;
 pub mod session_skin;
 pub mod session_stall;
 pub mod tui_gateway_env;
