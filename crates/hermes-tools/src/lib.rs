@@ -99,6 +99,7 @@ pub mod search;
 pub mod terminal;
 pub mod todo;
 pub mod write;
+pub mod write_approval;
 
 pub use ansi_strip::{sanitize_display_text, strip_ansi, strip_unicode_tags};
 pub use binary_extensions::{is_binary_extension, BINARY_EXTENSIONS};
