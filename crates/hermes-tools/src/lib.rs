@@ -53,6 +53,7 @@ pub mod path_security;
 pub mod portal_errors;
 pub mod process_registry_checkpoint;
 pub mod process_registry_output_log;
+pub mod process_registry_wait_policy;
 pub mod process_registry_wsl;
 pub mod read_extract;
 pub mod read_preview_tool;
