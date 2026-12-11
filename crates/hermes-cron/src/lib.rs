@@ -42,6 +42,7 @@ pub mod jobs_invariants;
 pub mod jobs_tristate;
 pub mod lifecycle_guard;
 pub mod next_fire;
+pub mod notepad;
 pub mod parse;
 pub mod record;
 pub mod schedule;
@@ -80,6 +81,10 @@ pub use lifecycle_guard::{
     HOST_INTERPRETER_KILL_REJECTION, MAX_REFERENCED_SCRIPT_BYTES,
 };
 pub use next_fire::{compute_next_run, schedule_cadence_seconds, ONESHOT_GRACE_SECONDS};
+pub use notepad::{
+    clear_notepad, delete_note, get_note, list_notes, notepad_file, render_notepad_section,
+    set_note, Note, Notepad, MAX_JOB_TOTAL_BYTES, MAX_KEY_CHARS, MAX_VALUE_BYTES,
+};
 pub use parse::{natural_to_cron, parse_clock, parse_duration, parse_schedule, ClockTime};
 pub use record::{JobRecord, Repeat};
 pub use schedule::Schedule;
