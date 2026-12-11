@@ -42,8 +42,7 @@ pub fn resolve_checkpoint_ref(
     reference: &str,
 ) -> Result<Value, CheckpointRefError> {
     let reference = reference.trim();
-    let is_digits = !reference.is_empty()
-        && reference.bytes().all(|byte| byte.is_ascii_digit());
+    let is_digits = !reference.is_empty() && reference.bytes().all(|byte| byte.is_ascii_digit());
     if is_digits && !reference.starts_with('0') {
         // `int(ref) <= len(checkpoints)`; a digit string too long for
         // `usize` is out of range by construction and falls through.
@@ -59,10 +58,7 @@ pub fn resolve_checkpoint_ref(
     }
     if is_digits && reference.len() < MIN_HASH_LEN {
         return Err(CheckpointRefError {
-            message: format!(
-                "Invalid checkpoint number. Use 1-{}.",
-                checkpoints.len()
-            ),
+            message: format!("Invalid checkpoint number. Use 1-{}.", checkpoints.len()),
         });
     }
     Ok(Value::String(reference.to_string()))

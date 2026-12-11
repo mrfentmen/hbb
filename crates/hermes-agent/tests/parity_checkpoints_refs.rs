@@ -79,7 +79,10 @@ fn unit_short_out_of_range_digits_error_verbatim() {
 #[test]
 fn unit_non_digit_and_empty_refs_pass_through() {
     let list = checkpoints();
-    assert_eq!(resolve_checkpoint_ref(&list, "").unwrap(), Value::String(String::new()));
+    assert_eq!(
+        resolve_checkpoint_ref(&list, "").unwrap(),
+        Value::String(String::new())
+    );
     assert_eq!(
         resolve_checkpoint_ref(&list, "abc").unwrap(),
         Value::String("abc".into())
@@ -100,5 +103,8 @@ fn unit_missing_hash_key_falls_back_to_ref() {
         Value::String("1".into())
     );
     let null_hash = vec![json!({"hash": null}).as_object().unwrap().clone()];
-    assert_eq!(resolve_checkpoint_ref(&null_hash, "1").unwrap(), Value::Null);
+    assert_eq!(
+        resolve_checkpoint_ref(&null_hash, "1").unwrap(),
+        Value::Null
+    );
 }
