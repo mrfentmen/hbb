@@ -1,7 +1,7 @@
 # Hermes Agent → Hermes Agent Rust Conversion Ledger
 
-**Current strict completion: 0.83% of all tracked upstream modules (150/18093).**
-Production-only strict completion: **2.32%** (148/6383 production modules).
+**Current strict completion: 0.83% of all tracked upstream modules (151/18093).**
+Production-only strict completion: **2.33%** (149/6383 production modules).
 
 > This file is generated from `tools/inventory.json`; update the source ledger in `tools/port_status.json`, regenerate the inventory, then run `cargo run -q -p xtask -- ledger`. Only `done` counts toward the percentage. `partial` is intentionally zero credit until its stated parity seams are closed. AGENTS: generated-only — query JSON summaries per AGENTS.md §2; never read this file whole.
 
@@ -9,8 +9,8 @@ Production-only strict completion: **2.32%** (148/6383 production modules).
 
 | Scope | Done | Partial | Missing | Strict completion | Lines |
 |---|---:|---:|---:|---:|---:|
-| All tracked modules | 150 | 105 | 17838 | 0.83% | 9,331/4,158,815 done LOC |
-| Production modules | 148 | 105 | 6130 | 2.32% | 9,238/1,791,438 done LOC |
+| All tracked modules | 151 | 105 | 17837 | 0.83% | 9,356/4,158,815 done LOC |
+| Production modules | 149 | 105 | 6129 | 2.33% | 9,263/1,791,438 done LOC |
 
 Inventory source: `/Users/test/Desktop/hermes but better/.upstream-pin/a6d60ed` at `2026-12-05T09:57:05`.
 
@@ -2932,7 +2932,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `plugins.platforms.telegram.adapter` | production | P4 | 6,641 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.telegram.adapter_hint` | production | P4 | 22 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `plugins.platforms.telegram.callback_answer` | production | P4 | 90 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `plugins.platforms.telegram.dashboard_card` | production | P4 | 25 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `plugins.platforms.telegram.dashboard_card` | production | P4 | 25 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `plugins.platforms.telegram.gateway_env` | production | P4 | 29 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.telegram.inline_picker` | production | P4 | 99 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.telegram.rich_code_regions` | production | P4 | 172 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
