@@ -8,6 +8,9 @@
 
 use crate::{PlatformRegistration, PluginCtx};
 
+/// PARITY: `plugins/platforms/whatsapp/gateway_env.py` (whole module).
+pub mod gateway_env;
+
 /// Upstream `register_platform(name="whatsapp", …)`.
 pub const PLATFORM_NAME: &str = "whatsapp";
 
