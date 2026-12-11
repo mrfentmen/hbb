@@ -63,6 +63,7 @@ pub mod message_content;
 pub mod monitoring;
 pub mod onboarding_facts;
 pub mod output_budget_timeout;
+pub mod pet_state;
 pub mod portal_tags;
 pub mod prompt;
 pub mod proxy_sources;
