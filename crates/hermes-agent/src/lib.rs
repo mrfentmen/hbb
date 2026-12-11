@@ -64,6 +64,7 @@ pub mod monitoring;
 pub mod onboarding_facts;
 pub mod output_budget_timeout;
 pub mod portal_tags;
+pub mod process_transport;
 pub mod prompt;
 pub mod proxy_sources;
 pub mod reactions;

@@ -196,9 +196,17 @@ on `main` (landed with the W6 re-cut, #242).
 - [ ] 74. Test approval timeout with fail-closed outcome.
 - [ ] 75. Document the approval matrix per capability.
 - [ ] 76. Snapshot the approval decision table.
-- [ ] 77. Verify approval prompts never carry secrets.
-- [ ] 78. Verify no approval test uses a live provider.
-- [ ] 79. Add a no-mock audit for approval code.
+- [x] 77. Verify approval prompts never carry secrets.
+- [x] 78. Verify no approval test uses a live provider.
+- [x] 79. Add a no-mock audit for approval code.
+
+Ticked 77 (2026-12-08, tick 17): the planted-secret test
+(`approval_prompts_never_carry_secrets` — the request, its resolved event,
+and every Debug rendering stay clean) is in
+`crates/hermes-agent/src/approval.rs` on `main` (landed with #141). Ticked
+78–79 (2026-12-08, tick 17, this PR): the no-live-provider and
+`scan-no-mock` pins for the approval code added beside the task-77 test —
+the approval tests are pure in-process request/decision objects.
 - [ ] 80. Add a secret scan for approval fixtures.
 
 ## W8 — Dispatch routing edges (81–90)
