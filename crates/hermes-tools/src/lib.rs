@@ -48,6 +48,7 @@ pub mod mcp_dashboard_oauth;
 pub mod mcp_schema_cache;
 pub mod mcp_stdio_watchdog;
 pub mod open_preview_tool;
+pub mod osint_entity_resolution;
 pub mod package;
 pub mod path_security;
 pub mod portal_errors;
