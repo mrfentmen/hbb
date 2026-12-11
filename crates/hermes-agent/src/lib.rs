@@ -72,6 +72,7 @@ pub mod redact_command_segments;
 pub mod redact_partial_keys;
 pub mod redaction;
 pub mod run_agent;
+pub mod search_policy;
 pub mod secret_sources;
 pub mod ssl_guard;
 pub mod subagents;
