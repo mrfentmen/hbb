@@ -34,6 +34,7 @@ pub mod auxiliary_client;
 pub mod auxiliary_local_runtime;
 pub mod auxiliary_profile_gates;
 pub mod billing_links;
+pub mod bedrock_service_tiers;
 pub mod bounded_response;
 pub mod browser_page_registry;
 pub mod checkpoints;
