@@ -48,7 +48,10 @@ fn marker_requires_exact_standalone_first_line() {
     assert_eq!(cron_failure_marker_error(""), None);
     assert_eq!(cron_failure_marker_error("hello\n[CRON_FAILURE]"), None);
     assert_eq!(cron_failure_marker_error(" [CRON_FAILURE]\nx"), None);
-    assert_eq!(cron_failure_marker_error("[CRON_FAILURE] trailing\nx"), None);
+    assert_eq!(
+        cron_failure_marker_error("[CRON_FAILURE] trailing\nx"),
+        None
+    );
     assert_eq!(
         cron_failure_marker_error("[CRON_FAILURE]  \nx"),
         Some("x".to_owned())
