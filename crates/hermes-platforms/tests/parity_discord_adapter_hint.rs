@@ -17,7 +17,7 @@ fn unit_platform_hint_required_fragments() {
         "tables are NOT supported",
         "MEDIA:/absolute/path/to/file",
         "Images (.png, .jpg, .webp) are sent as photo attachments",
-        "including image URLs".replace("including", "also include"),
+        "also include image URLs in markdown format",
     ] {
         assert!(PLATFORM_HINT.contains(frag), "{frag}");
     }
