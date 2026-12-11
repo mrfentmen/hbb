@@ -1,12 +1,15 @@
 //! Binary file extensions to skip for text-based operations.
 //!
-//! PARITY: tools/binary_extensions.py @ 5d59366 (whole module).
+//! PARITY: tools/binary_extensions.py @ a6d60ed (whole module).
 //!
 //! Name divergence (pre-existing, kept): upstream `has_binary_extension` /
 //! `has_opaque_document_extension` read as `is_*` here; the `_has_extension_in`
 //! helper shape is preserved as [`has_extension_in`]. PDF is in neither set
 //! (raw PDF syntax is text-authorable); the write guard handles overwrites
-//! via [`is_pdf_path`].
+//! via [`is_pdf_path`]. SQLite journal sidecars (`x.db-wal`, `x.sqlite3-shm`,
+//! `x.db-journal`) count as their database's extension via
+//! [`is_sqlite_sidecar`]; only `.db`/`.sqlite`/`.sqlite3` take a marker so
+//! `x.docx-wal` stays unrecognised.
 
 use once_cell::sync::Lazy;
 use std::collections::HashSet;
@@ -32,18 +35,56 @@ pub static BINARY_EXTENSIONS: Lazy<HashSet<&'static str>> = Lazy::new(|| {
         ".sqlite", ".sqlite3", ".db", ".mdb", ".idx", // Design / 3D
         ".psd", ".ai", ".eps", ".sketch", ".fig", ".xd", ".blend", ".3ds", ".max",
         // Flash / misc
-        ".swf",
+        ".swf", ".fla", ".lockb", ".dat", ".data",
     ])
 });
 
-// PARITY: `_has_extension_in` — case-insensitive check on the final
-// `.suffix`; pure string, no I/O. `rfind` on a path with no dot yields -1
-// upstream → false here.
-pub fn has_extension_in(path: &str, extensions: &HashSet<&str>) -> bool {
+// PARITY: `_SQLITE_SIDECAR_MARKERS` / `_SQLITE_EXTENSIONS` — journal sidecars
+// hang their marker off the database's own extension, so the final suffix is
+// e.g. ".db-wal". Only SQLite suffixes take a marker.
+static SQLITE_SIDECAR_MARKERS: &[&str] = &["-wal", "-shm", "-journal"];
+
+static SQLITE_EXTENSIONS: Lazy<HashSet<&'static str>> =
+    Lazy::new(|| HashSet::from([".db", ".sqlite", ".sqlite3"]));
+
+// PARITY: `_lower_suffix` — lower-cased final `.suffix` ("" when no dot).
+fn lower_suffix(path: &str) -> String {
     match path.rfind('.') {
-        Some(i) => extensions.contains(path[i..].to_lowercase().as_str()),
-        None => false,
+        Some(i) => path[i..].to_lowercase(),
+        None => String::new(),
     }
+}
+
+// PARITY: `_strip_sidecar_marker` — database suffix a lower-cased sidecar
+// suffix hangs off (".db-wal" -> ".db"), or None when not a SQLite sidecar.
+fn strip_sidecar_marker(suffix: &str) -> Option<&str> {
+    for &marker in SQLITE_SIDECAR_MARKERS {
+        if suffix.ends_with(marker) {
+            let base = &suffix[..suffix.len() - marker.len()];
+            if SQLITE_EXTENSIONS.contains(base) {
+                return Some(base);
+            }
+        }
+    }
+    None
+}
+
+// PARITY: `_has_extension_in` — case-insensitive check on the final
+// `.suffix`; pure string, no I/O. A SQLite sidecar counts as its database's
+// extension (only SQLite suffixes are stripped, so `x.docx-wal` stays
+// unrecognised).
+pub fn has_extension_in(path: &str, extensions: &HashSet<&str>) -> bool {
+    let suffix = lower_suffix(path);
+    let effective = strip_sidecar_marker(&suffix).unwrap_or(suffix.as_str());
+    extensions.contains(effective)
+}
+
+/// True for `x.db-wal` / `x.sqlite3-shm` / `x.db-journal` paths.
+/// Pure string, no I/O — a sidecar path is never a legitimate text target
+/// even when no sidecar exists on disk (a checkpointed db has none).
+pub fn is_sqlite_sidecar(path: &str) -> bool {
+    let suffix = lower_suffix(path);
+    strip_sidecar_marker(&suffix).is_some()
 }
 
 /// True when *path*'s lowercase extension is in the binary set.
