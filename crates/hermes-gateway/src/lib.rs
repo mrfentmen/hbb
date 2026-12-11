@@ -10,6 +10,7 @@ pub mod bot_peer_notices;
 pub mod builtin_hooks;
 pub mod cgroup_cleanup;
 pub mod code_skew;
+pub mod control_dispatch;
 pub mod cwd_placeholder;
 pub mod handoff_target;
 pub mod hosted_room_task_input;
