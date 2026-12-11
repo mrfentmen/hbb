@@ -333,6 +333,11 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/parity_telegram_intake.rs",
     ),
     (
+        "telegram_adapter_hint",
+        "hermes-platforms",
+        "tests/parity_telegram_adapter_hint.rs",
+    ),
+    (
         "telegram_ingress",
         "hermes-platforms",
         "tests/telegram_ingress.rs",

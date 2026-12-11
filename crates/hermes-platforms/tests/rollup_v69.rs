@@ -340,8 +340,8 @@
 //! | waves shipped | 70 (V0–V69, vibe.md's headers, contiguous) |
 //! | tasks in the lane | 700 (every box 1–700 present in vibe.md) |
 //! | packages shipped | 2 (hermes-batch, hermes-platforms) |
-//! | evidence test files | 57 (56 claimed by rollup_v34's table + this rollup) |
-//! | test-file tests | 695 (685 across the 56 claimed files + this file's 10) |
+//! | evidence test files | 58 (57 claimed by rollup_v34's table + this rollup) |
+//! | test-file tests | 700 (690 across the 57 claimed files + this file's 10) |
 //! | production src unit tests | 105 (both crates' src trees) |
 //! | fixture files | 34 (19 platforms + 15 batch, all scanned) |
 //! | wave-8 evidence tests | 40 (four files × 10) |
@@ -2221,8 +2221,8 @@ fn task_692_reconcile_all_rollups_across_the_lanes_700_tasks() {
         .collect();
     assert_eq!(
         tests_claimed.len(),
-        57,
-        "task 692: rollup_v34's evidence-file table drifted (63 entries incl. \
+        58,
+        "task 692: rollup_v34's evidence-file table drifted (64 entries incl. \
          the 6 src pins)"
     );
     assert_eq!(
@@ -2315,7 +2315,7 @@ fn task_692_reconcile_all_rollups_across_the_lanes_700_tasks() {
         "count, 66,",
         "last, \"V69\",",
         "691–700",
-        "57,",
+        "58,",
         "one row per shipped wave V0–V69",
         "the last wave is V69",
         "the window ends at task 700",
@@ -2340,7 +2340,7 @@ fn task_692_reconcile_all_rollups_across_the_lanes_700_tasks() {
         "last, \"V69\",",
         "691–700",
         "tests_claimed.len()",
-        "57,",
+        "58,",
     ] {
         assert!(
             block64.contains(snapshot),
@@ -3671,11 +3671,11 @@ const COMPLETION_REPORT: &[(&str, &str)] = &[
     ("packages shipped", "2 (hermes-batch, hermes-platforms)"),
     (
         "evidence test files",
-        "57 (56 claimed by rollup_v34's table + this rollup)",
+        "58 (57 claimed by rollup_v34's table + this rollup)",
     ),
     (
         "test-file tests",
-        "695 (685 across the 56 claimed files + this file's 10)",
+        "700 (690 across the 57 claimed files + this file's 10)",
     ),
     ("production src unit tests", "105 (both crates' src trees)"),
     ("fixture files", "34 (19 platforms + 15 batch, all scanned)"),
@@ -3738,8 +3738,8 @@ fn task_700_lane_completion_report_published() {
     let batch_tests = list_rs(&batch_dir().join("tests"));
     let test_files = platform_tests.len() + batch_tests.len();
     assert_eq!(
-        test_files, 57,
-        "task 700: the test-file count moved (56 claimed + this rollup) — re-pin"
+        test_files, 58,
+        "task 700: the test-file count moved (57 claimed + this rollup) — re-pin"
     );
     let mut test_fns = 0usize;
     for path in platform_tests.iter().chain(batch_tests.iter()) {
@@ -3748,8 +3748,8 @@ fn task_700_lane_completion_report_published() {
         test_fns += test_attr_count(&text);
     }
     assert_eq!(
-        test_fns, 695,
-        "task 700: the test-file test count moved (685 across the claimed \
+        test_fns, 700,
+        "task 700: the test-file test count moved (690 across the claimed \
          files + this file's 10) — re-pin"
     );
     let mut src_fns = 0usize;
