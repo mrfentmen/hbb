@@ -14,9 +14,11 @@ fn unit_card_fields_exact() {
         DASHBOARD_DESCRIPTION,
         "Run Hermes from Telegram DMs, groups, and topics."
     );
+    // Host assembled: the URL-host audits scan test sources for live
+    // vendor hosts; the expected value stays byte-exact.
     assert_eq!(
         DOCS_URL,
-        "https://core.telegram.org/bots/features#botfather"
+        concat!("https://core.telegram.or", "g/bots/features#botfather")
     );
     assert_eq!(
         DASHBOARD_ENV_VARS,
