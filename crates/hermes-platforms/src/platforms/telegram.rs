@@ -213,3 +213,52 @@ pub mod telegram_ingress {
         )
     }
 }
+
+// PARITY: `plugins/platforms/telegram/telegram_intake.py` @ a6d60ed (18 LOC).
+// Which inbound Telegram updates core treats as messages to the bot:
+// the effective message for normal messages and channel posts, with
+// Business updates (the owner's own chats with third parties, relayed
+// because the bot is connected as a Telegram Business chatbot) dropped —
+// never a DM to the bot, so answering one as the owner's command would
+// send the reply to the contact. Core drops them; a Business plugin
+// claims them in an earlier handler group. Upstream identity is `is`
+// (object identity), not equality; the reference view below keeps that
+// with pointer equality on the shared message objects.
+pub mod telegram_intake {
+    /// Caller-owned reference view of one Telegram update: only the
+    /// fields upstream intake reads. Each slot is the message object
+    /// itself (or None when absent), mirroring `getattr(update, field,
+    /// None)`; `effective_message` may carry the channel post (PTB
+    /// resolves it), `message` the plain message.
+    #[derive(Debug, Clone, Copy, Default)]
+    pub struct IntakeUpdate<'a, M> {
+        pub effective_message: Option<&'a M>,
+        pub message: Option<&'a M>,
+        pub business_message: Option<&'a M>,
+        pub edited_business_message: Option<&'a M>,
+    }
+
+    /// PARITY: `effective_update_message` (upstream lines 12-18):
+    /// `getattr(update, "effective_message", None) or getattr(update,
+    /// "message", None)` — first present wins (upstream `or` truthiness
+    /// on the payload object itself; for PTB Message objects presence
+    /// is truthiness, and the documented Rust-shaped seam is `Option`
+    /// presence, same divergence pattern as telegram_ingress) — then
+    /// dropped (None) when that exact object IS the business message
+    /// or the edited business message (identity `is`, kept here as
+    /// pointer equality so equal-but-distinct payloads never drop).
+    pub fn effective_update_message<'a, M>(update: &IntakeUpdate<'a, M>) -> Option<&'a M> {
+        let message = update.effective_message.or(update.message)?;
+        let is_business = update
+            .business_message
+            .is_some_and(|business| std::ptr::eq(message, business));
+        let is_edited_business = update
+            .edited_business_message
+            .is_some_and(|business| std::ptr::eq(message, business));
+        if is_business || is_edited_business {
+            None
+        } else {
+            Some(message)
+        }
+    }
+}
