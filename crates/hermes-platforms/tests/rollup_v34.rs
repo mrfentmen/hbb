@@ -328,6 +328,11 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/parity_telegram_media_retry.rs",
     ),
     (
+        "telegram_intake",
+        "hermes-platforms",
+        "tests/parity_telegram_intake.rs",
+    ),
+    (
         "telegram_ingress",
         "hermes-platforms",
         "tests/telegram_ingress.rs",
