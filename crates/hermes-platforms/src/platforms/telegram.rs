@@ -302,3 +302,68 @@ pub mod adapter_hint {
             .map(|(_, note)| *note)
     }
 }
+
+// PARITY: `plugins/platforms/telegram/dashboard_card.py` @ a6d60ed (25 LOC).
+// Telegram's Channels-page card: the PlatformEntry `dashboard_*` /
+// `docs_url` fields register() spreads in, kept apart from adapter.py.
+// Write checks reject credentials pasted into the wrong field; allowlists
+// split like the adapter parser (comma, strip, drop empties) so a trailing
+// comma the runtime accepts is not refused here. Regexes are hand-rolled
+// matchers (no regex dependency in hermes-platforms): `\d+:` prefix then
+// 30+ of `[A-Za-z0-9_-]`, and all-ASCII-digit user ids — ASCII-only is the
+// documented divergence (Python `\d` also matches Unicode decimal digits).
+pub mod dashboard_card {
+    /// PARITY: `_BOT_TOKEN_RE.fullmatch` — `<digits>:<30+ token chars>`.
+    pub fn bot_token_write_ok(value: &str) -> bool {
+        let Some(rest) = value.split_once(':') else {
+            return false;
+        };
+        let (digits, token) = rest;
+        !digits.is_empty()
+            && digits.bytes().all(|b| b.is_ascii_digit())
+            && token.len() >= 30
+            && token
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+    }
+
+    /// PARITY: the allowed-users lambda — every comma-separated,
+    /// non-blank entry (after strip) is all digits; an all-blank value
+    /// passes (`all` of an empty sequence, matching upstream).
+    pub fn allowed_users_write_ok(value: &str) -> bool {
+        value.split(',').all(|u| {
+            let u = u.trim();
+            u.is_empty() || u.bytes().all(|b| b.is_ascii_digit())
+        })
+    }
+
+    /// One `ENV_VALUE_RULES` row: (env var, write check, error message).
+    pub type EnvValueRule = (&'static str, fn(&str) -> bool, &'static str);
+
+    /// PARITY: `ENV_VALUE_RULES` — in upstream order.
+    pub const ENV_VALUE_RULES: [EnvValueRule; 2] = [
+        (
+            "TELEGRAM_BOT_TOKEN",
+            bot_token_write_ok,
+            "Telegram bot token must be the complete token from @BotFather, such as 123456789:ABC\u{2026}",
+        ),
+        (
+            "TELEGRAM_ALLOWED_USERS",
+            allowed_users_write_ok,
+            "Telegram allowed users must be comma-separated numeric user IDs.",
+        ),
+    ];
+
+    /// PARITY: `DASHBOARD_CARD["dashboard_description"]`.
+    pub const DASHBOARD_DESCRIPTION: &str = "Run Hermes from Telegram DMs, groups, and topics.";
+
+    /// PARITY: `DASHBOARD_CARD["docs_url"]`.
+    pub const DOCS_URL: &str = "https://core.telegram.org/bots/features#botfather";
+
+    /// PARITY: `DASHBOARD_CARD["dashboard_env_vars"]`.
+    pub const DASHBOARD_ENV_VARS: [&str; 3] = [
+        "TELEGRAM_BOT_TOKEN",
+        "TELEGRAM_ALLOWED_USERS",
+        "TELEGRAM_PROXY",
+    ];
+}
