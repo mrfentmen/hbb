@@ -77,10 +77,7 @@ fn unit_equal_but_distinct_business_payload_not_dropped() {
         business_message: Some(&business),
         ..IntakeUpdate::default()
     };
-    assert_eq!(
-        effective_update_message(&u).map(|m| m.0),
-        Some("same-text")
-    );
+    assert_eq!(effective_update_message(&u).map(|m| m.0), Some("same-text"));
 }
 
 // TIER: unit — update carrying only Business payloads has no core message.
