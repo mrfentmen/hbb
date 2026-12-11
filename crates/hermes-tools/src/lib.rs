@@ -72,6 +72,7 @@ pub mod tool_result_storage;
 pub mod tour_presets;
 pub mod tts_text_normalize;
 pub mod validate;
+pub mod video_generation_tool;
 pub mod web;
 pub mod website_policy;
 pub mod working_diff;
