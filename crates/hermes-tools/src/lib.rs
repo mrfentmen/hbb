@@ -47,6 +47,7 @@ pub mod mcp_client;
 pub mod mcp_dashboard_oauth;
 pub mod mcp_schema_cache;
 pub mod mcp_stdio_watchdog;
+pub mod mcp_tool_agent;
 pub mod open_preview_tool;
 pub mod package;
 pub mod path_security;
