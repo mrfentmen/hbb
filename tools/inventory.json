@@ -7,14 +7,14 @@
     "production_modules": 6383,
     "production_lines": 1791438,
     "status_counts": {
-      "done": 151,
+      "done": 152,
       "partial": 105,
-      "missing": 17837
+      "missing": 17836
     },
     "prod_status_counts": {
-      "done": 149,
+      "done": 150,
       "partial": 105,
-      "missing": 6129
+      "missing": 6128
     },
     "packages": {
       "tests.tui_gateway": {
@@ -52,9 +52,9 @@
         "lines": 79599,
         "modules": 279,
         "status": {
-          "missing": 228,
+          "missing": 227,
           "partial": 14,
-          "done": 37
+          "done": 38
         }
       },
       "tests.agent": {
@@ -118590,7 +118590,7 @@
     "plugins.platforms.discord.adapter_hint": {
       "lines": 12,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "plugins.platforms.slack.adapter_hint": {
