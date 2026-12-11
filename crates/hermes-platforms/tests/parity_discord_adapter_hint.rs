@@ -1,6 +1,6 @@
 //! Parity tests for `plugins/platforms/discord/adapter_hint.py` @ a6d60ed.
 //! Pure constant module: PLATFORM_HINT bytes land in every cached
-//! Discord system prompt. Cases pin exact bytes/length from upstream.
+//! Discord system prompt. Cases pin exact bytes/length (490 bytes;\n//! two em-dash characters) from upstream.
 
 use hermes_platforms::platforms::discord::adapter_hint::PLATFORM_HINT;
 
@@ -8,7 +8,7 @@ use hermes_platforms::platforms::discord::adapter_hint::PLATFORM_HINT;
 fn unit_platform_hint_exact_prefix_and_suffix() {
     assert!(PLATFORM_HINT.starts_with("You are in a Discord server or group chat "));
     assert!(PLATFORM_HINT.ends_with("sent as attachments."));
-    assert_eq!(PLATFORM_HINT.len(), 488);
+    assert_eq!(PLATFORM_HINT.len(), 490);
 }
 
 #[test]
