@@ -1,7 +1,7 @@
 # Hermes Agent → Hermes Agent Rust Conversion Ledger
 
-**Current strict completion: 0.82% of all tracked upstream modules (149/18093).**
-Production-only strict completion: **2.30%** (147/6383 production modules).
+**Current strict completion: 0.83% of all tracked upstream modules (150/18093).**
+Production-only strict completion: **2.32%** (148/6383 production modules).
 
 > This file is generated from `tools/inventory.json`; update the source ledger in `tools/port_status.json`, regenerate the inventory, then run `cargo run -q -p xtask -- ledger`. Only `done` counts toward the percentage. `partial` is intentionally zero credit until its stated parity seams are closed. AGENTS: generated-only — query JSON summaries per AGENTS.md §2; never read this file whole.
 
@@ -9,8 +9,8 @@ Production-only strict completion: **2.30%** (147/6383 production modules).
 
 | Scope | Done | Partial | Missing | Strict completion | Lines |
 |---|---:|---:|---:|---:|---:|
-| All tracked modules | 149 | 105 | 17839 | 0.82% | 9,305/4,158,815 done LOC |
-| Production modules | 147 | 105 | 6131 | 2.30% | 9,212/1,791,438 done LOC |
+| All tracked modules | 150 | 105 | 17838 | 0.83% | 9,331/4,158,815 done LOC |
+| Production modules | 148 | 105 | 6130 | 2.32% | 9,238/1,791,438 done LOC |
 
 Inventory source: `/Users/test/Desktop/hermes but better/.upstream-pin/a6d60ed` at `2026-12-05T09:57:05`.
 
@@ -858,7 +858,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `cron.scheduler_session_cleanup` | production | P4 | 58 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `cron.scheduler_thread` | production | P4 | 64 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `cron.scheduler_tick` | production | P4 | 212 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `cron.scheduler_turn_verdict` | production | P4 | 26 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `cron.scheduler_turn_verdict` | production | P4 | 26 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `cron.scheduler_worker_env` | production | P4 | 86 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `cron.scheduler_worker_failure` | production | P4 | 61 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `cron.scheduler_worktree_maintenance` | production | P4 | 83 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
