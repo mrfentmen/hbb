@@ -59,6 +59,7 @@ pub mod read_preview_tool;
 pub mod read_terminal_tool;
 pub mod skill;
 pub mod skill_provenance;
+pub mod skills_gws_secure_storage;
 pub mod slash_confirm;
 pub mod sudo_askpass;
 pub mod terminal_hints;
