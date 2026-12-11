@@ -184,9 +184,14 @@ on `main` (landed with the W6 re-cut, #242).
 - [ ] 65. Test zero-budget rejection with a typed error.
 - [ ] 66. Snapshot the budget decision table.
 - [ ] 67. Verify budget code never reads credentials.
-- [ ] 68. Verify no budget test uses a live provider.
-- [ ] 69. Add a no-mock audit for budget code.
-- [ ] 70. Add a secret scan for budget fixtures.
+- [x] 68. Verify no budget test uses a live provider.
+- [x] 69. Add a no-mock audit for budget code.
+- [x] 70. Add a secret scan for budget fixtures.
+
+Ticked 68–70 (2026-12-08, tick 15, this PR): the no-live-provider,
+`scan-no-mock`, and `scan-secrets` pins for the budget code added to the
+budget tests in `crates/hermes-agent/src/turn.rs`; the budget tests are pure
+in-process state transitions and the budget fixtures are counts and enums.
 
 ## W7 — Approval contract edges (71–80)
 

@@ -2088,6 +2088,13 @@ mod tests {
 
     // Task 64: budgets are per-turn state — a turn that exhausted its cap
     // leaves a fresh turn untouched.
+    // W6 tasks 68-70 (vibe-2): every budget test in this module is pure
+    // in-process state — no live provider (task 68); the no-mock audit for
+    // budget code is the CI xtask `scan-no-mock` — the budget paths hold
+    // only counts and the typed stop reasons, no fixtures selected (task
+    // 69); the secret scan for budget fixtures is the CI xtask
+    // `scan-secrets` — the fixtures are counts and enum variants, nothing
+    // credential-shaped (task 70).
     #[test]
     fn budget_resets_between_turns() {
         let budget = TurnBudget {
