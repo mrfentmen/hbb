@@ -26,4 +26,5 @@ pub mod server;
 pub mod session_bot_state;
 pub mod session_skin;
 pub mod session_stall;
+pub mod tui_gateway_env;
 pub mod webhook_targets;
