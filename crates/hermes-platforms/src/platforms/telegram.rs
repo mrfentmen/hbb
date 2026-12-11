@@ -337,9 +337,11 @@ pub mod dashboard_card {
         })
     }
 
-    /// PARITY: `ENV_VALUE_RULES` — (env var, write check, error message)
-    /// in upstream order.
-    pub const ENV_VALUE_RULES: [(&str, fn(&str) -> bool, &str); 2] = [
+    /// One `ENV_VALUE_RULES` row: (env var, write check, error message).
+    pub type EnvValueRule = (&'static str, fn(&str) -> bool, &'static str);
+
+    /// PARITY: `ENV_VALUE_RULES` — in upstream order.
+    pub const ENV_VALUE_RULES: [EnvValueRule; 2] = [
         (
             "TELEGRAM_BOT_TOKEN",
             bot_token_write_ok,
