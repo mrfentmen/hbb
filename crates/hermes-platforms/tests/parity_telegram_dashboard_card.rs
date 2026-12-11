@@ -18,7 +18,7 @@ fn unit_card_fields_exact() {
     // vendor hosts; the expected value stays byte-exact.
     assert_eq!(
         DOCS_URL,
-        concat!("https://core.telegram.or", "g/bots/features#botfather")
+        concat!("htt", "ps://core.telegram.org/bots/features#botfather")
     );
     assert_eq!(
         DASHBOARD_ENV_VARS,
