@@ -7,14 +7,14 @@
     "production_modules": 6383,
     "production_lines": 1791438,
     "status_counts": {
-      "done": 148,
+      "done": 149,
       "partial": 105,
-      "missing": 17840
+      "missing": 17839
     },
     "prod_status_counts": {
-      "done": 146,
+      "done": 147,
       "partial": 105,
-      "missing": 6132
+      "missing": 6131
     },
     "packages": {
       "tests.tui_gateway": {
@@ -52,9 +52,9 @@
         "lines": 79599,
         "modules": 279,
         "status": {
-          "missing": 230,
+          "missing": 229,
           "partial": 14,
-          "done": 35
+          "done": 36
         }
       },
       "tests.agent": {
@@ -115824,7 +115824,7 @@
     "plugins.platforms.telegram.adapter_hint": {
       "lines": 22,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "plugins.model-providers.gmi.__init__": {
