@@ -72,6 +72,28 @@ impl DashboardOAuthFlow {
     }
 }
 
+/// `str(exc)`, or the type name when it is empty (bare
+/// `TimeoutError()`/`RuntimeError()`), so `mark_error` never records a
+/// blank cause.
+///
+/// PARITY: `exception_message` (`tools/mcp/dashboard_oauth.py` lines 31-34).
+/// The caller passes the already-rendered message plus the exception type
+/// name, since Rust errors carry no runtime type string.
+pub fn exception_message(message: &str, type_name: &str) -> String {
+    if message.is_empty() {
+        type_name.to_string()
+    } else {
+        message.to_string()
+    }
+}
+
+/// Default cause recorded when `mark_error` is handed an empty message.
+///
+/// PARITY: the `error or ...` arm of upstream `mark_error`
+/// (`tools/mcp/dashboard_oauth.py` line 154).
+pub const EMPTY_ERROR_MESSAGE: &str =
+    "MCP OAuth flow failed before the callback was received (empty error message)";
+
 fn now_unix_f64() -> f64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -282,18 +304,32 @@ impl DashboardOAuthFlowHandle {
         Ok(())
     }
 
-    /// Mark the flow errored; a no-op when already approved.
+    /// Mark the flow errored; the first reason wins, and a late call
+    /// never clobbers an already delivered callback.
     ///
-    /// PARITY: `mark_error` (upstream lines 132-141).
+    /// PARITY: `mark_error` (`tools/mcp/dashboard_oauth.py` lines 141-165):
+    /// the `if self.status in {"approved", "error"}: return` early exit,
+    /// the empty-message default, and the guarded `_callback_error` copy so
+    /// a failure marked before any browser redirect still reaches the
+    /// callback waiter instead of surfacing as a generic
+    /// "ended without an authorization code" error.
     pub fn mark_error(&self, error: &str) {
         let mut flow = self.flow.lock().unwrap_or_else(|e| e.into_inner());
-        if flow.status == "approved" {
+        if flow.status == "approved" || flow.status == "error" {
             return;
         }
         flow.status = "error".to_string();
-        flow.error = Some(error.to_string());
+        let error = if error.is_empty() {
+            EMPTY_ERROR_MESSAGE.to_string()
+        } else {
+            error.to_string()
+        };
+        flow.error = Some(error.clone());
         drop(flow);
         let mut inner = self.inner.lock().unwrap_or_else(|e| e.into_inner());
+        if inner.callback.is_none() && inner.callback_error.is_none() {
+            inner.callback_error = Some(error);
+        }
         inner.authorization_ready = true;
         inner.callback_ready = true;
         self.signal.notify_all();
