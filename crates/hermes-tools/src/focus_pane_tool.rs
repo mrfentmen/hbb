@@ -1,6 +1,6 @@
 //! Reveal/focus a pane in the Hermes desktop GUI.
 //!
-//! PARITY: `tools/focus_pane_tool.py` @ b9aa928 (whole module, lines 1-65).
+//! PARITY: `tools/focus_pane_tool.py` @ a6d60ed (whole module, lines 1-47).
 //!
 //! Lives in the `desktop_ui` toolset (like the other GUI affordances), which
 //! the GUI gateway enables only for desktop-sourced sessions. Emits
@@ -32,7 +32,7 @@ pub const FOCUS_PANE_TOOLSET: &str = "desktop_ui";
 
 /// Ask the desktop GUI to reveal and focus `pane`.
 ///
-/// PARITY: `focus_pane_tool` (upstream lines 19-32). The pane name is
+/// PARITY: `focus_pane_tool` (upstream lines 14-21). The pane name is
 /// normalized (`(pane or "").strip().lower()`); an unknown or blank pane is
 /// a tool error naming the allowed panes. A wired emitter answers
 /// `{"success": true, "pane": name}`; no emitter reports desktop-only.
@@ -61,16 +61,14 @@ pub fn focus_pane_tool(pane: &str) -> String {
     }
 }
 
-/// PARITY: `FOCUS_PANE_SCHEMA` (upstream lines 35-55).
+/// PARITY: `FOCUS_PANE_SCHEMA` (upstream lines 24-44: `registry.register`
+/// `schema={...}` verbatim).
 pub static FOCUS_PANE_SCHEMA: LazyLock<Value> = LazyLock::new(|| {
     json!({
         "name": "focus_pane",
         "description": (
-            "Reveal and focus a pane in the Hermes desktop app when the user asks to \
-             see it — e.g. \"show me the terminal\", \"open the file browser\", \"show \
-             the diff\". Panes: chat (the conversation), files (project file browser), \
-             terminal (embedded shell), review (git diff), sessions (the session list). \
-             To show a URL or file in the preview pane, use open_preview instead."
+            "Show a desktop pane: chat, files, terminal, review (git diff) or sessions. "
+            "Use when the user asks to see one; for URLs/files use desktop_preview."
         ),
         "parameters": {
             "type": "object",
@@ -100,7 +98,8 @@ impl ToolHandler for FocusPaneHandler {
 /// toolset, no check_fn — the GUI gateway gates by toolset).
 ///
 /// PARITY: `tools/focus_pane_tool.py` module-level `registry.register`
-/// (upstream lines 58-64).
+/// (upstream lines 24-47; `toolset="desktop_ui"`, `emoji="🪟"`, handler
+/// `pane=args.get("pane", "")`).
 pub fn register_focus_pane() {
     registry()
         .register(
