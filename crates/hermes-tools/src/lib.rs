@@ -51,6 +51,7 @@ pub mod open_preview_tool;
 pub mod package;
 pub mod path_security;
 pub mod portal_errors;
+pub mod portal_wire;
 pub mod process_registry_checkpoint;
 pub mod process_registry_output_log;
 pub mod process_registry_wsl;
