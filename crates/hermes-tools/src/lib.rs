@@ -85,6 +85,7 @@ pub fn session_search_check_expr() -> bool {
 }
 pub mod clarify;
 pub mod close_terminal_tool;
+pub mod code_health_replay;
 pub mod registry;
 pub mod schema_sanitizer;
 pub mod session_search;
