@@ -780,6 +780,10 @@
   "plugins.platforms.slack.adapter_image_batch": {
     "status": "done"
   },
+  "plugins.platforms.slack.adapter_hint": {
+    "retarget_note": "ported @ a6d60ed 2026-12-11 (PR #1353, merged d1de0d3 via Mergify queue): plugins.platforms.slack.adapter_hint whole-module (12 lines): PLATFORM_HINT system-prompt bytes verbatim (492 bytes, one em-dash), inline adapter_hint module in platforms::slack per discord/telegram precedent; no upstream test module exists, 3 parity tests encode module contract (exact prefix/suffix/byte-length, required fragments, full bytes); rollup pins re-pinned on-branch (60->61 evidence files, 709->712 tests, tasks 592/642/691/692/697/700, v34 V6 matrix key); CI green both OSes pre-merge (hermes-batch v153 + providers wire flakes on PR macos and queue batch PR #1354, cleared on rerun/re-queue)",
+    "status": "done"
+  },
   "plugins.platforms.sms.__init__": {
     "retarget_note": "entry ported 2026-09-16 Wave A batch 3 (PluginCtx seam, literals harvested from adapter register(); Spec spot 6/6 PASS; teams prefix-only honest pin; a2a tools-half deferred to tools row)",
     "status": "done"
