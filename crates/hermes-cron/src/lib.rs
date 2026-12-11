@@ -49,6 +49,7 @@ pub mod scheduler_bookkeeping;
 pub mod scheduler_turn_verdict;
 pub mod ticker;
 pub mod tz;
+pub mod worker_bootstrap;
 
 #[cfg(test)]
 mod tests;
@@ -98,6 +99,9 @@ pub use ticker::{
     FIRE_CLAIM_SKEW_SECONDS, FIRE_CLAIM_TTL_SECONDS, INACTIVITY_TIMEOUT_DEFAULT_SECONDS,
     INFLIGHT_MIN_ALLOWANCE_MINUTES, LIVE_OWNER_STALE_CLAIM_FLOOR_SECONDS,
     SCRIPT_TIMEOUT_DEFAULT_SECONDS, TICKER_INTERVAL_SECONDS,
+};
+pub use worker_bootstrap::{
+    finish_worker_boot, worker_bootstrap, FinishOutcome, WorkerEnv, WORKER_MARKER,
 };
 
 /// `_MAX_COUNTED_SLOTS` — cap on counted missed slots (cron/missed_runs.py:22).
