@@ -40,6 +40,7 @@ pub mod fal_common;
 pub mod file_safety;
 pub mod file_state;
 pub mod focus_pane_tool;
+pub mod gen_plugin_api_docs;
 pub mod html5_entities;
 pub mod interrupt;
 pub mod mcp;
