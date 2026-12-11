@@ -88,6 +88,7 @@ pub mod close_terminal_tool;
 pub mod registry;
 pub mod schema_sanitizer;
 pub mod session_search;
+pub mod shell_tokens;
 
 // M1 local tools: files merged by OpenCode-1 PRs #12-#18/#106 but never
 // declared here (merge-log: module decls route through OpenCode-2). Wired
