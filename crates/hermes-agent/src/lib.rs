@@ -71,6 +71,7 @@ pub mod reasoning_summaries;
 pub mod redact_command_segments;
 pub mod redact_partial_keys;
 pub mod redaction;
+pub mod redaction_field_dumps;
 pub mod run_agent;
 pub mod secret_sources;
 pub mod ssl_guard;
