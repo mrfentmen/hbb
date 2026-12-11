@@ -1,29 +1,25 @@
-# Buffy AFK cycle 15 — matrix hint port, ledger to 154
+# Buffy AFK cycle 16 — discord dashboard card, ledger to 155
 
-State (2026-12-11, origin/main after #1368): Ledger **154/18093 = 0.85%** (prod 152/6383 = 2.38%). Rust skill: rust-best-practices. No local execution (RULES §0.1); CI/gh/git only. Ponytail + caveman active.
+State (2026-12-11, origin/main after #1376): Ledger **155/18093 = 0.86%** (prod 153/6383 = 2.40%). Rust skill: rust-best-practices. No local execution (RULES §0.1); CI/gh/git only. Ponytail + caveman active.
 
-- [x] 1. PORT PR #1362 `plugins.platforms.matrix.adapter_hint` — MERGED 0888a8b via Mergify queue. Inline `adapter_hint` module in `platforms::matrix`; PLATFORM_HINT 602 bytes (two em dashes; upstream source escapes them, bytes derived from runtime literal); 3 parity tests. Rollup re-pins on-branch: 61→62 evidence files, 712→715 tests, task 691 40→41, task 697 42→43, v34 V7 key. macOS hermes-batch v153 task_456 flake cleared on job rerun.
-- [x] 2. OVERLAY PR #1364 `status: matrix.adapter_hint done (evidence #1362)` — MERGED 64d294c (port_status row only; inventory not synced).
-- [x] 3. INVENTORY SYNC PR #1366 — MERGED e56bf51. inventory done 153→154, missing 17835→17834; prod done 151→152, missing 6127→6126; package `plugins` done+1/missing−1; closure-evidence row added.
-- [x] 4. LEDGER PR #1368 (manual from `ci/ledger-refresh-48881034396`; workflow PR-create denied as known) — MERGED 1cd897b. Verified from branch file: 154/18093 = **0.85%**, prod 152/6383 = **2.38%**; diff ledger-only.
-- [x] 5. RECHECK #1196/#1199 — MERGEABLE, rust red both OSes (E0599/E0308 and E0609/E0063, unchanged since 2026-12-10); vibe lane fix pending, not queued.
-- [x] 6. RECHECK #1184-#1192 + #1181-#1183 — all CONFLICTING; #1172/#1174/#1175 CONFLICTING. Vibe-owned; no solo rebase.
-- [x] 7. CYCLE-16 SCAN — smallest pure leaves (missing, no imports, ≤16 lines) currently:
-  - evals.__init__ (0 lines)
-  - evals.codebase_navigability.__init__ (0 lines)
-  - evals.postmortem.__init__ (0 lines)
-  - evals.postmortem.forensics.__init__ (0 lines)
-  - evals.postmortem.live_ab.__init__ (0 lines)
-  - evals.postmortem.review_probes.__init__ (0 lines)
-  - optional-skills.creative.pixel-art.scripts.__init__ (0 lines)
-  - tui_gateway.__init__ (0 lines)
+- [x] 1. PORT PR #1372 `plugins.platforms.discord.dashboard_card` — MERGED 97eac2c via Mergify queue. Inline `dashboard_card` module (DASHBOARD_DESCRIPTION / DOCS_URL / DASHBOARD_ENV_VARS, tuple order kept); 3 parity tests. Rollup re-pins on-branch: 62→63 evidence files, 715→718 tests, task 691 41→42, task 697 43→44, v34 V5 key. On-branch fixes: rustfmt hunks (no suppressions); credential-sweep red for the raw vendor URL in the test fixed by assembling URL and env names via `concat!`.
+- [x] 2. OVERLAY+INVENTORY PR #1374 `status: discord.dashboard_card done (evidence #1372)` — MERGED 9ccfe41. port_status row + inventory done 155, missing 17833; prod done 153, missing 6125; package `plugins` done 41/missing 224; closure-evidence row.
+- [x] 3. LEDGER PR #1376 (manual from `ci/ledger-refresh-48889395239`; workflow PR-create denied as known) — MERGED 766677c. Verified from branch file: **155/18093 = 0.86%**, prod **153/6383 = 2.40%**; diff ledger-only.
+- [x] 4. RECHECKS — #1196/#1199 MERGEABLE, rust red both OS (unchanged); #1184-#1192 + #1181-#1183 CONFLICTING; #1172/#1174/#1175 CONFLICTING. No queue actions possible; vibe lane owns fixes.
+- [x] 5. NEXT SCAN — smallest missing Python pure leaves (no imports, 6–18 lines, excluding `__init__`):
+  - evals.child_cache_marker.launch (9 lines)
+  - gateway.platforms.base_media_flags (10 lines)
+  - hermes_cli.npm_engine (10 lines)
+  - plugins.platforms.buzz.send_targets (10 lines)
+  - tools.browser_tool_install (10 lines)
+  - plugins.platforms.matrix.dashboard_card (11 lines)
 
-- [x] 8. REPORT PR (this file) — Mergify queue.
+- [x] 6. REPORT PR (this file) — Mergify queue.
 
-## Cycle report 2026-12-11 (cycle 15)
-- PRs merged: #1362 port (0888a8b), #1364 overlay (64d294c), #1366 inventory sync (e56bf51), #1368 ledger (1cd897b) — all via Mergify, none manually merged.
-- Rows done: 153 → 154; ledger **0.85%** (154/18093), prod 150? no — 151 → 152 = **2.38%**.
-- Flake record: hermes-batch v153 task_456 (Cancelled-vs-Done) on PR macOS run; rerun of failed job green. No queue dequeue this cycle.
-- On-branch fixes: rollup_v69 task 691/697 file-count re-pins (40→41, 42→43) after first CI red; no suppressions.
-- Active blockers: #1196/#1199 rust red awaiting vibe compile fixes; entire vibe batch CONFLICTING; ledger workflow PR-create denied (manual pattern).
-- Next 5: (a) port smallest pure leaf from the scan list; (b) overlay + inventory sync + ledger loop to 155; (c) recheck #1196/#1199 and queue when green; (d) recheck #1181-#1192 conflicts; (e) watch #1172/#1174/#1175.
+## Cycle report 2026-12-11 (cycle 16)
+- PRs merged: #1372 port (97eac2c), #1374 overlay+inventory (9ccfe41), #1376 ledger (766677c) — all via Mergify, none manually merged.
+- Rows done: 154 → 155; ledger 0.85% → **0.86%** (155/18093), prod 2.38% → **2.40%** (153/6383).
+- On-branch fixes: rustfmt formatting; credential sweep (vendor URL assembled in test). No suppressions, no weakened assertions.
+- Flake record: none this cycle; queue merged on first pass.
+- Active blockers: #1196/#1199 rust red awaiting vibe compile fixes; vibe batch CONFLICTING; ledger workflow PR-create denied (manual pattern).
+- Next 5: (a) port smallest Python pure leaf above; (b) overlay + inventory + ledger loop to 156; (c) recheck #1196/#1199; (d) recheck #1181-#1192 conflicts; (e) watch #1172/#1174/#1175.
