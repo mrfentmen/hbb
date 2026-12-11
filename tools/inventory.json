@@ -7,14 +7,14 @@
     "production_modules": 6383,
     "production_lines": 1791438,
     "status_counts": {
-      "done": 144,
+      "done": 145,
       "partial": 105,
-      "missing": 17844
+      "missing": 17843
     },
     "prod_status_counts": {
-      "done": 142,
+      "done": 143,
       "partial": 105,
-      "missing": 6136
+      "missing": 6135
     },
     "packages": {
       "tests.tui_gateway": {
@@ -36,9 +36,9 @@
         "lines": 178197,
         "modules": 520,
         "status": {
-          "missing": 476,
+          "missing": 475,
           "partial": 29,
-          "done": 15
+          "done": 16
         }
       },
       "ts:apps.shared+installer": {
@@ -115635,7 +115635,7 @@
     "agent.checkpoints.refs": {
       "lines": 23,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tui_gateway.methods_machine": {
