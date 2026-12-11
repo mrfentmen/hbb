@@ -4,7 +4,9 @@
 //! `from .adapter import register` + `__all__ = ["register"]`. Values are
 //! independent literals from the adapter's `register()`.
 //! Adapter body is a separate missing row; `register` records the entry
-//! contract only.
+//! contract only. `gateway_env` is the env -> gateway config bridge row.
+
+pub mod gateway_env;
 
 use crate::{PlatformRegistration, PluginCtx};
 
