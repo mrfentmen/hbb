@@ -7,14 +7,14 @@
     "production_modules": 6383,
     "production_lines": 1791438,
     "status_counts": {
-      "done": 145,
+      "done": 146,
       "partial": 105,
-      "missing": 17843
+      "missing": 17842
     },
     "prod_status_counts": {
-      "done": 143,
+      "done": 144,
       "partial": 105,
-      "missing": 6135
+      "missing": 6134
     },
     "packages": {
       "tests.tui_gateway": {
@@ -36,9 +36,9 @@
         "lines": 178197,
         "modules": 520,
         "status": {
-          "missing": 475,
+          "missing": 474,
           "partial": 29,
-          "done": 16
+          "done": 17
         }
       },
       "ts:apps.shared+installer": {
@@ -115629,7 +115629,7 @@
     "agent.bedrock_service_tiers": {
       "lines": 23,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "agent.checkpoints.refs": {
