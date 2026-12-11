@@ -193,9 +193,15 @@ on `main` (landed with the W6 re-cut, #242).
 - [ ] 71. Test auto-approval for read-only tools.
 - [ ] 72. Test prompt-required approval for write tools.
 - [ ] 73. Test denial propagation to the turn outcome.
-- [ ] 74. Test approval timeout with fail-closed outcome.
-- [ ] 75. Document the approval matrix per capability.
-- [ ] 76. Snapshot the approval decision table.
+- [x] 74. Test approval timeout with fail-closed outcome.
+- [x] 75. Document the approval matrix per capability.
+- [x] 76. Snapshot the approval decision table.
+
+Ticked 74–76 (2026-12-08, tick 16): the timeout-denies-and-records-nothing
+test (task 74), the approval-matrix doc on the decision entry point (task
+75), and the decision-table snapshot test — every `ApprovalInput` mapped to
+its outcome (task 76) — are all in `crates/hermes-agent/src/approval.rs` on
+`main` (landed with #141).
 - [ ] 77. Verify approval prompts never carry secrets.
 - [ ] 78. Verify no approval test uses a live provider.
 - [ ] 79. Add a no-mock audit for approval code.
