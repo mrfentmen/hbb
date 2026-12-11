@@ -340,8 +340,8 @@
 //! | waves shipped | 70 (V0–V69, vibe.md's headers, contiguous) |
 //! | tasks in the lane | 700 (every box 1–700 present in vibe.md) |
 //! | packages shipped | 2 (hermes-batch, hermes-platforms) |
-//! | evidence test files | 60 (59 claimed by rollup_v34's table + this rollup) |
-//! | test-file tests | 709 (699 across the 59 claimed files + this file's 10) |
+//! | evidence test files | 61 (60 claimed by rollup_v34's table + this rollup) |
+//! | test-file tests | 712 (702 across the 60 claimed files + this file's 10) |
 //! | production src unit tests | 105 (both crates' src trees) |
 //! | fixture files | 34 (19 platforms + 15 batch, all scanned) |
 //! | wave-8 evidence tests | 40 (four files × 10) |
@@ -1858,8 +1858,8 @@ fn task_691_v65_v68_wave8_evidence_rollup_and_fixture_inventory() {
     let batch_tests = list_rs(&batch_dir().join("tests"));
     assert_eq!(
         platform_tests.len(),
-        39,
-        "task 691: expected the full platforms test tree (37 evidence files \
+        40,
+        "task 691: expected the full platforms test tree (38 evidence files \
          + this rollup); found {} — a file moved; re-pin",
         platform_tests.len()
     );
@@ -2221,8 +2221,8 @@ fn task_692_reconcile_all_rollups_across_the_lanes_700_tasks() {
         .collect();
     assert_eq!(
         tests_claimed.len(),
-        60,
-        "task 692: rollup_v34's evidence-file table drifted (66 entries incl. \
+        61,
+        "task 692: rollup_v34's evidence-file table drifted (67 entries incl. \
          the 6 src pins)"
     );
     assert_eq!(
@@ -2315,7 +2315,7 @@ fn task_692_reconcile_all_rollups_across_the_lanes_700_tasks() {
         "count, 66,",
         "last, \"V69\",",
         "691–700",
-        "60,",
+        "61,",
         "one row per shipped wave V0–V69",
         "the last wave is V69",
         "the window ends at task 700",
@@ -2340,7 +2340,7 @@ fn task_692_reconcile_all_rollups_across_the_lanes_700_tasks() {
         "last, \"V69\",",
         "691–700",
         "tests_claimed.len()",
-        "60,",
+        "61,",
     ] {
         assert!(
             block64.contains(snapshot),
@@ -3328,8 +3328,8 @@ fn task_697_no_platform_test_uses_live_credentials() {
     files.dedup();
     assert_eq!(
         files.len(),
-        41,
-        "task 697: expected the full platform test tree (39, this rollup \
+        42,
+        "task 697: expected the full platform test tree (40, this rollup \
          included) plus the two batch wave-8 files; found {} — re-pin",
         files.len()
     );
@@ -3671,11 +3671,11 @@ const COMPLETION_REPORT: &[(&str, &str)] = &[
     ("packages shipped", "2 (hermes-batch, hermes-platforms)"),
     (
         "evidence test files",
-        "60 (59 claimed by rollup_v34's table + this rollup)",
+        "61 (60 claimed by rollup_v34's table + this rollup)",
     ),
     (
         "test-file tests",
-        "709 (699 across the 59 claimed files + this file's 10)",
+        "712 (702 across the 60 claimed files + this file's 10)",
     ),
     ("production src unit tests", "105 (both crates' src trees)"),
     ("fixture files", "34 (19 platforms + 15 batch, all scanned)"),
@@ -3738,8 +3738,8 @@ fn task_700_lane_completion_report_published() {
     let batch_tests = list_rs(&batch_dir().join("tests"));
     let test_files = platform_tests.len() + batch_tests.len();
     assert_eq!(
-        test_files, 60,
-        "task 700: the test-file count moved (59 claimed + this rollup) — re-pin"
+        test_files, 61,
+        "task 700: the test-file count moved (60 claimed + this rollup) — re-pin"
     );
     let mut test_fns = 0usize;
     for path in platform_tests.iter().chain(batch_tests.iter()) {
@@ -3748,8 +3748,8 @@ fn task_700_lane_completion_report_published() {
         test_fns += test_attr_count(&text);
     }
     assert_eq!(
-        test_fns, 709,
-        "task 700: the test-file test count moved (699 across the claimed \
+        test_fns, 712,
+        "task 700: the test-file test count moved (702 across the claimed \
          files + this file's 10) — re-pin"
     );
     let mut src_fns = 0usize;
