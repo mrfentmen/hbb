@@ -1,6 +1,7 @@
 //! Generic slash-command confirmation primitive (gateway-side).
 //!
-//! PARITY: tools/slash_confirm.py @ b9aa928 (167 LOC, ported 1:1).
+//! PARITY: approval/slash_confirm.py @ a6d60ed (93 LOC). `tools/slash_confirm.py`
+//! at this pin is a generated shim re-exporting `approval.slash_confirm`.
 //!
 //! Slash commands that have a non-destructive but expensive side effect
 //! (currently only `/reload-mcp`) register a pending confirmation keyed by
@@ -18,15 +19,22 @@
 //!   contract is identical: the entry is popped before the handler runs,
 //!   concurrent resolves run the handler at most once, stale/mismatched
 //!   confirms resolve to `None`.
-//! - `resolve_sync_compat`'s `loop` parameter (an asyncio event loop) has
-//!   no Rust equivalent; its scheduling helper
-//!   (`agent.async_utils.safe_schedule_threadsafe`) lives in the unported
-//!   agent/ surface, so the function is a thin wrapper over [`resolve`]
+//! - `resolve_sync_compat` is retained from the `tools/slash_confirm.py`
+//!   era (@ b9aa928) for platform callback paths; `approval/slash_confirm.py`
+//!   @ a6d60ed has no such helper (its `loop` parameter and
+//!   `agent.async_utils.safe_schedule_threadsafe` seam live on the unported
+//!   agent/ surface). The function stays a thin wrapper over [`resolve`]
 //!   with the same fallback-to-None contract.
-//! - The upstream `_pending` dict values are plain dicts; here they are a
-//!   typed [`PendingConfirm`].  [`get_pending`] returns a defensive copy
-//!   (cloned fields / cloned handler Arc) exactly like upstream's
+//! - The upstream `_pending` dict values are plain dicts (now including an
+//!   `authority` dict); here they are a typed [`PendingConfirm`] with an
+//!   `Option<SlashConfirmAuthority>`.  [`get_pending`] returns a defensive
+//!   copy (cloned fields / cloned handler Arc) exactly like upstream's
 //!   `dict(entry)` shallow copy.
+//! - A missing authority defaults to `None` here; upstream defaults it to
+//!   `approval.context.prompt_authority()`, which lives on the unported
+//!   agent/ surface. `gateway.approval_actor.slash_confirm_refusal` reads
+//!   the stored authority; [`resolve`] itself never gates on it, matching
+//!   upstream.
 
 use std::collections::HashMap;
 use std::future::Future;
@@ -48,6 +56,20 @@ pub const DEFAULT_TIMEOUT_SECONDS: f64 = 300.0;
 pub type SlashConfirmHandler =
     dyn Fn(String) -> Pin<Box<dyn Future<Output = Option<String>> + Send>> + Send + Sync;
 
+/// Who may answer a pending confirm (upstream `authority` dict from
+/// `approval.context.prompt_authority`, consumed by
+/// `gateway.approval_actor.slash_confirm_refusal`).
+///
+/// `approvers` carries the upstream value verbatim: `vec!["*"]` is the
+/// upstream `approvers=None` default (any approver may answer).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SlashConfirmAuthority {
+    pub requester_id: String,
+    pub requester_name: String,
+    pub chat_type: String,
+    pub approvers: Vec<String>,
+}
+
 /// A registered pending confirmation (the upstream `_pending[session_key]`
 /// dict, typed).
 #[derive(Clone)]
@@ -57,6 +79,9 @@ pub struct PendingConfirm {
     pub command: String,
     pub handler: Arc<SlashConfirmHandler>,
     pub created_at: f64,
+    /// Upstream `_pending[session_key]["authority"]`; `None` is the
+    /// pre-context default (caller did not supply `prompt_authority()`).
+    pub authority: Option<SlashConfirmAuthority>,
 }
 
 /// Pending confirmations keyed by gateway `session_key`.
@@ -74,11 +99,29 @@ fn now() -> f64 {
 ///
 /// Overwrites any prior pending confirm for the same `session_key` — the
 /// user invoking a new confirmable command supersedes the stale one.
+///
+/// PARITY: `approval/slash_confirm.py::register` with `authority=None`.
+/// Upstream defaults a missing authority to `approval.context.prompt_authority()`;
+/// that helper lives on the unported agent surface, so the default here is
+/// `None`. Callers with a resolved authority use [`register_with_authority`].
 pub fn register(
     session_key: &str,
     confirm_id: &str,
     command: &str,
     handler: Arc<SlashConfirmHandler>,
+) {
+    register_with_authority(session_key, confirm_id, command, handler, None);
+}
+
+/// Register a pending confirm with an explicit authority record.
+///
+/// PARITY: `approval/slash_confirm.py::register(..., authority=...)`.
+pub fn register_with_authority(
+    session_key: &str,
+    confirm_id: &str,
+    command: &str,
+    handler: Arc<SlashConfirmHandler>,
+    authority: Option<SlashConfirmAuthority>,
 ) {
     PENDING.lock().expect("slash_confirm lock").insert(
         session_key.to_string(),
@@ -87,6 +130,7 @@ pub fn register(
             command: command.to_string(),
             handler,
             created_at: now(),
+            authority,
         }),
     );
 }
@@ -105,6 +149,7 @@ pub fn get_pending(session_key: &str) -> Option<PendingConfirm> {
             command: entry.command.clone(),
             handler: entry.handler.clone(),
             created_at: entry.created_at,
+            authority: entry.authority.clone(),
         })
 }
 
@@ -181,7 +226,7 @@ fn panic_message(panic: Box<dyn std::any::Any + Send>) -> String {
 /// message-intercept path.  The entry is popped before the handler runs so
 /// a duplicate callback (e.g. button double-click) cannot run it twice.
 ///
-/// PARITY: slash_confirm.py `resolve` @ b9aa928 (async → blocking port).
+/// PARITY: approval/slash_confirm.py `resolve` @ a6d60ed (async → blocking port).
 pub fn resolve(session_key: &str, confirm_id: &str, choice: &str, timeout: f64) -> Option<String> {
     let (handler, command) = {
         let mut pending = PENDING.lock().expect("slash_confirm lock");
