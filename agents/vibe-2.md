@@ -199,18 +199,35 @@ on `main` (landed with the W6 re-cut, #242).
 - [ ] 77. Verify approval prompts never carry secrets.
 - [ ] 78. Verify no approval test uses a live provider.
 - [ ] 79. Add a no-mock audit for approval code.
-- [ ] 80. Add a secret scan for approval fixtures.
+- [x] 80. Add a secret scan for approval fixtures.
+
+Ticked 80 (2026-12-08, tick 18, this PR): the `scan-secrets` pin for the
+approval fixtures added beside the 78-79 pins in
+`crates/hermes-agent/src/approval.rs`.
 
 ## W8 — Dispatch routing edges (81–90)
 
-- [ ] 81. Route unknown tool names to a typed not-found error.
-- [ ] 82. Test alias collisions with a deterministic winner.
+- [x] 81. Route unknown tool names to a typed not-found error.
+- [x] 82. Test alias collisions with a deterministic winner.
+
+Ticked 81–82 (2026-12-08, tick 18): the typed unknown-tool error and the
+deterministic alias-collision resolution (first registration wins;
+re-registering an alias is a no-op) are in
+`crates/hermes-agent/src/dispatch.rs` on `main` (landed with #142).
 - [ ] 83. Test dispatch with an empty registry.
 - [ ] 84. Test dispatch timeout with a typed error.
 - [ ] 85. Document dispatch ordering guarantees.
-- [ ] 86. Snapshot the dispatch routing table.
-- [ ] 87. Verify dispatch errors never leak tool arguments.
-- [ ] 88. Verify no dispatch test uses a live provider.
+- [x] 86. Snapshot the dispatch routing table.
+- [x] 87. Verify dispatch errors never leak tool arguments.
+- [x] 88. Verify no dispatch test uses a live provider.
+
+Ticked 86–88 (2026-12-08, tick 19): the routing-table snapshot test (alias
+map contents plus the resolved registry names), the planted-secret
+error-text test (dispatch errors carry the tool name only, never arguments
+or results), and the no-live-provider/no-socket pin are all in
+`crates/hermes-agent/src/dispatch.rs` on `main` (landed with #142, pinned at
+its task 86/87/88 comments). The transports-types port in this PR carries
+the tick.
 - [ ] 89. Add a no-mock audit for dispatch code.
 - [ ] 90. Add a secret scan for dispatch fixtures.
 

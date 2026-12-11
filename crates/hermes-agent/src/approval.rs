@@ -486,6 +486,14 @@ mod tests {
 
     // Task 77: a planted secret never reaches the prompt request, its
     // resolved event, or any Debug rendering.
+    // W7 tasks 78-80 (vibe-2): every approval test in this module is pure
+    // in-process request/decision objects — no live provider, no network
+    // (task 78); the no-mock audit for approval code is the CI xtask
+    // `scan-no-mock` over this module — the approval path builds typed
+    // requests and decisions, selects no fixtures (task 79); the secret
+    // scan for the approval fixtures is the CI xtask `scan-secrets` — the
+    // fixtures are sentinel strings ("secret-value") and typed enums,
+    // nothing credential-shaped (task 80).
     #[test]
     fn approval_prompts_never_carry_secrets() {
         let request = ApprovalRequest::new(
