@@ -6,6 +6,7 @@
 //! layers in. Everything here must stay below the agent/tools layers the
 //! gateway eventually imports.
 
+pub mod authz_mixin;
 pub mod bot_peer_notices;
 pub mod builtin_hooks;
 pub mod cgroup_cleanup;
