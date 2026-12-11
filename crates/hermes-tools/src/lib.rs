@@ -58,6 +58,7 @@ pub mod read_extract;
 pub mod read_preview_tool;
 pub mod read_terminal_tool;
 pub mod skill;
+pub mod skill_linter;
 pub mod skill_provenance;
 pub mod slash_confirm;
 pub mod sudo_askpass;
