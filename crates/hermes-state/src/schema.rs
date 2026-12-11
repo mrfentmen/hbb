@@ -399,8 +399,10 @@ pub fn fts_external_index_empty_with_messages(conn: &Connection) -> bool {
 
 impl SessionDB {
     /// One-time `_dedupe_legacy_system_prompts`.
-    // PARITY: hermes_state_schema.py @ b9aa928
-    pub(crate) fn dedupe_legacy_system_prompts(&self, conn: &Connection) {
+    // PARITY: hermes_state_schema.py @ b9aa928 (_dedupe_legacy_system_prompts,
+    // v25: any OperationalError mid-loop returns instead of raising; partial
+    // migration is safe — the legacy column stays a read fallback).
+    pub fn dedupe_legacy_system_prompts(&self, conn: &Connection) {
         let rows: Vec<(String, String)> = match conn
             .prepare("SELECT id, system_prompt FROM sessions WHERE system_prompt IS NOT NULL")
         {
@@ -411,11 +413,28 @@ impl SessionDB {
             Err(_) => return,
         };
         for (session_id, prompt) in rows {
-            let prompt_hash = store_system_prompt(conn, Some(prompt)).unwrap_or_default();
-            let _ = conn.execute(
+            let prompt_hash = match store_system_prompt(conn, Some(prompt)) {
+                Ok(h) => h.unwrap_or_default(),
+                Err(e) => {
+                    eprintln!(
+                        "[hermes-state] WARN: v25 prompt dedupe paused after contention ({}); \
+                         unmigrated rows keep the legacy inline prompt and the next schema init resumes the migration.",
+                        e
+                    );
+                    return;
+                }
+            };
+            if let Err(e) = conn.execute(
                 "UPDATE sessions SET system_prompt_hash = ?, system_prompt = NULL WHERE id = ?",
                 rusqlite::params![prompt_hash, session_id],
-            );
+            ) {
+                eprintln!(
+                    "[hermes-state] WARN: v25 prompt dedupe paused after contention ({}); \
+                     unmigrated rows keep the legacy inline prompt and the next schema init resumes the migration.",
+                    e
+                );
+                return;
+            }
         }
     }
 
