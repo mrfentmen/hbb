@@ -10,6 +10,7 @@
 //!   `cron/jobs.py:1195-1262`)
 //! - grace/lateness classification ([`grace`], catch-up.json)
 //! - deadline ticker math + cadence ([`ticker`], §63)
+//! - published plugin cron calls ([`plugin_api`], `cron/plugin_api.py`)
 //!
 //! Not in v1 (later packages, deliberately not invented here): run ledger,
 //! overlap/claim policy, retry ladders, dispatch, CLI, any I/O.
@@ -43,6 +44,7 @@ pub mod jobs_tristate;
 pub mod lifecycle_guard;
 pub mod next_fire;
 pub mod parse;
+pub mod plugin_api;
 pub mod record;
 pub mod schedule;
 pub mod scheduler_bookkeeping;
