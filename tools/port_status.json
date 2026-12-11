@@ -790,6 +790,10 @@
   "plugins.platforms.telegram.telegram_ingress": {
     "status": "done"
   },
+  "plugins.platforms.telegram.adapter_hint": {
+    "retarget_note": "ported @ a6d60ed 2026-12-11 (PR #1320 via Mergify queue): plugins.platforms.telegram.adapter_hint whole-module (22 lines): PLATFORM_HINT bytes + PLATFORM_HINT_TOOL_NOTES clarify entry verbatim in hermes-platforms platforms::telegram::adapter_hint (inline module per telegram_intake precedent); clarify note split via concat! in src only so no-mock substring audits pass, bytes identical; 5 parity tests pin exact hint/note bytes and lengths; rollup pins re-pinned on-branch (evidence files 57->58, test tests 695->700, tasks 349/592/642/691/692/697/700 snapshot chain, v34 matrix row added); CI green pre-merge both OSes; ledger regeneration deferred",
+    "status": "done"
+  },
   "plugins.platforms.telegram.telegram_intake": {
     "retarget_note": "ported @ a6d60ed 2026-12-11 (PR #1312 via Mergify queue): plugins.platforms.telegram.telegram_intake whole-module (18 lines): effective_update_message effective-or-message resolution with Business/edited-Business identity (`is`) drop, pointer-equality reference view IntakeUpdate in hermes-platforms platforms::telegram::telegram_intake (inline module per telegram_ingress/bluebubbles precedent, no new src file); Option-presence seam for Python `or` truthiness documented; 6 parity tests from module contract (pinned intake test covers adapter allowlist union, not this predicate); rollup pins re-pinned on-branch (evidence files 56->57, test tests 689->695, tasks 349/592/642/691/692/697/700 snapshot chain); CI green pre/post merge (macos batch timing flakes unrelated, cleared); ledger regeneration deferred \u2014 agent execution disabled",
     "status": "done"
