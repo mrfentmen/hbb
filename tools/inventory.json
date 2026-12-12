@@ -7,14 +7,14 @@
     "production_modules": 6383,
     "production_lines": 1791438,
     "status_counts": {
-      "done": 159,
+      "done": 160,
       "partial": 105,
-      "missing": 17829
+      "missing": 17828
     },
     "prod_status_counts": {
-      "done": 157,
+      "done": 158,
       "partial": 105,
-      "missing": 6121
+      "missing": 6120
     },
     "packages": {
       "tests.tui_gateway": {
@@ -1128,7 +1128,8 @@
         "lines": 1282,
         "modules": 14,
         "status": {
-          "missing": 14
+          "missing": 13,
+          "done": 1
         }
       },
       "optional-skills.research": {
@@ -118213,7 +118214,7 @@
     "persistence.core.fences": {
       "lines": 14,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "persistence.sqlite._dashboard_procs": {

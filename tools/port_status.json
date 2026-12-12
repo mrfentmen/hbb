@@ -1133,5 +1133,9 @@
   "persistence.sqlite._dashboard_procs": {
     "retarget_note": "ported @ a6d60ed 2026-12-11 (PR #1404, merged 9521c97e1860a0303a0c4fd321475da585c2354f via Mergify queue): persistence.sqlite._dashboard_procs whole-module (14 lines): dashboard_subcommand_index (first serve/dashboard token) and is_ephemeral_port_zero_backend (Desktop-style --port 0 / --port=0 backends, value trimmed, split-once so extra = is rejected) inline module in hermes-state per crate conventions; no upstream test module exists, 3 parity tests encode the argv contract; no rollup pin changes (platform evidence table carries no persistence/ entries); rustfmt hunks applied on-branch",
     "status": "done"
+  },
+  "persistence.core.fences": {
+    "retarget_note": "ported @ a6d60ed 2026-12-11 (PR #1413, merged d4a873656ddc40dcde9e423d291aee96fb2a11a7 via Mergify queue): persistence.core.fences whole-module (14 lines): AuthorityEpoch (store-wide), SessionRevision (per-session mutation), ExecutionGeneration (per-session execution) as opaque i64 newtypes mirroring upstream NewType(int) aliases - unvalidated construction, value carried back verbatim, equality-only per upstream contract; inline module in hermes-state per crate conventions; no upstream test module exists, 3 parity tests encode round-trip/equality/Copy contract; no rollup pin changes (platform evidence table carries no persistence/ entries)",
+    "status": "done"
   }
 }
