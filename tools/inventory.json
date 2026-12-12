@@ -7,14 +7,14 @@
     "production_modules": 6383,
     "production_lines": 1791438,
     "status_counts": {
-      "done": 155,
+      "done": 156,
       "partial": 105,
-      "missing": 17833
+      "missing": 17832
     },
     "prod_status_counts": {
-      "done": 153,
+      "done": 154,
       "partial": 105,
-      "missing": 6125
+      "missing": 6124
     },
     "packages": {
       "tests.tui_gateway": {
@@ -52,9 +52,9 @@
         "lines": 79599,
         "modules": 279,
         "status": {
-          "missing": 224,
+          "missing": 223,
           "partial": 14,
-          "done": 41
+          "done": 42
         }
       },
       "tests.agent": {
@@ -118734,7 +118734,7 @@
     "plugins.platforms.matrix.dashboard_card": {
       "lines": 11,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "plugins.model-providers.arcee.__init__": {
