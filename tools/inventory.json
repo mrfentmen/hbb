@@ -7,14 +7,14 @@
     "production_modules": 6383,
     "production_lines": 1791438,
     "status_counts": {
-      "done": 157,
+      "done": 158,
       "partial": 105,
-      "missing": 17831
+      "missing": 17830
     },
     "prod_status_counts": {
-      "done": 155,
+      "done": 156,
       "partial": 105,
-      "missing": 6123
+      "missing": 6122
     },
     "packages": {
       "tests.tui_gateway": {
@@ -193,9 +193,9 @@
         "lines": 82511,
         "modules": 280,
         "status": {
-          "missing": 250,
+          "missing": 249,
           "partial": 26,
-          "done": 4
+          "done": 5
         }
       },
       "tests.scripts": {
@@ -118728,7 +118728,7 @@
     "tools.browser_tool": {
       "lines": 11,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "plugins.platforms.matrix.dashboard_card": {
