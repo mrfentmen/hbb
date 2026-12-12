@@ -7,14 +7,14 @@
     "production_modules": 6383,
     "production_lines": 1791438,
     "status_counts": {
-      "done": 160,
+      "done": 161,
       "partial": 105,
-      "missing": 17828
+      "missing": 17827
     },
     "prod_status_counts": {
-      "done": 158,
+      "done": 159,
       "partial": 105,
-      "missing": 6120
+      "missing": 6119
     },
     "packages": {
       "tests.tui_gateway": {
@@ -52,9 +52,9 @@
         "lines": 79599,
         "modules": 279,
         "status": {
-          "missing": 223,
+          "missing": 222,
           "partial": 14,
-          "done": 42
+          "done": 43
         }
       },
       "tests.agent": {
@@ -113842,7 +113842,7 @@
     "plugins.platforms.slack.dashboard_card": {
       "lines": 27,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tests.installation_launcher_fixture": {
