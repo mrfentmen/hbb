@@ -432,3 +432,45 @@ pub mod adapter_hint {
     /// PARITY: `PLATFORM_HINT` — appended to the Discord system prompt verbatim.
     pub const PLATFORM_HINT: &str = "You are in a Discord server or group chat communicating with your user. Discord renders standard markdown natively (bold, italic, code blocks, links); tables are NOT supported — use bullet lists or labeled lines. You can send media files natively: include MEDIA:/absolute/path/to/file in your response. Images (.png, .jpg, .webp) are sent as photo attachments, audio as file attachments. You can also include image URLs in markdown format ![alt](url) and they will be sent as attachments.";
 }
+
+// PARITY: `plugins/platforms/discord/gateway_env.py` @ a6d60ed (21 LOC).
+// Discord env → gateway config bridge (`PlatformEntry.env_overrides`). The
+// EnvCred/home/reply steps themselves are the gateway.platform_env seam; this
+// inline module ports the declaration surface (exact names and values) without
+// reading the process environment, per the bluebubbles precedent.
+pub mod gateway_env {
+    /// Upstream `Platform.DISCORD` / plugin name.
+    pub const PLATFORM_NAME: &str = "discord";
+
+    /// Upstream `ENV_ENABLE_CREDENTIALS`.
+    pub const ENV_ENABLE_CREDENTIALS: [&str; 1] = ["DISCORD_BOT_TOKEN"];
+
+    /// Upstream EnvCred `token="DISCORD_BOT_TOKEN"` (same name as the
+    /// credential env; kept separate because the step and the gate read it
+    /// independently).
+    pub const CREDENTIAL_TOKEN_ENV: &str = "DISCORD_BOT_TOKEN";
+
+    /// Upstream `home_step(Platform.DISCORD, "DISCORD_HOME_CHANNEL")`.
+    pub const HOME_CHANNEL_ENV: &str = "DISCORD_HOME_CHANNEL";
+
+    /// Upstream `reply_mode_step(Platform.DISCORD, "DISCORD_REPLY_TO_MODE")`.
+    /// Read BEFORE the reply mode may create the config entry.
+    pub const REPLY_MODE_ENV: &str = "DISCORD_REPLY_TO_MODE";
+
+    /// Upstream `AUTHZ` field names on `PlatformEntry` plus the allowlist rule.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub struct Authz {
+        pub allowed_users_env: &'static str,
+        pub allow_all_env: &'static str,
+        pub allow_bots_env: &'static str,
+        pub allowlist_suppresses_pairing: bool,
+    }
+
+    /// Upstream `AUTHZ`, read by the gateway when the plugin is absent.
+    pub const AUTHZ: Authz = Authz {
+        allowed_users_env: "DISCORD_ALLOWED_USERS",
+        allow_all_env: "DISCORD_ALLOW_ALL_USERS",
+        allow_bots_env: "DISCORD_ALLOW_BOTS",
+        allowlist_suppresses_pairing: true,
+    };
+}
