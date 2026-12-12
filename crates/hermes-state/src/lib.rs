@@ -11,6 +11,7 @@ pub mod cooldown;
 pub mod crud;
 pub mod dashboard_procs;
 pub mod delete;
+pub mod fences;
 pub mod fts_lock;
 pub mod handoff;
 pub mod ids;
