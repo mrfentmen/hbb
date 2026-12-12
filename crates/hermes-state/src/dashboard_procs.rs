@@ -10,7 +10,8 @@
 ///
 /// Index of the first `serve`/`dashboard` token, or `None` when absent.
 pub fn dashboard_subcommand_index(argv: &[String]) -> Option<usize> {
-    argv.iter().position(|tok| tok == "serve" || tok == "dashboard")
+    argv.iter()
+        .position(|tok| tok == "serve" || tok == "dashboard")
 }
 
 /// PARITY: `_is_ephemeral_port_zero_backend(argv) -> bool`.

@@ -1,9 +1,7 @@
 //! Parity oracles for `persistence.sqlite._dashboard_procs`
 //! (`persistence/sqlite/_dashboard_procs.py` @ a6d60ed, whole module).
 
-use hermes_state::dashboard_procs::{
-    dashboard_subcommand_index, is_ephemeral_port_zero_backend,
-};
+use hermes_state::dashboard_procs::{dashboard_subcommand_index, is_ephemeral_port_zero_backend};
 
 fn argv(items: &[&str]) -> Vec<String> {
     items.iter().map(|s| s.to_string()).collect()
@@ -54,14 +52,14 @@ fn non_zero_and_malformed_port_forms_are_rejected() {
     assert!(!is_ephemeral_port_zero_backend(&argv(&[
         "serve", "--port", "1"
     ])));
+    assert!(!is_ephemeral_port_zero_backend(&argv(&["serve", "--port"])));
     assert!(!is_ephemeral_port_zero_backend(&argv(&[
-        "serve", "--port"
+        "serve",
+        "--port=0=1"
     ])));
     assert!(!is_ephemeral_port_zero_backend(&argv(&[
-        "serve", "--port=0=1"
-    ])));
-    assert!(!is_ephemeral_port_zero_backend(&argv(&[
-        "serve", "--port=00"
+        "serve",
+        "--port=00"
     ])));
     assert!(!is_ephemeral_port_zero_backend(&argv(&["serve"])));
 }
