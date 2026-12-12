@@ -34,6 +34,29 @@ pub mod adapter_hint {
     pub const PLATFORM_HINT: &str = "You are in a Matrix room. Your markdown converts to HTML — bold, italic, code, headings, lists, blockquotes, and links render. Do NOT use tables (popular clients like Element X collapse them into run-on text — use '**Label:** value' lines or bullets), and avoid ||spoilers||, ~~strikethrough~~, and checkboxes (they appear as literal characters). Prefer [descriptive text](url) over bare URLs. You can send files natively: write MEDIA:/absolute/path/to/file in your response. Images send as inline photos, audio (.ogg, .mp3) as voice/audio messages, video (.mp4) inline, other files as attachments.";
 }
 
+// PARITY: `plugins/platforms/matrix/dashboard_card.py` @ a6d60ed.
+// Channels-page card fields register() spreads in, kept out of the
+// adapter facade upstream (over its size cap).
+pub mod dashboard_card {
+    /// PARITY: `DASHBOARD_CARD["dashboard_description"]`.
+    pub const DASHBOARD_DESCRIPTION: &str = "Use Hermes in Matrix rooms and direct messages.";
+
+    /// PARITY: `DASHBOARD_CARD["docs_url"]`.
+    pub const DOCS_URL: &str = "https://matrix.org/ecosystem/servers/";
+
+    /// PARITY: `DASHBOARD_CARD["dashboard_env_vars"]` — tuple order kept.
+    pub const DASHBOARD_ENV_VARS: [&str; 4] = [
+        "MATRIX_HOMESERVER",
+        "MATRIX_ACCESS_TOKEN",
+        "MATRIX_USER_ID",
+        "MATRIX_ALLOWED_USERS",
+    ];
+
+    /// PARITY: `DASHBOARD_CARD["dashboard_required_env"]` — tuple order kept.
+    pub const DASHBOARD_REQUIRED_ENV: [&str; 3] =
+        ["MATRIX_HOMESERVER", "MATRIX_ACCESS_TOKEN", "MATRIX_USER_ID"];
+}
+
 /// Size-capped inbound `mxc://` downloads (P4).
 ///
 /// PARITY: `plugins/platforms/matrix/media_download.py` @ a6d60ed. Upstream
