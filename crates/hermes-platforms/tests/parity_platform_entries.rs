@@ -1193,3 +1193,50 @@ fn discord_gateway_env_authz_matches_upstream() {
         }
     );
 }
+
+// --- Email gateway_env bridge (P4) ---------------------------------------
+//
+// PARITY: plugins/platforms/email/gateway_env.py @ a6d60ed
+//
+// Declaration surface only: the EnvCred/home steps are the
+// gateway.platform_env seam (bluebubbles precedent ports the names too).
+
+#[test]
+fn email_gateway_env_declarations_match_upstream_names() {
+    use hermes_platforms::platforms::email::gateway_env::{
+        CREDENTIAL_ENV, ENV_ENABLE_CREDENTIALS, FIXED_FIELDS, HOME_CHANNEL_ENV, PLATFORM_NAME,
+    };
+    assert_eq!(PLATFORM_NAME, "email");
+    assert_eq!(
+        ENV_ENABLE_CREDENTIALS,
+        [
+            "EMAIL_ADDRESS",
+            "EMAIL_PASSWORD",
+            "EMAIL_IMAP_HOST",
+            "EMAIL_SMTP_HOST"
+        ]
+    );
+    assert_eq!(CREDENTIAL_ENV, ENV_ENABLE_CREDENTIALS);
+    assert_eq!(
+        FIXED_FIELDS,
+        [
+            ("address", "EMAIL_ADDRESS"),
+            ("imap_host", "EMAIL_IMAP_HOST"),
+            ("smtp_host", "EMAIL_SMTP_HOST")
+        ]
+    );
+    assert_eq!(HOME_CHANNEL_ENV, "EMAIL_HOME_ADDRESS");
+}
+
+#[test]
+fn email_gateway_env_authz_matches_upstream() {
+    use hermes_platforms::platforms::email::gateway_env::{Authz, AUTHZ};
+    assert_eq!(
+        AUTHZ,
+        Authz {
+            allowed_users_env: "EMAIL_ALLOWED_USERS",
+            allow_all_env: "EMAIL_ALLOW_ALL_USERS",
+            allowlist_suppresses_pairing: true,
+        }
+    );
+}

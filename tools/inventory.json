@@ -7,14 +7,14 @@
     "production_modules": 6383,
     "production_lines": 1791438,
     "status_counts": {
-      "done": 162,
+      "done": 163,
       "partial": 105,
-      "missing": 17826
+      "missing": 17825
     },
     "prod_status_counts": {
-      "done": 160,
+      "done": 161,
       "partial": 105,
-      "missing": 6118
+      "missing": 6117
     },
     "packages": {
       "tests.tui_gateway": {
@@ -52,9 +52,9 @@
         "lines": 79599,
         "modules": 279,
         "status": {
-          "missing": 221,
+          "missing": 220,
           "partial": 14,
-          "done": 44
+          "done": 45
         }
       },
       "tests.agent": {
@@ -116188,7 +116188,7 @@
     "plugins.platforms.email.gateway_env": {
       "lines": 21,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "plugins.model-providers.google.__init__": {
