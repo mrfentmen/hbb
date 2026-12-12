@@ -1,7 +1,7 @@
 # Hermes Agent → Hermes Agent Rust Conversion Ledger
 
-**Current strict completion: 0.86% of all tracked upstream modules (156/18093).**
-Production-only strict completion: **2.41%** (154/6383 production modules).
+**Current strict completion: 0.87% of all tracked upstream modules (157/18093).**
+Production-only strict completion: **2.43%** (155/6383 production modules).
 
 > This file is generated from `tools/inventory.json`; update the source ledger in `tools/port_status.json`, regenerate the inventory, then run `cargo run -q -p xtask -- ledger`. Only `done` counts toward the percentage. `partial` is intentionally zero credit until its stated parity seams are closed. AGENTS: generated-only — query JSON summaries per AGENTS.md §2; never read this file whole.
 
@@ -9,8 +9,8 @@ Production-only strict completion: **2.41%** (154/6383 production modules).
 
 | Scope | Done | Partial | Missing | Strict completion | Lines |
 |---|---:|---:|---:|---:|---:|
-| All tracked modules | 156 | 105 | 17832 | 0.86% | 9,413/4,158,815 done LOC |
-| Production modules | 154 | 105 | 6124 | 2.41% | 9,320/1,791,438 done LOC |
+| All tracked modules | 157 | 105 | 17831 | 0.87% | 9,423/4,158,815 done LOC |
+| Production modules | 155 | 105 | 6123 | 2.43% | 9,330/1,791,438 done LOC |
 
 Inventory source: `/Users/test/Desktop/hermes but better/.upstream-pin/a6d60ed` at `2026-12-05T09:57:05`.
 
@@ -13004,7 +13004,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `tools.browser_supervisor` | production | P2 | 34 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `tools.browser_supervisor_capture` | production | P2 | 34 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `tools.browser_tool` | production | P2 | 11 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `tools.browser_tool_install` | production | P2 | 10 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `tools.browser_tool_install` | production | P2 | 10 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `tools.browser_url_policy` | production | P2 | 202 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `tools.browser_use_cli` | production | P2 | 1,055 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `tools.browser_use_shot` | production | P2 | 167 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
