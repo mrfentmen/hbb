@@ -1121,5 +1121,9 @@
   "plugins.platforms.matrix.dashboard_card": {
     "retarget_note": "ported @ a6d60ed 2026-12-11 (PR #1380, merged 5d73922 via Mergify queue): plugins.platforms.matrix.dashboard_card whole-module (8 lines): DASHBOARD_CARD description/docs_url/env_vars/required_env constants verbatim (4 env vars, 3 required, order kept), inline dashboard_card module in platforms::matrix per telegram/discord precedent; no upstream test module exists, 4 parity tests encode module contract; rollup pins re-pinned on-branch (63->64 files, 718->722 tests, tasks 592/642/691/692/697/700, v34 V5 key); CI green both OSes pre-merge (macOS hermes-batch v153 task_456 flake cleared on 4th job rerun)",
     "status": "done"
+  },
+  "tools.browser_tool_install": {
+    "retarget_note": "ported @ a6d60ed 2026-12-11 (PR #1388, merged 3502f43 via Mergify queue): tools.browser_tool_install whole-module (10 lines), frozen old-updater compatibility stub: warm_agent_browser_npx_cache(timeout) accepts and ignores the timeout and returns False unconditionally because agent-browser is gone; inline module in hermes-tools per plugin_compat precedent; no upstream test module exists, 2 parity tests encode the stub contract (default 60.0 and arbitrary timeouts all false); no rollup pin changes (platform evidence table carries no tools/ entries)",
+    "status": "done"
   }
 }
