@@ -7,14 +7,14 @@
     "production_modules": 6383,
     "production_lines": 1791438,
     "status_counts": {
-      "done": 158,
+      "done": 159,
       "partial": 105,
-      "missing": 17830
+      "missing": 17829
     },
     "prod_status_counts": {
-      "done": 156,
+      "done": 157,
       "partial": 105,
-      "missing": 6122
+      "missing": 6121
     },
     "packages": {
       "tests.tui_gateway": {
@@ -165,7 +165,8 @@
         "lines": 44704,
         "modules": 126,
         "status": {
-          "missing": 126
+          "missing": 125,
+          "done": 1
         }
       },
       "pm.packages": {
@@ -118218,7 +118219,7 @@
     "persistence.sqlite._dashboard_procs": {
       "lines": 14,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "persistence.sqlite.admin.store": {

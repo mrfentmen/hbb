@@ -1129,5 +1129,9 @@
   "tools.browser_tool": {
     "retarget_note": "ported @ a6d60ed 2026-12-11 (PR #1396, merged 8163e6063596573c189843b4cdf41ce172d2b2fc via Mergify queue): tools.browser_tool whole-module (11 lines), frozen old-updater compatibility stub sibling of browser_tool_install: warm_agent_browser_npx_cache(timeout) accepts and ignores the timeout and returns False unconditionally because the built-in browser_* tools and agent-browser are gone; inline module in hermes-tools per plugin_compat precedent; no upstream test module exists, 2 parity tests encode the stub contract (default 60.0 and arbitrary timeouts all false); no rollup pin changes (platform evidence table carries no tools/ entries)",
     "status": "done"
+  },
+  "persistence.sqlite._dashboard_procs": {
+    "retarget_note": "ported @ a6d60ed 2026-12-11 (PR #1404, merged 9521c97e1860a0303a0c4fd321475da585c2354f via Mergify queue): persistence.sqlite._dashboard_procs whole-module (14 lines): dashboard_subcommand_index (first serve/dashboard token) and is_ephemeral_port_zero_backend (Desktop-style --port 0 / --port=0 backends, value trimmed, split-once so extra = is rejected) inline module in hermes-state per crate conventions; no upstream test module exists, 3 parity tests encode the argv contract; no rollup pin changes (platform evidence table carries no persistence/ entries); rustfmt hunks applied on-branch",
+    "status": "done"
   }
 }
