@@ -1145,5 +1145,9 @@
   "plugins.platforms.discord.gateway_env": {
     "retarget_note": "ported @ a6d60ed 2026-12-11 (cycle 23): plugins.platforms.discord.gateway_env whole module declaration surface (21 lines): ENV_ENABLE_CREDENTIALS + EnvCred token env + home_step + reply_mode_step names and AUTHZ (allowed_users/allow_all/allow_bots + allowlist_suppresses_pairing) inline in platforms::discord::gateway_env; EnvCred/home/reply step behavior is the gateway.platform_env seam, names carried per bluebubbles precedent; 2 parity tests appended to parity_platform_entries.rs; no new evidence file, v69 test_fns re-pinned",
     "status": "done"
+  },
+  "plugins.platforms.email.gateway_env": {
+    "retarget_note": "ported @ a6d60ed 2026-12-11 (cycle 24): plugins.platforms.email.gateway_env declaration surface (21 lines): ENV_ENABLE_CREDENTIALS four env names, EnvCred env tuple and fixed field mappings (address/imap_host/smtp_host), home_step EMAIL_HOME_ADDRESS, AUTHZ (allowed_users/allow_all + allowlist_suppresses_pairing) inline in platforms::email::gateway_env; EnvCred/home step behavior is the gateway.platform_env seam, names carried per bluebubbles precedent; 2 parity tests appended to parity_platform_entries.rs; no new evidence file, v69 test_fns re-pinned",
+    "status": "done"
   }
 }
