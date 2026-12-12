@@ -1,7 +1,7 @@
 # Hermes Agent → Hermes Agent Rust Conversion Ledger
 
-**Current strict completion: 0.88% of all tracked upstream modules (160/18093).**
-Production-only strict completion: **2.48%** (158/6383 production modules).
+**Current strict completion: 0.89% of all tracked upstream modules (161/18093).**
+Production-only strict completion: **2.49%** (159/6383 production modules).
 
 > This file is generated from `tools/inventory.json`; update the source ledger in `tools/port_status.json`, regenerate the inventory, then run `cargo run -q -p xtask -- ledger`. Only `done` counts toward the percentage. `partial` is intentionally zero credit until its stated parity seams are closed. AGENTS: generated-only — query JSON summaries per AGENTS.md §2; never read this file whole.
 
@@ -9,8 +9,8 @@ Production-only strict completion: **2.48%** (158/6383 production modules).
 
 | Scope | Done | Partial | Missing | Strict completion | Lines |
 |---|---:|---:|---:|---:|---:|
-| All tracked modules | 160 | 105 | 17828 | 0.88% | 9,462/4,158,815 done LOC |
-| Production modules | 158 | 105 | 6120 | 2.48% | 9,369/1,791,438 done LOC |
+| All tracked modules | 161 | 105 | 17827 | 0.89% | 9,489/4,158,815 done LOC |
+| Production modules | 159 | 105 | 6119 | 2.49% | 9,396/1,791,438 done LOC |
 
 Inventory source: `/Users/test/Desktop/hermes but better/.upstream-pin/a6d60ed` at `2026-12-05T09:57:05`.
 
@@ -2919,7 +2919,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `plugins.platforms.slack.adapter_socket_lifecycle` | production | P4 | 36 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.slack.adapter_vault_code` | production | P4 | 179 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.slack.block_kit` | production | P4 | 660 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `plugins.platforms.slack.dashboard_card` | production | P4 | 27 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `plugins.platforms.slack.dashboard_card` | production | P4 | 27 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `plugins.platforms.slack.gateway_env` | production | P4 | 32 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.slack.send_targets` | production | P4 | 32 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.sms.__init__` | production | P4 | 3 | ✅ done | Maintain parity evidence; no remaining task in this row. |
