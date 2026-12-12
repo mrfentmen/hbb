@@ -1,7 +1,7 @@
 # Hermes Agent → Hermes Agent Rust Conversion Ledger
 
-**Current strict completion: 0.89% of all tracked upstream modules (161/18093).**
-Production-only strict completion: **2.49%** (159/6383 production modules).
+**Current strict completion: 0.90% of all tracked upstream modules (163/18093).**
+Production-only strict completion: **2.52%** (161/6383 production modules).
 
 > This file is generated from `tools/inventory.json`; update the source ledger in `tools/port_status.json`, regenerate the inventory, then run `cargo run -q -p xtask -- ledger`. Only `done` counts toward the percentage. `partial` is intentionally zero credit until its stated parity seams are closed. AGENTS: generated-only — query JSON summaries per AGENTS.md §2; never read this file whole.
 
@@ -9,8 +9,8 @@ Production-only strict completion: **2.49%** (159/6383 production modules).
 
 | Scope | Done | Partial | Missing | Strict completion | Lines |
 |---|---:|---:|---:|---:|---:|
-| All tracked modules | 161 | 105 | 17827 | 0.89% | 9,489/4,158,815 done LOC |
-| Production modules | 159 | 105 | 6119 | 2.49% | 9,396/1,791,438 done LOC |
+| All tracked modules | 163 | 105 | 17825 | 0.90% | 9,531/4,158,815 done LOC |
+| Production modules | 161 | 105 | 6117 | 2.52% | 9,438/1,791,438 done LOC |
 
 Inventory source: `/Users/test/Desktop/hermes but better/.upstream-pin/a6d60ed` at `2026-12-05T09:57:05`.
 
@@ -2854,7 +2854,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `plugins.platforms.discord.adapter_voice_info` | production | P4 | 72 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.discord.dashboard_card` | production | P4 | 8 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `plugins.platforms.discord.ffmpeg_utils` | production | P4 | 32 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `plugins.platforms.discord.gateway_env` | production | P4 | 21 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `plugins.platforms.discord.gateway_env` | production | P4 | 21 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `plugins.platforms.discord.onboarding` | production | P4 | 294 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.discord.recovery` | production | P4 | 78 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.discord.send_targets` | production | P4 | 15 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
@@ -2862,7 +2862,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `plugins.platforms.discord.voice_mixer` | production | P4 | 225 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.email.__init__` | production | P4 | 3 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `plugins.platforms.email.adapter` | production | P4 | 1,047 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `plugins.platforms.email.gateway_env` | production | P4 | 21 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `plugins.platforms.email.gateway_env` | production | P4 | 21 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `plugins.platforms.google_chat.__init__` | production | P4 | 3 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `plugins.platforms.google_chat.adapter` | production | P4 | 1,832 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `plugins.platforms.google_chat.cards` | production | P4 | 190 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
