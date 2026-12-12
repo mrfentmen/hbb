@@ -1159,3 +1159,37 @@ fn discord_thread_titles_render_forum_guild_and_parent_context() {
         "Hermes Server / #general"
     );
 }
+
+// --- Discord gateway_env bridge (P4) -------------------------------------
+//
+// PARITY: plugins/platforms/discord/gateway_env.py @ a6d60ed
+//
+// Declaration surface only: the EnvCred/home/reply steps are the
+// gateway.platform_env seam (bluebubbles precedent ports the names too).
+
+#[test]
+fn discord_gateway_env_declarations_match_upstream_names() {
+    use hermes_platforms::platforms::discord::gateway_env::{
+        CREDENTIAL_TOKEN_ENV, ENV_ENABLE_CREDENTIALS, HOME_CHANNEL_ENV, PLATFORM_NAME,
+        REPLY_MODE_ENV,
+    };
+    assert_eq!(PLATFORM_NAME, "discord");
+    assert_eq!(ENV_ENABLE_CREDENTIALS, ["DISCORD_BOT_TOKEN"]);
+    assert_eq!(CREDENTIAL_TOKEN_ENV, "DISCORD_BOT_TOKEN");
+    assert_eq!(HOME_CHANNEL_ENV, "DISCORD_HOME_CHANNEL");
+    assert_eq!(REPLY_MODE_ENV, "DISCORD_REPLY_TO_MODE");
+}
+
+#[test]
+fn discord_gateway_env_authz_matches_upstream() {
+    use hermes_platforms::platforms::discord::gateway_env::{Authz, AUTHZ};
+    assert_eq!(
+        AUTHZ,
+        Authz {
+            allowed_users_env: "DISCORD_ALLOWED_USERS",
+            allow_all_env: "DISCORD_ALLOW_ALL_USERS",
+            allow_bots_env: "DISCORD_ALLOW_BOTS",
+            allowlist_suppresses_pairing: true,
+        }
+    );
+}
