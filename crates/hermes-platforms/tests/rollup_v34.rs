@@ -363,6 +363,11 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/parity_matrix_adapter_hint.rs",
     ),
     (
+        "matrix_dashboard_card",
+        "hermes-platforms",
+        "tests/parity_matrix_dashboard_card.rs",
+    ),
+    (
         "telegram_ingress",
         "hermes-platforms",
         "tests/telegram_ingress.rs",
@@ -602,7 +607,11 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "71–80",
         "additional platforms",
         "parity",
-        &["parity_entries", "matrix_adapter_hint"],
+        &[
+            "parity_entries",
+            "matrix_adapter_hint",
+            "matrix_dashboard_card",
+        ],
     ),
     (
         "V8",
