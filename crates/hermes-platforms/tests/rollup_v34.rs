@@ -368,6 +368,11 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/parity_matrix_dashboard_card.rs",
     ),
     (
+        "slack_dashboard_card",
+        "hermes-platforms",
+        "tests/parity_slack_dashboard_card.rs",
+    ),
+    (
         "telegram_ingress",
         "hermes-platforms",
         "tests/telegram_ingress.rs",
@@ -611,6 +616,7 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
             "parity_entries",
             "matrix_adapter_hint",
             "matrix_dashboard_card",
+            "slack_dashboard_card",
         ],
     ),
     (
