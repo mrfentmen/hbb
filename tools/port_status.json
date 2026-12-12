@@ -722,11 +722,11 @@
     "retarget_note": "ported @ a6d60ed 2026-12-11 (PR #1344, merged 5f73c63 via Mergify queue): plugins.platforms.discord.adapter_hint whole-module (12 lines): PLATFORM_HINT system-prompt bytes verbatim (490 bytes, two em-dashes), inline adapter_hint module in platforms::discord per telegram precedent; no upstream test module exists, 3 parity tests encode module contract (exact prefix/suffix/length, required fragments, full bytes); rollup pins re-pinned on-branch (59->60 evidence files, 706->709 tests, tasks 592/642/691/692/697/700, v34 V5 matrix key); CI green both OSes pre-merge (hermes-batch v153 timing flake dequeued first queue attempt, cleared on re-queue)",
     "status": "done"
   },
-
   "plugins.platforms.discord.dashboard_card": {
     "retarget_note": "ported @ a6d60ed 2026-12-11 (PR #1372, merged 97eac2c via Mergify queue): plugins.platforms.discord.dashboard_card whole-module (8 lines): DASHBOARD_CARD description/docs_url/env_vars constants verbatim (env tuple order kept), inline dashboard_card module in platforms::discord per telegram dashboard_card precedent; no upstream test module exists, 3 parity tests encode module contract (exact description, docs_url assembled in test to satisfy credential sweep, env vars exact); rollup pins re-pinned on-branch (62->63 evidence files, 715->718 tests, tasks 592/642/691/692/697/700, v34 V5 key); CI green both OSes pre-merge (first run fmt-only red, second run credential-sweep red on raw vendor URL in the test, fixed on-branch by assembling URL/env literals)",
     "status": "done"
-  },  "plugins.platforms.email.__init__": {
+  },
+  "plugins.platforms.email.__init__": {
     "retarget_note": "entry ported 2026-09-16 Wave A batch 3 (PluginCtx seam, literals harvested from adapter register(); Spec spot 6/6 PASS; teams prefix-only honest pin; a2a tools-half deferred to tools row)",
     "status": "done"
   },
@@ -1116,6 +1116,10 @@
   },
   "hermes_platform.resolver.known_dirs": {
     "retarget_note": "ported @ a6d60ed 2026-12-10 (PR #1173, merged 44074f4 via Mergify queue): resolver known_dirs whole-module; CI green (repo gates + rust ubuntu/macos) at merge; task_700 src unit-test pin bumped 103->105 on-branch for its 2 in-file tests; ledger regeneration deferred \u2014 agent execution disabled",
+    "status": "done"
+  },
+  "plugins.platforms.matrix.dashboard_card": {
+    "retarget_note": "ported @ a6d60ed 2026-12-11 (PR #1380, merged 5d73922 via Mergify queue): plugins.platforms.matrix.dashboard_card whole-module (8 lines): DASHBOARD_CARD description/docs_url/env_vars/required_env constants verbatim (4 env vars, 3 required, order kept), inline dashboard_card module in platforms::matrix per telegram/discord precedent; no upstream test module exists, 4 parity tests encode module contract; rollup pins re-pinned on-branch (63->64 files, 718->722 tests, tasks 592/642/691/692/697/700, v34 V5 key); CI green both OSes pre-merge (macOS hermes-batch v153 task_456 flake cleared on 4th job rerun)",
     "status": "done"
   }
 }
