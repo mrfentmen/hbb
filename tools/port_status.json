@@ -1137,5 +1137,9 @@
   "persistence.core.fences": {
     "retarget_note": "ported @ a6d60ed 2026-12-11 (PR #1413, merged d4a873656ddc40dcde9e423d291aee96fb2a11a7 via Mergify queue): persistence.core.fences whole-module (14 lines): AuthorityEpoch (store-wide), SessionRevision (per-session mutation), ExecutionGeneration (per-session execution) as opaque i64 newtypes mirroring upstream NewType(int) aliases - unvalidated construction, value carried back verbatim, equality-only per upstream contract; inline module in hermes-state per crate conventions; no upstream test module exists, 3 parity tests encode round-trip/equality/Copy contract; no rollup pin changes (platform evidence table carries no persistence/ entries)",
     "status": "done"
+  },
+  "plugins.platforms.slack.dashboard_card": {
+    "retarget_note": "ported @ a6d60ed 2026-12-11 (PR #1422, merged 140a9fe1e7e10d4fa298b906b08117731c30d510 via Mergify queue): plugins.platforms.slack.dashboard_card whole-module (27 lines): DASHBOARD_CARD fields verbatim (dashboard_description, docs_url api.slack.com/apps, dashboard_env_vars order kept) plus the Channels-page write checks - _MEMBER_ID_RE [UW][A-Z0-9]{2,} fullmatch, xoxb-/xapp- startswith, comma-split allowed users with * wildcard and blank-tolerant all(); inline dashboard_card module in platforms::slack per telegram/discord/matrix precedent; no upstream test module exists, 7 parity tests encode constants and checks; rollup pins re-pinned on-branch (64->65 files, 722->729 tests, tasks 592/642/691/692/697/700, v34 V7 key)",
+    "status": "done"
   }
 }
