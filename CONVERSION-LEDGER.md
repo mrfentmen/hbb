@@ -1,7 +1,7 @@
 # Hermes Agent → Hermes Agent Rust Conversion Ledger
 
-**Current strict completion: 0.88% of all tracked upstream modules (159/18093).**
-Production-only strict completion: **2.46%** (157/6383 production modules).
+**Current strict completion: 0.88% of all tracked upstream modules (160/18093).**
+Production-only strict completion: **2.48%** (158/6383 production modules).
 
 > This file is generated from `tools/inventory.json`; update the source ledger in `tools/port_status.json`, regenerate the inventory, then run `cargo run -q -p xtask -- ledger`. Only `done` counts toward the percentage. `partial` is intentionally zero credit until its stated parity seams are closed. AGENTS: generated-only — query JSON summaries per AGENTS.md §2; never read this file whole.
 
@@ -9,8 +9,8 @@ Production-only strict completion: **2.46%** (157/6383 production modules).
 
 | Scope | Done | Partial | Missing | Strict completion | Lines |
 |---|---:|---:|---:|---:|---:|
-| All tracked modules | 159 | 105 | 17829 | 0.88% | 9,448/4,158,815 done LOC |
-| Production modules | 157 | 105 | 6121 | 2.46% | 9,355/1,791,438 done LOC |
+| All tracked modules | 160 | 105 | 17828 | 0.88% | 9,462/4,158,815 done LOC |
+| Production modules | 158 | 105 | 6120 | 2.48% | 9,369/1,791,438 done LOC |
 
 Inventory source: `/Users/test/Desktop/hermes but better/.upstream-pin/a6d60ed` at `2026-12-05T09:57:05`.
 
@@ -2578,7 +2578,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `persistence.core.context` | production | P2 | 50 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `persistence.core.conventions` | production | P2 | 78 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `persistence.core.errors` | production | P2 | 398 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `persistence.core.fences` | production | P2 | 14 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `persistence.core.fences` | production | P2 | 14 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `persistence.core.health` | production | P2 | 36 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `persistence.core.identity` | production | P2 | 59 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `persistence.core.keys` | production | P2 | 29 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
