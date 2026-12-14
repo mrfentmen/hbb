@@ -825,7 +825,7 @@ where
     if domains.is_empty() {
         return json!({"total": 0, "checks": checks, "results": []});
     }
-    let workers = max_workers.max(1).min(MAX_BULK_WORKERS).min(domains.len());
+    let workers = max_workers.clamp(1, MAX_BULK_WORKERS).min(domains.len());
     let next = Arc::new(AtomicUsize::new(0));
     let (tx, rx) = mpsc::channel();
     std::thread::scope(|s| {
