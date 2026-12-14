@@ -8,6 +8,9 @@
 
 use crate::{PlatformRegistration, PluginCtx};
 
+/// Upstream `plugins/platforms/email/gateway_env.py` env -> config bridge.
+pub mod gateway_env;
+
 /// Upstream `register_platform(name="email", …)`.
 pub const PLATFORM_NAME: &str = "email";
 
