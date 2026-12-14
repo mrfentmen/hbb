@@ -8,8 +8,8 @@
 //! No executable check is run by the agent: `cargo test` is deferred to CI.
 
 use hermes_tools::polymarket::{
-    book_url, event_url, fetch_json, fmt_pct, fmt_pct_value, fmt_volume, history_url,
-    market_url, parse_args, parse_json_field, percent_quote, price_buy_url, price_midpoint_url,
+    book_url, event_url, fetch_json, fmt_pct, fmt_pct_value, fmt_volume, history_url, market_url,
+    parse_args, parse_json_field, percent_quote, price_buy_url, price_midpoint_url,
     price_spread_url, render_book, render_event_detail, render_history, render_market,
     render_market_detail, render_price, render_search, render_trades, render_trending, search_url,
     trades_url, trending_url, PolymarketCommand, USAGE,
@@ -174,10 +174,7 @@ fn price_and_book_urls() {
         price_spread_url("T"),
         "https://clob.polymarket.com/spread?token_id=T"
     );
-    assert_eq!(
-        book_url("T"),
-        "https://clob.polymarket.com/book?token_id=T"
-    );
+    assert_eq!(book_url("T"), "https://clob.polymarket.com/book?token_id=T");
 }
 
 #[test]
@@ -368,7 +365,10 @@ fn render_price_formats_buy_and_midpoint() {
 fn render_price_truncates_long_token() {
     let long = "x".repeat(40);
     let out = render_price(&long, &json!({}), &json!({}), &json!({}));
-    assert!(out.starts_with(&format!("Token: {}...\n", "x".repeat(30))), "{out:?}");
+    assert!(
+        out.starts_with(&format!("Token: {}...\n", "x".repeat(30))),
+        "{out:?}"
+    );
 }
 
 // --- render_book -----------------------------------------------------------
@@ -413,7 +413,10 @@ fn render_history_empty() {
 fn render_history_points_with_bars() {
     // 2024-01-01 00:00 UTC.
     let out = render_history(&json!({"history": [{"t": 1704067200, "p": 0.5}]}), "all");
-    assert!(out.contains("Price history (1 points, interval=all):"), "{out:?}");
+    assert!(
+        out.contains("Price history (1 points, interval=all):"),
+        "{out:?}"
+    );
     assert!(out.contains("2024-01-01 00:00"), "{out:?}");
     assert!(out.contains("50.0%"), "{out:?}");
     let bar = "\u{2588}".repeat(20);
@@ -452,11 +455,7 @@ fn parse_args_empty_is_help() {
 #[test]
 fn parse_args_help_flags() {
     for flag in ["-h", "--help", "help"] {
-        assert_eq!(
-            parse_args(&[flag.to_string()]),
-            Ok(None),
-            "flag {flag}"
-        );
+        assert_eq!(parse_args(&[flag.to_string()]), Ok(None), "flag {flag}");
     }
 }
 
@@ -478,7 +477,11 @@ fn parse_args_trending_defaults_and_custom() {
         Ok(Some(PolymarketCommand::Trending { limit: 10 }))
     );
     assert_eq!(
-        parse_args(&["trending".to_string(), "--limit".to_string(), "5".to_string()]),
+        parse_args(&[
+            "trending".to_string(),
+            "--limit".to_string(),
+            "5".to_string()
+        ]),
         Ok(Some(PolymarketCommand::Trending { limit: 5 }))
     );
 }
@@ -487,19 +490,27 @@ fn parse_args_trending_defaults_and_custom() {
 fn parse_args_market_event_price_book() {
     assert_eq!(
         parse_args(&["market".to_string(), "s".to_string()]),
-        Ok(Some(PolymarketCommand::Market { slug: "s".to_string() }))
+        Ok(Some(PolymarketCommand::Market {
+            slug: "s".to_string()
+        }))
     );
     assert_eq!(
         parse_args(&["event".to_string(), "s".to_string()]),
-        Ok(Some(PolymarketCommand::Event { slug: "s".to_string() }))
+        Ok(Some(PolymarketCommand::Event {
+            slug: "s".to_string()
+        }))
     );
     assert_eq!(
         parse_args(&["price".to_string(), "t".to_string()]),
-        Ok(Some(PolymarketCommand::Price { token_id: "t".to_string() }))
+        Ok(Some(PolymarketCommand::Price {
+            token_id: "t".to_string()
+        }))
     );
     assert_eq!(
         parse_args(&["book".to_string(), "t".to_string()]),
-        Ok(Some(PolymarketCommand::Book { token_id: "t".to_string() }))
+        Ok(Some(PolymarketCommand::Book {
+            token_id: "t".to_string()
+        }))
     );
 }
 

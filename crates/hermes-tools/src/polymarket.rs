@@ -191,14 +191,9 @@ pub fn percent_quote(input: &str) -> String {
     let mut out = String::new();
     for &b in input.as_bytes() {
         match b {
-            b'A'..=b'Z'
-            | b'a'..=b'z'
-            | b'0'..=b'9'
-            | b'-'
-            | b'_'
-            | b'.'
-            | b'~'
-            | b'/' => out.push(b as char),
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' | b'/' => {
+                out.push(b as char)
+            }
             _ => out.push_str(&format!("%{b:02X}")),
         }
     }
@@ -263,13 +258,11 @@ pub fn trades_url(limit: i64, market: Option<&str>) -> String {
 /// Render one market summary (upstream `_print_market`).
 pub fn render_market(market: &Value, indent: &str) -> String {
     let question = field_string(market, "question", "?");
-    let vol = fmt_volume(
-        &market
-            .get("volume")
-            .cloned()
-            .unwrap_or(Value::from(0)),
-    );
-    let closed = market.get("closed").and_then(Value::as_bool).unwrap_or(false);
+    let vol = fmt_volume(&market.get("volume").cloned().unwrap_or(Value::from(0)));
+    let closed = market
+        .get("closed")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
     let status = if closed { " [CLOSED]" } else { "" };
     let prices = parse_json_field(
         &market
@@ -365,7 +358,10 @@ pub fn render_trending(events: &Value) -> String {
             .cloned()
             .unwrap_or_default();
         out.push_str(&format!("{}. {title}\n", i + 1));
-        out.push_str(&format!("   Volume: {vol}  |  Markets: {}\n", markets.len()));
+        out.push_str(&format!(
+            "   Volume: {vol}  |  Markets: {}\n",
+            markets.len()
+        ));
         out.push_str(&format!("   slug: {slug}\n"));
         for m in markets.iter().take(3) {
             out.push_str(&render_market(m, "   "));
@@ -485,10 +481,7 @@ pub fn render_price(token_id: &str, buy: &Value, mid: &Value, spread: &Value) ->
 
 /// Sort key for orderbook levels (upstream `float(x.get("price", 0))`).
 fn level_price(level: &Value) -> f64 {
-    level
-        .get("price")
-        .and_then(|v| parse_f64(v))
-        .unwrap_or(0.0)
+    level.get("price").and_then(|v| parse_f64(v)).unwrap_or(0.0)
 }
 
 /// Format an orderbook size (upstream `float(size)` with `>10.2f`).
@@ -576,7 +569,10 @@ pub fn render_history(history_data: &Value, interval: &str) -> String {
     if history.is_empty() {
         return "No price history available for this market.\n".to_string();
     }
-    let mut out = format!("Price history ({} points, interval={interval}):\n\n", history.len());
+    let mut out = format!(
+        "Price history ({} points, interval={interval}):\n\n",
+        history.len()
+    );
     for pt in &history {
         let t = pt.get("t").and_then(|v| parse_f64(v)).unwrap_or(0.0);
         let secs = t.floor() as i64;
@@ -592,13 +588,7 @@ pub fn render_history(history_data: &Value, interval: &str) -> String {
             .unwrap_or(Value::String("?".to_string()));
         let price = fmt_pct_value(&price_val);
         let bar_len = parse_f64(&price_val)
-            .map(|f| {
-                if f <= 0.0 {
-                    0
-                } else {
-                    (f * 40.0) as usize
-                }
-            })
+            .map(|f| if f <= 0.0 { 0 } else { (f * 40.0) as usize })
             .unwrap_or(0);
         let bar = "\u{2588}".repeat(bar_len);
         out.push_str(&format!("  {ts}  {price:>7}  {bar}\n"));
@@ -624,7 +614,9 @@ pub fn render_trades(trades: &Value) -> String {
         let outcome = field_string(t, "outcome", "?");
         let title_full = field_string(t, "title", "?");
         let title: String = title_full.chars().take(50).collect();
-        out.push_str(&format!("  {side:<4}  {price:>7}  x{size:>8.2}  [{outcome}]  {title}\n"));
+        out.push_str(&format!(
+            "  {side:<4}  {price:>7}  x{size:>8.2}  [{outcome}]  {title}\n"
+        ));
     }
     out
 }
@@ -632,18 +624,33 @@ pub fn render_trades(trades: &Value) -> String {
 /// Parsed CLI command (mirrors upstream `main` dispatch).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PolymarketCommand {
-    Search { query: String },
-    Trending { limit: i64 },
-    Market { slug: String },
-    Event { slug: String },
-    Price { token_id: String },
-    Book { token_id: String },
+    Search {
+        query: String,
+    },
+    Trending {
+        limit: i64,
+    },
+    Market {
+        slug: String,
+    },
+    Event {
+        slug: String,
+    },
+    Price {
+        token_id: String,
+    },
+    Book {
+        token_id: String,
+    },
     History {
         condition_id: String,
         interval: String,
         fidelity: i64,
     },
-    Trades { limit: i64, market: Option<String> },
+    Trades {
+        limit: i64,
+        market: Option<String>,
+    },
 }
 
 fn unknown_command(cmd: &str) -> String {
@@ -652,9 +659,9 @@ fn unknown_command(cmd: &str) -> String {
 
 fn flag_int(args: &[String], flag: &str, default: i64) -> Result<i64, String> {
     match args.iter().position(|a| a == flag) {
-        Some(idx) if idx + 1 < args.len() => args[idx + 1].parse::<i64>().map_err(|_| {
-            format!("invalid {flag} value: {}", args[idx + 1])
-        }),
+        Some(idx) if idx + 1 < args.len() => args[idx + 1]
+            .parse::<i64>()
+            .map_err(|_| format!("invalid {flag} value: {}", args[idx + 1])),
         _ => Ok(default),
     }
 }
