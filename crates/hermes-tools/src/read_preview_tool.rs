@@ -18,10 +18,10 @@
 
 use std::cell::RefCell;
 use std::collections::HashMap;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use once_cell::sync::Lazy;
-use serde_json::{json, Value};
+use serde_json::{json, Map, Value};
 
 use crate::registry::{registry, ToolHandler, ToolResult};
 
@@ -47,12 +47,98 @@ pub fn clear_read_preview_callback() {
     READ_PREVIEW_CALLBACK.with(|slot| *slot.borrow_mut() = None);
 }
 
-/// Python `int()`-style coercion for window parameters: numbers pass
-/// through (floats truncate toward zero), numeric strings parse (sign,
-/// underscores between digits accepted, like CPython), anything else — or
-/// an out-of-range value — is an error.
+/// Exact value redacted everywhere a vault secret could echo back.
+pub const REDACTED_VAULT_VALUE: &str = "«redacted-vault-secret»";
+/// Browser/CDP trees stop here so a nested payload cannot recurse to the model.
+pub const REDACT_WALK_MAX_DEPTH: usize = 320;
+/// Remainder marker once the walk depth cap is reached.
+pub const REDACT_WALK_DEPTH_MARKER: &str = "[redacted: nesting limit]";
+/// Per-process vault values pending redaction (bounded, oldest evicted first).
+const VAULT_REDACTION_MAX_PER_PROFILE: usize = 64;
+
+static VAULT_VALUES: Lazy<Mutex<Vec<String>>> = Lazy::new(|| Mutex::new(Vec::new()));
+
+/// Register one exact vault secret value for model-facing redaction.
+/// Mirrors `agent/redact_vault_values.py::register_vault_redaction_value`:
+/// the raw value and its CR/LF-stripped form are both registered.
+pub fn register_vault_redaction_value(value: &str) {
+    if value.is_empty() {
+        return;
+    }
+    let normalized = value.replace('\r', "").replace('\n', "");
+    let mut bucket = VAULT_VALUES.lock().unwrap();
+    for v in [value.to_string(), normalized] {
+        if v.is_empty() {
+            continue;
+        }
+        bucket.retain(|e| e != &v);
+        bucket.push(v);
+    }
+    while bucket.len() > VAULT_REDACTION_MAX_PER_PROFILE {
+        bucket.remove(0);
+    }
+}
+
+pub fn clear_vault_redaction_values() {
+    VAULT_VALUES.lock().unwrap().clear();
+}
+
+fn vault_values_longest_first() -> Vec<String> {
+    let mut values = VAULT_VALUES.lock().unwrap().clone();
+    values.sort_by(|a, b| b.len().cmp(&a.len()));
+    values
+}
+
+/// Exact-substring scrub of every registered vault value.
+pub fn redact_registered_vault_values(text: &str) -> String {
+    let mut out = text.to_string();
+    for value in vault_values_longest_first() {
+        if out.contains(&value) {
+            out = out.replace(&value, REDACTED_VAULT_VALUE);
+        }
+    }
+    out
+}
+
+fn redact_value(value: Value, depth: usize) -> Value {
+    if depth >= REDACT_WALK_MAX_DEPTH {
+        return Value::String(REDACT_WALK_DEPTH_MARKER.to_string());
+    }
+    match value {
+        Value::String(s) => Value::String(redact_registered_vault_values(&s)),
+        Value::Array(items) => {
+            Value::Array(items.into_iter().map(|v| redact_value(v, depth + 1)).collect())
+        }
+        Value::Object(map) => {
+            let mut out = Map::with_capacity(map.len());
+            for (k, v) in map {
+                let key = redact_registered_vault_values(&k);
+                out.insert(key, redact_value(v, depth + 1));
+            }
+            Value::Object(out)
+        }
+        other => other,
+    }
+}
+
+/// Preview reads cross the vault-secret egress boundary: a page that echoes a
+/// filled password into its text, a label, or an error never hands it to the
+/// model. PARITY: `tools/browser_vault_preview.py::redact_preview_result`.
+pub fn redact_preview_result(raw: &str) -> String {
+    match serde_json::from_str::<Value>(raw) {
+        Ok(value) => serde_json::to_string(&redact_value(value, 0)).expect("json"),
+        Err(_) => redact_registered_vault_values(raw),
+    }
+}
+
+/// Python `int()`-style coercion for window parameters: bools map to
+/// 1/0 (Python `bool` subclasses `int`), numbers pass through (floats
+/// truncate toward zero), numeric strings parse (sign, underscores between
+/// digits accepted, like CPython); anything else — or an out-of-range
+/// value — is an error.
 fn coerce_int(value: &Value) -> Result<i64, ()> {
     match value {
+        Value::Bool(b) => Ok(i64::from(*b)),
         Value::Number(n) => {
             if let Some(i) = n.as_i64() {
                 return Ok(i);
@@ -165,15 +251,20 @@ pub fn read_preview_tool(
     };
 
     if raw.is_empty() {
-        return crate::registry::tool_error("No preview tab is open, or the read timed out.", &[]);
+        return crate::registry::tool_error(
+            "No preview tab answered: no page is loaded (call open_preview first), \
+             or the bridge timed out. If the pane IS open, the desktop app may be older \
+             than this backend — update it and retry.",
+            &[],
+        );
     }
 
     // Desktop answers with a JSON object; pass it through, else wrap the
-    // raw text.
+    // raw text. Both paths cross the vault-secret egress boundary.
     if let Ok(parsed) = serde_json::from_str::<Value>(&raw) {
-        return serde_json::to_string(&parsed).expect("json");
+        return serde_json::to_string(&redact_value(parsed, 0)).expect("json");
     }
-    serde_json::to_string(&json!({"text": raw})).expect("json")
+    serde_json::to_string(&json!({"text": redact_registered_vault_values(&raw)})).expect("json")
 }
 
 pub static READ_PREVIEW_SCHEMA: Lazy<Value> = Lazy::new(|| {

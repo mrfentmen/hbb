@@ -7,8 +7,9 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use hermes_tools::read_preview_tool::{
-    clear_read_preview_callback, read_preview_tool, register_read_preview,
-    set_read_preview_callback, ReadPreviewCallback,
+    REDACT_WALK_DEPTH_MARKER, clear_read_preview_callback, clear_vault_redaction_values,
+    read_preview_tool, redact_preview_result, register_read_preview,
+    register_vault_redaction_value, set_read_preview_callback, ReadPreviewCallback,
 };
 use hermes_tools::registry::registry;
 use serde_json::{json, Value};
@@ -117,6 +118,91 @@ fn callback_failure_is_reported() {
         .as_str()
         .unwrap()
         .contains("renderer went away"));
+}
+
+#[test]
+fn empty_answer_names_both_cases_and_the_remedy() {
+    // Mirrors upstream test_empty_answer_names_both_cases_and_the_remedy:
+    // nothing-open and bridge-timeout arrive as the same empty answer, so
+    // the error must name both cases plus the stale-app remedy (#94272).
+    let result = parse(&read_preview_tool(None, None, Some(cb(|_| String::new()))));
+    let err = result["error"].as_str().expect("error string");
+    assert!(err.contains("call open_preview first"), "{err}");
+    assert!(err.contains("timed out"), "{err}");
+    assert!(err.contains("older than this backend"), "{err}");
+}
+
+#[test]
+fn vault_secret_echo_in_json_text_is_redacted() {
+    // Mirrors tests/tools/test_browser_vault_preview.py: a page can echo its
+    // input into text, labels, or errors; none of it reaches the model.
+    let secret = "synthetic-preview-secret-9f3a-tail";
+    register_vault_redaction_value(secret);
+    let mut secret_keyed = serde_json::Map::new();
+    secret_keyed.insert(secret.to_string(), json!(1));
+    let echoed = serde_json::to_string(&json!({
+        "success": true,
+        "text": secret,
+        "elements": [{"label": secret}],
+        "echo": secret_keyed,
+    }))
+    .expect("fixture json");
+    let out = read_preview_tool(None, None, Some(cb(move |_| echoed.clone())));
+    clear_vault_redaction_values();
+    assert!(!out.contains(secret), "{out}");
+    assert!(out.contains("redacted-vault-secret"), "{out}");
+}
+
+#[test]
+fn vault_secret_in_non_json_text_is_redacted() {
+    let secret = "synthetic-preview-secret-plain-7c1e";
+    register_vault_redaction_value(secret);
+    let raw = format!("page says {secret} out loud");
+    let out = read_preview_tool(None, None, Some(cb(move |_| raw.clone())));
+    clear_vault_redaction_values();
+    let parsed = parse(&out);
+    assert_eq!(parsed["text"].as_str().unwrap(), "page says «redacted-vault-secret» out loud");
+}
+
+#[test]
+fn vault_secret_crlf_normalized_form_is_redacted() {
+    // The fill path registers the CR/LF-stripped form too, since that is
+    // what the page holds.
+    let secret = "synthetic-preview-secret-line1\nline2-4d2b";
+    register_vault_redaction_value(secret);
+    let out = redact_preview_result("synthetic-preview-secret-line1line2-4d2b");
+    clear_vault_redaction_values();
+    assert!(out.contains("redacted-vault-secret"), "{out}");
+    assert!(!out.contains("synthetic-preview-secret-line1line2-4d2b"), "{out}");
+}
+
+#[test]
+fn redact_walk_depth_cap_marks_the_remainder() {
+    // Deep nesting stops at REDACT_WALK_MAX_DEPTH instead of recursing to
+    // the model (agent/redact.py).
+    let mut nested = json!("leaf");
+    for _ in 0..400 {
+        nested = json!([nested]);
+    }
+    let out = redact_preview_result(&nested.to_string());
+    assert!(out.contains(REDACT_WALK_DEPTH_MARKER), "{out}");
+}
+
+#[test]
+fn bool_window_values_coerce_like_python_int() {
+    // Python `bool` subclasses `int`: int(True) == 1, int(False) == 0.
+    let seen: Arc<std::sync::Mutex<HashMap<String, i64>>> =
+        Arc::new(std::sync::Mutex::new(HashMap::new()));
+    let seen2 = seen.clone();
+    let callback = cb(move |window: &HashMap<String, i64>| {
+        seen2.lock().unwrap().extend(window.clone());
+        json!({"kind": "url"}).to_string()
+    });
+    let _ = read_preview_tool(Some(json!(true)), Some(json!(false)), Some(callback));
+    assert_eq!(
+        *seen.lock().unwrap(),
+        HashMap::from([("start".to_string(), 1), ("count".to_string(), 1)])
+    );
 }
 
 #[test]
