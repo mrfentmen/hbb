@@ -68,6 +68,7 @@ pub use adapter::{
     AdapterRegistry, Credentials, InboundMessage, MediaId, MediaKind, MediaUpload, MessageRef,
     OutboundMessage, PlatformAdapter, PlatformError, RateLimitMeta, ReplyRef, ThreadRef,
 };
+pub use host::darwin_pci::{display_vendor_ids, DarwinPciError};
 pub use resolver::known_dirs;
 pub use security::{
     check_message_size, idempotency_key, verify_hmac_sha256, verify_webhook_timestamp, DeadLetter,
@@ -76,6 +77,7 @@ pub use security::{
 pub use slack::SlackAdapter;
 pub mod adapter;
 pub mod discord;
+pub mod host;
 pub mod matrix;
 pub mod metrics;
 pub mod platforms;
