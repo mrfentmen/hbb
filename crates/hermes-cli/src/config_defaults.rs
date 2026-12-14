@@ -310,7 +310,7 @@ pub struct Category {
 /// category's usual defaults; `Some(None)` omits the key (upstream
 /// `password=None`); `Some(Some(value))` overrides it.
 #[derive(Default)]
-struct Overrides {
+pub struct Overrides {
     password: Option<Option<bool>>,
     advanced: Option<Option<bool>>,
 }
@@ -770,7 +770,7 @@ pub fn default_config() -> &'static Value {
                 "client_env_passthrough": [],  // Extra non-secret toolchain names a CLI/TUI client sends for its tools
                 // Remote-backend sync-back refuses to extract a downloaded state archive larger than this
                 // (bytes); raise it for a ~/.hermes tree that legitimately exceeds 2 GiB.
-                "sync_back_max_bytes": 2147483648,  // PARITY: 2 * 1024 * 1024 * 1024
+                "sync_back_max_bytes": 2147483648_i64,  // PARITY: 2 * 1024 * 1024 * 1024
                 // HOME for host tool subprocesses: "auto" = host keeps the real OS-user HOME, containers use
                 // HERMES_HOME/home; "real" = force real HOME; "profile" = force HERMES_HOME/home when it
                 // exists (strict per-profile isolation).
