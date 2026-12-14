@@ -52,6 +52,9 @@
 
 use std::fmt;
 use std::io::Read;
+
+/// Modal backend port (`terminal_backends.modal`).
+pub mod modal;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
