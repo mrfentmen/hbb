@@ -251,11 +251,8 @@ fn resolve_active_provider() -> Option<Arc<dyn VideoGenProvider>> {
     if provider.is_some() {
         return provider;
     }
-    if let Some(hook) = discovery_hook() {
-        hook(true);
-    } else {
-        return None;
-    }
+    let hook = discovery_hook()?;
+    hook(true);
     get_active_provider()
 }
 
@@ -1003,7 +1000,7 @@ pub fn register_video_generate() {
             None,
             Some("🎬".to_string()),
             None,
-            Some(Arc::new(|| build_dynamic_video_schema())),
+            Some(Arc::new(build_dynamic_video_schema)),
             None,
             false,
         )
