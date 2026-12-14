@@ -29,7 +29,7 @@ const DOC_RELS_TYPE: &str =
 
 fn tmp_path(name: &str) -> PathBuf {
     static CTR: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-    let n = CTR.fetch_add(1, std::sync::atomic::AtomicU64::Relaxed);
+    let n = CTR.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let dir = std::env::temp_dir();
     dir.join(format!("docxcomments_{n}_{name}.docx"))
 }
@@ -60,7 +60,8 @@ fn read_part(docx: &Path, name: &str) -> String {
 fn has_part(docx: &Path, name: &str) -> bool {
     let file = File::open(docx).expect("open docx");
     let zf = zip::ZipArchive::new(file).expect("valid zip");
-    zf.file_names().any(|n| n == name)
+    let found = zf.file_names().any(|n| n == name);
+    found
 }
 
 fn content_types_xml() -> Vec<u8> {
