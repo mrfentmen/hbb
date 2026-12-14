@@ -1158,6 +1158,10 @@
     "retarget_note": "ported @ a6d60ed (cycle 24): merged PR #1099; evidence: crates/hermes-tools/src/osint_fetch_wikipedia.rs declared at lib.rs:57; tests/parity_osint_fetch_wikipedia.rs",
     "status": "done"
   },
+  "optional-skills.research.osint-investigation.scripts.timing_analysis": {
+    "retarget_note": "ported @ a6d60ed (cycle 25): merged PR #1087; evidence: crates/hermes-tools/src/osint_timing_analysis.rs declared at lib.rs:65; tests/parity_osint_timing_analysis.rs",
+    "status": "done"
+  },
   "optional-skills.finance.polymarket.scripts.polymarket": {
     "retarget_note": "ported @ a6d60ed (cycle 24): merged PR #1110; evidence: crates/hermes-tools/src/polymarket.rs declared at lib.rs:60; tests/parity_polymarket.rs",
     "status": "done"
