@@ -42,9 +42,8 @@ use crate::registry::{registry, tool_error, CheckFn, ToolHandler, ToolResult};
 
 /// Advertised-as-enum-hint aspect ratios; providers may accept a narrower
 /// or wider set and clamp. PARITY: `COMMON_ASPECT_RATIOS`.
-pub const COMMON_ASPECT_RATIOS: [&str; 8] = [
-    "16:9", "9:16", "1:1", "4:3", "3:4", "3:2", "2:3", "21:9",
-];
+pub const COMMON_ASPECT_RATIOS: [&str; 8] =
+    ["16:9", "9:16", "1:1", "4:3", "3:4", "3:2", "2:3", "21:9"];
 /// PARITY: `DEFAULT_ASPECT_RATIO`.
 pub const DEFAULT_ASPECT_RATIO: &str = "16:9";
 /// PARITY: `COMMON_RESOLUTIONS`.
@@ -266,10 +265,9 @@ pub fn check_video_generation_requirements() -> bool {
     if let Some(hook) = discovery_hook() {
         hook(false);
     }
-    list_providers()
-        .iter()
-        .any(|p| std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| p.is_available()))
-            .unwrap_or(false))
+    list_providers().iter().any(|p| {
+        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| p.is_available())).unwrap_or(false)
+    })
 }
 
 fn missing_provider_error(configured: Option<&str>) -> String {
@@ -307,11 +305,12 @@ fn missing_provider_error(configured: Option<&str>) -> String {
 
 /// `(image_url, reference_image_urls, confine_error_json)` — mirrors
 /// `tools.image_generation_tool._confine_source_images`. Default: identity.
-pub type ConfineHook = dyn Fn(Option<String>, Option<Vec<String>>, Option<String>) -> (
-    Option<String>,
-    Option<Vec<String>>,
-    Option<String>,
-) + Send
+pub type ConfineHook = dyn Fn(
+        Option<String>,
+        Option<Vec<String>>,
+        Option<String>,
+    ) -> (Option<String>, Option<Vec<String>>, Option<String>)
+    + Send
     + Sync;
 /// Local paths become `data:` URLs (guarded read); URLs pass through.
 /// Default: identity. Mirrors `_inline_local_sources`.
@@ -681,7 +680,11 @@ pub fn handle_video_generate(args: &Value, task_id: Option<&str>) -> String {
         .or_else(|| provider.default_model())
         .unwrap_or_default();
     let gen_args = GenerateArgs {
-        model: if model.is_empty() { None } else { Some(model.clone()) },
+        model: if model.is_empty() {
+            None
+        } else {
+            Some(model.clone())
+        },
         image_url,
         reference_image_urls,
         duration,
@@ -775,7 +778,8 @@ fn capability_params() -> Vec<(&'static str, &'static str, Value)> {
 }
 
 /// PARITY: `_GENERIC_DESCRIPTION`.
-pub const GENERIC_DESCRIPTION: &str = "Generate video from text, a still image or reference images (configured model). \
+pub const GENERIC_DESCRIPTION: &str =
+    "Generate video from text, a still image or reference images (configured model). \
 Pass `image_url` to animate an image or `reference_image_urls` for \
 reference-to-video. Video edit/extend workflows are not part of this \
 unified surface; use a dedicated provider-specific tool when one is \
@@ -819,9 +823,9 @@ pub fn build_dynamic_video_schema() -> Value {
         .iter()
         .filter_map(|m| m.as_object())
         .find(|m| {
-            active_model.as_ref().is_some_and(|active| {
-                m.get("id").and_then(Value::as_str) == Some(active.as_str())
-            })
+            active_model
+                .as_ref()
+                .is_some_and(|active| m.get("id").and_then(Value::as_str) == Some(active.as_str()))
         })
         .cloned()
         .unwrap_or_default();
@@ -932,7 +936,10 @@ pub fn build_dynamic_video_schema() -> Value {
     properties.insert("duration".to_string(), duration_param);
 
     // Tighten enums to the active backend's actual sets when declared.
-    for (key, caps_key) in [("aspect_ratio", "aspect_ratios"), ("resolution", "resolutions")] {
+    for (key, caps_key) in [
+        ("aspect_ratio", "aspect_ratios"),
+        ("resolution", "resolutions"),
+    ] {
         let mut param = static_prop(key);
         if let Some(declared) = caps.get(caps_key).and_then(Value::as_array) {
             if !declared.is_empty() {
