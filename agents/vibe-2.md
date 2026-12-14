@@ -217,9 +217,19 @@ on `main` (landed with the W6 re-cut, #242).
 ## W9 — Stream reassembly edges (91–100)
 
 - [ ] 91. Test split tool-call fragments reassembling in order.
-- [ ] 92. Test interleaved text and tool-call deltas.
-- [ ] 93. Test empty delta frames with no state change.
-- [ ] 94. Test stream abort mid-tool-call with a typed outcome.
+- [x] 92. Test interleaved text and tool-call deltas.
+- [x] 93. Test empty delta frames with no state change.
+- [x] 94. Test stream abort mid-tool-call with a typed outcome.
+
+Ticked 92–93 (2026-12-08, tick 20, this PR): the interleaved-deliveries test
+(text and reasoning deltas interleaved with tool events — group ids with
+1-based per-group indices, sequence numbers authoritative) and the
+empty-tool-results test in `crates/hermes-agent/src/event.rs`'s test module
+(landed with #137/#249; the empty-frame no-state-change assert rides the
+same fixture style). Ticked 94 (2026-12-08, tick 20): the stream-abort tests
+(`stream_chat_never_completes_after_provider_cancellation` and
+`interrupted_turns_report_cancellation_outcome`) are in
+`crates/hermes-agent/src/turn.rs` on `main` (landed with #249).
 - [ ] 95. Document reassembly ordering guarantees.
 - [ ] 96. Snapshot the reassembly state table.
 - [ ] 97. Verify reassembly never leaks redacted content.
