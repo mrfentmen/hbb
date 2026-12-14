@@ -465,11 +465,9 @@ pub fn model_dependencies(workflow: &Value) -> Vec<Value> {
 /// Embedding names inside one prompt string, in match order.
 pub fn embedding_names_in_text(text: &str) -> Vec<String> {
     let mut out = Vec::new();
-    for caps in EMBEDDING_RE.captures_iter(text) {
-        if let Ok(caps) = caps {
-            if let Some(m) = caps.get(1) {
-                out.push(m.as_str().to_string());
-            }
+    for caps in EMBEDDING_RE.captures_iter(text).flatten() {
+        if let Some(m) = caps.get(1) {
+            out.push(m.as_str().to_string());
         }
     }
     out
