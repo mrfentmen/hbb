@@ -323,7 +323,10 @@ fn get_bool(obj: &serde_json::Map<String, Value>, key: &str) -> Result<bool, Xls
     }
 }
 
-fn get_opt_string(obj: &serde_json::Map<String, Value>, key: &str) -> Result<Option<String>, XlsxCreateError> {
+fn get_opt_string(
+    obj: &serde_json::Map<String, Value>,
+    key: &str,
+) -> Result<Option<String>, XlsxCreateError> {
     match obj.get(key) {
         None => Ok(None),
         Some(Value::String(s)) => Ok(Some(s.clone())),
@@ -575,7 +578,10 @@ impl StylesBuilder {
             hyperlink: false,
         };
         b.xf_map.insert(key.clone(), 0);
-        b.xfs.push((key, "<xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/>".to_string()));
+        b.xfs.push((
+            key,
+            "<xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/>".to_string(),
+        ));
         b
     }
 
@@ -1093,12 +1099,16 @@ fn parse_sheet(spec: &Value) -> Result<SheetBuild, XlsxCreateError> {
             let range = o
                 .get("range")
                 .and_then(|v| v.as_str())
-                .ok_or_else(|| XlsxCreateError::InvalidSpec("validation range required".to_string()))?;
+                .ok_or_else(|| {
+                    XlsxCreateError::InvalidSpec("validation range required".to_string())
+                })?;
             range_boundaries(range)?;
             let formula1 = o
                 .get("formula1")
                 .and_then(|v| v.as_str())
-                .ok_or_else(|| XlsxCreateError::InvalidSpec("validation formula1 required".to_string()))?;
+                .ok_or_else(|| {
+                    XlsxCreateError::InvalidSpec("validation formula1 required".to_string())
+                })?;
             validations.push(Validation {
                 range: range.to_string(),
                 vtype: o
@@ -1186,7 +1196,7 @@ fn parse_sheet(spec: &Value) -> Result<SheetBuild, XlsxCreateError> {
         tables,
         unlock,
         password,
-    }
+    })
 }
 
 // ── cell xml ──────────────────────────────────────────────────────────────
@@ -1290,7 +1300,14 @@ fn split_data_ref(
     }
 }
 
-fn chart_xml(kind: &str, title: &Option<String>, sheet: &str, data: &str, cats: &Option<String>, titles: bool) -> String {
+fn chart_xml(
+    kind: &str,
+    title: &Option<String>,
+    sheet: &str,
+    data: &str,
+    cats: &Option<String>,
+    titles: bool,
+) -> String {
     let (tx_ref, val_ref) = split_data_ref(sheet, data, titles);
     let cat_ref = cats.as_ref().map(|c| qualify_ref(sheet, c));
     let title_xml = match title {

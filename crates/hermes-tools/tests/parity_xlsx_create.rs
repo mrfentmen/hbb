@@ -123,8 +123,14 @@ fn formula_normalization_adds_equals() {
 
 #[test]
 fn parse_typed_scalars_and_dates() {
-    assert_eq!(parse_typed(&json!(true), None).unwrap(), CellValue::Bool(true));
-    assert_eq!(parse_typed(&json!(false), None).unwrap(), CellValue::Bool(false));
+    assert_eq!(
+        parse_typed(&json!(true), None).unwrap(),
+        CellValue::Bool(true)
+    );
+    assert_eq!(
+        parse_typed(&json!(false), None).unwrap(),
+        CellValue::Bool(false)
+    );
     assert_eq!(parse_typed(&json!(null), None).unwrap(), CellValue::Empty);
     match parse_typed(&json!(1500.5), None).unwrap() {
         CellValue::Number(n) => assert!((n - 1500.5).abs() < 1e-9),
@@ -135,7 +141,10 @@ fn parse_typed_scalars_and_dates() {
         CellValue::Text("hi".to_string())
     );
     let d = parse_typed(&json!("2026-01-31"), Some("date")).unwrap();
-    assert_eq!(d, CellValue::Date(chrono::NaiveDate::from_ymd_opt(2026, 1, 31).unwrap()));
+    assert_eq!(
+        d,
+        CellValue::Date(chrono::NaiveDate::from_ymd_opt(2026, 1, 31).unwrap())
+    );
     assert!(parse_typed(&json!("not-a-date"), Some("date")).is_err());
     let dt = parse_typed(&json!("2026-01-31T00:00:00"), Some("datetime")).unwrap();
     match dt {
@@ -155,13 +164,15 @@ fn parse_cell_styling_and_errors() {
     assert_eq!(cell.fill.as_deref(), Some("FFDDEBF7"));
     assert_eq!(cell.border.as_deref(), Some("thin"));
     assert_eq!(cell.align.as_deref(), Some("center"));
-    let hyp = parse_cell(&json!({"value": "docs", "hyperlink": "https://example.com/docs"})).unwrap();
+    let hyp =
+        parse_cell(&json!({"value": "docs", "hyperlink": "https://example.com/docs"})).unwrap();
     assert_eq!(hyp.hyperlink.as_deref(), Some("https://example.com/docs"));
     let note = parse_cell(&json!({"value": 1, "note": "quarterly rate"})).unwrap();
     let n = note.note.expect("note");
     assert_eq!(n.text, "quarterly rate");
     assert_eq!(n.author, "xlsx-skill");
-    let note2 = parse_cell(&json!({"value": 1, "note": {"text": "check", "author": "QA"}})).unwrap();
+    let note2 =
+        parse_cell(&json!({"value": 1, "note": {"text": "check", "author": "QA"}})).unwrap();
     assert_eq!(note2.note.expect("note2").author, "QA");
     assert!(parse_cell(&json!({"value": 1, "border": "dash"})).is_err());
     assert!(parse_cell(&json!({"value": 1, "align": "justify"})).is_err());
@@ -204,7 +215,10 @@ fn create_features_roundtrip_matches_upstream_spec() {
     assert!(s1.contains("<v>1500.5</v>"), "B2 numeric");
     assert!(s1.contains("t=\"b\""), "bool type marker");
     // formula + number formats via style ids; formula text must be exact
-    assert!(s1.contains("<f>SUM(B2:B4)</f>"), "B6 formula without leading = in xml");
+    assert!(
+        s1.contains("<f>SUM(B2:B4)</f>"),
+        "B6 formula without leading = in xml"
+    );
     // dimensions / merges / freeze / autofilter
     assert!(s1.contains("<mergeCell ref=\"A8:C8\"/>"));
     assert!(s1.contains("topLeftCell=\"A2\"") && s1.contains("state=\"frozen\""));
@@ -319,18 +333,24 @@ fn tables_defined_names_hyperlinks_notes_protection() {
     assert!(comments.contains("quarterly rate"));
     assert!(comments.contains("QA"));
     assert!(parts.contains_key("xl/drawings/vmlDrawing1.vml"));
-    let rels = parts.get("xl/worksheets/_rels/sheet1.xml.rels").expect("sheet rels");
+    let rels = parts
+        .get("xl/worksheets/_rels/sheet1.xml.rels")
+        .expect("sheet rels");
     assert!(rels.contains("Target=\"https://example.com/docs\""));
     assert!(rels.contains("TargetMode=\"External\""));
     // unlocked cells carry an xf with locked=0 in styles
     let styles = &parts["xl/styles.xml"];
-    assert!(styles.contains("locked=\"0\""), "unlock maps to xf protection");
+    assert!(
+        styles.contains("locked=\"0\""),
+        "unlock maps to xf protection"
+    );
 }
 
 #[test]
 fn invalid_specs_fail_closed() {
     // unknown chart type (upstream KeyError) is a typed error here.
-    let bad_chart = json!({"sheets": [{"name": "S", "charts": [{"type": "nope", "data": "A1:A2"}]}]});
+    let bad_chart =
+        json!({"sheets": [{"name": "S", "charts": [{"type": "nope", "data": "A1:A2"}]}]});
     assert!(create_xlsx_bytes(&bad_chart).is_err());
     // validation without formula1 (upstream KeyError) errors.
     let bad_dv = json!({"sheets": [{"name": "S", "validations": [{"range": "A1:A2"}]}]});
@@ -359,8 +379,7 @@ fn file_write_and_empty_workbook() {
     let bytes = std::fs::read(&out).expect("read back");
     assert!(bytes.starts_with(b"PK"), "zip signature");
     // Empty spec yields zero sheets but still a valid package.
-    let (empty_bytes, empty_sheets) =
-        create_xlsx_bytes(&json!({"sheets": []})).expect("empty");
+    let (empty_bytes, empty_sheets) = create_xlsx_bytes(&json!({"sheets": []})).expect("empty");
     assert!(empty_sheets.is_empty());
     let parts = zip_parts(&empty_bytes);
     assert!(parts["xl/workbook.xml"].contains("<sheets></sheets>"));
