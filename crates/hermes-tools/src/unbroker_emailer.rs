@@ -288,7 +288,8 @@ pub fn split_subject_body(text: &str) -> (String, String) {
     match lines.next() {
         Some(first) if first.to_lowercase().starts_with("subject:") => {
             let subject = first.split_once(':').map(|(_, s)| s.trim()).unwrap_or("");
-            (subject.to_string(), lines.collect::<Vec<_>>().join("\n"))
+            let body = lines.collect::<Vec<_>>().join("\n");
+            (subject.to_string(), body.trim_start_matches('\n').to_string())
         }
         _ => ("Data removal request".to_string(), text.to_string()),
     }
@@ -963,6 +964,13 @@ fn split_multipart<'a>(body: &'a [u8], boundary: &str) -> Vec<&'a [u8]> {
         let mut part = &body[start + marker.len()..end];
         while part.starts_with(b"\r") || part.starts_with(b"\n") {
             part = &part[1..];
+        }
+        // The line break before the delimiter belongs to the boundary, not the
+        // part body (matching parsed email payloads, which exclude it).
+        if let Some(stripped) = part.strip_suffix(b"\r\n") {
+            part = stripped;
+        } else if let Some(stripped) = part.strip_suffix(b"\n") {
+            part = stripped;
         }
         if part.starts_with(b"--") {
             continue;
