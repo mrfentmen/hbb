@@ -130,23 +130,10 @@ fn permute_mean_matches_manual_computation() {
 fn analyze_tables_groups_sorts_and_reports_metadata() {
     let donations = parse_csv(donations_csv());
     let contracts = parse_csv(contracts_csv());
-    let payload = analyze_tables(
-        &donations,
-        &contracts,
-        None,
-        "contracts.csv",
-        "date",
-        "amount",
-        "donor",
-        "recipient",
-        "date",
-        "vendor",
-        50,
-        3,
-        0.05,
-        Some(1),
-    )
-    .expect("analyze");
+    let mut opts = TimingOptions::new("donations.csv", "contracts.csv", "timing.json");
+    opts.n_permutations = 50;
+    opts.seed = Some(1);
+    let payload = analyze_tables(&donations, &contracts, None, &opts).expect("analyze");
     let meta = payload.get("metadata").expect("metadata");
     // Bob has 1 donation < min_donations=3, so skipped; Alice tested.
     assert_eq!(meta.get("n_pairs_tested").and_then(Value::as_u64), Some(1));
@@ -206,23 +193,10 @@ fn analyze_tables_recipient_lookup_and_amount_fallback() {
         ]),
     ];
     let contracts = parse_csv(contracts_csv());
-    let payload = analyze_tables(
-        &donations,
-        &contracts,
-        None,
-        "c.csv",
-        "date",
-        "amount",
-        "donor",
-        "recipient",
-        "date",
-        "vendor",
-        20,
-        3,
-        0.05,
-        Some(2),
-    )
-    .expect("analyze");
+    let mut opts = TimingOptions::new("donations.csv", "c.csv", "timing.json");
+    opts.n_permutations = 20;
+    opts.seed = Some(2);
+    let payload = analyze_tables(&donations, &contracts, None, &opts).expect("analyze");
     let results = payload
         .get("results")
         .and_then(Value::as_array)
@@ -249,23 +223,11 @@ fn analyze_tables_cross_links_gate_and_vendor_mapping() {
     // With cross-links present, Bob (not a left_name) is skipped even with
     // min_donations=1, and Alice maps donor -> vendor names.
     let links = parse_csv("left_name,right_name\nAlice,Alice\n");
-    let payload = analyze_tables(
-        &donations,
-        &contracts,
-        Some(&links),
-        "c.csv",
-        "date",
-        "amount",
-        "donor",
-        "recipient",
-        "date",
-        "vendor",
-        20,
-        1,
-        0.05,
-        Some(3),
-    )
-    .expect("analyze");
+    let mut opts = TimingOptions::new("donations.csv", "c.csv", "timing.json");
+    opts.n_permutations = 20;
+    opts.min_donations = 1;
+    opts.seed = Some(3);
+    let payload = analyze_tables(&donations, &contracts, Some(&links), &opts).expect("analyze");
     let meta = payload.get("metadata").expect("metadata");
     assert_eq!(meta.get("n_pairs_tested").and_then(Value::as_u64), Some(1));
     assert_eq!(meta.get("n_pairs_skipped").and_then(Value::as_u64), Some(1));
@@ -275,23 +237,11 @@ fn analyze_tables_cross_links_gate_and_vendor_mapping() {
 fn analyze_tables_no_award_dates_is_an_error() {
     let donations = parse_csv(donations_csv());
     let contracts = parse_csv("vendor,date\nAcme,not-a-date\n");
-    let err = analyze_tables(
-        &donations,
-        &contracts,
-        None,
-        "contracts.csv",
-        "date",
-        "amount",
-        "donor",
-        "recipient",
-        "date",
-        "vendor",
-        10,
-        1,
-        0.05,
-        Some(1),
-    )
-    .expect_err("must fail");
+    let mut opts = TimingOptions::new("donations.csv", "contracts.csv", "timing.json");
+    opts.n_permutations = 10;
+    opts.min_donations = 1;
+    opts.seed = Some(1);
+    let err = analyze_tables(&donations, &contracts, None, &opts).expect_err("must fail");
     assert_eq!(err.to_string(), "No parseable dates in contracts.csv/date");
 }
 

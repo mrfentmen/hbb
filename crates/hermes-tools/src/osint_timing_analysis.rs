@@ -393,22 +393,12 @@ pub fn analyze_tables(
     donations: &[CsvRow],
     contracts: &[CsvRow],
     cross_links: Option<&[CsvRow]>,
-    contracts_label: &str,
-    donation_date_col: &str,
-    donation_amount_col: &str,
-    donation_donor_col: &str,
-    donation_recipient_col: &str,
-    contract_date_col: &str,
-    contract_vendor_col: &str,
-    n_permutations: usize,
-    min_donations: usize,
-    p_threshold: f64,
-    seed: Option<i64>,
+    opts: &TimingOptions,
 ) -> Result<Value, TimingError> {
-    if n_permutations == 0 {
+    if opts.n_permutations == 0 {
         return Err(TimingError::EmptyPermutations);
     }
-    let mut rng = TimingRng::new(seed_u64(seed));
+    let mut rng = TimingRng::new(seed_u64(opts.seed));
 
     let mut donor_to_vendors: HashMap<String, HashSet<String>> = HashMap::new();
     if let Some(rows) = cross_links {
@@ -423,19 +413,19 @@ pub fn analyze_tables(
     let mut vendor_to_award_dates: HashMap<String, Vec<NaiveDate>> = HashMap::new();
     let mut all_award_dates: Vec<NaiveDate> = Vec::new();
     for row in contracts {
-        let Some(d) = parse_date(cell(row, contract_date_col)) else {
+        let Some(d) = parse_date(cell(row, &opts.contract_date_col)) else {
             continue;
         };
         vendor_to_award_dates
-            .entry(cell(row, contract_vendor_col).trim().to_string())
+            .entry(cell(row, &opts.contract_vendor_col).trim().to_string())
             .or_default()
             .push(d);
         all_award_dates.push(d);
     }
     if all_award_dates.is_empty() {
         return Err(TimingError::NoAwardDates(
-            contracts_label.to_string(),
-            contract_date_col.to_string(),
+            opts.contracts_path.clone(),
+            opts.contract_date_col.clone(),
         ));
     }
     let global_min = *all_award_dates.iter().min().expect("non-empty");
@@ -443,11 +433,11 @@ pub fn analyze_tables(
 
     let mut grouped: IndexMap<(String, String), Vec<(NaiveDate, f64)>> = IndexMap::new();
     for row in donations {
-        let donor = cell(row, donation_donor_col).trim().to_string();
-        let recip = cell(row, donation_recipient_col).trim().to_string();
-        let date = parse_date(cell(row, donation_date_col));
+        let donor = cell(row, &opts.donation_donor_col).trim().to_string();
+        let recip = cell(row, &opts.donation_recipient_col).trim().to_string();
+        let date = parse_date(cell(row, &opts.donation_date_col));
         let amount = {
-            let raw = cell(row, donation_amount_col);
+            let raw = cell(row, &opts.donation_amount_col);
             if raw.trim().is_empty() {
                 0.0
             } else {
@@ -464,7 +454,7 @@ pub fn analyze_tables(
     let mut results: Vec<Value> = Vec::new();
     let mut skipped: usize = 0;
     for ((donor, recip), records) in &grouped {
-        if records.len() < min_donations {
+        if records.len() < opts.min_donations {
             skipped += 1;
             continue;
         }
@@ -503,7 +493,7 @@ pub fn analyze_tables(
                 .map(|d| nearest_distance(*d, &award_dates) as f64)
                 .collect::<Vec<_>>(),
         );
-        let permuted_means: Vec<f64> = (0..n_permutations)
+        let permuted_means: Vec<f64> = (0..opts.n_permutations)
             .map(|_| {
                 permute_mean(
                     award_dates.len(),
@@ -515,7 +505,7 @@ pub fn analyze_tables(
             })
             .collect();
         let p_value = permuted_means.iter().filter(|m| **m <= observed).count() as f64
-            / n_permutations as f64;
+            / opts.n_permutations as f64;
         let null_mean = mean(&permuted_means);
         let null_std = {
             let s = pstdev(&permuted_means);
@@ -537,7 +527,7 @@ pub fn analyze_tables(
             "null_mean_days": py_round(null_mean, 2),
             "p_value": py_round(p_value, 4),
             "effect_size_sd": py_round(effect_size, 2),
-            "significant": p_value < p_threshold,
+            "significant": p_value < opts.p_threshold,
             "total_donation_amount": py_round(total, 2),
         }));
     }
@@ -558,10 +548,10 @@ pub fn analyze_tables(
         .count();
     Ok(json!({
         "metadata": {
-            "n_permutations": n_permutations,
-            "min_donations": min_donations,
-            "p_threshold": p_threshold,
-            "seed": seed,
+            "n_permutations": opts.n_permutations,
+            "min_donations": opts.min_donations,
+            "p_threshold": opts.p_threshold,
+            "seed": opts.seed,
             "n_pairs_tested": results.len(),
             "n_pairs_skipped": skipped,
             "n_significant": n_significant,
@@ -580,22 +570,7 @@ pub fn analyze(opts: &TimingOptions) -> Result<Value, TimingError> {
         Some(p) => Some(read_csv(Path::new(p))?),
         None => None,
     };
-    let payload = analyze_tables(
-        &donations,
-        &contracts,
-        cross_rows.as_deref(),
-        &opts.contracts_path,
-        &opts.donation_date_col,
-        &opts.donation_amount_col,
-        &opts.donation_donor_col,
-        &opts.donation_recipient_col,
-        &opts.contract_date_col,
-        &opts.contract_vendor_col,
-        opts.n_permutations,
-        opts.min_donations,
-        opts.p_threshold,
-        opts.seed,
-    )?;
+    let payload = analyze_tables(&donations, &contracts, cross_rows.as_deref(), opts)?;
     let out = Path::new(&opts.out_path);
     if let Some(parent) = out.parent() {
         if !parent.as_os_str().is_empty() {
