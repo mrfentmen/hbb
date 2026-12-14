@@ -1,7 +1,7 @@
 # Buffy AFK cycle 25 — ledger verification and test-row gate
 
-State (2026-12-14, origin/main `5e36591e7`): strict completion **1.07%**
-(194/18093), production **3.01%** (192/6383). Header read from
+State (2026-12-14, origin/main `faf8e5727`): strict completion **1.08%**
+(195/18093), production **3.02%** (193/6383). Header read from
 `CONVERSION-LEDGER.md`; counts recomputed with `jq` from
 `tools/inventory.json` and `tools/port_status.json` and they match.
 Skills active: ponytail, caveman, rust-best-practices. No local execution
@@ -53,13 +53,22 @@ Why the parity gate rejects them:
 
 ## Cycle 25 report
 
-- Status overlays merged: #1460 (9 rows), #1468 (3 rows), #1477 (1 row).
-  Ledger PRs merged: #1466 (190), #1470 (193), #1479 (194). Header on main:
-  1.07% (194/18093), production 3.01% (192/6383).
+- Status overlays merged: #1460 (9 rows), #1468 (3 rows), #1477 (1 row),
+  #1486 (1 row + 32 stale keys dropped). Ledger PRs merged: #1466 (190),
+  #1470 (193), #1479 (194), #1488 (195). Header on main: 1.08%
+  (195/18093), production 3.02% (193/6383).
 - Module PRs merged: #1094 `docx_edit`, #1074 `fetch_icij_offshore`,
   #1066 `entity_resolution`, besides the 13 merged earlier in the day.
-- `jq` cross-checks: inventory done 194, production done 192, total modules
-  18093, `port_status` done 194, summary 194/105/17794 and 192/105/6086,
-  package sums 194/105/17794. Ledger table matches all six numbers.
-- Open: #1087 red on ubuntu job 151990794356 (run 49384221920); 11 DIRTY,
-  8 UNSTABLE, 771 UNKNOWN after GitHub recompute.
+- `jq` cross-checks: inventory done 195, production done 193, total modules
+  18093, `port_status` keys 300 / done 195 / partial 105, summary
+  195/105/17793 and 193/105/6085, package sums 195/105/17793. Ledger table
+  matches all six numbers; done-key sets are equal; orphan keys are 0.
+- Cycle 26: #1132 merged and its reddit row closed (lib.rs:80, parity_reddit).
+  #1196 merged but `hermes_cli.config_defaults` stays missing because no
+  parity test references the module. #798 merged; its 21 `tests.tools` rows
+  stay missing because the files document partial scope. 32 stale
+  `port_status` keys (renamed packages, old `hermes_state_*`, `utils` alias)
+  were deleted.
+- Open red queue at census: GitHub reported all 783 open PRs UNKNOWN, so no
+  per-PR failing check was available then; #1077 failed macOS and #1086 listed
+  no failing check earlier in the day.
