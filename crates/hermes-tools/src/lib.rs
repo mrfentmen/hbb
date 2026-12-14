@@ -55,6 +55,7 @@ pub mod open_preview_tool;
 pub mod osint_fetch_wikipedia;
 pub mod package;
 pub mod path_security;
+pub mod polymarket;
 pub mod portal_errors;
 pub mod process_registry_checkpoint;
 pub mod process_registry_output_log;
