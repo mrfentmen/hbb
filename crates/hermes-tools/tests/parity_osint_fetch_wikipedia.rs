@@ -342,7 +342,7 @@ fn get_for_full() -> HashMap<String, Value> {
     );
     m.insert(
         "qid".to_string(),
-        json!({"query": {"pages": {"1": {"pageprops": {"wikibase_item": "Q7259"}}}}}}),
+                    json!({"query": {"pages": {"1": {"pageprops": {"wikibase_item": "Q7259"}}}}}),
     );
     m.insert(
         "claims".to_string(),
@@ -353,7 +353,7 @@ fn get_for_full() -> HashMap<String, Value> {
     );
     m.insert(
         "labels".to_string(),
-        json!({"entities": {"Q5": {"labels": {"en": {"value": "human"}}}}}}),
+                    json!({"entities": {"Q5": {"labels": {"en": {"value": "human"}}}}}),
     );
     m
 }
