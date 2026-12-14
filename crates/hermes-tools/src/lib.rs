@@ -63,6 +63,7 @@ pub mod process_registry_wsl;
 pub mod read_extract;
 pub mod read_preview_tool;
 pub mod read_terminal_tool;
+pub mod rss_feed;
 pub mod skill;
 pub mod skill_provenance;
 pub mod skills_grounded_citations_hermes_home;
