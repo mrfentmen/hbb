@@ -10,6 +10,7 @@ rust-version.workspace = true
 hermes-cli = { path = "../hermes-cli" }
 hermes-constants = { path = "../hermes-constants" }
 hermes-time = { path = "../hermes-time" }
+hermes-utils = { path = "../hermes-utils" }
 libc = { version = "0.2", default-features = false }
 serde_yaml.workspace = true
 rusqlite = { version = "0.37", features = ["bundled"] }
