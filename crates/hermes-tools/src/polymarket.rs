@@ -481,7 +481,7 @@ pub fn render_price(token_id: &str, buy: &Value, mid: &Value, spread: &Value) ->
 
 /// Sort key for orderbook levels (upstream `float(x.get("price", 0))`).
 fn level_price(level: &Value) -> f64 {
-    level.get("price").and_then(|v| parse_f64(v)).unwrap_or(0.0)
+    level.get("price").and_then(parse_f64).unwrap_or(0.0)
 }
 
 /// Format an orderbook size (upstream `float(size)` with `>10.2f`).
@@ -574,7 +574,7 @@ pub fn render_history(history_data: &Value, interval: &str) -> String {
         history.len()
     );
     for pt in &history {
-        let t = pt.get("t").and_then(|v| parse_f64(v)).unwrap_or(0.0);
+        let t = pt.get("t").and_then(parse_f64).unwrap_or(0.0);
         let secs = t.floor() as i64;
         let nanos = ((t - t.floor()) * 1_000_000_000.0).max(0.0) as u32;
         let ts = Utc
@@ -610,7 +610,7 @@ pub fn render_trades(trades: &Value) -> String {
                 .cloned()
                 .unwrap_or(Value::String("?".to_string())),
         );
-        let size = t.get("size").and_then(|v| parse_f64(v)).unwrap_or(0.0);
+        let size = t.get("size").and_then(parse_f64).unwrap_or(0.0);
         let outcome = field_string(t, "outcome", "?");
         let title_full = field_string(t, "title", "?");
         let title: String = title_full.chars().take(50).collect();
