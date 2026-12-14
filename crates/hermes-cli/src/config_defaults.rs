@@ -187,7 +187,7 @@ impl OptionalEnvVars {
         };
         let mut state = self.state.lock();
         // Another reader published first.
-        let published = match &state.armed {
+        let published = match &mut state.armed {
             Some(current) if Arc::ptr_eq(&current.fill, &armed.fill) => current.published.take(),
             _ => return,
         };
@@ -370,7 +370,7 @@ impl Category {
             entry.insert("password".into(), json!(password));
         }
         entry.insert("category".into(), json!(self.category));
-        if overrides.advanced.unwrap_or(Some(Some(self.advanced))) == Some(true) {
+        if overrides.advanced.unwrap_or(Some(self.advanced)) == Some(true) {
             entry.insert("advanced".into(), json!(true));
         }
         entry
