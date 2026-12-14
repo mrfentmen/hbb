@@ -223,7 +223,7 @@ fn init_ranges_match_upstream() {
     for f in init_fireflies(&mut rng, W, H) {
         assert!((20..=W - 20).contains(&f.x));
         assert!((H / 4..=H - 20).contains(&f.y));
-        assert!((0.0..6.28).contains(&f.phase));
+        assert!((0.0..PHASE_MAX).contains(&f.phase));
         assert!((0.3..0.8).contains(&f.speed));
     }
     for s in init_sparkles(&mut rng, W, H) {
