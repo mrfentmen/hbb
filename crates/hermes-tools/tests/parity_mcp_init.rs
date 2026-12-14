@@ -57,6 +57,19 @@ fn facade_resolves_documented_purposes_and_rejects_unknown() {
     assert_eq!(module_purpose("not_a_module"), None);
 }
 
+/// Every manifest entry resolves to its own purpose; lookup stays exact.
+#[test]
+fn facade_purpose_lookup_covers_manifest_without_fuzzy_matches() {
+    for (name, purpose) in MODULES {
+        assert!(!name.is_empty(), "empty module name");
+        assert!(!purpose.is_empty(), "empty purpose for {name}");
+        assert_eq!(module_purpose(*name), Some(*purpose), "purpose for {name}");
+    }
+    assert_eq!(module_purpose("Schema_Cache"), None);
+    assert_eq!(module_purpose("schema_cache "), None);
+    assert_eq!(module_purpose("schema_cache_extra"), None);
+}
+
 /// The facade's load-bearing contract is that it imports nothing.
 #[test]
 fn facade_carries_import_nothing_contract() {
