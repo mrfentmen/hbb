@@ -17,6 +17,7 @@ pub mod photon;
 pub mod raft;
 pub mod simplex;
 pub mod slack;
+pub mod slack_reactions_context;
 pub mod sms;
 pub mod teams;
 pub mod telegram;
