@@ -56,9 +56,8 @@ static TAG_RE: Lazy<Regex> = Lazy::new(|| Regex::new(r"<[^>]+>").unwrap());
 static WS_RE: Lazy<Regex> = Lazy::new(|| Regex::new(r"\s+").unwrap());
 static FOOTER_RE: Lazy<Regex> =
     Lazy::new(|| Regex::new(r"submitted by\s+/u/\S+|\[link\]|\[comments\]").unwrap());
-static THREAD_RE: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)reddit\.com/r/([^/]+)/comments/([a-z0-9]+)").unwrap()
-});
+static THREAD_RE: Lazy<Regex> =
+    Lazy::new(|| Regex::new(r"(?i)reddit\.com/r/([^/]+)/comments/([a-z0-9]+)").unwrap());
 
 /// Typed Reddit failures. Messages mirror the upstream `print(..., file=sys.stderr)`
 /// texts so CLI output stays identical; no URL or secret is carried.
@@ -122,23 +121,27 @@ pub fn html_unescape_once(s: &str) -> String {
         if bytes[i] == b'&' {
             if let Some(semi) = s[i..].find(';') {
                 let entity = &s[i + 1..i + semi];
-                let replacement: Option<String> = if entity.starts_with("#x") || entity.starts_with("#X") {
-                    u32::from_str_radix(&entity[2..], 16)
-                        .ok()
-                        .and_then(char::from_u32)
-                        .map(|c| c.to_string())
-                } else if let Some(num) = entity.strip_prefix('#') {
-                    num.parse::<u32>().ok().and_then(char::from_u32).map(|c| c.to_string())
-                } else {
-                    match entity {
-                        "amp" => Some("&".to_string()),
-                        "lt" => Some("<".to_string()),
-                        "gt" => Some(">".to_string()),
-                        "quot" => Some("\"".to_string()),
-                        "apos" => Some("'".to_string()),
-                        _ => None,
-                    }
-                };
+                let replacement: Option<String> =
+                    if entity.starts_with("#x") || entity.starts_with("#X") {
+                        u32::from_str_radix(&entity[2..], 16)
+                            .ok()
+                            .and_then(char::from_u32)
+                            .map(|c| c.to_string())
+                    } else if let Some(num) = entity.strip_prefix('#') {
+                        num.parse::<u32>()
+                            .ok()
+                            .and_then(char::from_u32)
+                            .map(|c| c.to_string())
+                    } else {
+                        match entity {
+                            "amp" => Some("&".to_string()),
+                            "lt" => Some("<".to_string()),
+                            "gt" => Some(">".to_string()),
+                            "quot" => Some("\"".to_string()),
+                            "apos" => Some("'".to_string()),
+                            _ => None,
+                        }
+                    };
                 if let Some(rep) = replacement {
                     out.push_str(&rep);
                     i += semi + 1;
@@ -193,8 +196,7 @@ pub fn reset_seconds(headers: &HashMap<String, String>) -> u64 {
 
 /// Header-slice variant used by the HTTP layer (same math as [`reset_seconds`]).
 pub fn reset_seconds_pairs(headers: &[(String, String)]) -> u64 {
-    let map: HashMap<String, String> =
-        headers.iter().cloned().collect();
+    let map: HashMap<String, String> = headers.iter().cloned().collect();
     reset_seconds(&map)
 }
 
@@ -251,14 +253,21 @@ pub fn encode_params(params: &[(&str, Option<String>)]) -> String {
 /// a dev-dependency of this crate, so the 30-line encoder lives here
 /// rather than adding a dependency.
 pub fn base64_encode(bytes: &[u8]) -> String {
-    const TABLE: &[u8; 64] =
-        b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out = String::new();
     let mut i = 0;
     while i < bytes.len() {
         let b0 = bytes[i] as u32;
-        let b1 = if i + 1 < bytes.len() { bytes[i + 1] as u32 } else { 0 };
-        let b2 = if i + 2 < bytes.len() { bytes[i + 2] as u32 } else { 0 };
+        let b1 = if i + 1 < bytes.len() {
+            bytes[i + 1] as u32
+        } else {
+            0
+        };
+        let b2 = if i + 2 < bytes.len() {
+            bytes[i + 2] as u32
+        } else {
+            0
+        };
         let n = (b0 << 16) | (b1 << 8) | b2;
         out.push(TABLE[((n >> 18) & 63) as usize] as char);
         out.push(TABLE[((n >> 12) & 63) as usize] as char);
@@ -288,8 +297,7 @@ pub fn time_param_for_sort(sort: &str, time: &str) -> Option<String> {
 
 /// Upstream `_api` URL: `{OAUTH}{path}?raw_json=1&...` (`None` values dropped).
 pub fn api_url(path: &str, params: &[(&str, Option<String>)]) -> String {
-    let mut all: Vec<(&str, Option<String>)> =
-        vec![("raw_json", Some("1".to_string()))];
+    let mut all: Vec<(&str, Option<String>)> = vec![("raw_json", Some("1".to_string()))];
     all.extend(params.iter().cloned());
     format!("{OAUTH}{path}?{}", encode_params(&all))
 }
@@ -336,11 +344,13 @@ fn value_str(v: &Value, key: &str) -> Option<String> {
 }
 
 fn value_i64(v: &Value, key: &str) -> Option<i64> {
-    v.get(key).and_then(|n| n.as_i64().or_else(|| n.as_f64().map(|f| f.trunc() as i64)))
+    v.get(key)
+        .and_then(|n| n.as_i64().or_else(|| n.as_f64().map(|f| f.trunc() as i64)))
 }
 
 fn value_f64(v: &Value, key: &str) -> Option<f64> {
-    v.get(key).and_then(|n| n.as_f64().or_else(|| n.as_i64().map(|i| i as f64)))
+    v.get(key)
+        .and_then(|n| n.as_f64().or_else(|| n.as_i64().map(|i| i as f64)))
 }
 
 /// Upstream `_post_from_api(child)`.
@@ -359,11 +369,12 @@ pub fn post_from_api(child: &Value) -> Result<RedditPost, RedditError> {
         num_comments: value_i64(d, "num_comments"),
         created_utc: value_f64(d, "created_utc"),
         created: None,
-        url: permalink
-            .map(|p| format!("{WWW}{p}"))
-            .or(direct.clone()),
+        url: permalink.map(|p| format!("{WWW}{p}")).or(direct.clone()),
         external_url: if is_self { None } else { direct },
-        body: truncate_chars(d.get("selftext").and_then(Value::as_str).unwrap_or(""), BODY_TRUNC),
+        body: truncate_chars(
+            d.get("selftext").and_then(Value::as_str).unwrap_or(""),
+            BODY_TRUNC,
+        ),
     })
 }
 
@@ -375,7 +386,9 @@ pub fn flatten_comments(children: &Value) -> Vec<RedditComment> {
 }
 
 fn flatten_into(children: &Value, depth: usize, out: &mut Vec<RedditComment>) {
-    let Some(list) = children.as_array() else { return };
+    let Some(list) = children.as_array() else {
+        return;
+    };
     for c in list {
         if c.get("kind").and_then(Value::as_str) != Some("t1") {
             continue;
@@ -388,7 +401,10 @@ fn flatten_into(children: &Value, depth: usize, out: &mut Vec<RedditComment>) {
             depth,
             created_utc: value_f64(d, "created_utc"),
             created: None,
-            body: truncate_chars(d.get("body").and_then(Value::as_str).unwrap_or(""), BODY_TRUNC),
+            body: truncate_chars(
+                d.get("body").and_then(Value::as_str).unwrap_or(""),
+                BODY_TRUNC,
+            ),
             url: permalink.map(|p| format!("{WWW}{p}")),
         });
         if let Some(replies) = d.get("replies") {
@@ -419,7 +435,10 @@ pub fn posts_from_listing(data: &Value) -> Result<Vec<RedditPost>, RedditError> 
 }
 
 /// Upstream `api_thread` pure step: `(post, comments[:limit])`.
-pub fn thread_from_api(data: &Value, limit: i64) -> Result<(RedditPost, Vec<RedditComment>), RedditError> {
+pub fn thread_from_api(
+    data: &Value,
+    limit: i64,
+) -> Result<(RedditPost, Vec<RedditComment>), RedditError> {
     let post_child = data
         .get(0)
         .and_then(|v| v.get("data"))
@@ -440,17 +459,16 @@ pub fn thread_from_api(data: &Value, limit: i64) -> Result<(RedditPost, Vec<Redd
 
 /// Upstream `cmd_user` OAuth per-child step: `t3` posts stay posts,
 /// anything else goes through `_flatten_comments([child])[0]`.
-pub fn user_child_to_comment_or_post(
-    child: &Value,
-) -> Result<EitherPostOrComment, RedditError> {
+pub fn user_child_to_comment_or_post(child: &Value) -> Result<EitherPostOrComment, RedditError> {
     if child.get("kind").and_then(Value::as_str) == Some("t3") {
         Ok(EitherPostOrComment::Post(post_from_api(child)?))
     } else {
         let wrapped = Value::Array(vec![child.clone()]);
         let mut flat = flatten_comments(&wrapped);
-        flat.into_iter().next().map(EitherPostOrComment::Comment).ok_or_else(|| {
-            RedditError::Missing("data.children[] comment data".to_string())
-        })
+        flat.into_iter()
+            .next()
+            .map(EitherPostOrComment::Comment)
+            .ok_or_else(|| RedditError::Missing("data.children[] comment data".to_string()))
     }
 }
 
@@ -475,7 +493,10 @@ pub struct AtomEntry {
     pub body: String,
 }
 
-fn child_element<'a, 'input>(node: roxmltree::Node<'a, 'input>, local: &str) -> Option<roxmltree::Node<'a, 'input>> {
+fn child_element<'a, 'input>(
+    node: roxmltree::Node<'a, 'input>,
+    local: &str,
+) -> Option<roxmltree::Node<'a, 'input>> {
     node.children().find(|n| {
         n.is_element() && n.tag_name().name() == local && n.tag_name().namespace() == Some(ATOM_NS)
     })
@@ -498,20 +519,34 @@ pub fn entries_from_atom_xml(xml: &str) -> Result<Vec<AtomEntry>, RedditError> {
     let root = doc.root_element();
     let mut out = Vec::new();
     for entry in root.children().filter(|n| {
-        n.is_element() && n.tag_name().name() == "entry" && n.tag_name().namespace() == Some(ATOM_NS)
+        n.is_element()
+            && n.tag_name().name() == "entry"
+            && n.tag_name().namespace() == Some(ATOM_NS)
     }) {
-        let title_raw = child_element(entry, "title").map(element_text).unwrap_or_default();
+        let title_raw = child_element(entry, "title")
+            .map(element_text)
+            .unwrap_or_default();
         let author_raw = child_element(entry, "author")
             .and_then(|a| child_element(a, "name"))
             .map(element_text)
             .unwrap_or_default();
         let author = {
             let stripped = author_raw.replace("/u/", "");
-            if stripped.is_empty() { None } else { Some(stripped) }
+            if stripped.is_empty() {
+                None
+            } else {
+                Some(stripped)
+            }
         };
-        let created = child_element(entry, "updated").map(element_text).filter(|s| !s.is_empty());
-        let url = child_element(entry, "link").and_then(|l| l.attribute("href")).map(|s| s.to_string());
-        let content_raw = child_element(entry, "content").map(element_text).unwrap_or_default();
+        let created = child_element(entry, "updated")
+            .map(element_text)
+            .filter(|s| !s.is_empty());
+        let url = child_element(entry, "link")
+            .and_then(|l| l.attribute("href"))
+            .map(|s| s.to_string());
+        let content_raw = child_element(entry, "content")
+            .map(element_text)
+            .unwrap_or_default();
         out.push(AtomEntry {
             title: strip_html(Some(&title_raw)),
             author,
@@ -525,7 +560,9 @@ pub fn entries_from_atom_xml(xml: &str) -> Result<Vec<AtomEntry>, RedditError> {
 
 /// Upstream `atom_thread` pure step: first entry is the post, the rest are
 /// flat comments; errors when the feed is empty.
-pub fn atom_thread_from_entries(entries: &[AtomEntry]) -> Result<(AtomEntry, Vec<AtomEntry>), RedditError> {
+pub fn atom_thread_from_entries(
+    entries: &[AtomEntry],
+) -> Result<(AtomEntry, Vec<AtomEntry>), RedditError> {
     if entries.is_empty() {
         return Err(RedditError::EmptyFeed);
     }
@@ -542,7 +579,11 @@ fn fmt_opt(v: Option<i64>) -> String {
 
 /// Upstream `render` `doctor` arm: `k: v` per line in insertion order.
 pub fn render_doctor(lines: &[(&str, String)]) -> String {
-    lines.iter().map(|(k, v)| format!("{k}: {v}")).collect::<Vec<_>>().join("\n")
+    lines
+        .iter()
+        .map(|(k, v)| format!("{k}: {v}"))
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 /// Upstream `render` `thread` arm for an OAuth post.
@@ -615,7 +656,10 @@ pub fn render_listing_row(
     author: Option<&str>,
     url: Option<&str>,
 ) -> String {
-    let headline = title.filter(|t| !t.is_empty()).map(|t| t.to_string()).unwrap_or_else(|| truncate_chars(body, 80));
+    let headline = title
+        .filter(|t| !t.is_empty())
+        .map(|t| t.to_string())
+        .unwrap_or_else(|| truncate_chars(body, 80));
     let score = score.map(|n| format!(" ↑{n}")).unwrap_or_default();
     let nc = num_comments.map(|n| format!(" 💬{n}")).unwrap_or_default();
     let mut row = format!(
@@ -646,10 +690,27 @@ pub fn render_listing(rows: &[String]) -> String {
 /// Upstream subcommand choice.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RedditCommand {
-    Sub { name: String, sort: String, time: String, limit: i64 },
-    Search { query: String, sub: Option<String>, sort: String, time: String, limit: i64 },
-    Thread { url: String, limit: i64 },
-    User { name: String, limit: i64 },
+    Sub {
+        name: String,
+        sort: String,
+        time: String,
+        limit: i64,
+    },
+    Search {
+        query: String,
+        sub: Option<String>,
+        sort: String,
+        time: String,
+        limit: i64,
+    },
+    Thread {
+        url: String,
+        limit: i64,
+    },
+    User {
+        name: String,
+        limit: i64,
+    },
     Doctor,
 }
 
@@ -661,14 +722,17 @@ pub struct CliArgs {
 }
 
 fn parse_i64(raw: &str, flag: &str) -> Result<i64, String> {
-    raw.parse::<i64>().map_err(|_| format!("argument {flag}: invalid int value: '{raw}'"))
+    raw.parse::<i64>()
+        .map_err(|_| format!("argument {flag}: invalid int value: '{raw}'"))
 }
 
 /// Upstream `main` argument parsing (subcommands, defaults, `choices`),
 /// without the process exit: invalid input is `Err(message)`.
 pub fn parse_cli(argv: &[String]) -> Result<CliArgs, String> {
     let mut args = argv.iter().map(String::as_str).collect::<Vec<_>>();
-    if !args.is_empty() && (args[0] == "reddit" || args[0].ends_with("/reddit") || args[0].ends_with("reddit.py")) {
+    if !args.is_empty()
+        && (args[0] == "reddit" || args[0].ends_with("/reddit") || args[0].ends_with("reddit.py"))
+    {
         args.remove(0);
     }
     let mut json = false;
@@ -680,11 +744,17 @@ pub fn parse_cli(argv: &[String]) -> Result<CliArgs, String> {
             rest.push(a);
         }
     }
-    let (cmd, tail) = rest.split_first().ok_or_else(|| "the following arguments are required: cmd".to_string())?;
+    let (cmd, tail) = rest
+        .split_first()
+        .ok_or_else(|| "the following arguments are required: cmd".to_string())?;
     match *cmd {
         "sub" => {
-            let (mut name, mut sort, mut time, mut limit) =
-                (None, SUB_SORT_DEFAULT.to_string(), SUB_TIME_DEFAULT.to_string(), LISTING_LIMIT_DEFAULT);
+            let (mut name, mut sort, mut time, mut limit) = (
+                None,
+                SUB_SORT_DEFAULT.to_string(),
+                SUB_TIME_DEFAULT.to_string(),
+                LISTING_LIMIT_DEFAULT,
+            );
             let mut it = tail.iter().peekable();
             if let Some(v) = it.peek() {
                 if !v.starts_with("--") {
@@ -692,17 +762,26 @@ pub fn parse_cli(argv: &[String]) -> Result<CliArgs, String> {
                     it.next();
                 }
             }
-            let name = name.ok_or_else(|| "the following arguments are required: name".to_string())?;
+            let name =
+                name.ok_or_else(|| "the following arguments are required: name".to_string())?;
             while let Some(flag) = it.next() {
                 match *flag {
                     "--sort" => {
-                        sort = it.next().ok_or_else(|| "argument --sort: expected one argument".to_string())?.to_string();
+                        sort = it
+                            .next()
+                            .ok_or_else(|| "argument --sort: expected one argument".to_string())?
+                            .to_string();
                     }
                     "--time" => {
-                        time = it.next().ok_or_else(|| "argument --time: expected one argument".to_string())?.to_string();
+                        time = it
+                            .next()
+                            .ok_or_else(|| "argument --time: expected one argument".to_string())?
+                            .to_string();
                     }
                     "--limit" => {
-                        let raw = it.next().ok_or_else(|| "argument --limit: expected one argument".to_string())?;
+                        let raw = it
+                            .next()
+                            .ok_or_else(|| "argument --limit: expected one argument".to_string())?;
                         limit = parse_i64(raw, "--limit")?;
                     }
                     other => return Err(format!("unrecognized arguments: {other}")),
@@ -714,7 +793,15 @@ pub fn parse_cli(argv: &[String]) -> Result<CliArgs, String> {
             if !["hour", "day", "week", "month", "year", "all"].contains(&time.as_str()) {
                 return Err(format!("argument --time: invalid choice: '{time}'"));
             }
-            Ok(CliArgs { json, command: RedditCommand::Sub { name, sort, time, limit } })
+            Ok(CliArgs {
+                json,
+                command: RedditCommand::Sub {
+                    name,
+                    sort,
+                    time,
+                    limit,
+                },
+            })
         }
         "search" => {
             let (mut query, mut sub, mut sort, mut time, mut limit) = (
@@ -731,20 +818,33 @@ pub fn parse_cli(argv: &[String]) -> Result<CliArgs, String> {
                     it.next();
                 }
             }
-            let query = query.ok_or_else(|| "the following arguments are required: query".to_string())?;
+            let query =
+                query.ok_or_else(|| "the following arguments are required: query".to_string())?;
             while let Some(flag) = it.next() {
                 match *flag {
                     "--sub" => {
-                        sub = Some(it.next().ok_or_else(|| "argument --sub: expected one argument".to_string())?.to_string());
+                        sub = Some(
+                            it.next()
+                                .ok_or_else(|| "argument --sub: expected one argument".to_string())?
+                                .to_string(),
+                        );
                     }
                     "--sort" => {
-                        sort = it.next().ok_or_else(|| "argument --sort: expected one argument".to_string())?.to_string();
+                        sort = it
+                            .next()
+                            .ok_or_else(|| "argument --sort: expected one argument".to_string())?
+                            .to_string();
                     }
                     "--time" => {
-                        time = it.next().ok_or_else(|| "argument --time: expected one argument".to_string())?.to_string();
+                        time = it
+                            .next()
+                            .ok_or_else(|| "argument --time: expected one argument".to_string())?
+                            .to_string();
                     }
                     "--limit" => {
-                        let raw = it.next().ok_or_else(|| "argument --limit: expected one argument".to_string())?;
+                        let raw = it
+                            .next()
+                            .ok_or_else(|| "argument --limit: expected one argument".to_string())?;
                         limit = parse_i64(raw, "--limit")?;
                     }
                     other => return Err(format!("unrecognized arguments: {other}")),
@@ -756,7 +856,16 @@ pub fn parse_cli(argv: &[String]) -> Result<CliArgs, String> {
             if !["hour", "day", "week", "month", "year", "all"].contains(&time.as_str()) {
                 return Err(format!("argument --time: invalid choice: '{time}'"));
             }
-            Ok(CliArgs { json, command: RedditCommand::Search { query, sub, sort, time, limit } })
+            Ok(CliArgs {
+                json,
+                command: RedditCommand::Search {
+                    query,
+                    sub,
+                    sort,
+                    time,
+                    limit,
+                },
+            })
         }
         "thread" => {
             let (mut url, mut limit) = (None, THREAD_LIMIT_DEFAULT);
@@ -771,13 +880,18 @@ pub fn parse_cli(argv: &[String]) -> Result<CliArgs, String> {
             while let Some(flag) = it.next() {
                 match *flag {
                     "--limit" => {
-                        let raw = it.next().ok_or_else(|| "argument --limit: expected one argument".to_string())?;
+                        let raw = it
+                            .next()
+                            .ok_or_else(|| "argument --limit: expected one argument".to_string())?;
                         limit = parse_i64(raw, "--limit")?;
                     }
                     other => return Err(format!("unrecognized arguments: {other}")),
                 }
             }
-            Ok(CliArgs { json, command: RedditCommand::Thread { url, limit } })
+            Ok(CliArgs {
+                json,
+                command: RedditCommand::Thread { url, limit },
+            })
         }
         "user" => {
             let (mut name, mut limit) = (None, LISTING_LIMIT_DEFAULT);
@@ -788,23 +902,32 @@ pub fn parse_cli(argv: &[String]) -> Result<CliArgs, String> {
                     it.next();
                 }
             }
-            let name = name.ok_or_else(|| "the following arguments are required: name".to_string())?;
+            let name =
+                name.ok_or_else(|| "the following arguments are required: name".to_string())?;
             while let Some(flag) = it.next() {
                 match *flag {
                     "--limit" => {
-                        let raw = it.next().ok_or_else(|| "argument --limit: expected one argument".to_string())?;
+                        let raw = it
+                            .next()
+                            .ok_or_else(|| "argument --limit: expected one argument".to_string())?;
                         limit = parse_i64(raw, "--limit")?;
                     }
                     other => return Err(format!("unrecognized arguments: {other}")),
                 }
             }
-            Ok(CliArgs { json, command: RedditCommand::User { name, limit } })
+            Ok(CliArgs {
+                json,
+                command: RedditCommand::User { name, limit },
+            })
         }
         "doctor" => {
             if !tail.is_empty() {
                 return Err(format!("unrecognized arguments: {}", tail.join(" ")));
             }
-            Ok(CliArgs { json, command: RedditCommand::Doctor })
+            Ok(CliArgs {
+                json,
+                command: RedditCommand::Doctor,
+            })
         }
         other => Err(format!("argument cmd: invalid choice: '{other}'")),
     }
@@ -825,14 +948,22 @@ fn http_client() -> Result<reqwest::blocking::Client, RedditError> {
 /// Upstream `_get`: GET with `USER_AGENT`, 429 sleeps
 /// [`reset_seconds_pairs`] then retries once, other statuses are
 /// [`RedditError::Http`].
-pub fn http_get(url: &str, extra: &[(&str, String)]) -> Result<(Vec<u8>, Vec<(String, String)>), RedditError> {
+pub fn http_get(
+    url: &str,
+    extra: &[(&str, String)],
+) -> Result<(Vec<u8>, Vec<(String, String)>), RedditError> {
     let client = http_client()?;
     for attempt in 0..2 {
-        let mut req = client.get(url).header("User-Agent", USER_AGENT).header("Accept", "*/*");
+        let mut req = client
+            .get(url)
+            .header("User-Agent", USER_AGENT)
+            .header("Accept", "*/*");
         for (k, v) in extra {
             req = req.header(*k, v.as_str());
         }
-        let resp = req.send().map_err(|e| RedditError::Transport(e.to_string()))?;
+        let resp = req
+            .send()
+            .map_err(|e| RedditError::Transport(e.to_string()))?;
         let code = resp.status().as_u16();
         let headers: Vec<(String, String)> = resp
             .headers()
@@ -846,9 +977,15 @@ pub fn http_get(url: &str, extra: &[(&str, String)]) -> Result<(Vec<u8>, Vec<(St
             continue;
         }
         if !(200..300).contains(&code) {
-            return Err(RedditError::Http { code, url: url.to_string() });
+            return Err(RedditError::Http {
+                code,
+                url: url.to_string(),
+            });
         }
-        let bytes = resp.bytes().map_err(|e| RedditError::Transport(e.to_string()))?.to_vec();
+        let bytes = resp
+            .bytes()
+            .map_err(|e| RedditError::Transport(e.to_string()))?
+            .to_vec();
         return Ok((bytes, headers));
     }
     unreachable!("retry loop always returns")
@@ -861,17 +998,29 @@ pub fn oauth_token(client_id: &str, client_secret: &str) -> Result<String, Reddi
     let resp = client
         .post(format!("{WWW}/api/v1/access_token"))
         .header("User-Agent", USER_AGENT)
-        .header("Authorization", format!("Basic {}", base64_encode(format!("{client_id}:{client_secret}").as_bytes())))
+        .header(
+            "Authorization",
+            format!(
+                "Basic {}",
+                base64_encode(format!("{client_id}:{client_secret}").as_bytes())
+            ),
+        )
         .header("Content-Type", "application/x-www-form-urlencoded")
         .body(body)
         .send()
         .map_err(|e| RedditError::Transport(e.to_string()))?;
     let code = resp.status().as_u16();
     if !(200..300).contains(&code) {
-        return Err(RedditError::Http { code, url: format!("{WWW}/api/v1/access_token") });
+        return Err(RedditError::Http {
+            code,
+            url: format!("{WWW}/api/v1/access_token"),
+        });
     }
-    let text = resp.text().map_err(|e| RedditError::Transport(e.to_string()))?;
-    let v: Value = serde_json::from_str(&text).map_err(|e| RedditError::Transport(e.to_string()))?;
+    let text = resp
+        .text()
+        .map_err(|e| RedditError::Transport(e.to_string()))?;
+    let v: Value =
+        serde_json::from_str(&text).map_err(|e| RedditError::Transport(e.to_string()))?;
     v.get("access_token")
         .and_then(Value::as_str)
         .map(|s| s.to_string())
@@ -879,7 +1028,11 @@ pub fn oauth_token(client_id: &str, client_secret: &str) -> Result<String, Reddi
 }
 
 /// Upstream `_api(path, token, **params)`: OAuth JSON GET.
-pub fn api_get_json(token: &str, path: &str, params: &[(&str, Option<String>)]) -> Result<Value, RedditError> {
+pub fn api_get_json(
+    token: &str,
+    path: &str,
+    params: &[(&str, Option<String>)],
+) -> Result<Value, RedditError> {
     let url = api_url(path, params);
     let (bytes, _) = http_get(&url, &[("Authorization", format!("Bearer {token}"))])?;
     let text = String::from_utf8(bytes).map_err(|e| RedditError::Transport(e.to_string()))?;
@@ -887,28 +1040,44 @@ pub fn api_get_json(token: &str, path: &str, params: &[(&str, Option<String>)]) 
 }
 
 /// Upstream `api_listing(token, path, limit, **params)`.
-pub fn api_listing(token: &str, path: &str, limit: i64, params: &[(&str, Option<String>)]) -> Result<Vec<RedditPost>, RedditError> {
-    let mut owned: Vec<(&str, Option<String>)> =
-        vec![("limit", Some(limit.to_string()))];
+pub fn api_listing(
+    token: &str,
+    path: &str,
+    limit: i64,
+    params: &[(&str, Option<String>)],
+) -> Result<Vec<RedditPost>, RedditError> {
+    let mut owned: Vec<(&str, Option<String>)> = vec![("limit", Some(limit.to_string()))];
     owned.extend(params.iter().cloned());
     let data = api_get_json(token, path, &owned)?;
     posts_from_listing(&data)
 }
 
 /// Upstream `api_thread(token, sub, post_id, limit)`.
-pub fn api_thread(token: &str, sub: &str, post_id: &str, limit: i64) -> Result<(RedditPost, Vec<RedditComment>), RedditError> {
+pub fn api_thread(
+    token: &str,
+    sub: &str,
+    post_id: &str,
+    limit: i64,
+) -> Result<(RedditPost, Vec<RedditComment>), RedditError> {
     let data = api_get_json(
         token,
         &format!("/r/{sub}/comments/{post_id}"),
-        &[("limit", Some(limit.to_string())), ("depth", Some("10".to_string())), ("sort", Some("top".to_string()))],
+        &[
+            ("limit", Some(limit.to_string())),
+            ("depth", Some("10".to_string())),
+            ("sort", Some("top".to_string())),
+        ],
     )?;
     thread_from_api(&data, limit)
 }
 
 /// Upstream `atom_listing(path, limit, **params)` (fetch + [`entries_from_atom_xml`]).
-pub fn atom_listing(path: &str, limit: i64, params: &[(&str, Option<String>)]) -> Result<Vec<AtomEntry>, RedditError> {
-    let mut owned: Vec<(&str, Option<String>)> =
-        vec![("limit", Some(limit.to_string()))];
+pub fn atom_listing(
+    path: &str,
+    limit: i64,
+    params: &[(&str, Option<String>)],
+) -> Result<Vec<AtomEntry>, RedditError> {
+    let mut owned: Vec<(&str, Option<String>)> = vec![("limit", Some(limit.to_string()))];
     owned.extend(params.iter().cloned());
     let url = atom_url(path, &owned);
     let (bytes, _) = http_get(&url, &[])?;
@@ -918,7 +1087,11 @@ pub fn atom_listing(path: &str, limit: i64, params: &[(&str, Option<String>)]) -
 
 /// Upstream `atom_thread(sub, post_id, limit)` (fetch + [`atom_thread_from_entries`]
 /// + the anonymous note).
-pub fn atom_thread(sub: &str, post_id: &str, limit: i64) -> Result<(AtomEntry, Vec<AtomEntry>), RedditError> {
+pub fn atom_thread(
+    sub: &str,
+    post_id: &str,
+    limit: i64,
+) -> Result<(AtomEntry, Vec<AtomEntry>), RedditError> {
     let url = format!("{WWW}/r/{sub}/comments/{post_id}/.rss?limit={limit}");
     let (bytes, _) = http_get(&url, &[])?;
     let text = String::from_utf8(bytes).map_err(|e| RedditError::Transport(e.to_string()))?;
