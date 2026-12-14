@@ -385,10 +385,7 @@ fn child_text(parent: roxmltree::Node<'_, '_>, paths: &[&str]) -> Option<String>
     for path in paths {
         let mut current = Some(parent);
         for segment in path.split('/') {
-            let want = segment
-                .rsplit(|c| c == ':' || c == '}')
-                .next()
-                .unwrap_or(segment);
+            let want = segment.rsplit([':', '}']).next().unwrap_or(segment);
             current = current.and_then(|node| {
                 node.children()
                     .find(|child| child.is_element() && child.tag_name().name() == want)
@@ -497,8 +494,13 @@ pub fn parse_xml(data: &[u8]) -> Result<Feed, FeedError> {
         } else {
             root
         };
+        // RSS 1.0 keeps channel metadata in a sibling element, not under the root.
+        let channel_meta = root
+            .children()
+            .find(|child| child.is_element() && child.tag_name().name() == "channel")
+            .unwrap_or(channel);
         let title = strip_html(
-            child_text(channel, &["title", "{http://purl.org/rss/1.0/}title"]).as_deref(),
+            child_text(channel_meta, &["title", "{http://purl.org/rss/1.0/}title"]).as_deref(),
         );
         let mut entries = Vec::new();
         for node in channel
@@ -628,9 +630,7 @@ pub fn origin_of(page_url: &str) -> String {
         Some(i) => {
             let scheme = &page_url[..i];
             let rest = &page_url[i + 3..];
-            let end = rest
-                .find(|c| c == '/' || c == '?' || c == '#')
-                .unwrap_or(rest.len());
+            let end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
             format!("{}://{}", scheme, &rest[..end])
         }
         None => "://".to_string(),
@@ -655,7 +655,7 @@ pub fn resolve_url(base: &str, href: &str) -> String {
         return format!("{}{href}", origin_of(base));
     }
     if let Some(query) = href.strip_prefix('?') {
-        let path = base.split(|c| c == '?' || c == '#').next().unwrap_or(base);
+        let path = base.split(['?', '#']).next().unwrap_or(base);
         return format!("{path}?{query}");
     }
     if let Some(fragment) = href.strip_prefix('#') {
@@ -664,7 +664,7 @@ pub fn resolve_url(base: &str, href: &str) -> String {
     }
     let origin = origin_of(base);
     let after = base.get(origin.len()..).unwrap_or("");
-    let path_only = after.split(|c| c == '?' || c == '#').next().unwrap_or("");
+    let path_only = after.split(['?', '#']).next().unwrap_or("");
     let dir = match path_only.rfind('/') {
         Some(i) => &path_only[..=i],
         None => "/",
@@ -778,7 +778,6 @@ pub fn filter_entries(entries: &[FeedEntry], limit: usize, since: Option<&str>) 
     let cutoff = since.and_then(|text| parse_utc(text.trim()));
     let mut kept: Vec<FeedEntry> = entries
         .iter()
-        .cloned()
         .filter(|entry| match cutoff {
             Some(limit_at) => entry
                 .published
@@ -787,6 +786,7 @@ pub fn filter_entries(entries: &[FeedEntry], limit: usize, since: Option<&str>) 
                 .is_some_and(|moment| moment >= limit_at),
             None => true,
         })
+        .cloned()
         .collect();
     kept.sort_by(|a, b| {
         b.published
@@ -872,12 +872,12 @@ pub fn fetch_url(url: &str) -> Result<(Vec<u8>, String), FeedError> {
     Ok((bytes, content_type))
 }
 
+/// Fetch seam: maps a URL to response bytes and content type.
+pub type FetchFn<'a> = dyn Fn(&str) -> Result<(Vec<u8>, String), FeedError> + 'a;
+
 /// Read a feed URL, discovering the first feed behind a page URL like
 /// upstream `read` (page fetch, sniff, candidate sweep with error log).
-pub fn read_with_fetch(
-    url: &str,
-    fetch: &dyn Fn(&str) -> Result<(Vec<u8>, String), FeedError>,
-) -> Result<Feed, FeedError> {
+pub fn read_with_fetch(url: &str, fetch: &FetchFn<'_>) -> Result<Feed, FeedError> {
     let (data, content_type) = fetch(url)?;
     if looks_like_feed(&data, &content_type) {
         let mut feed = parse_feed(&data, &content_type)?;
