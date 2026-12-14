@@ -581,7 +581,7 @@ pub fn send<S, F>(
     env: &BTreeMap<String, String>,
     mut open: F,
     opts: &SendOptions,
-    mut seams: SendSeams<'_>,
+    seams: SendSeams<'_>,
 ) -> Result<SendReceipt, EmailerError>
 where
     F: FnMut(&str, u16) -> Result<S, SmtpError>,
@@ -942,7 +942,7 @@ fn collect_text(mime: &str, headers: &[(String, String)], body: &[u8], out: &mut
     }
 }
 
-fn split_multipart(body: &[u8], boundary: &str) -> Vec<&[u8]> {
+fn split_multipart<'a>(body: &'a [u8], boundary: &str) -> Vec<&'a [u8]> {
     let marker = format!("--{boundary}").into_bytes();
     if marker.is_empty() {
         return Vec::new();
