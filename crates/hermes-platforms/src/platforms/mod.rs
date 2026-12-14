@@ -1,6 +1,7 @@
 //! Platform package roots (`plugins/platforms/*/__init__.py`).
 
 pub mod a2a;
+pub mod bluebubbles;
 pub mod buzz;
 pub mod dingtalk;
 pub mod discord;
