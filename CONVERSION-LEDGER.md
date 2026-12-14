@@ -1,7 +1,7 @@
 # Hermes Agent → Hermes Agent Rust Conversion Ledger
 
-**Current strict completion: 1.07% of all tracked upstream modules (193/18093).**
-Production-only strict completion: **2.99%** (191/6383 production modules).
+**Current strict completion: 1.07% of all tracked upstream modules (194/18093).**
+Production-only strict completion: **3.01%** (192/6383 production modules).
 
 > This file is generated from `tools/inventory.json`; update the source ledger in `tools/port_status.json`, regenerate the inventory, then run `cargo run -q -p xtask -- ledger`. Only `done` counts toward the percentage. `partial` is intentionally zero credit until its stated parity seams are closed. AGENTS: generated-only — query JSON summaries per AGENTS.md §2; never read this file whole.
 
@@ -9,8 +9,8 @@ Production-only strict completion: **2.99%** (191/6383 production modules).
 
 | Scope | Done | Partial | Missing | Strict completion | Lines |
 |---|---:|---:|---:|---:|---:|
-| All tracked modules | 193 | 105 | 17795 | 1.07% | 23,531/4,158,815 done LOC |
-| Production modules | 191 | 105 | 6087 | 2.99% | 23,438/1,791,438 done LOC |
+| All tracked modules | 194 | 105 | 17794 | 1.07% | 23,783/4,158,815 done LOC |
+| Production modules | 192 | 105 | 6086 | 3.01% | 23,690/1,791,438 done LOC |
 
 Inventory source: `/Users/test/Desktop/hermes but better/.upstream-pin/a6d60ed` at `2026-12-05T09:57:05`.
 
@@ -2522,7 +2522,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `optional-skills.research.osint-investigation.scripts.fetch_usaspending` | production | P2 | 170 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `optional-skills.research.osint-investigation.scripts.fetch_wayback` | production | P2 | 142 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `optional-skills.research.osint-investigation.scripts.fetch_wikipedia` | production | P2 | 266 | ✅ done | Maintain parity evidence; no remaining task in this row. |
-| `optional-skills.research.osint-investigation.scripts.timing_analysis` | production | P2 | 252 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `optional-skills.research.osint-investigation.scripts.timing_analysis` | production | P2 | 252 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `optional-skills.research.rss-feeds.scripts.feed` | production | P2 | 246 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `optional-skills.security.godmode.scripts.auto_jailbreak` | production | P2 | 776 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `optional-skills.security.godmode.scripts.godmode_race` | production | P2 | 530 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
