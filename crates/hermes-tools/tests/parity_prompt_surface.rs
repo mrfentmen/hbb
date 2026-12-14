@@ -45,10 +45,10 @@ fn write_schema(description: &str) -> Value {
     })
 }
 
-fn base_fixture() -> (
-    BTreeMap<String, BTreeMap<String, String>>,
-    BTreeMap<String, BTreeMap<String, Value>>,
-) {
+type PromptMap = BTreeMap<String, BTreeMap<String, String>>;
+type PropsMap = BTreeMap<String, BTreeMap<String, Value>>;
+
+fn base_fixture() -> (PromptMap, PropsMap) {
     let prompts = BTreeMap::from([
         (
             "cli.claude".to_string(),
