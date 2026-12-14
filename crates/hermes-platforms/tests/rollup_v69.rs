@@ -342,7 +342,7 @@
 //! | packages shipped | 2 (hermes-batch, hermes-platforms) |
 //! | evidence test files | 65 (64 claimed by rollup_v34's table + this rollup) |
 //! | test-file tests | 733 (723 across the 64 claimed files + this file's 10) |
-//! | production src unit tests | 105 (both crates' src trees) |
+//! | production src unit tests | 119 (both crates' src trees) |
 //! | fixture files | 34 (19 platforms + 15 batch, all scanned) |
 //! | wave-8 evidence tests | 40 (four files × 10) |
 //! | deferred-check rows | 12 (task 693's consolidated owner table) |
