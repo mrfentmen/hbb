@@ -176,11 +176,10 @@ pub fn select_subdomains(
     let mut seen = std::collections::HashSet::new();
     let mut results: Vec<Value> = Vec::new();
     for e in records {
-        if !include_expired
+        let expired = !include_expired
             && !e.not_after.is_empty()
-            && let Some(dt) = parse_crt_date(&e.not_after)
-            && dt <= now
-        {
+            && parse_crt_date(&e.not_after).is_some_and(|dt| dt <= now);
+        if expired {
             continue;
         }
         for name in e.name_value.split('\n') {

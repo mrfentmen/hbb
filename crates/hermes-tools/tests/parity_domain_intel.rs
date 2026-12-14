@@ -88,7 +88,11 @@ fn expired_entries_dropped_by_default() {
         .collect();
     assert_eq!(
         names,
-        vec!["garbage.example.com", "new.example.com", "nodate.example.com"]
+        vec![
+            "garbage.example.com",
+            "new.example.com",
+            "nodate.example.com"
+        ]
     );
     assert_eq!(out["count"], 3);
     assert_eq!(out["domain"], "example.com");
@@ -114,7 +118,10 @@ fn names_deduped_case_insensitive_and_wildcards_last() {
         .iter()
         .map(|s| s["subdomain"].as_str().unwrap())
         .collect();
-    assert_eq!(names, vec!["a.example.com", "b.example.com", "*.example.com"]);
+    assert_eq!(
+        names,
+        vec!["a.example.com", "b.example.com", "*.example.com"]
+    );
     assert_eq!(out["count"], 3);
 }
 
@@ -261,7 +268,10 @@ fn whois_table_has_sixty_entries() {
 fn two_part_tld_wins_over_one_part() {
     assert_eq!(whois_server_for("example.co.uk"), Some("whois.nic.uk"));
     assert_eq!(whois_server_for("example.co"), Some("whois.nic.co"));
-    assert_eq!(whois_server_for("example.com"), Some("whois.verisign-grs.com"));
+    assert_eq!(
+        whois_server_for("example.com"),
+        Some("whois.verisign-grs.com")
+    );
     assert_eq!(whois_server_for("example.zzz"), None);
 }
 
@@ -335,7 +345,10 @@ fn doh_answers_strip_dots_and_skip_empty() {
 
 #[test]
 fn default_dns_types_constant() {
-    assert_eq!(DEFAULT_DNS_TYPES, &["A", "AAAA", "MX", "NS", "TXT", "CNAME"]);
+    assert_eq!(
+        DEFAULT_DNS_TYPES,
+        &["A", "AAAA", "MX", "NS", "TXT", "CNAME"]
+    );
 }
 
 #[test]
@@ -350,7 +363,10 @@ fn dns_records_explicit_type_offline() {
 fn localhost_resolves_without_network() {
     let v4 = resolve_local("localhost", false);
     assert!(v4.contains(&"127.0.0.1".to_string()), "got {v4:?}");
-    assert_eq!(resolve_local("no-such-host.invalid", false), Vec::<String>::new());
+    assert_eq!(
+        resolve_local("no-such-host.invalid", false),
+        Vec::<String>::new()
+    );
 }
 
 // ─── availability verdict ──────────────────────────────────────────
@@ -420,7 +436,10 @@ fn bulk_caps_domains_and_skips_unknown_checks() {
 #[test]
 fn bulk_empty_domains() {
     let out = bulk_check_with(&[], None, 5, &fake_runner);
-    assert_eq!(out, json!({"total": 0, "checks": DEFAULT_BULK_CHECKS, "results": []}));
+    assert_eq!(
+        out,
+        json!({"total": 0, "checks": DEFAULT_BULK_CHECKS, "results": []})
+    );
 }
 
 #[test]
@@ -486,6 +505,9 @@ fn render_json_round_trips() {
 
 #[test]
 fn command_and_default_consts() {
-    assert_eq!(COMMANDS, &["subdomains", "ssl", "whois", "dns", "available"]);
+    assert_eq!(
+        COMMANDS,
+        &["subdomains", "ssl", "whois", "dns", "available"]
+    );
     assert_eq!(DEFAULT_BULK_CHECKS, &["ssl", "whois", "dns"]);
 }
