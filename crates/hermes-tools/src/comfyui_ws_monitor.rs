@@ -277,14 +277,10 @@ pub fn split_host(host: &str) -> (String, String, String) {
     let scheme_end = effective.find("://").unwrap_or(0);
     let scheme = effective[..scheme_end].to_string();
     let rest = &effective[scheme_end + 3..];
-    let auth_end = rest
-        .find(['/', '?', '#'])
-        .unwrap_or(rest.len());
+    let auth_end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
     let netloc = rest[..auth_end].to_string();
     let remainder = &rest[auth_end..];
-    let path_end = remainder
-        .find(['?', '#'])
-        .unwrap_or(remainder.len());
+    let path_end = remainder.find(['?', '#']).unwrap_or(remainder.len());
     let path = remainder[..path_end].to_string();
     (scheme, netloc, path)
 }
