@@ -93,10 +93,6 @@
     "retarget_note": "retarget a6d60ed: upstream LOC 187 -> 293; re-certify line-by-line before promoting",
     "status": "partial"
   },
-  "agent.message_content": {
-    "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
-    "status": "partial"
-  },
   "agent.monitoring.__init__": {
     "retarget_note": "re-certified at 5d59366 (2026-09-16, R1-adjudicated): raw-AST delta is redundant-pass removal in docstring-only bodies only (behavior-neutral); existing parity tests re-run green",
     "status": "done"
@@ -187,10 +183,6 @@
     "retarget_note": "retarget a6d60ed: upstream LOC 91 -> 149; re-certify line-by-line before promoting",
     "status": "partial"
   },
-  "agent.ssl_guard": {
-    "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
-    "status": "partial"
-  },
   "agent.ssl_verify": {
     "retarget_note": "retarget a6d60ed: upstream LOC 56 -> 422; re-certify line-by-line before promoting",
     "status": "partial"
@@ -200,10 +192,6 @@
   },
   "agent.think_scrubber": {
     "retarget_note": "retarget a6d60ed: upstream LOC 175 -> 188; re-certify line-by-line before promoting",
-    "status": "partial"
-  },
-  "agent.tool_result_classification": {
-    "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
     "status": "partial"
   },
   "agent.trajectory": {
@@ -261,10 +249,6 @@
   "gateway.bot_peer_notices": {
     "status": "done"
   },
-  "gateway.builtin_hooks.__init__": {
-    "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
-    "status": "partial"
-  },
   "gateway.cgroup_cleanup": {
     "retarget_note": "retarget a6d60ed: upstream LOC 66 -> 160; re-certify line-by-line before promoting",
     "status": "partial"
@@ -286,22 +270,6 @@
   },
   "gateway.platforms._http_client_limits": {
     "retarget_note": "retarget a6d60ed: upstream LOC 47 -> 48; re-certify line-by-line before promoting",
-    "status": "partial"
-  },
-  "gateway.platforms.qqbot.constants": {
-    "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
-    "status": "partial"
-  },
-  "gateway.platforms.qqbot.crypto": {
-    "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
-    "status": "partial"
-  },
-  "gateway.platforms.qqbot.keyboards": {
-    "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
-    "status": "partial"
-  },
-  "gateway.platforms.qqbot.utils": {
-    "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
     "status": "partial"
   },
   "gateway.readiness": {
@@ -540,22 +508,6 @@
     "retarget_note": "retarget a6d60ed: upstream LOC 1218 -> 17; re-certify line-by-line before promoting",
     "status": "partial"
   },
-  "hermes_state_ids": {
-    "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
-    "status": "partial"
-  },
-  "hermes_state_portability": {
-    "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
-    "status": "partial"
-  },
-  "hermes_state_schema": {
-    "retarget_note": "done-vs-b9aa928 stale at 5d59366; module changed upstream (1126 -> 1298 LOC); re-certify line-by-line before promoting",
-    "status": "partial"
-  },
-  "hermes_state_search": {
-    "retarget_note": "done-vs-b9aa928 stale at 5d59366; module changed upstream (2305 -> 1343 LOC); re-certify line-by-line before promoting",
-    "status": "partial"
-  },
   "hermes_time": {
     "retarget_note": "retarget a6d60ed: upstream LOC 111 -> 170; re-certify line-by-line before promoting",
     "status": "partial"
@@ -600,14 +552,6 @@
     "retarget_note": "ported 2026-09-16 Wave B: supports_model_listing rename (base flag + 3 profiles + 4 suites); polarity audited per-site after sed inversion caught by tests",
     "status": "done"
   },
-  "plugins.model-providers.copilot-acp.__init__": {
-    "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
-    "status": "partial"
-  },
-  "plugins.model-providers.copilot.__init__": {
-    "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
-    "status": "partial"
-  },
   "plugins.model-providers.custom.__init__": {
     "retarget_note": "retarget a6d60ed: upstream LOC 73 -> 103; re-certify line-by-line before promoting",
     "status": "partial"
@@ -622,10 +566,6 @@
   },
   "plugins.model-providers.fireworks.__init__": {
     "retarget_note": "retarget a6d60ed: upstream LOC 29 -> 49; re-certify line-by-line before promoting",
-    "status": "partial"
-  },
-  "plugins.model-providers.gemini.__init__": {
-    "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
     "status": "partial"
   },
   "plugins.model-providers.gmi.__init__": {
@@ -707,10 +647,6 @@
     "retarget_note": "entry ported 2026-09-16 Wave A batch 3 (PluginCtx seam, literals harvested from adapter register(); Spec spot 6/6 PASS; teams prefix-only honest pin; a2a tools-half deferred to tools row)",
     "status": "done"
   },
-  "plugins.platforms.dingtalk.__init__": {
-    "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
-    "status": "partial"
-  },
   "plugins.platforms.discord.__init__": {
     "retarget_note": "entry ported 2026-09-16 Wave A batch 3 (PluginCtx seam, literals harvested from adapter register(); Spec spot 6/6 PASS; teams prefix-only honest pin; a2a tools-half deferred to tools row)",
     "status": "done"
@@ -730,17 +666,9 @@
     "retarget_note": "entry ported 2026-09-16 Wave A batch 3 (PluginCtx seam, literals harvested from adapter register(); Spec spot 6/6 PASS; teams prefix-only honest pin; a2a tools-half deferred to tools row)",
     "status": "done"
   },
-  "plugins.platforms.feishu.__init__": {
-    "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
-    "status": "partial"
-  },
   "plugins.platforms.google_chat.__init__": {
     "retarget_note": "entry ported 2026-09-16 Wave A batch 3 (PluginCtx seam, literals harvested from adapter register(); Spec spot 6/6 PASS; teams prefix-only honest pin; a2a tools-half deferred to tools row)",
     "status": "done"
-  },
-  "plugins.platforms.homeassistant.__init__": {
-    "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
-    "status": "partial"
   },
   "plugins.platforms.irc.__init__": {
     "retarget_note": "entry ported 2026-09-16 Wave A batch 3 (PluginCtx seam, literals harvested from adapter register(); Spec spot 6/6 PASS; teams prefix-only honest pin; a2a tools-half deferred to tools row)",
@@ -828,10 +756,6 @@
   "plugins.platforms.telegram.telegram_topic_transfer": {
     "status": "done"
   },
-  "plugins.platforms.wecom.__init__": {
-    "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
-    "status": "partial"
-  },
   "plugins.platforms.whatsapp.__init__": {
     "retarget_note": "entry ported 2026-09-16 Wave A batch 3 (PluginCtx seam, literals harvested from adapter register(); Spec spot 6/6 PASS; teams prefix-only honest pin; a2a tools-half deferred to tools row)",
     "status": "done"
@@ -881,24 +805,12 @@
     "retarget_note": "retarget a6d60ed: upstream LOC 83 -> 34; re-certify line-by-line before promoting",
     "status": "partial"
   },
-  "tools.audio_container": {
-    "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
-    "status": "partial"
-  },
   "tools.binary_extensions": {
     "retarget_note": "retarget a6d60ed: upstream LOC 48 -> 86; re-certify line-by-line before promoting",
     "status": "partial"
   },
-  "tools.browser_camofox_state": {
-    "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
-    "status": "partial"
-  },
   "tools.browser_dialog_tool": {
     "retarget_note": "retarget a6d60ed: upstream LOC 132 -> 105; re-certify line-by-line before promoting",
-    "status": "partial"
-  },
-  "tools.budget_config": {
-    "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
     "status": "partial"
   },
   "tools.clarify_tool": {
@@ -928,16 +840,8 @@
     "retarget_note": "re-certified autonomous: structural drift only (_now helper); suite green",
     "status": "done"
   },
-  "tools.delegation_output_schema": {
-    "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
-    "status": "partial"
-  },
   "tools.desktop_ui": {
     "retarget_note": "retarget a6d60ed: upstream LOC 70 -> 84; re-certify line-by-line before promoting",
-    "status": "partial"
-  },
-  "tools.env_probe": {
-    "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
     "status": "partial"
   },
   "tools.fal_common": {
@@ -952,24 +856,8 @@
     "retarget_note": "retarget a6d60ed: upstream LOC 76 -> 47; re-certify line-by-line before promoting",
     "status": "partial"
   },
-  "tools.interrupt": {
-    "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
-    "status": "partial"
-  },
   "tools.mcp.__init__": {
     "status": "done"
-  },
-  "tools.mcp_dashboard_oauth": {
-    "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
-    "status": "partial"
-  },
-  "tools.mcp_death_supervisor": {
-    "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
-    "status": "partial"
-  },
-  "tools.mcp_schema_cache": {
-    "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
-    "status": "partial"
   },
   "tools.open_preview_tool": {
     "retarget_note": "retarget a6d60ed: upstream LOC 97 -> 89; re-certify line-by-line before promoting",
@@ -1019,10 +907,6 @@
     "retarget_note": "retarget a6d60ed: upstream LOC 74 -> 34; re-certify line-by-line before promoting",
     "status": "partial"
   },
-  "tools.threat_patterns": {
-    "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
-    "status": "partial"
-  },
   "tools.todo_tool": {
     "retarget_note": "retarget a6d60ed: upstream LOC 284 -> 348; re-certify line-by-line before promoting",
     "status": "partial"
@@ -1041,14 +925,6 @@
   },
   "tools.tour_presets": {
     "status": "done"
-  },
-  "tools.tts_text_normalize": {
-    "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
-    "status": "partial"
-  },
-  "tools.working_diff": {
-    "retarget_note": "retarget a6d60ed: module not present (removed or renamed upstream); re-map before claiming parity",
-    "status": "partial"
   },
   "storage_limits": {
     "retarget_note": "ported @ a6d60ed 2026-12-10 (PR #1259): transcript limit resolver whole-module (24 lines): MAX_SAFE_MESSAGES=20000 guard default, sessions.<key> navigation with Python or-{} semantics, Python int() coercion (bool/float-truncation/signed-underscore strings), missing/null/unparseable/negative fall back, 0 disables; layered config resolution per timeouts.rs pattern (process-home/explicit-file/loaded-document); 7 parity tests from module contract (no upstream test module); CI green pre/post merge; ledger regeneration deferred \\u2014 agent execution disabled",
@@ -1069,10 +945,6 @@
   "tui_gateway._env": {
     "retarget_note": "ported @ a6d60ed 2026-12-11 (PR #1304 via Mergify queue): tui_gateway._env whole-module (22 lines): _env_number(cast, name, default) tolerant parsing (os.environ.get(name, '') or default, TypeError/ValueError -> default), env_float/env_int wrappers; flat module tui_gateway_env in hermes-gateway (dependency-free pure layer, no new dep; hermes-utils env_float/env_int are utils.py parity, distinct surface); process-env forms + raw _at forms; Python int()/float() parsing (whitespace, sign, single underscores between digits, exponent/dot float forms, malformed incl 2s typo -> default); 5 parity tests from module contract (no upstream test module); CI green pre/post merge; ledger regeneration deferred \u2014 agent execution disabled",
     "status": "done"
-  },
-  "utils": {
-    "retarget_note": "retarget a6d60ed: superseded by the utils package rows; keep only as a historical alias; mapping: verification/utils-alias-map.md",
-    "status": "partial"
   },
   "utils.__init__": {
     "retarget_note": "ported @ a6d60ed 2026-12-07 (port lane): crate-root facade re-exports env/proxy/text/file/url/json/yaml surface with compile-and-behavior tests; two url helpers land with the utils.urls row; ledger regeneration deferred \u2014 agent execution disabled",
