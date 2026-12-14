@@ -291,8 +291,8 @@ fn part_index(entries: &[(String, Vec<u8>)], name: &str) -> Option<usize> {
 }
 
 fn part_str(entries: &[(String, Vec<u8>)], name: &str) -> Result<String, DocxCommentsError> {
-    let idx = part_index(entries, name)
-        .ok_or_else(|| DocxCommentsError(format!("Missing {name}")))?;
+    let idx =
+        part_index(entries, name).ok_or_else(|| DocxCommentsError(format!("Missing {name}")))?;
     String::from_utf8(entries[idx].1.clone())
         .map_err(|e| DocxCommentsError(format!("Not a valid DOCX: {e}")))
 }
@@ -389,13 +389,12 @@ pub fn anchored_texts_in_xml(xml: &str) -> Result<HashMap<String, String>, DocxC
             _ => {}
         }
     }
-    Ok(acc
-        .into_iter()
-        .map(|(k, v)| (k, v.concat()))
-        .collect())
+    Ok(acc.into_iter().map(|(k, v)| (k, v.concat())).collect())
 }
 
-fn anchored_texts(entries: &[(String, Vec<u8>)]) -> Result<HashMap<String, String>, DocxCommentsError> {
+fn anchored_texts(
+    entries: &[(String, Vec<u8>)],
+) -> Result<HashMap<String, String>, DocxCommentsError> {
     let mut merged: HashMap<String, String> = HashMap::new();
     for name in text_part_names(entries) {
         let xml = part_str(entries, &name)?;
@@ -569,10 +568,14 @@ pub fn next_comment_id(comments_xml: Option<&str>) -> Result<String, DocxComment
             }
         }
     }
-    Ok(max.map(|m| (m + 1).to_string()).unwrap_or_else(|| "0".to_string()))
+    Ok(max
+        .map(|m| (m + 1).to_string())
+        .unwrap_or_else(|| "0".to_string()))
 }
 
-fn ensure_content_type_override(entries: &mut Vec<(String, Vec<u8>)>) -> Result<(), DocxCommentsError> {
+fn ensure_content_type_override(
+    entries: &mut Vec<(String, Vec<u8>)>,
+) -> Result<(), DocxCommentsError> {
     let Some(idx) = part_index(entries, CONTENT_TYPES) else {
         return Ok(());
     };
@@ -616,7 +619,10 @@ fn ensure_document_rel(entries: &mut Vec<(String, Vec<u8>)>) -> Result<(), DocxC
             break;
         };
         let a = pos + p + 3;
-        let digits: String = rels[a..].chars().take_while(|c| c.is_ascii_digit()).collect();
+        let digits: String = rels[a..]
+            .chars()
+            .take_while(|c| c.is_ascii_digit())
+            .collect();
         if let Ok(n) = digits.parse::<u32>() {
             max = max.max(n);
         }
@@ -629,7 +635,9 @@ fn ensure_document_rel(entries: &mut Vec<(String, Vec<u8>)>) -> Result<(), DocxC
     let mut next = rels.clone();
     next.insert_str(
         close,
-        &format!("<Relationship Id=\"{rid}\" Type=\"{COMMENTS_RELTYPE}\" Target=\"comments.xml\"/>"),
+        &format!(
+            "<Relationship Id=\"{rid}\" Type=\"{COMMENTS_RELTYPE}\" Target=\"comments.xml\"/>"
+        ),
     );
     entries[idx].1 = next.into_bytes();
     Ok(())
@@ -704,7 +712,10 @@ fn anchor_paragraph(para: &str, target: &str, cid: &str) -> Option<String> {
     if target.is_empty() {
         return None;
     }
-    let full: String = run_spans(para).iter().map(|r| r.text.clone()).collect::<String>();
+    let full: String = run_spans(para)
+        .iter()
+        .map(|r| r.text.clone())
+        .collect::<String>();
     let Some(start) = full.find(target) else {
         return None;
     };
@@ -772,7 +783,11 @@ fn anchor_paragraph(para: &str, target: &str, cid: &str) -> Option<String> {
 
 /// Anchor `target`'s first occurrence across body + headers/footers.
 /// Returns the part name that was edited.
-fn anchor_target(entries: &mut [(String, Vec<u8>)], target: &str, cid: &str) -> Result<String, DocxCommentsError> {
+fn anchor_target(
+    entries: &mut [(String, Vec<u8>)],
+    target: &str,
+    cid: &str,
+) -> Result<String, DocxCommentsError> {
     for name in text_part_names(entries) {
         let Some(idx) = part_index(entries, &name) else {
             continue;
@@ -782,7 +797,12 @@ fn anchor_target(entries: &mut [(String, Vec<u8>)], target: &str, cid: &str) -> 
         let paras = all_paragraph_ranges(&xml);
         for (ps, pe) in paras {
             let para = xml[ps..pe].to_string();
-            if !run_spans(&para).iter().map(|r| r.text.clone()).collect::<String>().contains(target) {
+            if !run_spans(&para)
+                .iter()
+                .map(|r| r.text.clone())
+                .collect::<String>()
+                .contains(target)
+            {
                 continue;
             }
             if let Some(next_para) = anchor_paragraph(&para, target, cid) {
@@ -936,11 +956,7 @@ fn remove_reference_runs(xml: &str, cid: &str) -> (String, bool) {
 
 /// Delete a comment and its range markers. Returns `true` when anything was
 /// removed (upstream `delete_comment` return).
-pub fn delete_comment(
-    input: &Path,
-    output: &Path,
-    cid: &str,
-) -> Result<bool, DocxCommentsError> {
+pub fn delete_comment(input: &Path, output: &Path, cid: &str) -> Result<bool, DocxCommentsError> {
     let mut entries = read_entries(input)?;
     if part_index(&entries, "word/document.xml").is_none() {
         return Err(DocxCommentsError(

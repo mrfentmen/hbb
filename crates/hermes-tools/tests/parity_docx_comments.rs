@@ -49,7 +49,9 @@ fn write_zip(path: &Path, entries: &[(&str, Vec<u8>)]) {
 fn read_part(docx: &Path, name: &str) -> String {
     let file = File::open(docx).expect("open docx");
     let mut zf = zip::ZipArchive::new(file).expect("valid zip");
-    let mut entry = zf.by_name(name).unwrap_or_else(|_| panic!("missing part {name}"));
+    let mut entry = zf
+        .by_name(name)
+        .unwrap_or_else(|_| panic!("missing part {name}"));
     let mut s = String::new();
     entry.read_to_string(&mut s).expect("read part");
     s
@@ -97,10 +99,7 @@ fn base_docx(path: &Path, body_inner: &str) {
         &[
             ("[Content_Types].xml", content_types_xml()),
             ("word/document.xml", doc_wrap(body_inner)),
-            (
-                "word/_rels/document.xml.rels",
-                document_rels_xml(),
-            ),
+            ("word/_rels/document.xml.rels", document_rels_xml()),
         ],
     );
 }
@@ -168,8 +167,8 @@ fn add_creates_part_and_anchors_first_occurrence() {
     let path = tmp_path("add");
     let out = tmp_path("add_out");
     base_docx(&path, &para_runs(&["Say Q3 revenue loudly"]));
-    let summary = add_comment(&path, &out, "Q3 revenue", "Needs a source", "Reviewer", "R")
-        .expect("add");
+    let summary =
+        add_comment(&path, &out, "Q3 revenue", "Needs a source", "Reviewer", "R").expect("add");
     assert_eq!(summary.comment_id, "0");
     assert_eq!(summary.anchored_to, "Q3 revenue");
     assert!(!summary.native_api);
@@ -206,12 +205,19 @@ fn add_splits_runs_so_target_is_whole_runs() {
     base_docx(&path, &para);
     add_comment(&path, &out, "Q3 revenue", "note", "Hermes", "").expect("add");
     let doc = read_part(&out, "word/document.xml");
-    let start = doc.find("<w:commentRangeStart w:id=\"0\"/>").expect("start mark");
-    let end = doc.find("<w:commentRangeEnd w:id=\"0\"/>").expect("end mark");
+    let start = doc
+        .find("<w:commentRangeStart w:id=\"0\"/>")
+        .expect("start mark");
+    let end = doc
+        .find("<w:commentRangeEnd w:id=\"0\"/>")
+        .expect("end mark");
     assert!(start < end);
     let between = &doc[start..end];
     assert!(between.contains("Q3 "), "left run split keeps target start");
-    assert!(between.contains("revenue"), "right run split keeps target end");
+    assert!(
+        between.contains("revenue"),
+        "right run split keeps target end"
+    );
     let comments = list_comments(&out).expect("list");
     assert_eq!(comments.len(), 1);
     assert_eq!(comments[0].anchored_text, "Q3 revenue");
@@ -228,10 +234,7 @@ fn add_second_comment_increments_id() {
     add_comment(&path, &mid, "alpha", "first", "A", "").expect("add1");
     add_comment(&mid, &out, "beta", "second", "B", "").expect("add2");
     let comments = list_comments(&out).expect("list");
-    let ids: Vec<&str> = comments
-        .iter()
-        .map(|c| c.id.as_deref().unwrap())
-        .collect();
+    let ids: Vec<&str> = comments.iter().map(|c| c.id.as_deref().unwrap()).collect();
     assert_eq!(ids, vec!["0", "1"]);
     let texts: Vec<&str> = comments.iter().map(|c| c.anchored_text.as_str()).collect();
     assert_eq!(texts, vec!["alpha", "beta"]);
@@ -245,8 +248,7 @@ fn add_missing_target_errors() {
     let path = tmp_path("miss");
     let out = tmp_path("miss_out");
     base_docx(&path, &para_runs(&["nothing here"]));
-    let err = add_comment(&path, &out, "Q3 revenue", "note", "Hermes", "")
-        .expect_err("must fail");
+    let err = add_comment(&path, &out, "Q3 revenue", "note", "Hermes", "").expect_err("must fail");
     assert!(err.to_string().contains("target not found"));
     std::fs::remove_file(&path).ok();
     std::fs::remove_file(&out).ok();
