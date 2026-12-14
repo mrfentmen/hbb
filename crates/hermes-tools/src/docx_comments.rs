@@ -377,12 +377,10 @@ pub fn anchored_texts_in_xml(xml: &str) -> Result<HashMap<String, String>, DocxC
                     active.retain(|a| a != id);
                 }
             }
-            "t" => {
-                if !active.is_empty() {
-                    if let Some(s) = node.text() {
-                        for cid in &active {
-                            acc.entry(cid.clone()).or_default().push(s.to_string());
-                        }
+            "t" if !active.is_empty() => {
+                if let Some(s) = node.text() {
+                    for cid in &active {
+                        acc.entry(cid.clone()).or_default().push(s.to_string());
                     }
                 }
             }
@@ -574,7 +572,7 @@ pub fn next_comment_id(comments_xml: Option<&str>) -> Result<String, DocxComment
 }
 
 fn ensure_content_type_override(
-    entries: &mut Vec<(String, Vec<u8>)>,
+    entries: &mut [(String, Vec<u8>)],
 ) -> Result<(), DocxCommentsError> {
     let Some(idx) = part_index(entries, CONTENT_TYPES) else {
         return Ok(());
@@ -716,9 +714,7 @@ fn anchor_paragraph(para: &str, target: &str, cid: &str) -> Option<String> {
         .iter()
         .map(|r| r.text.clone())
         .collect::<String>();
-    let Some(start) = full.find(target) else {
-        return None;
-    };
+    let start = full.find(target)?;
     let end = start + target.len();
     let runs = run_spans(para);
     let mut pos = 0usize;
@@ -733,7 +729,7 @@ fn anchor_paragraph(para: &str, target: &str, cid: &str) -> Option<String> {
             continue;
         }
         // Overlapping run: split into outside-left / overlap / outside-right.
-        let lo = if r_start < start { start - r_start } else { 0 };
+        let lo = start.saturating_sub(r_start);
         let hi = if r_end > end {
             r.text.len() - (r_end - end)
         } else {
