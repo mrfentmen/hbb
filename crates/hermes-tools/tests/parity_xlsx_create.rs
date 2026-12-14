@@ -238,7 +238,7 @@ fn create_features_roundtrip_matches_upstream_spec() {
     assert_eq!(drawing.matches("<xdr:twoCellAnchor>").count(), 3);
     let mut kinds = HashSet::new();
     for i in 0..3 {
-        let key = format!("xl/charts/chart{}.xml", 0 * 100 + i + 1);
+        let key = format!("xl/charts/chart{}.xml", i + 1);
         let c = parts.get(&key).unwrap_or_else(|| panic!("missing {key}"));
         if c.contains("<c:barChart>") {
             kinds.insert("bar");
