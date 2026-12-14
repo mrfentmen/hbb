@@ -796,6 +796,7 @@ dependencies = [
  "chrono",
  "chrono-tz",
  "log",
+ "rusqlite",
  "serde",
  "serde_json",
  "tempfile",
