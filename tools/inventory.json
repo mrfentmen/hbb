@@ -12,9 +12,9 @@
       "missing": 17807
     },
     "prod_status_counts": {
-      "done": 161,
+      "done": 179,
       "partial": 105,
-      "missing": 6117
+      "missing": 6099
     },
     "packages": {
       "tests.tui_gateway": {
@@ -36,9 +36,9 @@
         "lines": 178197,
         "modules": 520,
         "status": {
-          "missing": 474,
+          "missing": 460,
           "partial": 29,
-          "done": 17
+          "done": 31
         }
       },
       "ts:apps.shared+installer": {
@@ -52,9 +52,9 @@
         "lines": 79599,
         "modules": 279,
         "status": {
-          "missing": 220,
+          "missing": 212,
           "partial": 14,
-          "done": 45
+          "done": 53
         }
       },
       "tests.agent": {
@@ -68,16 +68,17 @@
         "lines": 432885,
         "modules": 2263,
         "status": {
-          "missing": 2263
+          "missing": 2262,
+          "done": 1
         }
       },
       "hermes_cli": {
         "lines": 347809,
         "modules": 934,
         "status": {
-          "missing": 897,
+          "missing": 888,
           "partial": 20,
-          "done": 17
+          "done": 26
         }
       },
       "tests.hermes_cli": {
@@ -91,17 +92,17 @@
         "lines": 149572,
         "modules": 437,
         "status": {
-          "missing": 429,
+          "missing": 416,
           "partial": 5,
-          "done": 3
+          "done": 16
         }
       },
       "cron": {
         "lines": 23168,
         "modules": 69,
         "status": {
-          "done": 3,
-          "missing": 66
+          "missing": 61,
+          "done": 8
         }
       },
       "tests.tools": {
@@ -130,7 +131,7 @@
         "lines": 2190,
         "modules": 1,
         "status": {
-          "missing": 1
+          "done": 1
         }
       },
       "tests.approval": {
@@ -194,9 +195,9 @@
         "lines": 82511,
         "modules": 280,
         "status": {
-          "missing": 249,
+          "missing": 244,
           "partial": 26,
-          "done": 5
+          "done": 10
         }
       },
       "tests.scripts": {
@@ -252,7 +253,6 @@
         "lines": 1627,
         "modules": 1,
         "status": {
-          "missing": 0,
           "partial": 1
         }
       },
@@ -260,7 +260,6 @@
         "lines": 1623,
         "modules": 1,
         "status": {
-          "missing": 0,
           "partial": 1
         }
       },
@@ -331,7 +330,8 @@
         "lines": 10613,
         "modules": 45,
         "status": {
-          "missing": 45
+          "missing": 43,
+          "done": 2
         }
       },
       "pm.install": {
@@ -345,7 +345,8 @@
         "lines": 57241,
         "modules": 285,
         "status": {
-          "missing": 285
+          "missing": 284,
+          "done": 1
         }
       },
       "tests.browser": {
@@ -359,7 +360,8 @@
         "lines": 6899,
         "modules": 22,
         "status": {
-          "missing": 22
+          "missing": 21,
+          "done": 1
         }
       },
       "tests.test_hermes_logging": {
@@ -401,7 +403,8 @@
         "lines": 10598,
         "modules": 46,
         "status": {
-          "missing": 46
+          "missing": 45,
+          "done": 1
         }
       },
       "pm.cli": {
@@ -415,7 +418,6 @@
         "lines": 1077,
         "modules": 1,
         "status": {
-          "missing": 0,
           "partial": 1
         }
       },
@@ -444,7 +446,6 @@
         "lines": 1031,
         "modules": 1,
         "status": {
-          "missing": 0,
           "partial": 1
         }
       },
@@ -529,7 +530,8 @@
         "lines": 7484,
         "modules": 26,
         "status": {
-          "missing": 26
+          "missing": 24,
+          "done": 2
         }
       },
       "bots.dm_delivery": {
@@ -571,7 +573,6 @@
         "lines": 830,
         "modules": 1,
         "status": {
-          "missing": 0,
           "partial": 1
         }
       },
@@ -628,14 +629,14 @@
         "lines": 1413,
         "modules": 4,
         "status": {
-          "missing": 4
+          "missing": 2,
+          "done": 2
         }
       },
       "utils.files": {
         "lines": 728,
         "modules": 1,
         "status": {
-          "missing": 0,
           "done": 1
         }
       },
@@ -650,7 +651,7 @@
         "lines": 694,
         "modules": 1,
         "status": {
-          "missing": 1
+          "done": 1
         }
       },
       "terminal_backends.local_env_policy": {
@@ -692,7 +693,8 @@
         "lines": 814,
         "modules": 3,
         "status": {
-          "missing": 3
+          "missing": 2,
+          "done": 1
         }
       },
       "tests.utils": {
@@ -727,7 +729,6 @@
         "lines": 655,
         "modules": 1,
         "status": {
-          "missing": 0,
           "partial": 1
         }
       },
@@ -1100,7 +1101,7 @@
         "lines": 407,
         "modules": 1,
         "status": {
-          "missing": 1
+          "done": 1
         }
       },
       "approval.context": {
@@ -1136,7 +1137,8 @@
         "lines": 4161,
         "modules": 23,
         "status": {
-          "missing": 23
+          "missing": 21,
+          "done": 2
         }
       },
       "scripts.discord-voice-doctor": {
@@ -1206,7 +1208,7 @@
         "lines": 372,
         "modules": 1,
         "status": {
-          "missing": 1
+          "done": 1
         }
       },
       "browser.session_lifecycle": {
@@ -2054,7 +2056,7 @@
         "lines": 176,
         "modules": 1,
         "status": {
-          "missing": 1
+          "done": 1
         }
       },
       "evals.mcp_device_flow": {
@@ -2096,7 +2098,6 @@
         "lines": 170,
         "modules": 1,
         "status": {
-          "missing": 0,
           "partial": 1
         }
       },
@@ -2398,7 +2399,7 @@
         "lines": 135,
         "modules": 1,
         "status": {
-          "missing": 1
+          "done": 1
         }
       },
       "tests.held_import": {
@@ -2524,7 +2525,7 @@
         "lines": 118,
         "modules": 1,
         "status": {
-          "missing": 1
+          "done": 1
         }
       },
       "scripts.docker_config_migrate": {
@@ -2587,7 +2588,7 @@
         "lines": 115,
         "modules": 1,
         "status": {
-          "missing": 1
+          "done": 1
         }
       },
       "scripts.check-case-collisions": {
@@ -2629,7 +2630,7 @@
         "lines": 111,
         "modules": 1,
         "status": {
-          "missing": 1
+          "done": 1
         }
       },
       "approval.yolo": {
@@ -2685,7 +2686,6 @@
         "lines": 106,
         "modules": 1,
         "status": {
-          "missing": 0,
           "done": 1
         }
       },
@@ -2707,7 +2707,7 @@
         "lines": 104,
         "modules": 1,
         "status": {
-          "missing": 1
+          "done": 1
         }
       },
       "session_rules.local_create": {
@@ -2791,7 +2791,7 @@
         "lines": 99,
         "modules": 1,
         "status": {
-          "missing": 1
+          "done": 1
         }
       },
       "hermes_yaml": {
@@ -3120,7 +3120,7 @@
         "lines": 70,
         "modules": 1,
         "status": {
-          "missing": 1
+          "done": 1
         }
       },
       "hermes_constants_scratch_detach": {
@@ -3449,7 +3449,6 @@
         "lines": 39,
         "modules": 1,
         "status": {
-          "missing": 0,
           "done": 1
         }
       },
@@ -3506,7 +3505,6 @@
         "lines": 34,
         "modules": 1,
         "status": {
-          "missing": 0,
           "partial": 1
         }
       },
@@ -3640,7 +3638,6 @@
         "lines": 20,
         "modules": 1,
         "status": {
-          "missing": 0,
           "partial": 1
         }
       },
@@ -3662,7 +3659,6 @@
         "lines": 17,
         "modules": 1,
         "status": {
-          "missing": 0,
           "partial": 1
         }
       },
