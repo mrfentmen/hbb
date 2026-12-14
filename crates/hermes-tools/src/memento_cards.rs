@@ -371,7 +371,9 @@ pub fn parse_questions_json(s: &str) -> Result<Vec<QuizQuestion>, MementoError> 
 /// `video_id`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AddQuizOutcome {
-    Created { cards: Vec<Card> },
+    Created {
+        cards: Vec<Card>,
+    },
     SkippedDuplicate {
         existing_count: usize,
         cards: Vec<Card>,
@@ -387,7 +389,11 @@ pub fn add_quiz_cards_at(
     now: &DateTime<Utc>,
 ) -> Result<AddQuizOutcome, MementoError> {
     let mut store = load_at(cards_file);
-    if store.cards.iter().any(|c| c.video_id.as_deref() == Some(video_id)) {
+    if store
+        .cards
+        .iter()
+        .any(|c| c.video_id.as_deref() == Some(video_id))
+    {
         let existing: Vec<Card> = store
             .cards
             .iter()
@@ -710,8 +716,7 @@ pub fn import_at(
             in_path.to_string_lossy().into_owned(),
         ));
     }
-    let text =
-        std::fs::read_to_string(&in_path).map_err(|e| MementoError::Io(e.to_string()))?;
+    let text = std::fs::read_to_string(&in_path).map_err(|e| MementoError::Io(e.to_string()))?;
     let fallback = effective_collection(collection, "Imported");
     let mut store = load_at(cards_file);
     let mut created = 0;

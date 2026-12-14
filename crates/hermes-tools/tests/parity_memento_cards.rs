@@ -7,10 +7,9 @@ use std::path::{Path, PathBuf};
 
 use chrono::{DateTime, Utc};
 use hermes_tools::memento_cards::{
-    Rating, add_card_at, add_quiz_at, cards_file_at, data_dir_at, delete_at,
-    delete_collection_at, due_at, export_at, import_at, list_at, load_at, parse_iso,
-    parse_questions_json, rate_at, save_at, stats_at, AddQuizOutcome, Store,
-    RETIRED_SENTINEL,
+    add_card_at, add_quiz_at, cards_file_at, data_dir_at, delete_at, delete_collection_at, due_at,
+    export_at, import_at, list_at, load_at, parse_iso, parse_questions_json, rate_at, save_at,
+    stats_at, AddQuizOutcome, Rating, Store, RETIRED_SENTINEL,
 };
 
 static PARITY_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
@@ -33,10 +32,7 @@ fn tmp_cards(name: &str) -> PathBuf {
 }
 
 fn unique_home(name: &str) -> PathBuf {
-    std::env::temp_dir().join(format!(
-        "hermes_memento_home_{}_{name}",
-        std::process::id()
-    ))
+    std::env::temp_dir().join(format!("hermes_memento_home_{}_{name}", std::process::id()))
 }
 
 fn with_lock(f: impl FnOnce()) {
@@ -342,11 +338,7 @@ fn import_skips_short_and_blank_rows_and_defaults_collection() {
         std::fs::create_dir_all(&dir).unwrap();
         let cards = dir.join("cards.json");
         let csv = dir.join("in.csv");
-        std::fs::write(
-            &csv,
-            "onlyone\n, \nq1,a1\nq2,a2,Custom\nq3,a3,   \n",
-        )
-        .unwrap();
+        std::fs::write(&csv, "onlyone\n, \nq1,a1\nq2,a2,Custom\nq3,a3,   \n").unwrap();
         let n = import_at(&cards, &csv, Some("Fallback"), &fixed_now()).unwrap();
         assert_eq!(n, 3);
         let got = load_at(&cards);
