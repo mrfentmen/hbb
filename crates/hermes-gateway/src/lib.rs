@@ -23,6 +23,7 @@ pub mod run_config_loaders;
 pub mod run_loop_acceptance;
 pub mod run_platform_reconcile;
 pub mod run_runtime;
+pub mod run_turn_persistence;
 pub mod run_turn_runner_approval_transport;
 pub mod runtime_contract;
 pub mod server;
