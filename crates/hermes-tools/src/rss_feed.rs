@@ -41,7 +41,8 @@ use regex::Regex;
 use serde_json::Value;
 
 /// `USER_AGENT` header sent on every feed fetch.
-pub const USER_AGENT: &str = "hermes-agent/1.0 (rss-feeds skill; +https://github.com/NousResearch/hermes-agent)";
+pub const USER_AGENT: &str =
+    "hermes-agent/1.0 (rss-feeds skill; +https://github.com/NousResearch/hermes-agent)";
 
 /// Network timeout for feed fetches, in seconds.
 pub const TIMEOUT_SECS: u64 = 20;
@@ -281,10 +282,7 @@ fn html_unescape(text: &str) -> String {
             let mut name_end = i;
             while name_end < bytes.len() && name_end - name_start < 32 {
                 let b = bytes[name_end];
-                if matches!(
-                    b,
-                    b'\t' | b'\n' | 0x0C | b' ' | b'<' | b'&' | b'#' | b';'
-                ) {
+                if matches!(b, b'\t' | b'\n' | 0x0C | b' ' | b'<' | b'&' | b'#' | b';') {
                     break;
                 }
                 name_end += 1;
@@ -302,9 +300,7 @@ fn html_unescape(text: &str) -> String {
                         continue;
                     }
                     let prefix = &name[..x];
-                    if let Ok(idx) =
-                        HTML5_ENTITIES.binary_search_by(|(key, _)| key.cmp(&prefix))
-                    {
+                    if let Ok(idx) = HTML5_ENTITIES.binary_search_by(|(key, _)| key.cmp(&prefix)) {
                         out.push_str(HTML5_ENTITIES[idx].1);
                         out.push_str(&name[x..]);
                         replaced = true;
@@ -359,7 +355,9 @@ fn parse_utc(value: &str) -> Option<DateTime<Utc>> {
         }
     }
     if let Ok(date) = NaiveDate::parse_from_str(text, "%Y-%m-%d") {
-        return date.and_hms_opt(0, 0, 0).map(|at_midnight| at_midnight.and_utc());
+        return date
+            .and_hms_opt(0, 0, 0)
+            .map(|at_midnight| at_midnight.and_utc());
     }
     None
 }
@@ -387,11 +385,13 @@ fn child_text(parent: roxmltree::Node<'_, '_>, paths: &[&str]) -> Option<String>
     for path in paths {
         let mut current = Some(parent);
         for segment in path.split('/') {
-            let want = segment.rsplit(|c| c == ':' || c == '}').next().unwrap_or(segment);
+            let want = segment
+                .rsplit(|c| c == ':' || c == '}')
+                .next()
+                .unwrap_or(segment);
             current = current.and_then(|node| {
-                node.children().find(|child| {
-                    child.is_element() && child.tag_name().name() == want
-                })
+                node.children()
+                    .find(|child| child.is_element() && child.tag_name().name() == want)
             });
             if current.is_none() {
                 break;
@@ -445,13 +445,17 @@ fn rss_link(item: roxmltree::Node<'_, '_>) -> Option<String> {
 }
 
 fn some_or_none(text: String) -> Option<String> {
-    if text.is_empty() { None } else { Some(text) }
+    if text.is_empty() {
+        None
+    } else {
+        Some(text)
+    }
 }
 
 /// Parse RSS 2.0, RSS 1.0 (RDF), and Atom XML bytes.
 pub fn parse_xml(data: &[u8]) -> Result<Feed, FeedError> {
-    let text =
-        std::str::from_utf8(data).map_err(|err| FeedError::Parse(format!("feed is not utf-8: {err}")))?;
+    let text = std::str::from_utf8(data)
+        .map_err(|err| FeedError::Parse(format!("feed is not utf-8: {err}")))?;
     let doc = roxmltree::Document::parse(text).map_err(|err| FeedError::Parse(err.to_string()))?;
     let root = doc.root_element();
     let tag = root.tag_name().name().to_lowercase();
@@ -567,12 +571,9 @@ pub fn parse_json_feed(data: &[u8]) -> Result<Feed, FeedError> {
             let names: Vec<&str> = pool
                 .iter()
                 .filter_map(|author| {
-                    author.as_object().map(|object| {
-                        object
-                            .get("name")
-                            .and_then(Value::as_str)
-                            .unwrap_or("")
-                    })
+                    author
+                        .as_object()
+                        .map(|object| object.get("name").and_then(Value::as_str).unwrap_or(""))
                 })
                 .collect();
             let joined = names.join(", ");
@@ -608,7 +609,10 @@ pub fn parse_json_feed(data: &[u8]) -> Result<Feed, FeedError> {
 
 /// Parse feed bytes, sniffing JSON by leading `{` or a JSON content type.
 pub fn parse_feed(data: &[u8], content_type: &str) -> Result<Feed, FeedError> {
-    let start = data.iter().take_while(|byte| byte.is_ascii_whitespace()).count();
+    let start = data
+        .iter()
+        .take_while(|byte| byte.is_ascii_whitespace())
+        .count();
     let head = data.get(start).copied();
     if head == Some(b'{') || content_type.contains("json") {
         parse_json_feed(data)
@@ -651,10 +655,7 @@ pub fn resolve_url(base: &str, href: &str) -> String {
         return format!("{}{href}", origin_of(base));
     }
     if let Some(query) = href.strip_prefix('?') {
-        let path = base
-            .split(|c| c == '?' || c == '#')
-            .next()
-            .unwrap_or(base);
+        let path = base.split(|c| c == '?' || c == '#').next().unwrap_or(base);
         return format!("{path}?{query}");
     }
     if let Some(fragment) = href.strip_prefix('#') {
@@ -663,10 +664,7 @@ pub fn resolve_url(base: &str, href: &str) -> String {
     }
     let origin = origin_of(base);
     let after = base.get(origin.len()..).unwrap_or("");
-    let path_only = after
-        .split(|c| c == '?' || c == '#')
-        .next()
-        .unwrap_or("");
+    let path_only = after.split(|c| c == '?' || c == '#').next().unwrap_or("");
     let dir = match path_only.rfind('/') {
         Some(i) => &path_only[..=i],
         None => "/",
@@ -693,7 +691,10 @@ fn has_scheme(href: &str) -> bool {
     match href.find(':') {
         Some(i) if i > 0 => {
             let scheme = &href[..i];
-            scheme.chars().next().is_some_and(|c| c.is_ascii_alphabetic())
+            scheme
+                .chars()
+                .next()
+                .is_some_and(|c| c.is_ascii_alphabetic())
                 && scheme
                     .chars()
                     .all(|c| c.is_ascii_alphanumeric() || c == '+' || c == '-' || c == '.')
@@ -753,7 +754,10 @@ pub fn candidate_feeds_for_page(page_url: &str) -> Vec<String> {
 
 /// Byte sniff for feed content. The content type is ignored, like upstream.
 pub fn looks_like_feed(data: &[u8], _content_type: &str) -> bool {
-    let start = data.iter().take_while(|byte| byte.is_ascii_whitespace()).count();
+    let start = data
+        .iter()
+        .take_while(|byte| byte.is_ascii_whitespace())
+        .count();
     let head: Vec<u8> = data[start..]
         .iter()
         .take(300)
@@ -850,7 +854,10 @@ pub fn fetch_url(url: &str) -> Result<(Vec<u8>, String), FeedError> {
         .map_err(|err| FeedError::Fetch(err.to_string()))?;
     let status = response.status();
     if !status.is_success() {
-        return Err(FeedError::Fetch(format!("HTTP {} for {url}", status.as_u16())));
+        return Err(FeedError::Fetch(format!(
+            "HTTP {} for {url}",
+            status.as_u16()
+        )));
     }
     let content_type = response
         .headers()

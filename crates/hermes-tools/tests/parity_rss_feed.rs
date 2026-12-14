@@ -33,7 +33,9 @@ fn strip_html_collapses_tags_entities_and_whitespace() {
         "Hello world & friends"
     );
     assert_eq!(
-        strip_html(Some("a&nbsp;&nbsp;b")).chars().collect::<Vec<_>>(),
+        strip_html(Some("a&nbsp;&nbsp;b"))
+            .chars()
+            .collect::<Vec<_>>(),
         vec!['a', ' ', 'b']
     );
 }
@@ -138,10 +140,7 @@ fn parse_xml_rss2_channel_item_and_cdata_summary() {
     let item = &feed.entries[0];
     assert_eq!(item.title, "Item 1");
     assert_eq!(item.link.as_deref(), Some("https://example.com/a"));
-    assert_eq!(
-        item.published.as_deref(),
-        Some("2024-09-03T08:30:00+00:00")
-    );
+    assert_eq!(item.published.as_deref(), Some("2024-09-03T08:30:00+00:00"));
     assert_eq!(item.author.as_deref(), Some("bob@example.com"));
     assert_eq!(item.summary, "Body here");
 }
@@ -162,7 +161,10 @@ fn parse_xml_rdf_and_unknown_root() {
     assert_eq!(feed.format, FeedFormat::Rss);
     assert_eq!(feed.title, "RDF Feed");
     assert_eq!(feed.entries.len(), 1);
-    assert_eq!(feed.entries[0].link.as_deref(), Some("https://example.com/r1"));
+    assert_eq!(
+        feed.entries[0].link.as_deref(),
+        Some("https://example.com/r1")
+    );
     assert_eq!(feed.entries[0].author.as_deref(), Some("Zed"));
     assert_eq!(feed.entries[0].published, None);
 
@@ -308,7 +310,10 @@ fn resolve_url_joins_relative_references() {
         resolve_url("https://example.com/blog/post", "../rss"),
         "https://example.com/rss"
     );
-    assert_eq!(origin_of("https://example.com/blog/post"), "https://example.com");
+    assert_eq!(
+        origin_of("https://example.com/blog/post"),
+        "https://example.com"
+    );
 }
 
 #[test]
@@ -321,12 +326,16 @@ fn filter_entries_since_limit_and_sort() {
     ];
     let kept = filter_entries(&entries, 20, Some("2024-09-02"));
     assert_eq!(
-        kept.iter().map(|item| item.title.as_str()).collect::<Vec<_>>(),
+        kept.iter()
+            .map(|item| item.title.as_str())
+            .collect::<Vec<_>>(),
         vec!["a", "b"]
     );
     let kept = filter_entries(&entries, 1, Some("2024-09-02"));
     assert_eq!(
-        kept.iter().map(|item| item.title.as_str()).collect::<Vec<_>>(),
+        kept.iter()
+            .map(|item| item.title.as_str())
+            .collect::<Vec<_>>(),
         vec!["a"]
     );
     // Offset-aware cutoff.
@@ -375,7 +384,10 @@ fn render_text_shape() {
 fn read_with_fetch_discovers_behind_page() {
     let fetch = |url: &str| -> Result<(Vec<u8>, String), FeedError> {
         if url.ends_with("/feed.xml") {
-            Ok((RSS_XML.as_bytes().to_vec(), "application/rss+xml".to_string()))
+            Ok((
+                RSS_XML.as_bytes().to_vec(),
+                "application/rss+xml".to_string(),
+            ))
         } else {
             Ok((
                 b"<html><head><link rel=\"alternate\" type=\"application/rss+xml\" href=\"/feed.xml\"></head></html>"
@@ -398,7 +410,10 @@ fn read_with_fetch_discovers_behind_page() {
 fn read_with_fetch_no_feed_reports_candidates() {
     let fetch = |url: &str| -> Result<(Vec<u8>, String), FeedError> {
         if url == "https://example.com/" {
-            Ok((b"<html><body>no feed here</body></html>".to_vec(), "text/html".to_string()))
+            Ok((
+                b"<html><body>no feed here</body></html>".to_vec(),
+                "text/html".to_string(),
+            ))
         } else {
             Err(FeedError::Fetch("boom".to_string()))
         }
