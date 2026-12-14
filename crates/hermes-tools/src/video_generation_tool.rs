@@ -528,15 +528,15 @@ pub static VIDEO_GENERATE_SCHEMA: LazyLock<Value> = LazyLock::new(|| {
             "properties": {
                 "prompt": {
                     "type": "string",
-                    "description": (
-                        "Text instruction describing the desired video, motion, "
+                    "description": concat!(
+                        "Text instruction describing the desired video, motion, ",
                         "subject, style, camera movement, etc."
                     ),
                 },
                 "duration": {
                     "type": "integer",
-                    "description": (
-                        "Desired video duration in seconds. Providers clamp to "
+                    "description": concat!(
+                        "Desired video duration in seconds. Providers clamp to ",
                         "their supported range. Omit for the provider default."
                     ),
                 },
@@ -768,8 +768,8 @@ fn capability_params() -> Vec<(&'static str, &'static str, Value)> {
             "upscale",
             json!({
                 "type": "boolean",
-                "description": (
-                    "High-resolution pass via the backend's video upscaler "
+                "description": concat!(
+                    "High-resolution pass via the backend's video upscaler ",
                     "(~2x, extra cost/latency). Omit for native resolution."
                 ),
             }),
@@ -893,9 +893,10 @@ pub fn build_dynamic_video_schema() -> Value {
             "image_url".to_string(),
             json!({
                 "type": "string",
-                "description": (
-                    "Still image to animate (image-to-video): a public HTTPS URL "
-                    "or a local file path. Omit for text-to-video."),
+                "description": concat!(
+                    "Still image to animate (image-to-video): a public HTTPS URL ",
+                    "or a local file path. Omit for text-to-video."
+                ),
             }),
         );
         let max_refs = caps_usize(&caps, "max_reference_images");
@@ -906,9 +907,10 @@ pub fn build_dynamic_video_schema() -> Value {
                     "type": "array",
                     "items": {"type": "string"},
                     "maxItems": max_refs,
-                    "description": (
-                        "Reference images, as public HTTPS URLs "
-                        "or local file paths (style or character refs)."),
+                    "description": concat!(
+                        "Reference images, as public HTTPS URLs ",
+                        "or local file paths (style or character refs)."
+                    ),
                 }),
             );
         }
