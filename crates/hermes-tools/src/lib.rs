@@ -47,6 +47,7 @@ pub mod domain_intel;
 pub mod enabled;
 pub mod env_probe;
 pub mod fal_common;
+pub mod fetch_exec;
 pub mod file_safety;
 pub mod file_state;
 pub mod focus_pane_tool;
