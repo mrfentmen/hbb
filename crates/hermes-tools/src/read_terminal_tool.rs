@@ -1,6 +1,6 @@
 //! Read the in-app terminal pane in the Hermes desktop GUI.
 //!
-//! PARITY: tools/read_terminal_tool.py @ b9aa928 (89 LOC, ported 1:1).
+//! PARITY: tools/read_terminal_tool.py @ a6d60ed (83 LOC, ported 1:1).
 //!
 //! The embedded terminal's buffer lives in the desktop renderer (xterm.js),
 //! so this tool round-trips through the gateway's blocking-prompt bridge.
@@ -22,7 +22,7 @@ use serde_json::{json, Value};
 use crate::registry::{registry, ToolHandler, ToolResult};
 
 /// Platform-injected renderer read callback: `callback(**window)` where
-/// window is `{"start_line": ..., "count": ...}` (only present keys).
+/// window is `{"start": ..., "count": ...}` (only present keys).
 pub type ReadTerminalCallback = dyn Fn(&HashMap<String, i64>) -> String + Send + Sync;
 
 thread_local! {
@@ -102,13 +102,15 @@ fn build_window(
     count: Option<&Value>,
 ) -> Result<HashMap<String, i64>, ()> {
     let mut window = HashMap::new();
-    if let Some(start_line) = start_line {
+    // Upstream omits None values (`if val is not None`); JSON null arrives
+    // as Python None through `args.get`, so a null is omitted too.
+    if let Some(start_line) = start_line.filter(|v| !v.is_null()) {
         window.insert(
-            "start_line".to_string(),
+            "start".to_string(),
             (0i64).max(coerce_int(start_line)?),
         );
     }
-    if let Some(count) = count {
+    if let Some(count) = count.filter(|v| !v.is_null()) {
         window.insert("count".to_string(), (1i64).max(coerce_int(count)?));
     }
     Ok(window)
@@ -130,7 +132,7 @@ fn panic_message(panic: Box<dyn std::any::Any + Send>) -> String {
 /// `callback` mirrors the upstream `callback=` kwarg; when `None` the tool
 /// reports it is desktop-only.
 ///
-/// PARITY: tools/read_terminal_tool.py `read_terminal_tool` @ b9aa928.
+/// PARITY: tools/read_terminal_tool.py `read_terminal_tool` @ a6d60ed.
 pub fn read_terminal_tool(
     start_line: Option<Value>,
     count: Option<Value>,
@@ -162,7 +164,7 @@ pub fn read_terminal_tool(
 
     if raw.is_empty() {
         return crate::registry::tool_error(
-            "No in-app terminal is open, or the read timed out.",
+            "No in-app terminal answered: nothing is open, or the bridge timed out. If the terminal pane IS open, the desktop app may be older than this backend — update it and retry.",
             &[],
         );
     }
@@ -178,7 +180,7 @@ pub fn read_terminal_tool(
 pub static READ_TERMINAL_SCHEMA: Lazy<Value> = Lazy::new(|| {
     json!({
         "name": "read_terminal",
-        "description": "Read what's currently shown in the in-app terminal pane of the Hermes desktop GUI (the embedded shell beside this chat). Call with no arguments to get the visible screen plus the total line count (`total_lines`). To page through scrollback, pass `start_line` (0 = oldest line) and `count`; valid lines are [0, total_lines). Returns JSON: {total_lines, start, end, viewport_rows, cursor_row, text}.",
+        "description": "Read the in-app terminal pane beside this chat. No args = visible screen + total_lines; page scrollback with start_line (0 = oldest) + count. JSON: {total_lines, start, end, viewport_rows, cursor_row, text}.",
         "parameters": {
             "type": "object",
             "properties": {
@@ -211,7 +213,7 @@ impl ToolHandler for ReadTerminalHandler {
 /// (`desktop_ui` toolset, no check_fn — the GUI gateway gates by toolset).
 ///
 /// PARITY: tools/read_terminal_tool.py module-level `registry.register`
-/// @ b9aa928.
+/// @ a6d60ed.
 pub fn register_read_terminal() {
     registry()
         .register(
