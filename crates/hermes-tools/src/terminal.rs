@@ -52,6 +52,9 @@
 
 use std::fmt;
 use std::io::Read;
+
+/// Background-process registry port (`terminal_backends.process_registry`).
+pub mod process_registry;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
