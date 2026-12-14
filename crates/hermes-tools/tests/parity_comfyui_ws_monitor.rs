@@ -22,7 +22,7 @@ fn be(v: u32) -> [u8; 4] {
 }
 
 fn frame(parts: &[&[u8]]) -> Vec<u8> {
-    parts.concat().iter().copied().collect()
+    parts.concat().to_vec()
 }
 
 // ---------------------------------------------------------------------------
