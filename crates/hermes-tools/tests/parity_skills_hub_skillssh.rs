@@ -19,6 +19,8 @@ use hermes_tools::skills_hub_skillssh::{
 };
 use serde_json::{json, Value};
 
+type CallLog = Arc<Mutex<Vec<(String, u64, HashMap<String, String>)>>>;
+
 static TEST_LOCK: Mutex<()> = Mutex::new(());
 
 fn lock() -> std::sync::MutexGuard<'static, ()> {
@@ -105,7 +107,7 @@ fn source_with_fake(fake: FakeGithub) -> (SkillsShSource, Arc<FakeGithub>) {
 }
 
 fn set_hook(
-    calls: Arc<Mutex<Vec<(String, u64, HashMap<String, String>)>>>,
+    calls: CallLog,
     respond: HashMap<String, (u16, String)>,
     exact: HashMap<String, (u16, String)>,
 ) {
