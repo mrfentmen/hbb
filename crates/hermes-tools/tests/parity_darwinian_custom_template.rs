@@ -16,7 +16,10 @@ fn pair(input: &str, expected: &str) -> (String, String) {
 
 #[test]
 fn model_and_driver_constants_match_template() {
-    assert_eq!(darwinian_custom_template::default_model(None), DEFAULT_MODEL_FALLBACK);
+    assert_eq!(
+        darwinian_custom_template::default_model(None),
+        DEFAULT_MODEL_FALLBACK
+    );
     assert_eq!(
         darwinian_custom_template::default_model(Some("")),
         DEFAULT_MODEL_FALLBACK
@@ -38,10 +41,7 @@ fn model_and_driver_constants_match_template() {
     assert_eq!(DEFAULT_MUTATOR_CONCURRENCY, 2);
     assert_eq!(DEFAULT_EVALUATOR_CONCURRENCY, 2);
     assert_eq!(SNAPSHOTS_DIR_NAME, "snapshots");
-    assert_eq!(
-        INITIAL_ARTIFACT_PLACEHOLDER,
-        "TODO: starting artifact here"
-    );
+    assert_eq!(INITIAL_ARTIFACT_PLACEHOLDER, "TODO: starting artifact here");
     assert_eq!(
         CustomOrganism::new(INITIAL_ARTIFACT_PLACEHOLDER).artifact,
         "TODO: starting artifact here"
@@ -75,7 +75,8 @@ fn evaluate_all_passing_scores_one_and_stays_viable() {
 fn evaluate_records_ids_and_partial_score() {
     let trainable = vec![pair("in1", "want1"), pair("in2", "want2")];
     let holdout = vec![pair("h1", "want-h1")];
-    let eval = darwinian_custom_template::evaluate_organism(|_| "wrong".to_string(), &trainable, &holdout);
+    let eval =
+        darwinian_custom_template::evaluate_organism(|_| "wrong".to_string(), &trainable, &holdout);
     assert_eq!(eval.score, 0.0);
     assert!(eval.is_viable);
     assert_eq!(eval.trainable_failures.len(), 2);
@@ -118,8 +119,7 @@ fn evaluate_empty_dataset_scores_zero_but_viable() {
 
 #[test]
 fn mutator_prompt_renders_all_four_slots() {
-    let prompt =
-        darwinian_custom_template::render_mutator_prompt("ART", "IN", "GOT", "WANT");
+    let prompt = darwinian_custom_template::render_mutator_prompt("ART", "IN", "GOT", "WANT");
     assert!(prompt.contains("ART"));
     assert!(prompt.contains("IN"));
     assert!(prompt.contains("GOT"));
@@ -135,7 +135,10 @@ fn mutator_prompt_renders_all_four_slots() {
 
 #[test]
 fn extract_uses_last_fence_block_and_strips_language_tag() {
-    assert_eq!(darwinian_custom_template::extract_new_artifact("no fences"), None);
+    assert_eq!(
+        darwinian_custom_template::extract_new_artifact("no fences"),
+        None
+    );
     assert_eq!(
         darwinian_custom_template::extract_new_artifact("only ``` one"),
         None
@@ -160,7 +163,9 @@ fn extract_uses_last_fence_block_and_strips_language_tag() {
     );
     // Long first line is content, not a tag.
     assert_eq!(
-        darwinian_custom_template::strip_leading_language_tag("this is a very long first line indeed\nbody"),
+        darwinian_custom_template::strip_leading_language_tag(
+            "this is a very long first line indeed\nbody"
+        ),
         "this is a very long first line indeed\nbody"
     );
     assert_eq!(
@@ -172,10 +177,7 @@ fn extract_uses_last_fence_block_and_strips_language_tag() {
 #[test]
 fn snapshot_path_and_progress_line_match_driver() {
     let path = darwinian_custom_template::snapshot_path("/tmp/out", 2);
-    assert_eq!(
-        path.to_string_lossy(),
-        "/tmp/out/snapshots/iteration_2.pkl"
-    );
+    assert_eq!(path.to_string_lossy(), "/tmp/out/snapshots/iteration_2.pkl");
     assert_eq!(
         darwinian_custom_template::format_progress_line(1, 4, 0.666666),
         "iter=1 pop=4 best_score=0.667"
