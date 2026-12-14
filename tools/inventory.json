@@ -7,14 +7,14 @@
     "production_modules": 6383,
     "production_lines": 1791438,
     "status_counts": {
-      "done": 181,
+      "done": 222,
       "partial": 105,
-      "missing": 17807
+      "missing": 17766
     },
     "prod_status_counts": {
-      "done": 179,
+      "done": 187,
       "partial": 105,
-      "missing": 6099
+      "missing": 6091
     },
     "packages": {
       "tests.tui_gateway": {
@@ -36,9 +36,9 @@
         "lines": 178197,
         "modules": 520,
         "status": {
-          "missing": 460,
+          "missing": 458,
           "partial": 29,
-          "done": 31
+          "done": 33
         }
       },
       "ts:apps.shared+installer": {
@@ -92,17 +92,17 @@
         "lines": 149572,
         "modules": 437,
         "status": {
-          "missing": 416,
+          "missing": 415,
           "partial": 5,
-          "done": 16
+          "done": 17
         }
       },
       "cron": {
         "lines": 23168,
         "modules": 69,
         "status": {
-          "missing": 61,
-          "done": 8
+          "missing": 60,
+          "done": 9
         }
       },
       "tests.tools": {
@@ -116,7 +116,8 @@
         "lines": 41998,
         "modules": 212,
         "status": {
-          "missing": 212
+          "missing": 207,
+          "done": 5
         }
       },
       "tui_gateway": {
@@ -181,7 +182,8 @@
         "lines": 15162,
         "modules": 74,
         "status": {
-          "missing": 74
+          "missing": 46,
+          "done": 28
         }
       },
       "approval.detection": {
@@ -195,9 +197,9 @@
         "lines": 82511,
         "modules": 280,
         "status": {
-          "missing": 244,
+          "missing": 243,
           "partial": 26,
-          "done": 10
+          "done": 11
         }
       },
       "tests.scripts": {
@@ -309,7 +311,8 @@
         "lines": 1947,
         "modules": 4,
         "status": {
-          "missing": 4
+          "missing": 3,
+          "done": 1
         }
       },
       "scripts.audit-old-updater-imports": {
@@ -1137,15 +1140,15 @@
         "lines": 4161,
         "modules": 23,
         "status": {
-          "missing": 21,
-          "done": 2
+          "missing": 20,
+          "done": 3
         }
       },
       "scripts.discord-voice-doctor": {
         "lines": 396,
         "modules": 1,
         "status": {
-          "missing": 1
+          "done": 1
         }
       },
       "browser.session": {
@@ -9351,7 +9354,7 @@
         "hermes_constants",
         "persistence_assembly"
       ],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tests.hermes_cli.test_host_terminal_viewer_ownership": {
@@ -20661,7 +20664,7 @@
       "imports": [
         "hermes_yaml"
       ],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "ts:apps.desktop.src.lib.browser-terminal.test": {
@@ -23207,7 +23210,7 @@
         "hermes_constants",
         "hermes_time"
       ],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "ts:apps.desktop.electron.minimize-to-tray": {
@@ -23366,7 +23369,7 @@
     "optional-skills.productivity.memento-flashcards.scripts.memento_cards": {
       "lines": 353,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tests.tools.test_connectors_gateway_client": {
@@ -26340,7 +26343,7 @@
       "imports": [
         "hermes_time"
       ],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "ts:apps.desktop.src.api.system": {
@@ -28850,7 +28853,7 @@
       "imports": [
         "hermes_constants"
       ],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "agent.side_question_request": {
@@ -29520,7 +29523,7 @@
     "tests.cron.test_cron_provider_pin": {
       "lines": 284,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "browser.session_cloud": {
@@ -35478,7 +35481,7 @@
     "tests.cron.test_delivery_queue": {
       "lines": 236,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "agent.runtime_scope": {
@@ -36735,7 +36738,7 @@
     "optional-skills.research.osint-investigation.scripts.entity_resolution": {
       "lines": 228,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tests.test_session_spillover_cleanup": {
@@ -42460,7 +42463,7 @@
       "imports": [
         "hermes_constants"
       ],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "tests.e2e.core.tui_pty.test_modals_resize": {
@@ -43160,7 +43163,7 @@
     "tests.terminal_backends.test_managed_modal_environment": {
       "lines": 195,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "tests.gateway.test_kanban_wake_acceptance": {
@@ -43366,7 +43369,7 @@
     "tests.terminal_backends.test_profile_key_env_scrub": {
       "lines": 194,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "tests.monitoring.test_gateway_health_export": {
@@ -43978,7 +43981,7 @@
     "tests.terminal_backends.test_long_lived_processes": {
       "lines": 191,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "tests.e2e.core.providers.test_native_gemini_schema": {
@@ -48144,7 +48147,7 @@
     "tests.terminal_backends.test_modal_bulk_upload": {
       "lines": 174,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "tests.gateway.test_unviewed_completion_resumes_parent": {
@@ -48396,7 +48399,7 @@
     "tests.terminal_backends.test_pty_query_responder": {
       "lines": 173,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "tests.e2e.test_relay_native_openai_stream": {
@@ -48651,7 +48654,7 @@
     "tests.terminal_backends.test_local_env_cwd_recovery": {
       "lines": 172,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "tests.e2e.core.providers.test_native_bedrock_converse_faults": {
@@ -49177,7 +49180,7 @@
     "tests.terminal_backends.test_kill_verify_tree_death": {
       "lines": 170,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "tests.e2e.core.windows_update.test_update_lock_tree": {
@@ -50250,7 +50253,7 @@
         "hermes_constants",
         "hermes_time"
       ],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "ts:apps.desktop.electron.first-run-setup-gate": {
@@ -50709,7 +50712,7 @@
     "tests.terminal_backends.test_find_shell": {
       "lines": 164,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "tests.e2e.core.parity._drive_acp": {
@@ -51021,7 +51024,7 @@
     "tests.terminal_backends.test_terminal_macos_open": {
       "lines": 163,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "tests.e2e.core.chaos._gateway_fake_platform": {
@@ -51950,7 +51953,7 @@
     "tests.terminal_backends.test_process_registry_pty_kill": {
       "lines": 160,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "tests.gateway.test_canonical_session_inventory": {
@@ -53661,7 +53664,7 @@
     "tests.terminal_backends.test_terminal_scope_managed": {
       "lines": 154,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "tests.e2e.core.upgrade.git.test_shallow_install": {
@@ -57059,7 +57062,7 @@
     "tests.terminal_backends.test_local_background_child_hang": {
       "lines": 143,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "tests.e2e.core.platforms._drv_telegram": {
@@ -58641,7 +58644,7 @@
     "tests.terminal_backends.test_docker_cgroup_limits": {
       "lines": 139,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "tests.gateway.test_session_group_peer_setup_daemons": {
@@ -59920,7 +59923,7 @@
     "tests.terminal_backends.test_snapshot_session_id_leak": {
       "lines": 135,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "tests.e2e.core.providers.test_native_gemini_compaction": {
@@ -63212,7 +63215,7 @@
     "tests.terminal_backends.test_drain_high_fd": {
       "lines": 126,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "tests.gateway.test_internal_event_never_interrupts_busy_session": {
@@ -64645,7 +64648,7 @@
     "tests.terminal_backends.test_managed_modal_sudo_stdin": {
       "lines": 122,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "tests.gateway.test_hosted_rooms_gateway_import": {
@@ -68351,7 +68354,7 @@
       "imports": [
         "hermes_constants"
       ],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "tests.gateway.test_branch_thread_command": {
@@ -71245,7 +71248,7 @@
     "tests.terminal_backends.test_local_long_commands": {
       "lines": 106,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "tests.e2e.core.providers.test_chat_custom_endpoint": {
@@ -72589,7 +72592,7 @@
     "tests.terminal_backends.test_process_registry_owner_chain": {
       "lines": 103,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "tests.gateway.test_busy_burst_merge_shared": {
@@ -73057,7 +73060,7 @@
     "tests.terminal_backends.test_process_registry_windows_live": {
       "lines": 102,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "tests.e2e.core.platforms.test_telegram_reset_drops_buffered_media": {
@@ -73560,7 +73563,7 @@
     "tests.terminal_backends.test_init_session_cwd_respect": {
       "lines": 101,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "tests.gateway.test_telegram_voice_duration": {
@@ -74011,7 +74014,7 @@
     "tests.terminal_backends.test_snapshot_multiline_session_env_injection": {
       "lines": 100,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "tests.gateway.test_sibling_server_request_response": {
@@ -75462,7 +75465,7 @@
     "tests.terminal_backends.test_snapshot_secret_handoff": {
       "lines": 97,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "tests.e2e.test_platform_sdk_mocks": {
@@ -77027,7 +77030,7 @@
     "tests.terminal_backends.test_sandbox_port_forward": {
       "lines": 94,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "tests.gateway.test_turn_client_prompt_cache": {
@@ -92497,7 +92500,7 @@
     "tools.connectors.display": {
       "lines": 65,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "hermes_cli.status_bar_git": {
@@ -97638,7 +97641,7 @@
     "agent.pet.state": {
       "lines": 57,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tui_gateway.hosted_room_lease_keeper": {
@@ -102329,7 +102332,7 @@
     "agent.process_transport": {
       "lines": 49,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "persistence.sqlite.conversation._store.prompt_refresh": {
@@ -105699,7 +105702,7 @@
       "imports": [
         "hermes_constants"
       ],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "tests.terminal_backends.test_profile_gate_env_shape": {
@@ -112762,13 +112765,13 @@
     "tests.terminal_backends.test_local_env_relative_cwd": {
       "lines": 30,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "tests.terminal_backends.test_process_registry_env_spawn_cwd": {
       "lines": 30,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": true
     },
     "tests.e2e.core.dashboard.fixture_catalog_mcp": {
