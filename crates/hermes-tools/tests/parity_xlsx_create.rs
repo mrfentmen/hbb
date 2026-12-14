@@ -105,9 +105,9 @@ fn split_coord_and_range_boundaries() {
     assert_eq!(split_coord("$B$6").unwrap(), (2, 6));
     assert!(split_coord("A0").is_err());
     assert!(split_coord("").is_err());
-    assert_eq!(range_boundaries("B2:B4").unwrap(), (2, 2, 4, 4));
+    assert_eq!(range_boundaries("B2:B4").unwrap(), (2, 2, 2, 4));
     assert_eq!(range_boundaries("A1").unwrap(), (1, 1, 1, 1));
-    assert_eq!(range_boundaries("$B$2:$B$4").unwrap(), (2, 2, 4, 4));
+    assert_eq!(range_boundaries("$B$2:$B$4").unwrap(), (2, 2, 2, 4));
     assert_eq!(range_boundaries("'Data'!A1:C4").unwrap(), (1, 1, 3, 4));
     assert!(range_boundaries("bogus").is_err());
     assert!(range_boundaries("A1:Z").is_err());
