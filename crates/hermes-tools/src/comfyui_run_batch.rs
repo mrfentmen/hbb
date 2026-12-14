@@ -199,7 +199,7 @@ pub fn expand_runs(
 
 /// Per-run output directory leaf: `run_0007`. Mirrors `base_dir / f"run_{i:04d}"`.
 pub fn run_dir_name(index: usize) -> String {
-    format!("run_{index:04d}")
+    format!("run_{index:04}")
 }
 
 /// Resolve the effective per-run timeout. Non-positive requests fall back to
