@@ -120,7 +120,7 @@ pub fn read_csv(path: &Path) -> io::Result<Vec<CsvRow>> {
     Ok(parse_csv(&text))
 }
 
-fn cell(row: &CsvRow, key: &str) -> &str {
+fn cell<'a>(row: &'a CsvRow, key: &str) -> &'a str {
     row.get(key).map(String::as_str).unwrap_or("")
 }
 
