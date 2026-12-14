@@ -7,14 +7,14 @@
     "production_modules": 6383,
     "production_lines": 1791438,
     "status_counts": {
-      "done": 194,
+      "done": 195,
       "partial": 105,
-      "missing": 17794
+      "missing": 17793
     },
     "prod_status_counts": {
-      "done": 192,
+      "done": 193,
       "partial": 105,
-      "missing": 6086
+      "missing": 6085
     },
     "packages": {
       "tests.tui_gateway": {
@@ -1384,7 +1384,7 @@
         "lines": 311,
         "modules": 1,
         "status": {
-          "missing": 1
+          "done": 1
         }
       },
       "hermes_agent.compat": {
@@ -26681,7 +26681,7 @@
     "optional-skills.social-media.reddit-reading.scripts.reddit": {
       "lines": 311,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tests.hermes_cli.test_profiles_run_elsewhere_runtime": {
