@@ -10,12 +10,12 @@ use std::sync::{Arc, Mutex};
 
 use hermes_tools::skills_hub_skillssh::{
     cache_metas, cached_metas, candidate_identifiers, clear_caches_for_tests,
-    clear_guarded_fetch_hook_for_tests, detail_to_metadata, extract_first_match,
-    extract_repo_slug, extract_security_audits, extract_weekly_installs, matches_skill_tokens,
-    normalize_identifier, parse_detail_page, parse_featured_canonicals, parse_sitemap_index_xml,
-    parse_sitemap_skill_ids, percent_encode, set_guarded_fetch_hook, split_repo_id,
-    strip_html, token_variants, urls_for, wrap_identifier, GitHubBackend, SkillBundle, SkillMeta,
-    SkillsShSource, CATALOG_PAGE_RETRIES, FEATURED_CACHE_KEY, SITEMAP_CACHE_KEY,
+    clear_guarded_fetch_hook_for_tests, detail_to_metadata, extract_first_match, extract_repo_slug,
+    extract_security_audits, extract_weekly_installs, matches_skill_tokens, normalize_identifier,
+    parse_detail_page, parse_featured_canonicals, parse_sitemap_index_xml, parse_sitemap_skill_ids,
+    percent_encode, set_guarded_fetch_hook, split_repo_id, strip_html, token_variants, urls_for,
+    wrap_identifier, GitHubBackend, SkillBundle, SkillMeta, SkillsShSource, CATALOG_PAGE_RETRIES,
+    FEATURED_CACHE_KEY, SITEMAP_CACHE_KEY,
 };
 use serde_json::{json, Value};
 
@@ -229,10 +229,7 @@ fn extract_first_match_strips_html() {
 #[test]
 fn weekly_installs_and_audits_parse() {
     let html = r#"Weekly Installs blah children\":\"12.3K\" tail"#;
-    assert_eq!(
-        extract_weekly_installs(html),
-        Some("12.3K".to_string())
-    );
+    assert_eq!(extract_weekly_installs(html), Some("12.3K".to_string()));
     assert_eq!(extract_weekly_installs("nothing"), None);
     let html = "/security/socket xxx Pass /security/snyk yyy fail";
     let audits = extract_security_audits(html);
@@ -278,7 +275,8 @@ fn parse_detail_page_extracts_command_and_titles() {
 
 #[test]
 fn sitemap_parsers_cover_index_shard_and_featured() {
-    let index = "<sitemapindex><sitemap><loc>https://www.skills.sh/sitemap-skills-0.xml</loc></sitemap>\
+    let index =
+        "<sitemapindex><sitemap><loc>https://www.skills.sh/sitemap-skills-0.xml</loc></sitemap>\
         <sitemap><loc>https://www.skills.sh/other.xml</loc></sitemap></sitemapindex>";
     assert_eq!(
         parse_sitemap_index_xml(index),
@@ -320,26 +318,36 @@ fn sitemap_uses_guarded_get_with_gzip_only() {
         "https://www.skills.sh/sitemap-skills-0.xml".to_string(),
         (
             200,
-            "<urlset><url><loc>https://skills.sh/acme/repo/my-skill</loc></url></urlset>".to_string(),
+            "<urlset><url><loc>https://skills.sh/acme/repo/my-skill</loc></url></urlset>"
+                .to_string(),
         ),
     );
     set_hook(calls.clone(), HashMap::new(), exact);
     let (source, _) = source_with_fake(FakeGithub::community());
     let results = source.sitemap_catalog_with_sleep(5, &|_| {});
     assert_eq!(
-        results.iter().map(|r| r.identifier.clone()).collect::<Vec<_>>(),
+        results
+            .iter()
+            .map(|r| r.identifier.clone())
+            .collect::<Vec<_>>(),
         vec!["skills-sh/acme/repo/my-skill".to_string()]
     );
     let recorded = calls.lock().unwrap().clone();
     assert_eq!(
-        recorded.iter().map(|(u, _, _)| u.clone()).collect::<Vec<_>>(),
+        recorded
+            .iter()
+            .map(|(u, _, _)| u.clone())
+            .collect::<Vec<_>>(),
         vec![
             "https://www.skills.sh/sitemap.xml".to_string(),
             "https://www.skills.sh/sitemap-skills-0.xml".to_string(),
         ]
     );
     for (_, _, headers) in &recorded {
-        assert_eq!(headers.get("Accept-Encoding").map(String::as_str), Some("gzip"));
+        assert_eq!(
+            headers.get("Accept-Encoding").map(String::as_str),
+            Some("gzip")
+        );
     }
     clear_guarded_fetch_hook_for_tests();
     clear_caches_for_tests();
@@ -393,10 +401,7 @@ fn search_maps_results_to_prefixed_identifiers() {
         results[0].identifier,
         "skills-sh/vercel-labs/agent-skills/vercel-react-best-practices".to_string()
     );
-    assert_eq!(
-        results[0].repo.as_deref(),
-        Some("vercel-labs/agent-skills")
-    );
+    assert_eq!(results[0].repo.as_deref(), Some("vercel-labs/agent-skills"));
     assert_eq!(
         results[0].path.as_deref(),
         Some("vercel-react-best-practices")
@@ -415,10 +420,13 @@ fn sitemap_retries_failed_shard_and_never_caches_partial() {
     let _guard = lock();
     clear_caches_for_tests();
     clear_guarded_fetch_hook_for_tests();
-    let calls = Arc::new(Mutex::new(Vec::<(String, u64, HashMap<String, String>)>::new()));
-    let index = "<sitemapindex><sitemap><loc>https://www.skills.sh/sitemap-skills-0.xml</loc></sitemap>\
+    let calls = Arc::new(Mutex::new(
+        Vec::<(String, u64, HashMap<String, String>)>::new(),
+    ));
+    let index =
+        "<sitemapindex><sitemap><loc>https://www.skills.sh/sitemap-skills-0.xml</loc></sitemap>\
         <sitemap><loc>https://www.skills.sh/sitemap-skills-1.xml</loc></sitemap></sitemapindex>"
-        .to_string();
+            .to_string();
     let shard0 =
         "<urlset><url><loc>https://www.skills.sh/o/r/skill-a</loc></url></urlset>".to_string();
     let calls_clone = calls.clone();
@@ -438,7 +446,10 @@ fn sitemap_retries_failed_shard_and_never_caches_partial() {
     let (source, _) = source_with_fake(FakeGithub::community());
     let results = source.sitemap_catalog_with_sleep(0, &|_| {});
     assert_eq!(
-        results.iter().map(|m| m.identifier.clone()).collect::<Vec<_>>(),
+        results
+            .iter()
+            .map(|m| m.identifier.clone())
+            .collect::<Vec<_>>(),
         vec!["skills-sh/o/r/skill-a".to_string()]
     );
     let recorded = calls.lock().unwrap().clone();
@@ -493,9 +504,8 @@ fn fetch_falls_back_to_tree_search_for_deeply_nested_skills() {
         "# My Skill".to_string()
     );
     let fetch_calls = fake_arc.fetch_calls.lock().unwrap().clone();
-    assert!(fetch_calls.contains(
-        &"owner/repo/cli-tool/components/skills/development/my-skill".to_string()
-    ));
+    assert!(fetch_calls
+        .contains(&"owner/repo/cli-tool/components/skills/development/my-skill".to_string()));
     clear_guarded_fetch_hook_for_tests();
     clear_caches_for_tests();
 }
@@ -506,9 +516,7 @@ fn inspect_and_fetch_resolve_repo_root_skill() {
     clear_caches_for_tests();
     clear_guarded_fetch_hook_for_tests();
     // Detail page misses (404) so discovery uses the repo-root signal.
-    set_guarded_fetch_hook(Some(Arc::new(|_, _, _| {
-        Some((404, String::new()))
-    })));
+    set_guarded_fetch_hook(Some(Arc::new(|_, _, _| Some((404, String::new())))));
     let skill_md = "---\nname: win-disk-cleaner\ndescription: Clean a Windows disk safely.\n---\n\n# Win Disk Cleaner\n";
     let repo = "orzcls/win-disk-cleaner".to_string();
     let root_id = format!("{repo}/");
@@ -561,7 +569,11 @@ fn inspect_and_fetch_resolve_repo_root_skill() {
         skill_md.to_string()
     );
     assert_eq!(
-        bundle.files.get("references/free_tools.md").cloned().unwrap(),
+        bundle
+            .files
+            .get("references/free_tools.md")
+            .cloned()
+            .unwrap(),
         b"# Free tools\n".to_vec()
     );
     assert_eq!(bundle.identifier, identifier.to_string());
@@ -581,13 +593,14 @@ fn root_layout_with_second_skill_dir_does_not_resolve() {
     let _guard = lock();
     clear_caches_for_tests();
     clear_guarded_fetch_hook_for_tests();
-    set_guarded_fetch_hook(Some(Arc::new(|_, _, _| {
-        Some((404, String::new()))
-    })));
+    set_guarded_fetch_hook(Some(Arc::new(|_, _, _| Some((404, String::new())))));
     // A root SKILL.md plus another skill dir is not a single root skill.
     let mut fake = FakeGithub::community();
     fake.tree_map.insert(
-        ("orzcls/win-disk-cleaner".to_string(), "win-disk-cleaner".to_string()),
+        (
+            "orzcls/win-disk-cleaner".to_string(),
+            "win-disk-cleaner".to_string(),
+        ),
         "orzcls/win-disk-cleaner/skills/other".to_string(),
     );
     fake.inspect_map.insert(
