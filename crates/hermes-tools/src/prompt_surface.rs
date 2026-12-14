@@ -347,9 +347,14 @@ fn prompt_text(tiers: &BTreeMap<String, String>) -> Result<String, PromptSurface
     }
     Ok(PROMPT_TIERS
         .iter()
-        .map(|tier| format!("===== {tier} =====\n{}", tiers[*tier]))
+        .map(|tier| {
+            format!(
+                "===== {tier} =====\n{}\n",
+                tiers[*tier].trim_end_matches('\n')
+            )
+        })
         .collect::<Vec<_>>()
-        .join("\n\n")
+        .join("\n")
         + "\n")
 }
 
