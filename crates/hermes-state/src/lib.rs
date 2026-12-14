@@ -3,6 +3,7 @@
 //! hermes_state_portability.py, hermes_state_search.py).
 //! Port target: upstream @ 5d59366 (per-module re-cert dates in PLAN §7).
 pub mod activity;
+pub mod admin;
 pub mod cfg;
 pub mod common;
 pub mod compression_prefix;
