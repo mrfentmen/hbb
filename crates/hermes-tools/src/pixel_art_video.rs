@@ -35,6 +35,10 @@ pub const DEFAULT_FPS: i64 = 15;
 /// Seed used when the caller passes `None` (upstream `else 42`).
 pub const DEFAULT_SEED_FALLBACK: u64 = 42;
 
+/// Upstream phase bound is the literal `6.28`, not `TAU`. The division keeps
+/// the exact f64 value and avoids the `approx_constant` lint.
+pub const PHASE_MAX: f64 = 628.0 / 100.0;
+
 /// All scene names, alphabetically sorted (mirrors `sorted(SCENES)`).
 pub const SCENE_NAMES_SORTED: [&str; 12] = [
     "desert",
@@ -475,7 +479,7 @@ pub fn init_fireflies(rng: &mut SimpleRng, w: i32, h: i32) -> Vec<Firefly> {
         .map(|_| Firefly {
             x: rng.randint(20, w - 20),
             y: rng.randint(h / 4, h - 20),
-            phase: rng.uniform(0.0, 6.28),
+            phase: rng.uniform(0.0, PHASE_MAX),
             speed: rng.uniform(0.3, 0.8),
         })
         .collect()
@@ -505,7 +509,7 @@ pub fn init_leaves(rng: &mut SimpleRng, w: i32, h: i32) -> Vec<Leaf> {
             y: rng.randint(-h, 0),
             speed: rng.uniform(0.5, 1.5),
             wobble: rng.uniform(0.02, 0.05),
-            phase: rng.uniform(0.0, 6.28),
+            phase: rng.uniform(0.0, PHASE_MAX),
             color: LEAF_COLORS[rng.choice_index(LEAF_COLORS.len())],
         })
         .collect()
@@ -527,7 +531,7 @@ pub fn init_dust_motes(rng: &mut SimpleRng, w: i32, h: i32) -> Vec<DustMote> {
         .map(|_| DustMote {
             x: rng.randint(30, w - 30),
             y: rng.randint(30, h - 30),
-            phase: rng.uniform(0.0, 6.28),
+            phase: rng.uniform(0.0, PHASE_MAX),
             speed: rng.uniform(0.2, 0.5),
             amp: rng.uniform(2.0, 6.0),
         })
@@ -556,7 +560,7 @@ pub fn init_sparkles(rng: &mut SimpleRng, w: i32, h: i32) -> Vec<Sparkle> {
         .map(|_| Sparkle {
             x: rng.randint(w / 4, 3 * w / 4),
             y: rng.randint(h / 4, 3 * h / 4),
-            phase: rng.uniform(0.0, 6.28),
+            phase: rng.uniform(0.0, PHASE_MAX),
             color: SPARKLE_COLORS[rng.choice_index(SPARKLE_COLORS.len())],
         })
         .collect()
@@ -658,7 +662,7 @@ pub fn init_embers(rng: &mut SimpleRng, w: i32, h: i32) -> Vec<Ember> {
             x: rng.randint(0, w),
             y: rng.randint(0, h),
             speed: rng.uniform(0.3, 0.9),
-            phase: rng.uniform(0.0, 6.28),
+            phase: rng.uniform(0.0, PHASE_MAX),
             color: EMBER_COLORS[rng.choice_index(EMBER_COLORS.len())],
         })
         .collect()
@@ -710,7 +714,7 @@ pub fn init_neon_pulse(rng: &mut SimpleRng, w: i32, h: i32) -> Vec<NeonPoint> {
         .map(|_| NeonPoint {
             x: rng.randint(0, w),
             y: rng.randint(0, h),
-            phase: rng.uniform(0.0, 6.28),
+            phase: rng.uniform(0.0, PHASE_MAX),
             color: NEON_COLORS[rng.choice_index(NEON_COLORS.len())],
         })
         .collect()
@@ -731,7 +735,7 @@ pub fn init_heat_shimmer(rng: &mut SimpleRng, w: i32, h: i32) -> Vec<HeatPoint> 
         .map(|_| HeatPoint {
             x: rng.randint(0, w),
             y: rng.randint(h / 2, h),
-            phase: rng.uniform(0.0, 6.28),
+            phase: rng.uniform(0.0, PHASE_MAX),
         })
         .collect()
 }
