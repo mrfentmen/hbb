@@ -4711,7 +4711,7 @@ mod tests {
             }),
             None,
         );
-        table.insert("LATE".into(), json!({})); // writes and raw dict access never fill
+        table.insert("LATE", json!({})); // writes and raw dict access never fill
         assert_eq!(calls.load(Ordering::SeqCst), 0);
         assert_eq!(table.get("CORE_KEY"), Some(json!({"description": "core"})));
         assert_eq!(calls.load(Ordering::SeqCst), 1);
@@ -4777,7 +4777,7 @@ mod tests {
         let table = table(json!({}));
         table.arm(Arc::new(|| panic!("this fill's config read fails")), None);
         assert_eq!(table.get("KEY"), None); // publishes nothing
-        table.insert("KEY".into(), json!({})); // writes never fill
+        table.insert("KEY", json!({})); // writes never fill
         assert_eq!(table.get("KEY"), Some(json!({})));
         // Still armed: re-arming with a working fill makes the next read fill.
         table.arm(Arc::new(|| vec![("FILLED".into(), json!({}))]), None);
