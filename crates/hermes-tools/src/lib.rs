@@ -21,6 +21,7 @@
 
 pub mod ansi_strip;
 pub mod audio_container;
+pub mod audit_pr_attribution;
 pub mod binary_extensions;
 pub mod blueprints;
 pub mod browser;
