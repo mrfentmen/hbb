@@ -14,9 +14,9 @@ use std::rc::Rc;
 use hermes_tools::unbroker_emailer::{
     available, broker_addresses, broker_domains, browser_send_payload, extract_verification_link,
     fetch_recent, find_verification_link, imap_settings, link_from_messages, message_text,
-    parse_email_bytes, respect_rate_limit, send, smtp_settings, split_subject_body,
-    Broker, BrokerDeletion, BrokerLink, BrokerOptout, BrokerSearch, EmailerError, ImapError,
-    ImapSession, InboxMessage, SendOptions, SendSeams, SmtpError, SmtpSession,
+    parse_email_bytes, respect_rate_limit, send, smtp_settings, split_subject_body, Broker,
+    BrokerDeletion, BrokerLink, BrokerOptout, BrokerSearch, EmailerError, ImapError, ImapSession,
+    InboxMessage, SendOptions, SendSeams, SmtpError, SmtpSession,
 };
 
 fn env(pairs: &[(&str, &str)]) -> BTreeMap<String, String> {
@@ -292,16 +292,18 @@ fn send_locks_recipient_to_broker() {
         "Subject: x\n\nb",
         Some("victim@example.com"),
         &gmail_env(),
-        move |_, _| Ok(FakeSmtp::clean(Rc::new(RefCell::new(SmtpLog::default())), false)),
+        move |_, _| {
+            Ok(FakeSmtp::clean(
+                Rc::new(RefCell::new(SmtpLog::default())),
+                false,
+            ))
+        },
         &SendOptions::default(),
         &mut sleeps2,
         &mut clock2,
     )
     .expect_err("arbitrary recipient must be refused");
-    assert!(matches!(
-        err,
-        EmailerError::RecipientNotAllowed { .. }
-    ));
+    assert!(matches!(err, EmailerError::RecipientNotAllowed { .. }));
 }
 
 #[test]
@@ -313,7 +315,12 @@ fn send_needs_configuration_and_recipient() {
         "Subject: s\n\nb",
         None,
         &env(&[]),
-        move |_, _| Ok(FakeSmtp::clean(Rc::new(RefCell::new(SmtpLog::default())), false)),
+        move |_, _| {
+            Ok(FakeSmtp::clean(
+                Rc::new(RefCell::new(SmtpLog::default())),
+                false,
+            ))
+        },
         &SendOptions::default(),
         &mut sleeps,
         &mut clock,
@@ -332,7 +339,12 @@ fn send_needs_configuration_and_recipient() {
         "Subject: s\n\nb",
         None,
         &gmail_env(),
-        move |_, _| Ok(FakeSmtp::clean(Rc::new(RefCell::new(SmtpLog::default())), false)),
+        move |_, _| {
+            Ok(FakeSmtp::clean(
+                Rc::new(RefCell::new(SmtpLog::default())),
+                false,
+            ))
+        },
         &SendOptions::default(),
         &mut sleeps,
         &mut clock,
@@ -552,17 +564,14 @@ fn send_exhausts_transient_retries() {
 #[test]
 fn browser_send_payload_is_recipient_locked() {
     let broker = radaris();
-    let payload =
-        browser_send_payload(&broker, "Subject: Remove my listing\n\nBody here", None).expect("payload");
+    let payload = browser_send_payload(&broker, "Subject: Remove my listing\n\nBody here", None)
+        .expect("payload");
     assert_eq!(payload.to, "privacy@radaris.example");
     assert_eq!(payload.subject, "Remove my listing");
     assert!(payload.body.contains("Body here"));
     let err = browser_send_payload(&broker, "Subject: x\n\nb", Some("victim@example.com"))
         .expect_err("browser lane refuses strangers");
-    assert!(matches!(
-        err,
-        EmailerError::RecipientNotAllowed { .. }
-    ));
+    assert!(matches!(err, EmailerError::RecipientNotAllowed { .. }));
 }
 
 // --- rate limit -----------------------------------------------------------------
@@ -730,8 +739,10 @@ fn fetch_recent_returns_newest_first_with_limit() {
     for n in 1..=3 {
         bodies.insert(
             n.to_string(),
-            format!("From: a@spokeo.com\r\nSubject: m{n}\r\n\r\nhttps://www.spokeo.com/optout/v{n}")
-                .into_bytes(),
+            format!(
+                "From: a@spokeo.com\r\nSubject: m{n}\r\n\r\nhttps://www.spokeo.com/optout/v{n}"
+            )
+            .into_bytes(),
         );
     }
     let l = logged_out.clone();

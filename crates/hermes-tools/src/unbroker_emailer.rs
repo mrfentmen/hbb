@@ -35,14 +35,56 @@ use chrono::Datelike;
 /// Provider defaults `(domain, smtp_host, smtp_port, imap_host, imap_port)`.
 pub const PROVIDERS: [(&str, &str, u16, &str, u16); 9] = [
     ("gmail.com", "smtp.gmail.com", 587, "imap.gmail.com", 993),
-    ("googlemail.com", "smtp.gmail.com", 587, "imap.gmail.com", 993),
-    ("outlook.com", "smtp-mail.outlook.com", 587, "outlook.office365.com", 993),
-    ("hotmail.com", "smtp-mail.outlook.com", 587, "outlook.office365.com", 993),
-    ("live.com", "smtp-mail.outlook.com", 587, "outlook.office365.com", 993),
-    ("yahoo.com", "smtp.mail.yahoo.com", 587, "imap.mail.yahoo.com", 993),
-    ("icloud.com", "smtp.mail.me.com", 587, "imap.mail.me.com", 993),
+    (
+        "googlemail.com",
+        "smtp.gmail.com",
+        587,
+        "imap.gmail.com",
+        993,
+    ),
+    (
+        "outlook.com",
+        "smtp-mail.outlook.com",
+        587,
+        "outlook.office365.com",
+        993,
+    ),
+    (
+        "hotmail.com",
+        "smtp-mail.outlook.com",
+        587,
+        "outlook.office365.com",
+        993,
+    ),
+    (
+        "live.com",
+        "smtp-mail.outlook.com",
+        587,
+        "outlook.office365.com",
+        993,
+    ),
+    (
+        "yahoo.com",
+        "smtp.mail.yahoo.com",
+        587,
+        "imap.mail.yahoo.com",
+        993,
+    ),
+    (
+        "icloud.com",
+        "smtp.mail.me.com",
+        587,
+        "imap.mail.me.com",
+        993,
+    ),
     ("me.com", "smtp.mail.me.com", 587, "imap.mail.me.com", 993),
-    ("fastmail.com", "smtp.fastmail.com", 587, "imap.fastmail.com", 993),
+    (
+        "fastmail.com",
+        "smtp.fastmail.com",
+        587,
+        "imap.fastmail.com",
+        993,
+    ),
 ];
 
 /// `(smtp_host, smtp_port, imap_host, imap_port)` for a lowercased domain.
@@ -275,10 +317,7 @@ pub fn browser_send_payload(
         None => allowed[0].clone(),
     };
     if !allowed.iter().any(|a| a.eq_ignore_ascii_case(&recipient)) {
-        return Err(EmailerError::RecipientNotAllowed {
-            recipient,
-            allowed,
-        });
+        return Err(EmailerError::RecipientNotAllowed { recipient, allowed });
     }
     let (subject, body) = split_subject_body(body_text);
     Ok(BrowserPayload {
@@ -297,10 +336,12 @@ pub fn unbroker_data_dir() -> PathBuf {
             return PathBuf::from(dir);
         }
     }
-    let home = std::env::var("HERMES_HOME").map(PathBuf::from).unwrap_or_else(|_| {
-        let fallback = std::env::var("HOME").unwrap_or_else(|_| "/tmp".to_string());
-        PathBuf::from(fallback).join(".hermes")
-    });
+    let home = std::env::var("HERMES_HOME")
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| {
+            let fallback = std::env::var("HOME").unwrap_or_else(|_| "/tmp".to_string());
+            PathBuf::from(fallback).join(".hermes")
+        });
     home.join("unbroker")
 }
 
@@ -358,9 +399,10 @@ pub enum SmtpError {
 impl std::fmt::Display for SmtpError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::Permanent(m) | Self::Transient(m) | Self::TlsNotOffered(m) | Self::CertFailed(m) => {
-                f.write_str(m)
-            }
+            Self::Permanent(m)
+            | Self::Transient(m)
+            | Self::TlsNotOffered(m)
+            | Self::CertFailed(m) => f.write_str(m),
         }
     }
 }
@@ -483,15 +525,27 @@ fn make_message_id() -> String {
 }
 
 fn format_rfc2822_now() -> String {
-    chrono::Local::now().format("%a, %d %b %Y %H:%M:%S %z").to_string()
+    chrono::Local::now()
+        .format("%a, %d %b %Y %H:%M:%S %z")
+        .to_string()
 }
 
-fn render_message(from: &str, to: &str, subject: &str, date: &str, message_id: &str, body: &str) -> String {
+fn render_message(
+    from: &str,
+    to: &str,
+    subject: &str,
+    date: &str,
+    message_id: &str,
+    body: &str,
+) -> String {
     format!("From: {from}\r\nTo: {to}\r\nSubject: {subject}\r\nDate: {date}\r\nMessage-ID: {message_id}\r\n\r\n{body}")
 }
 
 fn backoff_secs(attempts: u32) -> f64 {
-    (1u64.checked_shl(attempts.saturating_sub(1).min(5)).unwrap_or(32) as f64).min(30.0)
+    (1u64
+        .checked_shl(attempts.saturating_sub(1).min(5))
+        .unwrap_or(32) as f64)
+        .min(30.0)
 }
 
 fn smtp_talk<S: SmtpSession>(
@@ -543,16 +597,20 @@ where
         None => allowed[0].clone(),
     };
     if !allowed.iter().any(|a| a.eq_ignore_ascii_case(&recipient)) {
-        return Err(EmailerError::RecipientNotAllowed {
-            recipient,
-            allowed,
-        });
+        return Err(EmailerError::RecipientNotAllowed { recipient, allowed });
     }
 
     let (subject, body) = split_subject_body(body_text);
     let message_id = make_message_id();
     let date = format_rfc2822_now();
-    let raw = render_message(&settings.address, &recipient, &subject, &date, &message_id, &body);
+    let raw = render_message(
+        &settings.address,
+        &recipient,
+        &subject,
+        &date,
+        &message_id,
+        &body,
+    );
 
     respect_rate_limit(
         opts.min_interval_secs,
@@ -572,7 +630,10 @@ where
             Err(SmtpError::CertFailed(m)) => return Err(EmailerError::CertVerificationFailed(m)),
             Err(SmtpError::Transient(m)) => {
                 if attempts > opts.max_retries {
-                    return Err(EmailerError::SmtpFailed { attempts, message: m });
+                    return Err(EmailerError::SmtpFailed {
+                        attempts,
+                        message: m,
+                    });
                 }
                 (seams.sleep)(backoff_secs(attempts));
                 continue;
@@ -585,7 +646,10 @@ where
             Err(SmtpError::CertFailed(m)) => return Err(EmailerError::CertVerificationFailed(m)),
             Err(SmtpError::Transient(m)) => {
                 if attempts > opts.max_retries {
-                    return Err(EmailerError::SmtpFailed { attempts, message: m });
+                    return Err(EmailerError::SmtpFailed {
+                        attempts,
+                        message: m,
+                    });
                 }
                 (seams.sleep)(backoff_secs(attempts));
             }
@@ -702,7 +766,11 @@ fn b64_value(byte: u8) -> Option<u8> {
 }
 
 fn decode_base64_bytes(input: &[u8]) -> Option<Vec<u8>> {
-    let clean: Vec<u8> = input.iter().filter(|b| !b.is_ascii_whitespace()).copied().collect();
+    let clean: Vec<u8> = input
+        .iter()
+        .filter(|b| !b.is_ascii_whitespace())
+        .copied()
+        .collect();
     if clean.is_empty() {
         return Some(Vec::new());
     }
@@ -1032,7 +1100,10 @@ fn broker_link_domain(broker: &Broker) -> String {
 
 fn find_links(text: &str) -> Vec<String> {
     let pattern = regex::Regex::new(r#"(?i)https?://[^\s"'<>)\]]+"#).expect("link pattern");
-    pattern.find_iter(text).map(|m| m.as_str().to_string()).collect()
+    pattern
+        .find_iter(text)
+        .map(|m| m.as_str().to_string())
+        .collect()
 }
 
 /// Most likely opt-out/verification link; phishing-shaped links score 0.
@@ -1077,7 +1148,9 @@ pub fn link_from_messages(messages: &[InboxMessage], broker: &Broker) -> Option<
         let sender = message.from.to_lowercase();
         let text_low = message.text.to_lowercase();
         let sender_match = domains.iter().any(|d| !d.is_empty() && sender.contains(d));
-        let body_match = domains.iter().any(|d| !d.is_empty() && text_low.contains(d));
+        let body_match = domains
+            .iter()
+            .any(|d| !d.is_empty() && text_low.contains(d));
         if !(sender_match || body_match) {
             continue;
         }
@@ -1099,7 +1172,12 @@ fn imap_since_string(since_days: u32) -> String {
     ];
     let today = chrono::Local::now().date_naive();
     let date = today - chrono::Days::new(since_days as u64);
-    format!("{:02}-{}-{}", date.day(), MONTHS[date.month0() as usize], date.year())
+    format!(
+        "{:02}-{}-{}",
+        date.day(),
+        MONTHS[date.month0() as usize],
+        date.year()
+    )
 }
 
 /// Fetch recent inbox messages, newest first.
@@ -1115,7 +1193,8 @@ where
 {
     let settings = imap_settings(env).ok_or(EmailerError::ImapNotConfigured)?;
     let since = imap_since_string(since_days);
-    let mut conn = open(&settings.host, settings.port).map_err(|e| EmailerError::Imap(e.to_string()))?;
+    let mut conn =
+        open(&settings.host, settings.port).map_err(|e| EmailerError::Imap(e.to_string()))?;
     let result = fetch_recent_inner(&mut conn, &settings, &since, limit);
     conn.logout();
     result
@@ -1134,7 +1213,11 @@ fn fetch_recent_inner<S: ImapSession>(
     let ids = conn
         .search_since(since)
         .map_err(|e| EmailerError::Imap(e.to_string()))?;
-    let start = if limit == 0 { 0 } else { ids.len().saturating_sub(limit) };
+    let start = if limit == 0 {
+        0
+    } else {
+        ids.len().saturating_sub(limit)
+    };
     let mut out = Vec::new();
     for id in ids[start..].iter().rev() {
         let fetched = conn
