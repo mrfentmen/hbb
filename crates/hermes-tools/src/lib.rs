@@ -98,6 +98,7 @@ pub mod validate_dcf;
 pub mod video_generation_tool;
 pub mod web;
 pub mod website_policy;
+pub mod windows_hardline;
 pub mod working_diff;
 pub mod workspace_paths;
 pub mod xlsx_create;
