@@ -314,7 +314,7 @@ fn cell(record: &HashMap<String, String>, key: &str) -> String {
 }
 
 /// First non-empty of `a`, `b` (Python `a or b` on strings), else `""`.
-fn first_present(a: Option<&str>, b: Option<&str>) -> &str {
+fn first_present<'a>(a: Option<&'a str>, b: Option<&'a str>) -> &'a str {
     match a {
         Some(s) if !s.is_empty() => s,
         _ => match b {
