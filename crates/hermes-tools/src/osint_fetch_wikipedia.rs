@@ -194,7 +194,10 @@ pub fn opensearch_url(query: &str, limit: usize) -> String {
 
 /// REST summary URL for `title` (spaces → underscores, then quoted).
 pub fn summary_url(title: &str) -> String {
-    format!("{WP_SUMMARY}{}", quote_path_segment(&title.replace(' ', "_")))
+    format!(
+        "{WP_SUMMARY}{}",
+        quote_path_segment(&title.replace(' ', "_"))
+    )
 }
 
 /// `pageprops` URL resolving the Wikidata QID for `title`.
@@ -257,8 +260,16 @@ pub fn parse_wp_search(data: &Value) -> Vec<WikiHit> {
         .enumerate()
         .map(|(i, t)| WikiHit {
             title: t.as_str().unwrap_or("").to_string(),
-            description: descs.get(i).and_then(Value::as_str).unwrap_or("").to_string(),
-            url: urls.get(i).and_then(Value::as_str).unwrap_or("").to_string(),
+            description: descs
+                .get(i)
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string(),
+            url: urls
+                .get(i)
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string(),
         })
         .collect()
 }
@@ -358,7 +369,10 @@ pub fn collect_claim_facts(
                 }
             } else if vtype == "string" {
                 if let Some(s) = value.as_str() {
-                    facts.entry(slot.to_string()).or_default().push(s.to_string());
+                    facts
+                        .entry(slot.to_string())
+                        .or_default()
+                        .push(s.to_string());
                 }
             }
         }
@@ -538,9 +552,7 @@ pub fn user_agent() -> String {
 /// Host part of `url` for the 429 message (`urlsplit(url).netloc`).
 fn host_of(url: &str) -> &str {
     let after = url.split_once("://").map(|(_, r)| r).unwrap_or(url);
-    let end = after
-        .find(['/', '?', '#'])
-        .unwrap_or(after.len());
+    let end = after.find(['/', '?', '#']).unwrap_or(after.len());
     &after[..end]
 }
 
@@ -645,10 +657,7 @@ pub fn http_get_json(url: &str) -> Result<Value, WikiError> {
 
 /// Summary lookup that swallows transport/JSON failures to `{}` with the
 /// upstream stderr note (upstream `_wp_summary`).
-fn summary_with(
-    get: &dyn Fn(&str) -> Result<Value, WikiError>,
-    title: &str,
-) -> Value {
+fn summary_with(get: &dyn Fn(&str) -> Result<Value, WikiError>, title: &str) -> Value {
     match get(&summary_url(title)) {
         Ok(v) => v,
         Err(e) => {
@@ -671,10 +680,7 @@ fn qid_for_title_with(get: &dyn Fn(&str) -> Result<Value, WikiError>, title: &st
 
 /// Claims + batched label resolution for `qid` (upstream `_wd_lookup_by_qid`).
 /// A failed claims fetch yields no facts; a failed label batch is skipped.
-fn lookup_facts_with(
-    get: &dyn Fn(&str) -> Result<Value, WikiError>,
-    qid: &str,
-) -> Facts {
+fn lookup_facts_with(get: &dyn Fn(&str) -> Result<Value, WikiError>, qid: &str) -> Facts {
     let claims_data = match get(&claims_url(qid)) {
         Ok(v) => v,
         Err(e) => {
@@ -696,7 +702,10 @@ fn lookup_facts_with(
         match get(&labels_url(&refs)) {
             Ok(v) => {
                 let empty_ents = serde_json::Map::new();
-                let entities = v.get("entities").and_then(Value::as_object).unwrap_or(&empty_ents);
+                let entities = v
+                    .get("entities")
+                    .and_then(Value::as_object)
+                    .unwrap_or(&empty_ents);
                 apply_label_batch(&mut facts, &qid_to_slots, entities);
             }
             Err(e) => {

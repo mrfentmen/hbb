@@ -172,7 +172,7 @@ fn collect_claims_routes_slots_and_defers_qids() {
         "P27": [{"mainsnak": {"datavalue": {"type": "wikibase-entityid", "value": {"id": "Q29"}}}}],
         "P106": [{"mainsnak": {"datavalue": {"type": "wikibase-entityid", "value": {"id": "Q901"}}}}],
         "P569": [{"mainsnak": {"datavalue": {"type": "time", "value": {"time": "+1912-06-23T00:00:00Z"}}}}],
-        "P108": [{"mainsnak": {"datavalue": {"type": "string", "value": "Bletchley Park"}}}}],
+        "P108": [{"mainsnak": {"datavalue": {"type": "string", "value": "Bletchley Park"}}}],
         "P999": [{"mainsnak": {"datavalue": {"type": "string", "value": "ignored"}}}]
     });
     let map = claims.as_object().unwrap();
