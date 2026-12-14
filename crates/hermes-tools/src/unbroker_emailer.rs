@@ -774,7 +774,7 @@ fn decode_base64_bytes(input: &[u8]) -> Option<Vec<u8>> {
     if clean.is_empty() {
         return Some(Vec::new());
     }
-    if clean.len() % 4 != 0 {
+    if !clean.len().is_multiple_of(4) {
         return None;
     }
     let mut out = Vec::with_capacity(clean.len() / 4 * 3);
