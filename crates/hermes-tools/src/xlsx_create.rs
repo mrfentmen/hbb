@@ -233,9 +233,7 @@ pub fn hash_sheet_password(password: &str) -> String {
     for &c in chars.iter().rev() {
         hash = (((hash >> 14) & 1) | ((hash << 1) & 0x7FFF)) ^ (c as u32);
     }
-    hash = (((hash >> 14) & 1) | ((hash << 1) & 0x7FFF))
-        ^ (chars.len() as u32)
-        ^ 0xCE4B;
+    hash = (((hash >> 14) & 1) | ((hash << 1) & 0x7FFF)) ^ (chars.len() as u32) ^ 0xCE4B;
     format!("{:04X}", hash & 0xFFFF)
 }
 
@@ -298,7 +296,10 @@ pub fn parse_typed(value: &Value, type_hint: Option<&str>) -> Result<CellValue, 
                     }
                 }
             }
-            Err(XlsxCreateError::InvalidDate(t.to_string(), "unparseable datetime".to_string()))
+            Err(XlsxCreateError::InvalidDate(
+                t.to_string(),
+                "unparseable datetime".to_string(),
+            ))
         }
         (_, Value::Null) => Ok(CellValue::Empty),
         (_, Value::Bool(b)) => Ok(CellValue::Bool(*b)),
@@ -347,9 +348,9 @@ pub fn parse_cell(json: &Value) -> Result<Cell, XlsxCreateError> {
     let obj = json.as_object().expect("object");
     let mut cell = Cell::default();
     if let Some(f) = obj.get("formula") {
-        let s = f.as_str().ok_or_else(|| {
-            XlsxCreateError::InvalidSpec("formula must be a string".to_string())
-        })?;
+        let s = f
+            .as_str()
+            .ok_or_else(|| XlsxCreateError::InvalidSpec("formula must be a string".to_string()))?;
         cell.value = CellValue::Formula(normalize_formula(s.trim()));
     } else if let Some(v) = obj.get("value") {
         let hint = obj.get("type").and_then(|t| t.as_str());
@@ -405,9 +406,9 @@ pub fn parse_cell(json: &Value) -> Result<Cell, XlsxCreateError> {
         }
     }
     if let Some(f) = obj.get("format") {
-        let s = f.as_str().ok_or_else(|| {
-            XlsxCreateError::InvalidSpec("format must be a string".to_string())
-        })?;
+        let s = f
+            .as_str()
+            .ok_or_else(|| XlsxCreateError::InvalidSpec("format must be a string".to_string()))?;
         cell.number_format = Some(s.to_string());
     }
     cell.bold = get_bool(obj, "bold")?;
@@ -554,15 +555,12 @@ impl StylesBuilder {
             "<font><sz val=\"11\"/><color theme=\"1\"/><name val=\"Calibri\"/><family val=\"2\"/></font>"
                 .to_string(),
         );
-        b.fills.push(
-            "<fill><patternFill patternType=\"none\"/></fill>".to_string(),
-        );
-        b.fills.push(
-            "<fill><patternFill patternType=\"gray125\"/></fill>".to_string(),
-        );
-        b.borders.push(
-            "<border><left/><right/><top/><bottom/><diagonal/></border>".to_string(),
-        );
+        b.fills
+            .push("<fill><patternFill patternType=\"none\"/></fill>".to_string());
+        b.fills
+            .push("<fill><patternFill patternType=\"gray125\"/></fill>".to_string());
+        b.borders
+            .push("<border><left/><right/><top/><bottom/><diagonal/></border>".to_string());
         let key = StyleKey {
             num_fmt: None,
             bold: false,
@@ -857,9 +855,9 @@ struct SheetBuild {
 }
 
 fn parse_sheet(spec: &Value) -> Result<SheetBuild, XlsxCreateError> {
-    let obj = spec.as_object().ok_or_else(|| {
-        XlsxCreateError::InvalidSpec("sheet must be an object".to_string())
-    })?;
+    let obj = spec
+        .as_object()
+        .ok_or_else(|| XlsxCreateError::InvalidSpec("sheet must be an object".to_string()))?;
     let name = obj
         .get("name")
         .and_then(|v| v.as_str())
@@ -874,9 +872,9 @@ fn parse_sheet(spec: &Value) -> Result<SheetBuild, XlsxCreateError> {
     let mut max_row: u32 = 0;
     let mut max_col: u32 = 0;
     if let Some(rows) = obj.get("rows") {
-        let arr = rows.as_array().ok_or_else(|| {
-            XlsxCreateError::InvalidSpec("rows must be an array".to_string())
-        })?;
+        let arr = rows
+            .as_array()
+            .ok_or_else(|| XlsxCreateError::InvalidSpec("rows must be an array".to_string()))?;
         for (r_idx, row) in arr.iter().enumerate() {
             let row_arr = row.as_array().ok_or_else(|| {
                 XlsxCreateError::InvalidSpec("each row must be an array".to_string())
@@ -907,9 +905,9 @@ fn parse_sheet(spec: &Value) -> Result<SheetBuild, XlsxCreateError> {
         }
     }
     if let Some(extra) = obj.get("cells") {
-        let map = extra.as_object().ok_or_else(|| {
-            XlsxCreateError::InvalidSpec("cells must be an object".to_string())
-        })?;
+        let map = extra
+            .as_object()
+            .ok_or_else(|| XlsxCreateError::InvalidSpec("cells must be an object".to_string()))?;
         for (coord, js) in map {
             let (c, r) = split_coord(coord)?;
             max_row = max_row.max(r);
@@ -937,9 +935,10 @@ fn parse_sheet(spec: &Value) -> Result<SheetBuild, XlsxCreateError> {
             XlsxCreateError::InvalidSpec("row_heights must be an object".to_string())
         })?;
         for (k, v) in map {
-            let r: u32 = k.trim().parse().map_err(|_| {
-                XlsxCreateError::InvalidSpec(format!("bad row height key {k:?}"))
-            })?;
+            let r: u32 = k
+                .trim()
+                .parse()
+                .map_err(|_| XlsxCreateError::InvalidSpec(format!("bad row height key {k:?}")))?;
             let n = v.as_f64().ok_or_else(|| {
                 XlsxCreateError::InvalidSpec("row height must be a number".to_string())
             })?;
@@ -948,9 +947,9 @@ fn parse_sheet(spec: &Value) -> Result<SheetBuild, XlsxCreateError> {
     }
     let mut merges = Vec::new();
     if let Some(m) = obj.get("merges") {
-        let arr = m.as_array().ok_or_else(|| {
-            XlsxCreateError::InvalidSpec("merges must be an array".to_string())
-        })?;
+        let arr = m
+            .as_array()
+            .ok_or_else(|| XlsxCreateError::InvalidSpec("merges must be an array".to_string()))?;
         for v in arr {
             let s = v.as_str().ok_or_else(|| {
                 XlsxCreateError::InvalidSpec("merge must be a string".to_string())
@@ -982,12 +981,9 @@ fn parse_sheet(spec: &Value) -> Result<SheetBuild, XlsxCreateError> {
             let o = item.as_object().ok_or_else(|| {
                 XlsxCreateError::InvalidSpec("conditional format must be an object".to_string())
             })?;
-            let range = o
-                .get("range")
-                .and_then(|v| v.as_str())
-                .ok_or_else(|| {
-                    XlsxCreateError::InvalidSpec("conditional range required".to_string())
-                })?;
+            let range = o.get("range").and_then(|v| v.as_str()).ok_or_else(|| {
+                XlsxCreateError::InvalidSpec("conditional range required".to_string())
+            })?;
             range_boundaries(range)?;
             let kind = o
                 .get("type")
@@ -999,7 +995,10 @@ fn parse_sheet(spec: &Value) -> Result<SheetBuild, XlsxCreateError> {
                     "unknown conditional type {kind:?}"
                 )));
             }
-            let operator = o.get("operator").and_then(|v| v.as_str()).map(|s| s.to_string());
+            let operator = o
+                .get("operator")
+                .and_then(|v| v.as_str())
+                .map(|s| s.to_string());
             let mut formula = Vec::new();
             if let Some(f) = o.get("formula") {
                 let arr = f.as_array().ok_or_else(|| {
@@ -1017,12 +1016,21 @@ fn parse_sheet(spec: &Value) -> Result<SheetBuild, XlsxCreateError> {
                     );
                 }
             }
-            let fill = o.get("fill").and_then(|v| v.as_str()).map(|s| s.to_string());
+            let fill = o
+                .get("fill")
+                .and_then(|v| v.as_str())
+                .map(|s| s.to_string());
             if let Some(f) = &fill {
                 normalize_argb(f)?;
             }
-            let start_color = o.get("start_color").and_then(|v| v.as_str()).map(|s| s.to_string());
-            let end_color = o.get("end_color").and_then(|v| v.as_str()).map(|s| s.to_string());
+            let start_color = o
+                .get("start_color")
+                .and_then(|v| v.as_str())
+                .map(|s| s.to_string());
+            let end_color = o
+                .get("end_color")
+                .and_then(|v| v.as_str())
+                .map(|s| s.to_string());
             if let Some(c) = &start_color {
                 normalize_argb(c)?;
             }
@@ -1042,9 +1050,9 @@ fn parse_sheet(spec: &Value) -> Result<SheetBuild, XlsxCreateError> {
     }
     let mut charts = Vec::new();
     if let Some(list) = obj.get("charts") {
-        let arr = list.as_array().ok_or_else(|| {
-            XlsxCreateError::InvalidSpec("charts must be an array".to_string())
-        })?;
+        let arr = list
+            .as_array()
+            .ok_or_else(|| XlsxCreateError::InvalidSpec("charts must be an array".to_string()))?;
         for item in arr {
             let o = item.as_object().ok_or_else(|| {
                 XlsxCreateError::InvalidSpec("chart must be an object".to_string())
@@ -1064,7 +1072,10 @@ fn parse_sheet(spec: &Value) -> Result<SheetBuild, XlsxCreateError> {
                 .and_then(|v| v.as_str())
                 .ok_or_else(|| XlsxCreateError::InvalidSpec("chart data required".to_string()))?;
             range_boundaries(data)?;
-            let categories = o.get("categories").and_then(|v| v.as_str()).map(|s| s.to_string());
+            let categories = o
+                .get("categories")
+                .and_then(|v| v.as_str())
+                .map(|s| s.to_string());
             if let Some(c) = &categories {
                 range_boundaries(c)?;
             }
@@ -1076,7 +1087,10 @@ fn parse_sheet(spec: &Value) -> Result<SheetBuild, XlsxCreateError> {
             split_coord(&anchor)?;
             charts.push(ChartSpec {
                 kind,
-                title: o.get("title").and_then(|v| v.as_str()).map(|s| s.to_string()),
+                title: o
+                    .get("title")
+                    .and_then(|v| v.as_str())
+                    .map(|s| s.to_string()),
                 anchor,
                 data: data.to_string(),
                 categories,
@@ -1096,19 +1110,13 @@ fn parse_sheet(spec: &Value) -> Result<SheetBuild, XlsxCreateError> {
             let o = item.as_object().ok_or_else(|| {
                 XlsxCreateError::InvalidSpec("validation must be an object".to_string())
             })?;
-            let range = o
-                .get("range")
-                .and_then(|v| v.as_str())
-                .ok_or_else(|| {
-                    XlsxCreateError::InvalidSpec("validation range required".to_string())
-                })?;
+            let range = o.get("range").and_then(|v| v.as_str()).ok_or_else(|| {
+                XlsxCreateError::InvalidSpec("validation range required".to_string())
+            })?;
             range_boundaries(range)?;
-            let formula1 = o
-                .get("formula1")
-                .and_then(|v| v.as_str())
-                .ok_or_else(|| {
-                    XlsxCreateError::InvalidSpec("validation formula1 required".to_string())
-                })?;
+            let formula1 = o.get("formula1").and_then(|v| v.as_str()).ok_or_else(|| {
+                XlsxCreateError::InvalidSpec("validation formula1 required".to_string())
+            })?;
             validations.push(Validation {
                 range: range.to_string(),
                 vtype: o
@@ -1117,15 +1125,18 @@ fn parse_sheet(spec: &Value) -> Result<SheetBuild, XlsxCreateError> {
                     .unwrap_or("list")
                     .to_string(),
                 formula1: formula1.to_string(),
-                allow_blank: o.get("allow_blank").and_then(|v| v.as_bool()).unwrap_or(true),
+                allow_blank: o
+                    .get("allow_blank")
+                    .and_then(|v| v.as_bool())
+                    .unwrap_or(true),
             });
         }
     }
     let mut tables = Vec::new();
     if let Some(list) = obj.get("tables") {
-        let arr = list.as_array().ok_or_else(|| {
-            XlsxCreateError::InvalidSpec("tables must be an array".to_string())
-        })?;
+        let arr = list
+            .as_array()
+            .ok_or_else(|| XlsxCreateError::InvalidSpec("tables must be an array".to_string()))?;
         for item in arr {
             let o = item.as_object().ok_or_else(|| {
                 XlsxCreateError::InvalidSpec("table must be an object".to_string())
@@ -1147,8 +1158,14 @@ fn parse_sheet(spec: &Value) -> Result<SheetBuild, XlsxCreateError> {
                     .and_then(|v| v.as_str())
                     .unwrap_or("TableStyleMedium9")
                     .to_string(),
-                row_stripes: o.get("row_stripes").and_then(|v| v.as_bool()).unwrap_or(true),
-                column_stripes: o.get("column_stripes").and_then(|v| v.as_bool()).unwrap_or(false),
+                row_stripes: o
+                    .get("row_stripes")
+                    .and_then(|v| v.as_bool())
+                    .unwrap_or(true),
+                column_stripes: o
+                    .get("column_stripes")
+                    .and_then(|v| v.as_bool())
+                    .unwrap_or(false),
             });
         }
     }
@@ -1210,10 +1227,7 @@ fn cell_xml(r: u32, c: u32, cell: &Cell, style_id: usize) -> String {
     };
     match &cell.value {
         CellValue::Empty => {
-            if style_id == 0
-                && cell.hyperlink.is_none()
-                && cell.note.is_none()
-            {
+            if style_id == 0 && cell.hyperlink.is_none() && cell.note.is_none() {
                 String::new()
             } else {
                 format!("<c r=\"{coord}\"{s_attr}/>")
@@ -1239,7 +1253,11 @@ fn cell_xml(r: u32, c: u32, cell: &Cell, style_id: usize) -> String {
         }
         CellValue::Date(d) => {
             let v = excel_serial_date(*d);
-            let text = if v.fract() == 0.0 { format!("{}", v as i64) } else { format!("{v}") };
+            let text = if v.fract() == 0.0 {
+                format!("{}", v as i64)
+            } else {
+                format!("{v}")
+            };
             format!("<c r=\"{coord}\"{s_attr}><v>{text}</v></c>")
         }
         CellValue::DateTime(dt) => {
@@ -1267,11 +1285,7 @@ struct BuiltSheet {
     vml_xml: Option<String>,
 }
 
-fn split_data_ref(
-    sheet: &str,
-    data: &str,
-    titles_from_data: bool,
-) -> (Option<String>, String) {
+fn split_data_ref(sheet: &str, data: &str, titles_from_data: bool) -> (Option<String>, String) {
     let (sc, sr, ec, er) = range_boundaries(data).expect("validated");
     if !titles_from_data {
         return (None, qualify_ref(sheet, data));
@@ -1319,7 +1333,11 @@ fn chart_xml(
     };
     // When upstream leaves the title empty it still writes one; keep the
     // element only when a title exists to stay readable.
-    let title_part = if title.is_some() { title_xml } else { String::new() };
+    let title_part = if title.is_some() {
+        title_xml
+    } else {
+        String::new()
+    };
     let tx_xml = match tx_ref {
         Some(r) => format!(
             "<c:tx><c:strRef><c:f>{}</c:f></c:strRef></c:tx>",
@@ -1338,9 +1356,8 @@ fn chart_xml(
         "<c:val><c:numRef><c:f>{}</c:f></c:numRef></c:val>",
         escape_xml(&val_ref)
     );
-    let ser = format!(
-        "<c:ser><c:idx val=\"0\"/><c:order val=\"0\"/>{tx_xml}{cat_xml}{val_xml}</c:ser>"
-    );
+    let ser =
+        format!("<c:ser><c:idx val=\"0\"/><c:order val=\"0\"/>{tx_xml}{cat_xml}{val_xml}</c:ser>");
     let plot = match kind {
         "bar" => format!(
             "<c:barChart><c:barDir val=\"col\"/><c:grouping val=\"clustered\"/>{ser}<c:axId val=\"10\"/><c:axId val=\"100\"/></c:barChart><c:catAx><c:axId val=\"10\"/><c:axPos val=\"b\"/></c:catAx><c:valAx><c:axId val=\"100\"/><c:axPos val=\"l\"/></c:valAx>"
@@ -1380,7 +1397,10 @@ fn table_xml(id: u32, spec: &TableSpec, headers: &[String]) -> String {
     let count = (ec - sc + 1) as usize;
     let mut cols = String::new();
     for i in 0..count {
-        let name = headers.get(i).cloned().unwrap_or_else(|| format!("Column{}", i + 1));
+        let name = headers
+            .get(i)
+            .cloned()
+            .unwrap_or_else(|| format!("Column{}", i + 1));
         cols.push_str(&format!(
             "<tableColumn id=\"{}\" name=\"{}\"/>",
             i + 1,
@@ -1440,14 +1460,14 @@ fn vml_xml(comments: &[(String, Note)]) -> String {
 
 /// Build the `.xlsx` bytes plus sheet names from a parsed JSON spec.
 pub fn create_xlsx_bytes(spec: &Value) -> Result<(Vec<u8>, Vec<String>), XlsxCreateError> {
-    let obj = spec.as_object().ok_or_else(|| {
-        XlsxCreateError::InvalidSpec("spec must be an object".to_string())
-    })?;
+    let obj = spec
+        .as_object()
+        .ok_or_else(|| XlsxCreateError::InvalidSpec("spec must be an object".to_string()))?;
     let mut sheets: Vec<SheetBuild> = Vec::new();
     if let Some(list) = obj.get("sheets") {
-        let arr = list.as_array().ok_or_else(|| {
-            XlsxCreateError::InvalidSpec("sheets must be an array".to_string())
-        })?;
+        let arr = list
+            .as_array()
+            .ok_or_else(|| XlsxCreateError::InvalidSpec("sheets must be an array".to_string()))?;
         for s in arr {
             sheets.push(parse_sheet(s)?);
         }
@@ -1464,7 +1484,10 @@ pub fn create_xlsx_bytes(spec: &Value) -> Result<(Vec<u8>, Vec<String>), XlsxCre
             defined.push((k.clone(), r.to_string()));
         }
     }
-    let full_calc = obj.get("full_calc_on_load").and_then(|v| v.as_bool()).unwrap_or(false);
+    let full_calc = obj
+        .get("full_calc_on_load")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
 
     // Apply protection unlocks before styling so unlocked cells get xf locked=0.
     for sheet in sheets.iter_mut() {
@@ -1570,7 +1593,9 @@ pub fn create_xlsx_bytes(spec: &Value) -> Result<(Vec<u8>, Vec<String>), XlsxCre
                 let mut sorted = cells.clone();
                 sorted.sort_by_key(|(c, _)| *c);
                 match h {
-                    Some(ht) => xml.push_str(&format!("<row r=\"{r}\" ht=\"{ht}\" customHeight=\"1\">")),
+                    Some(ht) => {
+                        xml.push_str(&format!("<row r=\"{r}\" ht=\"{ht}\" customHeight=\"1\">"))
+                    }
                     None => xml.push_str(&format!("<row r=\"{r}\">")),
                 }
                 for (c, cell) in sorted {
@@ -1631,7 +1656,10 @@ pub fn create_xlsx_bytes(spec: &Value) -> Result<(Vec<u8>, Vec<String>), XlsxCre
             xml.push_str(&format!("<autoFilter ref=\"{}\"/>", escape_xml(a)));
         }
         if !sheet.validations.is_empty() {
-            xml.push_str(&format!("<dataValidations count=\"{}\">", sheet.validations.len()));
+            xml.push_str(&format!(
+                "<dataValidations count=\"{}\">",
+                sheet.validations.len()
+            ));
             for v in &sheet.validations {
                 xml.push_str(&format!(
                     "<dataValidation type=\"{}\" allowBlank=\"{}\" showDropDown=\"1\" sqref=\"{}\"><formula1>{}</formula1></dataValidation>",
@@ -1742,9 +1770,19 @@ pub fn create_xlsx_bytes(spec: &Value) -> Result<(Vec<u8>, Vec<String>), XlsxCre
                     .map(|cell| match &cell.value {
                         CellValue::Text(s) => s.clone(),
                         CellValue::Number(n) => {
-                            if n.fract() == 0.0 { format!("{}", *n as i64) } else { format!("{n}") }
+                            if n.fract() == 0.0 {
+                                format!("{}", *n as i64)
+                            } else {
+                                format!("{n}")
+                            }
                         }
-                        CellValue::Bool(b) => if *b { "TRUE".to_string() } else { "FALSE".to_string() },
+                        CellValue::Bool(b) => {
+                            if *b {
+                                "TRUE".to_string()
+                            } else {
+                                "FALSE".to_string()
+                            }
+                        }
                         CellValue::Formula(f) => f.clone(),
                         CellValue::Date(d) => d.to_string(),
                         CellValue::DateTime(dt) => dt.to_string(),
@@ -1948,13 +1986,22 @@ pub fn create_xlsx_bytes(spec: &Value) -> Result<(Vec<u8>, Vec<String>), XlsxCre
         add("xl/styles.xml", styles_xml.as_bytes())?;
         let mut global_table: u32 = 0;
         for (si, b) in built.iter().enumerate() {
-            add(&format!("xl/worksheets/sheet{}.xml", si + 1), b.sheet_xml.as_bytes())?;
+            add(
+                &format!("xl/worksheets/sheet{}.xml", si + 1),
+                b.sheet_xml.as_bytes(),
+            )?;
             if let Some(r) = &b.rels_xml {
-                add(&format!("xl/worksheets/_rels/sheet{}.xml.rels", si + 1), r.as_bytes())?;
+                add(
+                    &format!("xl/worksheets/_rels/sheet{}.xml.rels", si + 1),
+                    r.as_bytes(),
+                )?;
             }
             for txml in &b.table_xmls {
                 global_table += 1;
-                add(&format!("xl/tables/table{global_table}.xml"), txml.as_bytes())?;
+                add(
+                    &format!("xl/tables/table{global_table}.xml"),
+                    txml.as_bytes(),
+                )?;
             }
             if let Some(d) = &b.drawing_xml {
                 add(&format!("xl/drawings/drawing{}.xml", si + 1), d.as_bytes())?;
@@ -1975,7 +2022,10 @@ pub fn create_xlsx_bytes(spec: &Value) -> Result<(Vec<u8>, Vec<String>), XlsxCre
                 add(&format!("xl/comments{}.xml", si + 1), c.as_bytes())?;
             }
             if let Some(v) = &b.vml_xml {
-                add(&format!("xl/drawings/vmlDrawing{}.vml", si + 1), v.as_bytes())?;
+                add(
+                    &format!("xl/drawings/vmlDrawing{}.vml", si + 1),
+                    v.as_bytes(),
+                )?;
             }
         }
     }
