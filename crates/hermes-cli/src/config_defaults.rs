@@ -4669,16 +4669,7 @@ mod tests {
                         "category": "provider",
                         "advanced": true,
                     })
-                } else if profile.name == "alpha" && !entries.contains_key(&key) {
-                    json!({
-                        "description": format!("{display} API key"),
-                        "prompt": format!("{display} API key"),
-                        "password": true,
-                        "category": "provider",
-                        "advanced": true,
-                    })
                 } else {
-                    // Provider replaces a platform entry; later ones never win.
                     json!({
                         "description": format!("{display} API key"),
                         "prompt": format!("{display} API key"),
@@ -4690,7 +4681,8 @@ mod tests {
                 if key == "CORE_KEY" {
                     continue; // core wins: the seeded entry is kept
                 }
-                entries.insert(key, entry);
+                // First provider wins; a later one never rewrites the entry.
+                entries.entry(key).or_insert(entry);
             }
         }
         entries.into_iter().collect()
