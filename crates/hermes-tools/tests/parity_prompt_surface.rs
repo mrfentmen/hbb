@@ -16,11 +16,11 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use hermes_tools::prompt_surface::{
-    diff_hunks, load_snapshot, model_for_family, pretty_sorted, python_dumps_sorted,
-    scrub, scrub_value, signed, summarize, summarize_with_limits, token_count_text,
-    token_count_value, tool_changes, write_snapshot, write_summary_file, CHAR_LIMIT_DEFAULT,
-    CHARS_PER_TOKEN, FIXED_NOW_RFC3339, LINE_LIMIT_DEFAULT, MANIFEST, MODELS, PROMPT_TIERS,
-    SESSION_ID, SURFACES, TUI_GATEWAY_PLATFORMS,
+    diff_hunks, load_snapshot, model_for_family, pretty_sorted, python_dumps_sorted, scrub,
+    scrub_value, signed, summarize, summarize_with_limits, token_count_text, token_count_value,
+    tool_changes, write_snapshot, write_summary_file, CHARS_PER_TOKEN, CHAR_LIMIT_DEFAULT,
+    FIXED_NOW_RFC3339, LINE_LIMIT_DEFAULT, MANIFEST, MODELS, PROMPT_TIERS, SESSION_ID, SURFACES,
+    TUI_GATEWAY_PLATFORMS,
 };
 use serde_json::{json, Value};
 use tempfile::TempDir;
@@ -45,16 +45,16 @@ fn write_schema(description: &str) -> Value {
     })
 }
 
-fn base_fixture() -> (BTreeMap<String, BTreeMap<String, String>>, BTreeMap<String, BTreeMap<String, Value>>) {
+fn base_fixture() -> (
+    BTreeMap<String, BTreeMap<String, String>>,
+    BTreeMap<String, BTreeMap<String, Value>>,
+) {
     let prompts = BTreeMap::from([
         (
             "cli.claude".to_string(),
             tiers("# Finishing the job\nDone.\n", "", "Volatile.\n"),
         ),
-        (
-            "cli.gpt".to_string(),
-            tiers("Stable.\n", "", "Volatile.\n"),
-        ),
+        ("cli.gpt".to_string(), tiers("Stable.\n", "", "Volatile.\n")),
     ]);
     let tools = BTreeMap::from([
         (
@@ -75,7 +75,11 @@ fn copy_dir(base: &Path, head: &Path) {
     while let Some(dir) = stack.pop() {
         for entry in fs::read_dir(&dir).expect("read dir") {
             let entry = entry.expect("entry");
-            let relative = entry.path().strip_prefix(base).expect("relative").to_path_buf();
+            let relative = entry
+                .path()
+                .strip_prefix(base)
+                .expect("relative")
+                .to_path_buf();
             let target = head.join(relative);
             let file_type = entry.file_type().expect("type");
             if file_type.is_dir() {
@@ -114,7 +118,14 @@ fn surface_matrix_matches_upstream() {
     );
     let surfaces: Vec<(&str, &str, &str, bool)> = SURFACES
         .iter()
-        .map(|spec| (spec.surface, spec.platform, spec.family, spec.code_workspace))
+        .map(|spec| {
+            (
+                spec.surface,
+                spec.platform,
+                spec.family,
+                spec.code_workspace,
+            )
+        })
         .collect();
     assert_eq!(
         surfaces,
@@ -130,7 +141,10 @@ fn surface_matrix_matches_upstream() {
             ("cron.claude", "cron", "claude", false),
         ]
     );
-    assert_eq!(model_for_family("claude"), Some("anthropic/claude-sonnet-4.5"));
+    assert_eq!(
+        model_for_family("claude"),
+        Some("anthropic/claude-sonnet-4.5")
+    );
     assert_eq!(model_for_family("gpt"), Some("openai/gpt-5"));
     assert_eq!(model_for_family("unknown"), None);
 }
@@ -183,7 +197,10 @@ fn scrub_value_recurses_keys_and_values() {
         "plain": 1,
     });
     let scrubbed = scrub_value(&value, &home, "TestOS (1.0)");
-    assert_eq!(scrubbed, json!({"<HOME>/key": ["<HERMES_HOME>/v"], "plain": 1}));
+    assert_eq!(
+        scrubbed,
+        json!({"<HOME>/key": ["<HERMES_HOME>/v"], "plain": 1})
+    );
 }
 
 // --- snapshot layout ----------------------------------------------------------
@@ -198,17 +215,18 @@ fn write_snapshot_layout_matches_upstream_docstring() {
         prompt,
         "===== stable =====\n# Finishing the job\nDone.\n\n===== context =====\n\n\n===== volatile =====\nVolatile.\n\n"
     );
-    let tool_text =
-        fs::read_to_string(dir.path().join("tools/write_file.json")).expect("tool");
+    let tool_text = fs::read_to_string(dir.path().join("tools/write_file.json")).expect("tool");
     assert!(tool_text.ends_with('\n'));
     assert!(!tool_text.contains('\r'));
-    assert_eq!(tool_text, pretty_sorted(&write_schema("Write a file.")) + "\n");
+    assert_eq!(
+        tool_text,
+        pretty_sorted(&write_schema("Write a file.")) + "\n"
+    );
     // Identical schemas across surfaces produce no per-surface copy.
     assert!(!dir.path().join("tools/write_file.cli.claude.json").exists());
-    let manifest: Value = serde_json::from_str(
-        &fs::read_to_string(dir.path().join(MANIFEST)).expect("manifest"),
-    )
-    .expect("manifest json");
+    let manifest: Value =
+        serde_json::from_str(&fs::read_to_string(dir.path().join(MANIFEST)).expect("manifest"))
+            .expect("manifest json");
     assert_eq!(
         manifest
             .get("cli.claude")
@@ -246,7 +264,10 @@ fn write_snapshot_writes_variant_only_where_schema_differs() {
     if gpt_variant.exists() {
         assert_ne!(fs::read_to_string(&gpt_variant).expect("variant"), common);
     } else {
-        assert_ne!(fs::read_to_string(&claude_variant).expect("variant"), common);
+        assert_ne!(
+            fs::read_to_string(&claude_variant).expect("variant"),
+            common
+        );
     }
 }
 
@@ -278,17 +299,20 @@ fn written_snapshot_files_use_lf_only() {
 fn load_snapshot_resolves_variant_files() {
     let dir = TempDir::new().expect("tempdir");
     let (prompts, mut tools) = base_fixture();
-    tools.get_mut("cli.gpt").expect("gpt").insert(
-        "write_file".to_string(),
-        write_schema("GPT wording."),
-    );
+    tools
+        .get_mut("cli.gpt")
+        .expect("gpt")
+        .insert("write_file".to_string(), write_schema("GPT wording."));
     write_snapshot(dir.path(), &prompts, &tools).expect("write");
     let loaded = load_snapshot(dir.path()).expect("load");
     assert_eq!(
         loaded.tools["cli.claude"]["write_file"],
         write_schema("Write a file.")
     );
-    assert_eq!(loaded.tools["cli.gpt"]["write_file"], write_schema("GPT wording."));
+    assert_eq!(
+        loaded.tools["cli.gpt"]["write_file"],
+        write_schema("GPT wording.")
+    );
     assert!(loaded.prompts["cli.claude"].contains("Finishing"));
 }
 
@@ -313,7 +337,10 @@ fn tool_changes_reports_added_removed_and_description() {
     let mut head_schema = write_schema("Write a file. Prefer patch. ");
     // Keep token math visible: longer description gains tokens.
     if let Value::Object(map) = &mut head_schema {
-        map.insert("description".to_string(), Value::String("Write a file. Prefer patch.".to_string()));
+        map.insert(
+            "description".to_string(),
+            Value::String("Write a file. Prefer patch.".to_string()),
+        );
     }
     let head = BTreeMap::from([("write_file".to_string(), head_schema)]);
     let lines = tool_changes(&base, &head);
@@ -373,8 +400,16 @@ fn hunks_mark_added_lines_with_plus() {
 
 #[test]
 fn hunks_truncate_with_files_tab_note() {
-    let base = (0..20).map(|n| format!("line {n}")).collect::<Vec<_>>().join("\n") + "\n";
-    let head = (0..20).map(|n| format!("changed {n}")).collect::<Vec<_>>().join("\n") + "\n";
+    let base = (0..20)
+        .map(|n| format!("line {n}"))
+        .collect::<Vec<_>>()
+        .join("\n")
+        + "\n";
+    let head = (0..20)
+        .map(|n| format!("changed {n}"))
+        .collect::<Vec<_>>()
+        .join("\n")
+        + "\n";
     let hunks = diff_hunks(&base, &head, 5);
     assert!(hunks.contains("... "));
     assert!(hunks.contains("see the Files tab"));
@@ -391,20 +426,29 @@ fn summary_names_the_surface_and_tool_that_changed() {
     copy_dir(base_dir.path(), head_dir.path());
     let prompt_path = head_dir.path().join("prompts/cli.claude.txt");
     let text = fs::read_to_string(&prompt_path).expect("prompt");
-    fs::write(&prompt_path, text.replace("# Finishing the job", "# Finish every job"))
-        .expect("edit prompt");
+    fs::write(
+        &prompt_path,
+        text.replace("# Finishing the job", "# Finish every job"),
+    )
+    .expect("edit prompt");
     let tool_path = head_dir.path().join("tools/write_file.json");
     let text = fs::read_to_string(&tool_path).expect("tool");
     fs::write(
         &tool_path,
-        text.replacen("\"description\": \"", "\"description\": \"Prefer patch. ", 1),
+        text.replacen(
+            "\"description\": \"",
+            "\"description\": \"Prefer patch. ",
+            1,
+        ),
     )
     .expect("edit tool");
     let summary = summarize(base_dir.path(), head_dir.path()).expect("summarize");
     assert!(summary.contains("| cli.claude |"), "{summary}");
     assert!(summary.contains("+# Finish every job"), "{summary}");
     assert!(summary.contains("`write_file`: description +"), "{summary}");
-    assert!(summarize(base_dir.path(), base_dir.path()).expect("same").is_empty());
+    assert!(summarize(base_dir.path(), base_dir.path())
+        .expect("same")
+        .is_empty());
 }
 
 #[test]
@@ -427,8 +471,13 @@ fn summary_truncates_at_char_limit() {
     copy_dir(base_dir.path(), head_dir.path());
     let prompt_path = head_dir.path().join("prompts/cli.claude.txt");
     let text = fs::read_to_string(&prompt_path).expect("prompt");
-    fs::write(&prompt_path, text.replace("Finishing", "Finishing with a much longer tail")).expect("edit");
-    let summary = summarize_with_limits(base_dir.path(), head_dir.path(), 80, 120).expect("summarize");
+    fs::write(
+        &prompt_path,
+        text.replace("Finishing", "Finishing with a much longer tail"),
+    )
+    .expect("edit");
+    let summary =
+        summarize_with_limits(base_dir.path(), head_dir.path(), 80, 120).expect("summarize");
     assert!(summary.contains("... summary truncated"));
 }
 

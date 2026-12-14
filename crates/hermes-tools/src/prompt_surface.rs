@@ -70,15 +70,60 @@ pub struct SurfaceSpec {
 
 /// Snapshot matrix, in upstream `SURFACES` order.
 pub const SURFACES: [SurfaceSpec; 9] = [
-    SurfaceSpec { surface: "cli.claude", platform: "cli", family: "claude", code_workspace: false },
-    SurfaceSpec { surface: "cli.gpt", platform: "cli", family: "gpt", code_workspace: false },
-    SurfaceSpec { surface: "cli.gemini", platform: "cli", family: "gemini", code_workspace: false },
-    SurfaceSpec { surface: "cli.hermes", platform: "cli", family: "hermes", code_workspace: false },
-    SurfaceSpec { surface: "cli-code.claude", platform: "cli", family: "claude", code_workspace: true },
-    SurfaceSpec { surface: "desktop.claude", platform: "desktop", family: "claude", code_workspace: false },
-    SurfaceSpec { surface: "telegram.claude", platform: "telegram", family: "claude", code_workspace: false },
-    SurfaceSpec { surface: "discord.claude", platform: "discord", family: "claude", code_workspace: false },
-    SurfaceSpec { surface: "cron.claude", platform: "cron", family: "claude", code_workspace: false },
+    SurfaceSpec {
+        surface: "cli.claude",
+        platform: "cli",
+        family: "claude",
+        code_workspace: false,
+    },
+    SurfaceSpec {
+        surface: "cli.gpt",
+        platform: "cli",
+        family: "gpt",
+        code_workspace: false,
+    },
+    SurfaceSpec {
+        surface: "cli.gemini",
+        platform: "cli",
+        family: "gemini",
+        code_workspace: false,
+    },
+    SurfaceSpec {
+        surface: "cli.hermes",
+        platform: "cli",
+        family: "hermes",
+        code_workspace: false,
+    },
+    SurfaceSpec {
+        surface: "cli-code.claude",
+        platform: "cli",
+        family: "claude",
+        code_workspace: true,
+    },
+    SurfaceSpec {
+        surface: "desktop.claude",
+        platform: "desktop",
+        family: "claude",
+        code_workspace: false,
+    },
+    SurfaceSpec {
+        surface: "telegram.claude",
+        platform: "telegram",
+        family: "claude",
+        code_workspace: false,
+    },
+    SurfaceSpec {
+        surface: "discord.claude",
+        platform: "discord",
+        family: "claude",
+        code_workspace: false,
+    },
+    SurfaceSpec {
+        surface: "cron.claude",
+        platform: "cron",
+        family: "claude",
+        code_workspace: false,
+    },
 ];
 
 /// Platforms resolved through the TUI gateway instead of platform toolsets.
@@ -93,9 +138,8 @@ pub const SESSION_ID: &str = "20260115_120000_prompt_surface";
 /// Prompt tiers in upstream write order.
 pub const PROMPT_TIERS: [&str; 3] = ["stable", "context", "volatile"];
 
-static SCRUB_TAIL_RE: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r#"<(?:HERMES_HOME|HOME)>[^\s"'`]*"#).expect("scrub tail regex")
-});
+static SCRUB_TAIL_RE: Lazy<Regex> =
+    Lazy::new(|| Regex::new(r#"<(?:HERMES_HOME|HOME)>[^\s"'`]*"#).expect("scrub tail regex"));
 
 /// Typed failure for snapshot I/O and malformed snapshots.
 #[derive(Debug, thiserror::Error)]
@@ -125,7 +169,10 @@ impl From<serde_json::Error> for PromptSurfaceError {
 
 /// Model id for a family name (`MODELS` lookup).
 pub fn model_for_family(family: &str) -> Option<&'static str> {
-    MODELS.iter().find(|(name, _)| *name == family).map(|(_, model)| *model)
+    MODELS
+        .iter()
+        .find(|(name, _)| *name == family)
+        .map(|(_, model)| *model)
 }
 
 /// Upstream `_signed`: `+n` for positive, plain otherwise.
@@ -161,7 +208,11 @@ fn escape_python_string(value: &str, ensure_ascii: bool) -> String {
                 let n = ch as u32;
                 if n > 0xFFFF {
                     let v = n - 0x10000;
-                    out.push_str(&format!("\\u{:04x}\\u{:04x}", 0xD800 + (v >> 10), 0xDC00 + (v & 0x3FF)));
+                    out.push_str(&format!(
+                        "\\u{:04x}\\u{:04x}",
+                        0xD800 + (v >> 10),
+                        0xDC00 + (v & 0x3FF)
+                    ));
                 } else {
                     out.push_str(&format!("\\u{n:04x}"));
                 }
@@ -232,9 +283,12 @@ pub fn scrub(text: &str, home: &Path, host_os: &str) -> String {
 pub fn scrub_value(value: &Value, home: &Path, host_os: &str) -> Value {
     match value {
         Value::String(text) => Value::String(scrub(text, home, host_os)),
-        Value::Array(items) => {
-            Value::Array(items.iter().map(|item| scrub_value(item, home, host_os)).collect())
-        }
+        Value::Array(items) => Value::Array(
+            items
+                .iter()
+                .map(|item| scrub_value(item, home, host_os))
+                .collect(),
+        ),
         Value::Object(map) => Value::Object(
             map.iter()
                 .map(|(key, item)| (scrub(key, home, host_os), scrub_value(item, home, host_os)))
@@ -287,7 +341,9 @@ fn prompt_text(tiers: &BTreeMap<String, String>) -> Result<String, PromptSurface
         }
     }
     if let Some(tier) = missing {
-        return Err(PromptSurfaceError::Data(format!("prompt tiers missing tier: {tier}")));
+        return Err(PromptSurfaceError::Data(format!(
+            "prompt tiers missing tier: {tier}"
+        )));
     }
     Ok(PROMPT_TIERS
         .iter()
@@ -322,7 +378,10 @@ pub fn write_snapshot(
             );
         }
         let tools_value = Value::Object(
-            tools.iter().map(|(name, schema)| (name.clone(), schema.clone())).collect(),
+            tools
+                .iter()
+                .map(|(name, schema)| (name.clone(), schema.clone()))
+                .collect(),
         );
         let mut names: Vec<String> = tools.keys().cloned().collect();
         names.sort();
@@ -369,7 +428,10 @@ pub fn write_snapshot(
             .map(|(text, (count, first))| (text, count, first))
             .collect();
         ranked.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.2.cmp(&b.2)));
-        let common = ranked.first().map(|entry| entry.0.clone()).unwrap_or_default();
+        let common = ranked
+            .first()
+            .map(|entry| entry.0.clone())
+            .unwrap_or_default();
         std::fs::write(out.join("tools").join(format!("{name}.json")), &common)?;
         for (surface, text) in variants {
             if text != common {
@@ -443,7 +505,9 @@ pub fn load_snapshot(snapshot: &Path) -> Result<SnapshotData, PromptSurfaceError
             })
             .unwrap_or_default();
         for name in names {
-            let variant = snapshot.join("tools").join(format!("{name}.{surface}.json"));
+            let variant = snapshot
+                .join("tools")
+                .join(format!("{name}.{surface}.json"));
             let path: PathBuf = if variant.exists() {
                 variant
             } else {
@@ -456,7 +520,11 @@ pub fn load_snapshot(snapshot: &Path) -> Result<SnapshotData, PromptSurfaceError
         }
         tools.insert(surface.clone(), schemas);
     }
-    Ok(SnapshotData { manifest: empty.manifest, prompts, tools })
+    Ok(SnapshotData {
+        manifest: empty.manifest,
+        prompts,
+        tools,
+    })
 }
 
 fn tool_properties(schema: &Value) -> BTreeMap<String, Value> {
@@ -464,7 +532,11 @@ fn tool_properties(schema: &Value) -> BTreeMap<String, Value> {
         .get("parameters")
         .and_then(|parameters| parameters.get("properties"))
         .and_then(Value::as_object)
-        .map(|map| map.iter().map(|(key, value)| (key.clone(), value.clone())).collect())
+        .map(|map| {
+            map.iter()
+                .map(|(key, value)| (key.clone(), value.clone()))
+                .collect()
+        })
         .unwrap_or_default()
 }
 
@@ -475,10 +547,18 @@ pub fn tool_changes(base: &BTreeMap<String, Value>, head: &BTreeMap<String, Valu
     let head_names: BTreeSet<&String> = head.keys().collect();
     let mut lines: Vec<String> = head_names
         .difference(&base_names)
-        .map(|name| format!("- `{name}` **added** ({} tok)", token_count_value(&head[*name])))
+        .map(|name| {
+            format!(
+                "- `{name}` **added** ({} tok)",
+                token_count_value(&head[*name])
+            )
+        })
         .collect();
     lines.extend(base_names.difference(&head_names).map(|name| {
-        format!("- `{name}` **removed** ({} tok)", token_count_value(&base[*name]))
+        format!(
+            "- `{name}` **removed** ({} tok)",
+            token_count_value(&base[*name])
+        )
     }));
     let mut shared: Vec<&&String> = base_names.intersection(&head_names).collect();
     shared.sort();
@@ -490,14 +570,20 @@ pub fn tool_changes(base: &BTreeMap<String, Value>, head: &BTreeMap<String, Valu
         }
         let mut bits: Vec<String> = Vec::new();
         if mine.get("description") != theirs.get("description") {
-            let before = mine.get("description").map(|value| match value {
-                Value::String(text) => token_count_text(text),
-                other => token_count_value(other),
-            }).unwrap_or(0);
-            let after = theirs.get("description").map(|value| match value {
-                Value::String(text) => token_count_text(text),
-                other => token_count_value(other),
-            }).unwrap_or(0);
+            let before = mine
+                .get("description")
+                .map(|value| match value {
+                    Value::String(text) => token_count_text(text),
+                    other => token_count_value(other),
+                })
+                .unwrap_or(0);
+            let after = theirs
+                .get("description")
+                .map(|value| match value {
+                    Value::String(text) => token_count_text(text),
+                    other => token_count_value(other),
+                })
+                .unwrap_or(0);
             bits.push(format!(
                 "description {} tok",
                 signed(after as i64 - before as i64)
@@ -530,16 +616,23 @@ pub fn tool_changes(base: &BTreeMap<String, Value>, head: &BTreeMap<String, Valu
         if !edited.is_empty() {
             bits.push(format!("param changed: {}", edited.join(", ")));
         }
-        if mine.get("parameters").and_then(|value| value.get("required"))
-            != theirs.get("parameters").and_then(|value| value.get("required"))
+        if mine
+            .get("parameters")
+            .and_then(|value| value.get("required"))
+            != theirs
+                .get("parameters")
+                .and_then(|value| value.get("required"))
         {
             bits.push("required list changed".to_string());
         }
-        lines.push(format!("- `{name}`: {}", if bits.is_empty() {
-            "schema changed".to_string()
-        } else {
-            bits.join("; ")
-        }));
+        lines.push(format!(
+            "- `{name}`: {}",
+            if bits.is_empty() {
+                "schema changed".to_string()
+            } else {
+                bits.join("; ")
+            }
+        ));
     }
     lines
 }
@@ -655,7 +748,9 @@ pub fn diff_hunks(base: &str, head: &str, limit: usize) -> String {
                 DiffOp::Insert => head_count += 1,
             }
         }
-        out.push(format!("@@ -{group_base},{base_count} +{group_head},{head_count} @@"));
+        out.push(format!(
+            "@@ -{group_base},{base_count} +{group_head},{head_count} @@"
+        ));
         let mut walk_base = group_base - 1;
         let mut walk_head = group_head - 1;
         for op in ops.iter().take(group_end).skip(group_start) {
@@ -697,7 +792,11 @@ struct LoadedSnapshot {
 
 fn load_for_summary(dir: &Path) -> Result<LoadedSnapshot, PromptSurfaceError> {
     let loaded = load_snapshot(dir)?;
-    Ok(LoadedSnapshot { manifest: loaded.manifest, prompts: loaded.prompts, tools: loaded.tools })
+    Ok(LoadedSnapshot {
+        manifest: loaded.manifest,
+        prompts: loaded.prompts,
+        tools: loaded.tools,
+    })
 }
 
 fn surface_names(manifest: &Value) -> Vec<String> {
@@ -743,16 +842,26 @@ pub fn summarize_with_limits(
         }
         let base_prompt_tok = token_count_text(base_prompt.map(String::as_str).unwrap_or(""));
         let head_prompt_tok = token_count_text(head_prompt.map(String::as_str).unwrap_or(""));
-        let base_tools_tok = base_tools.map(|tools| {
-            token_count_value(&Value::Object(
-                tools.iter().map(|(name, schema)| (name.clone(), schema.clone())).collect(),
-            ))
-        }).unwrap_or(0);
-        let head_tools_tok = head_tools.map(|tools| {
-            token_count_value(&Value::Object(
-                tools.iter().map(|(name, schema)| (name.clone(), schema.clone())).collect(),
-            ))
-        }).unwrap_or(0);
+        let base_tools_tok = base_tools
+            .map(|tools| {
+                token_count_value(&Value::Object(
+                    tools
+                        .iter()
+                        .map(|(name, schema)| (name.clone(), schema.clone()))
+                        .collect(),
+                ))
+            })
+            .unwrap_or(0);
+        let head_tools_tok = head_tools
+            .map(|tools| {
+                token_count_value(&Value::Object(
+                    tools
+                        .iter()
+                        .map(|(name, schema)| (name.clone(), schema.clone()))
+                        .collect(),
+                ))
+            })
+            .unwrap_or(0);
         rows.push(format!(
             "| {surface} | {base_prompt_tok}→{head_prompt_tok} ({}) | {}→{} tools, {base_tools_tok}→{head_tools_tok} ({}) |",
             signed(head_prompt_tok as i64 - base_prompt_tok as i64),
@@ -790,7 +899,10 @@ pub fn summarize_with_limits(
         out.push("#### System prompt".to_string());
         out.push(String::new());
         for (body, surfaces) in &by_diff {
-            out.push(format!("<details><summary>{}</summary>", surfaces.join(", ")));
+            out.push(format!(
+                "<details><summary>{}</summary>",
+                surfaces.join(", ")
+            ));
             out.push(String::new());
             out.push("```diff".to_string());
             out.push(body.clone());
@@ -805,7 +917,8 @@ pub fn summarize_with_limits(
         let after = head.tools.get(surface);
         if before != after {
             let empty = BTreeMap::new();
-            let changes = tool_changes(before.unwrap_or(&empty), after.unwrap_or(&empty)).join("\n");
+            let changes =
+                tool_changes(before.unwrap_or(&empty), after.unwrap_or(&empty)).join("\n");
             match by_change.iter_mut().find(|(body, _)| *body == changes) {
                 Some((_, surfaces)) => surfaces.push(surface.clone()),
                 None => by_change.push((changes, vec![surface.clone()])),
@@ -826,7 +939,10 @@ pub fn summarize_with_limits(
     text = text.trim_end().to_string() + "\n";
     if text.chars().count() > char_limit {
         let truncated: String = text.chars().take(char_limit).collect();
-        let head = truncated.rsplit_once('\n').map(|(kept, _)| kept.to_string()).unwrap_or(truncated);
+        let head = truncated
+            .rsplit_once('\n')
+            .map(|(kept, _)| kept.to_string())
+            .unwrap_or(truncated);
         text = head
             + "\n\n... summary truncated: the full change is in tests/fixtures/prompt_surface/ (Files tab).\n";
     }
