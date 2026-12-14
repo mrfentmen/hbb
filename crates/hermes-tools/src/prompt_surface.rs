@@ -267,7 +267,7 @@ pub fn scrub(text: &str, home: &Path, host_os: &str) -> String {
         (home_str, "<HOME>"),
         (host_os.to_string(), "<HOST_OS>"),
     ];
-    replacements.sort_by(|a, b| b.0.len().cmp(&a.0.len()));
+    replacements.sort_by_key(|a| std::cmp::Reverse(a.0.len()));
     let mut out = text.to_string();
     for (raw, token) in &replacements {
         if !raw.is_empty() {
