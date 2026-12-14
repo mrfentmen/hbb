@@ -35,6 +35,7 @@ pub mod comfyui_run_batch;
 pub mod computer_use_schema;
 pub mod connectors_display;
 pub mod credential_files;
+pub mod csv_to_xlsx;
 pub mod daemon_pool;
 pub mod debug_helpers;
 pub mod delegation_output_schema;
