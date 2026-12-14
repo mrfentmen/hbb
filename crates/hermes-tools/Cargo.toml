@@ -25,6 +25,7 @@ zip = { version = "2", default-features = false, features = ["deflate"] }
 regex.workspace = true
 rusqlite = { version = "0.37", features = ["bundled"] }
 hermes-state = { path = "../hermes-state" }
+serde = { workspace = true }
 serde_json = { workspace = true }
 reqwest = { workspace = true }
 thiserror.workspace = true
