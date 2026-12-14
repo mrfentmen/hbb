@@ -97,6 +97,7 @@ pub mod validate;
 pub mod validate_dcf;
 pub mod video_generation_tool;
 pub mod web;
+pub mod web_tools_extract;
 pub mod website_policy;
 pub mod working_diff;
 pub mod workspace_paths;
