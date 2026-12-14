@@ -7,14 +7,14 @@
     "production_modules": 6383,
     "production_lines": 1791438,
     "status_counts": {
-      "done": 193,
+      "done": 194,
       "partial": 105,
-      "missing": 17795
+      "missing": 17794
     },
     "prod_status_counts": {
-      "done": 191,
+      "done": 192,
       "partial": 105,
-      "missing": 6087
+      "missing": 6086
     },
     "packages": {
       "tests.tui_gateway": {
@@ -1138,8 +1138,8 @@
         "lines": 4161,
         "modules": 23,
         "status": {
-          "missing": 19,
-          "done": 4
+          "missing": 18,
+          "done": 5
         }
       },
       "scripts.discord-voice-doctor": {
@@ -33117,7 +33117,7 @@
     "optional-skills.research.osint-investigation.scripts.timing_analysis": {
       "lines": 252,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tests.test_agent_close_lifecycle": {
