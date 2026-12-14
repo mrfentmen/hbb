@@ -18,11 +18,11 @@ use std::path::PathBuf;
 use hermes_tools::discord_voice_doctor::{
     config_path, config_warnings, env_file_path, evaluate_env, evaluate_guild,
     find_executable_in_dirs, format_check, format_guild_line, format_voice_mode_detail,
-    format_warn, header_block, hermes_home_from_override, is_admin, label_for_user_id,
+    format_warn, has_perm, header_block, hermes_home_from_override, is_admin, label_for_user_id,
     load_dotenv_file, mask, mask_username, overall_ok, parse_allowed_users, parse_bot_username,
     parse_dotenv_text, parse_guilds, parse_provider_from_yaml_text, parse_voice_config,
     probe_packages, resolve_opus_library, section_title, separator_line, summarize_voice_mode_json,
-    summary_block, system_ok, voice_mode_path, voice_perm_bit, has_perm, DEFAULT_STT_PROVIDER,
+    summary_block, system_ok, voice_mode_path, voice_perm_bit, DEFAULT_STT_PROVIDER,
     DEFAULT_TTS_PROVIDER, FAIL, OK, OPUS_FALLBACK_PATHS, REQUIRED_VOICE_PERMS, VOICE_PERMS, WARN,
 };
 
@@ -56,7 +56,10 @@ fn mask_username_keeps_first_three() {
 
 #[test]
 fn check_lines_match_upstream_shapes() {
-    assert_eq!(format_check("discord.py", true, "v2.3"), format!("  {OK} discord.py  (v2.3)"));
+    assert_eq!(
+        format_check("discord.py", true, "v2.3"),
+        format!("  {OK} discord.py  (v2.3)")
+    );
     assert_eq!(
         format_check("discord.py", false, "pip install discord.py[voice]"),
         format!("  {FAIL} discord.py  (pip install discord.py[voice])")
@@ -70,16 +73,25 @@ fn warn_lines_match_upstream_shapes() {
         format_warn("edge-tts", "not installed — edge TTS unavailable"),
         format!("  {WARN} edge-tts  (not installed — edge TTS unavailable)")
     );
-    assert_eq!(format_warn("config.yaml", ""), format!("  {WARN} config.yaml"));
+    assert_eq!(
+        format_warn("config.yaml", ""),
+        format!("  {WARN} config.yaml")
+    );
 }
 
 #[test]
 fn sections_headers_and_summary_match_upstream() {
-    assert_eq!(section_title("Python Packages"), "\n\x1b[1mPython Packages\x1b[0m");
+    assert_eq!(
+        section_title("Python Packages"),
+        "\n\x1b[1mPython Packages\x1b[0m"
+    );
     let header = header_block();
     assert!(header.contains("Discord Voice Doctor"));
     assert!(header.contains(&"=".repeat(50)));
-    assert_eq!(separator_line(), format!("\x1b[1m{}\x1b[0m", "-".repeat(50)));
+    assert_eq!(
+        separator_line(),
+        format!("\x1b[1m{}\x1b[0m", "-".repeat(50))
+    );
     assert!(summary_block(true).contains("All checks passed — voice mode ready!"));
     assert!(summary_block(false).contains("Some checks failed — fix issues above."));
 }
@@ -214,7 +226,10 @@ fn dotenv_parses_keys_quotes_comments_and_export() {
     let map = parse_dotenv_text(
         "# comment\nDISCORD_BOT_TOKEN=tok12345678\nexport GROQ_API_KEY=\"g-key\" # inline\nEMPTY=\nBADLINE\n",
     );
-    assert_eq!(map.get("DISCORD_BOT_TOKEN").map(String::as_str), Some("tok12345678"));
+    assert_eq!(
+        map.get("DISCORD_BOT_TOKEN").map(String::as_str),
+        Some("tok12345678")
+    );
     assert_eq!(map.get("GROQ_API_KEY").map(String::as_str), Some("g-key"));
     assert_eq!(map.get("EMPTY").map(String::as_str), Some(""));
     assert!(!map.contains_key("BADLINE"));
@@ -229,7 +244,10 @@ fn dotenv_file_missing_reads_empty_and_present_file_parses() {
     let file = dir.path().join(".env");
     fs::write(&file, "DISCORD_BOT_TOKEN=tok12345678\n").expect("write dotenv");
     let map = load_dotenv_file(&file);
-    assert_eq!(map.get("DISCORD_BOT_TOKEN").map(String::as_str), Some("tok12345678"));
+    assert_eq!(
+        map.get("DISCORD_BOT_TOKEN").map(String::as_str),
+        Some("tok12345678")
+    );
 }
 
 #[test]
@@ -259,7 +277,10 @@ fn provider_scan_reads_sections_with_defaults() {
         parse_provider_from_yaml_text("stt:\n  provider: \"mistral\" # comment\n", "stt"),
         Some("mistral".to_string())
     );
-    assert_eq!(parse_provider_from_yaml_text("stt:\n  backend: x\n", "stt"), None);
+    assert_eq!(
+        parse_provider_from_yaml_text("stt:\n  backend: x\n", "stt"),
+        None
+    );
     // Provider under the wrong section does not leak across.
     assert_eq!(
         parse_provider_from_yaml_text("tts:\n  provider: edge\n", "stt"),
@@ -291,9 +312,8 @@ fn config_warnings_match_upstream_lines_in_order() {
 
 #[test]
 fn voice_mode_counts_on_off_and_total() {
-    let summary =
-        summarize_voice_mode_json(r#"{"a": "all", "b": "off", "c": "off", "d": "solo"}"#)
-            .expect("parse");
+    let summary = summarize_voice_mode_json(r#"{"a": "all", "b": "off", "c": "off", "d": "solo"}"#)
+        .expect("parse");
     assert_eq!(summary.on, 1);
     assert_eq!(summary.off, 2);
     assert_eq!(summary.total, 4);

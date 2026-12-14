@@ -144,9 +144,7 @@ pub fn section_title(title: &str) -> String {
 /// Render the `main()` banner block.
 pub fn header_block() -> String {
     let rule = "=".repeat(50);
-    format!(
-        "\n\x1b[1m{rule}\x1b[0m\n\x1b[1m  Discord Voice Doctor\x1b[0m\n\x1b[1m{rule}\x1b[0m"
-    )
+    format!("\n\x1b[1m{rule}\x1b[0m\n\x1b[1m  Discord Voice Doctor\x1b[0m\n\x1b[1m{rule}\x1b[0m")
 }
 
 /// Render the `main()` separator rule.
@@ -596,10 +594,7 @@ pub fn evaluate_guild(name: &str, perms: u64) -> GuildVerdict {
         return GuildVerdict {
             name: name.to_string(),
             admin: true,
-            has: VOICE_PERMS
-                .iter()
-                .map(|(n, _)| (*n).to_string())
-                .collect(),
+            has: VOICE_PERMS.iter().map(|(n, _)| (*n).to_string()).collect(),
             missing: Vec::new(),
         };
     }
@@ -674,9 +669,9 @@ pub fn parse_guilds(body: &str) -> Result<Vec<GuildInfo>, String> {
             .and_then(|v| v.as_str())
             .ok_or_else(|| "parse error".to_string())?;
         let permissions = match item.get("permissions") {
-            Some(serde_json::Value::Number(n)) => n
-                .as_u64()
-                .ok_or_else(|| "parse error".to_string())?,
+            Some(serde_json::Value::Number(n)) => {
+                n.as_u64().ok_or_else(|| "parse error".to_string())?
+            }
             Some(serde_json::Value::String(s)) => {
                 s.parse::<u64>().map_err(|_| "parse error".to_string())?
             }
