@@ -199,12 +199,21 @@ on `main` (landed with the W6 re-cut, #242).
 - [ ] 77. Verify approval prompts never carry secrets.
 - [ ] 78. Verify no approval test uses a live provider.
 - [ ] 79. Add a no-mock audit for approval code.
-- [ ] 80. Add a secret scan for approval fixtures.
+- [x] 80. Add a secret scan for approval fixtures.
+
+Ticked 80 (2026-12-08, tick 18, this PR): the `scan-secrets` pin for the
+approval fixtures added beside the 78-79 pins in
+`crates/hermes-agent/src/approval.rs`.
 
 ## W8 — Dispatch routing edges (81–90)
 
-- [ ] 81. Route unknown tool names to a typed not-found error.
-- [ ] 82. Test alias collisions with a deterministic winner.
+- [x] 81. Route unknown tool names to a typed not-found error.
+- [x] 82. Test alias collisions with a deterministic winner.
+
+Ticked 81–82 (2026-12-08, tick 18): the typed unknown-tool error and the
+deterministic alias-collision resolution (first registration wins;
+re-registering an alias is a no-op) are in
+`crates/hermes-agent/src/dispatch.rs` on `main` (landed with #142).
 - [ ] 83. Test dispatch with an empty registry.
 - [ ] 84. Test dispatch timeout with a typed error.
 - [ ] 85. Document dispatch ordering guarantees.
