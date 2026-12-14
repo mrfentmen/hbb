@@ -192,7 +192,7 @@ fn analyze_tables_recipient_lookup_and_amount_fallback() {
             ("amount", "10.5"),
         ]),
     ];
-    let contracts = parse_csv(contracts_csv());
+    let contracts = parse_csv("vendor,date\nAcme,2026-01-11\nAcme,2026-01-20\n");
     let mut opts = TimingOptions::new("donations.csv", "c.csv", "timing.json");
     opts.n_permutations = 20;
     opts.seed = Some(2);
