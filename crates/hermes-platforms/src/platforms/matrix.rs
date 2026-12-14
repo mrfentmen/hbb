@@ -8,6 +8,8 @@
 
 use crate::{PlatformRegistration, PluginCtx};
 
+pub mod adapter_crypto;
+
 /// Upstream `register_platform(name="matrix", …)`.
 pub const PLATFORM_NAME: &str = "matrix";
 
