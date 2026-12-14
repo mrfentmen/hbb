@@ -693,7 +693,7 @@ fn discord_client() -> Result<reqwest::blocking::Client, String> {
         .map_err(|e| e.to_string())
 }
 
-fn map_discord_transport(error: &reqwest::Error) -> String {
+fn map_discord_transport(error: reqwest::Error) -> String {
     if error.is_timeout() {
         return "Discord API timeout".to_string();
     }
