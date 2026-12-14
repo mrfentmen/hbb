@@ -505,7 +505,9 @@ fn child_element<'a, 'input>(
 
 fn element_text(node: roxmltree::Node<'_, '_>) -> String {
     let mut out = String::new();
-    for d in node.descendants() {
+    // Only text nodes: `Node::text()` on an element repeats its first text
+    // child, which would double every title and body (upstream `findtext`).
+    for d in node.descendants().filter(|d| d.is_text()) {
         if let Some(t) = d.text() {
             out.push_str(t);
         }

@@ -132,8 +132,10 @@ fn strip_html_removes_tags_footer_and_collapses_whitespace() {
     let raw = "<table><tr><td>Hello <b>world</b></td></tr></table> submitted by /u/someone [link] [comments]";
     assert_eq!(strip_html(Some(raw)), "Hello world");
     assert_eq!(strip_html(Some("a &amp; b")), "a & b");
-    // Double unescape: &amp;lt; -> < -> stripped to empty via tag path.
-    assert_eq!(strip_html(Some("&amp;lt;b&amp;gt;")), "");
+    // Upstream `strip_html` (reddit.py:54-56) unescapes, strips tags once,
+    // then unescapes again: &amp;lt; -> &lt; -> <, so the second pass yields <b>
+    // and there is no second tag strip.
+    assert_eq!(strip_html(Some("&amp;lt;b&amp;gt;")), "<b>");
     assert_eq!(strip_html(Some("a\n\t  b")), "a b");
 }
 
