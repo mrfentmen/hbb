@@ -7,14 +7,14 @@
     "production_modules": 6383,
     "production_lines": 1791438,
     "status_counts": {
-      "done": 195,
+      "done": 205,
       "partial": 105,
-      "missing": 17793
+      "missing": 17783
     },
     "prod_status_counts": {
-      "done": 193,
+      "done": 203,
       "partial": 105,
-      "missing": 6085
+      "missing": 6075
     },
     "packages": {
       "tests.tui_gateway": {
@@ -92,17 +92,17 @@
         "lines": 149572,
         "modules": 437,
         "status": {
-          "missing": 413,
+          "missing": 409,
           "partial": 5,
-          "done": 19
+          "done": 23
         }
       },
       "cron": {
         "lines": 23168,
         "modules": 69,
         "status": {
-          "missing": 60,
-          "done": 9
+          "missing": 57,
+          "done": 12
         }
       },
       "tests.tools": {
@@ -531,8 +531,8 @@
         "lines": 7484,
         "modules": 26,
         "status": {
-          "missing": 24,
-          "done": 2
+          "missing": 23,
+          "done": 3
         }
       },
       "bots.dm_delivery": {
@@ -983,7 +983,8 @@
         "lines": 930,
         "modules": 7,
         "status": {
-          "missing": 7
+          "missing": 6,
+          "done": 1
         }
       },
       "session_rules.route_entries": {
@@ -1138,8 +1139,8 @@
         "lines": 4161,
         "modules": 23,
         "status": {
-          "missing": 18,
-          "done": 5
+          "missing": 17,
+          "done": 6
         }
       },
       "scripts.discord-voice-doctor": {
@@ -4612,7 +4613,7 @@
         "storage_errors",
         "storage_user_copy"
       ],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "ts:apps.desktop.src.store.session": {
@@ -5261,7 +5262,7 @@
     "gateway.platforms.api_server_openai_routes": {
       "lines": 1638,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tests.tools.test_local_env_blocklist": {
@@ -8127,7 +8128,7 @@
         "hermes_constants",
         "storage_user_copy"
       ],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "ts:apps.desktop.src.app.session.hooks.use-prompt-actions.rewind.test": {
@@ -9337,7 +9338,7 @@
         "hermes_constants",
         "persistence_assembly"
       ],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tui_gateway.session_reaper": {
@@ -30798,7 +30799,7 @@
     "optional-skills.creative.comfyui.scripts.ws_monitor": {
       "lines": 270,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tests.tools.test_file_state_registry": {
@@ -34724,7 +34725,7 @@
     "optional-skills.research.darwinian-evolver.templates.custom_problem_template": {
       "lines": 240,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tests.persistence_sqlite.core.test_fts_holder_instance_scope": {
@@ -50014,7 +50015,7 @@
       "imports": [
         "hermes_time"
       ],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "ts:tests-js.assistant-ui-tap-compat.test": {
@@ -53455,7 +53456,7 @@
       "imports": [
         "hermes_constants"
       ],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "ts:apps.desktop.scripts.after-pack": {
@@ -76651,7 +76652,7 @@
     "cron.extra_fire": {
       "lines": 95,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "ts:apps.desktop.electron.open-missing-file.test": {
@@ -85935,7 +85936,7 @@
     "hermes_platform.host.darwin_pci": {
       "lines": 77,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "hermes_cli.cli_enter_burst": {
