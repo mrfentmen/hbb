@@ -359,18 +359,16 @@ pub fn parse_dotenv_text(text: &str) -> HashMap<String, String> {
             continue;
         }
         let mut value = value.trim().to_string();
-        if value.len() >= 2
-            && ((value.starts_with('"') && value.ends_with('"'))
-                || (value.starts_with('\'') && value.ends_with('\'')))
-        {
-            value = value[1..value.len() - 1].to_string();
-        }
-        // Inline comments outside quotes end the value.
-        if let Some(hash) = value.find('#') {
-            let before = value[..hash].trim_end();
-            if !before.contains('"') && !before.contains('\'') {
-                value = before.to_string();
+        let quote = value.chars().next();
+        if quote == Some('"') || quote == Some('\'') {
+            // A quoted value ends at its closing quote; any tail is a comment.
+            let q = quote.unwrap_or('"');
+            if let Some(end) = value[1..].find(q) {
+                value = value[1..1 + end].to_string();
             }
+        } else if let Some(hash) = value.find('#') {
+            // Inline comments outside quotes end the value.
+            value = value[..hash].trim_end().to_string();
         }
         out.insert(key, value.trim().to_string());
     }
