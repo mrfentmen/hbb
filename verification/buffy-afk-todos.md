@@ -1,57 +1,60 @@
-# Buffy AFK cycle 25 — status closure and queue drain
+# Buffy AFK cycle 25 — ledger verification and test-row gate
 
-State (2026-12-14, origin/main after #1066): strict completion **1.00%**
-(181/18093) on main; the cycle closes **12 production rows** to **1.07%
-(193/18093)** once merged and the ledger regenerates. Production moves
-**2.80% -> 2.99% (191/6383)**. The 33 test-row closures from #831/#855/#840
-were reverted: those files re-implement the upstream logic inside the test
-instead of calling production code, so they do not meet the parity gate. Skills active: ponytail, caveman,
-rust-best-practices. No local execution (RULES §0.1).
+State (2026-12-14, origin/main `ed12cf3fb`): strict completion **1.07%**
+(193/18093), production **2.99%** (191/6383). Header read from
+`CONVERSION-LEDGER.md`; counts recomputed with `jq` from
+`tools/inventory.json` and `tools/port_status.json` and they match.
+Skills active: ponytail, caveman, rust-best-practices. No local execution
+(RULES §0.1).
 
-Mergify notes: `undated_head` hold is cleared by `@mergifyio dequeue`, then a
-fresh `@mergifyio queue`. A PR that shows `waiting_for: ["-conflict"]` must be
-rebased first. A queued PR shows `Mergify Merge Queue | pending`; `skipping`
-means not queued.
+## Test-row verdict (33 rows from #831/#855/#840)
+
+The 33 rows stay **missing**. All 33 are `port_status: missing` in
+`tools/inventory.json` and absent from `tools/port_status.json`, so the two
+files agree.
+
+Why the parity gate rejects them:
+
+- 25 of 28 `crates/hermes-tools/tests/parity_tb_*.rs` files never import
+  `hermes_tools`. They define their own helpers and test those helpers
+  (`parity_tb_find_shell.rs` defines `find_shell`/`find_bash`;
+  `parity_tb_local_temp_dir.rs` defines `temp_root`; `parity_tb_docker_cgroup_limits.rs`
+  defines the cgroup probe).
+- The 5 `tests.cron` files call real `hermes_cron` APIs, but each covers one
+  slice of a larger upstream test module (`test_timezone.rs` covers one-shot
+  parse only; `test_delivery_queue.rs` covers DST ordering only).
 
 ## Todos (20)
 
-- [ ] 1. Overlay PR (this branch): queue it, read back Mergify `state` + `queue_rule_name`.
-- [ ] 2. After overlay merges: `gh workflow run ledger-refresh.yml`, open the `ci/ledger-refresh-<run_id>` PR manually, queue it, read the new percentage.
-- [ ] 3. PR #1094 `docx-edit`: read queue state; if `skipping`, requeue and quote the payload.
-- [ ] 4. PR #1087 `timing-analysis`: read macOS result; if it fails only on the `hermes-batch` flake, rerun `--failed` and log the run ID.
-- [ ] 5. PR #1074 `icij-offshore`: respawn a fixer to rebase and apply the 4 remaining test-side rustfmt hunks.
-- [ ] 6. PR #897 `gateway.session_controls`: rebase onto main, resolve `src/lib.rs`, queue when CLEAN.
-- [ ] 7. PR #895 `gateway.session_policy`: rebase onto main, resolve `src/lib.rs`, queue when CLEAN.
-- [ ] 8. Open a follow-up for #831/#855/#840: rewrite those parity tests to call production APIs, then close the 33 test rows.
-- [ ] 9. Port the missing API for `tests.terminal_backends.test_threaded_process_handle` (blocked in #855).
-- [ ] 10. Port the missing API for `tests.terminal_backends.test_local_env_multiplex_scope` (blocked in #855).
-- [ ] 11. Port the missing API for `tests.gateway.test_telegram_reply_quote` (blocked batch in #856).
-- [ ] 12. Close `tests.cron.test_preflight_config` and `tests.cron.test_estop` once their APIs land (blocked in #840).
-- [ ] 13. Triage 40 UNSTABLE PRs: classify the first failing step and list the fmt-only PRs.
-- [ ] 14. Fixer wave A: 5 fmt-only PRs from todo 13, one subagent each, push with lease.
-- [ ] 15. Fixer wave B: next 5 fmt-only PRs from todo 13, one subagent each, push with lease.
-- [ ] 16. After each overlay: recompute `summary.status_counts`, `prod_status_counts`, and every package block with `jq`; require zero diff.
-- [ ] 17. Post-merge scan: recount open PRs and CLEAN PRs on main.
-- [ ] 18. Rerun `ledger-refresh.yml` after the next 10 merges and queue the branch PR.
-- [ ] 19. Audit: run `freebuff-auditor` after the overlay and ledger PR merge; fix named gaps.
-- [ ] 20. Worktree hygiene: remove `.worktrees/buffy/fix-*` after each PR merges.
+- [ ] 1. PR #1087 `timing-analysis`: read ubuntu job 151990794356 after run 49384221920 ends; fix the failing check and push.
+- [ ] 2. Recheck 771 UNKNOWN-mergeable PRs after GitHub finishes recomputing; queue every CLEAN result.
+- [ ] 3. Triage the 11 DIRTY PRs: rebase each on main, resolve `lib.rs` conflicts, push with lease.
+- [ ] 4. Triage the 8 UNSTABLE PRs by first failing step; list fmt-only, clippy-only, test-only groups.
+- [ ] 5. Fixer wave: 5 fmt-only PRs from todo 4, one subagent each, push with lease.
+- [ ] 6. Fixer wave: next 5 fmt-only PRs from todo 4, one subagent each, push with lease.
+- [ ] 7. After #1087 merges, verify `optional-skills.research.osint-investigation.scripts.timing_analysis` (module + lib.rs: test path) and add it to the next overlay.
+- [ ] 8. Scan merged module PRs since `ed12cf3fb`; list rows with module + `lib.rs` + parity test evidence.
+- [ ] 9. Open the next status overlay PR for every row proven in todo 8; recompute `summary.status_counts`, `prod_status_counts`, and all package blocks with `jq`.
+- [ ] 10. Merge the overlay, then run `gh workflow run ledger-refresh.yml --ref main` and read the run id.
+- [ ] 11. Open the ledger branch PR by hand when the workflow fails at `gh pr create`; queue it and read the new header.
+- [ ] 12. Cross-check the new header counts against `jq` inventory and `port_status` totals before reporting.
+- [ ] 13. Clean the 32 orphan `partial` keys in `tools/port_status.json` that have no inventory module, or record why each stays.
+- [ ] 14. Test-row gate: audit the 3 `parity_tb_*` files that do import `hermes_tools` (`local_env_relative_cwd`, `process_registry_env_spawn_cwd`, `routed_home_identity`) and close only proven rows.
+- [ ] 15. Reject or promote the 5 `tests.cron` single-slice files after reading their upstream modules in full.
+- [ ] 16. PR #1077 `custom-template`: read macOS run 49260526418 after the rerun; fix or close with evidence.
+- [ ] 17. Read the ejected-run triage (48932280396, 48930680568, 48931462584, 48929830356) and assign or close.
+- [ ] 18. Ledger refresh after the next overlay; keep the done-LOC table consistent with the merged lines.
+- [ ] 19. Refresh the open-PR counts and queue states in this file after each merge batch.
+- [ ] 20. Audit the cycle: confirm every merge, every status row, and every count traces to a `gh` or `jq` command.
 
-## Cycle report 2026-12-14
+## Cycle 25 report
 
-- PRs merged by Mergify since cycle 24: #1168, #1153, #923, #856, #855, #840,
-  #831, #821, #793, #764, #606, #1066, #1455.
-- Rows closed in this overlay: 9 production (`scripts.discord-voice-doctor`,
-  `optional-skills.productivity.memento-flashcards.scripts.memento_cards`,
-  `gateway.session_persistence`, `cron.notepad`, `tools.connectors.display`,
-  `agent.pet.state`, `agent.process_transport`,
-  `optional-skills.research.osint-investigation.scripts.entity_resolution`,
-  `skills.productivity.microsoft-office.scripts.docx_edit`), plus three rows in
-a second overlay (`gateway.session_controls` #897, `gateway.session_policy`
-#895, `optional-skills.research.osint-investigation.scripts.fetch_icij_offshore`
-#1074).
-  Test rows stay open: the #831/#855/#840 files test local copies, not the
-  production modules.
-- Evidence per row: Rust module + `lib.rs` declaration + parity test path,
-  recorded in `tools/port_status.json` `retarget_note`.
-- Blocked, not closed: 25 telegram test rows (#856, no platform API), 20
-  terminal_backends rows and 20 cron rows (#855/#840, no matching API).
+- Status overlays merged: #1460 (9 rows), #1468 (3 rows). Ledger PRs merged:
+  #1466 (190), #1470 (193). Header on main: 1.07% (193/18093).
+- Module PRs merged: #1094 `docx_edit`, #1074 `fetch_icij_offshore`,
+  #1066 `entity_resolution`, besides the 13 merged earlier in the day.
+- `jq` cross-checks: inventory done 193, production done 191, total modules
+  18093, `port_status` done 193, summary 193/105/17795 and 191/105/6087,
+  package sums 193/105/17795. Ledger table matches all six numbers.
+- Open: #1087 red on ubuntu job 151990794356 (run 49384221920); 11 DIRTY,
+  8 UNSTABLE, 771 UNKNOWN after GitHub recompute.
