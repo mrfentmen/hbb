@@ -1,6 +1,10 @@
 //! Configurable tool-output truncation limits.
 //!
-//! PARITY: tools/tool_output_limits.py @ b9aa928 (110 LOC, ported 1:1).
+//! PARITY: tools/tool_output_limits.py @ a6d60ed (shim re-exporting
+//! tools/results.py) — this module ports the "Output limits" section of
+//! tools/results.py (`DEFAULT_MAX_*`, `_coerce_*`, `get_tool_output_limits`,
+//! shortcuts). Originally ported 1:1 from tools/tool_output_limits.py @
+//! b9aa928; re-certified against the retarget (upstream LOC 64 -> 34).
 //!
 //! Port-tracking: anomalyco/opencode PR #23770 (`feat(truncate): allow
 //! configuring tool output truncation limits`).
@@ -34,7 +38,8 @@
 //! treats them as invalid → default (strictly safer; upstream's crash is a bug
 //! no caller relies on).
 
-use std::sync::Mutex;
+use std::collections::HashMap;
+use std::sync::{Mutex, OnceLock};
 
 use serde_json::Value;
 
@@ -97,16 +102,16 @@ pub fn clear_config_loader() {
     *CONFIG_LOADER.lock().unwrap_or_else(|e| e.into_inner()) = None;
 }
 
-/// Return `value` as a positive int, or `default` on any issue.
+/// Return `value` as an int >= `minimum`, or `default` on any issue.
 ///
-/// PARITY: `_coerce_positive_int` — `int(value)` semantics over the JSON
-/// values a YAML config can yield: integers pass through, floats truncate
-/// toward zero (Python `int(1.9) == 1`), bools become 0/1, numeric strings
-/// parse (Python `int()` also strips whitespace), non-finite floats and all
-/// other shapes fall back to `default`. Any result ≤ 0 falls back to default.
-fn coerce_positive_int(value: Option<&Value>, default: usize) -> usize {
+/// PARITY: `_coerce_int` — `int(value)` semantics over the JSON values a
+/// YAML config can yield: integers pass through, floats truncate toward
+/// zero (Python `int(1.9) == 1`), bools become 0/1, numeric strings parse
+/// (Python `int()` also strips whitespace), non-finite floats and all other
+/// shapes fall back to `default`. Any result < `minimum` falls back to default.
+fn coerce_int(value: Option<&Value>, default: usize, minimum: i128) -> usize {
     let Some(value) = value else {
-        return default; // None + _coerce_positive_int(None, …) -> default
+        return default; // None + _coerce_int(None, …) -> default
     };
     let iv: i128 = match value {
         Value::Null => return default,
@@ -140,7 +145,7 @@ fn coerce_positive_int(value: Option<&Value>, default: usize) -> usize {
         },
         Value::Array(_) | Value::Object(_) => return default,
     };
-    if iv <= 0 {
+    if iv < minimum {
         default
     } else {
         // Python's arbitrary-precision int can exceed u64 (e.g. a config value
@@ -148,6 +153,13 @@ fn coerce_positive_int(value: Option<&Value>, default: usize) -> usize {
         // unbounded" in both languages; exact value divergence is documented.
         u64::try_from(iv).unwrap_or(u64::MAX) as usize
     }
+}
+
+/// Return `value` as a positive int, or `default` on any issue.
+///
+/// PARITY: `_coerce_positive_int` — `_coerce_int(value, default, 1)`.
+fn coerce_positive_int(value: Option<&Value>, default: usize) -> usize {
+    coerce_int(value, default, 1)
 }
 
 /// Resolve the `tool_output` config section into defaults-masked limits.
@@ -183,37 +195,58 @@ fn resolve_limits() -> ToolOutputLimits {
     }
 }
 
-/// Module-level cache — populated on first call. Avoids repeated config file
-/// I/O on every tool call.
+/// Module-level cache — populated on first call per profile home. Avoids
+/// repeated config file I/O on every tool call.
 ///
-/// PARITY: `_cached_limits` (process-lifetime cache dict; the Mutex replaces
-/// Python's GIL serialization of the module global). A `Mutex<Option<_>>`
-/// (rather than `OnceLock`) so tests can reset it exactly like upstream's
-/// `_reset_tool_output_limits_cache`.
-static CACHED_LIMITS: Mutex<Option<ToolOutputLimits>> = Mutex::new(None);
+/// PARITY: `_cached_limits` (process-lifetime dict keyed by
+/// `hermes_home_key()`; the multiplexed gateway serves every profile from
+/// one process, so a single slot would hand the launch profile's limits to
+/// every other profile). The key is the canonicalized home path with a raw
+/// fallback, mirroring upstream's tolerant resolve; `hermes-constants` has no
+/// `hermes_home_key` helper yet, so the fallback matches the
+/// `tool_result_storage` seam until it lands.
+static CACHED_LIMITS: OnceLock<Mutex<HashMap<String, ToolOutputLimits>>> = OnceLock::new();
+
+fn cached_limits() -> &'static Mutex<HashMap<String, ToolOutputLimits>> {
+    CACHED_LIMITS.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+/// Stable cache key for the current profile home.
+fn home_key() -> String {
+    let home = hermes_constants::get_hermes_home();
+    std::fs::canonicalize(&home)
+        .map(|p| p.to_string_lossy().into_owned())
+        .unwrap_or_else(|_| home.to_string_lossy().into_owned())
+}
 
 /// Return resolved tool-output limits, reading `tool_output` from the config
 /// section. Missing or invalid entries fall through to the `DEFAULT_*`
 /// constants. This function NEVER raises.
 ///
-/// Result is cached for the process lifetime. Call
+/// Result is cached per profile home for the process lifetime. Call
 /// `reset_tool_output_limits_cache()` in tests that need a fresh read after
 /// config changes.
 pub fn get_tool_output_limits() -> ToolOutputLimits {
-    let mut guard = CACHED_LIMITS.lock().unwrap_or_else(|e| e.into_inner());
-    if let Some(limits) = *guard {
-        return limits;
+    let key = home_key();
+    let mut guard = cached_limits()
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
+    if let Some(limits) = guard.get(&key) {
+        return *limits;
     }
     let limits = resolve_limits();
-    *guard = Some(limits);
+    guard.insert(key, limits);
     limits
 }
 
 /// Reset the cached limits — for tests or after config hot-reload.
 ///
-/// PARITY: `_reset_tool_output_limits_cache`.
+/// PARITY: `_reset_tool_output_limits_cache` (clears every profile's entry).
 pub fn reset_tool_output_limits_cache() {
-    *CACHED_LIMITS.lock().unwrap_or_else(|e| e.into_inner()) = None;
+    cached_limits()
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .clear();
 }
 
 /// Shortcut for terminal-tool callers that only need the byte cap.
@@ -415,5 +448,46 @@ mod tests {
                 assert_eq!(limits.max_lines, 99); // int(99.7) == 99
             },
         );
+    }
+
+    #[test]
+    fn limits_are_cached_per_profile_home() {
+        use hermes_constants::{reset_hermes_home_override, set_hermes_home_override};
+
+        let _guard = TEST_SERIAL.lock().unwrap();
+        reset_tool_output_limits_cache();
+        clear_config_loader();
+        *TEST_LOADER.lock().unwrap() = Some(Box::leak(Box::new(|| {
+            Some(json!({"tool_output": {"max_bytes": 111}}))
+        })));
+        set_config_loader(test_loader_thunk);
+
+        // Profile A caches 111.
+        let token = set_hermes_home_override(Some("/tmp/hermes-limits-home-a"));
+        assert_eq!(get_tool_output_limits().max_bytes, 111);
+        reset_hermes_home_override(token);
+
+        // Profile B resolves fresh (loader now returns 222) and caches separately.
+        *TEST_LOADER.lock().unwrap() = Some(Box::leak(Box::new(|| {
+            Some(json!({"tool_output": {"max_bytes": 222}}))
+        })));
+        let token = set_hermes_home_override(Some("/tmp/hermes-limits-home-b"));
+        assert_eq!(get_tool_output_limits().max_bytes, 222);
+        reset_hermes_home_override(token);
+
+        // Profile A still serves its own cached entry, not B's.
+        let token = set_hermes_home_override(Some("/tmp/hermes-limits-home-a"));
+        assert_eq!(get_tool_output_limits().max_bytes, 111);
+        reset_hermes_home_override(token);
+
+        // Reset drops every profile's entry, like upstream's dict clear.
+        reset_tool_output_limits_cache();
+        let token = set_hermes_home_override(Some("/tmp/hermes-limits-home-a"));
+        assert_eq!(get_tool_output_limits().max_bytes, 222);
+        reset_hermes_home_override(token);
+
+        reset_tool_output_limits_cache();
+        clear_config_loader();
+        *TEST_LOADER.lock().unwrap() = None;
     }
 }
