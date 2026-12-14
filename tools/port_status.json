@@ -1149,5 +1149,77 @@
   "plugins.platforms.email.gateway_env": {
     "retarget_note": "ported @ a6d60ed 2026-12-11 (cycle 24): plugins.platforms.email.gateway_env declaration surface (21 lines): ENV_ENABLE_CREDENTIALS four env names, EnvCred env tuple and fixed field mappings (address/imap_host/smtp_host), home_step EMAIL_HOME_ADDRESS, AUTHZ (allowed_users/allow_all + allowlist_suppresses_pairing) inline in platforms::email::gateway_env; EnvCred/home step behavior is the gateway.platform_env seam, names carried per bluebubbles precedent; 2 parity tests appended to parity_platform_entries.rs; no new evidence file, v69 test_fns re-pinned",
     "status": "done"
+  },
+  "optional-skills.creative.comfyui.scripts.auto_fix_deps": {
+    "retarget_note": "ported @ a6d60ed (cycle 24): merged PR #1097; evidence: crates/hermes-tools/src/comfyui_auto_fix_deps.rs declared at lib.rs:32; tests/parity_comfyui_auto_fix_deps.rs",
+    "status": "done"
+  },
+  "optional-skills.research.osint-investigation.scripts.fetch_wikipedia": {
+    "retarget_note": "ported @ a6d60ed (cycle 24): merged PR #1099; evidence: crates/hermes-tools/src/osint_fetch_wikipedia.rs declared at lib.rs:57; tests/parity_osint_fetch_wikipedia.rs",
+    "status": "done"
+  },
+  "optional-skills.finance.polymarket.scripts.polymarket": {
+    "retarget_note": "ported @ a6d60ed (cycle 24): merged PR #1110; evidence: crates/hermes-tools/src/polymarket.rs declared at lib.rs:60; tests/parity_polymarket.rs",
+    "status": "done"
+  },
+  "skills.productivity.microsoft-office.scripts.docx_comments": {
+    "retarget_note": "ported @ a6d60ed (cycle 24): merged PR #1116; evidence: crates/hermes-tools/src/docx_comments.rs declared at lib.rs:41; tests/parity_docx_comments.rs",
+    "status": "done"
+  },
+  "optional-skills.finance.dcf-model.scripts.validate_dcf": {
+    "retarget_note": "ported @ a6d60ed (cycle 24): merged PR #1117; evidence: crates/hermes-tools/src/validate_dcf.rs declared at lib.rs:86; tests/parity_validate_dcf.rs",
+    "status": "done"
+  },
+  "optional-skills.creative.comfyui.scripts.extract_schema": {
+    "retarget_note": "ported @ a6d60ed (cycle 24): merged PR #1134; evidence: crates/hermes-tools/src/comfyui_extract_schema.rs declared at lib.rs:33; tests/parity_comfyui_extract_schema.rs",
+    "status": "done"
+  },
+  "skills.productivity.microsoft-office.scripts.pptx_create": {
+    "retarget_note": "ported @ a6d60ed (cycle 24): merged PR #1075; evidence: crates/hermes-tools/src/pptx_create.rs declared at lib.rs:62; tests/parity_pptx_create.rs",
+    "status": "done"
+  },
+  "skills.research.grounded-citations.scripts._hermes_home": {
+    "retarget_note": "ported @ a6d60ed (cycle 24): merged PR #492; evidence: crates/hermes-tools/src/skills_grounded_citations_hermes_home.rs declared at lib.rs:72; tests/parity_skills_grounded_citations_hermes_home.rs",
+    "status": "done"
+  },
+  "tools.mcp.schema_cache": {
+    "retarget_note": "ported @ a6d60ed (cycle 24): merged PR #707; evidence: crates/hermes-tools/src/mcp_schema_cache.rs declared at lib.rs:54; tests/parity_mcp_schema_cache.rs",
+    "status": "done"
+  },
+  "scripts.ci.prompt_surface": {
+    "retarget_note": "ported @ a6d60ed (cycle 24): merged PR #1165; evidence: crates/hermes-tools/src/prompt_surface.rs declared at lib.rs:66; tests/parity_prompt_surface.rs",
+    "status": "done"
+  },
+  "optional-skills.research.domain-intel.scripts.domain_intel": {
+    "retarget_note": "ported @ a6d60ed (cycle 24): merged PR #1167; evidence: crates/hermes-tools/src/domain_intel.rs declared at lib.rs:42; tests/parity_domain_intel.rs",
+    "status": "done"
+  },
+  "cron.prompt_scan": {
+    "retarget_note": "ported @ a6d60ed (cycle 24): merged PR #839; evidence: crates/hermes-cron/src/prompt_scan.rs declared at src/lib.rs:47; tests/prompt_scan.rs",
+    "status": "done"
+  },
+  "cron.execution_identity": {
+    "retarget_note": "ported @ a6d60ed (cycle 24): merged PR #865; evidence: crates/hermes-cron/src/execution_identity.rs declared at src/lib.rs:37; tests/execution_identity.rs",
+    "status": "done"
+  },
+  "cron.worker_bootstrap": {
+    "retarget_note": "ported @ a6d60ed (cycle 24): merged PR #869; evidence: crates/hermes-cron/src/worker_bootstrap.rs declared at src/lib.rs:54; tests/worker_bootstrap.rs",
+    "status": "done"
+  },
+  "gateway.session_authority": {
+    "retarget_note": "ported @ a6d60ed (cycle 24): merged PR #892; evidence: crates/hermes-gateway/src/session_authority.rs declared at src/lib.rs:28; tests/parity_session_authority.rs",
+    "status": "done"
+  },
+  "gateway.authz_mixin": {
+    "retarget_note": "ported @ a6d60ed (cycle 24): merged PR #908; evidence: crates/hermes-gateway/src/authz_mixin.rs declared at src/lib.rs:9; tests/parity_authz_mixin.rs",
+    "status": "done"
+  },
+  "gateway.run_platform_reconcile": {
+    "retarget_note": "ported @ a6d60ed (cycle 24): merged PR #926; evidence: crates/hermes-gateway/src/run_platform_reconcile.rs declared at src/lib.rs:24; tests/parity_run_platform_reconcile.rs",
+    "status": "done"
+  },
+  "terminal_backends.process_registry": {
+    "retarget_note": "ported @ a6d60ed (cycle 24): merged PR #872; evidence: crates/hermes-tools/src/terminal/process_registry.rs declared at terminal.rs:57; tests/parity_process_registry.rs",
+    "status": "done"
   }
 }
