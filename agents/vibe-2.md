@@ -178,9 +178,15 @@ carry only metadata through typed constructors; fixtures are sentinels).
 Ticked 61 (2026-12-08, tick 12): the input-token cap with the typed
 `TurnStopReason::InputTokenLimit` stop is in `crates/hermes-agent/src/turn.rs`
 on `main` (landed with the W6 re-cut, #242).
-- [ ] 62. Cap output tokens per turn with a typed budget error.
-- [ ] 63. Emit a budget event at 80% of cap.
-- [ ] 64. Test budget reset between turns.
+- [x] 62. Cap output tokens per turn with a typed budget error.
+- [x] 63. Emit a budget event at 80% of cap.
+- [x] 64. Test budget reset between turns.
+
+Ticked 62–64 (2026-12-08, tick 13): the output-token cap with the typed
+`TurnStopReason::OutputTokenLimit` stop, the once-per-turn 80%-of-cap budget
+warning (the flag lives on the turn state, task 63), and the per-turn budget
+reset test (task 64) are all in `crates/hermes-agent/src/turn.rs` on `main`
+(landed with the W6 re-cut, #242).
 - [ ] 65. Test zero-budget rejection with a typed error.
 - [ ] 66. Snapshot the budget decision table.
 - [ ] 67. Verify budget code never reads credentials.
