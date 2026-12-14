@@ -1221,5 +1221,41 @@
   "terminal_backends.process_registry": {
     "retarget_note": "ported @ a6d60ed (cycle 24): merged PR #872; evidence: crates/hermes-tools/src/terminal/process_registry.rs declared at terminal.rs:57; tests/parity_process_registry.rs",
     "status": "done"
+  },
+  "scripts.discord-voice-doctor": {
+    "retarget_note": "ported @ a6d60ed (cycle 25): merged PR #1168; evidence: crates/hermes-tools/src/discord_voice_doctor.rs declared at src/lib.rs:42; tests/parity_discord_voice_doctor.rs",
+    "status": "done"
+  },
+  "optional-skills.productivity.memento-flashcards.scripts.memento_cards": {
+    "retarget_note": "ported @ a6d60ed (cycle 25): merged PR #1153; evidence: crates/hermes-tools/src/memento_cards.rs declared at src/lib.rs:59; tests/parity_memento_cards.rs",
+    "status": "done"
+  },
+  "gateway.session_persistence": {
+    "retarget_note": "ported @ a6d60ed (cycle 25): merged PR #923; evidence: crates/hermes-gateway/src/session_persistence.rs declared at src/lib.rs:30; tests/parity_session_persistence.rs",
+    "status": "done"
+  },
+  "cron.notepad": {
+    "retarget_note": "ported @ a6d60ed (cycle 25): merged PR #821; evidence: crates/hermes-cron/src/notepad.rs declared at src/lib.rs:46; tests/notepad.rs",
+    "status": "done"
+  },
+  "tools.connectors.display": {
+    "retarget_note": "ported @ a6d60ed (cycle 25): merged PR #606; evidence: crates/hermes-tools/src/connectors_display.rs declared at src/lib.rs:36; tests/parity_connectors_display.rs",
+    "status": "done"
+  },
+  "agent.pet.state": {
+    "retarget_note": "ported @ a6d60ed (cycle 25): merged PR #793; evidence: crates/hermes-agent/src/pet_state.rs declared at src/lib.rs:66; tests/parity_pet_state.rs",
+    "status": "done"
+  },
+  "agent.process_transport": {
+    "retarget_note": "ported @ a6d60ed (cycle 25): merged PR #764; evidence: crates/hermes-agent/src/process_transport.rs declared at src/lib.rs:68; tests/parity_process_transport.rs",
+    "status": "done"
+  },
+  "optional-skills.research.osint-investigation.scripts.entity_resolution": {
+    "retarget_note": "ported @ a6d60ed (cycle 25): merged PR #1066; evidence: crates/hermes-tools/src/osint_entity_resolution.rs declared at src/lib.rs:61; tests/parity_osint_entity_resolution.rs",
+    "status": "done"
+  },
+  "skills.productivity.microsoft-office.scripts.docx_edit": {
+    "retarget_note": "ported @ a6d60ed (cycle 25): merged PR #1094; evidence: crates/hermes-tools/src/docx_edit.rs declared at src/lib.rs:45; tests/parity_docx_edit.rs",
+    "status": "done"
   }
 }
