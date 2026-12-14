@@ -609,7 +609,7 @@ pub fn tool_changes(base: &BTreeMap<String, Value>, head: &BTreeMap<String, Valu
         }
         let mut edited: Vec<String> = before_keys
             .intersection(&after_keys)
-            .filter(|key| before_props[*key] != after_props[*key])
+            .filter(|key| before_props[key.as_str()] != after_props[key.as_str()])
             .map(|key| format!("`{key}`"))
             .collect();
         edited.sort();
