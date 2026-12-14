@@ -214,10 +214,7 @@ pub fn needle_matches(needle_norm: &str, hay: &str) -> bool {
 
 /// Upstream `fetch()` needle list: `(kind, normalized)` for each non-empty
 /// filter. Empty strings contribute nothing (falsy upstream).
-pub fn build_needles(
-    entity: Option<&str>,
-    officer: Option<&str>,
-) -> Vec<(String, String)> {
+pub fn build_needles(entity: Option<&str>, officer: Option<&str>) -> Vec<(String, String)> {
     let mut needles = Vec::new();
     if let Some(e) = entity.filter(|s| !s.is_empty()) {
         needles.push(("Entity".to_string(), normalize_query(e)));
@@ -231,9 +228,7 @@ pub fn build_needles(
 /// Upstream `jur_norm`: normalized only when a jurisdiction filter is present
 /// (possibly empty when it holds no word characters — still `Some`).
 pub fn normalize_jurisdiction(jurisdiction: Option<&str>) -> Option<String> {
-    jurisdiction
-        .filter(|s| !s.is_empty())
-        .map(normalize_query)
+    jurisdiction.filter(|s| !s.is_empty()).map(normalize_query)
 }
 
 /// Upstream `if not (a.entity or a.officer or a.jurisdiction)` gate.
@@ -425,12 +420,7 @@ pub fn parse_csv(text: &str) -> (Vec<String>, Vec<HashMap<String, String>>) {
             header
                 .iter()
                 .enumerate()
-                .map(|(i, h)| {
-                    (
-                        h.clone(),
-                        fields.get(i).cloned().unwrap_or_default(),
-                    )
-                })
+                .map(|(i, h)| (h.clone(), fields.get(i).cloned().unwrap_or_default()))
                 .collect()
         })
         .collect();
@@ -584,15 +574,9 @@ where
         .map_err(IcijOffshoreError::Transport)?;
     let entries = load_entries(&zip_path).map_err(IcijOffshoreError::Zip)?;
     let needles = build_needles(opts.entity.as_deref(), opts.officer.as_deref());
-    let rows = collect_matches(
-        &entries,
-        &needles,
-        opts.jurisdiction.as_deref(),
-        opts.limit,
-    );
+    let rows = collect_matches(&entries, &needles, opts.jurisdiction.as_deref(), opts.limit);
     let out_path = Path::new(&opts.out_path);
-    write_rows_csv(out_path, &rows)
-        .map_err(|e| IcijOffshoreError::Io(e.to_string()))?;
+    write_rows_csv(out_path, &rows).map_err(|e| IcijOffshoreError::Io(e.to_string()))?;
     if rows.is_empty() {
         warn(empty_matches_message(
             opts.entity.as_deref(),
@@ -642,13 +626,12 @@ pub fn ensure_cached_zip(
         ));
     }
     let tmp = zip_path.with_extension(TMP_SUFFIX);
-    let mut fh = std::fs::File::create(&tmp)
-        .map_err(|e| format!("cannot write ICIJ download tmp: {e}"))?;
+    let mut fh =
+        std::fs::File::create(&tmp).map_err(|e| format!("cannot write ICIJ download tmp: {e}"))?;
     resp.copy_to(&mut fh)
         .map_err(|e| format!("ICIJ download failed: {e}"))?;
     drop(fh);
-    std::fs::rename(&tmp, &zip_path)
-        .map_err(|e| format!("cannot replace ICIJ bulk ZIP: {e}"))?;
+    std::fs::rename(&tmp, &zip_path).map_err(|e| format!("cannot replace ICIJ bulk ZIP: {e}"))?;
     Ok(zip_path)
 }
 

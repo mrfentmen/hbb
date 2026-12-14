@@ -14,12 +14,11 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use hermes_tools::osint_fetch_icij_offshore::{
-    build_needles, cache_dir_from_env, collect_matches, csv_escape_field,
-    downloading_message, empty_matches_message, fetch_to_csv_with, has_search_target,
-    host_of, map_record, must_supply_message, needle_matches, normalize_jurisdiction,
-    normalize_query, parse_csv, python_repr, render_csv, select_csv_index, should_reuse_zip,
-    write_rows_csv, FetchOptions, NamedCsv, IcijOffshoreError, BULK_URL, COLUMNS, TARGETS,
-    USER_AGENT,
+    build_needles, cache_dir_from_env, collect_matches, csv_escape_field, downloading_message,
+    empty_matches_message, fetch_to_csv_with, has_search_target, host_of, map_record,
+    must_supply_message, needle_matches, normalize_jurisdiction, normalize_query, parse_csv,
+    python_repr, render_csv, select_csv_index, should_reuse_zip, write_rows_csv, FetchOptions,
+    IcijOffshoreError, NamedCsv, BULK_URL, COLUMNS, TARGETS, USER_AGENT,
 };
 
 fn csv(name: &str, text: &str) -> NamedCsv {
@@ -34,8 +33,7 @@ const ENTITIES: &str = "node_id,name,jurisdiction_description,countries,country_
 101,,Panama,Panama,PAN,2009-01-01,,,\n\
 102,Beta Corp,Panama,Panama,PAN,2010-05-05,2019-01-01,,Paradise Papers\n";
 
-const OFFICERS: &str =
-    "node_id,name,jurisdiction_description,countries,country_codes\n\
+const OFFICERS: &str = "node_id,name,jurisdiction_description,countries,country_codes\n\
 200,John Smith,British Virgin Islands,British Virgin Islands,VGB\n\
 201,Acme Holdings Ltd,,United States,USA\n";
 
@@ -64,7 +62,10 @@ fn normalize_uppercases_and_collapses_punctuation() {
     assert_eq!(normalize_query("Acme Corp."), "ACME CORP");
     assert_eq!(normalize_query("  hello\tworld\n"), "HELLO WORLD");
     assert_eq!(normalize_query("o'brien-smith"), "O BRIEN SMITH");
-    assert_eq!(normalize_query("caf\u{e9} M\u{fc}ller!"), "CAF\u{c9} M\u{dc}LLER");
+    assert_eq!(
+        normalize_query("caf\u{e9} M\u{fc}ller!"),
+        "CAF\u{c9} M\u{dc}LLER"
+    );
     assert_eq!(normalize_query(""), "");
 }
 
@@ -148,18 +149,28 @@ fn cache_dir_prefers_env_and_reuse_needs_fresh_file() {
 
 #[test]
 fn select_csv_is_first_case_insensitive_match() {
-    let names = ["a/NODES-Entities.csv", "b/nodes-entities2.csv", "c/notes.txt"];
+    let names = [
+        "a/NODES-Entities.csv",
+        "b/nodes-entities2.csv",
+        "c/notes.txt",
+    ];
     let lower: Vec<&str> = names.to_vec();
     assert_eq!(select_csv_index(&lower, "nodes-entities"), Some(0));
     assert_eq!(select_csv_index(&lower, "NODES-OFFICERS"), None);
-    assert_eq!(select_csv_index(&["x/nodes-officers.txt"], "nodes-officers"), None);
+    assert_eq!(
+        select_csv_index(&["x/nodes-officers.txt"], "nodes-officers"),
+        None
+    );
 }
 
 #[test]
 fn csv_parses_quotes_commas_and_newlines() {
     let text = "a,b,c\r\n1,\"x, y\",\"p\"\"q\"\r\n2,\"multi\nline\",z\r\n";
     let (header, maps) = parse_csv(text);
-    assert_eq!(header, vec!["a".to_string(), "b".to_string(), "c".to_string()]);
+    assert_eq!(
+        header,
+        vec!["a".to_string(), "b".to_string(), "c".to_string()]
+    );
     assert_eq!(maps.len(), 2);
     assert_eq!(maps[0]["b"], "x, y");
     assert_eq!(maps[0]["c"], "p\"q");
