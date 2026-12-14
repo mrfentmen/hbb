@@ -1,7 +1,7 @@
 # Hermes Agent → Hermes Agent Rust Conversion Ledger
 
-**Current strict completion: 1.07% of all tracked upstream modules (194/18093).**
-Production-only strict completion: **3.01%** (192/6383 production modules).
+**Current strict completion: 1.08% of all tracked upstream modules (195/18093).**
+Production-only strict completion: **3.02%** (193/6383 production modules).
 
 > This file is generated from `tools/inventory.json`; update the source ledger in `tools/port_status.json`, regenerate the inventory, then run `cargo run -q -p xtask -- ledger`. Only `done` counts toward the percentage. `partial` is intentionally zero credit until its stated parity seams are closed. AGENTS: generated-only — query JSON summaries per AGENTS.md §2; never read this file whole.
 
@@ -9,8 +9,8 @@ Production-only strict completion: **3.01%** (192/6383 production modules).
 
 | Scope | Done | Partial | Missing | Strict completion | Lines |
 |---|---:|---:|---:|---:|---:|
-| All tracked modules | 194 | 105 | 17794 | 1.07% | 23,783/4,158,815 done LOC |
-| Production modules | 192 | 105 | 6086 | 3.01% | 23,690/1,791,438 done LOC |
+| All tracked modules | 195 | 105 | 17793 | 1.08% | 24,094/4,158,815 done LOC |
+| Production modules | 193 | 105 | 6085 | 3.02% | 24,001/1,791,438 done LOC |
 
 Inventory source: `/Users/test/Desktop/hermes but better/.upstream-pin/a6d60ed` at `2026-12-05T09:57:05`.
 
@@ -2548,7 +2548,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `optional-skills.security.unbroker.scripts.storage` | production | P2 | 138 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `optional-skills.security.unbroker.scripts.tiers` | production | P2 | 321 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `optional-skills.security.unbroker.scripts.vectors` | production | P2 | 53 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `optional-skills.social-media.reddit-reading.scripts.reddit` | production | P2 | 311 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `optional-skills.social-media.reddit-reading.scripts.reddit` | production | P2 | 311 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `optional-skills.software-development.ast-grep.scripts.ast_grep_helper` | production | P2 | 764 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `optional-skills.web-development.cloudflare-temporary-deploy.scripts.parse_deploy_output` | production | P2 | 122 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `optional-skills.web-development.har-derived-api-client.scripts.har_capture` | production | P2 | 72 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
