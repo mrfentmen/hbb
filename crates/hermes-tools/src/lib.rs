@@ -58,6 +58,7 @@ pub mod mcp_schema_cache;
 pub mod mcp_stdio_watchdog;
 pub mod memento_cards;
 pub mod open_preview_tool;
+pub mod osint_entity_resolution;
 pub mod osint_fetch_wikipedia;
 pub mod oss_evidence_store;
 pub mod package;
