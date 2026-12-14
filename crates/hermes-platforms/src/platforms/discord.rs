@@ -8,6 +8,10 @@
 
 use crate::{PlatformRegistration, PluginCtx};
 
+/// Upstream `plugins/platforms/discord/send_targets.py`.
+#[path = "discord_send_targets.rs"]
+pub mod send_targets;
+
 /// Upstream `register_platform(name="discord", …)`.
 pub const PLATFORM_NAME: &str = "discord";
 
