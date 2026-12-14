@@ -144,9 +144,21 @@ pub fn fetch_crt_records(domain: &str) -> Result<Vec<CrtRecord>, DomainIntelErro
     Ok(entries
         .iter()
         .map(|e| CrtRecord {
-            name_value: e.get("name_value").and_then(Value::as_str).unwrap_or("").to_string(),
-            issuer_name: e.get("issuer_name").and_then(Value::as_str).unwrap_or("").to_string(),
-            not_after: e.get("not_after").and_then(Value::as_str).unwrap_or("").to_string(),
+            name_value: e
+                .get("name_value")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string(),
+            issuer_name: e
+                .get("issuer_name")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string(),
+            not_after: e
+                .get("not_after")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string(),
         })
         .collect())
 }
@@ -338,7 +350,11 @@ pub fn ssl_report(
 /// [`DomainIntelError::TlsUnavailable`]: see the module-level seam note.
 /// Kept as the single call site so [`check_ssl`] needs no change when a
 /// TLS-introspection dependency lands.
-pub fn fetch_peer_cert(host: &str, _port: u16, _timeout: Duration) -> Result<PeerCert, DomainIntelError> {
+pub fn fetch_peer_cert(
+    host: &str,
+    _port: u16,
+    _timeout: Duration,
+) -> Result<PeerCert, DomainIntelError> {
     Err(DomainIntelError::TlsUnavailable(format!(
         "no TLS-introspection backend for {host}:443; add an X.509 crate to report peer certs"
     )))
@@ -476,8 +492,14 @@ fn normalize_whois_date(s: &str) -> Option<String> {
 /// Field patterns. PARITY: the `patterns` dict, order kept.
 const WHOIS_PATTERNS: &[(&str, &str)] = &[
     ("registrar", r"(?:Registrar|registrar):\s*(.+)"),
-    ("creation_date", r"(?:Creation Date|Created|created):\s*(.+)"),
-    ("expiration_date", r"(?:Registry Expiry Date|Expiration Date|Expiry Date):\s*(.+)"),
+    (
+        "creation_date",
+        r"(?:Creation Date|Created|created):\s*(.+)",
+    ),
+    (
+        "expiration_date",
+        r"(?:Registry Expiry Date|Expiration Date|Expiry Date):\s*(.+)",
+    ),
     ("updated_date", r"(?:Updated Date|Last Modified):\s*(.+)"),
     ("name_servers", r"(?:Name Server|nserver):\s*(.+)"),
     ("status", r"(?:Domain Status|status):\s*(.+)"),
@@ -625,9 +647,18 @@ pub fn dns_records(domain: &str, types: Option<&[&str]>) -> Value {
     let mut records = serde_json::Map::new();
     for qtype in types {
         let values: Vec<Value> = match *qtype {
-            "A" => resolve_local(domain, false).into_iter().map(Value::String).collect(),
-            "AAAA" => resolve_local(domain, true).into_iter().map(Value::String).collect(),
-            other => doh_records(domain, other).into_iter().map(Value::String).collect(),
+            "A" => resolve_local(domain, false)
+                .into_iter()
+                .map(Value::String)
+                .collect(),
+            "AAAA" => resolve_local(domain, true)
+                .into_iter()
+                .map(Value::String)
+                .collect(),
+            other => doh_records(domain, other)
+                .into_iter()
+                .map(Value::String)
+                .collect(),
         };
         records.insert((*qtype).to_string(), Value::Array(values));
     }
@@ -676,7 +707,10 @@ pub fn availability_verdict(
 /// server → `(None, "")`.
 pub fn whois_availability_probe(domain: &str) -> (Option<bool>, String) {
     let tld = domain.rsplit('.').next().unwrap_or("");
-    let server = WHOIS_SERVERS.iter().find(|(t, _)| *t == tld).map(|(_, s)| *s);
+    let server = WHOIS_SERVERS
+        .iter()
+        .find(|(t, _)| *t == tld)
+        .map(|(_, s)| *s);
     let Some(server) = server else {
         return (None, String::new());
     };
@@ -774,7 +808,12 @@ pub fn bulk_check(domains: &[&str], checks: Option<&[&str]>, max_workers: usize)
 
 /// [`bulk_check`] with an injectable runner so tests exercise the fan-out
 /// without touching the network. Production always uses [`dispatch_live`].
-pub fn bulk_check_with<F>(domains: &[&str], checks: Option<&[&str]>, max_workers: usize, runner: &F) -> Value
+pub fn bulk_check_with<F>(
+    domains: &[&str],
+    checks: Option<&[&str]>,
+    max_workers: usize,
+    runner: &F,
+) -> Value
 where
     F: Fn(&str, &str) -> Result<Value, DomainIntelError> + Send + Sync,
 {
@@ -793,16 +832,14 @@ where
         for _ in 0..workers {
             let next = Arc::clone(&next);
             let tx = tx.clone();
-            s.spawn(move || {
-                loop {
-                    let i = next.fetch_add(1, Ordering::SeqCst);
-                    if i >= domains.len() {
-                        break;
-                    }
-                    let entry = run_one_domain(domains[i], &checks, runner);
-                    if tx.send(entry).is_err() {
-                        break;
-                    }
+            s.spawn(move || loop {
+                let i = next.fetch_add(1, Ordering::SeqCst);
+                if i >= domains.len() {
+                    break;
+                }
+                let entry = run_one_domain(domains[i], &checks, runner);
+                if tx.send(entry).is_err() {
+                    break;
                 }
             });
         }
@@ -821,10 +858,7 @@ where
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CliCommand {
     /// `domain_intel <command> <target>` for the five single-target commands.
-    Single {
-        command: String,
-        target: String,
-    },
+    Single { command: String, target: String },
     /// `domain_intel bulk <domains...> [--checks a,b]`.
     Bulk {
         domains: Vec<String>,
