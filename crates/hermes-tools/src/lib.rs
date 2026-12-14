@@ -82,6 +82,7 @@ pub mod skills_grounded_citations_hermes_home;
 pub mod skills_hub_skillssh;
 pub mod slash_confirm;
 pub mod sudo_askpass;
+pub mod sudo_stdin;
 pub mod terminal_hints;
 pub mod thread_context;
 pub mod threat_patterns;
