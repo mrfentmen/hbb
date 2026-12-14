@@ -1,7 +1,7 @@
 # Hermes Agent → Hermes Agent Rust Conversion Ledger
 
-**Current strict completion: 1.05% of all tracked upstream modules (190/18093).**
-Production-only strict completion: **2.95%** (188/6383 production modules).
+**Current strict completion: 1.07% of all tracked upstream modules (193/18093).**
+Production-only strict completion: **2.99%** (191/6383 production modules).
 
 > This file is generated from `tools/inventory.json`; update the source ledger in `tools/port_status.json`, regenerate the inventory, then run `cargo run -q -p xtask -- ledger`. Only `done` counts toward the percentage. `partial` is intentionally zero credit until its stated parity seams are closed. AGENTS: generated-only — query JSON summaries per AGENTS.md §2; never read this file whole.
 
@@ -9,8 +9,8 @@ Production-only strict completion: **2.95%** (188/6383 production modules).
 
 | Scope | Done | Partial | Missing | Strict completion | Lines |
 |---|---:|---:|---:|---:|---:|
-| All tracked modules | 190 | 105 | 17798 | 1.05% | 20,802/4,158,815 done LOC |
-| Production modules | 188 | 105 | 6090 | 2.95% | 20,709/1,791,438 done LOC |
+| All tracked modules | 193 | 105 | 17795 | 1.07% | 23,531/4,158,815 done LOC |
+| Production modules | 191 | 105 | 6087 | 2.99% | 23,438/1,791,438 done LOC |
 
 Inventory source: `/Users/test/Desktop/hermes but better/.upstream-pin/a6d60ed` at `2026-12-05T09:57:05`.
 
@@ -1307,7 +1307,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `gateway.session_context_refs` | production | P4 | 115 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `gateway.session_contract` | production | P4 | 107 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `gateway.session_control_actions` | production | P4 | 198 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `gateway.session_controls` | production | P4 | 1,087 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `gateway.session_controls` | production | P4 | 1,087 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `gateway.session_cron` | production | P4 | 339 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `gateway.session_cron_commands` | production | P4 | 29 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `gateway.session_db_recovery` | production | P4 | 177 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
@@ -1373,7 +1373,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `gateway.session_persistence` | production | P4 | 833 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `gateway.session_picker_fields` | production | P4 | 64 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `gateway.session_plugin_rpc` | production | P4 | 83 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `gateway.session_policy` | production | P4 | 1,408 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `gateway.session_policy` | production | P4 | 1,408 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `gateway.session_policy_credentials` | production | P4 | 390 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `gateway.session_policy_refresh` | production | P4 | 305 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `gateway.session_presence` | production | P4 | 226 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
@@ -2513,7 +2513,7 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `optional-skills.research.osint-investigation.scripts.entity_resolution` | production | P2 | 228 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `optional-skills.research.osint-investigation.scripts.fetch_courtlistener` | production | P2 | 149 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `optional-skills.research.osint-investigation.scripts.fetch_gdelt` | production | P2 | 161 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `optional-skills.research.osint-investigation.scripts.fetch_icij_offshore` | production | P2 | 234 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `optional-skills.research.osint-investigation.scripts.fetch_icij_offshore` | production | P2 | 234 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `optional-skills.research.osint-investigation.scripts.fetch_nyc_acris` | production | P2 | 203 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `optional-skills.research.osint-investigation.scripts.fetch_ofac_sdn` | production | P2 | 175 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `optional-skills.research.osint-investigation.scripts.fetch_opencorporates` | production | P2 | 191 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
