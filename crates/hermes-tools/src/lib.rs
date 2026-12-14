@@ -45,6 +45,7 @@ pub mod docx_comments;
 pub mod docx_edit;
 pub mod domain_intel;
 pub mod enabled;
+pub mod environment_processes;
 pub mod env_probe;
 pub mod fal_common;
 pub mod file_safety;
