@@ -15,11 +15,15 @@ files agree.
 
 Why the parity gate rejects them:
 
-- 25 of 28 `crates/hermes-tools/tests/parity_tb_*.rs` files never import
+- 26 of 28 `crates/hermes-tools/tests/parity_tb_*.rs` files never import
   `hermes_tools`. They define their own helpers and test those helpers
   (`parity_tb_find_shell.rs` defines `find_shell`/`find_bash`;
   `parity_tb_local_temp_dir.rs` defines `temp_root`; `parity_tb_docker_cgroup_limits.rs`
   defines the cgroup probe).
+- The 2 files that do import the crate do not close their rows either:
+  `parity_tb_process_registry_env_spawn_cwd.rs` states that Rust has no
+  `ProcessRegistry::spawn_via_env` seam, and `parity_tb_local_env_relative_cwd.rs`
+  covers only the `Sandbox`/`TerminalConfig` cwd contract.
 - The 5 `tests.cron` files call real `hermes_cron` APIs, but each covers one
   slice of a larger upstream test module (`test_timezone.rs` covers one-shot
   parse only; `test_delivery_queue.rs` covers DST ordering only).
