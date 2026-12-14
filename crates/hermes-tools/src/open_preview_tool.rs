@@ -1,7 +1,10 @@
 //! Open a URL, dev server, or file in the Hermes desktop GUI's preview
 //! pane.
 //!
-//! PARITY: `tools/open_preview_tool.py` @ b9aa928 (whole module).
+//! PARITY: `tools/open_preview_tool.py` @ a6d60ed (whole module:
+//! `_normalize_target`, `_local_fs_path`, `_is_existing_directory`,
+//! `open_preview_tool`). Registration stays as the standalone `open_preview`
+//! entry this crate already exposes.
 //!
 //! Lives in the `desktop_ui` toolset, which the GUI gateway enables only for
 //! a session whose source is the desktop app — so the schema never reaches a
@@ -11,6 +14,7 @@
 //! window that asked and never steals focus for a background session.
 
 use std::panic::{catch_unwind, AssertUnwindSafe};
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, LazyLock};
 
 use regex::Regex;
@@ -63,9 +67,96 @@ pub fn normalize_target(raw: &str) -> String {
     v.to_string()
 }
 
+/// `urllib.parse.unquote` (not `unquote_plus`: `+` stays a plus).
+fn percent_unquote(raw: &str) -> String {
+    let bytes = raw.as_bytes();
+    let mut out: Vec<u8> = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%' && i + 2 < bytes.len() + 1 {
+            let h = hex_val(*bytes.get(i + 1).unwrap_or(&0));
+            let l = hex_val(*bytes.get(i + 2).unwrap_or(&0));
+            if let (Some(h), Some(l)) = (h, l) {
+                out.push(h * 16 + l);
+                i += 3;
+                continue;
+            }
+        }
+        out.push(bytes[i]);
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+fn hex_val(b: u8) -> Option<u8> {
+    match b {
+        b'0'..=b'9' => Some(b - b'0'),
+        b'a'..=b'f' => Some(b - b'a' + 10),
+        b'A'..=b'F' => Some(b - b'A' + 10),
+        _ => None,
+    }
+}
+
+/// Return a filesystem path for local targets; None for http(s) URLs.
+///
+/// PARITY: `_local_fs_path` (upstream lines 34-54). `file:` URLs decode
+/// `parsed.path` with `unquote`, keep a remote netloc as a UNC `//host/path`,
+/// and strip the leading `/` from `/C:/...` on Windows.
+pub fn local_fs_path(target: &str) -> Option<PathBuf> {
+    let raw = target.trim();
+    if raw.is_empty() {
+        return None;
+    }
+    if let Some(scheme_end) = raw.find("://") {
+        if raw[..scheme_end].to_ascii_lowercase() != "file" {
+            return None;
+        }
+        let mut rest = &raw[scheme_end + 3..];
+        let cut = match (rest.find('?'), rest.find('#')) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (Some(a), None) => Some(a),
+            (None, Some(b)) => Some(b),
+            (None, None) => None,
+        };
+        if let Some(pos) = cut {
+            rest = &rest[..pos];
+        }
+        let (netloc, path_part) = if rest.starts_with('/') {
+            ("", rest)
+        } else if let Some(slash) = rest.find('/') {
+            (&rest[..slash], &rest[slash..])
+        } else {
+            (rest, "")
+        };
+        let mut path = percent_unquote(path_part);
+        if !netloc.is_empty() && netloc != "localhost" {
+            path = format!("//{netloc}{path}");
+        } else if cfg!(windows) && path.len() >= 3 && path.as_bytes()[0] == b'/' && path.as_bytes()[2] == b':' {
+            path = path[1..].to_string();
+        }
+        if path.is_empty() {
+            return None;
+        }
+        return Some(PathBuf::from(path));
+    }
+    Some(PathBuf::from(shellexpand::tilde(raw).into_owned()))
+}
+
+/// True only when the target positively resolves to an existing directory.
+///
+/// PARITY: `_is_existing_directory` (upstream lines 57-67). A stat failure
+/// (permissions, broken reparse) is not a directory — `Path::is_dir`
+/// already returns false on error, matching the upstream `except OSError`.
+pub fn is_existing_directory(target: &str) -> bool {
+    match local_fs_path(target) {
+        None => false,
+        Some(path) => Path::new(&path).is_dir(),
+    }
+}
+
 /// Ask the desktop GUI to show `url` in the preview pane beside the chat.
 ///
-/// PARITY: `open_preview_tool` (upstream lines 32-47). The except arm
+/// PARITY: `open_preview_tool` (upstream lines 70-89). The except arm
 /// around `desktop_ui.emit` is unreachable for error *returns* in Rust (the
 /// emitter is infallible) and is reproduced for panics via `catch_unwind` +
 /// a str-of-exception-style label, matching `read_preview_tool`; the
@@ -76,6 +167,14 @@ pub fn open_preview_tool(url: &str, label: &str) -> String {
         return tool_error(
             "url is required — a web URL (https://…), a localhost dev server, or a \
              file path to show in the preview pane.",
+            &[],
+        );
+    }
+    if is_existing_directory(&target) {
+        return tool_error(
+            format!(
+                "directories are not previewable — pass a file path or a URL. {target} is a directory."
+            ),
             &[],
         );
     }

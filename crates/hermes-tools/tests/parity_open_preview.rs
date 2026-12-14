@@ -1,4 +1,4 @@
-//! Parity tests for `tools/open_preview_tool.py` @ b9aa928, mirroring
+//! Parity tests for `tools/open_preview_tool.py` @ a6d60ed, mirroring
 //! upstream `tests/tools/test_open_preview_tool.py` plus source-derived
 //! normalization cases (the `_normalize_target` grammar has no dedicated
 //! upstream test file — gap noted in the ledger).
@@ -6,7 +6,10 @@
 use serde_json::Value;
 
 use hermes_tools::desktop_ui;
-use hermes_tools::open_preview_tool::{normalize_target, open_preview_tool, register_open_preview};
+use hermes_tools::open_preview_tool::{
+    is_existing_directory, local_fs_path, normalize_target, open_preview_tool,
+    register_open_preview,
+};
 
 // One lock per binary; every test in this file takes it, standing in for the
 // upstream autouse `_reset_emitter` fixture (each test controls the emitter;
@@ -132,4 +135,143 @@ fn normalize_target_leaves_paths_and_schemes_alone() {
     // Empty stays empty (the caller's required-url error).
     assert_eq!(normalize_target("   "), "");
     assert_eq!(normalize_target("`"), "");
+}
+
+#[test]
+fn existing_directory_is_an_error_not_success() {
+    // Upstream #95853: a directory must not report success while opening nothing.
+    with_emitter_reset(|| {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let folder = dir.path().join("Active");
+        std::fs::create_dir(&folder).expect("mkdir");
+        let emitted: std::sync::Arc<std::sync::Mutex<Vec<(String, Value)>>> =
+            std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let sink = emitted.clone();
+        desktop_ui::set_emitter(Some(Box::new(move |_, event, payload| {
+            sink.lock().unwrap().push((event, payload));
+        })));
+        let target = folder.to_string_lossy().into_owned();
+        let result = open_preview_tool(&target, "");
+        let parsed: Value = serde_json::from_str(&result).unwrap();
+        assert!(parsed.get("error").is_some(), "{result}");
+        assert!(
+            parsed["error"].as_str().unwrap().to_lowercase().contains("director"),
+            "{result}"
+        );
+        assert_ne!(parsed.get("success"), Some(&Value::Bool(true)));
+        assert!(emitted.lock().unwrap().is_empty());
+    });
+}
+
+#[test]
+fn existing_file_still_opens() {
+    with_emitter_reset(|| {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let path = dir.path().join("notes.md");
+        std::fs::write(&path, "hi").expect("write");
+        let emitted: std::sync::Arc<std::sync::Mutex<Vec<(String, Value)>>> =
+            std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let sink = emitted.clone();
+        desktop_ui::set_emitter(Some(Box::new(move |_, event, payload| {
+            sink.lock().unwrap().push((event, payload));
+        })));
+        let target = path.to_string_lossy().into_owned();
+        let result = open_preview_tool(&target, "");
+        let parsed: Value = serde_json::from_str(&result).unwrap();
+        assert_eq!(parsed["success"], true);
+        assert_eq!(parsed["url"], target.as_str());
+        let got = emitted.lock().unwrap().clone();
+        assert_eq!(got.len(), 1);
+        assert_eq!(got[0].0, "preview.open");
+        assert_eq!(got[0].1["url"], target.as_str());
+        assert_eq!(got[0].1["label"], "");
+    });
+}
+
+#[test]
+fn https_url_is_not_treated_as_a_directory() {
+    with_emitter_reset(|| {
+        let emitted: std::sync::Arc<std::sync::Mutex<Vec<(String, Value)>>> =
+            std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let sink = emitted.clone();
+        desktop_ui::set_emitter(Some(Box::new(move |_, event, payload| {
+            sink.lock().unwrap().push((event, payload));
+        })));
+        let result = open_preview_tool("https://example.com/docs", "");
+        let parsed: Value = serde_json::from_str(&result).unwrap();
+        assert_eq!(parsed["success"], true);
+        assert_eq!(emitted.lock().unwrap()[0].0, "preview.open");
+    });
+}
+
+#[test]
+fn file_uri_directory_is_an_error() {
+    with_emitter_reset(|| {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let folder = dir.path().join("docs");
+        std::fs::create_dir(&folder).expect("mkdir");
+        let emitted: std::sync::Arc<std::sync::Mutex<Vec<(String, Value)>>> =
+            std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let sink = emitted.clone();
+        desktop_ui::set_emitter(Some(Box::new(move |_, event, payload| {
+            sink.lock().unwrap().push((event, payload));
+        })));
+        let uri = format!("file://{}", folder.to_string_lossy());
+        let result = open_preview_tool(&uri, "");
+        let parsed: Value = serde_json::from_str(&result).unwrap();
+        assert!(parsed.get("error").is_some(), "{result}");
+        assert!(
+            parsed["error"].as_str().unwrap().to_lowercase().contains("director"),
+            "{result}"
+        );
+        assert!(emitted.lock().unwrap().is_empty());
+    });
+}
+
+#[test]
+fn missing_path_still_emits() {
+    // Reject only existing directories — a missing path is the renderer's call.
+    with_emitter_reset(|| {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let missing = dir.path().join("no-such-folder");
+        let target = missing.to_string_lossy().into_owned();
+        let emitted: std::sync::Arc<std::sync::Mutex<Vec<(String, Value)>>> =
+            std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let sink = emitted.clone();
+        desktop_ui::set_emitter(Some(Box::new(move |_, event, payload| {
+            sink.lock().unwrap().push((event, payload));
+        })));
+        let result = open_preview_tool(&target, "");
+        let parsed: Value = serde_json::from_str(&result).unwrap();
+        assert_eq!(parsed["success"], true);
+        let got = emitted.lock().unwrap().clone();
+        assert_eq!(got.len(), 1);
+        assert_eq!(got[0].1["url"], target.as_str());
+    });
+}
+
+#[test]
+fn local_fs_path_returns_none_for_remote_urls() {
+    assert!(local_fs_path("https://example.com/docs").is_none());
+    assert!(local_fs_path("http://localhost:3000/app").is_none());
+    assert!(local_fs_path("").is_none());
+    assert!(local_fs_path("   ").is_none());
+}
+
+#[test]
+fn local_fs_path_decodes_file_urls() {
+    let decoded = local_fs_path("file:///tmp/a%20b.html").expect("file url");
+    assert_eq!(decoded.to_string_lossy(), "/tmp/a b.html");
+}
+
+#[test]
+fn is_existing_directory_matches_posix_stat() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let folder = dir.path().join("sub");
+    std::fs::create_dir(&folder).expect("mkdir");
+    let target = folder.to_string_lossy().into_owned();
+    assert!(is_existing_directory(&target));
+    assert!(!is_existing_directory("https://example.com/docs"));
+    let missing = dir.path().join("no-such-entry");
+    assert!(!is_existing_directory(&missing.to_string_lossy()));
 }
