@@ -7,14 +7,14 @@
     "production_modules": 6383,
     "production_lines": 1791438,
     "status_counts": {
-      "done": 181,
+      "done": 190,
       "partial": 105,
-      "missing": 17807
+      "missing": 17798
     },
     "prod_status_counts": {
-      "done": 179,
+      "done": 188,
       "partial": 105,
-      "missing": 6099
+      "missing": 6090
     },
     "packages": {
       "tests.tui_gateway": {
@@ -36,9 +36,9 @@
         "lines": 178197,
         "modules": 520,
         "status": {
-          "missing": 460,
+          "missing": 458,
           "partial": 29,
-          "done": 31
+          "done": 33
         }
       },
       "ts:apps.shared+installer": {
@@ -92,17 +92,17 @@
         "lines": 149572,
         "modules": 437,
         "status": {
-          "missing": 416,
+          "missing": 415,
           "partial": 5,
-          "done": 16
+          "done": 17
         }
       },
       "cron": {
         "lines": 23168,
         "modules": 69,
         "status": {
-          "missing": 61,
-          "done": 8
+          "missing": 60,
+          "done": 9
         }
       },
       "tests.tools": {
@@ -195,9 +195,9 @@
         "lines": 82511,
         "modules": 280,
         "status": {
-          "missing": 244,
+          "missing": 243,
           "partial": 26,
-          "done": 10
+          "done": 11
         }
       },
       "tests.scripts": {
@@ -309,7 +309,8 @@
         "lines": 1947,
         "modules": 4,
         "status": {
-          "missing": 4
+          "missing": 3,
+          "done": 1
         }
       },
       "scripts.audit-old-updater-imports": {
@@ -330,8 +331,8 @@
         "lines": 10613,
         "modules": 45,
         "status": {
-          "missing": 43,
-          "done": 2
+          "missing": 42,
+          "done": 3
         }
       },
       "pm.install": {
@@ -1137,15 +1138,15 @@
         "lines": 4161,
         "modules": 23,
         "status": {
-          "missing": 21,
-          "done": 2
+          "missing": 20,
+          "done": 3
         }
       },
       "scripts.discord-voice-doctor": {
         "lines": 396,
         "modules": 1,
         "status": {
-          "missing": 1
+          "done": 1
         }
       },
       "browser.session": {
@@ -9351,7 +9352,7 @@
         "hermes_constants",
         "persistence_assembly"
       ],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tests.hermes_cli.test_host_terminal_viewer_ownership": {
@@ -20661,7 +20662,7 @@
       "imports": [
         "hermes_yaml"
       ],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "ts:apps.desktop.src.lib.browser-terminal.test": {
@@ -23366,7 +23367,7 @@
     "optional-skills.productivity.memento-flashcards.scripts.memento_cards": {
       "lines": 353,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tests.tools.test_connectors_gateway_client": {
@@ -33507,7 +33508,7 @@
     "skills.productivity.microsoft-office.scripts.docx_edit": {
       "lines": 250,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "gateway.session_execution": {
@@ -36735,7 +36736,7 @@
     "optional-skills.research.osint-investigation.scripts.entity_resolution": {
       "lines": 228,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tests.test_session_spillover_cleanup": {
@@ -50250,7 +50251,7 @@
         "hermes_constants",
         "hermes_time"
       ],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "ts:apps.desktop.electron.first-run-setup-gate": {
@@ -92497,7 +92498,7 @@
     "tools.connectors.display": {
       "lines": 65,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "hermes_cli.status_bar_git": {
@@ -97638,7 +97639,7 @@
     "agent.pet.state": {
       "lines": 57,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tui_gateway.hosted_room_lease_keeper": {
@@ -102329,7 +102330,7 @@
     "agent.process_transport": {
       "lines": 49,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "persistence.sqlite.conversation._store.prompt_refresh": {
