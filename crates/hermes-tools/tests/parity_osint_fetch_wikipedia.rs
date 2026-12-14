@@ -108,7 +108,12 @@ fn claims_and_labels_urls_shape() {
 
 #[test]
 fn parse_search_hits_with_padding() {
-    let data = json!(["q", ["Ada Lovelace", "Alan Turing"], ["d1"], ["u1", "u2", "u3"]]);
+    let data = json!([
+        "q",
+        ["Ada Lovelace", "Alan Turing"],
+        ["d1"],
+        ["u1", "u2", "u3"]
+    ]);
     let hits = parse_wp_search(&data);
     assert_eq!(hits.len(), 2);
     assert_eq!(hits[0].title, "Ada Lovelace");
@@ -216,17 +221,21 @@ fn sample_facts() -> hermes_tools::osint_fetch_wikipedia::Facts {
     let mut facts = hermes_tools::osint_fetch_wikipedia::Facts::new();
     facts.insert("instance_of".to_string(), vec!["human".to_string()]);
     facts.insert("country".to_string(), vec!["United Kingdom".to_string()]);
-    facts.insert(
-        "date_of_birth".to_string(),
-        vec!["1912-06-23".to_string()],
-    );
+    facts.insert("date_of_birth".to_string(), vec!["1912-06-23".to_string()]);
     facts
 }
 
 #[test]
 fn build_row_prefers_summary_description_and_trims() {
     let summary = json!({"description": "  mathematician  ", "extract": "a\nb"});
-    let row = build_row("Alan Turing", "hit desc", "https://x", &summary, "Q7259", &sample_facts());
+    let row = build_row(
+        "Alan Turing",
+        "hit desc",
+        "https://x",
+        &summary,
+        "Q7259",
+        &sample_facts(),
+    );
     assert_eq!(row.source, "wikipedia+wikidata");
     assert_eq!(row.description, "mathematician");
     assert_eq!(row.wikidata_url, "https://www.wikidata.org/wiki/Q7259");
@@ -342,7 +351,7 @@ fn get_for_full() -> HashMap<String, Value> {
     );
     m.insert(
         "qid".to_string(),
-                    json!({"query": {"pages": {"1": {"pageprops": {"wikibase_item": "Q7259"}}}}}),
+        json!({"query": {"pages": {"1": {"pageprops": {"wikibase_item": "Q7259"}}}}}),
     );
     m.insert(
         "claims".to_string(),
@@ -353,7 +362,7 @@ fn get_for_full() -> HashMap<String, Value> {
     );
     m.insert(
         "labels".to_string(),
-                    json!({"entities": {"Q5": {"labels": {"en": {"value": "human"}}}}}),
+        json!({"entities": {"Q5": {"labels": {"en": {"value": "human"}}}}}),
     );
     m
 }
@@ -423,7 +432,7 @@ fn fetch_with_skips_empty_titles_and_empty_rows() {
     let mut map = get_for_full();
     map.insert(
         "search".to_string(),
-        json!([ "q", ["", "Ada Lovelace"], ["", "d"], ["", "u"] ]),
+        json!(["q", ["", "Ada Lovelace"], ["", "d"], ["", "u"]]),
     );
     let dir = tempfile::TempDir::new().unwrap();
     let out = dir.path().join("wiki.csv");
@@ -446,13 +455,9 @@ fn fetch_with_empty_search_writes_header_only() {
 fn fetch_with_propagates_search_failure() {
     let dir = tempfile::TempDir::new().unwrap();
     let out = dir.path().join("wiki.csv");
-    let err = fetch_with(
-        "ada",
-        5,
-        false,
-        &out,
-        &|_: &str| Err(WikiError::Http("down".to_string())),
-    )
+    let err = fetch_with("ada", 5, false, &out, &|_: &str| {
+        Err(WikiError::Http("down".to_string()))
+    })
     .unwrap_err();
     assert!(err.to_string().contains("down"));
     assert!(!out.exists());
