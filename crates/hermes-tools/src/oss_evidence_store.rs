@@ -33,8 +33,7 @@ pub const EVIDENCE_TYPES: [&str; 8] = [
 ];
 
 /// Valid `--verification` values (`VERIFICATION_STATES` upstream).
-pub const VERIFICATION_STATES: [&str; 3] =
-    ["unverified", "single_source", "multi_source_verified"];
+pub const VERIFICATION_STATES: [&str; 3] = ["unverified", "single_source", "multi_source_verified"];
 
 /// Valid `--ioc-type` values (`IOC_TYPES` upstream).
 pub const IOC_TYPES: [&str; 14] = [
@@ -97,7 +96,9 @@ pub fn sha256_hex(content: &str) -> String {
 /// UTC now as `YYYY-MM-DDTHH:MM:SS+00:00Z`, matching
 /// `datetime.now(UTC).isoformat(timespec="seconds") + "Z"`.
 pub fn now_iso() -> String {
-    chrono::Utc::now().format("%Y-%m-%dT%H:%M:%S+00:00Z").to_string()
+    chrono::Utc::now()
+        .format("%Y-%m-%dT%H:%M:%S+00:00Z")
+        .to_string()
 }
 
 fn str_or_empty(v: Option<&Value>) -> &str {
@@ -120,18 +121,16 @@ impl EvidenceStore {
     pub fn open(filepath: impl Into<PathBuf>) -> Result<Self, EvidenceStoreError> {
         let filepath = filepath.into();
         if Path::new(&filepath).exists() {
-            let text = std::fs::read_to_string(&filepath).map_err(|e| {
-                EvidenceStoreError::Load {
+            let text =
+                std::fs::read_to_string(&filepath).map_err(|e| EvidenceStoreError::Load {
                     path: filepath.display().to_string(),
                     reason: e.to_string(),
-                }
-            })?;
-            let data: Value = serde_json::from_str(&text).map_err(|e| {
-                EvidenceStoreError::Load {
+                })?;
+            let data: Value =
+                serde_json::from_str(&text).map_err(|e| EvidenceStoreError::Load {
                     path: filepath.display().to_string(),
                     reason: e.to_string(),
-                }
-            })?;
+                })?;
             Ok(Self { filepath, data })
         } else {
             let now = now_iso();
@@ -167,12 +166,11 @@ impl EvidenceStore {
                 obj.insert("last_updated".to_string(), Value::String(now_iso()));
             }
         }
-        let text = serde_json::to_string_pretty(&self.data).map_err(|e| {
-            EvidenceStoreError::Save {
+        let text =
+            serde_json::to_string_pretty(&self.data).map_err(|e| EvidenceStoreError::Save {
                 path: self.filepath.display().to_string(),
                 reason: e.to_string(),
-            }
-        })?;
+            })?;
         std::fs::write(&self.filepath, text).map_err(|e| EvidenceStoreError::Save {
             path: self.filepath.display().to_string(),
             reason: e.to_string(),
@@ -211,11 +209,7 @@ impl EvidenceStore {
             "verification": verification,
             "notes": notes,
         });
-        if let Some(arr) = self
-            .data
-            .get_mut("evidence")
-            .and_then(Value::as_array_mut)
-        {
+        if let Some(arr) = self.data.get_mut("evidence").and_then(Value::as_array_mut) {
             arr.push(entry);
         }
         let custody = json!({
@@ -286,9 +280,15 @@ impl EvidenceStore {
             .map_or_else(Vec::new, |arr| {
                 arr.iter()
                     .filter(|e| {
-                        str_or_empty(e.get("content")).to_lowercase().contains(&needle)
-                            || str_or_empty(e.get("source")).to_lowercase().contains(&needle)
-                            || str_or_empty(e.get("actor")).to_lowercase().contains(&needle)
+                        str_or_empty(e.get("content"))
+                            .to_lowercase()
+                            .contains(&needle)
+                            || str_or_empty(e.get("source"))
+                                .to_lowercase()
+                                .contains(&needle)
+                            || str_or_empty(e.get("actor"))
+                                .to_lowercase()
+                                .contains(&needle)
                             || str_or_empty(e.get("url")).to_lowercase().contains(&needle)
                     })
                     .collect()
@@ -338,7 +338,9 @@ impl EvidenceStore {
                 str_or_empty(e.get("source")),
                 e.get("actor").and_then(Value::as_str).unwrap_or(""),
                 str_or_empty(e.get("verification")),
-                e.get("event_timestamp").and_then(Value::as_str).unwrap_or(""),
+                e.get("event_timestamp")
+                    .and_then(Value::as_str)
+                    .unwrap_or(""),
                 url_display,
             ));
         }
