@@ -6,13 +6,13 @@
 //! tests pin the pure planning, validation, mapping, and aggregation steps.
 
 use hermes_tools::comfyui_run_batch::{
-    MISSING_RUNS_ERROR, SWEEP_OBJECT_ERROR, expand_count, expand_runs, expand_sweep_product,
-    missing_prompt_id, missing_runs, parse_base_args, parse_sweep, python_str_list_repr,
-    resolve_timeout, run_dir_name, run_failed, run_success, should_stop_after,
-    sort_results_by_index, submission_http_error, summarize, sweep_empty_keys,
-    sweep_overrides_count, validate_sweep, validation_failed,
+    expand_count, expand_runs, expand_sweep_product, missing_prompt_id, missing_runs,
+    parse_base_args, parse_sweep, python_str_list_repr, resolve_timeout, run_dir_name, run_failed,
+    run_success, should_stop_after, sort_results_by_index, submission_http_error, summarize,
+    sweep_empty_keys, sweep_overrides_count, validate_sweep, validation_failed, MISSING_RUNS_ERROR,
+    SWEEP_OBJECT_ERROR,
 };
-use serde_json::{Map, Value, json};
+use serde_json::{json, Map, Value};
 
 fn obj(pairs: &[(&str, Value)]) -> Map<String, Value> {
     let mut map = Map::new();
@@ -92,10 +92,7 @@ fn non_object_sweep_rejected() {
         validate_sweep(&json!([1, 2])).unwrap_err(),
         SWEEP_OBJECT_ERROR
     );
-    assert_eq!(
-        parse_sweep("[1,2]").unwrap_err(),
-        SWEEP_OBJECT_ERROR
-    );
+    assert_eq!(parse_sweep("[1,2]").unwrap_err(), SWEEP_OBJECT_ERROR);
 }
 
 /// Empty value lists name every offending key in Python-repr form.
@@ -104,10 +101,7 @@ fn empty_sweep_lists_name_keys() {
     let sweep = obj(&[("seed", json!([])), ("steps", json!([20]))]);
     assert_eq!(sweep_empty_keys(&sweep), vec!["seed".to_string()]);
     let err = validate_sweep(&Value::Object(sweep)).unwrap_err();
-    assert_eq!(
-        err,
-        "--sweep parameters have empty value lists: ['seed']"
-    );
+    assert_eq!(err, "--sweep parameters have empty value lists: ['seed']");
     assert_eq!(
         python_str_list_repr(&["a".to_string(), "b".to_string()]),
         "['a', 'b']"
