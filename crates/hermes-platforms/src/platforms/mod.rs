@@ -2,6 +2,7 @@
 
 pub mod a2a;
 pub mod buzz;
+pub mod buzz_send_targets;
 pub mod dingtalk;
 pub mod discord;
 pub mod email;
