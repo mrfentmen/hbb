@@ -110,13 +110,21 @@ pub const MODEL_LOADER_ENTRIES: [(&str, &str, &str); 32] = [
     ("HypernetworkLoader", "hypernetwork_name", "hypernetworks"),
     ("IPAdapterModelLoader", "ipadapter_file", "ipadapter"),
     ("InstantIDModelLoader", "instantid_file", "instantid"),
-    ("ADE_LoadAnimateDiffModel", "model_name", "animatediff_models"),
+    (
+        "ADE_LoadAnimateDiffModel",
+        "model_name",
+        "animatediff_models",
+    ),
     (
         "ADE_AnimateDiffLoaderWithContext",
         "model_name",
         "animatediff_models",
     ),
-    ("ADE_AnimateDiffLoaderGen1", "model_name", "animatediff_models"),
+    (
+        "ADE_AnimateDiffLoaderGen1",
+        "model_name",
+        "animatediff_models",
+    ),
     ("PhotoMakerLoader", "photomaker_model_name", "photomaker"),
 ];
 
@@ -206,7 +214,11 @@ pub const PARAM_PATTERNS: [(&str, &str, &str); 117] = [
     ("LoraLoaderModelOnly", "strength_model", "lora_strength"),
     ("ControlNetApply", "strength", "controlnet_strength"),
     ("ControlNetApplyAdvanced", "strength", "controlnet_strength"),
-    ("ControlNetApplyAdvanced", "start_percent", "controlnet_start"),
+    (
+        "ControlNetApplyAdvanced",
+        "start_percent",
+        "controlnet_start",
+    ),
     ("ControlNetApplyAdvanced", "end_percent", "controlnet_end"),
     ("IPAdapterAdvanced", "weight", "ipadapter_weight"),
     ("IPAdapterAdvanced", "start_at", "ipadapter_start"),
@@ -274,8 +286,10 @@ pub fn is_api_format(workflow: &Value) -> bool {
     if obj.contains_key("nodes") && obj.contains_key("links") {
         return false;
     }
-    obj.values()
-        .any(|v| v.as_object().is_some_and(|node| node.contains_key("class_type")))
+    obj.values().any(|v| {
+        v.as_object()
+            .is_some_and(|node| node.contains_key("class_type"))
+    })
 }
 
 /// Port of `_common.unwrap_workflow` with verbatim error text.
@@ -342,9 +356,9 @@ pub fn trace_to_node_with_hops(workflow: &Value, link: &Value, max_hops: usize) 
         return None;
     }
     let obj = workflow_object(workflow)?;
-    let mut nid: Option<String> =
-        link.as_array()
-            .and_then(|p| p[0].as_str().map(|s| s.to_string()));
+    let mut nid: Option<String> = link
+        .as_array()
+        .and_then(|p| p[0].as_str().map(|s| s.to_string()));
     let mut visited: HashSet<String> = HashSet::new();
     for _ in 0..max_hops {
         let current = nid.clone()?;
@@ -515,10 +529,7 @@ pub fn extract_schema(workflow: &Value) -> Value {
     let valid: Vec<(&String, &Value)> = match workflow_object(workflow) {
         Some(map) => map
             .iter()
-            .filter(|(_, v)| {
-                v.as_object()
-                    .is_some_and(|n| n.contains_key("class_type"))
-            })
+            .filter(|(_, v)| v.as_object().is_some_and(|n| n.contains_key("class_type")))
             .collect(),
         None => Vec::new(),
     };
@@ -596,8 +607,7 @@ pub fn extract_schema(workflow: &Value) -> Value {
             );
         } else {
             group.sort_by(|a, b| {
-                (pad_id(&a.node_id), a.field.clone())
-                    .cmp(&(pad_id(&b.node_id), b.field.clone()))
+                (pad_id(&a.node_id), a.field.clone()).cmp(&(pad_id(&b.node_id), b.field.clone()))
             });
             for r in group {
                 let full = format!("{}_{}", name, r.node_id);
@@ -632,7 +642,9 @@ pub fn extract_schema(workflow: &Value) -> Value {
                 if let Some(inputs) = node_inputs(node) {
                     for (fname, fval) in inputs.iter() {
                         if let Some(text) = fval.as_str() {
-                            if PROMPT_FIELDS.contains(&fname.as_str()) && text.contains(emb_name.as_str()) {
+                            if PROMPT_FIELDS.contains(&fname.as_str())
+                                && text.contains(emb_name.as_str())
+                            {
                                 found_field = Some(fname.clone());
                                 excerpt = Some(text.chars().take(120).collect());
                                 break;

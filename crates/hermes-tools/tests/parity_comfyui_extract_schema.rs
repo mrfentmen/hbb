@@ -60,7 +60,9 @@ fn unwrap_variants_match_common() {
     let wrapped = json!({"prompt": wf.clone()});
     assert_eq!(unwrap_workflow(&wrapped).unwrap(), wf);
     let editor = json!({"nodes": [], "links": []});
-    assert!(unwrap_workflow(&editor).unwrap_err().contains("editor format"));
+    assert!(unwrap_workflow(&editor)
+        .unwrap_err()
+        .contains("editor format"));
     assert!(!is_api_format(&editor));
     assert!(is_api_format(&wf));
     let bad = json!({"1": {"inputs": {}}});
@@ -112,10 +114,7 @@ fn extract_parameters_and_summary() {
     assert_eq!(summary["has_negative_prompt"], json!(true));
     assert_eq!(summary["has_seed"], json!(true));
     assert_eq!(summary["is_video_workflow"], json!(false));
-    assert_eq!(
-        summary["parameter_count"],
-        json!(params.len() as u64)
-    );
+    assert_eq!(summary["parameter_count"], json!(params.len() as u64));
 }
 
 #[test]
