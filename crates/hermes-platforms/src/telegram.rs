@@ -907,3 +907,134 @@ pub mod telegram_dm_topic_send {
             .collect()
     }
 }
+
+// PARITY: plugins/platforms/telegram/telegram_replacement.py @ a6d60ed.
+// A turn that started on a retired adapter hands edits and cleanup deletes to
+// the live replacement in its OWN profile. `runner.adapters` is the primary's
+// map: borrowing it for a secondary sends its progress under another identity
+// (#143364, #98228).
+pub mod telegram_replacement {
+    use serde_json::Value;
+    use std::time::Duration;
+
+    /// Upstream failure text when no live replacement exists.
+    pub const NOT_CONNECTED: &str = "Not connected";
+    pub const DEFAULT_WAIT: Duration = Duration::from_millis(15_000);
+    pub const DEFAULT_POLL: Duration = Duration::from_millis(500);
+
+    /// Observable half of upstream `SendResult`; its other fields carry
+    /// transport metadata this module never reads.
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    pub struct SendResult {
+        pub success: bool,
+        pub message_id: Option<String>,
+        pub error: Option<String>,
+        pub retryable: bool,
+    }
+
+    impl SendResult {
+        /// Upstream's `SendResult(success=False, error="Not connected")`.
+        pub fn not_connected() -> Self {
+            Self {
+                success: false,
+                message_id: None,
+                error: Some(NOT_CONNECTED.to_string()),
+                retryable: false,
+            }
+        }
+    }
+
+    /// State the retired adapter owns. Runtime predicates are methods so a
+    /// reconnection during the wait is seen on the next check, as upstream's
+    /// repeated `_bot` / `_is_permanent_fatal()` reads are.
+    pub trait AdapterState {
+        /// Object identity — Python's `live is not self` check.
+        fn id(&self) -> usize;
+        fn platform(&self) -> &str;
+        fn owner_profile(&self) -> Option<&str>;
+        fn bot_connected(&self) -> bool;
+        fn permanent_fatal(&self) -> bool;
+        fn wait(&self) -> Duration {
+            DEFAULT_WAIT
+        }
+        fn poll(&self) -> Duration {
+            DEFAULT_POLL
+        }
+    }
+
+    /// One entry in the owning profile's adapter map.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub struct LiveAdapter<'a> {
+        pub id: usize,
+        pub platform: &'a str,
+        pub bot_connected: bool,
+    }
+
+    /// Profile-scoped runner lookup. `None` means no runner, no lookup method,
+    /// no map for this profile, or no adapter for the platform. The host binds
+    /// the real runner; this crate never reaches into a process-global map.
+    pub fn replacement<'a, S, F>(state: &S, lookup: F) -> Option<LiveAdapter<'a>>
+    where
+        S: AdapterState + ?Sized,
+        F: Fn(Option<&str>) -> Option<LiveAdapter<'a>>,
+    {
+        let live = lookup(state.owner_profile())?;
+        (live.id != state.id()
+            && live.platform == state.platform()
+            && live.bot_connected)
+            .then_some(live)
+    }
+
+    /// `edit_message` on a retired adapter: the same-profile replacement
+    /// edits, else "Not connected" (#98228). `edit` performs the live
+    /// adapter's real edit; kwargs pass through unchanged.
+    pub fn edit_via_replacement<'a, S, F, E>(
+        state: &S,
+        lookup: F,
+        chat_id: &str,
+        message_id: &str,
+        content: &str,
+        kwargs: &[(String, Value)],
+        edit: E,
+    ) -> SendResult
+    where
+        S: AdapterState + ?Sized,
+        F: Fn(Option<&str>) -> Option<LiveAdapter<'a>>,
+        E: FnOnce(LiveAdapter<'a>, &str, &str, &str, &[(String, Value)]) -> SendResult,
+    {
+        match replacement(state, lookup) {
+            None => SendResult::not_connected(),
+            Some(live) => edit(live, chat_id, message_id, content, kwargs),
+        }
+    }
+
+    /// Wait for `_bot` or a same-profile replacement; false on timeout or a
+    /// permanent fatal, checked before and after every poll (#94498).
+    /// Divergence: upstream's info/warning log lines are omitted — this crate
+    /// has no log dependency and its manifest is frozen. Return values match.
+    pub fn wait_for_reconnection<'a, S, F, Sl>(state: &S, lookup: F, sleep: Sl) -> bool
+    where
+        S: AdapterState + ?Sized,
+        F: Fn(Option<&str>) -> Option<LiveAdapter<'a>>,
+        Sl: Fn(Duration),
+    {
+        if state.bot_connected() || replacement(state, &lookup).is_some() {
+            return true;
+        }
+        if state.permanent_fatal() {
+            return false;
+        }
+        let mut waited = Duration::ZERO;
+        while waited < state.wait() {
+            sleep(state.poll());
+            waited = waited.saturating_add(state.poll());
+            if state.permanent_fatal() {
+                return false;
+            }
+            if state.bot_connected() || replacement(state, &lookup).is_some() {
+                return true;
+            }
+        }
+        false
+    }
+}
