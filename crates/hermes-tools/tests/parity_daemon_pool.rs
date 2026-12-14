@@ -1,5 +1,5 @@
 //! Parity oracles for the daemon thread pool, mirroring upstream
-//! tests/tools/test_daemon_pool.py @ b9aa928.
+//! tests/agent/test_daemon_pool.py @ a6d60ed.
 //!
 //! Evidence tier: unit (in-process pool behavior; no live services).
 //!
@@ -16,9 +16,18 @@
 //!   equivalent holds by the same language guarantee; the mirrored test below
 //!   verifies the pool's own teardown paths (`shutdown(false)`, `Drop`) do
 //!   not join the wedged worker.
+//! - `test_submit_propagates_caller_contextvars`: Rust has no contextvars;
+//!   the analogue is submit-time `move` capture. Covered by
+//!   `submit_captures_caller_values_without_cross_task_leak` below.
+//! - `test_worker_gets_context_when_executor_builds_worker_contexts` and
+//!   `test_worker_gets_initializer_when_executor_stores_initializer_fields`
+//!   assert CPython `_worker` arg shapes (3.14 vs 3.11-3.13). No Rust
+//!   equivalent exists; initializer delivery is covered by
+//!   `initializer_runs_once_per_worker_with_captured_marker` below.
 
+use std::cell::RefCell;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Barrier, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -188,5 +197,80 @@ fn max_workers_is_respected() {
         f.result(Some(RESULT_TIMEOUT)).expect("drained");
     }
     assert_eq!(*peak.lock().unwrap(), 3, "workers exceeded max_workers");
+    pool.shutdown(true);
+}
+
+// Mirrors test_initializer_runs_on_each_worker_before_tasks: the initializer
+// runs once per worker before tasks, with the caller's marker value visible
+// to tasks on that worker (upstream passes it via initargs; here it is
+// captured in the initializer closure).
+#[test]
+fn initializer_runs_once_per_worker_with_captured_marker() {
+    thread_local! {
+        static WORKER_MARKER: RefCell<Option<Arc<u32>>> = RefCell::new(None);
+    }
+    let marker = Arc::new(41u32);
+    let marker_init = Arc::clone(&marker);
+    let initialized = Arc::new(Mutex::new(Vec::new()));
+    let initialized2 = Arc::clone(&initialized);
+    let pool = DaemonThreadPoolExecutor::builder(2)
+        .initializer(move || {
+            WORKER_MARKER.with(|cell| *cell.borrow_mut() = Some(Arc::clone(&marker_init)));
+            initialized2.lock().unwrap().push(thread::current().id());
+        })
+        .build();
+    // Both tasks block on the barrier, forcing two concurrent workers.
+    let ready = Arc::new(Barrier::new(2));
+    let mut futures = Vec::new();
+    for _ in 0..2 {
+        let ready2 = Arc::clone(&ready);
+        let marker_task = Arc::clone(&marker);
+        futures.push(pool.submit(move || {
+            ready2.wait();
+            let is_marker = WORKER_MARKER
+                .with(|cell| cell.borrow().as_ref().map(|v| Arc::ptr_eq(v, &marker_task)))
+                .unwrap_or(false);
+            (is_marker, thread::current().id())
+        }));
+    }
+    let mut workers = Vec::new();
+    for f in futures {
+        let (is_marker, worker) = f.result(Some(RESULT_TIMEOUT)).expect("task result");
+        assert!(is_marker, "task did not observe the initializer marker");
+        workers.push(worker);
+    }
+    assert_ne!(workers[0], workers[1], "tasks shared one worker");
+    assert_eq!(
+        initialized.lock().unwrap().len(),
+        2,
+        "initializer did not run once per worker"
+    );
+    pool.shutdown(true);
+}
+
+// Mirrors test_submit_propagates_caller_contextvars: each task observes its
+// submitter's values (Rust: `move` capture at submit time), a task's local
+// mutation leaks neither to the caller nor to the next task on the reused
+// worker, and both tasks run on the same worker.
+#[test]
+fn submit_captures_caller_values_without_cross_task_leak() {
+    let pool = DaemonThreadPoolExecutor::new(1);
+    let caller_first = String::from("first");
+    let captured = caller_first.clone();
+    let first = pool.submit(move || {
+        let seen = captured.clone();
+        let _mutated = format!("{captured}-mutated");
+        (seen, thread::current().id())
+    });
+    let caller_second = String::from("second");
+    let captured2 = caller_second.clone();
+    let second = pool.submit(move || (captured2.clone(), thread::current().id()));
+    let (seen1, worker1) = first.result(Some(RESULT_TIMEOUT)).expect("first result");
+    let (seen2, worker2) = second.result(Some(RESULT_TIMEOUT)).expect("second result");
+    assert_eq!(seen1, "first");
+    assert_eq!(seen2, "second");
+    assert_eq!(worker1, worker2, "tasks did not share the reused worker");
+    assert_eq!(caller_first, "first", "caller value mutated by task");
+    assert_eq!(caller_second, "second", "caller value mutated by task");
     pool.shutdown(true);
 }

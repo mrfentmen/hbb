@@ -1,6 +1,7 @@
 //! Shared daemon-thread thread pool.
 //!
-//! PARITY: tools/daemon_pool.py @ b9aa928 (64 LOC, ported 1:1).
+//! PARITY: tools/daemon_pool.py (shim over agent.daemon_pool) +
+//! agent/daemon_pool.py @ a6d60ed (70 LOC of real logic).
 //!
 //! Upstream motivation: stdlib `ThreadPoolExecutor` workers are non-daemon
 //! AND are registered in `concurrent.futures.thread._threads_queues`, whose
@@ -229,6 +230,21 @@ impl DaemonPoolBuilder {
 /// spirit (never hold the process open) wins: drop behaves like
 /// `shutdown(wait=False)`. Callers who need join semantics call
 /// `shutdown(true)` explicitly (the `with`-block equivalent).
+///
+/// Further documented divergences (no behavior gap):
+/// - Upstream `submit` wraps each call with `copy_context()`, so a reused
+///   worker observes the submitting profile's contextvars and task mutations
+///   never leak. Rust has no ambient context: callers capture submit-time
+///   values in the `move` closure (see
+///   `submit_captures_caller_values_without_cross_task_leak`).
+/// - Upstream `_adjust_thread_count` threads CPython-version worker args
+///   (`_create_worker_context` on 3.14+, `_initializer`/`_initargs` before).
+///   No Rust equivalent exists: `builder().initializer(..)` captures
+///   initargs in the closure and runs once per worker before tasks.
+/// - Upstream default thread names embed `repr(executor)` when no prefix is
+///   set; this port uses the stable `DaemonThreadPoolExecutor_<n>` default.
+/// - Upstream computes a default `max_workers` when omitted; this port
+///   requires it explicitly (every in-scope caller passes it explicitly).
 impl Drop for DaemonThreadPoolExecutor {
     fn drop(&mut self) {
         self.shutdown(false);
