@@ -215,8 +215,16 @@ fn clean_formulas_pass_with_count() {
     );
     let mut v = DcfModelValidator::new(&p.to_string_lossy()).expect("open");
     let (details, total) = v.check_formula_errors();
-    assert_eq!(total, 1);
+    // Upstream returns `total_errors` (0 here), not `total_formulas`; the
+    // formula count reaches the caller through the `Total formulas` info line.
+    assert_eq!(total, 0);
     assert!(details.values().all(|l| l.is_empty()));
+    let results = v.validate_all();
+    assert!(
+        results.info.iter().any(|m| m == "Total formulas: 1"),
+        "{:?}",
+        results.info
+    );
     let _ = std::fs::remove_file(&p);
 }
 
