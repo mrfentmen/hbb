@@ -7,9 +7,9 @@
     "production_modules": 6383,
     "production_lines": 1791438,
     "status_counts": {
-      "done": 163,
+      "done": 181,
       "partial": 105,
-      "missing": 17825
+      "missing": 17807
     },
     "prod_status_counts": {
       "done": 161,
@@ -4296,7 +4296,7 @@
       "imports": [
         "hermes_constants"
       ],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "agent.agent_init": {
@@ -5371,7 +5371,7 @@
         "persistence_assembly",
         "session_retention"
       ],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "ts:apps.desktop.src.plugins.hermes-bots.canonical-group-locales": {
@@ -7812,7 +7812,7 @@
       "imports": [
         "hermes_constants"
       ],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tests.agent.transports.test_chat_completions": {
@@ -8197,7 +8197,7 @@
       "imports": [
         "hermes_constants"
       ],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "ts:apps.desktop.src.store.preview.test": {
@@ -20584,7 +20584,7 @@
     "optional-skills.research.domain-intel.scripts.domain_intel": {
       "lines": 397,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tests.persistence_sqlite.conversation_store.test_aux_usage_accounting": {
@@ -21490,7 +21490,7 @@
         "hermes_time",
         "run_agent"
       ],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "ts:apps.desktop.electron.native-token-store.test": {
@@ -26362,7 +26362,7 @@
     "optional-skills.creative.comfyui.scripts.extract_schema": {
       "lines": 315,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tests.persistence_sqlite.core.test_database_pragmas": {
@@ -28812,7 +28812,7 @@
     "optional-skills.finance.dcf-model.scripts.validate_dcf": {
       "lines": 291,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tests.hermes_cli.test_list_picker_providers": {
@@ -29081,7 +29081,7 @@
     "skills.productivity.microsoft-office.scripts.docx_comments": {
       "lines": 289,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "ts:apps.desktop.src.app.session.hooks.use-model-controls-live-preset.test": {
@@ -29460,7 +29460,7 @@
     "optional-skills.finance.polymarket.scripts.polymarket": {
       "lines": 284,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tests.tools.test_credential_pool_env_fallback": {
@@ -30950,7 +30950,7 @@
     "optional-skills.creative.comfyui.scripts.auto_fix_deps": {
       "lines": 269,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tests.tools.mcp.test_mcp_header_auth_park": {
@@ -31404,7 +31404,7 @@
     "optional-skills.research.osint-investigation.scripts.fetch_wikipedia": {
       "lines": 266,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tests.hermes_cli.test_stale_pid_guard": {
@@ -36880,7 +36880,7 @@
     "skills.productivity.microsoft-office.scripts.pptx_create": {
       "lines": 228,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "gateway.platforms.api_server_bot_chat": {
@@ -56505,7 +56505,7 @@
     "cron.prompt_scan": {
       "lines": 145,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "ts:apps.desktop.electron.backend-child": {
@@ -69879,7 +69879,7 @@
       "imports": [
         "hermes_constants"
       ],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tests.pm.test_download_retry_limits": {
@@ -86922,7 +86922,7 @@
     "cron.execution_identity": {
       "lines": 76,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "ts:apps.bootstrap-installer.src.routes.success": {
@@ -90778,7 +90778,7 @@
       "imports": [
         "hermes_bootstrap"
       ],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "cron.scheduler_detached_worker": {
@@ -115652,7 +115652,7 @@
       "imports": [
         "hermes_constants"
       ],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "gateway.platforms.api_server_config_guard": {
