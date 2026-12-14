@@ -30,6 +30,7 @@ pub mod browser_tool;
 pub mod browser_tool_install;
 pub mod budget_config;
 pub mod computer_use_schema;
+pub mod connectors_account;
 pub mod credential_files;
 pub mod daemon_pool;
 pub mod debug_helpers;
