@@ -43,7 +43,7 @@ const INTERMEDIARIES: &str =
 
 fn all_csvs() -> Vec<NamedCsv> {
     vec![
-        csv("full-oldb/Nodes - entities.csv", ENTITIES),
+        csv("full-oldb/nodes-entities.csv", ENTITIES),
         csv("full-oldb/Nodes_officers.CSV", OFFICERS),
         csv("full-oldb/nodes-INTERMEDIARIES.csv", INTERMEDIARIES),
     ]
