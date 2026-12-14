@@ -8,6 +8,9 @@
 
 use crate::{PlatformRegistration, PluginCtx};
 
+/// Upstream `plugins/platforms/matrix/gateway_env.py` env -> config bridge.
+pub mod gateway_env;
+
 /// Upstream `register_platform(name="matrix", …)`.
 pub const PLATFORM_NAME: &str = "matrix";
 
