@@ -59,6 +59,7 @@ pub mod package;
 pub mod path_security;
 pub mod polymarket;
 pub mod portal_errors;
+pub mod pptx_create;
 pub mod process_registry_checkpoint;
 pub mod process_registry_output_log;
 pub mod process_registry_wsl;
