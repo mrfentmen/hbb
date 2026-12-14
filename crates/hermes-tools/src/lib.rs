@@ -42,6 +42,7 @@ pub mod desktop_ui;
 pub mod discord_voice_doctor;
 pub mod docker_egress;
 pub mod docx_comments;
+pub mod docx_edit;
 pub mod domain_intel;
 pub mod enabled;
 pub mod env_probe;
