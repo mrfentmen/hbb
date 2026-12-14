@@ -29,6 +29,7 @@ pub mod browser_dialog_tool;
 pub mod browser_tool;
 pub mod browser_tool_install;
 pub mod budget_config;
+pub mod check_case_collisions;
 pub mod computer_use_schema;
 pub mod credential_files;
 pub mod daemon_pool;
