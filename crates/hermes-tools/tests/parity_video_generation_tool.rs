@@ -17,11 +17,11 @@ use std::sync::{Arc, Mutex};
 use hermes_tools::video_generation_tool::{
     build_dynamic_video_schema, check_video_generation_requirements, clear_video_gen_providers,
     coerce_bool, coerce_int, error_response, fit_inline_budget, handle_video_generate,
-    normalize_reference_images, register_video_gen_provider, set_video_gen_confine_hook,
-    set_video_gen_config_reader, set_video_gen_discovery_hook, set_video_gen_inline_hook,
-    set_video_gen_shrink_hook, GenerateArgs, GenerateError, VideoGenProvider,
-    COMMON_ASPECT_RATIOS, COMMON_RESOLUTIONS, DEFAULT_ASPECT_RATIO, DEFAULT_RESOLUTION,
-    GENERIC_DESCRIPTION, VIDEO_GENERATE_COMPAT_ARGS, VIDEO_GENERATE_SCHEMA,
+    normalize_reference_images, register_video_gen_provider, set_video_gen_config_reader,
+    set_video_gen_confine_hook, set_video_gen_discovery_hook, set_video_gen_inline_hook,
+    set_video_gen_shrink_hook, GenerateArgs, GenerateError, VideoGenProvider, COMMON_ASPECT_RATIOS,
+    COMMON_RESOLUTIONS, DEFAULT_ASPECT_RATIO, DEFAULT_RESOLUTION, GENERIC_DESCRIPTION,
+    VIDEO_GENERATE_COMPAT_ARGS, VIDEO_GENERATE_SCHEMA,
 };
 use serde_json::{json, Value};
 
@@ -311,7 +311,10 @@ fn inline_images_shrink_only_under_a_declared_budget() {
         None,
     ));
     assert_eq!(result["success"], json!(true));
-    assert_eq!(provider.last_kwargs().image_url.as_deref(), Some(big.as_str()));
+    assert_eq!(
+        provider.last_kwargs().image_url.as_deref(),
+        Some(big.as_str())
+    );
 
     // Declared budget: sources are downscaled to fit it.
     clear_video_gen_providers();
@@ -360,14 +363,8 @@ fn confine_error_short_circuits_dispatch() {
     register_video_gen_provider(provider);
     set_config(Some("fake"), None);
     set_video_gen_confine_hook(Some(Arc::new(
-        |image_url: Option<String>,
-         refs: Option<Vec<String>>,
-         _task_id: Option<String>| {
-            (
-                image_url,
-                refs,
-                Some("{\"error\":\"denied\"}".to_string()),
-            )
+        |image_url: Option<String>, refs: Option<Vec<String>>, _task_id: Option<String>| {
+            (image_url, refs, Some("{\"error\":\"denied\"}".to_string()))
         },
     )));
     let raw = handle_video_generate(&json!({"prompt": "a dog", "image_url": "x"}), None);
@@ -449,7 +446,10 @@ fn fit_inline_budget_partitions_like_upstream() {
     let urls = vec!["data:a".to_string(), "https://x.example/v".to_string()];
     assert_eq!(fit_inline_budget(urls.clone(), 100), urls);
     // Over budget: only the data: URLs shrink, remote URLs pass through.
-    let urls = vec![format!("data:{}", "A".repeat(100)), "https://x.example/v".to_string()];
+    let urls = vec![
+        format!("data:{}", "A".repeat(100)),
+        "https://x.example/v".to_string(),
+    ];
     let fitted = fit_inline_budget(urls, 10);
     assert_eq!(fitted[1], "https://x.example/v");
     assert!(fitted[0].starts_with("data:"));
@@ -492,7 +492,10 @@ fn provider_constants_match_upstream() {
         ["16:9", "9:16", "1:1", "4:3", "3:4", "3:2", "2:3", "21:9"]
     );
     assert_eq!(DEFAULT_ASPECT_RATIO, "16:9");
-    assert_eq!(COMMON_RESOLUTIONS, ["480p", "540p", "720p", "768p", "1080p"]);
+    assert_eq!(
+        COMMON_RESOLUTIONS,
+        ["480p", "540p", "720p", "768p", "1080p"]
+    );
     assert_eq!(DEFAULT_RESOLUTION, "720p");
     assert_eq!(
         VIDEO_GENERATE_COMPAT_ARGS,
@@ -549,7 +552,10 @@ fn schema_with_caps(caps: Value, model_meta: Option<Value>) -> Value {
         }
     }
     clear_video_gen_providers();
-    register_video_gen_provider(Arc::new(Prov { caps, meta: model_meta }));
+    register_video_gen_provider(Arc::new(Prov {
+        caps,
+        meta: model_meta,
+    }));
     set_config(None, Some("m1"));
     build_dynamic_video_schema()
 }
@@ -639,10 +645,7 @@ fn no_provider_serves_prompt_only() {
     let _guard = Guard::lock();
     set_config(None, None);
     let schema = build_dynamic_video_schema();
-    assert_eq!(
-        props(&schema).keys().collect::<Vec<_>>(),
-        vec!["prompt"]
-    );
+    assert_eq!(props(&schema).keys().collect::<Vec<_>>(), vec!["prompt"]);
     assert!(schema["description"]
         .as_str()
         .unwrap()
