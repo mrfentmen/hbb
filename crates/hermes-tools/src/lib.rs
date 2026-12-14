@@ -38,6 +38,7 @@ pub mod credential_files;
 pub mod daemon_pool;
 pub mod debug_helpers;
 pub mod delegation_output_schema;
+pub mod desktop_inputs;
 pub mod desktop_ui;
 pub mod discord_voice_doctor;
 pub mod docker_egress;
