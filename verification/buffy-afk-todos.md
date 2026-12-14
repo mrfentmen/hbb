@@ -1,9 +1,9 @@
 # Buffy AFK cycle 25 — status closure and queue drain
 
 State (2026-12-14, origin/main after #1066): strict completion **1.00%**
-(181/18093) on main; this branch closes **9 production rows** to **1.05%
-(190/18093)** once merged and the ledger regenerates. Production moves
-**2.80% -> 2.95% (188/6383)**. The 33 test-row closures from #831/#855/#840
+(181/18093) on main; the cycle closes **12 production rows** to **1.07%
+(193/18093)** once merged and the ledger regenerates. Production moves
+**2.80% -> 2.99% (191/6383)**. The 33 test-row closures from #831/#855/#840
 were reverted: those files re-implement the upstream logic inside the test
 instead of calling production code, so they do not meet the parity gate. Skills active: ponytail, caveman,
 rust-best-practices. No local execution (RULES §0.1).
@@ -45,7 +45,10 @@ means not queued.
   `gateway.session_persistence`, `cron.notepad`, `tools.connectors.display`,
   `agent.pet.state`, `agent.process_transport`,
   `optional-skills.research.osint-investigation.scripts.entity_resolution`,
-  `skills.productivity.microsoft-office.scripts.docx_edit`).
+  `skills.productivity.microsoft-office.scripts.docx_edit`), plus three rows in
+a second overlay (`gateway.session_controls` #897, `gateway.session_policy`
+#895, `optional-skills.research.osint-investigation.scripts.fetch_icij_offshore`
+#1074).
   Test rows stay open: the #831/#855/#840 files test local copies, not the
   production modules.
 - Evidence per row: Rust module + `lib.rs` declaration + parity test path,

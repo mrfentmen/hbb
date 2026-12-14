@@ -1257,5 +1257,17 @@
   "skills.productivity.microsoft-office.scripts.docx_edit": {
     "retarget_note": "ported @ a6d60ed (cycle 25): merged PR #1094; evidence: crates/hermes-tools/src/docx_edit.rs declared at src/lib.rs:45; tests/parity_docx_edit.rs",
     "status": "done"
+  },
+  "gateway.session_controls": {
+    "retarget_note": "ported @ a6d60ed (cycle 25): merged PR #897; evidence: crates/hermes-gateway/src/session_controls.rs declared at src/lib.rs:30; tests/parity_session_controls.rs",
+    "status": "done"
+  },
+  "gateway.session_policy": {
+    "retarget_note": "ported @ a6d60ed (cycle 25): merged PR #895; evidence: crates/hermes-gateway/src/session_policy.rs declared at src/lib.rs:32; tests/parity_session_policy.rs",
+    "status": "done"
+  },
+  "optional-skills.research.osint-investigation.scripts.fetch_icij_offshore": {
+    "retarget_note": "ported @ a6d60ed (cycle 25): merged PR #1074; evidence: crates/hermes-tools/src/osint_fetch_icij_offshore.rs declared at src/lib.rs:63; tests/parity_osint_fetch_icij_offshore.rs",
+    "status": "done"
   }
 }

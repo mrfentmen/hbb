@@ -7,14 +7,14 @@
     "production_modules": 6383,
     "production_lines": 1791438,
     "status_counts": {
-      "done": 190,
+      "done": 193,
       "partial": 105,
-      "missing": 17798
+      "missing": 17795
     },
     "prod_status_counts": {
-      "done": 188,
+      "done": 191,
       "partial": 105,
-      "missing": 6090
+      "missing": 6087
     },
     "packages": {
       "tests.tui_gateway": {
@@ -92,9 +92,9 @@
         "lines": 149572,
         "modules": 437,
         "status": {
-          "missing": 415,
+          "missing": 413,
           "partial": 5,
-          "done": 17
+          "done": 19
         }
       },
       "cron": {
@@ -1138,8 +1138,8 @@
         "lines": 4161,
         "modules": 23,
         "status": {
-          "missing": 20,
-          "done": 3
+          "missing": 19,
+          "done": 4
         }
       },
       "scripts.discord-voice-doctor": {
@@ -5845,7 +5845,7 @@
       "imports": [
         "hermes_constants"
       ],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tests.agent.test_memory_provider": {
@@ -7089,7 +7089,7 @@
       "imports": [
         "hermes_constants"
       ],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "hermes_cli.plugins_cmd_install": {
@@ -35737,7 +35737,7 @@
     "optional-skills.research.osint-investigation.scripts.fetch_icij_offshore": {
       "lines": 234,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "tests.pm.test_pip_check": {
