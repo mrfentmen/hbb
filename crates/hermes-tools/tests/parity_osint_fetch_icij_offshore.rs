@@ -315,7 +315,7 @@ fn fetch_with_stubs_writes_csv_and_counts_rows() {
         &o,
         |_, _, _| Ok::<_, String>(PathBuf::from("/cache/icij/full-oldb.zip")),
         |_| Ok::<_, String>(all_csvs()),
-        &mut warns,
+        &mut |m: String| warns.push(m),
     )
     .expect("fetch");
     assert_eq!(n, 1);
@@ -335,7 +335,7 @@ fn fetch_empty_result_writes_header_and_warns() {
         &o,
         |_, _, _| Ok::<_, String>(PathBuf::from("/cache/icij/full-oldb.zip")),
         |_| Ok::<_, String>(all_csvs()),
-        &mut warns,
+        &mut |m: String| warns.push(m),
     )
     .expect("fetch");
     assert_eq!(n, 0);
@@ -358,7 +358,7 @@ fn fetch_rejects_missing_filters_and_propagates_seam_errors() {
         &o,
         |_, _, _| Ok::<_, String>(PathBuf::from("/z.zip")),
         |_| Ok::<_, String>(all_csvs()),
-        &mut warns,
+        &mut |m: String| warns.push(m),
     )
     .expect_err("must supply");
     assert!(matches!(err, IcijOffshoreError::MustSupply));
@@ -372,7 +372,7 @@ fn fetch_rejects_missing_filters_and_propagates_seam_errors() {
         &o2,
         |_, _, _| Err::<PathBuf, String>("boom".to_string()),
         |_| Ok::<_, String>(all_csvs()),
-        &mut warns,
+        &mut |m: String| warns.push(m),
     )
     .expect_err("transport");
     assert!(matches!(err, IcijOffshoreError::Transport(_)));
@@ -381,7 +381,7 @@ fn fetch_rejects_missing_filters_and_propagates_seam_errors() {
         &o2,
         |_, _, _| Ok::<_, String>(PathBuf::from("/z.zip")),
         |_| Err::<Vec<NamedCsv>, String>("bad zip".to_string()),
-        &mut warns,
+        &mut |m: String| warns.push(m),
     )
     .expect_err("zip");
     assert!(matches!(err, IcijOffshoreError::Zip(_)));
