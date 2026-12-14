@@ -200,9 +200,11 @@ fn add_splits_runs_so_target_is_whole_runs() {
     let path = tmp_path("split");
     let out = tmp_path("split_out");
     // Target spans two runs with outside text on both sides.
-    let para = format!(
-        "<w:p><w:r><w:t xml:space=\"preserve\">abQ3 </w:t></w:r><w:r><w:t xml:space=\"preserve\">revenuecd</w:t></w:r></w:p>"
-    );
+    let para = [
+        "<w:p><w:r><w:t xml:space=\"preserve\">abQ3 </w:t></w:r>",
+        "<w:r><w:t xml:space=\"preserve\">revenuecd</w:t></w:r></w:p>",
+    ]
+    .concat();
     base_docx(&path, &para);
     add_comment(&path, &out, "Q3 revenue", "note", "Hermes", "").expect("add");
     let doc = read_part(&out, "word/document.xml");
