@@ -77,6 +77,7 @@ pub mod read_extract;
 pub mod read_preview_tool;
 pub mod read_terminal_tool;
 pub mod skill;
+pub mod skill_manager_scan;
 pub mod skill_provenance;
 pub mod skills_grounded_citations_hermes_home;
 pub mod skills_hub_skillssh;
