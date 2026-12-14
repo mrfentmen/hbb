@@ -23,7 +23,6 @@
 //! table, exactly as the source leaves it.
 
 use std::cell::Cell;
-use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, LazyLock};
 
 use parking_lot::Mutex;
@@ -4564,6 +4563,7 @@ fn optional_env_entries() -> Map<String, Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::atomic::{AtomicU32, Ordering};
 
     fn table(entries: Value) -> OptionalEnvVars {
         OptionalEnvVars::new(entries.as_object().cloned().unwrap_or_default())
@@ -4718,8 +4718,8 @@ mod tests {
         assert_eq!(
             table
                 .get("PLUG_KEY")
-                .and_then(|entry| entry.get("description")),
-            Some(&json!("Alpha API key")),
+                .and_then(|entry| entry.get("description").cloned()),
+            Some(json!("Alpha API key")),
         );
         let alpha = table.get("ALPHA_API_KEY").expect("first provider wins");
         assert_eq!(alpha.get("description"), Some(&json!("Alpha API key")));
