@@ -289,7 +289,10 @@ pub fn split_subject_body(text: &str) -> (String, String) {
         Some(first) if first.to_lowercase().starts_with("subject:") => {
             let subject = first.split_once(':').map(|(_, s)| s.trim()).unwrap_or("");
             let body = lines.collect::<Vec<_>>().join("\n");
-            (subject.to_string(), body.trim_start_matches('\n').to_string())
+            (
+                subject.to_string(),
+                body.trim_start_matches('\n').to_string(),
+            )
         }
         _ => ("Data removal request".to_string(), text.to_string()),
     }
