@@ -200,7 +200,9 @@ fn load_all() -> Value {
     let Ok(text) = std::fs::read_to_string(&path) else {
         return Value::Object(Default::default());
     };
-    match serde_json::from_str::<Value>(&text) {
+    // PARITY: upstream reads with utf-8-sig, so a BOM is stripped, not fatal.
+    let body: &str = text.strip_prefix('\u{FEFF}').unwrap_or(text.as_str());
+    match serde_json::from_str::<Value>(body) {
         Ok(Value::Object(map)) => Value::Object(map),
         _ => Value::Object(Default::default()),
     }
@@ -276,6 +278,27 @@ pub fn write_cache_entry(
     );
 }
 
+/// Upstream-shaped write with implicit clock (`time.time` seam).
+/// Mirrors `write_cache_entry(..., ttl_ms, cache_scope)` defaults.
+pub fn write_cache_entry_full(
+    server_name: &str,
+    fingerprint: &str,
+    tools: Vec<Value>,
+    utility_tools: Option<Vec<Value>>,
+    ttl_ms: Option<f64>,
+    cache_scope: Option<&str>,
+) {
+    write_cache_entry_at(
+        server_name,
+        fingerprint,
+        tools,
+        utility_tools,
+        ttl_ms,
+        cache_scope,
+        now_secs(),
+    );
+}
+
 // PARITY: `write_cache_entry` with explicit clock. `ttl_ms`/`cache_scope`
 /// are the server's SEP-2549 hints; `written_at` anchors expiry. TTL'd
 /// entries ALWAYS rewrite (written_at must advance); TTL-less entries skip
@@ -299,7 +322,10 @@ pub fn write_cache_entry_at(
         entry["written_at"] = json!(now);
     }
     if let Some(scope) = cache_scope {
-        entry["cache_scope"] = json!(scope);
+        // PARITY: upstream `if cache_scope:` skips empty strings.
+        if !scope.is_empty() {
+            entry["cache_scope"] = json!(scope);
+        }
     }
     let _guard = CACHE_LOCK.lock().unwrap();
     let mut data = load_all();
