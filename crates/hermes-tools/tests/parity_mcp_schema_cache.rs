@@ -256,3 +256,79 @@ fn ttl_rewrite_advances_written_at() {
         assert_eq!(entry.get("ttl_ms").and_then(Value::as_f64), Some(60_000.0));
     });
 }
+
+/// PARITY: `_load_all` returns {} when top-level JSON is not a dict
+/// (upstream `isinstance(data, dict)` guard).
+#[test]
+fn non_dict_top_level_is_tolerated() {
+    let tmp = temp("non_dict_top_level_is_tolerated");
+    let _ = std::fs::remove_dir_all(&tmp);
+    with_home(&tmp, || {
+        let dir = tmp.join("cache");
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("mcp_schema_cache.json"), "[1,2]").unwrap();
+        assert!(get_cached_entry("srv", "fp").is_none());
+        write_cache_entry("srv", "fp", vec![], Some(vec![]));
+        assert!(has_cached_entry("srv", "fp"));
+    });
+    let _ = std::fs::remove_dir_all(&tmp);
+}
+
+/// PARITY: upstream reads with utf-8-sig, so a BOM-prefixed cache parses.
+#[test]
+fn bom_prefixed_cache_parses() {
+    let tmp = temp("bom_prefixed_cache_parses");
+    let _ = std::fs::remove_dir_all(&tmp);
+    with_home(&tmp, || {
+        let tools = vec![json!({"name": "t1"})];
+        write_cache_entry("srv", "fp", tools.clone(), Some(vec![]));
+        let path = tmp.join("cache").join("mcp_schema_cache.json");
+        let raw = std::fs::read(&path).unwrap();
+        let mut bom = vec![0xEF, 0xBB, 0xBF];
+        bom.extend_from_slice(&raw);
+        std::fs::write(&path, bom).unwrap();
+        let entry = get_cached_entry("srv", "fp").expect("BOM file must parse");
+        assert_eq!(tools_from_cache_entry(&entry), tools);
+    });
+    let _ = std::fs::remove_dir_all(&tmp);
+}
+
+/// PARITY: upstream `if cache_scope:` skips empty strings.
+#[test]
+fn empty_cache_scope_is_not_persisted() {
+    use hermes_tools::mcp_schema_cache::write_cache_entry_at;
+    let tmp = temp("empty_cache_scope_is_not_persisted");
+    let _ = std::fs::remove_dir_all(&tmp);
+    with_home(&tmp, || {
+        write_cache_entry_at("srv", "fp", vec![], None, None, Some(""), 0.0);
+        let entry = get_cached_entry("srv", "fp").unwrap();
+        assert!(entry.get("cache_scope").is_none());
+    });
+    let _ = std::fs::remove_dir_all(&tmp);
+}
+
+/// PARITY: upstream-shaped write with implicit clock round-trips TTL/scope.
+#[test]
+fn full_write_with_implicit_clock_round_trips() {
+    use hermes_tools::mcp_schema_cache::write_cache_entry_full;
+    let tmp = temp("full_write_with_implicit_clock_round_trips");
+    let _ = std::fs::remove_dir_all(&tmp);
+    with_home(&tmp, || {
+        write_cache_entry_full(
+            "srv",
+            "fp",
+            vec![json!({"name": "t"})],
+            None,
+            Some(60_000.0),
+            Some("private"),
+        );
+        let entry = get_cached_entry("srv", "fp").expect("fresh TTL entry");
+        assert_eq!(entry.get("ttl_ms").and_then(Value::as_f64), Some(60_000.0));
+        assert!(entry.get("written_at").and_then(Value::as_f64).is_some());
+        assert_eq!(
+            entry.get("cache_scope").and_then(Value::as_str),
+            Some("private")
+        );
+    });
+    let _ = std::fs::remove_dir_all(&tmp);
+}
