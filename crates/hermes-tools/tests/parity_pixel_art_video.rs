@@ -410,15 +410,17 @@ fn bubbles_draw_only_inside_frame() {
     let mut buf = canvas();
     draw_bubbles(&mut buf, std::slice::from_ref(&hidden), 0.0);
     assert_eq!(buf.get(30, 60), BLACK);
+    // x = 0 makes the `sin(t * 0.5 + x)` offset zero at t = 0, so the bubble
+    // draws at its own coordinates; upstream shifts x for any other value.
     let shown = Bubble {
-        x: 30,
+        x: 0,
         y: 60,
         speed: 0.5,
         size: 2,
     };
     let mut buf = canvas();
     draw_bubbles(&mut buf, std::slice::from_ref(&shown), 0.0);
-    assert_eq!(buf.get(30, 60), (150, 200, 255));
+    assert_eq!(buf.get(0, 60), (150, 200, 255));
 }
 
 #[test]
