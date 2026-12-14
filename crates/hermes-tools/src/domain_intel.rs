@@ -832,12 +832,14 @@ where
         for _ in 0..workers {
             let next = Arc::clone(&next);
             let tx = tx.clone();
+            let domains = &domains;
+            let checks = &checks;
             s.spawn(move || loop {
                 let i = next.fetch_add(1, Ordering::SeqCst);
                 if i >= domains.len() {
                     break;
                 }
-                let entry = run_one_domain(domains[i], &checks, runner);
+                let entry = run_one_domain(domains[i], checks, runner);
                 if tx.send(entry).is_err() {
                     break;
                 }
