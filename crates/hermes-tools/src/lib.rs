@@ -36,6 +36,7 @@ pub mod computer_use_schema;
 pub mod connectors_display;
 pub mod credential_files;
 pub mod daemon_pool;
+pub mod data_use;
 pub mod debug_helpers;
 pub mod delegation_output_schema;
 pub mod desktop_ui;
