@@ -128,6 +128,7 @@ struct FillState {
 /// PARITY: `arm(fill, published=None)`. The callback receives the published
 /// entries and must not re-enter the table: upstream holds `_FILL_LOCK` while
 /// calling it.
+#[derive(Clone)]
 pub struct ArmedFill {
     fill: Arc<FillFn>,
     published: Option<Arc<PublishedFn>>,
@@ -365,11 +366,11 @@ impl Category {
         if let Some(tools) = tools {
             entry.insert("tools".into(), json!(tools));
         }
-        if let Some(password) = overrides.password.or(self.password) {
+        if let Some(password) = overrides.password.unwrap_or(self.password) {
             entry.insert("password".into(), json!(password));
         }
         entry.insert("category".into(), json!(self.category));
-        if overrides.advanced.unwrap_or(Some(self.advanced)) == Some(true) {
+        if overrides.advanced.unwrap_or(Some(Some(self.advanced))) == Some(true) {
             entry.insert("advanced".into(), json!(true));
         }
         entry
@@ -4711,7 +4712,7 @@ mod tests {
         );
         table.insert("LATE".into(), json!({})); // writes and raw dict access never fill
         assert_eq!(calls.get(), 0);
-        assert_eq!(table.get("CORE_KEY"), Some(&json!({"description": "core"})));
+        assert_eq!(table.get("CORE_KEY"), Some(json!({"description": "core"})));
         assert_eq!(calls.get(), 1);
         assert_eq!(
             table
@@ -4738,7 +4739,7 @@ mod tests {
         assert_eq!(table.len(), 1);
         let _ = table.snapshot();
         let _ = table.keys();
-        assert_eq!(table.get("FILLED"), Some(&json!({})));
+        assert_eq!(table.get("FILLED"), Some(json!({})));
     }
 
     #[test]
@@ -4757,7 +4758,7 @@ mod tests {
         let readers: Vec<_> = (0..8)
             .map(|_| {
                 let table = table.clone();
-                std::thread::spawn(move || table.get("FILLED").cloned())
+                std::thread::spawn(move || table.get("FILLED"))
             })
             .collect();
         for reader in readers {
@@ -4776,9 +4777,9 @@ mod tests {
         table.arm(Arc::new(|| panic!("this fill's config read fails")), None);
         assert_eq!(table.get("KEY"), None); // publishes nothing
         table.insert("KEY".into(), json!({})); // writes never fill
-        assert_eq!(table.get("KEY"), Some(&json!({})));
+        assert_eq!(table.get("KEY"), Some(json!({})));
         // Still armed: re-arming with a working fill makes the next read fill.
         table.arm(Arc::new(|| vec![("FILLED".into(), json!({}))]), None);
-        assert_eq!(table.get("FILLED"), Some(&json!({})));
+        assert_eq!(table.get("FILLED"), Some(json!({})));
     }
 }
