@@ -45,9 +45,8 @@ fn write_tiny_png(path: &Path) {
     std::fs::write(path, TINY_PNG).expect("write png");
 }
 
-fn zip_parts(pptx: &Path) -> HashMap<String, Vec<u8>> {
-    let file = std::fs::File::open(pptx).expect("open pptx");
-    let mut zf = zip::ZipArchive::new(file).expect("valid zip");
+fn parts_of(pptx: &[u8]) -> HashMap<String, Vec<u8>> {
+    let mut zf = zip::ZipArchive::new(std::io::Cursor::new(pptx)).expect("valid zip");
     let mut out = HashMap::new();
     for i in 0..zf.len() {
         let mut entry = zf.by_index(i).expect("zip entry");
@@ -56,6 +55,11 @@ fn zip_parts(pptx: &Path) -> HashMap<String, Vec<u8>> {
         out.insert(entry.name().to_string(), bytes);
     }
     out
+}
+
+fn zip_parts(pptx: &Path) -> HashMap<String, Vec<u8>> {
+    let bytes = std::fs::read(pptx).expect("read pptx");
+    parts_of(&bytes)
 }
 
 fn part_text(parts: &HashMap<String, Vec<u8>>, name: &str) -> String {
@@ -229,7 +233,8 @@ fn size_43_and_blank_title() {
         "slides": [{"layout": "title", "title": "T"}]});
     let parsed = parse_spec(&spec).expect("parse");
     let bytes = build_pptx(&parsed).expect("build");
-    let text = String::from_utf8_lossy(&bytes);
+    let parts = parts_of(&bytes);
+    let text = part_text(&parts, "ppt/presentation.xml");
     assert!(text.contains(&format!("cx=\"{}\"", inches_to_emu(10.0))));
 
     let spec_path = dir.join("small.json");
@@ -244,7 +249,8 @@ fn size_43_and_blank_title() {
         {"layout": "blank", "title": "Visible title"}]});
     let parsed = parse_spec(&blank).expect("parse");
     let bytes = build_pptx(&parsed).expect("build");
-    assert!(String::from_utf8_lossy(&bytes).contains("Visible title"));
+    let blank_parts = parts_of(&bytes);
+    assert!(part_text(&blank_parts, "ppt/slides/slide1.xml").contains("Visible title"));
 
     let null_title = serde_json::json!({"slides": [
         {"layout": "blank", "title": serde_json::Value::Null}]});
@@ -265,13 +271,15 @@ fn polish_background_footer_number_link() {
     let parsed = parse_spec(&spec).expect("parse");
     assert_eq!(parsed.slides[0].background.as_deref(), Some("112233"));
     let bytes = build_pptx(&parsed).expect("build");
-    let text = String::from_utf8_lossy(&bytes);
+    let parts = parts_of(&bytes);
+    let text = part_text(&parts, "ppt/slides/slide1.xml");
     assert!(text.contains("val=\"112233\""));
     assert!(text.contains("Confidential draft"));
     assert!(text.contains("idx=\"11\""));
     assert!(text.contains("idx=\"12\""));
-    assert!(text.contains("https://example.com/info"));
     assert!(text.contains("hlinkClick"));
+    let rels = part_text(&parts, "ppt/slides/_rels/slide1.xml.rels");
+    assert!(rels.contains("https://example.com/info"));
 }
 
 #[test]
@@ -285,9 +293,11 @@ fn non_ascii_survives() {
          "notes": format!("Deck for {city}.")}]});
     let parsed = parse_spec(&spec).expect("parse");
     let bytes = build_pptx(&parsed).expect("build");
-    let text = String::from_utf8_lossy(&bytes).into_owned();
-    assert!(text.contains(&format!("{city} report")));
-    assert!(text.contains(&format!("Deck for {city}.")));
+    let parts = parts_of(&bytes);
+    let slide = part_text(&parts, "ppt/slides/slide1.xml");
+    assert!(slide.contains(&format!("{city} report")));
+    let notes = part_text(&parts, "ppt/notesSlides/notesSlide1.xml");
+    assert!(notes.contains(&format!("Deck for {city}.")));
 }
 
 #[test]
