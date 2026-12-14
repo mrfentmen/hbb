@@ -1,7 +1,7 @@
 # Buffy AFK cycle 25 — ledger verification and test-row gate
 
-State (2026-12-14, origin/main `faf8e5727`): strict completion **1.08%**
-(195/18093), production **3.02%** (193/6383). Header read from
+State (2026-12-14, origin/main `429b6c8d`): strict completion **1.13%**
+(205/18093), production **3.18%** (203/6383). Header read from
 `CONVERSION-LEDGER.md`; counts recomputed with `jq` from
 `tools/inventory.json` and `tools/port_status.json` and they match.
 Skills active: ponytail, caveman, rust-best-practices. No local execution
@@ -72,3 +72,17 @@ Why the parity gate rejects them:
 - Open red queue at census: GitHub reported all 783 open PRs UNKNOWN, so no
   per-PR failing check was available then; #1077 failed macOS and #1086 listed
   no failing check earlier in the day.
+
+## Cycle 27 report
+
+- Rebased the 11 DIRTY PRs onto main and queued them. Merged: #1104, #927,
+  #1077, #1172, #920, #917, #885, #876, #853, #825. #1174 hit the known
+  `hermes-batch` flake (`wave4_batch.rs:741`, Done vs Cancelled); the rerun
+  passed and the PR now waits in the Mergify queue. #1175 is rebased and green
+  and also waits in the queue. Their two rows stay `missing` until merged.
+- #1501 closed 10 rows with module + declaration + parity test evidence.
+  #1503 regenerated the ledger once after that overlay.
+- `jq` cross-check on main: done 205, production 203, modules 18093/6383,
+  summary 205/105/17783 and 203/105/6075, package sums 205/105/17783,
+  `port_status` 310 keys / 205 done / 105 partial, 0 orphans, done sets equal.
+  Ledger header 1.13% (205/18093), production 3.18% (203/6383).
