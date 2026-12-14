@@ -1,13 +1,14 @@
-//! Parity tests for `tools/browser_dialog_tool.py` @ b9aa928, mirroring
+//! Parity tests for `tools/browser_dialog_tool.py` @ a6d60ed, mirroring
 //! the tool-side surface (the supervisor's dialog queue lives in
-//! browser_supervisor.py, PENDING — injected here as a lookup seam).
+//! browser/supervisor.py, PENDING — injected here as a lookup seam).
 
 use std::sync::{Arc, Mutex};
 
 use serde_json::{json, Value};
 
 use hermes_tools::browser_dialog_tool::{
-    browser_dialog, register_browser_dialog, set_supervisor_lookup, DialogResponder,
+    browser_dialog, browser_dialog_check, register_browser_dialog, set_cdp_check,
+    set_supervisor_lookup, BROWSER_DIALOG_SCHEMA, DialogResponder,
 };
 use hermes_tools::registry::registry;
 
@@ -174,4 +175,154 @@ fn bare_failure_replays_as_unknown_error_without_browser() {
     let parsed: Value = serde_json::from_str(&result).unwrap();
     assert_eq!(parsed["success"], false);
     assert_eq!(parsed["error"], "unknown error");
+}
+
+#[test]
+fn schema_matches_upstream_shape() {
+    let schema = BROWSER_DIALOG_SCHEMA.clone();
+    assert_eq!(schema["name"], "browser_dialog");
+    assert_eq!(schema["parameters"]["type"], "object");
+    assert_eq!(schema["parameters"]["required"], json!(["action"]));
+    assert_eq!(schema["parameters"]["properties"]["action"]["type"], "string");
+    assert_eq!(
+        schema["parameters"]["properties"]["action"]["enum"],
+        json!(["accept", "dismiss"])
+    );
+    assert_eq!(
+        schema["parameters"]["properties"]["prompt_text"]["type"],
+        "string"
+    );
+    assert_eq!(
+        schema["parameters"]["properties"]["prompt_text"]["default"],
+        json!("")
+    );
+    assert_eq!(
+        schema["parameters"]["properties"]["dialog_id"]["type"],
+        "string"
+    );
+    let desc = schema["description"].as_str().unwrap();
+    assert!(desc.contains("CDP supervisor captured"));
+    assert!(desc.contains("``action='accept'``"));
+    assert!(desc.contains("``browser.cdp_url`` in config.yaml"));
+    let action_desc = schema["parameters"]["properties"]["action"]["description"]
+        .as_str()
+        .unwrap();
+    assert!(action_desc.contains("For ``beforeunload`` dialogs"));
+    let dialog_desc = schema["parameters"]["properties"]["dialog_id"]["description"]
+        .as_str()
+        .unwrap();
+    assert!(dialog_desc.contains("candidate ids a previous call listed"));
+}
+
+#[test]
+fn missing_supervisor_error_matches_upstream_verbatim() {
+    set_supervisor_lookup(Some(Arc::new(|_: &str| None)));
+    let result = browser_dialog("accept", None, None, None);
+    let parsed: Value = serde_json::from_str(&result).unwrap();
+    assert_eq!(parsed["success"], false);
+    assert_eq!(
+        parsed["error"],
+        "No CDP supervisor is attached to this task: no browser \
+         session has been started yet. Call browser_exec or /browser connect first."
+    );
+}
+
+#[test]
+fn empty_task_id_defaults_to_default() {
+    let supervisor = install_default();
+    let result = browser_dialog("accept", None, None, Some(""));
+    let parsed: Value = serde_json::from_str(&result).unwrap();
+    assert_eq!(parsed["success"], true);
+    assert_eq!(supervisor.calls.lock().unwrap().len(), 1);
+}
+
+#[test]
+fn success_without_dialog_field_defaults_to_empty_object() {
+    struct OkNoDialog;
+    impl DialogResponder for OkNoDialog {
+        fn respond_to_dialog(&self, _: &str, _: Option<&str>, _: Option<&str>) -> Value {
+            json!({"ok": true})
+        }
+    }
+    set_supervisor_lookup(Some(Arc::new(|_: &str| {
+        Some(Arc::new(OkNoDialog) as Arc<dyn DialogResponder>)
+    })));
+    let result = browser_dialog("accept", None, None, None);
+    let parsed: Value = serde_json::from_str(&result).unwrap();
+    assert_eq!(parsed["success"], true);
+    assert_eq!(parsed["dialog"], json!({}));
+}
+
+#[test]
+fn truthy_numeric_ok_maps_to_success() {
+    struct NumericOk;
+    impl DialogResponder for NumericOk {
+        fn respond_to_dialog(&self, _: &str, _: Option<&str>, _: Option<&str>) -> Value {
+            json!({"ok": 1, "dialog": {"id": "d9"}})
+        }
+    }
+    set_supervisor_lookup(Some(Arc::new(|_: &str| {
+        Some(Arc::new(NumericOk) as Arc<dyn DialogResponder>)
+    })));
+    let result = browser_dialog("dismiss", None, None, None);
+    let parsed: Value = serde_json::from_str(&result).unwrap();
+    assert_eq!(parsed["success"], true);
+    assert_eq!(parsed["dialog"]["id"], "d9");
+}
+
+#[test]
+fn falsy_numeric_ok_maps_to_error() {
+    struct NumericFail;
+    impl DialogResponder for NumericFail {
+        fn respond_to_dialog(&self, _: &str, _: Option<&str>, _: Option<&str>) -> Value {
+            json!({"ok": 0, "error": "no dialog is currently open"})
+        }
+    }
+    set_supervisor_lookup(Some(Arc::new(|_: &str| {
+        Some(Arc::new(NumericFail) as Arc<dyn DialogResponder>)
+    })));
+    let result = browser_dialog("dismiss", None, None, None);
+    let parsed: Value = serde_json::from_str(&result).unwrap();
+    assert_eq!(parsed["success"], false);
+    assert_eq!(parsed["error"], "no dialog is currently open");
+}
+
+#[test]
+fn registry_dispatch_routes_action_and_task_id() {
+    let supervisor = install_default();
+    register_browser_dialog();
+    let entry = registry().get_entry("browser_dialog").unwrap();
+    let out = entry.handler.call(
+        json!({"action": "accept", "prompt_text": "hi", "dialog_id": "dlg-1"}),
+        Some("default"),
+        None,
+    );
+    let text = match out {
+        hermes_tools::registry::ToolResult::Text(s) => s,
+        _ => panic!("expected text result"),
+    };
+    let parsed: Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(parsed["success"], true);
+    assert_eq!(parsed["action"], "accept");
+    let calls = supervisor.calls.lock().unwrap();
+    assert_eq!(calls[0].0, "accept");
+    assert_eq!(calls[0].1.as_deref(), Some("hi"));
+    assert_eq!(calls[0].2.as_deref(), Some("dlg-1"));
+    assert_eq!(entry.toolset, "browser-cdp");
+    assert_eq!(entry.emoji, "💬");
+}
+
+#[test]
+fn check_gate_is_fail_closed_until_wired() {
+    set_cdp_check(None);
+    assert_eq!(browser_dialog_check(), false);
+    register_browser_dialog();
+    let entry = registry().get_entry("browser_dialog").unwrap();
+    let check = entry.check_fn.as_ref().unwrap();
+    assert_eq!(check.name, "_browser_dialog_check");
+    assert_eq!(registry().check_fn_cache.get_cached(check, &registry().cache_scope()), None);
+    set_cdp_check(Some(Arc::new(|| true)));
+    assert_eq!(browser_dialog_check(), true);
+    set_cdp_check(None);
+    assert_eq!(browser_dialog_check(), false);
 }
