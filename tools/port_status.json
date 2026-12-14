@@ -1034,6 +1034,10 @@
     "retarget_note": "ported @ a6d60ed (cycle 25): merged PR #1087; evidence: crates/hermes-tools/src/osint_timing_analysis.rs declared at lib.rs:65; tests/parity_osint_timing_analysis.rs",
     "status": "done"
   },
+  "optional-skills.social-media.reddit-reading.scripts.reddit": {
+    "retarget_note": "ported @ a6d60ed (cycle 26): merged PR #1132; evidence: crates/hermes-tools/src/reddit.rs declared at lib.rs:80; tests/parity_reddit.rs",
+    "status": "done"
+  },
   "optional-skills.finance.polymarket.scripts.polymarket": {
     "retarget_note": "ported @ a6d60ed (cycle 24): merged PR #1110; evidence: crates/hermes-tools/src/polymarket.rs declared at lib.rs:60; tests/parity_polymarket.rs",
     "status": "done"
