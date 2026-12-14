@@ -1149,5 +1149,45 @@
   "optional-skills.research.osint-investigation.scripts.fetch_icij_offshore": {
     "retarget_note": "ported @ a6d60ed (cycle 25): merged PR #1074; evidence: crates/hermes-tools/src/osint_fetch_icij_offshore.rs declared at src/lib.rs:63; tests/parity_osint_fetch_icij_offshore.rs",
     "status": "done"
+  },
+  "hermes_platform.host.darwin_pci": {
+    "retarget_note": "ported @ a6d60ed (cycle 26): merged PR #1172; evidence: crates/hermes-platforms/src/host/darwin_pci.rs declared at src/host/mod.rs:3; tests/rollup_v69.rs pin",
+    "status": "done"
+  },
+  "gateway.run_turn_persistence": {
+    "retarget_note": "ported @ a6d60ed (cycle 26): merged PR #920; evidence: crates/hermes-gateway/src/run_turn_persistence.rs declared at src/lib.rs:28; tests/parity_run_turn_persistence.rs",
+    "status": "done"
+  },
+  "gateway.platforms.api_server_openai_routes": {
+    "retarget_note": "ported @ a6d60ed (cycle 26): merged PR #917; evidence: crates/hermes-gateway/src/api_server_openai_routes.rs declared at src/lib.rs:9; tests/parity_api_server_openai_routes.rs",
+    "status": "done"
+  },
+  "gateway.run_notifications": {
+    "retarget_note": "ported @ a6d60ed (cycle 26): merged PR #885; evidence: crates/hermes-gateway/src/run_notifications.rs declared at src/lib.rs:25; tests/parity_run_notifications.rs",
+    "status": "done"
+  },
+  "cron.plugin_api": {
+    "retarget_note": "ported @ a6d60ed (cycle 26): merged PR #876; evidence: crates/hermes-cron/src/plugin_api.rs declared at src/lib.rs:50; tests/plugin_api.rs",
+    "status": "done"
+  },
+  "cron.extra_fire": {
+    "retarget_note": "ported @ a6d60ed (cycle 26): merged PR #853; evidence: crates/hermes-cron/src/extra_fire.rs declared at src/lib.rs:39; tests/extra_fire.rs",
+    "status": "done"
+  },
+  "cron.quota_hold": {
+    "retarget_note": "ported @ a6d60ed (cycle 26): merged PR #825; evidence: crates/hermes-cron/src/quota_hold.rs declared at src/lib.rs:52; tests/quota_hold.rs",
+    "status": "done"
+  },
+  "gateway.run_runtime": {
+    "retarget_note": "ported @ a6d60ed (cycle 26): merged PR #927; evidence: crates/hermes-gateway/src/run_runtime.rs declared at src/lib.rs:27; tests/parity_run_runtime.rs",
+    "status": "done"
+  },
+  "optional-skills.creative.comfyui.scripts.ws_monitor": {
+    "retarget_note": "ported @ a6d60ed (cycle 26): merged PR #1104; evidence: crates/hermes-tools/src/comfyui_ws_monitor.rs declared at lib.rs:35; tests/parity_comfyui_ws_monitor.rs",
+    "status": "done"
+  },
+  "optional-skills.research.darwinian-evolver.templates.custom_problem_template": {
+    "retarget_note": "ported @ a6d60ed (cycle 26): merged PR #1077; evidence: crates/hermes-tools/src/darwinian_custom_template.rs declared at lib.rs:40; tests/parity_darwinian_custom_template.rs",
+    "status": "done"
   }
 }
