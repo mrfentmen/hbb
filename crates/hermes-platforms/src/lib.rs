@@ -69,6 +69,7 @@ pub use adapter::{
     OutboundMessage, PlatformAdapter, PlatformError, RateLimitMeta, ReplyRef, ThreadRef,
 };
 pub use host::darwin_pci::{display_vendor_ids, DarwinPciError};
+pub use host::gpu_adapters::{windows_gpu_adapters, Adapter};
 pub use resolver::known_dirs;
 pub use security::{
     check_message_size, idempotency_key, verify_hmac_sha256, verify_webhook_timestamp, DeadLetter,
