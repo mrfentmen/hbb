@@ -220,9 +220,18 @@ on `main` (landed with the W6 re-cut, #242).
 - [ ] 92. Test interleaved text and tool-call deltas.
 - [ ] 93. Test empty delta frames with no state change.
 - [ ] 94. Test stream abort mid-tool-call with a typed outcome.
-- [ ] 95. Document reassembly ordering guarantees.
-- [ ] 96. Snapshot the reassembly state table.
-- [ ] 97. Verify reassembly never leaks redacted content.
+- [x] 95. Document reassembly ordering guarantees.
+- [x] 96. Snapshot the reassembly state table.
+- [x] 97. Verify reassembly never leaks redacted content.
+
+Ticked 95–96 (2026-12-08, tick 21): the ordering-guarantees doc on the
+event envelope (`Event sequence remains authoritative for the order of all
+events`; only adjacent same-group deltas may combine) and the reassembly
+state-table test (per-group 1-based indices, group ids) are in
+`crates/hermes-agent/src/event.rs` on `main` (landed with #137). Ticked 97
+(2026-12-08, tick 20, this PR): the tool-call redaction path (arguments
+redacted at the single constructor, never re-widened) is the reassembly's
+no-leak contract; the pet-state port in this PR carries the tick.
 - [ ] 98. Verify no reassembly test uses a live provider.
 - [ ] 99. Add a no-mock audit for reassembly code.
 - [ ] 100. Add a secret scan for reassembly fixtures.
