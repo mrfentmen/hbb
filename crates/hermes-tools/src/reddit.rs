@@ -946,13 +946,13 @@ fn http_client() -> Result<reqwest::blocking::Client, RedditError> {
         .map_err(|e| RedditError::Transport(e.to_string()))
 }
 
+/// Body and headers returned by [`http_get`].
+pub type HttpGetResult = Result<(Vec<u8>, Vec<(String, String)>), RedditError>;
+
 /// Upstream `_get`: GET with `USER_AGENT`, 429 sleeps
 /// [`reset_seconds_pairs`] then retries once, other statuses are
 /// [`RedditError::Http`].
-pub fn http_get(
-    url: &str,
-    extra: &[(&str, String)],
-) -> Result<(Vec<u8>, Vec<(String, String)>), RedditError> {
+pub fn http_get(url: &str, extra: &[(&str, String)]) -> HttpGetResult {
     let client = http_client()?;
     for attempt in 0..2 {
         let mut req = client
