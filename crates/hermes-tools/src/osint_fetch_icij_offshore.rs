@@ -262,7 +262,7 @@ pub fn select_csv_index(names: &[&str], pattern: &str) -> Option<usize> {
 pub fn host_of(url: &str) -> &str {
     let after_scheme = url.split_once("://").map(|(_, rest)| rest).unwrap_or(url);
     let end = after_scheme
-        .find(|c| c == '/' || c == '?' || c == '#')
+        .find(['/', '?', '#'])
         .unwrap_or(after_scheme.len());
     &after_scheme[..end]
 }
@@ -429,7 +429,7 @@ pub fn parse_csv(text: &str) -> (Vec<String>, Vec<HashMap<String, String>>) {
 
 /// Upstream `csv.DictWriter` `QUOTE_MINIMAL` escaping.
 pub fn csv_escape_field(field: &str) -> String {
-    if field.contains(|c| c == '"' || c == ',' || c == '\n' || c == '\r') {
+    if field.contains(['"', ',', '\n', '\r']) {
         format!("\"{}\"", field.replace('"', "\"\""))
     } else {
         field.to_string()
