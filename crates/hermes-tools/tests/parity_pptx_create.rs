@@ -25,9 +25,9 @@ use hermes_tools::pptx_create::{
 
 /// 1x1 transparent PNG (valid IHDR 1x1, stdlib-generated upstream equivalent).
 const TINY_PNG: &[u8] = &[
-    137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2,
-    0, 0, 0, 144, 119, 83, 222, 0, 0, 0, 12, 73, 68, 65, 84, 8, 153, 99, 248, 15, 4, 0, 9, 251,
-    3, 253, 160, 59, 44, 82, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130,
+    137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 0,
+    0, 0, 144, 119, 83, 222, 0, 0, 0, 12, 73, 68, 65, 84, 8, 153, 99, 248, 15, 4, 0, 9, 251, 3,
+    253, 160, 59, 44, 82, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130,
 ];
 
 fn tmp(name: &str) -> PathBuf {
@@ -59,7 +59,9 @@ fn zip_parts(pptx: &Path) -> HashMap<String, Vec<u8>> {
 }
 
 fn part_text(parts: &HashMap<String, Vec<u8>>, name: &str) -> String {
-    let bytes = parts.get(name).unwrap_or_else(|| panic!("missing part {name}"));
+    let bytes = parts
+        .get(name)
+        .unwrap_or_else(|| panic!("missing part {name}"));
     String::from_utf8(bytes.clone()).expect("xml utf-8")
 }
 
@@ -175,7 +177,10 @@ fn image_inventory_and_shape_fill() {
     let dir = tmp("media");
     std::fs::create_dir_all(&dir).unwrap();
     let (_out, parts) = created_deck(&dir);
-    let media: Vec<&String> = parts.keys().filter(|k| k.starts_with("ppt/media/")).collect();
+    let media: Vec<&String> = parts
+        .keys()
+        .filter(|k| k.starts_with("ppt/media/"))
+        .collect();
     assert_eq!(media.len(), 1);
     let bytes = &parts[media[0]];
     assert_eq!(&bytes[0..8], &TINY_PNG[0..8]);
@@ -192,7 +197,10 @@ fn three_charts_with_data() {
     let dir = tmp("charts");
     std::fs::create_dir_all(&dir).unwrap();
     let (_out, parts) = created_deck(&dir);
-    let chart_parts: Vec<&String> = parts.keys().filter(|k| k.starts_with("ppt/charts/")).collect();
+    let chart_parts: Vec<&String> = parts
+        .keys()
+        .filter(|k| k.starts_with("ppt/charts/"))
+        .collect();
     assert_eq!(chart_parts.len(), 3);
     let bar = part_text(&parts, "ppt/charts/chart1.xml");
     assert!(bar.contains("<c:barChart>"));

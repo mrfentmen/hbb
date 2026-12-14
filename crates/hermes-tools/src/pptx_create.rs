@@ -298,12 +298,11 @@ fn parse_bullet(v: &Value) -> Result<BulletSpec, PptxCreateError> {
         });
     }
     let Some(_) = v.as_object() else {
-        return Err(PptxCreateError("bullet must be a string or object".to_string()));
+        return Err(PptxCreateError(
+            "bullet must be a string or object".to_string(),
+        ));
     };
-    let text = v
-        .get("text")
-        .map(cell_text)
-        .unwrap_or_default();
+    let text = v.get("text").map(cell_text).unwrap_or_default();
     let level = v.get("level").and_then(Value::as_u64).unwrap_or(0) as u32;
     if let Some(color) = opt_str(v, "color") {
         check_hex(color)?;
@@ -321,9 +320,10 @@ fn parse_bullet(v: &Value) -> Result<BulletSpec, PptxCreateError> {
 }
 
 fn parse_image(v: &Value, i: usize) -> Result<ImageSpec, PptxCreateError> {
-    let path = v.get("path").and_then(Value::as_str).ok_or_else(|| {
-        PptxCreateError(format!("spec.slides images[{i}]: missing \"path\""))
-    })?;
+    let path = v
+        .get("path")
+        .and_then(Value::as_str)
+        .ok_or_else(|| PptxCreateError(format!("spec.slides images[{i}]: missing \"path\"")))?;
     Ok(ImageSpec {
         path: path.to_string(),
         left: opt_f64(v, "left").unwrap_or(1.0),
@@ -485,10 +485,7 @@ pub fn parse_spec(spec: &Value) -> Result<DeckSpec, PptxCreateError> {
 }
 
 fn png_dims(bytes: &[u8]) -> Option<(u32, u32)> {
-    if bytes.len() >= 24
-        && bytes[0..8] == *b"\x89PNG\r\n\x1a\n"
-        && bytes[12..16] == *b"IHDR"
-    {
+    if bytes.len() >= 24 && bytes[0..8] == *b"\x89PNG\r\n\x1a\n" && bytes[12..16] == *b"IHDR" {
         let w = u32::from_be_bytes([bytes[16], bytes[17], bytes[18], bytes[19]]);
         let h = u32::from_be_bytes([bytes[20], bytes[21], bytes[22], bytes[23]]);
         if w > 0 && h > 0 {
@@ -519,7 +516,18 @@ fn jpeg_dims(bytes: &[u8]) -> Option<(u32, u32)> {
         }
         if matches!(
             m,
-            0xC0 | 0xC1 | 0xC2 | 0xC3 | 0xC5 | 0xC6 | 0xC7 | 0xC9 | 0xCA | 0xCB | 0xCD | 0xCE | 0xCF
+            0xC0 | 0xC1
+                | 0xC2
+                | 0xC3
+                | 0xC5
+                | 0xC6
+                | 0xC7
+                | 0xC9
+                | 0xCA
+                | 0xCB
+                | 0xCD
+                | 0xCE
+                | 0xCF
         ) && len >= 7
         {
             let h = u16::from_be_bytes([bytes[i + 5], bytes[i + 6]]) as u32;
@@ -546,11 +554,7 @@ fn image_ext(path: &str) -> String {
         .unwrap_or_else(|| "png".to_string())
 }
 
-fn image_extents(
-    bytes: &[u8],
-    width_in: Option<f64>,
-    height_in: Option<f64>,
-) -> (i64, i64) {
+fn image_extents(bytes: &[u8], width_in: Option<f64>, height_in: Option<f64>) -> (i64, i64) {
     let dims = png_dims(bytes).or_else(|| jpeg_dims(bytes));
     match (width_in, height_in, dims) {
         (Some(w), Some(h), _) => (inches_to_emu(w), inches_to_emu(h)),
@@ -588,10 +592,7 @@ fn run_xml(text: &str, bullet: &BulletSpec, hlink_rid: Option<&str>) -> String {
     }
     let mut inner = String::new();
     if let Some(font) = &bullet.font {
-        inner.push_str(&format!(
-            "<a:latin typeface=\"{}\"/>",
-            xml_escape(font)
-        ));
+        inner.push_str(&format!("<a:latin typeface=\"{}\"/>", xml_escape(font)));
     }
     if let Some(color) = &bullet.color {
         inner.push_str(&format!(
@@ -660,7 +661,8 @@ impl SlideRels {
     fn add(&mut self, typ: &str, target: &str, external: bool) -> String {
         let rid = format!("rId{}", self.next);
         self.next += 1;
-        self.entries.push((rid.clone(), typ.to_string(), target.to_string(), external));
+        self.entries
+            .push((rid.clone(), typ.to_string(), target.to_string(), external));
         rid
     }
 }
@@ -706,10 +708,7 @@ fn bullets_paras(bullets: &[BulletSpec], rels: &mut SlideRels) -> Vec<String> {
                 true,
             )
         });
-        paras.push(para_xml(
-            &[(b.text.clone(), b.clone(), hlink)],
-            b.level,
-        ));
+        paras.push(para_xml(&[(b.text.clone(), b.clone(), hlink)], b.level));
     }
     paras
 }
@@ -779,9 +778,7 @@ fn shape_frame(id: u32, shp: &ShapeSpec) -> String {
                     xml_escape(text)
                 ),
             };
-            format!(
-                "<p:txBody><a:bodyPr/><a:lstStyle/><a:p>{run}</a:p></p:txBody>"
-            )
+            format!("<p:txBody><a:bodyPr/><a:lstStyle/><a:p>{run}</a:p></p:txBody>")
         }
         None => "<p:txBody><a:bodyPr/><a:lstStyle/></p:txBody>".to_string(),
     };
@@ -824,9 +821,7 @@ fn chart_xml(cht: &ChartSpec) -> String {
         "bar_h" => format!(
             "<c:barChart><c:barDir val=\"bar\"/><c:grouping val=\"clustered\"/>{sers}</c:barChart>"
         ),
-        "line" => format!(
-            "<c:lineChart><c:grouping val=\"standard\"/>{sers}</c:lineChart>"
-        ),
+        "line" => format!("<c:lineChart><c:grouping val=\"standard\"/>{sers}</c:lineChart>"),
         "pie" => format!("<c:pieChart>{sers}</c:pieChart>"),
         _ => format!(
             "<c:barChart><c:barDir val=\"col\"/><c:grouping val=\"clustered\"/>{sers}</c:barChart>"
@@ -965,9 +960,8 @@ fn build_slide_xml(
 
     let mut images: Vec<ImageAsset> = Vec::new();
     for img in &spec.images {
-        let bytes = std::fs::read(&img.path).map_err(|e| {
-            PptxCreateError(format!("cannot read image {}: {e}", img.path))
-        })?;
+        let bytes = std::fs::read(&img.path)
+            .map_err(|e| PptxCreateError(format!("cannot read image {}: {e}", img.path)))?;
         let ext = image_ext(&img.path);
         let (cx, cy) = image_extents(&bytes, img.width, img.height);
         let n = images_base + images.len() + 1;
@@ -1083,13 +1077,7 @@ pub fn build_pptx(spec: &DeckSpec) -> Result<Vec<u8>, PptxCreateError> {
     }
 
     let sld_ids: String = (0..n)
-        .map(|i| {
-            format!(
-                "<p:sldId id=\"{}\" r:id=\"rId{}\"/>",
-                256 + i,
-                i + 2
-            )
-        })
+        .map(|i| format!("<p:sldId id=\"{}\" r:id=\"rId{}\"/>", 256 + i, i + 2))
         .collect();
     let presentation = format!(
         "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\
@@ -1297,18 +1285,16 @@ pub fn build_pptx(spec: &DeckSpec) -> Result<Vec<u8>, PptxCreateError> {
 /// Mirrors `main`: UTF-8 spec read, slide-size default, per-slide build,
 /// then save. Returns the values `main` prints.
 pub fn create_pptx(spec_path: &Path, output: &Path) -> Result<CreateSummary, PptxCreateError> {
-    let raw = std::fs::read_to_string(spec_path).map_err(|e| {
-        PptxCreateError(format!("cannot read spec {}: {e}", spec_path.display()))
-    })?;
+    let raw = std::fs::read_to_string(spec_path)
+        .map_err(|e| PptxCreateError(format!("cannot read spec {}: {e}", spec_path.display())))?;
     let value: Value = serde_json::from_str(&raw)
         .map_err(|e| PptxCreateError(format!("invalid spec JSON: {e}")))?;
     let spec = parse_spec(&value)?;
     let bytes = build_pptx(&spec)?;
     if let Some(parent) = output.parent() {
         if !parent.as_os_str().is_empty() {
-            std::fs::create_dir_all(parent).map_err(|e| {
-                PptxCreateError(format!("cannot create {}: {e}", parent.display()))
-            })?;
+            std::fs::create_dir_all(parent)
+                .map_err(|e| PptxCreateError(format!("cannot create {}: {e}", parent.display())))?;
         }
     }
     std::fs::write(output, &bytes)
