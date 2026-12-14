@@ -316,13 +316,7 @@ pub fn summarize(total: usize, results: &[Value], output_dir: &str) -> Value {
         "failed".to_string(),
         Value::from(serde_json::Number::from(failed as u64)),
     );
-    out.insert(
-        "output_dir".to_string(),
-        Value::from(output_dir),
-    );
-    out.insert(
-        "results".to_string(),
-        Value::Array(results.to_vec()),
-    );
+    out.insert("output_dir".to_string(), Value::from(output_dir));
+    out.insert("results".to_string(), Value::Array(results.to_vec()));
     Value::Object(out)
 }
