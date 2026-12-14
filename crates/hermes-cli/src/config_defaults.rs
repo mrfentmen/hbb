@@ -23,6 +23,7 @@
 //! table, exactly as the source leaves it.
 
 use std::cell::Cell;
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, LazyLock};
 
 use parking_lot::Mutex;
@@ -4701,19 +4702,19 @@ mod tests {
             "CORE_KEY": {"description": "core"},
             "PLUG_KEY": {"description": "platform"},
         }));
-        let calls = Arc::new(Cell::new(0u32));
+        let calls = Arc::new(AtomicU32::new(0));
         let fill_calls = calls.clone();
         table.arm(
             Arc::new(move || {
-                fill_calls.set(fill_calls.get() + 1);
+                fill_calls.fetch_add(1, Ordering::SeqCst);
                 provider_entries(&PROFILES)
             }),
             None,
         );
         table.insert("LATE".into(), json!({})); // writes and raw dict access never fill
-        assert_eq!(calls.get(), 0);
+        assert_eq!(calls.load(Ordering::SeqCst), 0);
         assert_eq!(table.get("CORE_KEY"), Some(json!({"description": "core"})));
-        assert_eq!(calls.get(), 1);
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
         assert_eq!(
             table
                 .get("PLUG_KEY")
@@ -4727,7 +4728,7 @@ mod tests {
         assert_eq!(base.get("password"), Some(&json!(false)));
         assert!(!table.contains_key("OAUTH_TOKEN")); // oauth contributes nothing
         let _ = table.entries();
-        assert_eq!(calls.get(), 1); // once
+        assert_eq!(calls.load(Ordering::SeqCst), 1); // once
     }
 
     #[test]
@@ -4747,10 +4748,10 @@ mod tests {
         // Concurrent first readers may each run the fill; the first to finish
         // publishes and the losers' entries are discarded.
         let table = Arc::new(table(json!({})));
-        let calls = Arc::new(Cell::new(0u32));
+        let calls = Arc::new(AtomicU32::new(0));
         table.arm(
             Arc::new(move || {
-                calls.set(calls.get() + 1);
+                calls.fetch_add(1, Ordering::SeqCst);
                 vec![("FILLED".into(), json!({"published": true}))]
             }),
             None,
