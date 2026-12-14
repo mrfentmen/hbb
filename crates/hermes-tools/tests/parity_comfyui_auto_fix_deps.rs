@@ -7,14 +7,14 @@
 //! steps.
 
 use hermes_tools::comfyui_auto_fix_deps::{
-    CIVITAI_HOSTS, CIVITAI_TOKEN_ENV, CLOUD_CANNOT_FIX_REASON, DRY_RUN_OUTPUT, EMBEDDINGS_FOLDER,
-    HF_HOSTS, HF_TOKEN_ENV, MODEL_NO_URL_REASON, NODE_INSTALL_PREFIX, NO_COMFY_CLI_REASON,
-    RESTART_HINT, STATUS_CANNOT_FIX, STATUS_CANNOT_FIX_CLOUD, STATUS_FIXED, STATUS_PARTIAL,
-    STATUS_READY, comfy_cli_command, dedup_node_packages, effective_restart, embedding_source_keys,
+    comfy_cli_command, dedup_node_packages, effective_restart, embedding_source_keys,
     embedding_target_filename, exit_code_for_failures, host_matches, install_succeeded,
     model_auth_env, model_download_command, model_relative_path, needs_server_restart,
     node_failure_reason, node_install_command, node_package_from_fix_command,
-    sanitize_command_output, split_comfy_cmd, summary_status,
+    sanitize_command_output, split_comfy_cmd, summary_status, CIVITAI_HOSTS, CIVITAI_TOKEN_ENV,
+    CLOUD_CANNOT_FIX_REASON, DRY_RUN_OUTPUT, EMBEDDINGS_FOLDER, HF_HOSTS, HF_TOKEN_ENV,
+    MODEL_NO_URL_REASON, NODE_INSTALL_PREFIX, NO_COMFY_CLI_REASON, RESTART_HINT, STATUS_CANNOT_FIX,
+    STATUS_CANNOT_FIX_CLOUD, STATUS_FIXED, STATUS_PARTIAL, STATUS_READY,
 };
 
 /// `comfy` on PATH wins over the `uvx` shim.
@@ -64,7 +64,10 @@ fn uvx_shim_splits_on_whitespace() {
     );
     let cmd = node_install_command("uvx --from comfy-cli comfy", "some-pack");
     assert_eq!(&cmd[..4], &["uvx", "--from", "comfy-cli", "comfy"]);
-    assert_eq!(&cmd[4..], &["--skip-prompt", "node", "install", "some-pack"]);
+    assert_eq!(
+        &cmd[4..],
+        &["--skip-prompt", "node", "install", "some-pack"]
+    );
 }
 
 /// Model download argv carries `--url` and `models/<folder>`, plus
@@ -95,8 +98,7 @@ fn model_download_argv_with_and_without_filename() {
         .map(str::to_string)
         .collect::<Vec<_>>()
     );
-    let without =
-        model_download_command("comfy", "https://example.com/b", "loras", None);
+    let without = model_download_command("comfy", "https://example.com/b", "loras", None);
     assert!(!without.contains(&"--filename".to_string()));
     assert!(without.contains(&"models/loras".to_string()));
     assert_eq!(model_relative_path("clip"), "models/clip");
@@ -110,7 +112,10 @@ fn node_packages_extracted_and_deduplicated() {
         node_package_from_fix_command("comfy node install some-pack"),
         Some("some-pack".to_string())
     );
-    assert_eq!(node_package_from_fix_command("install something else"), None);
+    assert_eq!(
+        node_package_from_fix_command("install something else"),
+        None
+    );
     assert_eq!(node_package_from_fix_command("comfy node install "), None);
     assert_eq!(
         dedup_node_packages(&[
@@ -131,15 +136,9 @@ fn node_packages_extracted_and_deduplicated() {
 /// malformed URLs and lookalike suffixes never match.
 #[test]
 fn host_matching_scopes_tokens() {
-    assert!(host_matches(
-        "https://huggingface.co/x/y",
-        HF_HOSTS
-    ));
+    assert!(host_matches("https://huggingface.co/x/y", HF_HOSTS));
     assert!(host_matches("https://sub.hf.co/model", HF_HOSTS));
-    assert!(host_matches(
-        "https://HUGGINGFACE.COM:443/x",
-        HF_HOSTS
-    ));
+    assert!(host_matches("https://HUGGINGFACE.COM:443/x", HF_HOSTS));
     assert!(host_matches(
         "https://user:pass@civitai.com/api",
         CIVITAI_HOSTS
@@ -189,7 +188,10 @@ fn token_env_scoped_to_serving_provider() {
         model_auth_env("https://example.com/m", Some("hf"), Some("civ"), None, None),
         None
     );
-    assert_eq!(model_auth_env("not a url", Some("hf"), None, None, None), None);
+    assert_eq!(
+        model_auth_env("not a url", Some("hf"), None, None, None),
+        None
+    );
 }
 
 /// Captured output redacts each secret; dry-run always counts as success.

@@ -29,8 +29,7 @@ pub const NODE_INSTALL_PREFIX: &str = "comfy node install ";
 
 /// Failure reason when a missing model has no URL in `--models-from-file`.
 /// Upstream refuses to guess.
-pub const MODEL_NO_URL_REASON: &str =
-    "No URL provided in --models-from-file. Refusing to guess.";
+pub const MODEL_NO_URL_REASON: &str = "No URL provided in --models-from-file. Refusing to guess.";
 
 /// Failure reason when a missing embedding has no URL in `--models-from-file`.
 pub const EMBEDDING_NO_URL_REASON: &str = "No URL provided in --models-from-file.";
@@ -98,10 +97,7 @@ pub fn comfy_cli_command(has_comfy: bool, has_uvx: bool) -> Option<&'static str>
 
 /// Split a `comfy` command prefix on whitespace. Mirrors `comfy_cmd.split()`.
 pub fn split_comfy_cmd(comfy_cmd: &str) -> Vec<String> {
-    comfy_cmd
-        .split_whitespace()
-        .map(str::to_string)
-        .collect()
+    comfy_cmd.split_whitespace().map(str::to_string).collect()
 }
 
 /// Build `comfy --skip-prompt node install <package>`. Mirrors `install_node`.
@@ -183,10 +179,7 @@ pub fn dedup_node_packages(fix_commands: &[&str]) -> Vec<String> {
 /// yields no hostname there) or an empty host.
 fn extract_hostname(url: &str) -> Option<String> {
     let after_scheme = url.split_at(url.find("://")? + 3).1;
-    let authority = after_scheme
-        .split(['/', '?', '#'])
-        .next()
-        .unwrap_or("");
+    let authority = after_scheme.split(['/', '?', '#']).next().unwrap_or("");
     let authority = authority.rsplit('@').next().unwrap_or("");
     if authority.is_empty() {
         return None;
