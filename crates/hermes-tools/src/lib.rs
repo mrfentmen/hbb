@@ -37,6 +37,7 @@ pub mod connectors_display;
 pub mod credential_files;
 pub mod daemon_pool;
 pub mod debug_helpers;
+pub mod delegate_tool_tasks;
 pub mod delegation_output_schema;
 pub mod desktop_ui;
 pub mod discord_voice_doctor;
