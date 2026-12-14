@@ -23,7 +23,13 @@ fn tmp(name: &str) -> PathBuf {
     std::env::temp_dir().join(format!("vcf_{n}_{name}"))
 }
 
-fn write_xlsx(path: &PathBuf, workbook: &str, rels: &str, shared: Option<&str>, sheets: &[(&str, &str)]) {
+fn write_xlsx(
+    path: &PathBuf,
+    workbook: &str,
+    rels: &str,
+    shared: Option<&str>,
+    sheets: &[(&str, &str)],
+) {
     let file = std::fs::File::create(path).expect("create xlsx");
     let mut zf = zip::ZipWriter::new(file);
     let opts = zip::write::SimpleFileOptions::default()
@@ -44,7 +50,11 @@ fn write_xlsx(path: &PathBuf, workbook: &str, rels: &str, shared: Option<&str>, 
 }
 
 fn shared_xml(strings: &[&str]) -> String {
-    let mut out = format!("<sst xmlns=\"{NS_S}\" count=\"{}\" uniqueCount=\"{}\">", strings.len(), strings.len());
+    let mut out = format!(
+        "<sst xmlns=\"{NS_S}\" count=\"{}\" uniqueCount=\"{}\">",
+        strings.len(),
+        strings.len()
+    );
     for s in strings {
         out.push_str(&format!("<si><t>{s}</t></si>"));
     }
@@ -55,16 +65,24 @@ fn shared_xml(strings: &[&str]) -> String {
 fn workbook_xml(names: &[&str]) -> String {
     let mut out = format!("<workbook xmlns=\"{NS_S}\" xmlns:r=\"{NS_R}\"><sheets>");
     for (i, n) in names.iter().enumerate() {
-        out.push_str(&format!("<sheet name=\"{n}\" sheetId=\"{}\" r:id=\"rId{}\"/>", i + 1, i + 1));
+        out.push_str(&format!(
+            "<sheet name=\"{n}\" sheetId=\"{}\" r:id=\"rId{}\"/>",
+            i + 1,
+            i + 1
+        ));
     }
     out.push_str("</sheets></workbook>");
     out
 }
 
 fn rels_xml(n: usize) -> String {
-    let mut out = String::from("<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">");
+    let mut out = String::from(
+        "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">",
+    );
     for i in 1..=n {
-        out.push_str(&format!("<Relationship Id=\"rId{i}\" Target=\"worksheets/sheet{i}.xml\" Type=\"x\"/>"));
+        out.push_str(&format!(
+            "<Relationship Id=\"rId{i}\" Target=\"worksheets/sheet{i}.xml\" Type=\"x\"/>"
+        ));
     }
     out.push_str("</Relationships>");
     out
@@ -102,7 +120,10 @@ fn build(path: &PathBuf, names: &[&str], parts: Vec<String>, shared: Option<Stri
     for (i, xml) in parts.into_iter().enumerate() {
         sheets.push((format!("xl/worksheets/sheet{}.xml", i + 1), xml));
     }
-    let refs: Vec<(&str, &str)> = sheets.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
+    let refs: Vec<(&str, &str)> = sheets
+        .iter()
+        .map(|(a, b)| (a.as_str(), b.as_str()))
+        .collect();
     write_xlsx(path, &wb, &rels, shared.as_deref(), &refs);
 }
 
@@ -121,11 +142,34 @@ fn sheet_structure_found_and_missing() {
     // Only DCF present: WACC + Sensitivity warn, DCF infos.
     let shared = shared_xml(&["x"]);
     let p = tmp("sheets.xlsx");
-    build(&p, &["DCF"], vec![sheet_xml(&[c_shared("A1", 0)])], Some(shared));
+    build(
+        &p,
+        &["DCF"],
+        vec![sheet_xml(&[c_shared("A1", 0)])],
+        Some(shared),
+    );
     let results = validate_dcf_model(&p.to_string_lossy()).expect("validate");
-    assert!(results.info.iter().any(|m| m == "Found sheet: DCF"), "{:?}", results.info);
-    assert!(results.warnings.iter().any(|m| m == "Recommended sheet missing: WACC"), "{:?}", results.warnings);
-    assert!(results.warnings.iter().any(|m| m == "Recommended sheet missing: Sensitivity"), "{:?}", results.warnings);
+    assert!(
+        results.info.iter().any(|m| m == "Found sheet: DCF"),
+        "{:?}",
+        results.info
+    );
+    assert!(
+        results
+            .warnings
+            .iter()
+            .any(|m| m == "Recommended sheet missing: WACC"),
+        "{:?}",
+        results.warnings
+    );
+    assert!(
+        results
+            .warnings
+            .iter()
+            .any(|m| m == "Recommended sheet missing: Sensitivity"),
+        "{:?}",
+        results.warnings
+    );
     let _ = std::fs::remove_file(&p);
 
     // All three present: no missing warnings.
@@ -142,7 +186,14 @@ fn sheet_structure_found_and_missing() {
         Some(shared),
     );
     let results = validate_dcf_model(&p.to_string_lossy()).expect("validate");
-    assert!(!results.warnings.iter().any(|m| m.contains("Recommended sheet missing")), "{:?}", results.warnings);
+    assert!(
+        !results
+            .warnings
+            .iter()
+            .any(|m| m.contains("Recommended sheet missing")),
+        "{:?}",
+        results.warnings
+    );
     let _ = std::fs::remove_file(&p);
 }
 
@@ -185,8 +236,19 @@ fn cached_error_fails_with_location() {
     );
     let results = validate_dcf_model(&p.to_string_lossy()).expect("validate");
     assert_eq!(results.status, "FAIL");
-    assert!(results.errors.iter().any(|m| m == "#DIV/0! at DCF!B2"), "{:?}", results.errors);
-    assert!(results.errors.iter().any(|m| m == "Total formula errors: 1"), "{:?}", results.errors);
+    assert!(
+        results.errors.iter().any(|m| m == "#DIV/0! at DCF!B2"),
+        "{:?}",
+        results.errors
+    );
+    assert!(
+        results
+            .errors
+            .iter()
+            .any(|m| m == "Total formula errors: 1"),
+        "{:?}",
+        results.errors
+    );
     assert_eq!(results.error_count, results.errors.len());
     let _ = std::fs::remove_file(&p);
 }
@@ -209,7 +271,14 @@ fn terminal_growth_above_wacc_is_critical() {
         Some(shared),
     );
     let results = validate_dcf_model(&p.to_string_lossy()).expect("validate");
-    assert!(results.errors.iter().any(|m| m.contains("CRITICAL: Terminal growth (8.00%) >= WACC (7.00%)")), "{:?}", results.errors);
+    assert!(
+        results
+            .errors
+            .iter()
+            .any(|m| m.contains("CRITICAL: Terminal growth (8.00%) >= WACC (7.00%)")),
+        "{:?}",
+        results.errors
+    );
     assert_eq!(results.status, "FAIL");
     let _ = std::fs::remove_file(&p);
 }
@@ -231,7 +300,14 @@ fn terminal_growth_below_wacc_infos() {
         Some(shared),
     );
     let results = validate_dcf_model(&p.to_string_lossy()).expect("validate");
-    assert!(results.info.iter().any(|m| m == "✓ Terminal growth (3.00%) < WACC (9.00%)"), "{:?}", results.info);
+    assert!(
+        results
+            .info
+            .iter()
+            .any(|m| m == "✓ Terminal growth (3.00%) < WACC (9.00%)"),
+        "{:?}",
+        results.info
+    );
     let _ = std::fs::remove_file(&p);
 }
 
@@ -241,25 +317,61 @@ fn wacc_range_arms() {
     // In range (WACC sheet drives the check when present).
     let shared = shared_xml(&["WACC"]);
     let p = tmp("wacc-ok.xlsx");
-    build(&p, &["WACC"], vec![sheet_xml(&[c_shared("A1", 0), c_num("B1", 0.09)])], Some(shared));
+    build(
+        &p,
+        &["WACC"],
+        vec![sheet_xml(&[c_shared("A1", 0), c_num("B1", 0.09)])],
+        Some(shared),
+    );
     let results = validate_dcf_model(&p.to_string_lossy()).expect("validate");
-    assert!(results.info.iter().any(|m| m == "✓ WACC (9.00%) in reasonable range"), "{:?}", results.info);
+    assert!(
+        results
+            .info
+            .iter()
+            .any(|m| m == "✓ WACC (9.00%) in reasonable range"),
+        "{:?}",
+        results.info
+    );
     let _ = std::fs::remove_file(&p);
 
     // Outside range.
     let shared = shared_xml(&["WACC"]);
     let p = tmp("wacc-out.xlsx");
-    build(&p, &["DCF"], vec![sheet_xml(&[c_shared("A1", 0), c_num("B1", 0.30)])], Some(shared));
+    build(
+        &p,
+        &["DCF"],
+        vec![sheet_xml(&[c_shared("A1", 0), c_num("B1", 0.30)])],
+        Some(shared),
+    );
     let results = validate_dcf_model(&p.to_string_lossy()).expect("validate");
-    assert!(results.warnings.iter().any(|m| m == "WACC (30.00%) is outside typical range (5%-20%). Verify calculation."), "{:?}", results.warnings);
+    assert!(
+        results
+            .warnings
+            .iter()
+            .any(|m| m == "WACC (30.00%) is outside typical range (5%-20%). Verify calculation."),
+        "{:?}",
+        results.warnings
+    );
     let _ = std::fs::remove_file(&p);
 
     // Missing value.
     let shared = shared_xml(&["nothing here"]);
     let p = tmp("wacc-miss.xlsx");
-    build(&p, &["DCF"], vec![sheet_xml(&[c_shared("A1", 0)])], Some(shared));
+    build(
+        &p,
+        &["DCF"],
+        vec![sheet_xml(&[c_shared("A1", 0)])],
+        Some(shared),
+    );
     let results = validate_dcf_model(&p.to_string_lossy()).expect("validate");
-    assert!(results.warnings.iter().any(|m| m == "Could not locate WACC value"), "{:?}", results.warnings);
+    assert!(
+        results
+            .warnings
+            .iter()
+            .any(|m| m == "Could not locate WACC value"),
+        "{:?}",
+        results.warnings
+    );
     let _ = std::fs::remove_file(&p);
 }
 
@@ -281,7 +393,14 @@ fn terminal_value_proportion_arms() {
         Some(shared),
     );
     let results = validate_dcf_model(&p.to_string_lossy()).expect("validate");
-    assert!(results.info.iter().any(|m| m == "✓ Terminal value is 65.0% of EV"), "{:?}", results.info);
+    assert!(
+        results
+            .info
+            .iter()
+            .any(|m| m == "✓ Terminal value is 65.0% of EV"),
+        "{:?}",
+        results.info
+    );
     let _ = std::fs::remove_file(&p);
 
     // 85%: over-reliant.
@@ -299,7 +418,14 @@ fn terminal_value_proportion_arms() {
         Some(shared),
     );
     let results = validate_dcf_model(&p.to_string_lossy()).expect("validate");
-    assert!(results.warnings.iter().any(|m| m.contains("Terminal value is 85.0% of EV") && m.contains("over-reliant")), "{:?}", results.warnings);
+    assert!(
+        results
+            .warnings
+            .iter()
+            .any(|m| m.contains("Terminal value is 85.0% of EV") && m.contains("over-reliant")),
+        "{:?}",
+        results.warnings
+    );
     let _ = std::fs::remove_file(&p);
 
     // 20%: conservative.
@@ -317,7 +443,14 @@ fn terminal_value_proportion_arms() {
         Some(shared),
     );
     let results = validate_dcf_model(&p.to_string_lossy()).expect("validate");
-    assert!(results.warnings.iter().any(|m| m.contains("Terminal value is 20.0% of EV") && m.contains("too conservative")), "{:?}", results.warnings);
+    assert!(
+        results
+            .warnings
+            .iter()
+            .any(|m| m.contains("Terminal value is 20.0% of EV") && m.contains("too conservative")),
+        "{:?}",
+        results.warnings
+    );
     let _ = std::fs::remove_file(&p);
 }
 
@@ -376,9 +509,26 @@ fn full_pass_model_and_json_shapes() {
 fn missing_dcf_sheet_warns() {
     let shared = shared_xml(&["WACC"]);
     let p = tmp("no-dcf.xlsx");
-    build(&p, &["WACC"], vec![sheet_xml(&[c_shared("A1", 0), c_num("B1", 0.09)])], Some(shared));
+    build(
+        &p,
+        &["WACC"],
+        vec![sheet_xml(&[c_shared("A1", 0), c_num("B1", 0.09)])],
+        Some(shared),
+    );
     let results = validate_dcf_model(&p.to_string_lossy()).expect("validate");
-    assert!(results.warnings.iter().any(|m| m == "DCF sheet not found"), "{:?}", results.warnings);
-    assert!(results.warnings.iter().any(|m| m == "Could not locate terminal growth and WACC values" || m.contains("Could not validate terminal value proportion")), "{:?}", results.warnings);
+    assert!(
+        results.warnings.iter().any(|m| m == "DCF sheet not found"),
+        "{:?}",
+        results.warnings
+    );
+    assert!(
+        results
+            .warnings
+            .iter()
+            .any(|m| m == "Could not locate terminal growth and WACC values"
+                || m.contains("Could not validate terminal value proportion")),
+        "{:?}",
+        results.warnings
+    );
     let _ = std::fs::remove_file(&p);
 }

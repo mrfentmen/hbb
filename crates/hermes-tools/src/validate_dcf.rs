@@ -151,7 +151,11 @@ impl DcfModelValidator {
         self.check_sheet_structure();
         self.check_formula_errors();
         self.check_dcf_logic();
-        let status = if self.errors.is_empty() { "PASS" } else { "FAIL" };
+        let status = if self.errors.is_empty() {
+            "PASS"
+        } else {
+            "FAIL"
+        };
         ValidationResults {
             file: self.excel_path.clone(),
             validation_date: chrono::Local::now()
@@ -173,7 +177,8 @@ impl DcfModelValidator {
             if self.sheets.contains_key(sheet) {
                 self.info.push(format!("Found sheet: {sheet}"));
             } else {
-                self.warnings.push(format!("Recommended sheet missing: {sheet}"));
+                self.warnings
+                    .push(format!("Recommended sheet missing: {sheet}"));
             }
         }
     }
@@ -223,7 +228,8 @@ impl DcfModelValidator {
         if total_errors == 0 {
             self.info.push("✓ No formula errors found".to_string());
         } else {
-            self.errors.push(format!("Total formula errors: {total_errors}"));
+            self.errors
+                .push(format!("Total formula errors: {total_errors}"));
         }
         (details, total_errors)
     }
@@ -310,7 +316,8 @@ impl DcfModelValidator {
             "DCF"
         };
         let Some(sheet) = self.sheets.get(sheet_name) else {
-            self.warnings.push("Could not locate WACC value".to_string());
+            self.warnings
+                .push("Could not locate WACC value".to_string());
             return;
         };
         let mut wacc: Option<f64> = None;
@@ -344,14 +351,13 @@ impl DcfModelValidator {
                         fmt_pct2(w)
                     ));
                 } else {
-                    self.info.push(format!(
-                        "✓ WACC ({}) in reasonable range",
-                        fmt_pct2(w)
-                    ));
+                    self.info
+                        .push(format!("✓ WACC ({}) in reasonable range", fmt_pct2(w)));
                 }
             }
             None => {
-                self.warnings.push("Could not locate WACC value".to_string());
+                self.warnings
+                    .push("Could not locate WACC value".to_string());
             }
         }
     }
@@ -425,9 +431,8 @@ impl DcfModelValidator {
                 }
             }
             _ => {
-                self.warnings.push(
-                    "Could not locate terminal value and enterprise value".to_string(),
-                );
+                self.warnings
+                    .push("Could not locate terminal value and enterprise value".to_string());
             }
         }
     }
