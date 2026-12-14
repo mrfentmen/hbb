@@ -1,11 +1,12 @@
 // Tier: unit/mock — mirrors `tests/tools/test_focus_pane_tool.py` (the
 // parametrized `pane.reveal` emit oracle) plus the source's error arms. The
 // upstream registry-entry test is covered by asserting exactly what this
-// module registers (toolset, schema shape, and enum order).
+// module registers (toolset, no check_fn, emoji, schema name, verbatim
+// description, and pane-enum order).
 
 use hermes_tools::desktop_ui;
 use hermes_tools::focus_pane_tool::{
-    focus_pane_tool, FOCUS_PANE_SCHEMA, FOCUS_PANE_TOOLSET, PANES,
+    focus_pane_tool, register_focus_pane, FOCUS_PANE_SCHEMA, FOCUS_PANE_TOOLSET, PANES,
 };
 use parking_lot::{Mutex, MutexGuard};
 use serde_json::{json, Value};
@@ -116,13 +117,11 @@ fn emitter_failure_fails_open_to_a_tool_error() {
 fn registration_inputs_match_the_gui_surface() {
     assert_eq!(FOCUS_PANE_TOOLSET, "desktop_ui");
     let schema = &*FOCUS_PANE_SCHEMA;
+    assert_eq!(schema["name"], "focus_pane");
     assert_eq!(
         schema["description"],
-        "Reveal and focus a pane in the Hermes desktop app when the user asks to \
-         see it — e.g. \"show me the terminal\", \"open the file browser\", \"show \
-         the diff\". Panes: chat (the conversation), files (project file browser), \
-         terminal (embedded shell), review (git diff), sessions (the session list). \
-         To show a URL or file in the preview pane, use open_preview instead."
+        "Show a desktop pane: chat, files, terminal, review (git diff) or sessions. \
+         Use when the user asks to see one; for URLs/files use desktop_preview."
     );
     assert_eq!(
         schema["parameters"]["properties"]["pane"]["enum"],
@@ -133,4 +132,64 @@ fn registration_inputs_match_the_gui_surface() {
         schema["parameters"]["properties"]["pane"]["description"],
         "Which pane to reveal."
     );
+}
+
+// Upstream `registry.register(name="focus_pane", toolset="desktop_ui",
+// handler=..., emoji="🪟")` with no check_fn — the GUI gateway gates by
+// toolset, so the tool must not carry its own availability probe.
+#[test]
+fn registry_entry_matches_upstream_register_args() {
+    register_focus_pane();
+    let entry = hermes_tools::registry::registry()
+        .get_entry("focus_pane")
+        .expect("focus_pane registered");
+    assert_eq!(entry.toolset, "desktop_ui");
+    assert!(entry.check_fn.is_none());
+    assert_eq!(entry.emoji, "🪟");
+    assert_eq!(entry.schema["name"], "focus_pane");
+}
+
+// Upstream handler: `pane=args.get("pane", "")`. A missing key behaves like
+// a blank pane — a tool error naming the allowed panes, never a crash.
+#[test]
+fn handler_with_missing_pane_key_names_the_panes() {
+    let _guard = seam_lock();
+    reset_emitter();
+    register_focus_pane();
+    let entry = hermes_tools::registry::registry()
+        .get_entry("focus_pane")
+        .expect("focus_pane registered");
+    let out = entry.handler.call(json!({}), None, None);
+    let text = match out {
+        hermes_tools::registry::ToolResult::Text(t) => t,
+        other => panic!("expected text result, got {other:?}"),
+    };
+    assert_eq!(
+        serde_json::from_str::<Value>(&text).expect("json"),
+        json!({"error": "pane must be one of: chat, files, terminal, review, sessions."})
+    );
+}
+
+// Upstream `(pane or "")` coerces a missing value to ""; a non-string JSON
+// value cannot call `.strip()`, so the Rust handler fails closed to the
+// same pane-list error instead of raising.
+#[test]
+fn handler_with_non_string_pane_names_the_panes() {
+    let _guard = seam_lock();
+    reset_emitter();
+    register_focus_pane();
+    let entry = hermes_tools::registry::registry()
+        .get_entry("focus_pane")
+        .expect("focus_pane registered");
+    for args in [json!({"pane": 5}), json!({"pane": null}), json!({"pane": true})] {
+        let out = entry.handler.call(args, None, None);
+        let text = match out {
+            hermes_tools::registry::ToolResult::Text(t) => t,
+            other => panic!("expected text result, got {other:?}"),
+        };
+        assert_eq!(
+            serde_json::from_str::<Value>(&text).expect("json"),
+            json!({"error": "pane must be one of: chat, files, terminal, review, sessions."})
+        );
+    }
 }
