@@ -67,6 +67,7 @@ pub mod pet_state;
 pub mod portal_tags;
 pub mod process_transport;
 pub mod prompt;
+pub mod provider_projection;
 pub mod proxy_sources;
 pub mod reactions;
 pub mod reasoning_summaries;
