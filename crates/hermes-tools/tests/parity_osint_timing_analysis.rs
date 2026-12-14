@@ -292,10 +292,7 @@ fn analyze_tables_no_award_dates_is_an_error() {
         Some(1),
     )
     .expect_err("must fail");
-    assert_eq!(
-        err.to_string(),
-        "No parseable dates in contracts.csv/date"
-    );
+    assert_eq!(err.to_string(), "No parseable dates in contracts.csv/date");
 }
 
 #[test]
