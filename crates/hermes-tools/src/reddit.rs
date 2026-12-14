@@ -166,7 +166,8 @@ pub fn strip_html(text: Option<&str>) -> String {
     if t.is_empty() {
         return String::new();
     }
-    let stepped = TAG_RE.replace_all(&html_unescape_once(t), " ");
+    let unescaped = html_unescape_once(t);
+    let stepped = TAG_RE.replace_all(&unescaped, " ");
     let stepped = FOOTER_RE.replace_all(&stepped, " ");
     WS_RE
         .replace_all(&html_unescape_once(&stepped), " ")
@@ -464,7 +465,7 @@ pub fn user_child_to_comment_or_post(child: &Value) -> Result<EitherPostOrCommen
         Ok(EitherPostOrComment::Post(post_from_api(child)?))
     } else {
         let wrapped = Value::Array(vec![child.clone()]);
-        let mut flat = flatten_comments(&wrapped);
+        let flat = flatten_comments(&wrapped);
         flat.into_iter()
             .next()
             .map(EitherPostOrComment::Comment)
