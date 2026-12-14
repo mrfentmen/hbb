@@ -85,6 +85,7 @@ pub mod tts_text_normalize;
 pub mod unbroker_emailer;
 pub mod validate;
 pub mod validate_dcf;
+pub mod video_generation_tool;
 pub mod web;
 pub mod website_policy;
 pub mod working_diff;
