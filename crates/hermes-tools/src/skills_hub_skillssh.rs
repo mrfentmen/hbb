@@ -58,13 +58,14 @@ fn sitemap_headers() -> HashMap<String, String> {
     m
 }
 
-static STRIP_HTML_RE: Lazy<Regex> =
-    Lazy::new(|| Regex::new(r"<[^>]+>").expect("strip html regex"));
+static STRIP_HTML_RE: Lazy<Regex> = Lazy::new(|| Regex::new(r"<[^>]+>").expect("strip html regex"));
 static SITEMAP_LOC_RE: Lazy<Regex> =
     Lazy::new(|| Regex::new(r"(?i)<loc>([^<]+)</loc>").expect("sitemap loc regex"));
 static SITEMAP_SKILL_RE: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)^https?://(?:www\.)?skills\.sh/(?P<owner>[^/]+)/(?P<repo>[^/]+)/(?P<skill>[^/]+)/?$")
-        .expect("sitemap skill regex")
+    Regex::new(
+        r"(?i)^https?://(?:www\.)?skills\.sh/(?P<owner>[^/]+)/(?P<repo>[^/]+)/(?P<skill>[^/]+)/?$",
+    )
+    .expect("sitemap skill regex")
 });
 static SKILL_LINK_RE: Lazy<Regex> = Lazy::new(|| {
     Regex::new(r#"href=["']/([^"'/]+/[^"'/]+/[^"'/]+)["']"#).expect("skill link regex")
@@ -76,8 +77,10 @@ static INSTALL_CMD_RE: Lazy<Regex> = Lazy::new(|| {
 static PAGE_H1_RE: Lazy<Regex> =
     Lazy::new(|| Regex::new(r"(?is)<h1[^>]*>(?P<title>.*?)</h1>").expect("page h1 regex"));
 static PROSE_H1_RE: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r#"(?is)<div[^>]*class=["'][^"']*prose[^"']*["'][^>]*>.*?<h1[^>]*>(?P<title>.*?)</h1>"#)
-        .expect("prose h1 regex")
+    Regex::new(
+        r#"(?is)<div[^>]*class=["'][^"']*prose[^"']*["'][^>]*>.*?<h1[^>]*>(?P<title>.*?)</h1>"#,
+    )
+    .expect("prose h1 regex")
 });
 static PROSE_P_RE: Lazy<Regex> = Lazy::new(|| {
     Regex::new(r#"(?is)<div[^>]*class=["'][^"']*prose[^"']*["'][^>]*>.*?<p[^>]*>(?P<body>.*?)</p>"#)
@@ -172,9 +175,11 @@ pub fn candidate_identifiers(identifier: &str) -> Vec<String> {
     let path = path.trim_start_matches('/').to_string();
     let mut out = Vec::new();
     let mut seen = HashSet::new();
-    for cand in std::iter::once(format!("{repo}/{path}"))
-        .chain(STANDARD_BASE_PATHS.iter().map(|b| format!("{repo}/{b}{path}")))
-    {
+    for cand in std::iter::once(format!("{repo}/{path}")).chain(
+        STANDARD_BASE_PATHS
+            .iter()
+            .map(|b| format!("{repo}/{b}{path}")),
+    ) {
         if seen.insert(cand.clone()) {
             out.push(cand);
         }
@@ -310,10 +315,7 @@ pub fn urls_for(canonical: &str, repo: &str) -> BTreeMap<String, Value> {
 }
 
 /// PARITY: `SkillsShSource._detail_to_metadata`.
-pub fn detail_to_metadata(
-    canonical: &str,
-    detail: Option<&DetailPage>,
-) -> BTreeMap<String, Value> {
+pub fn detail_to_metadata(canonical: &str, detail: Option<&DetailPage>) -> BTreeMap<String, Value> {
     let mut metadata = BTreeMap::new();
     metadata.insert(
         "detail_url".to_string(),
@@ -433,15 +435,9 @@ pub fn parse_sitemap_skill_ids(xml: &str) -> Vec<String> {
         };
         let loc = m.as_str().trim();
         if let Some(skill_caps) = SITEMAP_SKILL_RE.captures(loc) {
-            let owner = skill_caps
-                .name("owner")
-                .map(|v| v.as_str())
-                .unwrap_or("");
+            let owner = skill_caps.name("owner").map(|v| v.as_str()).unwrap_or("");
             let repo = skill_caps.name("repo").map(|v| v.as_str()).unwrap_or("");
-            let skill = skill_caps
-                .name("skill")
-                .map(|v| v.as_str())
-                .unwrap_or("");
+            let skill = skill_caps.name("skill").map(|v| v.as_str()).unwrap_or("");
             if !owner.is_empty() && !repo.is_empty() && !skill.is_empty() {
                 out.push(format!("{owner}/{repo}/{skill}"));
             }
@@ -456,10 +452,7 @@ pub fn parse_featured_canonicals(html: &str) -> Vec<String> {
     for caps in SKILL_LINK_RE.captures_iter(html) {
         if let Some(m) = caps.get(1) {
             let id = m.as_str().to_string();
-            if id.starts_with("agents/")
-                || id.starts_with("_next/")
-                || id.starts_with("api/")
-            {
+            if id.starts_with("agents/") || id.starts_with("_next/") || id.starts_with("api/") {
                 continue;
             }
             out.push(id);
@@ -472,8 +465,7 @@ pub fn parse_featured_canonicals(html: &str) -> Vec<String> {
 pub fn percent_encode(s: &str) -> String {
     let mut out = String::new();
     for b in s.as_bytes() {
-        if matches!(*b, b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~')
-        {
+        if matches!(*b, b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~') {
             out.push(*b as char);
         } else {
             out.push_str(&format!("%{b:02X}"));
@@ -551,8 +543,7 @@ pub fn clear_caches_for_tests() {
 pub type GuardedFetchHook =
     dyn Fn(&str, u64, &HashMap<String, String>) -> Option<(u16, String)> + Send + Sync;
 
-static FETCH_HOOK: Lazy<Mutex<Option<Arc<GuardedFetchHook>>>> =
-    Lazy::new(|| Mutex::new(None));
+static FETCH_HOOK: Lazy<Mutex<Option<Arc<GuardedFetchHook>>>> = Lazy::new(|| Mutex::new(None));
 
 /// Install (or clear with `None`) the guarded-GET hook.
 pub fn set_guarded_fetch_hook(hook: Option<Arc<GuardedFetchHook>>) {
@@ -683,10 +674,7 @@ impl SkillsShSource {
         if let Some(cached) = cached_metas(&cache_key) {
             return cached.into_iter().take(limit).collect();
         }
-        let url = format!(
-            "{SEARCH_URL}?q={}&limit={limit}",
-            percent_encode(query)
-        );
+        let url = format!("{SEARCH_URL}?q={}&limit={limit}", percent_encode(query));
         let data = hub_get_json(&url, 20);
         let Some(data) = data else {
             return Vec::new();
@@ -734,7 +722,11 @@ impl SkillsShSource {
         };
         let name = match obj.get("name").and_then(Value::as_str) {
             Some(s) if !s.is_empty() => s.to_string(),
-            _ => skill_path.rsplit('/').next().unwrap_or(&skill_path).to_string(),
+            _ => skill_path
+                .rsplit('/')
+                .next()
+                .unwrap_or(&skill_path)
+                .to_string(),
         };
         let mut extra = BTreeMap::new();
         extra.insert("installs".to_string(), installs);
@@ -797,7 +789,9 @@ impl SkillsShSource {
 
     /// PARITY: `_sitemap_catalog`.
     pub fn sitemap_catalog(&self, limit: usize) -> Vec<SkillMeta> {
-        self.sitemap_catalog_with_sleep(limit, &|secs| std::thread::sleep(Duration::from_secs(secs)))
+        self.sitemap_catalog_with_sleep(limit, &|secs| {
+            std::thread::sleep(Duration::from_secs(secs))
+        })
     }
 
     /// Same as `sitemap_catalog` with injectable sleep (test seam).
@@ -934,15 +928,9 @@ impl SkillsShSource {
         Some(parsed)
     }
 
-    fn discover_identifier(
-        &self,
-        identifier: &str,
-        detail: Option<&DetailPage>,
-    ) -> Option<String> {
+    fn discover_identifier(&self, identifier: &str, detail: Option<&DetailPage>) -> Option<String> {
         let (default_repo, skill_path) = split_repo_id(identifier)?;
-        let repo = detail
-            .map(|d| d.repo.clone())
-            .unwrap_or(default_repo);
+        let repo = detail.map(|d| d.repo.clone()).unwrap_or(default_repo);
         let skill_token = skill_path
             .rsplit('/')
             .next()
@@ -1026,16 +1014,20 @@ impl SkillsShSource {
                 } else if !meta.description.is_empty() {
                     if let Some(weekly) = &d.weekly_installs {
                         if !weekly.is_empty() {
-                            meta.description =
-                                format!("{} · {weekly} weekly installs on skills.sh", meta.description);
+                            meta.description = format!(
+                                "{} · {weekly} weekly installs on skills.sh",
+                                meta.description
+                            );
                         }
                     }
                 }
             } else if !meta.description.is_empty() {
                 if let Some(weekly) = &d.weekly_installs {
                     if !weekly.is_empty() {
-                        meta.description =
-                            format!("{} · {weekly} weekly installs on skills.sh", meta.description);
+                        meta.description = format!(
+                            "{} · {weekly} weekly installs on skills.sh",
+                            meta.description
+                        );
                     }
                 }
             }
