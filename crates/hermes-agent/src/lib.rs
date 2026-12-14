@@ -41,6 +41,7 @@ pub mod checkpoints;
 pub mod compat;
 pub mod completion_notices;
 pub mod compression;
+pub mod compression_marker;
 pub mod config;
 pub mod context;
 pub mod credential_pool;
