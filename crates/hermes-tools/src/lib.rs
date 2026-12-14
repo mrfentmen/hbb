@@ -71,6 +71,7 @@ pub mod portal_errors;
 pub mod pptx_create;
 pub mod process_registry_checkpoint;
 pub mod process_registry_output_log;
+pub mod process_registry_wait_policy;
 pub mod process_registry_wsl;
 pub mod prompt_surface;
 pub mod read_extract;
