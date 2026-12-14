@@ -1,6 +1,7 @@
 //! File passthrough registry for remote terminal backends.
 //!
-//! PARITY: `tools/credential_files.py` @ 5d59366 (whole module, 366 lines).
+//! PARITY: `terminal_backends/credential_files.py` @ a6d60ed (whole module,
+//! 452 lines; `tools/credential_files.py` is a generated shim since the move).
 //!
 //! Remote backends (Docker, Modal, SSH) create sandboxes with no host files.
 //! This module ensures credential files, skill directories, and host-side
@@ -121,13 +122,15 @@ fn skill_dir_roots(container_base: &str) -> Vec<(PathBuf, String)> {
 /// sandbox executes them).
 ///
 /// PARITY: `EXCLUDED_SKILL_DIRS` (upstream agent/skill_utils.py lines
-/// 23-27).
+/// 26-32, incl. `.locks` and `DIST_SWAP_DIR`/`.hermes-dist`).
 pub const EXCLUDED_SKILL_DIRS: &[&str] = &[
     ".git",
     ".github",
     ".hub",
     ".archive",
     ".curator_backups",
+    ".locks",
+    ".hermes-dist",
     ".venv",
     "venv",
     "node_modules",
@@ -142,6 +145,75 @@ pub const EXCLUDED_SKILL_DIRS: &[&str] = &[
 
 fn is_excluded_skill_dir(name: &str) -> bool {
     EXCLUDED_SKILL_DIRS.contains(&name)
+}
+
+/// Skill service tokens that are read-denied yet stay mountable: the
+/// google-workspace skill's own sandboxed scripts are their intended
+/// consumer. Exact names relative to HERMES_HOME; master stores
+/// (.env, auth.json, mcp-tokens/) must never appear here.
+///
+/// PARITY: `_MOUNTABLE_SERVICE_TOKENS` (upstream lines 35, 71-75).
+const MOUNTABLE_SERVICE_TOKENS: &[&str] = &["google_token.json", "google_client_secret.json"];
+
+/// True when *resolved* (symlinks already followed) is itself a
+/// `MOUNTABLE_SERVICE_TOKENS` file at the HERMES_HOME root. Compares
+/// against the resolved home so a `google_token.json` symlinked at
+/// `.env` passes as the token it resolves to, not the name requested.
+pub fn is_mountable_service_token(resolved: &Path, hermes_home: &Path) -> bool {
+    let Ok(home_resolved) = hermes_home.canonicalize() else {
+        return false;
+    };
+    let name_match = resolved
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .is_some_and(|n| MOUNTABLE_SERVICE_TOKENS.contains(&n.as_str()));
+    resolved.parent() == Some(home_resolved.as_path()) && name_match
+}
+
+/// Whether *resolved* (inside HERMES_HOME, symlinks followed) may be
+/// mounted. Master credential stores are never mountable, even though
+/// they sit inside HERMES_HOME and pass containment.
+///
+/// PARITY: `_read_guard_allows_mount` (upstream lines 95-117). The Rust
+/// guard returns Option and never raises, so only the denied arm
+/// applies; the fail-closed shape (refuse unless the guard clears it)
+/// is the same.
+fn read_guard_allows_mount(rel: &str, resolved: &Path, hermes_home: &Path) -> bool {
+    read_guard_allows_mount_as(rel, resolved, hermes_home, false)
+}
+
+/// Whether a `terminal.credential_files` config entry may be mounted.
+/// Same master-store bar as skill registrations, logged with the
+/// config-worded refusals.
+///
+/// PARITY: `_CONFIG_REFUSALS` (upstream lines 88-92).
+fn config_guard_allows_mount(rel: &str, resolved: &Path, hermes_home: &Path) -> bool {
+    read_guard_allows_mount_as(rel, resolved, hermes_home, true)
+}
+
+fn read_guard_allows_mount_as(rel: &str, resolved: &Path, hermes_home: &Path, configured: bool) -> bool {
+    match get_read_block_error(&resolved.to_string_lossy()) {
+        Some(denied) => {
+            if is_mountable_service_token(resolved, hermes_home) {
+                return true;
+            }
+            if configured {
+                log::warn!(
+                    "credential_files: refused configured {:?} — protected credential store ({})",
+                    rel,
+                    denied,
+                );
+            } else {
+                log::warn!(
+                    "credential_files: refused {:?} — it is a credential store the agent is denied from reading ({})",
+                    rel,
+                    denied,
+                );
+            }
+            false
+        }
+        None => true,
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -201,12 +273,7 @@ pub fn register_credential_file(relative_path: &str, container_base: &str) -> bo
     // Master credential stores are never mountable, even inside HERMES_HOME.
     // Fails CLOSED per #67665: if the canonical guard can't be consulted we
     // refuse rather than risk bind-mounting auth.json into a sandbox.
-    if let Some(denied) = get_read_block_error(&resolved.to_string_lossy()) {
-        log::warn!(
-            "credential_files: refused {:?} — it is a credential store the agent is denied from reading ({})",
-            relative_path,
-            denied,
-        );
+    if !read_guard_allows_mount(relative_path, &resolved, &hermes_home) {
         return false;
     }
 
@@ -236,27 +303,28 @@ pub fn register_credential_file(relative_path: &str, container_base: &str) -> bo
 /// Register multiple credential files from skill frontmatter entries.
 ///
 /// Each entry is either a string (relative path) or an object with a
-/// `path` key (falling back to `name`, exactly like upstream — note
-/// the dict path is NOT stripped upstream, only string entries are).
-/// Returns the relative paths that were NOT found on the host.
+/// `path` key falling back to `name` (empty `path` falls through to
+/// `name`, exactly like upstream's `or` chain). Both forms are
+/// stripped; the result is reported missing when registration fails.
 pub fn register_credential_files(entries: &[Value], container_base: &str) -> Vec<String> {
     let mut missing = Vec::new();
     for entry in entries {
-        let rel_path = match entry {
-            Value::String(s) => s.trim().to_string(),
-            Value::Object(_) => entry
-                .get("path")
-                .or_else(|| entry.get("name"))
-                .and_then(Value::as_str)
-                .unwrap_or("")
-                .to_string(),
+        let raw = match entry {
+            Value::String(s) => s.clone(),
+            Value::Object(_) => {
+                let path = entry.get("path").and_then(Value::as_str).unwrap_or("");
+                let name = entry.get("name").and_then(Value::as_str).unwrap_or("");
+                // Upstream `or` chain: an empty/missing `path` falls back to `name`.
+                if path.is_empty() { name } else { path }.to_string()
+            }
             _ => continue,
         };
+        let rel_path = raw.trim();
         if rel_path.is_empty() {
             continue;
         }
-        if !register_credential_file(&rel_path, container_base) {
-            missing.push(rel_path);
+        if !register_credential_file(rel_path, container_base) {
+            missing.push(rel_path.to_string());
         }
     }
     missing
@@ -291,7 +359,11 @@ fn load_config_files() -> Vec<ConfigFile> {
             continue;
         }
         let resolved_path = host_path.canonicalize().unwrap_or(host_path);
-        if resolved_path.is_file() {
+        // Config/managed mounts honor the same master-store read guard as
+        // skill registrations: containment alone does not protect auth.json.
+        if resolved_path.is_file()
+            && config_guard_allows_mount(rel, &resolved_path, &hermes_home)
+        {
             let container_path = format!("/root/.hermes/{rel}");
             result.push(ConfigFile {
                 host_path: resolved_path.to_string_lossy().into_owned(),
@@ -349,10 +421,26 @@ pub fn get_skills_directory_mount(container_base: &str) -> Vec<Mount> {
 static SAFE_SKILLS_TEMPDIR: Lazy<Mutex<Option<PathBuf>>> = Lazy::new(|| Mutex::new(None));
 
 /// Return `skills_dir` if symlink-free, else a sanitized temp copy.
+///
+/// PARITY: `_safe_skills_path` (upstream lines 251-276): one warning per
+/// symlink, same `EXCLUDED_SKILL_DIRS` pruning as the sync path, reuse of
+/// a single temp dir across calls. No atexit in Rust: the previous copy
+/// is removed best-effort on the next call, otherwise the OS tmp cleaner.
 fn safe_skills_path(skills_dir: &Path) -> String {
-    let has_symlink = walkdir_symlink_exists(skills_dir);
-    if !has_symlink {
+    let mut symlinks = Vec::new();
+    collect_symlinks(skills_dir, &mut symlinks);
+    if symlinks.is_empty() {
         return skills_dir.to_string_lossy().into_owned();
+    }
+    for link in &symlinks {
+        let target = std::fs::read_link(link)
+            .map(|t| t.to_string_lossy().into_owned())
+            .unwrap_or_else(|_| "?".to_string());
+        log::warn!(
+            "credential_files: skipping symlink in skills dir: {} -> {}",
+            link.display(),
+            target,
+        );
     }
 
     // Reuse the same temp dir across calls to avoid accumulation.
@@ -383,26 +471,25 @@ fn safe_skills_path(skills_dir: &Path) -> String {
     safe_dir.to_string_lossy().into_owned()
 }
 
-fn walkdir_symlink_exists(dir: &Path) -> bool {
-    fn visit(p: &Path) -> bool {
-        if p.is_symlink() {
-            return true;
-        }
-        if p.is_dir() {
-            if let Ok(rd) = std::fs::read_dir(p) {
-                for e in rd.flatten() {
-                    if visit(&e.path()) {
-                        return true;
-                    }
-                }
+fn collect_symlinks(dir: &Path, out: &mut Vec<PathBuf>) {
+    if dir.is_symlink() {
+        out.push(dir.to_path_buf());
+        return;
+    }
+    if dir.is_dir() {
+        if let Ok(rd) = std::fs::read_dir(dir) {
+            for e in rd.flatten() {
+                collect_symlinks(&e.path(), out);
             }
         }
-        false
     }
-    visit(dir)
 }
 
-/// Copy a tree skipping symlinks entirely (regular files + dirs only).
+/// Copy a tree skipping symlinks entirely (regular files + dirs only),
+/// pruning `EXCLUDED_SKILL_DIRS` before descending — the mounted copy
+/// agrees with discovery on what is skill content.
+///
+/// PARITY: the copy loop of `_safe_skills_path` over `_walk_skill_tree`.
 fn copy_tree_skipping_symlinks(src: &Path, dst: &Path) {
     let _ = std::fs::create_dir_all(dst);
     fn visit(src: &Path, dst: &Path) {
@@ -414,12 +501,15 @@ fn copy_tree_skipping_symlinks(src: &Path, dst: &Path) {
             if sp.is_symlink() {
                 continue;
             }
-            let dp = dst.join(e.file_name());
             if sp.is_dir() {
+                if is_excluded_skill_dir(&e.file_name().to_string_lossy()) {
+                    continue;
+                }
+                let dp = dst.join(e.file_name());
                 let _ = std::fs::create_dir_all(&dp);
                 visit(&sp, &dp);
             } else if sp.is_file() {
-                let _ = std::fs::copy(&sp, &dp);
+                let _ = std::fs::copy(&sp, &dst.join(e.file_name()));
             }
         }
     }
@@ -477,10 +567,22 @@ fn collect_skill_files(dir: &Path, container_root: &str, out: &mut Vec<Mount>) {
     visit(dir, dir, container_root, out);
 }
 
-fn collect_files(dir: &Path, container_root: &str, out: &mut Vec<Mount>) {
+fn collect_files(
+    dir: &Path,
+    container_root: &str,
+    out: &mut Vec<Mount>,
+    mtime_cutoff: Option<std::time::SystemTime>,
+) {
     /// Walk *dir*; *root* is the original scan root so relative container
-    /// paths stay anchored there across recursion levels.
-    fn visit(dir: &Path, root: &Path, container_root: &str, out: &mut Vec<Mount>) {
+    /// paths stay anchored there across recursion levels. When
+    /// *mtime_cutoff* is set, only files modified at/after it are kept.
+    fn visit(
+        dir: &Path,
+        root: &Path,
+        container_root: &str,
+        out: &mut Vec<Mount>,
+        mtime_cutoff: Option<std::time::SystemTime>,
+    ) {
         let Ok(rd) = std::fs::read_dir(dir) else {
             return;
         };
@@ -490,8 +592,18 @@ fn collect_files(dir: &Path, container_root: &str, out: &mut Vec<Mount>) {
                 continue;
             }
             if p.is_dir() {
-                visit(&p, root, container_root, out);
+                visit(&p, root, container_root, out, mtime_cutoff);
             } else if p.is_file() {
+                if let Some(cutoff) = mtime_cutoff {
+                    let fresh = p
+                        .metadata()
+                        .and_then(|m| m.modified())
+                        .map(|t| t >= cutoff)
+                        .unwrap_or(false);
+                    if !fresh {
+                        continue;
+                    }
+                }
                 let rel = p
                     .strip_prefix(root)
                     .unwrap_or(Path::new(""))
@@ -504,7 +616,7 @@ fn collect_files(dir: &Path, container_root: &str, out: &mut Vec<Mount>) {
             }
         }
     }
-    visit(dir, dir, container_root, out);
+    visit(dir, dir, container_root, out, mtime_cutoff);
 }
 
 // Cache directories mirrored into remote backends: (new_subpath, old_name)
@@ -519,11 +631,24 @@ const CACHE_DIRS: &[(&str, &str)] = &[
     ("cache/delegation", "delegation_cache"),
     // Oversized tool results; host side is canonical.
     ("cache/spillover", "cache/spillover"),
+    // Byte-exact originals of pruned tool results (the stubs name them).
+    ("cache/pruned", "cache/pruned"),
+    // Unswept generated image/video deliverables (#126445): no legacy alias.
+    ("cache/generated", "cache/generated"),
     // Flat top-level desktop staging dirs (tui_gateway attach RPCs; no
     // legacy alias): vision uploads (#69575) and dropped binaries (#76577).
     ("images", "images"),
     ("attachments", "attachments"),
+    // Desktop stages large pastes here and attaches them as `@file:`;
+    // without a mount/sync entry remote backends never receive the bytes
+    // (#110174). No legacy alias.
+    ("composer-pastes", "composer-pastes"),
 ];
+
+// Generated deliverables are never swept, so only recent files sync —
+// otherwise every remote sync re-walks the whole generation history.
+const GENERATED_CACHE_SUBPATH: &str = "cache/generated";
+const MEDIA_CACHE_MAX_AGE_HOURS: u64 = 24;
 
 /// Yield `(host_dir, container_root)` per cache dir, always mapped to
 /// the *new* container layout. Missing dirs are created: Docker
@@ -565,12 +690,29 @@ pub fn get_cache_directory_mounts(container_base: &str) -> Vec<Mount> {
 /// Map a host cache path to its mounted path under `container_base`.
 ///
 /// Returns the POSIX container path when `host_path` lives under one of the
-/// auto-mounted cache directories, else `None`.
+/// auto-mounted cache directories, else `None`. Also matches through
+/// symlinks: `@file:` expansion hands over RESOLVED paths while the mount
+/// roots keep HERMES_HOME's configured spelling (#103147).
 pub fn map_cache_path_to_container(host_path: &str, container_base: &str) -> Option<String> {
+    let mounts = get_cache_directory_mounts(container_base);
     let path = Path::new(host_path);
-    for mount in get_cache_directory_mounts(container_base) {
-        let host_dir = Path::new(&mount.host_path);
-        if let Ok(rel) = path.strip_prefix(host_dir) {
+    for mount in &mounts {
+        if let Ok(rel) = path.strip_prefix(Path::new(&mount.host_path)) {
+            return Some(format!(
+                "{}/{}",
+                mount.container_path.trim_end_matches('/'),
+                rel.to_string_lossy()
+            ));
+        }
+    }
+    // Resolved-path fallback: the caller may hand over a canonicalized path
+    // (symlinked home) while the mounts keep the configured spelling.
+    let real = Path::new(host_path).canonicalize().ok()?;
+    for mount in &mounts {
+        let root = Path::new(&mount.host_path)
+            .canonicalize()
+            .unwrap_or_else(|_| PathBuf::from(&mount.host_path));
+        if let Ok(rel) = real.strip_prefix(&root) {
             return Some(format!(
                 "{}/{}",
                 mount.container_path.trim_end_matches('/'),
@@ -643,12 +785,26 @@ pub fn from_agent_visible_cache_path(container_path: &str, container_base: &str)
 
 /// Return individual (host_path, container_path) entries for cache files.
 ///
-/// PARITY: `iter_cache_files` (upstream lines 357-361) — existing dirs
+/// PARITY: `iter_cache_files` (upstream lines 432-447) — existing dirs
 /// only (no creation on the enumerate path), symlinks skipped.
+/// `cache/generated` is never swept, so only its files from the last
+/// `MEDIA_CACHE_MAX_AGE_HOURS` are synced.
 pub fn iter_cache_files(container_base: &str) -> Vec<Mount> {
+    let gen_root = format!(
+        "{}/{}",
+        container_base.trim_end_matches('/'),
+        GENERATED_CACHE_SUBPATH
+    );
+    let cutoff = std::time::SystemTime::now()
+        - std::time::Duration::from_secs(MEDIA_CACHE_MAX_AGE_HOURS * 3600);
     let mut result = Vec::new();
     for (host_dir, container_root) in cache_dir_roots(container_base, false) {
-        collect_files(&host_dir, &container_root, &mut result);
+        let recent_only = if container_root == gen_root {
+            Some(cutoff)
+        } else {
+            None
+        };
+        collect_files(&host_dir, &container_root, &mut result, recent_only);
     }
     result
 }

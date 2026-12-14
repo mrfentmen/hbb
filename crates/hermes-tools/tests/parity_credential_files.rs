@@ -332,7 +332,7 @@ fn cache_empty_home_creates_mounts() {
     let home = init_home("cache_empty");
     with_home(&home, || {
         let mounts = get_cache_directory_mounts("/root/.hermes");
-        assert_eq!(mounts.len(), 10);
+        assert_eq!(mounts.len(), 13);
         assert!(home.join("cache/documents").is_dir());
     });
     let _ = std::fs::remove_dir_all(&home);
@@ -629,8 +629,9 @@ fn ssh_backend_maps_under_remote_home() {
 }
 
 #[test]
-fn dict_path_is_not_stripped() {
-    // Upstream strips string entries but NOT dict path values.
+fn dict_path_is_stripped_like_string_entries() {
+    // Upstream strips the final value for BOTH forms (`rel_path =
+    // entry.strip()` runs after the dict `or` chain).
     let h = init_home("dict_trim");
     with_home(&h, || {
         std::fs::write(h.join("tok.json"), "{}").unwrap();
@@ -638,8 +639,238 @@ fn dict_path_is_not_stripped() {
             &[serde_json::json!({"path": " tok.json "})],
             "/root/.hermes",
         );
-        // Untrimmed " tok.json " fails containment → reported missing.
-        assert_eq!(missing, vec![" tok.json ".to_string()]);
+        assert_eq!(missing.len(), 0);
+        let mounts = get_credential_file_mounts();
+        assert_eq!(mounts.len(), 1);
+        assert_eq!(mounts[0].container_path, "/root/.hermes/tok.json");
+    });
+    let _ = std::fs::remove_dir_all(&h);
+}
+
+#[test]
+fn dict_empty_path_falls_back_to_name() {
+    // Upstream `or` chain: `{"path": "", "name": "x"}` registers `x`.
+    let h = init_home("dict_fallback");
+    with_home(&h, || {
+        std::fs::write(h.join("named.json"), "{}").unwrap();
+        let missing = register_credential_files(
+            &[serde_json::json!({"path": "", "name": "named.json"})],
+            "/root/.hermes",
+        );
+        assert_eq!(missing.len(), 0);
+        let mounts = get_credential_file_mounts();
+        assert_eq!(mounts.len(), 1);
+        assert_eq!(mounts[0].container_path, "/root/.hermes/named.json");
+    });
+    let _ = std::fs::remove_dir_all(&h);
+}
+
+// ── a6d60ed gaps ─────────────────────────────────────────────────────
+
+#[test]
+fn excluded_dirs_include_locks_and_dist_swap() {
+    use hermes_tools::credential_files::EXCLUDED_SKILL_DIRS;
+    assert!(EXCLUDED_SKILL_DIRS.contains(&".locks"));
+    assert!(EXCLUDED_SKILL_DIRS.contains(&".hermes-dist"));
+}
+
+#[cfg(unix)]
+#[test]
+fn sanitized_copy_skips_bookkeeping_dirs() {
+    // The symlink-safe copy is what gets mounted, so it must apply the
+    // same EXCLUDED_SKILL_DIRS rule as the per-file sync path.
+    let h = init_home("skills_copy_prune");
+    with_home(&h, || {
+        let skills = h.join("skills");
+        std::fs::create_dir_all(skills.join("cat/myskill/references")).unwrap();
+        std::fs::write(skills.join("cat/myskill/SKILL.md"), "# skill").unwrap();
+        std::fs::write(skills.join("cat/myskill/references/api.md"), "ref").unwrap();
+        for excluded in [".hub", ".curator_backups", "node_modules", ".locks"] {
+            let junk = skills.join(excluded).join("vendored");
+            std::fs::create_dir_all(&junk).unwrap();
+            std::fs::write(junk.join("blob.bin"), vec![0u8; 64]).unwrap();
+        }
+        let secret = h.join("secret.txt");
+        std::fs::write(&secret, "TOP SECRET").unwrap();
+        std::os::unix::fs::symlink(&secret, skills.join("evil_link")).unwrap();
+
+        let mounts = get_skills_directory_mount("/root/.hermes");
+        let safe = std::path::Path::new(&mounts[0].host_path);
+        assert_ne!(safe, skills.as_path());
+        assert!(safe.join("cat/myskill/SKILL.md").exists());
+        assert!(safe.join("cat/myskill/references/api.md").exists());
+        assert!(!safe.join("evil_link").exists());
+        for excluded in [".hub", ".curator_backups", "node_modules", ".locks"] {
+            assert!(!safe.join(excluded).exists(), "{excluded}");
+        }
+    });
+    let _ = std::fs::remove_dir_all(&h);
+}
+
+#[test]
+fn cache_dirs_include_pruned_generated_and_pastes() {
+    let h = init_home("cache_new2");
+    with_home(&h, || {
+        let mounts = get_cache_directory_mounts("/root/.hermes");
+        let containers: Vec<_> = mounts.iter().map(|m| m.container_path.clone()).collect();
+        assert!(containers.contains(&"/root/.hermes/cache/pruned".to_string()));
+        assert!(containers.contains(&"/root/.hermes/cache/generated".to_string()));
+        assert!(containers.contains(&"/root/.hermes/composer-pastes".to_string()));
+        assert!(h.join("cache/generated").is_dir());
+        assert!(h.join("composer-pastes").is_dir());
+    });
+    let _ = std::fs::remove_dir_all(&h);
+}
+
+#[test]
+fn iter_cache_files_only_syncs_recent_generated() {
+    // cache/generated is never swept: only its last-24h files sync.
+    let h = init_home("iter_gen_age");
+    with_home(&h, || {
+        let gen = h.join("cache/generated/images");
+        std::fs::create_dir_all(&gen).unwrap();
+        std::fs::write(gen.join("fresh.png"), [0x89, 0x50]).unwrap();
+        let stale = gen.join("stale.png");
+        std::fs::write(&stale, [0x89, 0x50]).unwrap();
+        let old = std::time::SystemTime::now() - std::time::Duration::from_secs(25 * 3600);
+        std::fs::File::options()
+            .write(true)
+            .open(&stale)
+            .unwrap()
+            .set_modified(old)
+            .unwrap();
+        let entries = iter_cache_files("/root/.hermes");
+        let names: Vec<String> = entries
+            .iter()
+            .map(|e| {
+                std::path::Path::new(&e.container_path)
+                    .file_name()
+                    .unwrap()
+                    .to_string_lossy()
+                    .into_owned()
+            })
+            .collect();
+        assert!(names.contains(&"fresh.png".to_string()));
+        assert!(!names.contains(&"stale.png".to_string()));
+    });
+    let _ = std::fs::remove_dir_all(&h);
+}
+
+#[cfg(unix)]
+#[test]
+fn map_cache_path_matches_through_symlinked_home() {
+    // @file: expansion resolves the staged path, but mount roots keep
+    // HERMES_HOME's symlinked spelling; the resolved path must still map.
+    let real_home = tmp_home("real_home_map");
+    let _ = std::fs::remove_dir_all(&real_home);
+    std::fs::create_dir_all(real_home.join("attachments")).unwrap();
+    let link_home = tmp_home("link_home_map");
+    let _ = std::fs::remove_dir_all(&link_home);
+    std::os::unix::fs::symlink(&real_home, &link_home).unwrap();
+    with_home(&link_home, || {
+        let staged = link_home.join("attachments/paste.txt");
+        std::fs::write(&staged, "x").unwrap();
+        let resolved = staged.canonicalize().unwrap().to_string_lossy().into_owned();
+        assert_eq!(
+            map_cache_path_to_container(&resolved, "/root/.hermes"),
+            Some("/root/.hermes/attachments/paste.txt".to_string())
+        );
+        assert_eq!(
+            map_cache_path_to_container(&staged.to_string_lossy(), "/root/.hermes"),
+            Some("/root/.hermes/attachments/paste.txt".to_string())
+        );
+        let outside = real_home.join("notes.txt");
+        assert_eq!(
+            map_cache_path_to_container(&outside.to_string_lossy(), "/root/.hermes"),
+            None
+        );
+    });
+    let _ = std::fs::remove_dir_all(&real_home);
+    let _ = std::fs::remove_dir_all(&link_home);
+}
+
+#[test]
+fn mountable_service_token_is_exact_root_path() {
+    use hermes_tools::credential_files::is_mountable_service_token;
+    let h = init_home("carve_exact");
+    with_home(&h, || {
+        let nested = h.join("skills/g/google_token.json");
+        std::fs::create_dir_all(nested.parent().unwrap()).unwrap();
+        std::fs::write(&nested, "{}").unwrap();
+        assert!(!is_mountable_service_token(&nested.canonicalize().unwrap(), &h));
+        std::fs::write(h.join("google_token.json"), "{}").unwrap();
+        assert!(is_mountable_service_token(
+            &h.join("google_token.json").canonicalize().unwrap(),
+            &h
+        ));
+        assert!(!is_mountable_service_token(
+            &h.join("google_token.json").canonicalize().unwrap(),
+            &h.join("skills")
+        ));
+    });
+    let _ = std::fs::remove_dir_all(&h);
+}
+
+#[cfg(unix)]
+#[test]
+fn carve_out_name_symlinked_at_master_store_is_refused() {
+    // The carve-out judges the file a link resolves to, not the name it
+    // was requested by: google_token.json planted as a symlink to .env
+    // must not mount .env.
+    let h = init_home("carve_symlink");
+    with_home(&h, || {
+        std::fs::write(h.join(".env"), "K=V\n").unwrap();
+        std::os::unix::fs::symlink(h.join(".env"), h.join("google_token.json")).unwrap();
+        assert!(!register_credential_file("google_token.json", "/root/.hermes"));
+        assert!(!register_credential_file(".env", "/root/.hermes"));
+        assert_eq!(get_credential_file_mounts().len(), 0);
+    });
+    let _ = std::fs::remove_dir_all(&h);
+}
+
+#[test]
+fn service_token_and_client_secret_mount() {
+    let h = init_home("svc_tokens");
+    with_home(&h, || {
+        std::fs::write(h.join("google_token.json"), "{}").unwrap();
+        std::fs::write(h.join("google_client_secret.json"), "{}").unwrap();
+        assert_eq!(
+            register_credential_files(
+                &[json!("google_token.json"), json!("google_client_secret.json")],
+                "/root/.hermes"
+            ),
+            Vec::<String>::new()
+        );
+        let mut paths: Vec<String> = get_credential_file_mounts()
+            .iter()
+            .map(|m| m.container_path.clone())
+            .collect();
+        paths.sort();
+        assert_eq!(
+            paths,
+            vec![
+                "/root/.hermes/google_client_secret.json".to_string(),
+                "/root/.hermes/google_token.json".to_string(),
+            ]
+        );
+    });
+    let _ = std::fs::remove_dir_all(&h);
+}
+
+#[test]
+fn config_master_store_refused_service_token_mounts() {
+    // Config entries honor the same master-store guard as registrations.
+    let h = init_home("cfg_guard");
+    with_home(&h, || {
+        std::fs::write(h.join(".env"), "K=V\n").unwrap();
+        std::fs::write(h.join("google_token.json"), "{}").unwrap();
+        set_terminal_credential_files(Some(vec![
+            ".env".to_string(),
+            "google_token.json".to_string(),
+        ]));
+        let mounts = get_credential_file_mounts();
+        assert_eq!(mounts.len(), 1);
+        assert_eq!(mounts[0].container_path, "/root/.hermes/google_token.json");
     });
     let _ = std::fs::remove_dir_all(&h);
 }
