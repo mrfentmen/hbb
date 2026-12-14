@@ -1393,7 +1393,7 @@ fn drawing_xml(anchors: &[(String, usize)]) -> String {
 }
 
 fn table_xml(id: u32, spec: &TableSpec, headers: &[String]) -> String {
-    let (sc, sr, ec, _er) = range_boundaries(&spec.range).expect("validated");
+    let (sc, _sr, ec, _er) = range_boundaries(&spec.range).expect("validated");
     let count = (ec - sc + 1) as usize;
     let mut cols = String::new();
     for i in 0..count {
@@ -1572,7 +1572,7 @@ pub fn create_xlsx_bytes(spec: &Value) -> Result<(Vec<u8>, Vec<String>), XlsxCre
                 .iter()
                 .map(|(k, v)| (column_index_from_string(k).expect("validated"), *v))
                 .collect();
-            cols.sort();
+            cols.sort_by_key(|(idx, _)| *idx);
             for (idx, w) in cols {
                 xml.push_str(&format!(
                     "<col min=\"{idx}\" max=\"{idx}\" width=\"{w}\" customWidth=\"1\"/>"
@@ -1696,7 +1696,7 @@ pub fn create_xlsx_bytes(spec: &Value) -> Result<(Vec<u8>, Vec<String>), XlsxCre
                 comments.push((cell_coordinate(*c, *r), n.clone()));
             }
         }
-        comments.sort();
+        comments.sort_by(|a, b| a.0.cmp(&b.0));
         // table parts
         if !sheet.tables.is_empty() {
             xml.push_str(&format!("<tableParts count=\"{}\">", sheet.tables.len()));
