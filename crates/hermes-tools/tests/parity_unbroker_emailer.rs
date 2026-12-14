@@ -229,9 +229,9 @@ fn send_now(
     env_map: &BTreeMap<String, String>,
     open: impl FnMut(&str, u16) -> Result<FakeSmtp, SmtpError>,
     opts: &SendOptions,
-    sleeps: &mut Vec<f64>,
-    clock: &mut f64,
+    time: (&mut Vec<f64>, &mut f64),
 ) -> Result<hermes_tools::unbroker_emailer::SendReceipt, EmailerError> {
+    let (sleeps, clock) = time;
     let tmp = tempfile::TempDir::new().expect("tempdir");
     let state = tmp.path().join("email-rate.json");
     let mut sleep = |d: f64| sleeps.push(d);
@@ -270,8 +270,7 @@ fn send_locks_recipient_to_broker() {
             Ok(FakeSmtp::clean(l.clone(), false))
         },
         &SendOptions::default(),
-        &mut sleeps,
-        &mut clock,
+        (&mut sleeps, &mut clock),
     )
     .expect("send");
     assert_eq!(out.to, "privacy@radaris.example");
@@ -299,8 +298,7 @@ fn send_locks_recipient_to_broker() {
             ))
         },
         &SendOptions::default(),
-        &mut sleeps2,
-        &mut clock2,
+        (&mut sleeps2, &mut clock2),
     )
     .expect_err("arbitrary recipient must be refused");
     assert!(matches!(err, EmailerError::RecipientNotAllowed { .. }));
@@ -322,8 +320,7 @@ fn send_needs_configuration_and_recipient() {
             ))
         },
         &SendOptions::default(),
-        &mut sleeps,
-        &mut clock,
+        (&mut sleeps, &mut clock),
     )
     .expect_err("unconfigured");
     assert_eq!(err, EmailerError::SmtpNotConfigured);
@@ -346,8 +343,7 @@ fn send_needs_configuration_and_recipient() {
             ))
         },
         &SendOptions::default(),
-        &mut sleeps,
-        &mut clock,
+        (&mut sleeps, &mut clock),
     )
     .expect_err("no recipient");
     assert_eq!(err, EmailerError::NoRecipient("x".to_string()));
@@ -375,8 +371,7 @@ fn send_refuses_login_when_starttls_is_stripped() {
             Ok(s)
         },
         &SendOptions::default(),
-        &mut sleeps,
-        &mut clock,
+        (&mut sleeps, &mut clock),
     )
     .expect_err("downgrade must fail");
     assert!(matches!(err, EmailerError::TlsNotOffered(_)));
@@ -402,8 +397,7 @@ fn send_accepts_already_tls_connection() {
             Ok(FakeSmtp::clean(l.clone(), true))
         },
         &SendOptions::default(),
-        &mut sleeps,
-        &mut clock,
+        (&mut sleeps, &mut clock),
     )
     .expect("already-TLS sends");
     assert_eq!(out.attempts, 1);
@@ -432,8 +426,7 @@ fn send_does_not_retry_certificate_failure() {
             Ok(s)
         },
         &SendOptions::default(),
-        &mut sleeps,
-        &mut clock,
+        (&mut sleeps, &mut clock),
     )
     .expect_err("bad cert must fail");
     assert!(
@@ -461,8 +454,7 @@ fn send_upgrades_plaintext_before_login() {
             Ok(FakeSmtp::clean(l.clone(), false))
         },
         &SendOptions::default(),
-        &mut sleeps,
-        &mut clock,
+        (&mut sleeps, &mut clock),
     )
     .expect("upgrade then send");
     let log = log.borrow();
@@ -494,8 +486,7 @@ fn send_retries_transient_then_succeeds_with_backoff() {
             Ok(s)
         },
         &SendOptions::default(),
-        &mut sleeps,
-        &mut clock,
+        (&mut sleeps, &mut clock),
     )
     .expect("retry succeeds");
     assert_eq!(out.attempts, 2);
@@ -518,8 +509,7 @@ fn send_permanent_refusal_does_not_retry() {
             Ok(s)
         },
         &SendOptions::default(),
-        &mut sleeps,
-        &mut clock,
+        (&mut sleeps, &mut clock),
     )
     .expect_err("auth failure is permanent");
     assert!(matches!(err, EmailerError::SmtpPermanent(_)));
@@ -545,8 +535,7 @@ fn send_exhausts_transient_retries() {
             Ok(s)
         },
         &opts,
-        &mut sleeps,
-        &mut clock,
+        (&mut sleeps, &mut clock),
     )
     .expect_err("retries run out");
     assert_eq!(
