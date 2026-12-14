@@ -82,6 +82,7 @@ pub mod tool_output_limits;
 pub mod tool_result_storage;
 pub mod tour_presets;
 pub mod tts_text_normalize;
+pub mod unbroker_emailer;
 pub mod validate;
 pub mod validate_dcf;
 pub mod web;
