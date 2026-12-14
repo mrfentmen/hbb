@@ -209,7 +209,7 @@ pub fn range_boundaries(range: &str) -> Result<(u32, u32, u32, u32), XlsxCreateE
         split_coord(start).map_err(|_| XlsxCreateError::InvalidRange(range.to_string()))?;
     let (ec, er) =
         split_coord(end).map_err(|_| XlsxCreateError::InvalidRange(range.to_string()))?;
-    Ok((sc.min(ec), sr.min(er), sc.max(ec), er.max(er)))
+    Ok((sc.min(ec), sr.min(er), sc.max(ec), sr.max(er)))
 }
 
 /// Upstream `apply_cell` formula rule: leading `=` optional, stored with `=`.
@@ -467,7 +467,7 @@ fn escape_xml(s: &str) -> String {
             '<' => out.push_str("&lt;"),
             '>' => out.push_str("&gt;"),
             '"' => out.push_str("&quot;"),
-            '\'' => out.push_str("&apos;"),
+            // Upstream leaves apostrophes literal; legal in text and double-quoted attributes.
             _ => out.push(ch),
         }
     }
