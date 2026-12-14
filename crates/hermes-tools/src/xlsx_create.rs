@@ -1549,8 +1549,8 @@ pub fn create_xlsx_bytes(spec: &Value) -> Result<(Vec<u8>, Vec<String>), XlsxCre
         // sheetViews / freeze
         if let Some(f) = &sheet.freeze {
             let (fc, fr) = split_coord(f)?;
-            let xs = if fc > 1 { fc - 1 } else { 0 };
-            let ys = if fr > 1 { fr - 1 } else { 0 };
+            let xs = fc.saturating_sub(1);
+            let ys = fr.saturating_sub(1);
             let pane = if xs > 0 && ys > 0 {
                 "bottomRight"
             } else if xs > 0 {
@@ -1603,8 +1603,7 @@ pub fn create_xlsx_bytes(spec: &Value) -> Result<(Vec<u8>, Vec<String>), XlsxCre
                     xml.push_str(&cell_xml(r, c, cell, sid));
                 }
                 xml.push_str("</row>");
-            } else if h.is_some() {
-                let ht = h.expect("present");
+            } else if let Some(ht) = h {
                 xml.push_str(&format!("<row r=\"{r}\" ht=\"{ht}\" customHeight=\"1\"/>"));
             }
         }
@@ -1830,13 +1829,11 @@ pub fn create_xlsx_bytes(spec: &Value) -> Result<(Vec<u8>, Vec<String>), XlsxCre
             ));
         }
         // Hyperlink rels use distinct ids to avoid colliding with table ids.
-        let mut hyp_start = 100u32;
-        for (_, url) in hypers.iter() {
+        for (hyp_start, (_, url)) in (100u32..).zip(hypers.iter()) {
             rels_parts.push(format!(
                 "<Relationship Id=\"rIdHyp{hyp_start}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink\" Target=\"{}\" TargetMode=\"External\"/>",
                 escape_xml(url)
             ));
-            hyp_start += 1;
         }
         // Fix hyperlink rIds in sheet xml to match rels (rIdHyp100...).
         if !hypers.is_empty() {
