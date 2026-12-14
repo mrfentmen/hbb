@@ -7,12 +7,11 @@
 //! builder, prompt filtering, and the per-`type` print branches).
 
 use hermes_tools::comfyui_ws_monitor::{
-    build_ws_url, color_enabled, connect_diagnostic, fmt_color, format_log,
-    host_part_of, is_cloud_host, missing_websocket_error, new_client_id,
-    parse_binary_frame, preview_ext, preview_filename, preview_saved_line,
-    py_float_str, py_str, py_str_list, py_truthy, render_text_frame,
-    render_text_message, resolve_api_key_value, should_keep_message,
-    split_host, truncate_chars, BinaryFrame, WsMonitorConfig, BINARY_PREVIEW_IMAGE,
+    build_ws_url, color_enabled, connect_diagnostic, fmt_color, format_log, host_part_of,
+    is_cloud_host, missing_websocket_error, new_client_id, parse_binary_frame, preview_ext,
+    preview_filename, preview_saved_line, py_float_str, py_str, py_str_list, py_truthy,
+    render_text_frame, render_text_message, resolve_api_key_value, should_keep_message, split_host,
+    truncate_chars, BinaryFrame, WsMonitorConfig, BINARY_PREVIEW_IMAGE,
     BINARY_PREVIEW_IMAGE_WITH_METADATA, BINARY_TEXT, CYAN, DEFAULT_LOCAL_HOST,
     DEFAULT_TIMEOUT_SECS, DIM, ENV_API_KEY, IMAGE_TYPE_JPEG, IMAGE_TYPE_PNG,
 };
@@ -55,8 +54,14 @@ fn log_prefix_matches_common() {
 #[test]
 fn missing_websocket_payload_matches_upstream() {
     let v = missing_websocket_error();
-    assert_eq!(v.get("error").and_then(|x| x.as_str()), Some("websocket-client not installed"));
-    assert_eq!(v.get("install").and_then(|x| x.as_str()), Some("pip install websocket-client"));
+    assert_eq!(
+        v.get("error").and_then(|x| x.as_str()),
+        Some("websocket-client not installed")
+    );
+    assert_eq!(
+        v.get("install").and_then(|x| x.as_str()),
+        Some("pip install websocket-client")
+    );
 }
 
 #[test]
@@ -86,7 +91,11 @@ fn binary_preview_jpg() {
     let data = frame(&[&be(1), &be(1), b"IMG"]);
     let out = parse_binary_frame(&data).unwrap();
     match out {
-        BinaryFrame::Preview { image_type, ext, image_bytes } => {
+        BinaryFrame::Preview {
+            image_type,
+            ext,
+            image_bytes,
+        } => {
             assert_eq!(image_type, 1);
             assert_eq!(ext, "jpg");
             assert_eq!(image_bytes, b"IMG");
@@ -98,9 +107,13 @@ fn binary_preview_jpg() {
 #[test]
 fn binary_preview_png_and_bin() {
     let png = frame(&[&be(1), &be(2), b"X"]);
-    assert!(matches!(parse_binary_frame(&png).unwrap(), BinaryFrame::Preview { ext, .. } if ext == "png"));
+    assert!(
+        matches!(parse_binary_frame(&png).unwrap(), BinaryFrame::Preview { ext, .. } if ext == "png")
+    );
     let other = frame(&[&be(1), &be(9), b"X"]);
-    assert!(matches!(parse_binary_frame(&other).unwrap(), BinaryFrame::Preview { ext, .. } if ext == "bin"));
+    assert!(
+        matches!(parse_binary_frame(&other).unwrap(), BinaryFrame::Preview { ext, .. } if ext == "bin")
+    );
     assert_eq!(preview_ext(&parse_binary_frame(&png).unwrap()), "png");
 }
 
@@ -114,7 +127,10 @@ fn binary_preview_with_metadata_valid_json() {
     data.extend_from_slice(b"PIX");
     let out = parse_binary_frame(&data).unwrap();
     match out {
-        BinaryFrame::PreviewWithMetadata { metadata, image_bytes } => {
+        BinaryFrame::PreviewWithMetadata {
+            metadata,
+            image_bytes,
+        } => {
             assert_eq!(metadata.get("node").and_then(|v| v.as_str()), Some("3"));
             assert_eq!(image_bytes, b"PIX");
         }
@@ -179,7 +195,13 @@ fn binary_text_truncated_nid_is_none() {
 fn binary_unknown_reports_type_and_size() {
     let data = frame(&[&be(99), &be(0), b"zz"]);
     let out = parse_binary_frame(&data).unwrap();
-    assert_eq!(out, BinaryFrame::Unknown { type_code: 99, size: data.len() });
+    assert_eq!(
+        out,
+        BinaryFrame::Unknown {
+            type_code: 99,
+            size: data.len()
+        }
+    );
 }
 
 // ---------------------------------------------------------------------------
@@ -223,7 +245,10 @@ fn split_host_prepends_http_and_keeps_base_path() {
     assert_eq!(netloc, "127.0.0.1:8188");
     assert_eq!(path, "/foo/");
     let (scheme, netloc, path) = split_host("https://cloud.comfy.org/base");
-    assert_eq!((scheme.as_str(), netloc.as_str(), path.as_str()), ("https", "cloud.comfy.org", "/base"));
+    assert_eq!(
+        (scheme.as_str(), netloc.as_str(), path.as_str()),
+        ("https", "cloud.comfy.org", "/base")
+    );
 }
 
 #[test]
@@ -248,7 +273,10 @@ fn build_ws_url_preserves_base_path_and_bare_host() {
 
 #[test]
 fn host_part_strips_userinfo() {
-    assert_eq!(host_part_of("user:pass@example.com:8188"), "example.com:8188");
+    assert_eq!(
+        host_part_of("user:pass@example.com:8188"),
+        "example.com:8188"
+    );
     assert_eq!(host_part_of("example.com:8188"), "example.com:8188");
 }
 
@@ -292,7 +320,10 @@ fn py_helpers_match_python() {
     assert!(!py_truthy(Some(&json!(""))));
     assert!(!py_truthy(Some(&json!([]))));
     assert!(py_truthy(Some(&json!([1]))));
-    assert_eq!(py_str_list(&["1".to_string(), "2".to_string()]), "['1', '2']");
+    assert_eq!(
+        py_str_list(&["1".to_string(), "2".to_string()]),
+        "['1', '2']"
+    );
     assert_eq!(truncate_chars("abcdef", 3), "abc");
     assert_eq!(py_float_str(600.0), "600.0");
 }
@@ -324,13 +355,8 @@ fn render_status_and_start() {
     let missing = render_text_message("status", &json!({}), None, false).unwrap();
     assert_eq!(missing.lines, vec!["[status] queue_remaining=?"]);
 
-    let m = render_text_message(
-        "execution_start",
-        &json!({"prompt_id": "p1"}),
-        None,
-        false,
-    )
-    .unwrap();
+    let m =
+        render_text_message("execution_start", &json!({"prompt_id": "p1"}), None, false).unwrap();
     assert_eq!(m.lines, vec!["[start] prompt_id=p1"]);
 }
 
@@ -515,13 +541,8 @@ fn render_frame_rejects_bad_json() {
 
 #[test]
 fn colored_output_wraps_with_ansi() {
-    let m = render_text_message(
-        "execution_start",
-        &json!({"prompt_id": "p1"}),
-        None,
-        true,
-    )
-    .unwrap();
+    let m =
+        render_text_message("execution_start", &json!({"prompt_id": "p1"}), None, true).unwrap();
     assert!(m.lines[0].starts_with("\x1b[1m"));
     assert!(m.lines[0].ends_with("\x1b[0m"));
 }
@@ -537,7 +558,10 @@ fn config_builds_ws_url_and_resolves_key() {
         false,
         600.0,
     );
-    assert_eq!(cfg.ws_url(), "wss://cloud.comfy.org/ws?clientId=cid&token=k");
+    assert_eq!(
+        cfg.ws_url(),
+        "wss://cloud.comfy.org/ws?clientId=cid&token=k"
+    );
 }
 
 #[test]

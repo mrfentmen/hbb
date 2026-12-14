@@ -108,8 +108,7 @@ pub fn missing_websocket_error() -> Value {
 pub fn new_client_id() -> String {
     use std::io::Read;
     let mut bytes = [0u8; 16];
-    let mut rng =
-        std::fs::File::open("/dev/urandom").expect("open /dev/urandom");
+    let mut rng = std::fs::File::open("/dev/urandom").expect("open /dev/urandom");
     rng.read_exact(&mut bytes).expect("read /dev/urandom");
     bytes[6] = (bytes[6] & 0x0f) | 0x40;
     bytes[8] = (bytes[8] & 0x3f) | 0x80;
@@ -230,11 +229,7 @@ fn hostname_of(host: &str) -> String {
             return authority[1..close].to_lowercase();
         }
     }
-    authority
-        .split(':')
-        .next()
-        .unwrap_or("")
-        .to_lowercase()
+    authority.split(':').next().unwrap_or("").to_lowercase()
 }
 
 /// `is_cloud_host`: exact `cloud.comfy.org` or any `*.comfy.org` hostname.
@@ -248,10 +243,7 @@ pub fn is_cloud_host(host: &str) -> bool {
 
 /// Pure core of `resolve_api_key`: CLI flag wins, else env; strip whitespace
 /// then surrounding single/double quotes; empty means `None`.
-pub fn resolve_api_key_value(
-    explicit: Option<&str>,
-    env_val: Option<&str>,
-) -> Option<String> {
+pub fn resolve_api_key_value(explicit: Option<&str>, env_val: Option<&str>) -> Option<String> {
     let raw = match explicit {
         Some(s) if !s.is_empty() => Some(s),
         _ => env_val,
@@ -303,8 +295,7 @@ pub fn build_ws_url(host: &str, client_id: &str, api_key: Option<&str>) -> Strin
     let (scheme, netloc, path) = split_host(host);
     let ws_scheme = if scheme == "https" { "wss" } else { "ws" };
     let base_path = path.trim_end_matches('/');
-    let mut url =
-        format!("{ws_scheme}://{netloc}{base_path}/ws?clientId={client_id}");
+    let mut url = format!("{ws_scheme}://{netloc}{base_path}/ws?clientId={client_id}");
     if is_cloud_host(host) {
         if let Some(key) = api_key {
             if !key.is_empty() {
@@ -401,10 +392,8 @@ pub fn parse_binary_frame(data: &[u8]) -> Option<BinaryFrame> {
         }
         let meta_bytes = &data[8..meta_end];
         let metadata = serde_json::from_slice::<Value>(meta_bytes).unwrap_or_else(|_| {
-            let raw: String = String::from_utf8_lossy(
-                &meta_bytes[..meta_bytes.len().min(200)],
-            )
-            .into_owned();
+            let raw: String =
+                String::from_utf8_lossy(&meta_bytes[..meta_bytes.len().min(200)]).into_owned();
             Value::Object(
                 [(String::from("raw"), Value::String(raw))]
                     .into_iter()
@@ -460,10 +449,7 @@ pub fn preview_saved_line(name: &str, len: usize) -> String {
 
 /// Keep this message given `--prompt-id` filtering: a missing `prompt_id`
 /// always passes; otherwise it must equal the filter.
-pub fn should_keep_message(
-    prompt_filter: Option<&str>,
-    pid: Option<&str>,
-) -> bool {
+pub fn should_keep_message(prompt_filter: Option<&str>, pid: Option<&str>) -> bool {
     match (prompt_filter, pid) {
         (Some(filter), Some(pid)) => filter == pid,
         _ => true,
@@ -545,9 +531,9 @@ pub fn render_text_message(
                 let mut keys: Vec<&String> = nodes.keys().collect();
                 keys.sort();
                 for k in keys {
-                    let running_flag = nodes.get(k).and_then(|n| {
-                        n.get("running").filter(|r| py_truthy(Some(r)))
-                    });
+                    let running_flag = nodes
+                        .get(k)
+                        .and_then(|n| n.get("running").filter(|r| py_truthy(Some(r))));
                     if running_flag.is_some() {
                         running.push(k.clone());
                     }
@@ -637,11 +623,7 @@ pub fn render_text_message(
                             ));
                         }
                     }
-                    _ => lines.push(fmt_color(
-                        &format!("  {}", py_str(Some(tb))),
-                        RED,
-                        color_on,
-                    )),
+                    _ => lines.push(fmt_color(&format!("  {}", py_str(Some(tb))), RED, color_on)),
                 }
             }
             let exit_code = prompt_filter.map(|_| 1);
@@ -667,8 +649,7 @@ pub fn render_text_message(
             vec![fmt_color(&format!("[notification] {v}"), DIM, color_on)]
         }
         _ => {
-            let dump =
-                serde_json::to_string(mdata).unwrap_or_else(|_| "{}".to_string());
+            let dump = serde_json::to_string(mdata).unwrap_or_else(|_| "{}".to_string());
             vec![fmt_color(
                 &format!("[{mtype}] {}", truncate_chars(&dump, 200)),
                 DIM,
@@ -745,6 +726,10 @@ impl WsMonitorConfig {
 
     /// WS URL for this monitor run.
     pub fn ws_url(&self) -> String {
-        build_ws_url(&self.host, &self.client_id, self.resolved_api_key().as_deref())
+        build_ws_url(
+            &self.host,
+            &self.client_id,
+            self.resolved_api_key().as_deref(),
+        )
     }
 }
