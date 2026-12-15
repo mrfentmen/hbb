@@ -99,6 +99,7 @@ pub mod slack_image_batch;
 pub mod telegram;
 pub mod telegram_chunking;
 pub mod telegram_media_retry;
+pub mod telegram_polling_probe;
 pub mod telegram_topic_transfer;
 
 /// Parity pins for `hermes_platform/__init__.py` @ `a6d60ed`: 5 lines, `imports: []`, no
