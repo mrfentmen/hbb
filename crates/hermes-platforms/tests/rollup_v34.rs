@@ -389,6 +389,11 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/telegram_chunking.rs",
     ),
     (
+        "telegram_polling_probe",
+        "hermes-platforms",
+        "tests/telegram_polling_probe.rs",
+    ),
+    (
         "durability",
         "hermes-batch",
         "tests/hardening_durability.rs",
@@ -597,6 +602,7 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
             "telegram_dashboard_card",
             "telegram_ingress",
             "telegram_chunking",
+            "telegram_polling_probe",
             "telegram_topic_transfer",
         ],
     ),
