@@ -340,8 +340,8 @@
 //! | waves shipped | 70 (V0–V69, vibe.md's headers, contiguous) |
 //! | tasks in the lane | 700 (every box 1–700 present in vibe.md) |
 //! | packages shipped | 2 (hermes-batch, hermes-platforms) |
-//! | evidence test files | 66 (65 claimed by rollup_v34's table + this rollup) |
-//! | test-file tests | 742 (732 across the 65 claimed files + this file's 10) |
+//! | evidence test files | 67 (66 claimed by rollup_v34's table + this rollup) |
+//! | test-file tests | 749 (739 across the 66 claimed files + this file's 10) |
 //! | production src unit tests | 152 (both crates' src trees) |
 //! | fixture files | 34 (19 platforms + 15 batch, all scanned) |
 //! | wave-8 evidence tests | 40 (four files × 10) |
@@ -2221,8 +2221,8 @@ fn task_692_reconcile_all_rollups_across_the_lanes_700_tasks() {
         .collect();
     assert_eq!(
         tests_claimed.len(),
-        66,
-        "task 692: rollup_v34's evidence-file table drifted (72 entries incl. \
+        67,
+        "task 692: rollup_v34's evidence-file table drifted (73 entries incl. \
          the 6 src pins)"
     );
     assert_eq!(
@@ -2755,8 +2755,8 @@ fn task_694_no_test_double_audit_for_all_production_code() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        39,
-        "task 694: expected the full production trees (platforms 36 + batch 3); \
+        40,
+        "task 694: expected the full production trees (platforms 37 + batch 3); \
          found {} — a source file moved; re-pin",
         sources.len()
     );
@@ -3139,8 +3139,8 @@ fn task_696_no_adapter_claims_support_without_a_real_caller() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        39,
-        "task 696: the production trees must be the pinned 39 files, found {}",
+        40,
+        "task 696: the production trees must be the pinned 40 files, found {}",
         sources.len()
     );
     for path in &sources {
@@ -3671,11 +3671,11 @@ const COMPLETION_REPORT: &[(&str, &str)] = &[
     ("packages shipped", "2 (hermes-batch, hermes-platforms)"),
     (
         "evidence test files",
-        "66 (65 claimed by rollup_v34's table + this rollup)",
+        "67 (66 claimed by rollup_v34's table + this rollup)",
     ),
     (
         "test-file tests",
-        "742 (732 across the 65 claimed files + this file's 10)",
+        "749 (739 across the 66 claimed files + this file's 10)",
     ),
     ("production src unit tests", "152 (both crates' src trees)"),
     ("fixture files", "34 (19 platforms + 15 batch, all scanned)"),
@@ -3738,8 +3738,8 @@ fn task_700_lane_completion_report_published() {
     let batch_tests = list_rs(&batch_dir().join("tests"));
     let test_files = platform_tests.len() + batch_tests.len();
     assert_eq!(
-        test_files, 66,
-        "task 700: the test-file count moved (65 claimed + this rollup) — re-pin"
+        test_files, 67,
+        "task 700: the test-file count moved (66 claimed + this rollup) — re-pin"
     );
     let mut test_fns = 0usize;
     for path in platform_tests.iter().chain(batch_tests.iter()) {
@@ -3748,8 +3748,8 @@ fn task_700_lane_completion_report_published() {
         test_fns += test_attr_count(&text);
     }
     assert_eq!(
-        test_fns, 742,
-        "task 700: the test-file test count moved (732 across the claimed \
+        test_fns, 749,
+        "task 700: the test-file test count moved (739 across the claimed \
          files + this file's 10) — re-pin"
     );
     let mut src_fns = 0usize;
