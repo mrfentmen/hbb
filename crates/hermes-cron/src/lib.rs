@@ -58,7 +58,6 @@ pub mod quota_hold;
 pub mod record;
 pub mod schedule;
 pub mod scheduler_bookkeeping;
-pub mod scheduler_delivery_standalone;
 pub mod scheduler_turn_verdict;
 pub mod ticker;
 pub mod tz;
@@ -113,13 +112,6 @@ pub use scheduler_bookkeeping::{
     classify_delivery_outcome, end_and_release_cron_session, fail_empty_response,
     finish_completed_run, finish_interrupted_run, BoundedCronSessionDB, DeliveryOutcome,
     EMPTY_RESPONSE_ERROR,
-};
-pub use scheduler_delivery_standalone::{
-    compute_obligation_id, delivery_state, is_reconnect_only, media_scaled_timeout,
-    queue_for_live_reconnect, request_never_left, standalone_send, DeliveryLedger, ErrorChain,
-    MediaFile, Obligation, QueueOutcome, StandaloneSendOutcome, StandaloneSendResult,
-    StandaloneSender, TargetDelivery, NEVER_LEFT_ERRORS, PRE_SEND_LIVE_REJECTIONS,
-    RECONNECT_ONLY_ERROR,
 };
 pub use scheduler_turn_verdict::{
     cron_failure_marker_error, refused_turn_error, CRON_FAILURE_MARKER,
