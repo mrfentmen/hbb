@@ -64,6 +64,7 @@ pub mod prompt_scan;
 pub mod quota_hold;
 pub mod record;
 pub mod schedule;
+pub mod scheduler_adoption;
 pub mod scheduler_bookkeeping;
 pub mod scheduler_delivery_room;
 pub mod scheduler_delivery_standalone;
@@ -128,6 +129,11 @@ pub use notepad::{
 pub use parse::{natural_to_cron, parse_clock, parse_duration, parse_schedule, ClockTime};
 pub use record::{JobRecord, Repeat};
 pub use schedule::Schedule;
+pub use scheduler_adoption::{
+    adopt_with_retry, is_contention, raise_if_never_adopted, retry_pause, AdoptionClock,
+    SqliteOperationalError, WorkerNeverAdoptedError, HANDOFF_ADOPTION_GRACE_SECONDS,
+    MAX_BACKOFF_SECONDS, SQLITE_BUSY, SQLITE_LOCKED,
+};
 pub use scheduler_bookkeeping::{
     classify_delivery_outcome, end_and_release_cron_session, fail_empty_response,
     finish_completed_run, finish_interrupted_run, BoundedCronSessionDB, DeliveryOutcome,
