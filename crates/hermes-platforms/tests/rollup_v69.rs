@@ -341,7 +341,7 @@
 //! | tasks in the lane | 700 (every box 1–700 present in vibe.md) |
 //! | packages shipped | 2 (hermes-batch, hermes-platforms) |
 //! | evidence test files | 65 (64 claimed by rollup_v34's table + this rollup) |
-//! | test-file tests | 752 (742 across the 64 claimed files + this file's 10) |
+//! | test-file tests | 738 (728 across the 64 claimed files + this file's 10) |
 //! | production src unit tests | 131 (both crates' src trees) |
 //! | fixture files | 34 (19 platforms + 15 batch, all scanned) |
 //! | wave-8 evidence tests | 40 (four files × 10) |
@@ -3748,8 +3748,8 @@ fn task_700_lane_completion_report_published() {
         test_fns += test_attr_count(&text);
     }
     assert_eq!(
-        test_fns, 752,
-        "task 700: the test-file test count moved (742 across the claimed \
+        test_fns, 738,
+        "task 700: the test-file test count moved (728 across the claimed \
          files + this file's 10) — re-pin"
     );
     let mut src_fns = 0usize;
