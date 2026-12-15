@@ -38,6 +38,8 @@
 //!   row shape, dedup and lifecycle match upstream (see module docs).
 //! - error scrubbing uses the crate-local masks in [`jobs_error_text`] until
 //!   `Cargo.toml` ownership permits the shared `hermes_logging` redactor.
+//! - `SupervisedTickerThread` uses an `Arc<AtomicBool>` stop flag and Rust
+//!   threads (not Python daemon threads); process exit terminates them.
 
 pub mod bot_chat_legacy;
 pub mod classify_items;
@@ -70,6 +72,7 @@ pub mod scheduler_delivery_room;
 pub mod scheduler_delivery_standalone;
 pub mod scheduler_detached_worker;
 pub mod scheduler_gateway_gate;
+pub mod scheduler_thread;
 pub mod scheduler_turn_verdict;
 pub mod scheduler_worker_env;
 pub mod scheduler_worktree_maintenance;
@@ -151,6 +154,7 @@ pub use scheduler_detached_worker::{
     close_late_session_db_result, defer_teardown_to_running_worker,
     reap_terminal_worker_in_background, DoneCallback, DoneFuture, StoreHandle, TeardownContext,
 };
+pub use scheduler_thread::SupervisedTickerThread;
 pub use scheduler_turn_verdict::{
     cron_failure_marker_error, refused_turn_error, CRON_FAILURE_MARKER,
 };
