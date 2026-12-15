@@ -3677,7 +3677,7 @@ const COMPLETION_REPORT: &[(&str, &str)] = &[
         "test-file tests",
         "733 (723 across the 64 claimed files + this file's 10)",
     ),
-    ("production src unit tests", "131 (both crates' src trees)"),
+    ("production src unit tests", "132 (both crates' src trees)"),
     ("fixture files", "34 (19 platforms + 15 batch, all scanned)"),
     ("wave-8 evidence tests", "40 (four files × 10)"),
     (
@@ -3768,8 +3768,8 @@ fn task_700_lane_completion_report_published() {
         }
     }
     assert_eq!(
-        src_fns, 131,
-        "task 700: the production src unit-test count moved (117 after #1174 + 14 availability in-file tests) — re-pin"
+        src_fns, 132,
+        "task 700: the production src unit-test count moved (131 after #1174/#1175 + host __init__ ALL test) — re-pin"
     );
     let mut fixtures = Vec::new();
     collect_files(&crate_dir().join("tests").join("fixtures"), &mut fixtures);
