@@ -40,6 +40,8 @@ pub mod browser_page_registry;
 pub mod checkpoints;
 pub mod compat;
 pub mod completion_notices;
+pub mod compat;
+pub mod completion_notices;
 pub mod compression;
 pub mod config;
 pub mod context;
