@@ -381,6 +381,8 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "telegram_chunking",
         "hermes-platforms",
         "tests/telegram_chunking.rs",
+    ),
+    (
         "telegram_polling_probe",
         "hermes-platforms",
         "tests/telegram_polling_probe.rs",
