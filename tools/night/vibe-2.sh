@@ -7,7 +7,7 @@
 # .night/vibe-2.lock and is released on exit whatever the outcome.
 set -u
 
-REPO="/Users/test/Desktop/hermes but better"
+REPO="/Users/test/hbb"
 PROMPT="$REPO/agents/night/vibe-2.md"
 STATE="$REPO/.night"
 LOCK="$STATE/vibe-2.lock"
@@ -61,9 +61,15 @@ date +%s > "$LAST"
 
 # --- one headless pass, killed at 17 minutes ---
 cd "$REPO" || exit 0
+# Runtime prompt copy: the tracked prompt names the original Desktop repo
+# path; cron-launched children cannot read Desktop (macOS TCC), so every
+# absolute path is rewritten to this TCC-free working copy before exec.
+RUNP=$(mktemp)
+trap 'rmdir "$LOCK" 2>/dev/null; rm -f "$RUNP"' EXIT
+sed 's|/Users/test/Desktop/hermes but better|/Users/test/hbb|g' "$PROMPT" > "$RUNP"
 codex exec --skip-git-repo-check \
   --dangerously-bypass-approvals-and-sandbox -C "$REPO" \
-  "$(cat "$PROMPT")" >> "$LOG" 2>&1 &
+  "$(cat "$RUNP")" >> "$LOG" 2>&1 &
 pid=$!
 ( sleep "$FLIGHT_LIMIT"; kill "$pid" 2>/dev/null ) &
 watchdog=$!
