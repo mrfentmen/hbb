@@ -8,7 +8,6 @@
 
 pub mod api_server_openai_routes;
 pub mod authz_mixin;
-pub mod base_post_delivery;
 pub mod bot_peer_notices;
 pub mod builtin_hooks;
 pub mod cgroup_cleanup;
@@ -33,11 +32,9 @@ pub mod server;
 pub mod session_authority;
 pub mod session_bot_state;
 pub mod session_controls;
-pub mod session_operator;
 pub mod session_persistence;
 pub mod session_policy;
 pub mod session_skin;
 pub mod session_stall;
-pub mod stuck_loop_counts;
 pub mod tui_gateway_env;
 pub mod webhook_targets;
