@@ -1,7 +1,7 @@
 # Buffy AFK cycle 25 — ledger verification and test-row gate
 
-State (2026-12-14, origin/main `429b6c8d`): strict completion **1.13%**
-(205/18093), production **3.18%** (203/6383). Header read from
+State (2026-12-14, origin/main `61065dc1`): strict completion **1.14%**
+(207/18093), production **3.21%** (205/6383). Header read from
 `CONVERSION-LEDGER.md`; counts recomputed with `jq` from
 `tools/inventory.json` and `tools/port_status.json` and they match.
 Skills active: ponytail, caveman, rust-best-practices. No local execution
@@ -82,7 +82,10 @@ Why the parity gate rejects them:
   and also waits in the queue. Their two rows stay `missing` until merged.
 - #1501 closed 10 rows with module + declaration + parity test evidence.
   #1503 regenerated the ledger once after that overlay.
-- `jq` cross-check on main: done 205, production 203, modules 18093/6383,
-  summary 205/105/17783 and 203/105/6075, package sums 205/105/17783,
-  `port_status` 310 keys / 205 done / 105 partial, 0 orphans, done sets equal.
-  Ledger header 1.13% (205/18093), production 3.18% (203/6383).
+- `jq` cross-check on main: done 207, production 205, modules 18093/6383,
+  summary 207/105/17781 and 205/105/6073, package sums 207/105/17781,
+  `port_status` 312 keys / 207 done / 105 partial, 0 orphans, done sets equal.
+  Ledger header 1.14% (207/18093), production 3.21% (205/6383).
+- #1174 `host.gpu_adapters` and #1175 `resolver.availability` rebased and
+  merged; overlay #1509 closed their two rows (in-file parity tests, 5 and
+  14 cases); ledger #1511 regenerated once.
