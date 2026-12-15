@@ -303,10 +303,10 @@ A stale ledger or a percentage without a pin is a process failure.
   of Python floats; no new timeout logic is invented.
 - None of the three modules has a dedicated upstream test at pin; seven
   derived tests pin their documented contracts with no oracle claim.
-- Rows set to `done`: `hermes_cli.config_key_notices` (2 tests),
-  `hermes_cli.cli_tui_wrap` (3 tests),
-  `hermes_cli.gateway_migrate_backends_timeouts` (2 tests). Inventory and
-  ledger regeneration are deferred — agent execution disabled (RULES §0.1).
+- Rows `hermes_cli.config_key_notices` (2 tests), `hermes_cli.cli_tui_wrap`
+  (3 tests) and `hermes_cli.gateway_migrate_backends_timeouts` (2 tests) stay
+  `missing` in this PR: the status overlay and ledger regeneration are
+  deferred to a separate delivery (RULES §0.1).
 
 ## 8. Retarget procedure
 
