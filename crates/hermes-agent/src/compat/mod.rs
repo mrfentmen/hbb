@@ -215,3 +215,6 @@ mod tests {
     }
 }
 pub mod finder;
+pub mod loaded_modules;
+
+pub use loaded_modules::rebind_loaded_modules;
