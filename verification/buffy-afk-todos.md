@@ -1,6 +1,6 @@
 # Buffy AFK cycles 25–27 — ledger, open-PR census and test-row gate
 
-State (2026-12-15, origin/main `71f9d070`): strict completion **1.14%**
+State (2026-12-15, origin/main `944859d31`): strict completion **1.14%**
 (207/18093), production **3.21%** (205/6383). Header read from
 `CONVERSION-LEDGER.md`; counts recomputed with `jq` from
 `tools/inventory.json` and `tools/port_status.json` and they match.
@@ -10,7 +10,10 @@ Skills active: ponytail, caveman, rust-best-practices. No local execution
 ## Open-PR census (2026-12-15)
 
 Query: `gh pr list --state open --limit 1000 --json number,mergeStateStatus,statusCheckRollup`
-on main `71f9d070`. It returned 771 open PRs; each one was classified.
+read at 2026-12-15 00:23 UTC. It returned 771 open PRs; each one was
+classified. GitHub resets mergeability to `UNKNOWN` when it recomputes, so a
+later run of the same query can show `UNKNOWN` for every PR; the split below
+is a snapshot of that read.
 
 | Merge state | Count |
 | --- | --- |
@@ -27,11 +30,14 @@ Grouped by the set of failing check names in each PR's rollup:
 | `repo gates` + both rust jobs | 8 | 3 |
 | no failing check in the rollup | 114 | 5 |
 
-- The 114 DIRTY PRs with no failing check are pure conflicts: the repair is a
-  rebase on main plus conflict resolution, as in the #1174/#1175 batch.
-- The 5 UNSTABLE PRs with no failing check have no failed conclusion in their
-  rollup (pending or cancelled runs); re-read `gh pr checks <n>` before
-  treating them as red.
+- Of the 114 DIRTY PRs with no failing check, 90 have every check green
+  (`SUCCESS` only): those are pure conflicts, and a rebase plus conflict
+  resolution, as in the #1174/#1175 batch, is the repair. The other 24 are not
+  proven green: 21 carry a neutral or cancelled conclusion and 3 have no runs,
+  so re-read `gh pr checks <n>` before calling a rebase enough.
+- The 5 UNSTABLE PRs with no failed conclusion are #543, #487, #451, #350 and
+  #312; re-read `gh pr checks <n>` and rerun cancelled runs before treating
+  them as red.
 - A check name is a job name. The failing test or lint step inside it needs one
   job log per PR (`gh api repos/mrfentmen/hbb/actions/jobs/<id>/logs`).
 
@@ -93,10 +99,10 @@ Why the parity gate rejects them:
 - #1501 closed 10 rows with module + declaration + parity test evidence.
   #1509 closed `hermes_platform.host.gpu_adapters` (5 in-file tests) and
   `hermes_platform.resolver.availability` (14 in-file tests, PARITY headers).
-- `jq` cross-check on main: done 207, production 205, modules 18093/6383,
-  summary 207/105/17781 and 205/105/6073, package sums 207/105/17781,
-  `port_status` 312 keys / 207 done / 105 partial, 0 orphans, done sets equal.
-  Ledger header 1.14% (207/18093), production 3.21% (205/6383).
+- Counts: see the state block above; `jq` cross-check this turn gave done 207,
+  production 205, modules 18093/6383, summary 207/105/17781 and 205/105/6073,
+  package sums 207/105/17781, `port_status` 312 keys / 207 done / 105 partial,
+  0 orphans, done sets equal.
 - #1196 `hermes_cli.config_defaults` merged but its row stays missing: no
   parity test references the module. #798's 21 `tests.tools` rows stay missing
   because those files document partial scope.
