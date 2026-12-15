@@ -1,7 +1,7 @@
 # Hermes Agent → Hermes Agent Rust Conversion Ledger
 
-**Current strict completion: 1.13% of all tracked upstream modules (205/18093).**
-Production-only strict completion: **3.18%** (203/6383 production modules).
+**Current strict completion: 1.14% of all tracked upstream modules (207/18093).**
+Production-only strict completion: **3.21%** (205/6383 production modules).
 
 > This file is generated from `tools/inventory.json`; update the source ledger in `tools/port_status.json`, regenerate the inventory, then run `cargo run -q -p xtask -- ledger`. Only `done` counts toward the percentage. `partial` is intentionally zero credit until its stated parity seams are closed. AGENTS: generated-only — query JSON summaries per AGENTS.md §2; never read this file whole.
 
@@ -9,8 +9,8 @@ Production-only strict completion: **3.18%** (203/6383 production modules).
 
 | Scope | Done | Partial | Missing | Strict completion | Lines |
 |---|---:|---:|---:|---:|---:|
-| All tracked modules | 205 | 105 | 17783 | 1.13% | 30,509/4,158,815 done LOC |
-| Production modules | 203 | 105 | 6075 | 3.18% | 30,416/1,791,438 done LOC |
+| All tracked modules | 207 | 105 | 17781 | 1.14% | 30,711/4,158,815 done LOC |
+| Production modules | 205 | 105 | 6073 | 3.21% | 30,618/1,791,438 done LOC |
 
 Inventory source: `/Users/test/Desktop/hermes but better/.upstream-pin/a6d60ed` at `2026-12-05T09:57:05`.
 
@@ -2429,13 +2429,13 @@ Every upstream Python module in the inventory has one row. Production rows are c
 | `hermes_platform.host.__init__` | production | P2 | 8 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `hermes_platform.host.darwin_pci` | production | P2 | 77 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `hermes_platform.host.facts` | production | P2 | 461 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `hermes_platform.host.gpu_adapters` | production | P2 | 85 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `hermes_platform.host.gpu_adapters` | production | P2 | 85 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `hermes_platform.host.products` | production | P2 | 57 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `hermes_platform.host.runtime` | production | P2 | 69 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `hermes_platform.host.summary` | production | P2 | 173 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `hermes_platform.resolver.__init__` | production | P2 | 29 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `hermes_platform.resolver.app` | production | P2 | 474 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
-| `hermes_platform.resolver.availability` | production | P2 | 117 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
+| `hermes_platform.resolver.availability` | production | P2 | 117 | ✅ done | Maintain parity evidence; no remaining task in this row. |
 | `hermes_platform.resolver.base` | production | P2 | 56 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `hermes_platform.resolver.core` | production | P2 | 149 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
 | `hermes_platform.resolver.git` | production | P2 | 307 | ⬜ missing | Read upstream module + tests; write tests first, implement, audit, build, test, ledger, commit. |
