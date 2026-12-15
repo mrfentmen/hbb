@@ -70,6 +70,7 @@ pub mod scheduler_delivery_standalone;
 pub mod scheduler_gateway_gate;
 pub mod scheduler_turn_verdict;
 pub mod scheduler_worker_env;
+pub mod scheduler_worktree_maintenance;
 pub mod skill_blueprints;
 pub mod suggestion_catalog;
 pub mod suggestions;
