@@ -70,8 +70,19 @@ pub fn clip(text: &str, limit: usize) -> String {
     out
 }
 
+fn truthy(value: &serde_json::Value) -> bool {
+    match value {
+        serde_json::Value::Null => false,
+        serde_json::Value::Bool(value) => *value,
+        serde_json::Value::Number(value) => value.as_f64().is_none_or(|value| value != 0.0),
+        serde_json::Value::String(value) => !value.is_empty(),
+        serde_json::Value::Array(value) => !value.is_empty(),
+        serde_json::Value::Object(value) => !value.is_empty(),
+    }
+}
+
 /// `_transcript_estimate` (lines 56-60). `estimate` is the caller's token
-/// counter; only user/assistant messages with content reach it.
+/// counter; only user/assistant messages with truthy content reach it.
 pub fn transcript_estimate(
     history: &[serde_json::Value],
     estimate: impl FnOnce(&[serde_json::Value]) -> i64,
