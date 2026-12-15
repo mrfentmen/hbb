@@ -35,6 +35,7 @@
 //! - error scrubbing uses the crate-local masks in [`jobs_error_text`] until
 //!   `Cargo.toml` ownership permits the shared `hermes_logging` redactor.
 
+pub mod classify_items;
 pub mod constants;
 pub mod cron_expr;
 pub mod delivery_origin;
