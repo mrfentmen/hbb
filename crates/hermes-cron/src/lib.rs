@@ -68,6 +68,7 @@ pub mod scheduler_adoption;
 pub mod scheduler_bookkeeping;
 pub mod scheduler_delivery_room;
 pub mod scheduler_delivery_standalone;
+pub mod scheduler_detached_worker;
 pub mod scheduler_gateway_gate;
 pub mod scheduler_turn_verdict;
 pub mod scheduler_worker_env;
@@ -145,6 +146,10 @@ pub use scheduler_delivery_standalone::{
     MediaFile, Obligation, QueueOutcome, StandaloneSendOutcome, StandaloneSendResult,
     StandaloneSender, TargetDelivery, NEVER_LEFT_ERRORS, PRE_SEND_LIVE_REJECTIONS,
     RECONNECT_ONLY_ERROR,
+};
+pub use scheduler_detached_worker::{
+    close_late_session_db_result, defer_teardown_to_running_worker,
+    reap_terminal_worker_in_background, DoneCallback, DoneFuture, StoreHandle, TeardownContext,
 };
 pub use scheduler_turn_verdict::{
     cron_failure_marker_error, refused_turn_error, CRON_FAILURE_MARKER,
