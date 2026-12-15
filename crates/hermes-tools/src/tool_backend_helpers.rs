@@ -311,6 +311,96 @@ pub fn resolve_provider_secret(
     String::new()
 }
 
+/// Pool-lookup seam for [`resolve_provider_secret_full`]: maps a pool key to
+/// the stored key, or `Err` when the read itself failed (disk error — the
+/// caller degrades to `""`, exactly like the upstream `except Exception`).
+pub type PoolLoader = dyn Fn(&str) -> Result<Option<String>, String>;
+
+/// Resolve a voice-provider API key with the full upstream precedence,
+/// including the injectable credential-pool and multiplex-scope seams.
+///
+/// Resolution order (upstream #68003 fix + multiplex rule):
+///
+/// 1. An explicit `config_value` from config.yaml.
+/// 2. Under an active multiplex turn (`multiplex_active`), the profile scope
+///    is authoritative: `scope_value` (trimmed) or `""` — never env, dotenv,
+///    or pool.
+/// 3. The scoped credential env read (profile secret scope; plain env read
+///    here — same deferred seam as [`resolve_provider_secret`]).
+/// 4. The dotenv/env-getter read (skipped when `env_suppressed`, the
+///    `env:<VAR>` suppression for `provider_id`).
+/// 5. The credential pool for `provider_id` then `custom:<provider_id>`
+///    (config.yaml `providers.<name>` entries pool under `custom:<name>`);
+///    a loader failure degrades to `""`, never raises.
+///
+/// Never raises — returns `""` when no key is found anywhere.
+///
+/// PARITY: tools/tool_backend_helpers.py `resolve_provider_secret`
+/// @ a6d60ed. `multiplex_active` + `scope_value` stand in for
+/// `agent.secret_scope.is_multiplex_active` / scope reads, `pool_loader` for
+/// `agent.credential_pool.load_pool`, and `env_suppressed` for
+/// `_env_source_suppressed` (all agent/ + CLI-crate seams unported here).
+#[allow(clippy::too_many_arguments)]
+pub fn resolve_provider_secret_full(
+    env_var: &str,
+    provider_id: &str,
+    config_value: &str,
+    env_getter: Option<&EnvGetter>,
+    env_suppressed: bool,
+    multiplex_active: bool,
+    scope_value: Option<&str>,
+    pool_loader: Option<&PoolLoader>,
+) -> String {
+    let value = config_value.trim();
+    if !value.is_empty() {
+        return value.to_string();
+    }
+    // Under an active multiplex turn the profile scope owns the read: it is
+    // consulted before (and instead of) env/dotenv/pool. Upstream this is
+    // `_scoped_credential` answering from the scope; the plain env read
+    // below only models the non-multiplexed turn.
+    if multiplex_active {
+        return scope_value.unwrap_or("").trim().to_string();
+    }
+    if !env_suppressed {
+        let key = scoped_credential(env_var);
+        if !key.is_empty() {
+            return key;
+        }
+    }
+    if !env_suppressed {
+        let key = match env_getter {
+            Some(getter) => getter(env_var).unwrap_or_default().trim().to_string(),
+            None => std::env::var(env_var)
+                .unwrap_or_default()
+                .trim()
+                .to_string(),
+        };
+        if !key.is_empty() {
+            return key;
+        }
+    }
+    if provider_id.is_empty() {
+        return String::new();
+    }
+    let Some(loader) = pool_loader else {
+        return String::new();
+    };
+    for pool_key in [provider_id.to_string(), format!("custom:{provider_id}")] {
+        let entry = match loader(&pool_key) {
+            Ok(entry) => entry,
+            Err(_) => return String::new(),
+        };
+        if let Some(key) = entry {
+            let key = key.trim().to_string();
+            if !key.is_empty() {
+                return key;
+            }
+        }
+    }
+    String::new()
+}
+
 /// Prefer the voice-tools key, but fall back to the normal OpenAI key.
 ///
 /// PARITY: tools/tool_backend_helpers.py `resolve_openai_audio_api_key`
