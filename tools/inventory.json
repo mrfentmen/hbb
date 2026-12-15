@@ -7,14 +7,14 @@
     "production_modules": 6383,
     "production_lines": 1791438,
     "status_counts": {
-      "done": 205,
+      "done": 207,
       "partial": 105,
-      "missing": 17783
+      "missing": 17781
     },
     "prod_status_counts": {
-      "done": 203,
+      "done": 205,
       "partial": 105,
-      "missing": 6075
+      "missing": 6073
     },
     "packages": {
       "tests.tui_gateway": {
@@ -954,8 +954,8 @@
         "lines": 1273,
         "modules": 8,
         "status": {
-          "done": 1,
-          "missing": 7
+          "done": 2,
+          "missing": 6
         }
       },
       "tests.computer_use": {
@@ -983,8 +983,8 @@
         "lines": 930,
         "modules": 7,
         "status": {
-          "missing": 6,
-          "done": 1
+          "missing": 5,
+          "done": 2
         }
       },
       "session_rules.route_entries": {
@@ -66467,7 +66467,7 @@
     "hermes_platform.resolver.availability": {
       "lines": 117,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "evals.browser_use.benchmark_browser_eval": {
@@ -81298,7 +81298,7 @@
     "hermes_platform.host.gpu_adapters": {
       "lines": 85,
       "imports": [],
-      "port_status": "missing",
+      "port_status": "done",
       "is_test": false
     },
     "evals.cron_error_diagnostics": {
