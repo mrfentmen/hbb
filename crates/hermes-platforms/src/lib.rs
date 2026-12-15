@@ -78,6 +78,7 @@ pub use resolver::availability::{
     availability, version_at_least, AppDef, AppResolver, Availability, AvailabilityState,
     HasRequirements, OFFERABLE,
 };
+pub use resolver::base::{Effort, Inspection, Probe, Probeable, Resolver};
 pub use resolver::known_dirs;
 pub use resolver::system_tool;
 pub use security::{
