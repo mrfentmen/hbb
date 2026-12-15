@@ -293,6 +293,20 @@ A stale ledger or a percentage without a pin is a process failure.
   and stubs none of the listed submodules — each is a separate parity row.
 - `tools/port_status.json` and ledger regeneration are deferred — agent
   execution disabled (RULES §0.1); CI or Buffy records the row.
+### Port-driver divergence log — `hermes_cli` notices/wrap/timeouts (a6d60ed)
+
+- `unknown_subkey_refusal` reuses the existing crate `colors::color`, so
+  `NO_COLOR`/`TERM=dumb`/non-TTY behavior is inherited, not reimplemented.
+- `wrap_rows` and `prefix_wrapped_rows` take the upstream `wrap` callable as
+  a generic closure; the wrapper itself belongs to the CLI panel owner.
+- The gateway migrate budgets are `f64` constants, the direct Rust equivalent
+  of Python floats; no new timeout logic is invented.
+- None of the three modules has a dedicated upstream test at pin; seven
+  derived tests pin their documented contracts with no oracle claim.
+- Rows `hermes_cli.config_key_notices` (2 tests), `hermes_cli.cli_tui_wrap`
+  (3 tests) and `hermes_cli.gateway_migrate_backends_timeouts` (2 tests) stay
+  `missing` in this PR: the status overlay and ledger regeneration are
+  deferred to a separate delivery (RULES §0.1).
 
 ## 8. Retarget procedure
 
