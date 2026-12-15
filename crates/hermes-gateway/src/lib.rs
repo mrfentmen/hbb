@@ -22,6 +22,7 @@ pub mod qqbot;
 pub mod readiness;
 pub mod relay;
 pub mod rich_sent_store;
+pub mod run_adapters;
 pub mod run_agent_cache;
 pub mod run_bootstrap;
 pub mod run_busy;
