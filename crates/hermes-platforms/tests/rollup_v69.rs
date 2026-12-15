@@ -340,9 +340,9 @@
 //! | waves shipped | 70 (V0–V69, vibe.md's headers, contiguous) |
 //! | tasks in the lane | 700 (every box 1–700 present in vibe.md) |
 //! | packages shipped | 2 (hermes-batch, hermes-platforms) |
-//! | evidence test files | 65 (64 claimed by rollup_v34's table + this rollup) |
-//! | test-file tests | 733 (723 across the 64 claimed files + this file's 10) |
-//! | production src unit tests | 131 (both crates' src trees) |
+//! | evidence test files | 66 (65 claimed by rollup_v34's table + this rollup) |
+//! | test-file tests | 737 (727 across the 65 claimed files + this file's 10) |
+//! | production src unit tests | 138 (both crates' src trees) |
 //! | fixture files | 34 (19 platforms + 15 batch, all scanned) |
 //! | wave-8 evidence tests | 40 (four files × 10) |
 //! | deferred-check rows | 12 (task 693's consolidated owner table) |
