@@ -220,3 +220,4 @@ pub mod moves;
 pub mod required_names;
 
 pub use loaded_modules::rebind_loaded_modules;
+pub use moves::MOVES;
