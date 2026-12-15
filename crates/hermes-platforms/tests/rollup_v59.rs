@@ -1131,8 +1131,8 @@ fn task_592_reconcile_v50_v54_rollups_with_v55_v58() {
     let claimed = evidence_file_paths(&r34);
     assert_eq!(
         claimed.len(),
-        56,
-        "task 592: rollup_v34's evidence-file table drifted (56 test-file pins)"
+        57,
+        "task 592: rollup_v34's evidence-file table drifted (57 test-file pins)"
     );
     for key in [
         "wave6_batch",
@@ -1463,8 +1463,8 @@ fn task_594_no_test_double_audit_for_wave_six_code() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        38,
-        "task 594: expected the full production trees (platforms 35 + batch 3); \
+        39,
+        "task 594: expected the full production trees (platforms 36 + batch 3); \
          found {} — a source file moved; re-pin",
         sources.len()
     );
@@ -1862,8 +1862,8 @@ fn task_596_no_adapter_claims_support_without_a_real_caller() {
     let sources = production_sources();
     assert_eq!(
         sources.len(),
-        38,
-        "task 596: the production trees must be the pinned 38 files, found {}",
+        39,
+        "task 596: the production trees must be the pinned 39 files, found {}",
         sources.len()
     );
     for path in &sources {

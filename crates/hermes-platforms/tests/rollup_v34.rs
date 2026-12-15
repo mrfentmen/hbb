@@ -338,6 +338,11 @@ const EVIDENCE_FILES: &[FileRef] = &[
         "tests/telegram_chunking.rs",
     ),
     (
+        "matrix_voice_mention",
+        "hermes-platforms",
+        "tests/matrix_voice_mention.rs",
+    ),
+    (
         "durability",
         "hermes-batch",
         "tests/hardening_durability.rs",
@@ -560,7 +565,7 @@ const WAVE_MATRIX: &[(&str, &str, &str, &str, &[&str])] = &[
         "71–80",
         "additional platforms",
         "parity",
-        &["parity_entries"],
+        &["parity_entries", "matrix_voice_mention"],
     ),
     (
         "V8",
