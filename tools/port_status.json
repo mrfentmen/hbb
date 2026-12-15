@@ -986,6 +986,10 @@
   "hermes_platform.__init__": {
     "status": "done"
   },
+  "hermes_platform.resolver.availability": {
+    "retarget_note": "ported @ a6d60ed (cycle 27): merged PR #1175; evidence: crates/hermes-platforms/src/resolver/availability.rs declared at src/resolver/mod.rs; 14 in-file #[test] parity oracles; rollup_v69 pin 131",
+    "status": "done"
+  },
   "hermes_platform.resolver.known_dirs": {
     "retarget_note": "ported @ a6d60ed 2026-12-10 (PR #1173, merged 44074f4 via Mergify queue): resolver known_dirs whole-module; CI green (repo gates + rust ubuntu/macos) at merge; task_700 src unit-test pin bumped 103->105 on-branch for its 2 in-file tests; ledger regeneration deferred \u2014 agent execution disabled",
     "status": "done"
@@ -1152,6 +1156,10 @@
   },
   "hermes_platform.host.darwin_pci": {
     "retarget_note": "ported @ a6d60ed (cycle 26): merged PR #1172; evidence: crates/hermes-platforms/src/host/darwin_pci.rs declared at src/host/mod.rs:3; tests/rollup_v69.rs pin",
+    "status": "done"
+  },
+  "hermes_platform.host.gpu_adapters": {
+    "retarget_note": "ported @ a6d60ed (cycle 27): merged PR #1174; evidence: crates/hermes-platforms/src/host/gpu_adapters.rs declared at src/host/mod.rs; 5 in-file #[test] parity oracles; rollup_v69 pin 117",
     "status": "done"
   },
   "gateway.run_turn_persistence": {
