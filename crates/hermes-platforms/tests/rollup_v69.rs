@@ -3672,7 +3672,7 @@ const COMPLETION_REPORT: &[(&str, &str)] = &[
     ("packages shipped", "2 (hermes-batch, hermes-platforms)"),
     (
         "evidence test files",
-        "56 (55 claimed by rollup_v34's table + this rollup)",
+        "57 (56 claimed by rollup_v34's table + this rollup)",
     ),
     (
         "test-file tests",
