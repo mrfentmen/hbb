@@ -1,0 +1,19 @@
+# Pinned references for hbb
+# Regenerate the inventory against the pinned upstream tree; never HEAD.
+# Dates are commit dates, not import dates.
+
+base_repository = https://github.com/1deat0r/hermes-agent-rust
+base_commit = 09c3003d752259d860d6c975c53c11e7b8f71021
+base_commit_date = 2026-09-23T17:53:31+12:00
+base_license = MIT
+
+upstream_repository = https://github.com/NousResearch/hermes-agent
+upstream_commit = a6d60eda2aa6d0bf59189a79647ca8e35600a141
+upstream_version = Hermes Agent v0.23.6 (2026.9.24)
+upstream_commit_date = 2026-12-01T20:20:31-08:00
+upstream_license = MIT
+
+previous_upstream_commit = 5d59366010640c1d6b8f170d8a4ee109db2bbdef
+previous_upstream_version = Hermes Agent v0.21.3 (2026.9.14)
+
+pin_date = 2026-12-05

@@ -1,0 +1,8 @@
+--- fixture.doesnotexist (unknown_method.json, exact) ---
+req : {"id": 50, "jsonrpc": "2.0", "method": "fixture.does_not_exist", "params": {}}
+resp: {"error": {"code": -32601, "message": "unknown method: fixture.does_not_exist \u2014 not available on this Hermes backend"}, "id": 50, "jsonrpc": "2.0"}
+--- totally.bogus.meth (same typed shape) ---
+resp: {"error": {"code": -32601, "message": "unknown method: totally.bogus.meth \u2014 not available on this Hermes backend"}, "id": 51, "jsonrpc": "2.0"}
+--- malformed json ---
+resp: {"error": {"code": -32700, "message": "parse error"}, "id": 0, "jsonrpc": "2.0"}
+PROBE 155 PASS

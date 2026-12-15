@@ -1,0 +1,73 @@
+# CLI subcommands (top-level help only)
+
+chat: text, stream-json
+model: -
+moa: list, ls, configure, config, delete, rm
+fallback: list, ls, add, remove, rm, clear, check
+worktree: list, ls, audit, prune, restore
+browser: close-profile, export-signins
+secrets: bitwarden, bw, onepassword, op, 1password
+egress: install, setup, start, stop, restart, reload, status, disable, config
+migrate: xai, relay, openclaw, claude-code, codex, cursor, grok-bot, openbot
+codex-runtime: migrate
+gateway: run, ensure, attach, tickets, start, stop, restart, status, install, uninstall, list, setup, migrate-legacy, migrate, enroll
+proxy: start, status, providers
+lsp: status, list, install, install-all, restart, which
+setup: model, tts, terminal, gateway, tools, telemetry, agent
+whatsapp: -
+whatsapp-cloud: -
+slack: manifest
+send: -
+logout: nous, openai-codex, xai-oauth
+auth: add, list, remove, reset, priority, refresh, status, logout, disconnect, upgrade
+status: -
+pause: -
+resume: -
+cron: list, create, add, edit, pause, resume, run, cancel, remove, rm, delete, status, runs, history, incidents, notepad, doctor, tick
+webhook: subscribe, add, list, ls, remove, rm, test
+peer: add, set, list, ls, remove, rm, dm, run, status, stop
+portal: login, info, status, open, tools
+kanban: init, boards, create, swarm, list, ls, show, assign, set-model, reclaim, reassign, diagnostics, diag, link, unlink, claim, comment, attach, attachments, attach-rm, complete, edit, block, schedule, unblock, request-review, request-changes, reopen-review, promote, archive, tail, dispatch, daemon, watch, stats, notify-subscribe, notify-list, notify-unsubscribe, log, runs, heartbeat, assignees, context, specify, decompose, gc, repair
+project: create, list, ls, show, add-folder, remove-folder, rename, set-primary, use, archive, restore, bind-board
+hooks: list, ls, test, revoke, remove, rm, doctor
+doctor: -
+verify: bootstrap, build, test, start
+security: -
+approvals: -
+dump: -
+debug: share, delete
+backup: -
+checkpoints: -
+import: -
+config: show, edit, get, set, unset, path, env-path, check, migrate
+skin: list, use, set
+console: -
+pairing: list, approve, revoke, clear-pending
+skills: trust, untrust, browse, search, install, inspect, list, check, update, audit, uninstall, reset, list-modified, diff, opt-out, opt-in, repair-official, publish, snapshot, tap, config
+bundles: list, show, create, delete, reload
+plugins: install, search, browse, validate, update, auto-update, autoupdate, adopt, trust-update-url, check-updates, check, remove, rm, uninstall, list, ls, enable, disable, capabilities, idle-tasks, doctor, pack, show, info, config, configure, settings
+curator: status, usage, run, pause, resume, pin, unpin, lock, unlock, list-unmanaged, adopt, restore, list-archived, archive, prune, backup, rollback, ledger, purge
+pets: list, install, select, show, off, scale, remove, doctor
+clipboard: image
+journey: list, delete, edit
+memory: setup, status, off, reset
+tools: list, disable, enable, post-setup
+computer-use: install, status, doctor, permissions, screen
+mcp: add, remove, rm, list, ls, test, configure, config, login, reauth, picker, catalog, install
+connectors: list, ls, accounts, connect, rename, disconnect
+sessions: list, export, delete, prune, archive, optimize, clean-markers, optimize-storage, repair, set-journal-mode, repair-routing, repair-profiles, repair-prompts, refresh-prompts, recover, stats, rename, discard, adopt, pin, unpin, pinned, retitle-skills, browse, import
+insights: -
+monitoring: status
+vault: add, list, rm, sources, key
+update: -
+uninstall: -
+acp: -
+profile: list, use, create, delete, describe, show, alias, rename, purge-identity, migrate-identity, export, import, install, update, info
+completion: bash, zsh, fish
+dashboard: register, password
+serve: -
+webapp: -
+desktop: -
+logs: -
+prompt-size: -
+hermes: -

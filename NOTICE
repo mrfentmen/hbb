@@ -1,0 +1,17 @@
+hbb — Hermes Agent in Rust
+Copyright (c) 2026 hbb contributors
+
+This product includes software imported from hermes-agent-rust
+(https://github.com/1deat0r/hermes-agent-rust) at commit
+09c3003d752259d860d6c975c53c11e7b8f71021, licensed under the MIT License:
+
+  Copyright (c) 2026 Hermes-Agent-Rust contributors
+  Original Hermes Agent: Copyright (c) Nous Research
+
+The parity target is NousResearch/hermes-agent
+(https://github.com/NousResearch/hermes-agent), Copyright (c) Nous Research,
+used as a behavioral oracle only. No upstream Python code is imported into
+this repository and the Python tree is never a runtime dependency.
+
+The full MIT text is in LICENSE. Per-file provenance for the import is in
+upstream/PROVENANCE.md.

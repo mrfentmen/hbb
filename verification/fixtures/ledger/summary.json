@@ -1,0 +1,16 @@
+{
+  "_comment": "Snapshot of the generated conversion ledger and inventory at pin a6d60ed. Regenerating either file requires refreshing this snapshot.",
+  "provenance": {
+    "pin": "a6d60eda2aa6d0bf59189a79647ca8e35600a141",
+    "generated_at": "2026-12-05T09:57:05",
+    "snapshot_date": "2026-12-06",
+    "commands": [
+      "cargo run -q -p xtask -- inventory .upstream-pin/a6d60ed --out tools/inventory.json",
+      "cargo run -q -p xtask -- ledger"
+    ]
+  },
+  "modules": 18093,
+  "status_counts": {"done": 68, "partial": 105, "missing": 17920},
+  "inventory_sha256": "0b118911347ad0e85f8b1ec8d489c49f8d1b21a9b96e4847130afe84c111fcba",
+  "ledger_sha256": "602421cacea34299c05479165c26a2b24c12c4a1d8ccef717592f981f077ee50"
+}

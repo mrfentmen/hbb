@@ -1,0 +1,28 @@
+{
+  "_comment": "Cancel and session-close expectations for H27 task 271. Synthetic, derived from the frozen ACP contract and the committed server-core tests; no process was run.",
+  "provenance": {
+    "oracle": "a6d60eda2aa6d0bf59189a79647ca8e35600a141",
+    "sources": [
+      "verification/acp-contract.md:44 (session/cancel is this-turn-only)",
+      "crates/hermes-acp/src/server/turn.rs:12-17,44-68 (transport-owned TurnContext)",
+      "crates/hermes-acp/src/server/mod.rs:483-488 (close_session is idempotent)"
+    ]
+  },
+  "cancel": {
+    "chunks": 6,
+    "cancel_after": 2,
+    "expected_notifications": 2,
+    "stop_reason": "cancelled",
+    "notification": {
+      "jsonrpc": "2.0",
+      "method": "session/cancel",
+      "params": {"sessionId": "<SESSION>"}
+    }
+  },
+  "close": {
+    "expected_session_count": 0,
+    "load_result": null,
+    "prompt_stop_reason": "refusal",
+    "close_is_idempotent": true
+  }
+}

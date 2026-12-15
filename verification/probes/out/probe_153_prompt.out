@@ -1,0 +1,11 @@
+--- prompt.submit admitted receipt ---
+{"id": 20, "jsonrpc": "2.0", "result": {"admission_id": "adm_fixture0001", "authority_epoch": 1, "execution_generation": 1, "outcome": null, "ref": {"profile_id": "default", "session_id": "sess_fixture0001"}, "sequence": 1, "status": "started"}}
+--- prompt.submit queued receipt (while busy) ---
+{"id": 21, "jsonrpc": "2.0", "result": {"admission_id": "adm_fixture0002", "authority_epoch": 1, "execution_generation": 1, "outcome": null, "ref": {"profile_id": "default", "session_id": "sess_fixture0001"}, "sequence": 2, "status": "queued"}}
+--- stream frames (params) ---
+[{"payload": {"segment": 0, "turn_id": "turn_fixture0001"}, "seq": 1, "session_id": "sess_fixture0001", "type": "message.start"}, {"payload": {"offset": 23, "segment": 0, "text": "fixture answer part one", "turn_id": "turn_fixture0001"}, "seq": 2, "session_id": "sess_fixture0001", "type": "message.delta"}, {"payload": {"already_streamed": true, "segment": 0, "text": "fixture interim note", "turn_id": "turn_fixture0001"}, "seq": 3, "session_id": "sess_fixture0001", "type": "message.interim"}, {"payload": {"offset": 23, "segment": 1, "text": "fixture answer part two", "turn_id": "turn_fixture0001"}, "seq": 4, "session_id": "sess_fixture0001", "type": "message.delta"}, {"payload": {"message": "echo ok", "name": "terminal", "percent": 50.0, "progress": 50.0, "tool_id": "call_fixture0001", "total": null}, "seq": 5, "session_id": "sess_fixture0001", "type": "tool.progress"}, {"payload": {"text": "fixture reasoning preview"}, "seq": 6, "session_id": "sess_fixture0001", "type": "reasoning.available"}, {"payload": {"status": "complete", "text": "fixture answer part one fixture answer part two", "usage": null}, "seq": 7, "session_id": "sess_fixture0001", "type": "message.complete"}]
+--- prompt.submit voice stopped ---
+{"id": 22, "jsonrpc": "2.0", "result": {"voice_stopped": true}}
+--- session.interrupt ---
+{"id": 23, "jsonrpc": "2.0", "result": {"interrupted": true, "status": "interrupted", "turn_isolation": false}}
+PROBE 153 PASS

@@ -1,0 +1,18 @@
+{
+  "_comment": "Oracle preflight version cases. The harness pin is exact major/minor 3.14; patch releases are accepted. No oracle process was run to build this fixture.",
+  "provenance": {
+    "pin": "a6d60eda2aa6d0bf59189a79647ca8e35600a141",
+    "source": "crates/xtask/src/oracle.rs preflight()",
+    "recorded": "2026-12-06, Darwin arm64"
+  },
+  "python": "3.14",
+  "cases": [
+    {"version": "3.14.0", "supported": true},
+    {"version": "3.14.8", "supported": true},
+    {"version": "3.14.99", "supported": true},
+    {"version": "3.13.9", "supported": false},
+    {"version": "3.15.0", "supported": false},
+    {"version": "4.0.0", "supported": false},
+    {"version": "unknown", "supported": false}
+  ]
+}

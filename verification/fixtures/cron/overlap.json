@@ -1,0 +1,77 @@
+{
+  "provenance": {
+    "oracle": "a6d60eda2aa6d0bf59189a79647ca8e35600a141",
+    "method": "transcribed from upstream test assertions (file:line in each entry); not executed",
+    "policy_summary": "skip: a job already in the running set is skipped on the next tick (no queue, no replace); queue: dispatch claims only when the worker starts; manual run-now is an EXTRA fire that leaves the pending slot and repeat budget alone; replace: none — replace is not an upstream option"
+  },
+  "constants": {
+    "fire_claim_ttl_seconds": 300,
+    "fire_claim_skew_seconds": 60,
+    "claim_ttl_inactivity_headroom": 3,
+    "inflight_min_allowance_minutes": 30.0,
+    "ticker_interval_seconds": 60,
+    "sources": {
+      "fire_claim_ttl": "cron/constants.py:9 (FIRE_CLAIM_TTL_SECONDS = 300)",
+      "skew": "cron/constants.py:13 (FIRE_CLAIM_SKEW_SECONDS = 60)",
+      "headroom": "cron/constants.py:17 (CLAIM_TTL_INACTIVITY_HEADROOM = 3)",
+      "inflight_floor": "cron/scheduler.py:637 (_INFLIGHT_MIN_ALLOWANCE_MINUTES = 30.0)",
+      "interval": "cron/jobs.py:109 (TICKER_INTERVAL_SECONDS = 60)"
+    }
+  },
+  "cases": [
+    {
+      "name": "running-set-prevents-double-dispatch",
+      "scenario": "job id already in _running_job_ids when the next tick scans it",
+      "expected": "tick returns 0 for it, nothing dispatched, log 'Job ... already running — skipping'",
+      "source": "tests/cron/test_parallel_pool.py:14-46 (assert n == 0  # skipped, not dispatched; assert dispatched == []); cron/scheduler.py:4160-4162"
+    },
+    {
+      "name": "claim-acquired-only-when-worker-starts",
+      "scenario": "queued behind a full pool; durable fire-claim TTL must not burn while queued",
+      "expected": "claim_job_for_fire is called only when the worker actually starts (claim_calls empty at submit)",
+      "source": "tests/cron/test_parallel_pool.py:48-90 (assert claim_calls == [] before callback); cron/scheduler.py:4089-4093 ('Claim only when the worker actually starts, so a queued lease can't expire first')"
+    },
+    {
+      "name": "misfire-backstop-respects-fresh-external-claim",
+      "scenario": "external provider fire holds the store CAS claim; sweep calls claim_fire",
+      "expected": "sweep dispatches 0 — the CAS loss blocks the second dispatch (at-most-once)",
+      "source": "tests/cron/test_misfire_catchup.py:114-129 (assert fire_overdue_jobs(provider) == 0; assert provider.fired == [])"
+    },
+    {
+      "name": "inflight-allowance-at-least-two-intervals",
+      "scenario": "6h interval job, claim 4h old",
+      "expected": "NOT released (allowance = max(30m floor, 2 x 360m)); 4320m row gets 144h; weekly cron 24h claim healthy",
+      "source": "tests/cron/test_inflight_stale_guard.py:212-242 (assert sched.sweep_stale_inflight([job]) == [] in all three)"
+    },
+    {
+      "name": "live-future-never-released-done-future-is-stale",
+      "scenario": "claim with a genuinely executing future, 10h old",
+      "expected": "not released while future not done; released once the future is done but the id survived",
+      "source": "tests/cron/test_inflight_stale_guard.py:244-263 (assert sweep == []; later assert sweep == [job_id])"
+    },
+    {
+      "name": "pending-sentinel-released-when-submit-hung",
+      "scenario": "submit path hung before pool.submit returned (_FUTURE_PENDING), claim 5h old",
+      "expected": "released; young (1 min) pending claim is safe",
+      "source": "tests/cron/test_inflight_stale_guard.py:265-289 (assert sweep == [job_id] and mark.call_count == 1; young: assert sweep == [] and mark.assert_not_called())"
+    },
+    {
+      "name": "forced-release-never-spends-repeat-budget",
+      "scenario": "finite repeat {times: 1} job wedged 5h",
+      "expected": "claim released, row untouched, no mark_job_run, forced_releases == 1",
+      "source": "tests/cron/test_inflight_stale_guard.py:291-303 (assert mark.assert_not_called(); assert forced_releases == 1)"
+    },
+    {
+      "name": "wedged-job-refires-without-restart",
+      "scenario": "stale in-memory claim (6h) blocking a due job",
+      "expected": "tick() == 1, job fires again, forced_releases == 1, id no longer running",
+      "source": "tests/cron/test_inflight_stale_guard.py:320-340 (assert n == 1; assert forced_releases == 1)"
+    },
+    {
+      "name": "multiplex-release-under-registering-key",
+      "scenario": "pool worker release outside ctx.run resolves the launch home",
+      "expected": "claim released under the ticked profile's key; one profile's release never clears another's",
+      "source": "tests/cron/test_cron_multiplex_inflight_release.py:23-41 and 44-58 (assert get_running_job_ids() == frozenset(); assert other profile's key still present)"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "_comment": "Golden IDE-style client fixture for hbb task #78. Synthetic, derived from upstream source (pin a6d60ed, Hermes Agent v0.23.6); no process was run and no wire was captured (RULES 0.1). Every field is either cited in provenance or marked TBD with the source that must produce it. Session ids are fixtures, not observed values.",
+  "jsonrpc": "2.0",
+  "steps": [
+    {
+      "step": "initialize",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": 1,
+          "clientCapabilities": {},
+          "clientInfo": {"name": "local-acp-probe", "version": "1"}
+        }
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "protocolVersion": 1,
+          "agentInfo": {"name": "hermes-agent", "version": "0.23.6"},
+          "agentCapabilities": {
+            "loadSession": true,
+            "promptCapabilities": {"image": true},
+            "sessionCapabilities": {"fork": {}, "list": {}, "resume": {}}
+          },
+          "authMethods": []
+        }
+      }
+    },
+    {
+      "step": "session/new",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "session/new",
+        "params": {"cwd": "/home/dev/project", "mcpServers": []}
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "result": {
+          "sessionId": "9f0c1e2a-7b34-4a41-9d55-0f2b6c8e1a77",
+          "models": {
+            "availableModels": [
+              {"modelId": "fixture-model", "name": "fixture-model"}
+            ],
+            "currentModel": "fixture-model"
+          },
+          "modes": {
+            "currentModeId": "default",
+            "availableModes": [
+              {"id": "default", "name": "Default", "description": "Ask before edits."},
+              {"id": "accept_edits", "name": "Accept Edits", "description": "Auto-allow workspace and temp-dir edits; still asks for sensitive paths."},
+              {"id": "dont_ask", "name": "Don't Ask", "description": "Auto-allow file edits for this session except sensitive paths."}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "step": "session/prompt",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "session/prompt",
+        "params": {
+          "sessionId": "9f0c1e2a-7b34-4a41-9d55-0f2b6c8e1a77",
+          "prompt": [
+            {"type": "text", "text": "Describe this image."},
+            {"type": "image", "data": "<BASE64>", "mimeType": "image/png"}
+          ]
+        }
+      },
+      "notifications": [
+        {
+          "jsonrpc": "2.0",
+          "method": "session/update",
+          "params": {
+            "sessionId": "9f0c1e2a-7b34-4a41-9d55-0f2b6c8e1a77",
+            "update": {
+              "sessionUpdate": "agent_message_chunk",
+              "content": {"type": "text", "text": "Local fixture reply."}
+            }
+          }
+        }
+      ],
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "result": {
+          "stopReason": "end_turn",
+          "usage": {"inputTokens": 10, "outputTokens": 5, "totalTokens": 15}
+        }
+      }
+    }
+  ],
+  "provenance": {
+    "transport": "JSON-RPC 2.0 over stdio, one object per newline; logging to stderr only — acp_adapter/entry.py:1-13, entry.py:65-75",
+    "initialize.params": "probe shapes, evals/acp_empty_session_wire.py:115-117",
+    "initialize.result.protocolVersion": "acp.PROTOCOL_VERSION — acp_adapter/server.py:586 (value TBD: SDK constant, not read from the pin tree)",
+    "initialize.result.agentInfo": "Implementation(name='hermes-agent', version=get_version_info().base_version) — acp_adapter/server.py:587",
+    "initialize.result.agentCapabilities": "AgentCapabilities(load_session=True, PromptCapabilities(image=True), SessionCapabilities(fork/list/resume)) — acp_adapter/server.py:588-594",
+    "initialize.result.authMethods": "build_auth_methods() — acp_adapter/server.py:579 (contents TBD: auth.py not read for this fixture)",
+    "session_new.response.sessionId": "NewSessionResponse(session_id=state.session_id) — acp_adapter/server.py:676; value is a fixture (id format not observed in source)",
+    "session_new.response.modes": "SessionModeState(current_mode_id, available_modes=[SessionMode(...) for MODES]) — acp_adapter/server.py:319-328; mode ids/names/descriptions verbatim from acp_adapter/modes.py:8-16",
+    "session_new.response.models": "NewSessionResponse(models=_build_model_state(state)) — acp_adapter/server.py:661,676; entry shapes TBD (acp_adapter/model_catalog.py not read) — fallback_model_state is the pinned-availability fallback",
+    "session_prompt.prompt_blocks": "PromptBlock = Text | Image | Audio | Resource | EmbeddedResource — acp_adapter/content.py:11-14; image accepted because promptCapabilities.image=True — acp_adapter/server.py:590",
+    "session_update.notification": "conn.session_update(session_id=..., update=...) — acp_adapter/server.py:303-310; sessionUpdate tag + text block shape per tests/acp_adapter/test_acp_client.py:34 and tests/acp_adapter/test_gateway_reasoning.py:156",
+    "agent_message_chunk.text": "'Local fixture reply.' is the local-fixture model reply — evals/acp_empty_session_wire.py:45 (fixture model, never paid inference)",
+    "prompt_response.stopReason": "PromptResponse(stop_reason='end_turn') — acp_adapter/server.py:1077; other observed values: 'refusal' (server.py:874), 'cancelled' (server.py:1077)",
+    "prompt_response.usage": "Usage(input_tokens=prompt_tokens, output_tokens=completion_tokens, total_tokens=total_tokens) — acp_adapter/server.py:1069-1075; counts from the eval fixture server, evals/acp_empty_session_wire.py:56",
+    "unknown_session_stop_reason": "prompt() on a missing session id returns PromptResponse(stop_reason='refusal') — acp_adapter/server.py:869-874"
+  }
+}

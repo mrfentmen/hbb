@@ -1,0 +1,19 @@
+[package]
+name = "hermes-logging"
+description = "1:1 Rust port of hermes_logging.py (Nous Research Hermes Agent)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+chrono.workspace = true
+fancy-regex.workspace = true
+hermes-constants = { path = "../hermes-constants" }
+hermes-utils = { path = "../hermes-utils" }
+libc = { version = "0.2", default-features = false }
+once_cell.workspace = true
+serde_yaml.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+tempfile.workspace = true

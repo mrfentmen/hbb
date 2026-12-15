@@ -1,0 +1,84 @@
+{
+  "_comment": "Golden permission-denied fixture for hbb task #79. Synthetic, derived from upstream source (pin a6d60ed, Hermes Agent v0.23.6); no process was run (RULES 0.1). Option list, ids, kinds, and deny mapping are cited; ids 's1' and request id 42 are fixtures.",
+  "jsonrpc": "2.0",
+  "steps": [
+    {
+      "step": "permission-request",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 42,
+        "method": "session/request_permission",
+        "params": {
+          "sessionId": "s1",
+          "toolCall": {
+            "sessionUpdate": "tool_call_update",
+            "toolCallId": "perm-check-7",
+            "title": "dangerous command: rm -rf /",
+            "kind": "execute",
+            "status": "pending",
+            "content": [{"type": "content", "content": {"type": "text", "text": "dangerous command\n$ rm -rf /"}}],
+            "rawInput": {"command": "rm -rf /", "description": "dangerous command"}
+          },
+          "options": [
+            {"optionId": "allow_once", "kind": "allow_once", "name": "Allow once"},
+            {"optionId": "allow_session", "kind": "allow_always", "name": "Allow for session"},
+            {"optionId": "allow_always", "kind": "allow_always", "name": "Allow always"},
+            {"optionId": "deny", "kind": "reject_once", "name": "Deny"},
+            {"optionId": "deny_always", "kind": "reject_always", "name": "Deny always"}
+          ]
+        }
+      },
+      "client_reply": {
+        "jsonrpc": "2.0",
+        "id": 42,
+        "result": {"outcome": {"outcome": "selected", "optionId": "deny", "kind": "reject_once"}}
+      },
+      "expected_agent_behavior": {
+        "hermes_approval_result": "deny",
+        "permission_bubble_terminal_status": "failed",
+        "command_not_executed": true
+      }
+    },
+    {
+      "step": "fail-closed-defaults",
+      "cases": [
+        {
+          "client_reply": {"outcome": {"outcome": "cancelled"}},
+          "hermes_approval_result": "deny",
+          "permission_bubble_terminal_status": "failed"
+        },
+        {
+          "client_reply": null,
+          "condition": "scheduler failure or request error — response is None",
+          "hermes_approval_result": "deny"
+        },
+        {
+          "client_reply": null,
+          "condition": "future.result(timeout) expires",
+          "hermes_approval_result": "timeout",
+          "note": "distinct from deny: approval.gate reports 'timed out without user response'; still fail-closed"
+        },
+        {
+          "client_reply": {"outcome": {"outcome": "selected", "optionId": "allow_nope", "kind": "allow_once"}},
+          "hermes_approval_result": "deny",
+          "note": "unknown option_id -> deny"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "request_direction": "agent -> client request_permission(session_id, tool_call, options), scheduled from the approval callback — acp_adapter/permissions.py:89-90; server.py:980 make_approval_callback(conn.request_permission, loop, session_id)",
+    "method_name": "TBD: method string on the wire not observed in the pin tree (SDK router owns it); handler-side name is request_permission",
+    "options_list": "allow_once/allow_session(kind allow_always)/allow_always/deny(kind reject_once)/deny_always — acp_adapter/permissions.py:12-51; default-path order observed in tests/acp_adapter/test_permissions.py:95-101",
+    "allow_session_kind": "ACP has no session-scoped kind; allow_session uses kind allow_always — acp_adapter/permissions.py:43-45",
+    "tool_call_payload": "ToolCallUpdate (not ToolCallStart), id perm-check-N, kind execute, status pending, content text '<description>\\n$ <command>', rawInput {command, description} — acp_adapter/permissions.py:54-64; sessionUpdate tag per tests/acp_adapter/test_permissions.py:83",
+    "client_reply_shape": "RequestPermissionResponse(outcome=AllowedOutcome(option_id, outcome='selected')) — tests/acp_adapter/test_permissions.py:20-21,73; wire casing 'outcome'/'optionId' per SDK naming convention used by test_gateway_model_pick_provider.py:46",
+    "deny_mapping": "_OPTION_ID_TO_HERMES maps deny|deny_always -> 'deny' — acp_adapter/permissions.py:17-19; outcome not AllowedOutcome -> 'deny' — permissions.py:67-70",
+    "unknown_option_id": "option_id outside the offered list -> deny — acp_adapter/permissions.py:70-74",
+    "scheduler_failure": "response None -> 'deny' — acp_adapter/permissions.py:149-150; regression test tests/acp_adapter/test_permissions.py:177-199",
+    "timeout": "FutureTimeout -> 'timeout' (fail-closed, distinct from deny) — acp_adapter/permissions.py:94-99,145-148; default timeout = approvals.timeout — permissions.py:117-125",
+    "bubble_terminal_status": "allowed -> completed, otherwise failed — acp_adapter/permissions.py:103-113; cancelled -> failed observed — tests/acp_adapter/test_permissions.py:227-233",
+    "command_not_executed": "approval result 'deny' is consumed by approval.gate; the command never runs — bridging contract, server.py:980 + permissions.py:128-151",
+    "fixture_values": "command 'rm -rf /', description 'dangerous command', session 's1', timeout 60.0 are the upstream test's own invocation values — tests/acp_adapter/test_permissions.py:24-46"
+  }
+}
