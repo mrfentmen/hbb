@@ -8,3 +8,6 @@
 
 pub mod availability;
 pub mod known_dirs;
+pub mod windows_system;
+
+pub use windows_system::system_tool;
