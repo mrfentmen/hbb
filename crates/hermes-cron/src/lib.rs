@@ -13,6 +13,8 @@
 //! - published plugin cron calls ([`plugin_api`], `cron/plugin_api.py`)
 //! - scrubbed, bounded persisted error text ([`jobs_error_text`],
 //!   `cron/jobs_error_text.py`)
+//! - room delivery target/error contract ([`scheduler_delivery_room`],
+//!   `cron/scheduler_delivery_room.py`; store probes and posting are seams)
 //!
 //! Not in v1 (later packages, deliberately not invented here): run ledger,
 //! overlap/claim policy, retry ladders, dispatch, CLI, any I/O.
@@ -59,6 +61,7 @@ pub mod quota_hold;
 pub mod record;
 pub mod schedule;
 pub mod scheduler_bookkeeping;
+pub mod scheduler_delivery_room;
 pub mod scheduler_delivery_standalone;
 pub mod scheduler_turn_verdict;
 pub mod skill_blueprints;
