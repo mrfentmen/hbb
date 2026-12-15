@@ -1,6 +1,6 @@
-# Buffy AFK cycles 25–27 — ledger, open-PR census and test-row gate
+# Buffy AFK cycle 27 — ledger, open-PR census and test-row gate
 
-State (2026-12-15, origin/main `944859d31`): strict completion **1.14%**
+State measured at `eecebf51e` (2026-12-15): strict completion **1.14%**
 (207/18093), production **3.21%** (205/6383). Header read from
 `CONVERSION-LEDGER.md`; counts recomputed with `jq` from
 `tools/inventory.json` and `tools/port_status.json` and they match.
@@ -43,18 +43,21 @@ Grouped by the set of failing check names in each PR's rollup:
 
 ## Test-row verdict (33 rows from #831/#855/#840)
 
-The 33 rows stay **missing**. All 33 are `port_status: missing` in
-`tools/inventory.json` and absent from `tools/port_status.json`, so the two
-files agree.
+The 33 rows come from 28 `parity_tb_*.rs` files (#831: 25, #855: 3) plus 5
+`crates/hermes-cron/tests/*.rs` files (#840). They stay **missing**. All 33 are
+`port_status: missing` in `tools/inventory.json` and absent from
+`tools/port_status.json`, so the two files agree.
 
 Why the parity gate rejects them:
 
-- 26 of 28 `crates/hermes-tools/tests/parity_tb_*.rs` files never import
-  `hermes_tools`. They define their own helpers and test those helpers
+- 26 of those 28 `parity_tb_*.rs` files never import `hermes_tools`. (The tree
+  now holds 53 such files; scoping this bullet to the 28 from those PRs keeps
+  the count true.) They define their own helpers and test those helpers
   (`parity_tb_find_shell.rs` defines `find_shell`/`find_bash`;
   `parity_tb_local_temp_dir.rs` defines `temp_root`; `parity_tb_docker_cgroup_limits.rs`
   defines the cgroup probe).
-- The 2 files that do import the crate do not close their rows either:
+- The 2 files from that set that do import the crate do not close their rows
+  either:
   `parity_tb_process_registry_env_spawn_cwd.rs` states that Rust has no
   `ProcessRegistry::spawn_via_env` seam, and `parity_tb_local_env_relative_cwd.rs`
   covers only the `Sandbox`/`TerminalConfig` cwd contract.
