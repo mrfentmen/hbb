@@ -46,6 +46,7 @@ pub mod execution_identity;
 pub mod extra_fire;
 pub mod grace;
 pub mod history;
+pub mod inbox;
 pub mod incidents;
 pub mod job_args;
 pub mod jobs_error_text;
@@ -87,6 +88,11 @@ pub use grace::{
     LATE_DISPATCH_TOLERANCE_SECONDS, MAX_GRACE_SECONDS, MIN_GRACE_SECONDS,
 };
 pub use history::{rotate, MAX_TERMINAL_EXECUTIONS, RUN_OUTPUT_KEEP};
+pub use inbox::{
+    default_deliver, file_run, in_bot_chat, inbox_target, is_inbox_token, run_session,
+    script_job_error, target_for, CronInboxMarker, CronRun, InboxJob, InboxStore, InboxTarget,
+    INBOX_DEFAULT_SOURCES, INBOX_MARKER, INBOX_PLATFORM, PREVIEW_CHARS,
+};
 pub use incidents::{
     classify_failure_type, error_signature, incident_id, normalize_error, Incident, IncidentStore,
     INCIDENT_STATES, MAX_ERROR_CHARS,
