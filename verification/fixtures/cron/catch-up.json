@@ -1,0 +1,104 @@
+{
+  "provenance": {
+    "oracle": "a6d60eda2aa6d0bf59189a79647ca8e35600a141",
+    "method": "transcribed from upstream source and test assertions (file:line in each entry); not executed",
+    "window_rule": "grace = half the cadence period, clamped to [120s, 2h]; per-job grace_minutes overrides (floored at 120s); classification on |late| = now - next_run_at: <=300s on_time, <=grace late, >grace catch_up"
+  },
+  "constants": {
+    "min_grace_seconds": 120,
+    "max_grace_seconds": 7200,
+    "late_dispatch_tolerance_seconds": 300,
+    "sources": {
+      "min_max": "cron/jobs.py:947-948 (_MIN_GRACE_SECONDS = 120 / _MAX_GRACE_SECONDS = 7200)",
+      "tolerance": "cron/jobs.py:970 (_LATE_DISPATCH_TOLERANCE_SECONDS = 300)",
+      "compute": "cron/jobs.py:951-964 (_compute_grace_seconds: max(override,120) or max(120, min(period//2, 7200)))",
+      "classify": "cron/jobs.py:973-980 (_classify_dispatch_lateness)",
+      "doc": "website/docs/user-guide/features/cron.md:247-256 (half the period, clamped 2 min-2 h; 0 = never catch up; cron only)"
+    }
+  },
+  "cases": [
+    {
+      "name": "hourly-45min-late-computed-window-is-catch-up",
+      "schedule": {"kind": "cron", "expr": "0 * * * *"},
+      "zone": "America/Los_Angeles",
+      "next_run_at": "2026-10-22T12:00:00-07:00",
+      "now": "2026-10-22T12:45:00-07:00",
+      "grace_minutes": null,
+      "expected_last_dispatch_kind": "catch_up",
+      "expected_due": true,
+      "source": "tests/cron/test_per_job_timezone.py:214-228 (assert stored[\"last_dispatch\"][\"kind\"] == \"catch_up\"; the missed occurrence still fires)"
+    },
+    {
+      "name": "override-widens-window-same-run-only-late",
+      "schedule": {"kind": "cron", "expr": "0 * * * *"},
+      "zone": "America/Los_Angeles",
+      "next_run_at": "2026-10-22T12:00:00-07:00",
+      "now": "2026-10-22T12:45:00-07:00",
+      "grace_minutes": 120,
+      "expected_last_dispatch_kind": "late",
+      "expected_due": true,
+      "source": "tests/cron/test_per_job_timezone.py:230-233 (assert kind == \"late\")"
+    },
+    {
+      "name": "zero-grace-plus-catch-up-disabled-skips",
+      "schedule": {"kind": "cron", "expr": "0 11 * * *"},
+      "zone": "America/Los_Angeles",
+      "next_run_at": "2026-10-22T11:00:00-07:00",
+      "now": "2026-10-22T12:00:00-07:00",
+      "grace_minutes": 0,
+      "config": {"cron": {"catch_up_missed": false}},
+      "expected": "job NOT due; next_run_at moves to 2026-10-23 09:00-style next occurrence; a 120-minute override twin IS due",
+      "source": "tests/cron/test_per_job_timezone.py:235-254 (assert tolerant in due; assert never not in due)"
+    },
+    {
+      "name": "zero-grace-still-fires-on-time-tick",
+      "schedule": {"kind": "cron", "expr": "0 9 * * *"},
+      "zone": "America/New_York",
+      "next_run_at": "2026-10-22T09:00:00-04:00",
+      "now": "2026-10-22T09:00:20-04:00",
+      "grace_minutes": 0,
+      "expected": "due fires, last_dispatch.kind != catch_up (0 floors at 120s tick tolerance)",
+      "source": "tests/cron/test_per_job_timezone.py:295-308 (assert due == [job_id]; assert kind != \"catch_up\"); cron/jobs.py:956-960 (floored at the 120s tick tolerance)"
+    },
+    {
+      "name": "explicit-grace-zero-skips-real-miss-even-with-default-catch-up",
+      "schedule": {"kind": "cron", "expr": "0 9 * * *"},
+      "zone": "America/New_York",
+      "next_run_at": "2026-10-22T09:00:00-04:00",
+      "now": "2026-10-22T10:00:00-04:00",
+      "grace_minutes": 0,
+      "expected": "get_due_jobs() == []; next_run_at moves to 2026-10-23 09:00 New York",
+      "source": "tests/cron/test_per_job_timezone.py:310-316 (assert jobs.get_due_jobs() == []; assert next == 2026-10-23 09:00)"
+    },
+    {
+      "name": "stored-zero-round-trips-floored",
+      "grace_minutes_stored": 0,
+      "expected_computed_seconds": 120,
+      "also": {"grace_minutes_stored": 45, "expected_computed_seconds": 2700},
+      "source": "tests/cron/test_per_job_timezone.py:262-269 (parametrize [(0, 120), (45, 45 * 60)]; assert stored grace_minutes == minutes and _compute_grace_seconds == expected)"
+    },
+    {
+      "name": "grace-refused-on-non-cron-schedule",
+      "schedule": "every 5m",
+      "grace_minutes": 30,
+      "expected": "create_job raises ValueError matching \"grace_minutes only applies to cron\"",
+      "source": "tests/cron/test_per_job_timezone.py:256-260 (pytest.raises ValueError); cron/jobs_invariants.py:45-66"
+    },
+    {
+      "name": "global-catch-up-missed-off-skips-stale-keeps-grace-and-manual",
+      "jobs": [
+        {"name": "stale", "lag_seconds": 14400},
+        {"name": "grace", "lag_seconds": 30},
+        {"name": "manual", "lag_seconds": 14400, "manual_run_at": true}
+      ],
+      "config": {"cron": {"catch_up_missed": false}},
+      "expected": "due == {stale, grace, manual} when catch_up_missed true; == {grace, manual} when false; stale job's next_run_at re-anchored to the future",
+      "source": "tests/cron/test_catchup_policy.py:10-28 (assert due == ({\"stale\", \"grace\", \"manual\"} if catch_up else {\"grace\", \"manual\"}))"
+    },
+    {
+      "name": "uncomputable-next-still-catches-up",
+      "expected": "even with catch_up_missed false, a job whose next occurrence cannot be computed stays due (run-once fallback preserved)",
+      "source": "tests/cron/test_catchup_policy.py:30-40 (assert [row[\"id\"] for row in jobs.get_due_jobs()] == [job[\"id\"]])"
+    }
+  ]
+}

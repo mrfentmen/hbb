@@ -1,0 +1,11 @@
+{
+  "format_version": 1,
+  "corpus": "scale-1",
+  "item_count": 10000,
+  "page_size": 500,
+  "id_prefix": "scale-",
+  "id_pad": 5,
+  "prompt_prefix": "work item ",
+  "event_count": 10000,
+  "checkpoint_stride": 500
+}

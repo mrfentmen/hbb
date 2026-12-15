@@ -1,0 +1,16 @@
+[package]
+name = "hermes-providers"
+description = "1:1 Rust port of providers/ (Nous Research Hermes Agent)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+hermes-constants = { path = "../hermes-constants" }
+reqwest.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+log.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

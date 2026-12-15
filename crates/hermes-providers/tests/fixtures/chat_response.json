@@ -1,0 +1,1 @@
+{"choices":[{"finish_reason":"tool_calls","index":0,"message":{"content":"Hello, world","role":"assistant","tool_calls":[{"function":{"arguments":"{\"path\":\"a.txt\"}","name":"read"},"id":"call-1","type":"function"}]}}],"created":1700000000,"id":"chatcmpl-1","model":"model-1","object":"chat.completion","usage":{"completion_tokens":4,"prompt_tokens":10,"total_tokens":14}}

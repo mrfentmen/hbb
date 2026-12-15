@@ -1,0 +1,66 @@
+# Task 69 — real local short-schedule job: fixture + exact command (evidence text)
+
+Status: **BLOCKED — not executed.** Execution is disabled (RULES §0.1) and no
+cron runtime exists on main (`git ls-tree origin/main crates/` has no
+`hermes-cron`; see `verification/cron-contract.md` task 69). The fixture and
+command below are the real artifacts a runtime will consume; nothing was run.
+
+## Fixture
+
+- Script: `verification/fixtures/cron/local-job.sh` (shell, appends one line
+  per fire to `$HERMES_CRON_FIXTURE_LOG`, prints `fired`).
+- Provenance: oracle pin `a6d60eda2aa6d0bf59189a79647ca8e35600a141`; the
+  script mirrors upstream's own no-agent fixture shape
+  (`tests/cron/test_missed_window_catchup.py:63-66`: a script that appends one
+  line per fire) and upstream's no-agent contract
+  (`website/docs/user-guide/features/cron.md` "No-agent mode (script-only
+  jobs)"; `cron/AGENTS.md`: script is always a FILE under `HERMES_HOME/scripts/`).
+
+## Exact command (to run once a runtime exists)
+
+Upstream equivalent (what the oracle would execute against the pinned tree):
+
+```bash
+HERMES_HOME="$(mktemp -d)" \
+HERMES_CRON_FIXTURE_LOG="$HERMES_HOME/fires.txt" \
+  python - <<'PY'
+from cron.jobs import create_job, get_job
+job = create_job(prompt=None, schedule="every 2m", name="hbb-h6-short",
+                 script="local-job.sh", no_agent=True, deliver="local")
+print(job["id"], job["next_run_at"])
+PY
+# then, after ~2 minutes:
+HERMES_HOME="$HERMES_HOME" python -m cron.scheduler tick --help  # never run here
+```
+
+Upstream one-shot tick surface (`hermes cron tick`, `tick(verbose=True,
+headless=True)` — `hermes_cli/cron.py` `_CRON_SUBCOMMANDS["tick"]`,
+`cron/scheduler.py:4289`; `website/docs/developer-guide/cron-internals.md:150-168`):
+
+```bash
+hermes cron tick
+```
+
+hbb-side command once `hermes-cron` exists (named per the crate layout;
+command surface TBD by the CLI lane — recorded here as the intended
+verification command, not a pass):
+
+```bash
+hbb cron create "every 2m" --name hbb-h6-short --script local-job.sh --no-agent --deliver local
+hbb cron tick
+hbb cron runs hbb-h6-short
+```
+
+## Acceptance (deferred — agent execution disabled)
+
+- [ ] job created with schedule `every 2m`
+- [ ] `every 2m` parses to `{"kind": "interval", "minutes": 2}` (upstream:
+      `cron/jobs.py:787-788` — `every 30m` -> `every 30m` display; bare
+      durations are recurring per `website/docs/user-guide/features/cron.md:1324-1332`)
+- [ ] two ticks >= 2 minutes apart produce two fires, `next_run_at` advanced
+      by elapsed 2m each time (`cron/jobs.py:1213-1219` — interval adds in UTC)
+- [ ] `runs`/ledger shows two `completed` rows with distinct `claimed_at`
+      (`cron/executions.py` schema)
+
+Every box above stays unchecked in this PR; the executable command is recorded
+as evidence text only.

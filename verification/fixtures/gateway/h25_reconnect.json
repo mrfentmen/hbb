@@ -1,0 +1,35 @@
+{
+  "_provenance": {
+    "pin": "a6d60eda2aa6d0bf59189a79647ca8e35600a141",
+    "source": "H25 recorded expectation derived from gateway-contract.md §41/§45 and verification/fixtures/gateway/{handshake,error}.json; not upstream golden",
+    "note": "Seqs are for one persistent session.create plus one prompt.submit through the default echo handler: ready=1, start=2, delta=3, complete=4."
+  },
+  "session": {
+    "title": "h25-reconnect",
+    "close_on_disconnect": false
+  },
+  "prompt": {
+    "text": "h25 reconnect probe"
+  },
+  "events": [
+    {"seq": 1, "type": "gateway.ready"},
+    {"seq": 2, "type": "message.start"},
+    {"seq": 3, "type": "message.delta"},
+    {"seq": 4, "type": "message.complete"}
+  ],
+  "reconnect": {
+    "last_seen": 2,
+    "expected_seq": [3, 4],
+    "expected_types": ["message.delta", "message.complete"],
+    "latest_seq": 4,
+    "truncated": false,
+    "required_result_keys": [
+      "events",
+      "latest_seq",
+      "truncated",
+      "count",
+      "epoch",
+      "open_requests"
+    ]
+  }
+}

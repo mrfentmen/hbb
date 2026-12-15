@@ -1,0 +1,88 @@
+{
+  "provenance": {
+    "oracle": "a6d60eda2aa6d0bf59189a79647ca8e35600a141",
+    "method": "transcribed from upstream source and docs (file:line in each entry); not executed"
+  },
+  "store": {
+    "path": "~/.hermes/cron/jobs.json",
+    "writes": "atomic (temp + rename), cross-process flock, per-profile",
+    "run_output": "~/.hermes/cron/output/{job_id}/{timestamp}.md, keep 50, 0600",
+    "ledger": "~/.hermes/cron/executions.db (SQLite)",
+    "sources": [
+      "cron/jobs.py:2-3 (docstring: storage paths)",
+      "cron/jobs.py:99 (JOBS_FILE = CRON_DIR / \"jobs.json\")",
+      "cron/jobs.py:105-106 (TICKER_HEARTBEAT_FILE / TICKER_SUCCESS_FILE)",
+      "cron/jobs.py:3291 (_CRON_OUTPUT_DEFAULT_KEEP = 50)",
+      "cron/jobs.py:3321-3332 (save_job_output: atomic_write_text mode=0600, prune)",
+      "cron/executions.py:66-68 (path: get_hermes_home()/cron/executions.db)",
+      "website/docs/user-guide/features/cron.md:1566-1582"
+    ]
+  },
+  "job_record_shape": {
+    "example": {
+      "id": "a1b2c3d4e5f6",
+      "name": "Daily briefing",
+      "prompt": "Summarize today's AI news and funding rounds",
+      "schedule": {"kind": "cron", "expr": "0 9 * * *", "display": "0 9 * * *"},
+      "skills": ["ai-funding-daily-report"],
+      "deliver": "telegram:-1001234567890",
+      "repeat": {"times": null, "completed": 42},
+      "state": "scheduled",
+      "enabled": true,
+      "next_run_at": "2025-01-16T09:00:00Z",
+      "last_run_at": "2025-01-15T09:00:00Z",
+      "last_status": "ok",
+      "created_at": "2025-01-01T00:00:00Z",
+      "model": null,
+      "provider": null,
+      "script": null
+    },
+    "authored_fields": "cron/job_definition.py:14-18 (JOB_DEFINITION_FIELDS: name, prompt, skills, skill, model, provider, base_url, script, no_agent, monitor_script, monitor_url, context_from, schedule, schedule_display, deliver, origin, enabled_toolsets, workdir, attach_to_session, reasoning_effort, failure_deliver, timezone, grace_minutes, catch_up, wrap_response)",
+    "scheduler_advanced": "next_run_at, state, repeat.completed, last_* run fields (cron/job_definition.py:1-5)",
+    "optional_keys_stored_only_when_set": "cron/jobs.py:1901-1911 (absent key falls back to global config; never null)",
+    "lifecycle_states": "website/docs/developer-guide/cron-internals.md:133-141 (scheduled | paused | completed | running)",
+    "backward_compat": "website/docs/developer-guide/cron-internals.md:142-144 (single skill promoted to skills array at load)",
+    "repeat_normalization": "cron/jobs.py:649-675 (forever -> None, once -> 1, 0/negative -> None)",
+    "one_shot_default_repeat": "cron/jobs.py:1829-1830 (kind once + repeat None -> repeat 1)"
+  },
+  "job_status_literals": {
+    "table": {
+      "ok": "agent run succeeded and (if targeted) delivery confirmed",
+      "delivery_queued": "run succeeded; send handed to the durable delivery queue, not settled yet (transitional)",
+      "error": "agent run failed (detail: last_error)",
+      "delivery_failed": "run succeeded, output never reached its target (last_delivery_error; last_error null)",
+      "blocked_config": "pre-dispatch validation refused to burn a run",
+      "cancelled": "operator stop (an operator stop is not a failure)"
+    },
+    "derivation": "cron/jobs.py:2370-2374 (status or ('error' if not success else 'delivery_failed' if delivery_failed else 'ok'); cancelled = status == 'cancelled')",
+    "doc": "website/docs/developer-guide/cron-internals.md:89-104",
+    "write_back": "website/docs/developer-guide/cron-internals.md:105-131 (queued -> delivered|suppressed -> ok; failed|unknown -> delivery_failed)"
+  },
+  "failure_fields": {
+    "last_error": "sanitized concise agent error; credential patterns and URL credentials redacted (cron/jobs.py:2374 via jobs_error_text.sanitize_persisted_error; docs 1230-1242)",
+    "last_failure": "sticky {at, detail}; NOT cleared by a later success (cron/jobs.py:2389-2390)",
+    "last_delivery_error": "sticky per-delivery failure (cron/jobs.py:2391)",
+    "failure_streak": "consecutive agent failures; delivery failures do NOT count; success resets to 0 (cron/jobs.py:2375-2384)",
+    "last_fire_error": "scheduler handoff misses (docs 1244-1255)"
+  },
+  "execution_ledger": {
+    "schema": "cron/executions.py:69-100 (columns: id TEXT PK, job_id TEXT NOT NULL, source TEXT NOT NULL, process_id TEXT NOT NULL, pid INTEGER NOT NULL, process_started_at INTEGER, status TEXT NOT NULL CHECK IN (claimed, running, completed, failed, unknown, cancelled, missed), handoff_pending INTEGER NOT NULL DEFAULT 0, handoff_started_at REAL, claimed_at TEXT NOT NULL, started_at TEXT, finished_at TEXT, error TEXT; + added columns delivery_outcome TEXT, scheduled_instant TEXT, progress_at TEXT)",
+    "lifecycle": "claimed -> running -> one immutable terminal (completed | failed | unknown | cancelled | missed)",
+    "duration_fields": "claimed_at / started_at / finished_at (ISO text, local offset); duration is computed from started_at..finished_at, never stored",
+    "progress": "progress_at stamped while the owner proves progress (cron/executions.py:230-246)",
+    "terminal_states": "cron/executions.py:39-40 (_TERMINAL_STATES)",
+    "write_once": "cron/executions.py:354-387 (finish_execution: status=?, finished_at=?, error=? WHERE status IN ('claimed','running') AND process_id=? AND pid=? — terminal rows cannot be rewritten)",
+    "missed_rows": "cron/executions.py:389-412 (record_missed_occurrences: ONE terminal 'missed' row, error = 'missed ×N (detail)', scheduled_instant = first skipped slot)",
+    "pruning": "cron/executions.py:33 (MAX_TERMINAL_EXECUTIONS = 1000) + _prune_unlocked",
+    "recovery": "cron/executions.py:502+ (recover_interrupted_executions: dead-owner rows -> unknown with a cause; live-owner silence bound max(3 x HERMES_CRON_TIMEOUT, script timeout, 7200))",
+    "doc": "website/docs/user-guide/features/cron.md:498-529"
+  },
+  "metrics_row": {
+    "metric": "hermes.cron.run",
+    "outcomes": ["success", "failed", "missed", "skipped", "cancelled"],
+    "delivery_kinds": ["local", "platform", "webhook", "none", "other"],
+    "duration_buckets": ["lt_30s", "30s_to_2m", "2m_to_5m", "5m_to_15m", "gte_10m"],
+    "sources": "hermes_cli/observability/shared_metrics_contract.py (_DURATION_THRESHOLDS = ((30_000, lt_30s), (120_000, 30s_to_2m), (300_000, 2m_to_5m), (900_000, 5m_to_15m)); CRON_RUN_OUTCOMES; CRON_DELIVERY_KINDS); hermes_cli/observability/shared_metrics_gateway.py record_cron_finish (seconds = started..finished)",
+    "usage_audit": "cron/scheduler.py:2410-2430 (_FireAudit.write: ts, job_id, fire_id, prompt_tokens, completion_tokens, total_tokens, response_silent, deliver_target, model, duration_ms, error)"
+  }
+}

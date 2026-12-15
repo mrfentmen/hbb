@@ -1,0 +1,51 @@
+# Active config shape (values redacted)
+_config_version: Integer
+database: Hash[1]
+runtime: Hash[2]
+attachments: Hash[1]
+plugins: Hash[3]
+model: Hash[5]
+kanban: Hash[1]
+cron: Hash[1]
+terminal: Hash[12]
+  keys: backend, cwd, timeout, home_mode, docker_mount_cwd_to_workspace, lifetime_seconds, process_wait_auto_notify, client_env_passthrough, container_cpu, container_memory, container_disk, container_persistent
+browser: Hash[1]
+tool_loop_guardrails: Hash[5]
+compression: Hash[18]
+memory: Hash[6]
+  keys: memory_enabled, user_profile_enabled, prefetch_spill_enabled, memory_char_limit, user_char_limit, nudge_interval
+max_concurrent_sessions: NilClass
+group_sessions_per_user: TrueClass
+hosted_rooms: Hash[1]
+streaming: Hash[1]
+skills: Hash[3]
+agent: Hash[7]
+  keys: max_turns, verbose, service_tier, fast_auto_seconds, daybreak, personalities, reasoning_effort
+gateway: Hash[28]
+  keys: unmanaged_idle_exit_seconds, signal_interrupt_grace_timeout, service_install_choice, delivery_ledger, platform_connect_timeout, loop_watchdog, loop_watchdog_probe_interval_s, loop_watchdog_probe_timeout_s, loop_watchdog_max_strikes, allow_all_users, bot_loop_guard, startup_watchdog, startup_watchdog_timeout_seconds, write_sessions_json, multiplex_profiles, auto_multiplex_migration, profile_routes, scale_to_zero, restart_loop_guard, respawn_storm, message_timestamps, max_inbound_media_bytes, trust_env, strict, media_delivery_allow_dirs, trust_recent_files, trust_recent_files_seconds, api_server
+platform_toolsets: Hash[7]
+  keys: cli, telegram, discord, whatsapp, slack, signal, qqbot
+stt: Hash[4]
+code_execution: Hash[2]
+delegation: Hash[2]
+display: Hash[9]
+  keys: compact, cleanup_progress, suppress_warning_notifications, busy_input_mode, background_process_notifications, bell_on_complete, bell_on_prompt, streaming, skin
+telemetry: Hash[1]
+auth: Hash[2]
+updates: Hash[3]
+mcp_servers: Hash[1]
+_left_core_installed: Array[1]
+onboarding: Hash[1]
+command_allowlist: Array[8]
+approvals: Hash[1]
+auxiliary: Hash[1]
+
+# cli-config.yaml.example top-level keys
+_config_version, database, runtime, attachments, plugins, model, kanban, cron, terminal, browser, tool_loop_guardrails, compression, memory, max_concurrent_sessions, group_sessions_per_user, hosted_rooms, streaming, skills, agent, gateway, platform_toolsets, stt, code_execution, delegation, display, telemetry, auth, updates
+[agent] max_turns, reasoning_effort, reasoning_overrides, service_tier, fast_auto_seconds, daybreak, personalities
+[display] compact, cleanup_progress, suppress_warning_notifications, busy_input_mode, background_process_notifications, bell_on_complete, bell_on_prompt, streaming, skin
+[terminal] backend, cwd, timeout, home_mode, docker_mount_cwd_to_workspace, lifetime_seconds, process_wait_auto_notify, client_env_passthrough, container_cpu, container_memory, container_disk, container_persistent
+[model] default, provider, base_url
+[memory] memory_enabled, user_profile_enabled, prefetch_spill_enabled, memory_char_limit, user_char_limit, nudge_interval
+[platform_toolsets] cli, telegram, discord, whatsapp, slack, signal
+[skills] creation_nudge_interval

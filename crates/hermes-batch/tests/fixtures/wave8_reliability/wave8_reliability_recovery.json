@@ -1,0 +1,24 @@
+{
+  "format_version": 1,
+  "corpus": "reliability-1",
+  "batch_input": "wave8_reliability_jobs.jsonl",
+  "interrupted_run": {
+    "worker": "w8-worker-a",
+    "completed_before_crash": ["job-w8-01", "job-w8-02"],
+    "failed_before_crash": [
+      {
+        "id": "job-w8-03",
+        "reason": "transient worker fault: upstream reset mid-item"
+      }
+    ],
+    "in_flight_at_crash": "job-w8-04",
+    "left_unwritten": ["job-w8-05", "job-w8-06"],
+    "crash_reason": "worker dropped mid-run; the in-memory report was discarded unread"
+  },
+  "resume_policy": {
+    "resume_set": "the Done ids scanned from the checkpoint directory",
+    "rerun_rule": "failed and left-unwritten items re-run exactly once",
+    "max_resume_rounds": 1
+  },
+  "checkpoint_format": 1
+}

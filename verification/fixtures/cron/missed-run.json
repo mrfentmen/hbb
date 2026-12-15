@@ -1,0 +1,76 @@
+{
+  "provenance": {
+    "oracle": "a6d60eda2aa6d0bf59189a79647ca8e35600a141",
+    "method": "transcribed from upstream test assertions (file:line in each entry); not executed"
+  },
+  "constants": {
+    "oneshot_grace_seconds": 120,
+    "max_counted_slots": 1000,
+    "sources": {
+      "grace": "cron/jobs.py:124 (ONESHOT_GRACE_SECONDS = 120)",
+      "cap": "cron/missed_runs.py:22 (_MAX_COUNTED_SLOTS = 1000)",
+      "doc": "website/docs/user-guide/features/cron.md:1290-1291 (a reminder missed by more than that is dropped)"
+    }
+  },
+  "cases": [
+    {
+      "name": "slot-lost-before-dispatch-fires-once-after-restart",
+      "scenario": "tick advanced next_run_at, then the process died before any fire claim (SIGKILL in the advance->claim window)",
+      "setup": "every 1h no_agent script job; next_run_at parked 1 minute in the past",
+      "expected": [
+        "after crash: next_run_at in the future, fires == 0",
+        "first restarted tick: fires == 1, ledger row status == completed, scheduled_instant == the lost slot",
+        "second tick: fires still == 1, pending_slot gone, next_run_at future again"
+      ],
+      "source": "tests/cron/test_missed_window_catchup.py:84-104 (assert fires == 0 then == 1; assert row[\"scheduled_instant\"] == scheduled_instant(slot); assert fires() == 1 and \"pending_slot\" not in rec)"
+    },
+    {
+      "name": "fired-slot-is-not-replayed-after-restart",
+      "scenario": "the slot ran, then the process restarted (running set lost)",
+      "expected": "fires stays == 1; pending_slot absent",
+      "source": "tests/cron/test_missed_window_catchup.py:106-115 (assert fires() == 1; assert \"pending_slot\" not in J.get_job(job_id))"
+    },
+    {
+      "name": "stale-reminder-oneshot-skipped-unless-opted-in",
+      "scenario": "one-shot next_run_at far past its 120s grace, no claim",
+      "expected": "retired with a diagnostic + one missed x1 ledger row, never fired; catch_up: true fires it once, late",
+      "source": "tests/cron/test_misfire_backstop_oneshot_grace.py:14-20 (assert fired == 0; assert provider.claimed == []); cron/missed_runs.py:113-141"
+    },
+    {
+      "name": "recurring-overdue-still-fires-through-the-backstop",
+      "scenario": "recurring job 2h overdue",
+      "expected": "backstop dispatches it (fired == 1)",
+      "source": "tests/cron/test_misfire_backstop_oneshot_grace.py:82-89 (assert provider.claimed == [\"overdue-cron\"])"
+    },
+    {
+      "name": "grace-window-bounds-the-backstop",
+      "scenario": "job 5 minutes overdue against a 10-minute grace",
+      "expected": "backstop does not race the scheduler's own retry (0 fires)",
+      "source": "tests/cron/test_misfire_catchup.py:84-91 (assert fire_overdue_jobs(provider) == 0; assert provider.fired == [])"
+    },
+    {
+      "name": "grace-zero-disables-the-backstop",
+      "scenario": "job 10h overdue with misfire grace 0",
+      "expected": "0 fires",
+      "source": "tests/cron/test_misfire_catchup.py:93-99 (assert fire_overdue_jobs(RecordingProvider()) == 0)"
+    },
+    {
+      "name": "builtin-provider-backstop-is-a-noop",
+      "scenario": "the in-process ticker self-heals past-due jobs",
+      "expected": "sweep returns 0, never double-dispatches",
+      "source": "tests/cron/test_misfire_catchup.py:69-74 (assert fire_overdue_jobs(InProcessCronScheduler()) == 0)"
+    },
+    {
+      "name": "catch-up-on-runs-late-once-off-skips",
+      "scenario": "stale / grace / manual trio under catch_up on vs off",
+      "expected": "see catch-up.json cases (same upstream suite)",
+      "source": "tests/cron/test_catchup_policy.py:10-41"
+    },
+    {
+      "name": "estop-silences-the-backstop-until-resume-catches-up",
+      "scenario": "hermes pause engaged while a job is parked overdue",
+      "expected": "0 fires, next_run_at untouched; after resume the first sweep catches up through the ordinary claim path (1 fire)",
+      "source": "tests/cron/test_misfire_catchup.py:169-192 (assert fire_overdue_jobs(provider) == 0 and next_run_at == parked_at; later == 1)"
+    }
+  ]
+}

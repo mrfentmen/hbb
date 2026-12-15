@@ -1,0 +1,31 @@
+{
+  "provenance": {
+    "oracle": "a6d60eda2aa6d0bf59189a79647ca8e35600a141",
+    "method": "transcribed from upstream source and test assertions (file:line in each entry); not executed",
+    "leap_day_note": "no upstream test pins a Feb-29 occurrence; every expected value below is therefore TBD, never computed"
+  },
+  "cases": [
+    {
+      "name": "leap-day-cron-occurrence",
+      "scenario": "cron expression selecting Feb 29 (e.g. '0 9 29 2 *') evaluated across a leap year boundary",
+      "expected_next_fire": "TBD",
+      "gap": "no upstream cron test or doc exercises Feb 29; croniter's own leap handling is the dependency, not upstream code; upstream behavior is only observable by running the oracle (disabled)"
+    },
+    {
+      "name": "leap-day-interval-anchor",
+      "scenario": "interval job whose anchor instant falls on Feb 29 (last_run_at = 2028-02-29) advanced across a non-leap year",
+      "expected_next_fire": "TBD",
+      "gap": "no upstream fixture; the interval path adds elapsed time in UTC (cron/jobs.py:1217-1219) which makes the answer calendar-independent, but the specific wall-clock outcome is not observed upstream"
+    },
+    {
+      "name": "leap-day-oneshot-timestamp",
+      "scenario": "one-shot '2028-02-29T09:00:00' ISO timestamp",
+      "expected": "TBD (parse path datetime.fromisoformat accepts it in a leap year; upstream never tests it)"
+    },
+    {
+      "name": "leap-day-oneshot-in-non-leap-year",
+      "scenario": "one-shot '2029-02-29T09:00:00'",
+      "expected": "TBD (datetime.fromisoformat raises ValueError; where that lands — create-time rejection vs parse-time None — is not pinned upstream)"
+    }
+  ]
+}

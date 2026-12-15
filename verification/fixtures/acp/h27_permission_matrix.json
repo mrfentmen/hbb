@@ -1,0 +1,69 @@
+{
+  "_comment": "Permission decision matrix for H27 task 273. The offered option list is reused verbatim from permission-denied.json; every decision maps to a fail-closed rule in permission.rs.",
+  "provenance": {
+    "oracle": "a6d60eda2aa6d0bf59189a79647ca8e35600a141",
+    "option_source": "verification/fixtures/acp/permission-denied.json",
+    "sources": [
+      "crates/hermes-acp/src/server/permission.rs:70-114 (decide and terminal status)",
+      "verification/fixtures/acp/permission-denied.json:fail-closed-defaults"
+    ]
+  },
+  "cases": [
+    {
+      "name": "deny-once",
+      "reply": {"outcome": "selected", "optionId": "deny", "kind": "reject_once"},
+      "decision": "deny",
+      "terminal": "failed"
+    },
+    {
+      "name": "deny-always",
+      "reply": {"outcome": "selected", "optionId": "deny_always", "kind": "reject_always"},
+      "decision": "deny",
+      "terminal": "failed"
+    },
+    {
+      "name": "cancelled-prompt",
+      "reply": {"outcome": "cancelled"},
+      "decision": "deny",
+      "terminal": "failed"
+    },
+    {
+      "name": "no-reply-eof",
+      "reply": null,
+      "reply_kind": "no_reply",
+      "decision": "deny",
+      "terminal": "failed"
+    },
+    {
+      "name": "timeout",
+      "reply": null,
+      "reply_kind": "timeout",
+      "decision": "timeout",
+      "terminal": "failed"
+    },
+    {
+      "name": "unknown-option",
+      "reply": {"outcome": "selected", "optionId": "allow_nope", "kind": "allow_once"},
+      "decision": "deny",
+      "terminal": "failed"
+    },
+    {
+      "name": "allow-once",
+      "reply": {"outcome": "selected", "optionId": "allow_once", "kind": "allow_once"},
+      "decision": "allow:once",
+      "terminal": "completed"
+    },
+    {
+      "name": "allow-session",
+      "reply": {"outcome": "selected", "optionId": "allow_session", "kind": "allow_always"},
+      "decision": "allow:session",
+      "terminal": "completed"
+    },
+    {
+      "name": "allow-always",
+      "reply": {"outcome": "selected", "optionId": "allow_always", "kind": "allow_always"},
+      "decision": "allow:always",
+      "terminal": "completed"
+    }
+  ]
+}
