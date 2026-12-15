@@ -1,0 +1,1 @@
+{"update_id": 2, "message": {"message_id": 102, "from": {"id": 42, "is_bot": false, "first_name": "Tester"}, "date": 1700000001, "chat": {"id": 42, "type": "private"}, "photo": [{"file_id": "f-small", "file_unique_id": "us", "width": 90, "height": 90}, {"file_id": "f-large", "file_unique_id": "ul", "width": 800, "height": 800}], "caption": "a caption"}}

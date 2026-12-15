@@ -1,0 +1,50 @@
+{
+  "_provenance": {
+    "pin": "a6d60eda2aa6d0bf59189a79647ca8e35600a141",
+    "source": ".upstream-pin/a6d60ed/apps/shared/src/gateway-contract.openrpc.json (OpenRPC 1.3.2)",
+    "cites": [
+      "ping: PingParams/PingResult",
+      "gateway.capabilities: PingParams/GatewayCapabilitiesResult",
+      "client.capabilities: ClientCapabilitiesParams/ClientCapabilitiesResult/CanonicalClientIdentity",
+      "tui_gateway/event_replay.py:26,51-53 replay_epoch"
+    ],
+    "note": "All values synthetic. Handshake = capability exchange; no version field exists in the contract."
+  },
+  "cases": [
+    {
+      "name": "ping",
+      "request": {"jsonrpc": "2.0", "id": 1, "method": "ping", "params": {}},
+      "result": {"pong": true}
+    },
+    {
+      "name": "gateway.capabilities",
+      "request": {"jsonrpc": "2.0", "id": 2, "method": "gateway.capabilities", "params": {}},
+      "result": {"per_session_exclusive_submit": true}
+    },
+    {
+      "name": "client.capabilities",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "client.capabilities",
+        "params": {
+          "client": {"name": "tui", "version": "0.1.0", "kind": "tui"},
+          "server_requests": true,
+          "desktop_local": false
+        }
+      },
+      "result": {
+        "server_requests": ["approval.respond", "clarify.lock", "request.answer"],
+        "declines_not_shown": false,
+        "canonical_clarify_batch": true,
+        "client_activity": false
+      }
+    },
+    {
+      "name": "replay-epoch-identity",
+      "note": "Not an RPC: the seq-identity token clients learn from session.events.since result 'epoch'.",
+      "replay_epoch": "3f2a9c1e7b4d4e0f8a5b6c7d8e9f0a1b",
+      "seq_owner": "server process (uuid4 hex, per process, event_replay.py:26)"
+    }
+  ]
+}

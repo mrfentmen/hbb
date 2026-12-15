@@ -1,0 +1,15 @@
+--- wrong token (fail-closed) ---
+{"error": {"code": -32001, "message": "unauthorized"}, "id": null, "jsonrpc": "2.0"}
+--- connection hello (server -> client, unsequenced) ---
+{"jsonrpc": "2.0", "method": "event", "params": {"payload": {"replay_epoch": "d4e0c7b2491a41c28190ee3929f8406b"}, "session_id": "", "type": "gateway.ready"}}
+--- ping ---
+req : {"id": 1, "jsonrpc": "2.0", "method": "ping", "params": {}}
+resp: {"id": 1, "jsonrpc": "2.0", "result": {"pong": true}}
+--- gateway.capabilities ---
+req : {"id": 2, "jsonrpc": "2.0", "method": "gateway.capabilities", "params": {}}
+resp: {"id": 2, "jsonrpc": "2.0", "result": {"per_session_exclusive_submit": true}}
+--- client.capabilities ---
+req : {"id": 3, "jsonrpc": "2.0", "method": "client.capabilities", "params": {"client": {"kind": "tui", "name": "tui", "version": "0.1.0"}, "desktop_local": false, "server_requests": true}}
+resp: {"id": 3, "jsonrpc": "2.0", "result": {"canonical_clarify_batch": true, "client_activity": false, "declines_not_shown": false, "server_requests": ["approval.respond", "clarify.lock", "request.answer"]}}
+--- out-of-order gateway.capabilities before ping: answered (contract has no refusal rule) ---
+PROBE 151 PASS

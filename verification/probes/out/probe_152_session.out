@@ -1,0 +1,13 @@
+--- session.create (wire) ---
+{"id": 10, "jsonrpc": "2.0", "result": {"info": {"cwd": "/tmp/hbb-fixture", "lazy": false, "model": "fixture-model", "provider": "fixture-provider", "reasoning_effort": "", "running": false, "stored_session_id": "sess_fixture0001", "title": "fixture"}, "message_count": 0, "messages": [], "session_id": "sess_fixture0001", "stored_session_id": "sess_fixture0001"}}
+--- session.resume (pre-turn) (wire) ---
+{"id": 11, "jsonrpc": "2.0", "result": {"hydrating": false, "info": {"model": "fixture-model", "provider": "fixture-provider", "running": false, "title": "fixture"}, "message_count": 0, "messages": [], "messages_omitted": false, "resumed": "live", "running": false, "session_id": "sess_fixture0001", "stored_session_id": "sess_fixture0001"}}
+--- session.list (pre-turn) (wire) ---
+{"id": 12, "jsonrpc": "2.0", "result": {"sessions": [{"_lineage_root_id": null, "id": "sess_fixture0001", "live_message_count": null, "message_count": 0, "preview": "", "resolved_id": null, "source": "", "started_at": 1765000000.0, "title": "fixture"}]}}
+--- session.resume (post-turn) (wire) ---
+{"id": 11, "jsonrpc": "2.0", "result": {"hydrating": false, "info": {"model": "fixture-model", "provider": "fixture-provider", "running": false, "title": "fixture"}, "message_count": 2, "messages": [{"role": "user", "row_id": 1, "text": "fixture question"}, {"role": "assistant", "row_id": 2, "text": "fixture answer part one fixture answer part two"}], "messages_omitted": false, "resumed": "live", "running": false, "session_id": "sess_fixture0001", "stored_session_id": "sess_fixture0001"}}
+--- session.list (post-turn) (wire) ---
+{"id": 12, "jsonrpc": "2.0", "result": {"sessions": [{"_lineage_root_id": null, "id": "sess_fixture0001", "live_message_count": null, "message_count": 2, "preview": "fixture answer part one fixture answer part two", "resolved_id": null, "source": "", "started_at": 1765000000.0, "title": "fixture"}]}}
+--- session.history (wire) ---
+{"id": 13, "jsonrpc": "2.0", "result": {"count": 2, "messages": [{"display_kind": "user", "role": "user", "row_id": 1, "text": "fixture question", "timestamp": "2026-12-05T00:00:00Z"}, {"display_kind": "assistant", "role": "assistant", "row_id": 2, "text": "fixture answer part one fixture answer part two", "timestamp": "2026-12-05T00:00:01Z"}]}}
+PROBE 152 PASS

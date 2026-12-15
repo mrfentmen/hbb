@@ -1,0 +1,68 @@
+{
+  "provenance": {
+    "oracle": "a6d60eda2aa6d0bf59189a79647ca8e35600a141",
+    "method": "transcribed from upstream source and test assertions (file:line in each entry); not executed",
+    "ladder_rule": "a recurring job whose run fails with a transient network/DNS error before ANY model call gets its next_run_at pulled earlier along a bounded ladder; a run that reaches the model resets it; one-shots never enter the ladder; the ladder never fires past the schedule's own next occurrence"
+  },
+  "constants": {
+    "model_unreachable_ladder_seconds": [300, 900, 1800],
+    "storage_busy_ladder_seconds": [60, 300],
+    "default_enabled": true,
+    "config_key": "cron.retry_unreachable",
+    "sources": {
+      "ladders": "cron/unreachable_retry.py:37-43 (RETRY_DELAYS_SECONDS = (300, 900, 1800); STORAGE_BUSY_RETRY_DELAYS_SECONDS = (60, 300))",
+      "default_on": "cron/unreachable_retry.py:57-60 (cron.retry_unreachable — default ON; spend-neutral: only fires when zero model calls were made)",
+      "gated_causes": "cron/unreachable_retry.py:60-83 (requires session_api_calls == 0 AND a transient provider resolve error, or a locked-store turn failure with tool_calls_attempted unset)"
+    },
+    "doc": "website/docs/user-guide/features/cron.md:548-589"
+  },
+  "cases": [
+    {
+      "name": "ladder-advances-then-exhausts",
+      "scenario": "recurring 'every 24h' job failing model_unreachable at every run",
+      "expected": [
+        "run 1: next_run_at pulled to ~now+300s, state key attempt == 1",
+        "run 2: ~now+900s, attempt == 2",
+        "run 3: ~now+1800s, attempt == 3",
+        "run 4: ladder exhausted — next_run_at returns to the natural schedule (>1h out), retry state cleared"
+      ],
+      "source": "tests/cron/test_unreachable_retry.py:31-59 (for i, delay in enumerate(ur.RETRY_DELAYS_SECONDS): assert timedelta(0) < nxt - now <= timedelta(seconds=delay + 120); assert j[ur.STATE_KEY][\"attempt\"] == i + 1; after the loop: assert j.get(ur.STATE_KEY) is None and next_run_at - now > timedelta(hours=1))"
+    },
+    {
+      "name": "weekly-ladder-instant-is-off-lattice-but-due",
+      "scenario": "'0 12 * * 5' weekly job, model_unreachable run at a pinned clock",
+      "expected": "retry_at == pinned + 300s exactly; one tick later the job IS due (the ladder instant must not be re-anchored as a stale expression edit)",
+      "source": "tests/cron/test_unreachable_retry.py:64-73 (assert retry_at == pinned + timedelta(seconds=ur.RETRY_DELAYS_SECONDS[0]); assert job id in get_due_jobs())"
+    },
+    {
+      "name": "schedule-edit-during-a-parked-retry-reanchors-without-firing",
+      "scenario": "direct jobs.json expr edit while a retry is parked",
+      "expected": "job not in due (the expression fingerprint denies the exception)",
+      "source": "tests/cron/test_unreachable_retry.py:75-80 (assert job id not in get_due_jobs()); cron/unreachable_retry.py:192-201 (is_retry_fire: expr fingerprint)"
+    },
+    {
+      "name": "will-retry-mirrors-plan-retry",
+      "scenario": "2m cadence vs 5m rung; 10m cadence vs 15m/30m rungs; finite repeat exhaustion",
+      "expected": "2m job: no retry parked, will_retry False (the natural run beats the rung); 24h job: attempt 1, will_retry True; 10m job: rung 1 parked but the 15m rung loses to the run — False, notice goes out; finite repeat at its last dispatch: False",
+      "source": "tests/cron/test_unreachable_retry.py:83-119 (assert will_retry(js) is False / True / False; finite: False)"
+    },
+    {
+      "name": "reaching-the-model-resets-and-one-shots-never-retry",
+      "scenario": "24h interval job: one model_unreachable run then a normal failed run; then a one-shot model_unreachable run",
+      "expected": "attempt 1 parked; the normal failed run clears retry state (next_run_at >1h out); the one-shot's flag is ignored, no retry state, no resurrection",
+      "source": "tests/cron/test_unreachable_retry.py:122-133 (assert j.get(ur.STATE_KEY) is None after the normal run; one-shot: None or no STATE_KEY)"
+    },
+    {
+      "name": "ladder-re-runs-do-not-spend-repeat-budget",
+      "scenario": "finite repeat job whose rungs end via finish / crash / worker / ownership_lost",
+      "expected": "the ladder run's occurrence already counted — repeat.completed never bumped twice",
+      "source": "tests/cron/test_unreachable_retry.py:136-175 (parametrize rung_tail; assert the completed count stays 1 across every rung)"
+    },
+    {
+      "name": "storage-busy-ladder-is-shorter",
+      "scenario": "locked-session-store turn failure before any tool ran",
+      "expected": "re-runs after 1 and 5 minutes (two rungs), then the schedule's own next occurrence",
+      "source": "cron/unreachable_retry.py:38-43 (STORAGE_BUSY_RETRY_DELAYS_SECONDS = (60, 300)); website/docs/user-guide/features/cron.md:559-563"
+    }
+  ]
+}

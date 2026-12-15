@@ -1,0 +1,27 @@
+//! hermes-gateway — 1:1 Rust port of gateway/ (@ 5d59366).
+//!
+//! Phase 4 crate, opened early as a dependency-free leaf exactly like
+//! `hermes-cli`: the first module (`cwd_placeholder`) is pure stdlib logic
+//! upstream, so it lands without dragging the messaging-platform transport
+//! layers in. Everything here must stay below the agent/tools layers the
+//! gateway eventually imports.
+
+pub mod bot_peer_notices;
+pub mod builtin_hooks;
+pub mod cgroup_cleanup;
+pub mod code_skew;
+pub mod cwd_placeholder;
+pub mod handoff_target;
+pub mod platform_http_limits;
+pub mod qqbot;
+pub mod readiness;
+pub mod relay;
+pub mod rich_sent_store;
+pub mod run_loop_acceptance;
+pub mod run_turn_runner_approval_transport;
+pub mod runtime_contract;
+pub mod server;
+pub mod session_bot_state;
+pub mod session_skin;
+pub mod session_stall;
+pub mod webhook_targets;
