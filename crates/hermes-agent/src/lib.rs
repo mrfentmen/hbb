@@ -87,7 +87,6 @@ pub mod vault_backends;
 pub mod verify;
 pub mod verify_hooks;
 
-<<<<<<< HEAD
 pub use compat::MOVES;
 
 /// Parity pins for `hermes_agent/__init__.py` @ `a6d60ed`: 1 line, `imports: []`, no
