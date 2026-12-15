@@ -11,8 +11,6 @@
 //! - grace/lateness classification ([`grace`], catch-up.json)
 //! - deadline ticker math + cadence ([`ticker`], §63)
 //! - published plugin cron calls ([`plugin_api`], `cron/plugin_api.py`)
-//! - scrubbed, bounded persisted error text ([`jobs_error_text`],
-//!   `cron/jobs_error_text.py`)
 //!
 //! Not in v1 (later packages, deliberately not invented here): run ledger,
 //! overlap/claim policy, retry ladders, dispatch, CLI, any I/O.
@@ -32,8 +30,6 @@
 //!   `cron_incidents` SQLite table in `cron/executions.db`: `hermes-cron` has
 //!   no SQLite dependency and the root `Cargo.lock` is owned by Buffy. Behavior,
 //!   row shape, dedup and lifecycle match upstream (see module docs).
-//! - error scrubbing uses the crate-local masks in [`jobs_error_text`] until
-//!   `Cargo.toml` ownership permits the shared `hermes_logging` redactor.
 
 pub mod constants;
 pub mod cron_expr;
@@ -45,7 +41,6 @@ pub mod grace;
 pub mod history;
 pub mod incidents;
 pub mod job_args;
-pub mod jobs_error_text;
 pub mod jobs_invariants;
 pub mod jobs_tristate;
 pub mod lifecycle_guard;
@@ -83,10 +78,6 @@ pub use history::{rotate, MAX_TERMINAL_EXECUTIONS, RUN_OUTPUT_KEEP};
 pub use incidents::{
     classify_failure_type, error_signature, incident_id, normalize_error, Incident, IncidentStore,
     INCIDENT_STATES, MAX_ERROR_CHARS,
-};
-pub use jobs_error_text::{
-    sanitize_persisted_error, sanitize_persisted_error_with, scrub_retained_stamps,
-    MAX_PERSISTED_ERROR_CHARS, REDACTION_FAILED_PLACEHOLDER,
 };
 pub use jobs_invariants::{
     normalize_grace_minutes_value, normalize_timezone_value, script_is_command_line,
