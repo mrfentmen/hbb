@@ -6,4 +6,5 @@
 //! `known_dirs` importable as `hermes_platform.resolver.known_dirs`; the
 //! remaining rows land here as sibling modules as they are ported.
 
+pub mod availability;
 pub mod known_dirs;
